@@ -28,7 +28,7 @@ export default function SlideDestination() {
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FF6B6B]/10 border border-[#FF6B6B]/20 mb-3 md:mb-6"
           >
             <span className="w-2 h-2 rounded-full bg-[#FF6B6B]" />
-            <span className="text-xs md:text-sm text-gray-600 font-medium">Step 1 of 4</span>
+            <span className="text-xs md:text-sm text-gray-600 font-medium">Step 1 of 5</span>
           </motion.div>
 
           {/* Headline */}
