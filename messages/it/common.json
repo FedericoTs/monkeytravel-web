@@ -355,11 +355,11 @@
       "removeUpvoteAria": "Rimuovi il tuo voto positivo",
       "downvoteAria": "Vota negativamente questa attività",
       "removeDownvoteAria": "Rimuovi il tuo voto negativo",
-      "nameQuestion": "Come ti chiami?",
+      "nameQuestion": "Aggiungi il tuo nome?",
       "nameHint": "(così chi ha creato il viaggio sa chi ha votato)",
       "namePlaceholder": "Sara",
-      "submit": "Vota",
-      "skip": "Salta",
+      "submit": "Aggiungi",
+      "skip": "No, grazie",
       "afterVote": {
         "text": "Stai organizzando un viaggio tuo? Ottieni un piano come questo in un minuto.",
         "cta": "Pianifica il mio, gratis"
