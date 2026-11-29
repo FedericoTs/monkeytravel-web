@@ -15,7 +15,6 @@ const NOT_IN_CI: Record<string, string> = {
   "autosave-unresolved-flag.spec.ts": "makes a real plan, which spends on the model",
   "collab-bug-fixes.spec.ts": "reads production",
   "email-invites.spec.ts": "reads production",
-  "notification-preferences.spec.ts": "reads production",
   "save-auth-wall.spec.ts": "makes a real plan, which spends on the model",
   "streaming-generation.spec.ts": "makes a real plan, which spends on the model",
   "wizard-mobile.spec.ts": "makes a real plan, which spends on the model",
