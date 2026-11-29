@@ -1,0 +1,321 @@
+/** @vitest-environment node */
+import { describe, expect, it } from "vitest";
+import { determineTimeSlot } from "@/lib/utils/activity-id";
+import type { OutlineDay } from "@/lib/ai/trip-outline";
+import type { TripCreationParams } from "@/types";
+import {
+  dayFactsQuestion,
+  dayFactsSchema,
+  dayWindow,
+  hoursOnDate,
+  itineraryDay,
+  lunchHours,
+  mealPlace,
+  readDayFacts,
+  readPlace,
+  samePlace,
+  scheduleDay,
+  servesOn,
+  travelMinutes,
+  type DayWindow,
+  type PlaceFacts,
+} from "./plan-from-facts";
+
+// Rome; the trips below start on a Monday.
+const ROME = { lat: 41.8986, lng: 12.4769 };
+const MADRID = { lat: 40.4168, lng: -3.7038 };
+const place = (name: string, over: Partial<PlaceFacts> = {}): PlaceFacts => ({
+  name,
+  kind: "sight",
+  ...ROME,
+  minutes: 60,
+  opens: 0,
+  closes: 24 * 60 - 1,
+  shutWeekdays: [],
+  serves: "neither",
+  price: 0,
+  currency: "EUR",
+  booking: false,
+  description: `${name}, in a sentence.`,
+  tip: "",
+  address: "",
+  ...over,
+});
+const eat = (name: string, serves: PlaceFacts["serves"] = "both", over: Partial<PlaceFacts> = {}) =>
+  place(name, { kind: "restaurant", serves, minutes: 75, price: 25, ...over });
+const H = (h: number, m = 0) => h * 60 + m;
+const params = (over: Partial<TripCreationParams> = {}) =>
+  ({ destination: "Rome, Italy", startDate: "2027-04-12", endDate: "2027-04-19", budgetTier: "balanced", pace: "moderate", vibes: [], interests: [], ...over }) as TripCreationParams;
+const day: OutlineDay = { day_number: 3, theme: "Old Rome", area: "Centro Storico", places: ["Pantheon", "Trevi Fountain"], lunch: "Armando al Pantheon", dinner: "Da Enzo al 29" };
+
+describe("the day's question and its answer", () => {
+  it("asks only facts about the day's places, two spare sights, and the destination's words on day 1 only", () => {
+    const q = dayFactsQuestion(params(), day, ["Colosseum", "Roscioli"], "it", false);
+    expect(q).toContain("day 3 of a trip from 2027-04-12 to 2027-04-19: Wednesday 2027-04-14, in Centro Storico.");
+    expect(q).toContain("The day's places: Pantheon; Trevi Fountain.");
+    expect(q).toContain("Lunch: Armando al Pantheon.");
+    expect(q).toContain("Dinner: Da Enzo al 29.");
+    expect(q).toContain("two spare sights (spare: true) near Centro Storico");
+    expect(q).toContain("A spare sight is never one of these, planned on the trip's other days: Colosseum; Roscioli.");
+    expect(q).toContain("in Italian.");
+    expect(q).not.toContain("describe the destination");
+    expect(dayFactsQuestion(params(), { ...day, day_number: 1 }, [], "en", true)).toContain("describe the destination (trip)");
+    // No time is asked for a visit: the code sets them.
+    expect(q).not.toMatch(/start time|what time/i);
+    expect(Object.keys(dayFactsSchema(false).properties ?? {})).toEqual(["places"]);
+    expect(dayFactsSchema(true).required).toEqual(["places", "trip"]);
+  });
+
+  it("reads a place with its pin, kind, hours and meals, and leaves out one it can't place", () => {
+    const read = readPlace({ name: " Pantheon ", kind: "church", lat: 41.8986, lng: 12.4769, minutes: 45, opens: "09:00", closes: "19:00", shut_weekdays: [9, 2, "x"], serves: "neither", price: 5, currency: "eur", booking: true, address: "Piazza della Rotonda", description: "A temple.", tip: "Go early." });
+    expect(read).toMatchObject({ name: "Pantheon", kind: "church", minutes: 45, opens: H(9), closes: H(19), shutWeekdays: [2], price: 5, currency: "EUR", booking: true });
+    expect(readPlace({ name: "Nowhere", kind: "sight", lat: 0, lng: 0 })).toBeNull();
+    expect(readPlace({ name: "Pantheon", kind: "castle", lat: 41.9, lng: 12.5 })).toBeNull();
+    expect(readPlace({ kind: "sight", lat: 41.9, lng: 12.5 })).toBeNull();
+    // A closing time past midnight is open to the day's end; a visit's length stays between 15 minutes and 5 hours.
+    expect(readPlace({ name: "Bar", kind: "activity", lat: 41.9, lng: 12.5, minutes: 900, opens: "18:00", closes: "02:00" })).toMatchObject({ minutes: 300, opens: H(18), closes: H(24) - 1 });
+    // A place to eat with no meals said serves both.
+    expect(readPlace({ name: "Trattoria", kind: "restaurant", lat: 41.9, lng: 12.5 })?.serves).toBe("both");
+  });
+
+  it("matches the listed places by name, keeps spare sights apart, and spare places to eat apart again", () => {
+    const facts = readDayFacts(
+      {
+        places: [
+          { name: "Pantheon (Santa Maria ad Martyres)", spare: false, kind: "church", lat: 41.8986, lng: 12.4769 },
+          { name: "Trevi Fountain", spare: false, kind: "sight", lat: 41.9009, lng: 12.4833 },
+          { name: "Sant'Ivo alla Sapienza", spare: true, kind: "church", lat: 41.8986, lng: 12.4747 },
+          { name: "Trevi Fountain", spare: true, kind: "sight", lat: 41.9009, lng: 12.4833 },
+          { name: "Gelateria del Teatro", spare: true, kind: "cafe", lat: 41.9, lng: 12.47 },
+          { name: "A place no day lists", spare: false, kind: "sight", lat: 41.9, lng: 12.47 },
+        ],
+        trip: { description: "The eternal city.", best_for: ["history", "food", "art", "walks", "more"], weather_note: "Mild.", highlights: ["The Pantheon at opening"], packing: ["Walking shoes"] },
+      },
+      day
+    );
+    expect([...facts.places.values()].map((p) => p.name)).toEqual(["Pantheon", "Trevi Fountain"]);
+    expect(facts.spares.map((p) => p.name)).toEqual(["Sant'Ivo alla Sapienza"]);
+    expect(facts.spareMeals.map((p) => p.name)).toEqual(["Gelateria del Teatro"]);
+    expect(facts.trip).toEqual({ description: "The eternal city.", best_for: ["history", "food", "art", "walks"], weather_note: "Mild.", highlights: ["The Pantheon at opening"], packing: ["Walking shoes"] });
+    expect(readDayFacts(null, day)).toEqual({ places: new Map(), spares: [], spareMeals: [] });
+  });
+
+  it("takes two names for one place only when one holds all of the other's words", () => {
+    expect(samePlace("Teotihuacan Pyramid of the Sun", "Pyramid of the Sun")).toBe(true);
+    expect(samePlace("Musée d'Orsay", "musee d orsay")).toBe(true);
+    expect(samePlace("Sun", "Pyramid of the Sun")).toBe(false);
+    expect(samePlace("Castel Sant'Angelo", "Ponte Sant'Angelo")).toBe(false);
+    expect(samePlace("", "Pantheon")).toBe(false);
+    // Whole words only: a name inside another's word is another place.
+    expect(samePlace("Teatro Real", "Teatro Reale")).toBe(false);
+    expect(samePlace("Plaza Mayor", "Plaza Mayorga, Valladolid")).toBe(false);
+  });
+});
+
+describe("the part of a day the plan may fill", () => {
+  it("starts by the pace, later for a honeymoon", () => {
+    expect(dayWindow(params(), 2, 8)).toEqual({ start: H(9, 30), end: H(22, 30), lunch: true, dinner: true, visits: true, rest: null, dinnerBy: null });
+    expect(dayWindow(params({ pace: "relaxed" }), 2, 8)?.start).toBe(H(10));
+    expect(dayWindow(params({ pace: "active" }), 2, 8)?.start).toBe(H(9));
+    expect(dayWindow(params({ pace: "active", occasion: { kind: "honeymoon", date: "2027-04-12" } }), 2, 8)?.start).toBe(H(10));
+  });
+
+  it("fits the first day to the arrival and the last to the leaving, as the plan prompt says", () => {
+    const arriving = (when: "morning" | "afternoon" | "evening" | "night") => dayWindow(params({ arrival: { when, date: "2027-04-12" } }), 1, 8);
+    expect(arriving("morning")).toMatchObject({ start: H(11), lunch: true, visits: true });
+    expect(arriving("afternoon")).toMatchObject({ start: H(15, 30), lunch: false, dinner: true, visits: true });
+    expect(arriving("evening")).toMatchObject({ start: H(19, 30), lunch: false, dinner: true, visits: false });
+    expect(arriving("night")).toBeNull();
+    const leaving = (when: "morning" | "afternoon" | "evening") => dayWindow(params({ departure: { when, date: "2027-04-19" } }), 8, 8);
+    expect(leaving("morning")).toBeNull();
+    expect(leaving("afternoon")).toMatchObject({ end: H(12, 30), lunch: false, dinner: false });
+    expect(leaving("evening")).toMatchObject({ end: H(16), lunch: true, dinner: false });
+    // Only on those days, and only for those dates.
+    expect(dayWindow(params({ arrival: { when: "night", date: "2027-04-12" } }), 2, 8)).not.toBeNull();
+    expect(dayWindow(params({ arrival: { when: "night", date: "2027-04-13" } }), 1, 8)).not.toBeNull();
+  });
+
+  it("gives a family with a child under 3 a nap after lunch and dinner by 18:30, and 3 to 6 dinner by 19:00", () => {
+    expect(dayWindow(params({ tripIntent: "family", childrenAges: ["under3", "7to12"] }), 2, 8)).toMatchObject({ rest: { from: H(13, 30), until: H(15, 30) }, dinnerBy: H(18, 30) });
+    expect(dayWindow(params({ tripIntent: "family", childrenAges: ["3to6"] }), 2, 8)).toMatchObject({ rest: null, dinnerBy: H(19) });
+    expect(dayWindow(params({ tripIntent: "family", childrenAges: ["teen"] }), 2, 8)).toMatchObject({ rest: null, dinnerBy: null });
+    expect(dayWindow(params({ tripIntent: "couple", childrenAges: ["under3"] }), 2, 8)).toMatchObject({ rest: null, dinnerBy: null });
+  });
+});
+
+describe("time between stops, meals and hours", () => {
+  it("walks up to 1.2 km and rides further", () => {
+    expect(travelMinutes(null, ROME)).toBe(0);
+    expect(travelMinutes(ROME, { lat: 41.9009, lng: 12.4833 })).toBe(10); // ~0.6 km on foot
+    expect(travelMinutes(ROME, { lat: 41.8902, lng: 12.4922 })).toBe(15); // ~1.6 km: a ride
+    expect(travelMinutes(ROME, { lat: 41.9, lng: 12.4769 })).toBe(5); // next door
+  });
+
+  it("has lunch from 14:00 in Spain and from 12:30 elsewhere", () => {
+    expect(lunchHours(MADRID)).toEqual({ from: H(14), by: H(15, 15) });
+    expect(lunchHours(ROME)).toEqual({ from: H(12, 30), by: H(14) });
+    expect(lunchHours(null)).toEqual({ from: H(12, 30), by: H(14) });
+  });
+
+  it("takes the checked list's hours first: the Louvre is shut on Tuesdays and open late on Wednesdays", () => {
+    const louvre = place("Musée du Louvre", { kind: "museum", minutes: 180, opens: H(10), closes: H(17) });
+    expect(hoursOnDate(louvre, "Paris, France", "2027-04-13")).toBeNull();
+    expect(hoursOnDate(louvre, "Paris, France", "2027-04-14")).toEqual({ open: H(9), close: H(21) });
+    // Last entry 17:00 with a three-hour visit: it ends by 18:00, its closing.
+    expect(hoursOnDate(louvre, "Paris, France", "2027-04-15")).toEqual({ open: H(9), close: H(18) });
+    // Not on the list: the answer's hours, and its shut weekdays.
+    const shop = place("Bottega", { opens: H(10), closes: H(19), shutWeekdays: [1] });
+    expect(hoursOnDate(shop, "Rome, Italy", "2027-04-12")).toBeNull();
+    expect(hoursOnDate(shop, "Rome, Italy", "2027-04-13")).toEqual({ open: H(10), close: H(19) });
+  });
+
+  it("has a meal only where it is served that day, else at a spare place to eat the trip doesn't hold", () => {
+    const lunchOnly = eat("Armando al Pantheon", "lunch");
+    const mondayShut = eat("Da Enzo", "both", { shutWeekdays: [1] });
+    expect(servesOn(lunchOnly, "lunch", "Rome, Italy", "2027-04-13")).toBe(true);
+    expect(servesOn(lunchOnly, "dinner", "Rome, Italy", "2027-04-13")).toBe(false);
+    expect(servesOn(mondayShut, "dinner", "Rome, Italy", "2027-04-12")).toBe(false);
+    expect(servesOn(null, "lunch", "Rome, Italy", "2027-04-12")).toBe(false);
+    const taken = ["Roscioli"];
+    const spares = [eat("Roscioli", "both"), eat("Pizzeria da Baffetto", "dinner")];
+    expect(mealPlace(mondayShut, spares, "dinner", "Rome, Italy", "2027-04-12", taken)?.name).toBe("Pizzeria da Baffetto");
+    expect(taken).toContain("Pizzeria da Baffetto");
+    expect(mealPlace(mondayShut, spares, "lunch", "Rome, Italy", "2027-04-12", taken)).toBeNull();
+    expect(mealPlace(lunchOnly, spares, "lunch", "Rome, Italy", "2027-04-12", taken)?.name).toBe("Armando al Pantheon");
+  });
+});
+
+const window = (over: Partial<DayWindow> = {}): DayWindow => ({ start: H(9, 30), end: H(22, 30), lunch: true, dinner: true, visits: true, rest: null, dinnerBy: null, ...over });
+const slots = (s: ReturnType<typeof scheduleDay>) => s.slots.map((x) => ({ name: x.place.name, start: x.start, end: x.start + x.minutes, meal: x.meal, spare: x.spare }));
+const noOverlap = (list: Array<{ start: number; end: number }>) => list.every((x, i) => i === 0 || x.start >= list[i - 1].end);
+
+describe("a day put in time", () => {
+  const colosseum = place("Colosseum", { lat: 41.8902, lng: 12.4922, minutes: 120, opens: H(9), closes: H(19) });
+  const pantheon = place("Pantheon", { ...ROME, minutes: 45, opens: H(9), closes: H(19) });
+  const trevi = place("Trevi Fountain", { lat: 41.9009, lng: 12.4833, minutes: 30 });
+  const lunch = eat("Armando al Pantheon", "both", { lat: 41.8984, lng: 12.4766 });
+  const dinner = eat("Da Enzo al 29", "dinner", { lat: 41.8889, lng: 12.4766 });
+  const base = { date: "2027-04-14", destination: "Rome, Italy", window: window(), visits: [colosseum, pantheon, trevi], lunch, dinner, spares: [], taken: [] as string[] };
+
+  it("holds every visit inside its hours, lunch at the lunch hour and dinner at the local hour, one after another", () => {
+    const out = scheduleDay({ ...base, taken: [] });
+    const list = slots(out);
+    expect(out.left).toEqual([]);
+    expect(list.map((x) => x.name).sort()).toEqual(["Armando al Pantheon", "Colosseum", "Da Enzo al 29", "Pantheon", "Trevi Fountain"]);
+    expect(noOverlap(list)).toBe(true);
+    const at = (name: string) => list.find((x) => x.name === name)!;
+    expect(at("Armando al Pantheon").meal).toBe("lunch");
+    expect(at("Armando al Pantheon").start).toBeGreaterThanOrEqual(H(12, 30));
+    expect(at("Armando al Pantheon").start).toBeLessThanOrEqual(H(14));
+    // Dinner in Rome is from 19:30 (lib/ai/meal-hours.ts).
+    expect(at("Da Enzo al 29")).toMatchObject({ meal: "dinner", start: H(19, 30) });
+    expect(at("Colosseum").start).toBeGreaterThanOrEqual(H(9));
+    expect(at("Colosseum").end).toBeLessThanOrEqual(H(19));
+    expect(list[0].start).toBeGreaterThanOrEqual(H(9, 30));
+    expect(list.every((x) => x.start % 5 === 0)).toBe(true);
+  });
+
+  // Made-up names: a real one on the checked list keeps the list's hours, whatever the answer says.
+  it("waits for a place to open, and puts one that shuts at noon in the morning", () => {
+    const late = place("Palazzo del Pomeriggio", { minutes: 120, opens: H(14), closes: H(19) });
+    const early = place("Mercato del Mattino", { kind: "market", minutes: 60, opens: H(7), closes: H(12) });
+    const list = slots(scheduleDay({ ...base, visits: [late, early], taken: [] }));
+    expect(list.find((x) => x.name === "Palazzo del Pomeriggio")!.start).toBeGreaterThanOrEqual(H(14));
+    expect(list.find((x) => x.name === "Mercato del Mattino")!.end).toBeLessThanOrEqual(H(12));
+  });
+
+  it("keeps a place on the checked list to the list's hours, not the answer's", () => {
+    const borghese = place("Galleria Borghese", { minutes: 120, opens: H(14), closes: H(19) });
+    const list = slots(scheduleDay({ ...base, visits: [borghese], taken: [] }));
+    expect(list.find((x) => x.name === "Galleria Borghese")!.start).toBeLessThan(H(14));
+  });
+
+  it("leaves out a place shut that day, and one with no room inside its hours, saying which", () => {
+    const shut = place("Museo", { shutWeekdays: [3] });
+    const tooShort = place("Crypt", { minutes: 120, opens: H(9), closes: H(10) });
+    const out = scheduleDay({ ...base, visits: [pantheon, shut, tooShort], taken: [] });
+    expect(out.left).toEqual([
+      { name: "Museo", why: "shut" },
+      { name: "Crypt", why: "no room" },
+    ]);
+    expect(slots(out).some((x) => x.name === "Museo" || x.name === "Crypt")).toBe(false);
+  });
+
+  it("fills a free stretch of two hours or more with the nearest spare sight that is open and fits, never one the trip holds", () => {
+    const near = place("Sant'Ivo alla Sapienza", { lat: 41.8987, lng: 12.4747, minutes: 45, opens: H(9), closes: H(19) });
+    const held = place("Piazza Navona", { lat: 41.8992, lng: 12.4731, minutes: 30 });
+    const shutToday = place("Chiostro del Bramante", { lat: 41.9, lng: 12.471, shutWeekdays: [3] });
+    const taken = ["Piazza Navona"];
+    const out = scheduleDay({ ...base, visits: [pantheon], spares: [held, shutToday, near], taken });
+    const list = slots(out);
+    expect(list.filter((x) => x.spare).map((x) => x.name)).toEqual(["Sant'Ivo alla Sapienza"]);
+    expect(noOverlap(list)).toBe(true);
+    expect(taken).toContain("Sant'Ivo alla Sapienza");
+  });
+
+  it("keeps a young child's nap free and has dinner by 18:30", () => {
+    const out = slots(
+      scheduleDay({ ...base, window: window({ rest: { from: H(13, 30), until: H(15, 30) }, dinnerBy: H(18, 30) }), visits: [pantheon, trevi, colosseum], taken: [] })
+    );
+    expect(out.filter((x) => !x.meal).every((x) => x.end <= H(13, 30) || x.start >= H(15, 30))).toBe(true);
+    expect(out.find((x) => x.meal === "dinner")!.start).toBeLessThanOrEqual(H(18, 30));
+  });
+
+  // With no lunch to end the morning, a visit that would run into the nap waits for its end.
+  it("moves a visit that would run into the nap to after it, with no lunch between", () => {
+    const long = place("Musei Capitolini", { minutes: 180, opens: H(9), closes: H(19) });
+    const short = place("Bocca della Verità", { lat: 41.8881, lng: 12.4815, minutes: 60 });
+    const out = slots(
+      scheduleDay({ ...base, lunch: null, window: window({ rest: { from: H(13, 30), until: H(15, 30) }, dinnerBy: H(18, 30) }), visits: [long, short], taken: [] })
+    );
+    expect(out.filter((x) => !x.meal).every((x) => x.end <= H(13, 30) || x.start >= H(15, 30))).toBe(true);
+    expect(out.find((x) => x.name === "Bocca della Verità")!.start).toBeGreaterThanOrEqual(H(15, 30));
+  });
+
+  it("holds only dinner on an evening arrival, and nothing past the end of a leaving day", () => {
+    const evening = scheduleDay({ ...base, window: window({ start: H(19, 30), lunch: false, visits: false }), taken: [] });
+    expect(slots(evening)).toEqual([{ name: "Da Enzo al 29", start: H(19, 30), end: H(21), meal: "dinner", spare: undefined }]);
+    expect(evening.left.map((x) => x.why)).toEqual(["no room", "no room", "no room"]);
+    const leaving = slots(scheduleDay({ ...base, window: window({ end: H(12, 30), lunch: false, dinner: false }), taken: [] }));
+    expect(leaving.every((x) => x.end <= H(12, 30) && !x.meal)).toBe(true);
+  });
+
+  it("has no meal at a place that doesn't serve it", () => {
+    const out = slots(scheduleDay({ ...base, lunch: eat("Night bar", "dinner"), dinner: eat("Lunch spot", "lunch"), taken: [] }));
+    expect(out.some((x) => x.meal)).toBe(false);
+  });
+});
+
+describe("the day the page shows", () => {
+  it("writes each stop as the plan's activities are written: time, part of the day, type, cost and tip", () => {
+    const scheduled = {
+      slots: [
+        { place: place("Pantheon", { kind: "church", price: 5, tip: "Go early.", address: "Piazza della Rotonda", booking: true }), start: H(9, 30), minutes: 45 },
+        { place: eat("Armando al Pantheon", "both", { price: 0 }), start: H(13), minutes: 75, meal: "lunch" as const },
+        { place: place("Sant'Ivo", { kind: "garden" }), start: H(15), minutes: 45, spare: true },
+      ],
+      left: [],
+    };
+    const out = itineraryDay(day, "2027-04-14", scheduled, { budgetTier: "budget" });
+    expect(out).toMatchObject({ day_number: 3, date: "2027-04-14", theme: "Old Rome" });
+    expect(out.activities.map((a) => [a.start_time, a.duration_minutes, a.name, a.type])).toEqual([
+      ["09:30", 45, "Pantheon", "cultural"],
+      ["13:00", 75, "Armando al Pantheon", "restaurant"],
+      ["15:00", 45, "Sant'Ivo", "nature"],
+    ]);
+    expect(out.activities.map((a) => a.time_slot)).toEqual(["09:30", "13:00", "15:00"].map(determineTimeSlot));
+    expect(out.activities[0]).toMatchObject({ estimated_cost: { amount: 5, currency: "EUR", tier: "budget" }, tips: ["Go early."], address: "Piazza della Rotonda", booking_required: true, location: "Centro Storico", coordinates: ROME });
+    expect(out.activities[1].estimated_cost).toEqual({ amount: 0, currency: "EUR", tier: "free" });
+    expect(out.activities[2].tips).toEqual([]);
+    expect(itineraryDay(day, "2027-04-14", scheduled, { budgetTier: "premium" }).activities[0].estimated_cost?.tier).toBe("expensive");
+    expect(itineraryDay(day, "2027-04-14", scheduled, { budgetTier: "balanced" }).activities[0].estimated_cost?.tier).toBe("moderate");
+  });
+
+  // The plan's meal steps and checks read a meal by its type: lunch at a food market is still a meal.
+  it("types a meal as a place to eat, whatever kind of place it is had at", () => {
+    const market = { slots: [{ place: place("Mercado da Ribeira", { kind: "market" }), start: H(13), minutes: 75, meal: "lunch" as const }], left: [] };
+    expect(itineraryDay(day, "2027-04-14", market, { budgetTier: "balanced" }).activities[0].type).toBe("restaurant");
+    const cafe = { slots: [{ place: place("Café A Brasileira", { kind: "cafe" }), start: H(13), minutes: 60, meal: "lunch" as const }], left: [] };
+    expect(itineraryDay(day, "2027-04-14", cafe, { budgetTier: "balanced" }).activities[0].type).toBe("cafe");
+  });
+});

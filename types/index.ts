@@ -203,6 +203,8 @@ export interface GeneratedItinerary {
    * writes trip_meta.timezone without importing the coordinate table.
    */
   timezone?: string;
+  /** "facts" when the days were written from facts (the plan_engine draw, lib/ai/plan-engine.ts); kept with the plan. */
+  engine?: "facts";
   /**
    * What was checked for the trip's own dates before the plan was shown
    * (lib/ai/plan-checks.ts). Stamped on the response by the generate routes;

@@ -40,6 +40,7 @@ jobs:
       NEXT_PUBLIC_EXP_SAVE_BOX_BENEFITS: "off"
       NEXT_PUBLIC_EXP_PHONE_PLAN_ROWS: "off"
       NEXT_PUBLIC_EXP_STORY_WAY_IN: "off"
+      NEXT_PUBLIC_EXP_PLAN_ENGINE: "off"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

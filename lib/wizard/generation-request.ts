@@ -4,6 +4,8 @@ import type { SeasonalContext, TripCreationParams } from "@/types";
 import type { WizardAnswers } from "./answers";
 import { familyAges, isArrival, isChosenTripIntent, isDeparture, type Arrival, type Departure } from "./answers";
 import { tidyTypedPlace } from "./place-name";
+import { factsEngineFits, type PlanEngine } from "@/lib/ai/plan-engine";
+import { tripSpanDays } from "@/lib/dates/iso-date";
 
 /**
  * A route's filled rows (a city and at least one night), as the legs the server
@@ -29,6 +31,8 @@ export interface GenerationRequest {
     /** When they arrive and leave; the server puts them on the trip's first and last dates (lib/ai/generation-caller.ts). */
     arrival?: Arrival;
     departure?: Departure;
+    /** A long trip to one place written from facts (lib/ai/plan-engine.ts), the plan_engine draw's arm. */
+    engine?: "facts";
   };
   /** Multi-city and anchored trips come back as one merged JSON body, not a stream. */
   stream: boolean;
@@ -58,11 +62,14 @@ export function generationRequest(
     coordinates?: { latitude: number; longitude: number } | null;
     /** The place a route offered on step 1 was taken for (hooks/useMultiCityRoute.ts). */
     routeFrom?: string | null;
+    /** The plan_engine draw's arm: "facts" goes for a long trip to one place that streams, and nothing else. */
+    engine?: PlanEngine;
   }
 ): GenerationRequest {
   const { destination, startDate, endDate, budgetTier, pace, vibes, mustDos, travelStyle, tripIntent, anchors, dietary, stay } = answers;
   const isMultiCity = extra.legs.length > 1;
   const isAnchored = !isMultiCity && anchors.length > 0;
+  const fromFacts = extra.engine === "facts" && factsEngineFits(tripSpanDays(startDate, endDate), !isMultiCity && !isAnchored);
   // Ages picked before switching away from a family stay on screen, but don't go.
   const childrenAges = familyAges(tripIntent, answers.childrenAges);
   // The stay travels as its words and its place (below), which the server reads back.
@@ -100,6 +107,7 @@ export function generationRequest(
       ...(isMultiCity && extra.routeFrom ? { routeFrom: extra.routeFrom } : {}),
       ...(isArrival(answers.arrival) ? { arrival: answers.arrival } : {}),
       ...(isDeparture(answers.departure) ? { departure: answers.departure } : {}),
+      ...(fromFacts ? { engine: "facts" as const } : {}),
     },
     stream: !isMultiCity && !isAnchored,
     isMultiCity,
