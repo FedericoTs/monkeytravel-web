@@ -13,7 +13,7 @@ vi.mock("@/lib/ai/gemini-cost", () => ({ geminiCostUsd: () => 0.001 }));
 const { writeFromFacts } = await import("./write-from-facts");
 const { PartsError } = await import("./plan-in-parts");
 
-// 2027-04-12 is a Monday.
+// The trip starts on a Monday.
 const params = (over: Partial<TripCreationParams> = {}) =>
   ({ destination: "Rome, Italy", startDate: "2027-04-12", endDate: "2027-04-14", budgetTier: "balanced", pace: "moderate", vibes: ["cultural"], interests: [], ...over }) as TripCreationParams;
 const outline: OutlineDay[] = [

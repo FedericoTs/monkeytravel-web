@@ -21,7 +21,7 @@ import {
   type PlaceFacts,
 } from "./plan-from-facts";
 
-// Rome: 2027-04-12 is a Monday.
+// Rome; the trips below start on a Monday.
 const ROME = { lat: 41.8986, lng: 12.4769 };
 const MADRID = { lat: 40.4168, lng: -3.7038 };
 const place = (name: string, over: Partial<PlaceFacts> = {}): PlaceFacts => ({
