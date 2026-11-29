@@ -1,0 +1,137 @@
+/** @vitest-environment node */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { OutlineDay } from "@/lib/ai/trip-outline";
+import type { TripCreationParams } from "@/types";
+
+const generateContent = vi.fn();
+vi.mock("@/lib/ai/gemini-call", () => ({
+  genAI: { getGenerativeModel: () => ({ generateContent: (q: unknown) => generateContent(q) }) },
+  withTimeout: <T,>(p: Promise<T>) => p,
+}));
+vi.mock("@/lib/ai/gemini-cost", () => ({ geminiCostUsd: () => 0.001 }));
+
+const { writeFromFacts } = await import("./write-from-facts");
+const { PartsError } = await import("./plan-in-parts");
+
+// 2027-04-12 is a Monday.
+const params = (over: Partial<TripCreationParams> = {}) =>
+  ({ destination: "Rome, Italy", startDate: "2027-04-12", endDate: "2027-04-14", budgetTier: "balanced", pace: "moderate", vibes: ["cultural"], interests: [], ...over }) as TripCreationParams;
+const outline: OutlineDay[] = [
+  { day_number: 1, theme: "Ancient Rome", area: "Monti", places: ["Colosseum", "Roman Forum"], lunch: "La Taverna dei Fori Imperiali", dinner: "Ai Tre Scalini" },
+  { day_number: 2, theme: "Museums", area: "Prati", places: ["Museo Chiuso", "Castel Sant'Angelo"], lunch: "Da Vito e Dina", dinner: "Il Sorpasso" },
+  { day_number: 3, theme: "Old town", area: "Centro Storico", places: ["Pantheon"], lunch: "Armando al Pantheon", dinner: "Da Enzo al 29" },
+];
+const pins: Record<string, [number, number]> = {
+  Colosseum: [41.8902, 12.4922],
+  "Roman Forum": [41.8925, 12.4853],
+  "La Taverna dei Fori Imperiali": [41.8938, 12.4876],
+  "Ai Tre Scalini": [41.8952, 12.4924],
+  "Museo Chiuso": [41.9029, 12.4581],
+  "Castel Sant'Angelo": [41.9031, 12.4663],
+  "Da Vito e Dina": [41.9065, 12.4589],
+  "Il Sorpasso": [41.9089, 12.4627],
+  Pantheon: [41.8986, 12.4769],
+  "Armando al Pantheon": [41.8984, 12.4766],
+  "Da Enzo al 29": [41.8889, 12.4766],
+};
+const fact = (name: string, over: Record<string, unknown> = {}) => {
+  const eats = /taverna|scalini|vito|sorpasso|armando|enzo/i.test(name);
+  return {
+    name, spare: false, kind: eats ? "restaurant" : "sight", lat: pins[name]?.[0] ?? 41.9, lng: pins[name]?.[1] ?? 12.48, minutes: eats ? 75 : 60,
+    opens: "09:00", closes: eats ? "23:00" : "19:00", shut_weekdays: [], serves: eats ? "both" : "neither", price: eats ? 30 : 12, currency: "EUR",
+    booking: false, address: "", description: `${name}.`, tip: "", ...over,
+  };
+};
+/** The model's answer to a day's question, read from the question itself. */
+const answerFor = (question: string, change: (dayNumber: number, places: Array<Record<string, unknown>>) => Array<Record<string, unknown>> = (_, p) => p) => {
+  const dayNumber = Number(/for day (\d+) of a trip/.exec(question)?.[1]);
+  const day = outline.find((d) => d.day_number === dayNumber)!;
+  const places = change(dayNumber, [...day.places, day.lunch!, day.dinner!].map((n) => fact(n)));
+  return {
+    response: {
+      text: () => JSON.stringify({ places, ...(dayNumber === 1 ? { trip: { description: "The eternal city.", best_for: ["history"], weather_note: "Mild spring days.", highlights: ["The Colosseum at opening"], packing: ["Walking shoes"] } } : {}) }),
+      usageMetadata: {},
+    },
+  };
+};
+const run = async (p = params()) => {
+  const events: Array<{ type: string; [k: string]: unknown }> = [];
+  for await (const event of writeFromFacts(p, 3, outline, { language: "en" })) events.push(event as never);
+  return events;
+};
+
+beforeEach(() => {
+  generateContent.mockReset();
+});
+
+describe("a long trip written from facts", () => {
+  it("asks every day at once, hands the days on in order, each put in time, then the whole plan", async () => {
+    generateContent.mockImplementation(async (q: string) => answerFor(q));
+    const events = await run();
+    expect(generateContent).toHaveBeenCalledTimes(3);
+    expect(events.map((e) => e.type)).toEqual(["day", "day", "day", "done"]);
+    const days = events.filter((e) => e.type === "day").map((e) => e.day as { day_number: number; date: string; activities: Array<{ name: string; start_time: string }> });
+    expect(days.map((d) => [d.day_number, d.date])).toEqual([[1, "2027-04-12"], [2, "2027-04-13"], [3, "2027-04-14"]]);
+    expect(days[0].activities.map((a) => a.name)).toEqual(expect.arrayContaining(["Colosseum", "Roman Forum", "La Taverna dei Fori Imperiali", "Ai Tre Scalini"]));
+    expect(days.every((d) => d.activities.every((a) => /^\d{2}:\d{2}$/.test(a.start_time)))).toBe(true);
+    const done = events.at(-1) as unknown as { itinerary: { destination: Record<string, unknown>; days: unknown[]; trip_summary: Record<string, unknown> }; costUsd: number; parts: number; retries: number };
+    expect(done.itinerary.destination).toEqual({ name: "Rome", country: "Italy", description: "The eternal city.", best_for: ["history"], weather_note: "Mild spring days." });
+    expect(done.itinerary.days).toHaveLength(3);
+    expect(done.itinerary.trip_summary).toMatchObject({ currency: "EUR", highlights: ["The Colosseum at opening"], packing_suggestions: ["Walking shoes"] });
+    expect(done.itinerary.trip_summary.total_estimated_cost).toBeGreaterThan(0);
+    expect(done).toMatchObject({ costUsd: 0.003, parts: 3, retries: 0 });
+  });
+
+  it("tells each day's question the other days' places, so a spare sight is never one of them", async () => {
+    generateContent.mockImplementation(async (q: string) => answerFor(q));
+    await run();
+    const day2 = generateContent.mock.calls.map(([q]) => q as string).find((q) => q.includes("for day 2 of a trip"))!;
+    expect(day2).toContain("A spare sight is never one of these, planned on the trip's other days: Colosseum; Roman Forum; La Taverna dei Fori Imperiali; Ai Tre Scalini; Pantheon;");
+    expect(generateContent.mock.calls.filter(([q]) => (q as string).includes("describe the destination"))).toHaveLength(1);
+  });
+
+  it("moves a place shut on its day to the next day it is open on", async () => {
+    // Tuesday is day 2.
+    generateContent.mockImplementation(async (q: string) => answerFor(q, (_, places) => places.map((p) => (p.name === "Museo Chiuso" ? { ...p, shut_weekdays: [2] } : p))));
+    const days = (await run()).filter((e) => e.type === "day").map((e) => (e.day as { activities: Array<{ name: string }> }).activities.map((a) => a.name));
+    expect(days[1]).not.toContain("Museo Chiuso");
+    expect(days[2]).toContain("Museo Chiuso");
+  });
+
+  it("asks a day again once when its answer can't be read, and counts the second try", async () => {
+    let day2Tries = 0;
+    generateContent.mockImplementation(async (q: string) => {
+      if (q.includes("for day 2 of a trip") && day2Tries++ === 0) return { response: { text: () => "not json", usageMetadata: {} } };
+      return answerFor(q);
+    });
+    const done = (await run()).at(-1) as unknown as { retries: number; costUsd: number };
+    expect(day2Tries).toBe(2);
+    expect(done.retries).toBe(1);
+    expect(done.costUsd).toBeCloseTo(0.004);
+  });
+
+  it("fails the trip when a day's question fails twice, with what the answers cost", async () => {
+    generateContent.mockImplementation(async (q: string) => {
+      if (q.includes("for day 2 of a trip")) throw new Error("upstream 503");
+      return answerFor(q);
+    });
+    const handed: unknown[] = [];
+    let failure: unknown;
+    try {
+      for await (const event of writeFromFacts(params(), 3, outline, { language: "en" })) handed.push(event);
+    } catch (err) {
+      failure = err;
+    }
+    expect(handed).toHaveLength(1);
+    expect(failure).toBeInstanceOf(PartsError);
+    expect((failure as Error).message).toContain("day 2 facts: upstream 503");
+    expect((failure as InstanceType<typeof PartsError>).costUsd).toBeCloseTo(0.002);
+  });
+
+  it("plans nothing on a day the traveller isn't there for", async () => {
+    generateContent.mockImplementation(async (q: string) => answerFor(q));
+    const days = (await run(params({ arrival: { when: "night", date: "2027-04-12" } }))).filter((e) => e.type === "day").map((e) => (e.day as { activities: unknown[] }).activities);
+    expect(days[0]).toEqual([]);
+    expect(days[1].length).toBeGreaterThan(0);
+  });
+});

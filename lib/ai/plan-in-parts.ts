@@ -17,11 +17,12 @@ import { placeDays } from "@/lib/ai/server-fields";
 import { splitIntoParts, type OutlineDay } from "@/lib/ai/trip-outline";
 import { apartFromTheRest, besideOneOf, unmirroredCities } from "@/lib/ai/mirrored-cities";
 import { cityPointsFor } from "@/lib/ai/city-points";
+import { PARTS_FROM_DAYS } from "@/lib/ai/plan-engine";
 import type { SupportedLanguage } from "@/lib/ai/language";
 import type { GeneratedItinerary, ItineraryDay, TripCreationParams } from "@/types";
 
-/** Trips this long or longer are written in parts. */
-export const PARTS_FROM_DAYS = 6;
+/** Trips this long or longer are written in parts (or from facts: lib/ai/plan-engine.ts). */
+export { PARTS_FROM_DAYS };
 
 export function writesInParts(totalDays: number): boolean {
   return totalDays >= PARTS_FROM_DAYS && process.env.PLAN_IN_PARTS !== "off";

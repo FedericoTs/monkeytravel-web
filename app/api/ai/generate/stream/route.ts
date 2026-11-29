@@ -34,6 +34,8 @@ import {
 } from "@/lib/streaming/day-parser";
 import { generateTripOutline } from "@/lib/ai/trip-outline";
 import { PartsError, writeInParts, writesInParts } from "@/lib/ai/plan-in-parts";
+import { writeFromFacts } from "@/lib/ai/write-from-facts";
+import { askedEngine } from "@/lib/ai/plan-engine";
 import { generationIdOf, generationOwner, keepGeneration } from "@/lib/ai/generation-result";
 import { knownPlacesFor, knownPlacesUsed, type KnownPlace } from "@/lib/ai/known-places";
 import { keepOffClosingDays } from "@/lib/ai/closing-days";
@@ -112,6 +114,8 @@ export async function POST(request: NextRequest) {
   // "Try Different Version" (the wizard's Regenerate) asks for a NEW plan, not
   // the one on screen (lib/ai/cache-policy).
   const wantsFresh = body.fresh === true;
+  // The plan_engine draw's arm, unless the server's switch is off (lib/ai/plan-engine.ts).
+  const engine = process.env.PLAN_ENGINE === "off" ? "parts" : askedEngine(body.engine);
 
   const validation = validateTripParams(params);
   if (!validation.valid) {
@@ -156,6 +160,8 @@ export async function POST(request: NextRequest) {
     let parts = 0;
     let partRetries = 0;
     let outlineMs: number | null = null;
+    // The days were written from facts (the plan_engine draw): the plan says so, and stays out of the cache.
+    let factsWritten = false;
     let knownPlaces: KnownPlace[] = [];
 
     try {
@@ -229,7 +235,9 @@ export async function POST(request: NextRequest) {
         outlineMs = Date.now() - startTime;
         yield { type: "outline", data: { days: outline.days } };
         try {
-          for await (const out of writeInParts(params, totalDays, outline.days, {
+          // The plan_engine draw: the days from facts when the planner asked (lib/ai/plan-engine.ts).
+          const write = engine === "facts" ? writeFromFacts : writeInParts;
+          for await (const out of write(params, totalDays, outline.days, {
             language: userLanguage,
             userId: user?.id,
           })) {
@@ -238,7 +246,8 @@ export async function POST(request: NextRequest) {
               firstDayMs ??= Date.now() - startTime;
               yield { type: "day", data: out.day as unknown as import("@/lib/streaming/sse").SseDayData };
             } else {
-              finalItinerary = out.itinerary;
+              finalItinerary = engine === "facts" ? { ...out.itinerary, engine: "facts" } : out.itinerary;
+              factsWritten = engine === "facts";
               generationCost += out.costUsd;
               parts = out.parts;
               partRetries = out.retries;
@@ -478,8 +487,9 @@ export async function POST(request: NextRequest) {
       // 6b. Cache write — only when we actually generated fresh.
       // Backpacker + classic each have their own cache pool (Tier 1.2
       // migration). Fire-and-forget via waitUntil so it never blocks
-      // the complete event.
-      if (!cacheHit && mayCachePlan(finalItinerary, preflightCachedItinerary, cacheRules)) {
+      // the complete event. A plan written from facts stays out while the draw compares the ways: served from the
+      // cache, it would reach travellers in the other arm.
+      if (!cacheHit && !factsWritten && mayCachePlan(finalItinerary, preflightCachedItinerary, cacheRules)) {
         const cacheWriteItinerary = finalItinerary;
         waitUntil(
           cacheItinerary(
@@ -529,6 +539,7 @@ export async function POST(request: NextRequest) {
                 ...(firstDayMs !== null ? { first_day_ms: firstDayMs } : {}),
                 ...(parts > 0 ? { parts, outline_ms: outlineMs } : {}),
                 ...(partRetries > 0 ? { part_retries: partRetries } : {}),
+                ...(factsWritten ? { engine: "facts" } : {}),
                 ...(knownPlaces.length > 0
                   ? { known_places: knownPlaces.length, known_places_used: knownPlacesUsed(sanitized.days, knownPlaces) }
                   : {}),
