@@ -133,7 +133,7 @@ function readOutcome(input: AssistInput, obj: Record<string, unknown>, cur: stri
     asksForFreeDay(input.message) || asksForFreeDay([...(input.history ?? [])].reverse().find((t) => t.role === "user")?.text ?? ""),
   );
   const told = [input.message, ...(input.history ?? []).slice(-4).filter((t) => t.role === "user").map((t) => t.text)].join("\n");
-  const cityEdits = keepDayCities(input.days, keepSavedActivities(input.days, checked.edits, { reply, message: input.message }), told);
+  const cityEdits = keepDayCities(input.days, keepSavedActivities(input.days, checked.edits, { reply, message: input.message }, input.destination), told);
   const edits = keepDepartureTime(input.days, keepRides(input.days, cityEdits, askedNow(input), { currency: cur, language: input.locale }), input.message);
   // The other days the change concerns, past what one reply holds.
   const length = checked.tripLength ?? input.days.length;

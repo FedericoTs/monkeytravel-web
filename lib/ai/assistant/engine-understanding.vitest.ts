@@ -59,6 +59,37 @@ describe("keepSavedActivities", () => {
     expect(market.activities[0].name).toBe("Mercado do Bolhão");
   });
 
+  // Asked to add a stop to a Barcelona day, the model returned the day's first sight as "Barcelona: Sagrada Família":
+  // a new stop of that name, the kept one's photo and details lost.
+  it("keeps a saved stop the model put under the name of its place", () => {
+    const barcelona = [
+      { day_number: 1, activities: [act("Sagrada Família", "09:30", { id: "s1", type: "attraction" }), act("Lunch at Bar Mut", "13:10", { id: "s2", type: "restaurant" })] },
+    ] as unknown as ItineraryDay[];
+    const returned = (name: string) => edit(1, [name, "Lunch at Bar Mut", "Bunkers del Carmel"]);
+    for (const name of ["Barcelona: Sagrada Família", "Sagrada Família, Barcelona", "Sagrada Família (Barcelona)", "Sagrada Família - Barcelona, Spain"]) {
+      const [out] = keepSavedActivities(barcelona, [returned(name)], {}, "Barcelona, Spain");
+      expect(out.activities.map((a) => [a.name, (a as { id?: string }).id])).toEqual([["Sagrada Família", "s1"], ["Lunch at Bar Mut", "s2"], ["Bunkers del Carmel", undefined]]);
+      expect(out.activities[0].start_time).toBe("10:30");
+    }
+  });
+
+  it("reads the place of a stop's own day, so a sight of another city's name stays another sight", () => {
+    const route = [
+      { day_number: 1, city: "Florence", activities: [act("Duomo", "09:30", { id: "f1", type: "attraction" })] },
+      { day_number: 2, city: "Milan", activities: [act("Castello Sforzesco", "10:00", { id: "m1", type: "attraction" })] },
+    ] as unknown as ItineraryDay[];
+    const [out] = keepSavedActivities(route, [edit(2, ["Milan: Duomo", "Milan: Castello Sforzesco"])], {}, "Florence & Milan, Italy");
+    expect(out.activities.map((a) => [a.name, (a as { id?: string }).id])).toEqual([["Milan: Duomo", undefined], ["Castello Sforzesco", "m1"]]);
+  });
+
+  it("leaves a name whose place words are part of it, and a place given without a stop", () => {
+    const rome = [{ day_number: 3, activities: [act("Piazza Navona", "10:00", { id: "r1", type: "attraction" })] }] as unknown as ItineraryDay[];
+    const [part] = keepSavedActivities(rome, [edit(3, ["Rome: a walk through the Ghetto"])], {}, "Rome, Italy");
+    expect(part.activities[0].name).toBe("Rome: a walk through the Ghetto");
+    const [bare] = keepSavedActivities(rome, [edit(3, ["Rome"])], {}, "Rome, Italy");
+    expect(bare.activities[0].name).toBe("Rome");
+  });
+
   it("does not mistake a different place that shares a few words", () => {
     const [out] = keepSavedActivities(saved, [edit(4, ["National Gallery of Ireland"])]);
     expect(out.activities[0].name).toBe("National Gallery of Ireland");
