@@ -112,6 +112,7 @@ jobs:
             tests/e2e/users-rls-lockdown.spec.ts \
             tests/e2e/places-checked.spec.ts \
             tests/e2e/participants.spec.ts \
+            tests/e2e/invite-acceptance-rls.spec.ts \
             tests/e2e/today.spec.ts \
             tests/e2e/crew-consensus-writes.spec.ts \
             tests/e2e/itinerary-conflict.spec.ts \
