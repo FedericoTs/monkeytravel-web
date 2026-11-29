@@ -5,12 +5,15 @@ import type { TripCreationParams } from "@/types";
 
 let answer = "";
 const prompts: string[] = [];
+// What the outline's model was set up with: its answer's shape (responseSchema) among it.
+const configs: Array<{ generationConfig?: { responseSchema?: { properties: { days: { items: { required: string[] } } } } } }> = [];
 vi.mock("@/lib/ai/genai-compat", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/ai/genai-compat")>();
   return {
     ...actual,
     GoogleGenerativeAI: class {
-      getGenerativeModel() {
+      getGenerativeModel(config: (typeof configs)[number]) {
+        configs.push(config);
         return {
           generateContent: async (prompt: string) => {
             prompts.push(prompt);
@@ -53,6 +56,33 @@ describe("splitIntoParts", () => {
 });
 
 describe("generateTripOutline", () => {
+  it("asks for every day's lunch and dinner, never the same restaurant on two days, and can't be answered without them", async () => {
+    answer = JSON.stringify({ days: [1, 2, 3].map((n) => ({ ...day(n, [`Place ${n}`]), lunch: `Lunch ${n}`, dinner: `Dinner ${n}` })) });
+    await generateTripOutline(params, 3);
+    expect(prompts[0]).toContain(
+      "Give each day its lunch, near its places at midday, and its dinner, near where it ends at the local dinner hour: real restaurants open then, suited to the budget, and never the same restaurant on two days."
+    );
+    expect(configs.at(-1)?.generationConfig?.responseSchema?.properties.days.items.required).toEqual(
+      expect.arrayContaining(["lunch", "dinner"])
+    );
+  });
+
+  it("keeps each day's lunch and dinner, a restaurant named again on a later day staying on the first", async () => {
+    answer = JSON.stringify({
+      days: [
+        { ...day(1, ["Pantheon"]), lunch: "Roscioli", dinner: "Armando al Pantheon" },
+        { ...day(2, ["Colosseum"]), lunch: " Roscioli ", dinner: " Da Enzo al 29 " },
+        { ...day(3, ["Villa Borghese"]), lunch: 42, dinner: "ARMANDO AL PANTHEON" },
+      ],
+    });
+    const outline = await generateTripOutline(params, 3);
+    expect(outline?.days.map((d) => [d.lunch, d.dinner])).toEqual([
+      ["Roscioli", "Armando al Pantheon"],
+      ["", "Da Enzo al 29"],
+      ["", ""],
+    ]);
+  });
+
   it("keeps a place the model put on two days on the first one only", async () => {
     answer = JSON.stringify({ days: [day(1, ["Colosseum", "Roman Forum"]), day(2, ["colosseum!", "Pantheon"]), day(3, ["Trastevere"])] });
     const outline = await generateTripOutline(params, 3);
@@ -94,6 +124,28 @@ describe("generateTripOutline", () => {
     expect(prompts[1]).toContain("Travellers: friends travelling together.");
     await generateTripOutline(params, 3);
     expect(prompts[2]).not.toContain("Travellers:");
+    await generateTripOutline({ ...params, tripIntent: "family", childrenAges: ["under3"] }, 3);
+    expect(prompts[3]).toContain("Children's ages: under 3:");
+  });
+
+  it("outlines a special trip's evening on its day", async () => {
+    answer = JSON.stringify({ days: [day(1, ["a"]), day(2, ["b"]), day(3, ["c"])] });
+    await generateTripOutline({ ...params, tripIntent: "couple", occasion: { kind: "anniversary", date: "2027-05-02" } }, 3);
+    expect(prompts[0]).toContain("Occasion: an anniversary on day 2 (2027-05-02).");
+    await generateTripOutline(params, 3);
+    expect(prompts[1]).not.toContain("Occasion:");
+  });
+
+  it("outlines the first and last day for when they arrive and leave", async () => {
+    answer = JSON.stringify({ days: [day(1, ["a"]), day(2, ["b"]), day(3, ["c"])] });
+    await generateTripOutline(
+      { ...params, arrival: { when: "evening", date: "2027-05-01" }, departure: { when: "morning", date: "2027-05-03" } },
+      3
+    );
+    expect(prompts[0]).toContain("Travel days: They arrive on day 1 in the evening:");
+    expect(prompts[0]).toContain("They leave on the last day in the morning:");
+    await generateTripOutline(params, 3);
+    expect(prompts[1]).not.toContain("Travel days:");
   });
 
   it("outlines the days around where they're staying, when they said", async () => {

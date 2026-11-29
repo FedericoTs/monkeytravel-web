@@ -83,7 +83,9 @@
     "usageLimitDefault": "You've used your free AI generations.",
     "yourTripTo": "Your trip to",
     "kept": {
-      "yourPlans": "Your plans",
+      "planFor": "Your {place} plan",
+      "open": "Open my plan",
+      "otherPlans": "Your other plans",
       "days": "{count, plural, one {# day} other {# days}}",
       "changed": "With your changes",
       "copyLink": "Copy link",
@@ -103,7 +105,13 @@
       "emailSent": "Sent to {email}. The link opens this plan on any device.",
       "emailInvalid": "That address doesn't look right. Check it and try again.",
       "emailLimited": "Too many emails for now. Try again later, or copy the link instead.",
-      "emailFailed": "That didn't send. Try again, or copy the link instead."
+      "emailFailed": "That didn't send. Try again, or copy the link instead.",
+      "emailOfferRemind": "Not ready for an account? We can email you this plan, and remind you before the trip.",
+      "emailNoteRemind": "No account needed.",
+      "remindWeek": "Also remind me before the trip: one email a week before and one the day before. Unsubscribe anytime.",
+      "remindDay": "Also remind me the day before the trip. Unsubscribe anytime.",
+      "remindPrivacy": "Privacy",
+      "remindSent": "Sent to {email}. We'll remind you before the trip."
     },
     "draftRecovery": {
       "title": "Unsaved trip found",
@@ -128,7 +136,7 @@
       "removeCityAria": "Remove city {number}",
       "addCity": "+ Add city",
       "startDateAria": "Trip start date",
-      "nightsTotal": "{count, plural, one {# night} other {# nights}} total across your cities",
+      "daysTotal": "{count, plural, one {# day} other {# days}} across your cities",
       "endsOn": "ends {date}",
       "longTripNudge": "Planning {days} days? Trips this long usually work better as multiple stops — tap to split your route into cities."
     },
@@ -268,6 +276,24 @@
         "hint": "Name the exact places or dishes — we'll fit each one into the right day.",
         "placeholder": "e.g. Great Wall, Peking duck — press Enter to add",
         "remove": "Remove {item}"
+      },
+      "travelDays": {
+        "title": "Your first and last day",
+        "hint": "Day 1 starts when you get there, and the last day ends when you leave.",
+        "arriving": "Arriving",
+        "leaving": "Leaving",
+        "anyTime": "Any time",
+        "arrive": {
+          "morning": "In the morning",
+          "afternoon": "In the afternoon",
+          "evening": "In the evening",
+          "night": "Late at night"
+        },
+        "depart": {
+          "morning": "In the morning",
+          "afternoon": "In the afternoon",
+          "evening": "In the evening"
+        }
       }
     },
     "step3": {
@@ -287,6 +313,14 @@
       "hotels": "Hotels",
       "aiVerifiedTitle": "AI-Generated Itinerary",
       "aiVerifiedBody": "This itinerary was created by AI. Click \"More\" on any activity to see Google's photos, ratings, and price levels. We recommend double-checking opening hours before your trip.",
+      "aiVerifiedBodyRows": "This plan was created by AI. Tap a stop for its details and photos, and check opening hours before you go.",
+      "checked": {
+        "lead": "{count, plural, one {Closing days checked for your dates: # sight.} other {Closing days checked for your dates: # sights.}}",
+        "noneShut": "We found none planned on a closing day.",
+        "fixed": "{count, plural, one {# was planned on a closing day and has been fixed.} other {# were planned on a closing day and have been fixed.}}",
+        "left": "{count, plural, one {# is still on a closing day: see its note.} other {# are still on a closing day: see their notes.}}",
+        "fixedAndLeft": "{fixed, plural, one {# was planned on a closing day and has been fixed;} other {# were planned on a closing day and have been fixed;}} {left, plural, one {# still is: see its note.} other {# still are: see their notes.}}"
+      },
       "notQuiteRight": "Not quite right?",
       "viewCards": "Cards",
       "viewTimeline": "Timeline",
@@ -301,19 +335,6 @@
       "activities": "Activities",
       "pace": "Pace",
       "days": "{count, plural, one {# day} other {# days}}",
-      "sky": {
-        "about": "about {cost}",
-        "days": "Days",
-        "map": "Map",
-        "sunLine": "Sun up {sunrise}, down {sunset}.",
-        "sunUpAllDay": "The sun doesn't set today.",
-        "sunDownAllDay": "The sun doesn't rise today.",
-        "sunsetAt": "The sun sets at {time}",
-        "sunriseAt": "The sun rises at {time}",
-        "toNext": "{distance} to the next stop",
-        "bookAhead": "book ahead",
-        "endOfTrip": "That's the whole trip."
-      },
       "dayLabel": "Day {n}",
       "packingSuggestions": "Packing Suggestions",
       "dailyBudget": "Est. per person",
@@ -357,7 +378,9 @@
         "stickySaving": "Saving...",
         "stickyHint": "Your trip will be saved to your account",
         "dismiss": "Dismiss"
-      }
+      },
+      "benefitsTitle": "Take this plan on your trip",
+      "benefitsCta": "Save my trip, it's free"
     },
     "anchors": {
       "cta": "I have fixed plans (flight, wedding, hotel…)",
@@ -683,30 +706,20 @@
   },
   "editActivity": {
     "moveToDay": "Move to day",
-
     "moveToAnotherDay": "Move to another day…",
-
     "moveSheetTitle": "Move to which day?",
-
     "currentDay": "Current day",
-
     "emptyDay": "Nothing planned yet",
-
     "activityCount": "{count, plural, one {# activity} other {# activities}}",
-
     "movedToDay": "Moved to Day {day}",
     "removed": "Removed \"{name}\"",
     "regenerated": "Replaced with \"{name}\"",
     "madeRoom": "{count, plural, one {The stop after it now starts later} other {# stops after it now start later}}, to make room",
     "overlap": "Overlaps “{name}” by {duration}",
     "makeRoom": "Make room",
-
     "dropHere": "Drop here → start of Day {day}",
-
     "dropIntoEmptyDay": "Drop an activity here",
-
     "dropAtEnd": "Drop here → end of the day",
-
     "moreActions": "More actions",
     "editActivity": "Edit activity",
     "regenerateWithAI": "Regenerate with AI",
@@ -778,7 +791,15 @@
     "subtitle": "Create an account to save and access your trip anytime",
     "saving": "Saving your trip...",
     "success": "Trip saved successfully!",
-    "error": "Failed to save trip. Please try again."
+    "error": "Failed to save trip. Please try again.",
+    "keptToo": "Also kept in My Trips: {places}"
+  },
+  "keepBoth": {
+    "titleTwo": "Keep both trips",
+    "titleMany": "Keep all {count} trips",
+    "body": "Sign in free and every place you planned today stays in My Trips.",
+    "signIn": "Sign in free",
+    "notNow": "Not now"
   },
   "startOver": {
     "title": "Start Over?",
@@ -849,18 +870,6 @@
     "liveData": "Live Data",
     "rainyDays": "~{count, plural, one {# rainy day} other {# rainy days}} expected",
     "holidaysAndEvents": "Holidays & Events",
-    "suggestedVibes": "Suggested vibes for this season",
-    "vibesHint": "These are suggestions based on the season. Select your vibes in the next step.",
-    "vibeReasons": {
-      "christmas": "Perfect for Christmas markets and winter wonderland vibes",
-      "festival": "Experience local festivals and celebrations",
-      "valentine": "Ideal for romantic getaways",
-      "spring": "Cherry blossoms and spring blooms await",
-      "summer": "Great weather for outdoor activities",
-      "autumnFoodie": "Harvest season with amazing local produce",
-      "autumnRetro": "Cozy vintage cafes and autumn colors",
-      "winter": "Perfect for spa retreats and cozy escapes"
-    },
     "weatherFallback": {
       "tropicalWet": "Wet season with afternoon showers, humid",
       "tropicalDry": "Dry season with warm temperatures",

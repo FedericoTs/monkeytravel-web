@@ -311,6 +311,7 @@
     "regeneratingActivity": "Regenerando actividad con AI...",
     "savedInTrips": "{count, plural, one {En # viaje guardado} other {En # viajes guardados}}",
     "unverified": "Sin verificar en Google Maps: comprueba que esté abierto antes de ir.",
+    "pickedBy": "Elegido por {name}",
     "closedOn": "Cerrado {dates}",
     "closedMoreDays": "{count, plural, one {# día más} other {# días más}}",
     "closedSource": "Horario oficial"
@@ -1147,21 +1148,6 @@
     "shared": "Compartido"
   },
   "today": {
-    "expenses": {
-      "title": "Gastos",
-      "whoPaid": "¿Quién pagó?",
-      "amountPlaceholder": "Importe",
-      "save": "Guardar",
-      "cancel": "Cancelar",
-      "spentSoFar": "Gastado hasta ahora",
-      "youAreOwed": "Te deben {amount}",
-      "youOwe": "Debes {amount}",
-      "settledUp": "Todo saldado",
-      "paid": "pagó",
-      "splitAcross": "dividido entre {count}",
-      "remove": "Quitar",
-      "empty": "Aún no hay gastos. Toca “¿Quién pagó?” en una actividad para dividir un gasto."
-    },
     "packing": {
       "title": "¿Equipaje listo?",
       "progress": "{done}/{total} en la maleta"
@@ -1177,8 +1163,6 @@
       "doneDay": "dio por terminado el día",
       "title": "Actividad reciente",
       "join": "se apunta",
-      "expense": "pagó {amount}",
-      "expenseActivity": "pagó {amount} · {activity}",
       "justNow": "ahora mismo"
     },
     "chips": {
@@ -1211,8 +1195,7 @@
     "nothingToday": "Nada planeado para hoy.",
     "errors": {
       "failed": "No ha funcionado. Inténtalo de nuevo.",
-      "rateLimited": "Demasiados cambios seguidos. Espera un momento y vuelve a intentarlo.",
-      "amount": "Introduce un importe mayor que cero."
+      "rateLimited": "Demasiados cambios seguidos. Espera un momento y vuelve a intentarlo."
     }
   },
   "share": {
@@ -1259,7 +1242,6 @@
       "share": "Compartir",
       "copied": "Enlace copiado",
       "more": "Más",
-      "saveForLater": "Guardar para después",
       "fork": "Copiar este viaje",
       "namePrompt": "¿Tu nombre?",
       "namePlaceholder": "Para que los demás sepan que eres tú",
@@ -1282,17 +1264,27 @@
       "getsUpdates": "recibe avisos",
       "guest": "sin cuenta",
       "followingAlong": "solo sigue el viaje, no comparte gastos",
-      "notInExpensesYet": "todavía no comparte gastos",
+      "fromPublicPage": "desde la página pública",
       "remove": "Quitar",
-      "planOwnLead": "¿Vas a otro sitio?"
+      "planOwnLead": "¿Vas a otro sitio?",
+      "fit": {
+        "title": "{name} no quiere perderse",
+        "titleNoName": "Alguien que viene no quiere perderse",
+        "button": "Añadir al plan",
+        "working": "Añadiendo…",
+        "added": "Añadido al plan: {list}.",
+        "noPlace": "No hay un buen hueco en este viaje para: {list}.",
+        "failed": "No ha funcionado. Inténtalo de nuevo en un minuto.",
+        "busy": "El plan se estaba guardando. Inténtalo de nuevo.",
+        "undo": "Deshacer",
+        "undone": "Vuelto a como estaba.",
+        "undoFailed": "No se pudo deshacer: el plan ha cambiado desde entonces.",
+        "waiting": "{count, plural, one {# cosa por añadir} other {# cosas por añadir}}"
+      }
     },
     "savedHero": {
       "aiTitle": "Itinerario generado por AI",
       "aiDescription": "Este itinerario fue creado por AI. Haz clic en \"Más\" en cualquier actividad para ver las fotos, valoraciones y rangos de precio de Google, y vuelve a comprobar los horarios de apertura y la disponibilidad antes del viaje.",
-      "loveTitle": "¿Te gusta este itinerario?",
-      "loveDescription": "Guárdalo en tu cuenta y hazlo tuyo. Edita horarios, cambia actividades, añade notas y compártelo con tus compañeros de viaje.",
-      "saveButton": "Guardar en Mis Viajes",
-      "saveSubtitle": "Guarda este itinerario y personalízalo para tus fechas",
       "planOwnButton": "✨ Planifica tu propio viaje a {destination} — gratis",
       "planOwnButtonGeneric": "✨ Planifica tu propio viaje — gratis",
       "planOwnSubtitle": "Crea tu propio itinerario con AI desde cero"
@@ -2108,31 +2100,6 @@
       "saveAndContinue": "Guardar y continuar"
     }
   },
-  "referral": {
-    "title": "Invita a amigos y gana bananas",
-    "subtitle": "50 bananas por cada amigo que se una",
-    "tryAgain": "Intentar de nuevo",
-    "howItWorks": "Cómo funciona",
-    "steps": {
-      "step1": "Comparte tu enlace único con amigos",
-      "step2": "Ellos se registran y crean su primer viaje",
-      "step3": "Ganas 50 bananas para gastar en generaciones extra o cola prioritaria"
-    },
-    "yourReferralLink": "Tu enlace de referido",
-    "copy": "Copiar",
-    "copied": "¡Copiado!",
-    "shareVia": "Compartir vía",
-    "stats": {
-      "friendsJoined": "Amigos unidos",
-      "linkClicks": "Clics en el enlace"
-    },
-    "share": {
-      "twitterText": "Llevo un tiempo planificando viajes con MonkeyTravel: la AI crea un itinerario día a día en unos 30 segundos, gratis. Únete:",
-      "whatsappText": "¡Hola! Estoy usando MonkeyTravel para planificar viajes: la AI crea un itinerario completo día a día en unos 30 segundos y es gratis. Pruébalo:",
-      "emailSubject": "Te invito a MonkeyTravel",
-      "emailBody": "¡Hola!\n\nLlevo un tiempo usando MonkeyTravel para planificar viajes con AI y creo que te va a gustar.\n\nEscribe una ciudad y crea un itinerario completo día a día en unos 30 segundos: gratis, y no necesitas cuenta para probarlo.\n\n¡Buen viaje!"
-    }
-  },
   "dataExport": {
     "title": "Exportar Tus Datos",
     "description": "Descarga todos tus datos personales en formato JSON (RGPD Artículo 20).",
@@ -2144,12 +2111,6 @@
     "includes": "Incluye: Perfil, viajes, conversaciones, preferencias"
   },
   "profile": {
-    "referralShare": {
-      "title": "Únete a MonkeyTravel",
-      "text": "Únete a mí en MonkeyTravel y consigue un viaje GRATIS creado con IA. 🌴✈️",
-      "copied": "Enlace de invitación copiado",
-      "failed": "No se pudo obtener tu enlace de invitación. Inténtalo de nuevo."
-    },
     "avatarTooLarge": "Esa foto supera los 5 MB. Elige una más pequeña.",
     "avatarWrongType": "Elige una foto JPEG, PNG, WebP o GIF.",
     "avatarFailed": "No se pudo subir tu foto. Inténtalo de nuevo.",
@@ -2165,7 +2126,6 @@
     "sections": {
       "personalInfo": "Información Personal",
       "travelPreferences": "Preferencias de Viaje",
-      "referrals": "Referidos y Recompensas",
       "betaAccess": "Acceso Beta",
       "account": "Cuenta"
     },
@@ -2287,6 +2247,12 @@
       "aiPowered": "Edita y regenera cualquier día",
       "saveEdit": "Guarda y accede desde cualquier dispositivo",
       "realTime": "Comparte y vota con amigos"
+    },
+    "saveBenefits": {
+      "free": "Gratis, sin contraseña.",
+      "dayPlan": "Cada día del viaje, el plan de ese día por correo",
+      "reminders": "Avisos del tiempo y del equipaje antes de salir",
+      "group": "Tu grupo puede unirse al viaje"
     },
     "redirecting": "Redirigiendo...",
     "googleFailed": "No pudimos continuar con Google. Inténtalo de nuevo o usa tu correo.",
@@ -2501,122 +2467,6 @@
       "affiliateDisclosure": "Enlace de afiliado — podemos ganar una pequeña comisión sin coste adicional para ti."
     }
   },
-  "calendar": {
-    "downloadIcs": "Añadir al calendario",
-    "downloadIcsSubtitle": "Compatible con Apple Calendar, Google Calendar y Outlook"
-  },
-  "concierge": {
-    "triggerLabel": "Preguntar al concierge",
-    "modalTitle": "Concierge del viaje",
-    "inputLabel": "Pregunta al concierge",
-    "placeholder": "Pregunta lo que quieras sobre tu viaje — \"¿qué hay cerca del hotel del Día 3 para cenar?\", \"¿cuánto se tarda al Castello di Miramare desde la ciudad?\"",
-    "hint": "Solo lectura — no modificará tu itinerario.",
-    "send": "Preguntar",
-    "sending": "Preguntando…",
-    "thinking": "Pensando…",
-    "yourQuestion": "Preguntaste",
-    "answer": "El concierge dice",
-    "liveTripHint": "Hoy está dentro de las fechas de tu viaje — las respuestas se basan en las actividades de hoy.",
-    "errorQuota": "Límite diario de AI alcanzado. Inténtalo mañana.",
-    "errorGeneric": "No pude responder ahora. Inténtalo de nuevo en un momento.",
-    "hintEditable": "Pregunta lo que quieras — o pide un cambio y confírmalo antes de que toque tu plan.",
-    "proposalApplied": "Cambio aplicado a tu viaje.",
-    "applyError": "No se pudo aplicar el cambio. Tu viaje no ha cambiado — inténtalo de nuevo.",
-    "tryDifferentPrefill": "Propón una opción diferente.",
-    "historyToggle": "Preguntas previas al concierge",
-    "historyCount": "({count})",
-    "historyLoading": "Cargando…",
-    "historyEmpty": "Aún no hay preguntas — tus chats previos con el concierge aparecerán aquí.",
-    "historyError": "No pude cargar el historial. Inténtalo de nuevo en un momento.",
-    "historyLiveTrip": "Viaje en curso",
-    "historyLiveTripDay": "Día {day}"
-  },
-  "expenses": {
-    "title": "Gastos del viaje",
-    "emptyHint": "Registra cuánto gastas realmente",
-    "addButton": "Añadir gasto",
-    "fieldAmount": "Importe",
-    "fieldCurrency": "Moneda",
-    "fieldDate": "Fecha",
-    "fieldCategory": "Categoría",
-    "fieldDescription": "Descripción",
-    "descriptionPlaceholder": "ej. Cena en La Trattoria",
-    "category": {
-      "transport": "Transporte",
-      "accommodation": "Alojamiento",
-      "food": "Comida y bebida",
-      "activity": "Actividades",
-      "shopping": "Compras",
-      "other": "Otro"
-    },
-    "cancel": "Cancelar",
-    "save": "Guardar",
-    "saving": "Guardando…",
-    "loading": "Cargando gastos…",
-    "empty": "Aún no hay gastos registrados.",
-    "toastAdded": "Gasto añadido.",
-    "toastDeleted": "Gasto eliminado.",
-    "undo": "Deshacer",
-    "errorAmountRequired": "Introduce un importe mayor que cero.",
-    "errorAddFailed": "No se pudo añadir el gasto — inténtalo de nuevo.",
-    "errorDeleteFailed": "No se pudo eliminar el gasto — inténtalo de nuevo.",
-    "errorDeleteNotYours": "Solo puedes eliminar los gastos que añadiste tú.",
-    "errorLoadFailed": "No se pudieron cargar los gastos. Inténtalo de nuevo.",
-    "retry": "Intentar de nuevo",
-    "deleteAriaLabel": "Eliminar este gasto",
-    "amountInvalid": "Introduce un importe como {example}.",
-    "amountWhich": "¿Qué importe querías decir?",
-    "settle": {
-      "openButton": "Liquidar",
-      "title": "Liquidar cuentas",
-      "subtitleCount": "{count, plural, =1 {# transferencia por cerrar} other {# transferencias por cerrar}}",
-      "loading": "Calculando quién debe qué…",
-      "errorLoad": "No se pudieron cargar los saldos — inténtalo de nuevo.",
-      "retry": "Intentar de nuevo",
-      "empty": "¡Todo liquidado!",
-      "emptyHint": "Cada saldo de este viaje está en cero. Bien hecho.",
-      "owes": "debe a",
-      "payAction": "Pagar",
-      "guestNoPaymentLink": "No hay enlace de pago: esta persona se unió sin iniciar sesión. Págale directamente.",
-      "payComingSoon": "Pagar (próximamente)"
-    },
-    "payments": {
-      "provider": {
-        "paypal": "PayPal",
-        "venmo": "Venmo",
-        "wise": "Wise"
-      },
-      "payVia": {
-        "paypal": "Pagar con PayPal",
-        "venmo": "Pagar con Venmo",
-        "wise": "Pagar con Wise"
-      },
-      "recipientHasNoHandles": "El destinatario no ha configurado sus métodos de pago. Pídele que añada uno en Ajustes.",
-      "recipientHandlesInvalid": "Los métodos de pago del destinatario no son válidos. Pídele que los actualice en Ajustes.",
-      "settings": {
-        "title": "Métodos de pago",
-        "description": "Guarda tus usuarios de PayPal, Venmo y Wise para que tus compañeros de viaje puedan devolverte el dinero con un toque desde Liquidar cuentas.",
-        "breadcrumbProfile": "Perfil",
-        "loading": "Cargando tus métodos…",
-        "errorLoadFailed": "No se pudieron cargar tus métodos de pago. Inténtalo de nuevo.",
-        "retry": "Intentar de nuevo",
-        "save": "Guardar métodos",
-        "saving": "Guardando…",
-        "cancel": "Cancelar",
-        "toastSaved": "Métodos de pago guardados.",
-        "errorSaveFailed": "No se pudo guardar — inténtalo de nuevo.",
-        "errorTooLong": "Demasiado largo (máx. 64 caracteres).",
-        "errorInvalidHandle": "No parece un nombre de usuario válido para este servicio.",
-        "errorFixBeforeSave": "Corrige el nombre de usuario marcado antes de guardar.",
-        "help": {
-          "paypal": "Tu nombre de usuario de PayPal.me — la parte después de paypal.me/ en tu enlace. Letras, números, puntos, guiones y guiones bajos.",
-          "venmo": "Tu nombre de usuario de Venmo — la parte después de @ en tu handle. 5-30 caracteres.",
-          "wise": "Tu nombre de usuario de Wise (TransferWise), p. ej. @alyssaperez. Asegúrate de tener activada la opción 'Recibir pagos' en tu cuenta de Wise."
-        },
-        "privacyNote": "Solo los compañeros de viaje con los que compartas un gasto verán estos métodos. Nosotros nunca vemos ni procesamos los pagos — los enlaces abren directamente la app del servicio."
-      }
-    }
-  },
   "advisory": {
     "chip": "Avisos de viaje",
     "someAreas": "algunas zonas",
@@ -2703,6 +2553,10 @@
     "morning_of": {
       "heading": "Día de viaje",
       "body": "Llegó el día. Tu plan de hoy en {destination} está a un toque — ábrelo cuando necesites direcciones, horarios o saber qué sigue."
+    },
+    "need_10d": {
+      "heading": "¿Qué te falta todavía para tu viaje a {destination}?",
+      "body": "Basta con un toque. Así sabemos qué mejorar antes de tu viaje."
     },
     "needAsk": {
       "question": "Una pregunta: ¿qué te falta todavía para este viaje?",
@@ -2896,7 +2750,23 @@
     "intro": "Aquí tienes el enlace al plan que creaste. Se abre en cualquier dispositivo y se guarda durante 30 días desde la última vez que lo abras.",
     "cta": "Abrir mi plan",
     "footerReason": "Nos pediste que te lo enviáramos, y no volveremos a escribirte sobre esto.",
-    "footerLink": "Política de privacidad"
+    "footerLink": "Política de privacidad",
+    "introReminder": "Aquí tienes el enlace al plan que creaste. Se abre en cualquier dispositivo y se guarda hasta dos semanas después del viaje.",
+    "reminderLineWeek": "Te escribiremos de nuevo una semana antes del viaje y el día antes.",
+    "reminderLineDay": "Te escribiremos de nuevo el día antes del viaje.",
+    "footerReasonReminder": "Nos pediste este plan y recordatorios antes del viaje: son los únicos correos que te enviaremos.",
+    "footerLinkReminder": "Dejar de recibir recordatorios"
+  },
+  "planReminderEmail": {
+    "weekHeading": "{destination} ya se acerca",
+    "weekHeadingNoPlace": "Tu viaje ya se acerca",
+    "weekIntro": "Tu plan está listo para el viaje. Revísalo, cambia lo que quieras y reserva lo que haga falta.",
+    "dayHeading": "{destination}, mañana",
+    "dayHeadingNoPlace": "Tu viaje empieza mañana",
+    "dayIntro": "Aquí tienes tu plan para el viaje. ¡Que lo disfrutes!",
+    "cta": "Abrir mi plan",
+    "footerReason": "Nos pediste que te lo recordáramos antes de este viaje. Borramos tu dirección cuando empieza.",
+    "footerLink": "Dejar de recibir recordatorios"
   },
   "liveStats": {
     "title": "En directo desde el planificador",
@@ -2957,6 +2827,91 @@
       "title": "¡{name} te ha invitado a MonkeyTravel!",
       "description": "Planifica un viaje en grupo en unos 30 segundos. 30 itinerarios con AI al mes, gratis: sin tarjeta ni prueba.",
       "shortDescription": "Planifica un viaje en grupo en unos 30 segundos. Gratis: sin tarjeta ni prueba."
+    }
+  },
+  "story": {
+    "metaTitleGuess": "Adivina adónde va este viaje",
+    "metaTitle": "{place}, en forma de historia",
+    "metaDescription": "Tres pistas, cuatro respuestas y luego el viaje entero. Hecho con MonkeyTravel.",
+    "progress": "Parte {current} de {total}",
+    "fullPlan": "Ver el plan completo",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "guess": {
+      "title": "Adivina adónde va este viaje",
+      "lead": "Elige letras. Con {max} fallos se muestra el lugar.",
+      "hidden": "Un lugar todavía oculto",
+      "clue": "Pista {number}",
+      "clues": "Pistas",
+      "when": "{days, plural, one {Un día} other {# días}} en {month}, {where}",
+      "whenNoMonth": "{days, plural, one {Un día} other {# días}}, {where}",
+      "whenNoWhere": "{days, plural, one {Un día} other {# días}} en {month}",
+      "whenBare": "{days, plural, one {Un viaje de un día} other {Un viaje de # días}}",
+      "where": {
+        "europe": "en algún lugar de Europa",
+        "asia": "en algún lugar de Asia",
+        "africa": "en algún lugar de África",
+        "americas": "en algún lugar de América",
+        "oceania": "en algún lugar de Oceanía",
+        "atlantic": "en una isla del Atlántico",
+        "indian": "en una isla del océano Índico"
+      },
+      "see": "Ver el viaje",
+      "skip": "Saltar la adivinanza",
+      "blank": "hueco",
+      "keys": "Letras para elegir",
+      "misses": "Letras falladas: {count} de {max}",
+      "sunset": "La primera tarde, el sol se pone a las {time}.",
+      "dayTitle": "Uno de sus días se llama «{title}».",
+      "stop": "Una parada del plan: {name}.",
+      "solved": "{misses, plural, =0 {Acertaste sin fallar una sola letra.} one {Acertaste con una letra fallada.} other {Acertaste con # letras falladas.}}",
+      "lost": "Se acabaron los intentos. Es {place}.",
+      "tell": "Cuéntales cómo te fue",
+      "told": "Copiado. Pégalo para enviárselo.",
+      "tellSolved": "{misses, plural, =0 {Adiviné tu viaje sin fallar una sola letra.} one {Adiviné tu viaje con una letra fallada.} other {Adiviné tu viaje con # letras falladas.}}",
+      "tellLost": "Tu viaje me ganó: no conseguí adivinarlo."
+    },
+    "reveal": {
+      "facts": "{days, plural, one {Un día} other {# días}} y {stops, plural, one {# parada} other {# paradas}}.",
+      "factsKm": "{days, plural, one {Un día} other {# días}} y {stops, plural, one {# parada} other {# paradas}}, con unos {km} km entre ellas.",
+      "factsCities": "{days, plural, one {Un día} other {# días}}, {cities} ciudades y {stops, plural, one {# parada} other {# paradas}}.",
+      "route": "Las paradas del viaje, unidas en el orden del plan"
+    },
+    "day": {
+      "label": "Día {number}",
+      "in": "en {city}",
+      "more": "{count, plural, one {y # parada más} other {y # paradas más}}",
+      "moreDays": "{count, plural, one {Y # día más en el plan completo.} other {Y # días más en el plan completo.}}"
+    },
+    "end": {
+      "title": "¿Quieres un viaje así?",
+      "body": "Dile al planificador adónde y cuándo, y tendrás tu propio plan día a día en unos 30 segundos. Gratis y sin cuenta.",
+      "plan": "Planificar mi viaje",
+      "mineTitle": "Esto es lo que ven tus amigos",
+      "mineBody": "Publica la adivinanza en tu historia y deja que respondan, o envíales el enlace.",
+      "mineBodyPlain": "Publícalo en tu historia o envíales el enlace.",
+      "copy": "Copiar el enlace de la historia",
+      "copied": "Enlace copiado. Pégalo en un chat o en una historia."
+    },
+    "post": {
+      "guessTitle": "Adivina adónde voy",
+      "reply": "Mándame tu respuesta",
+      "planYours": "Planifica el tuyo gratis en monkeytravel.app",
+      "guess": "Publicar la adivinanza",
+      "place": "Publicar la respuesta",
+      "trip": "Publicar el viaje",
+      "preparing": "Preparando la imagen…",
+      "shared": "Tu enlace también está copiado: añádelo como sticker de enlace.",
+      "saved": "Imagen guardada. Añádela a tu historia desde tus fotos.",
+      "failed": "No se pudo crear la imagen. Inténtalo de nuevo en un momento."
+    },
+    "wayIn": {
+      "note": "¿Se lo enseñas a amigos que no van? Cuéntalo como una historia que puedan adivinar.",
+      "cta": "Ver la historia"
+    },
+    "mine": {
+      "note": "Esto es lo que ven tus amigos.",
+      "post": "Publicarlo"
     }
   }
 }

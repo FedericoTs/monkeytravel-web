@@ -263,6 +263,19 @@ describe("CSP lets session replay start its worker", () => {
   });
 });
 
+describe("CSP admits nothing of Google's sign-in scripts", () => {
+  // The box offers Google by its own button (a redirect to Google's page): no Google script, styles or calls run on
+  // the site. The frame allowance is older than that and stays.
+  it("leaves accounts.google.com out of script-src, style-src and connect-src, on rendered and prerendered pages", () => {
+    for (const name of ["script-src", "style-src", "connect-src"]) {
+      expect(directive(name).some((src) => src.includes("accounts.google.com")), name).toBe(false);
+    }
+    const prerendered = directive("script-src", "/blog", buildCspHeader("/blog", { hashes: [] }));
+    expect(prerendered.some((src) => src.includes("accounts.google.com"))).toBe(false);
+    expect(directive("frame-src")).toContain("https://accounts.google.com");
+  });
+});
+
 describe("CSP script-src lists no host the app no longer loads from", () => {
   it("leaves out Sentry's CDN: the SDK ships in the app's own chunks and fetches nothing from it", () => {
     const src = directive("script-src", "/blog", buildCspHeader("/blog", { hashes: [] }));
