@@ -265,7 +265,7 @@ Then decide:
   - ${allowanceRule(input.allowance)}
 ${
     elsewhere
-      ? `- The WHOLE trip somewhere else ("give me Málaga", "I don't want to visit Mysore", "do Porto instead", "suggest other destinations"): never rewrite the days for another place. Put the place they name in "elsewhere", or 2-3 good places when they name none, and return "edits": []. In "reply", one short line per place says why it fits, as an offer: the page plans the one they pick, for the same dates. A day trip or a stop on the way from ${input.destination} is not this: edit the days for it.
+      ? `- The WHOLE trip somewhere else ("give me Málaga", "let's go to Seville", "I don't want to visit Mysore", "do Porto instead", "suggest other destinations"): never rewrite the days for another place. Put the place they name in "elsewhere", or 2-3 good places when they name none, and return "edits": []. In "reply", one short line per place says why it fits, as an offer: the page plans the one they pick, for the same dates. A place of the same name in another state, region or country ("I meant the Paris in Texas", "not this Springfield, the one in Illinois") is another place too: it goes in "elsewhere" with its state or region in the name ("Paris, Texas"), never into the days. A day trip or a stop on the way from ${input.destination} is not this: edit the days for it.
 `
       : ""
   }${
@@ -302,7 +302,7 @@ Return STRICT JSON (no markdown) in this EXACT shape:
   "trip_length": null OR <new total number of days, only when adding or removing days>,${
     elsewhere
       ? `
-  "elsewhere": [] OR [{ "name": "city or area", "country": "its country" }] (only for the whole trip somewhere else),`
+  "elsewhere": [] OR [{ "name": "city or area, with its state or region when another place shares its name", "country": "its country" }] (only for the whole trip somewhere else),`
       : ""
   }${
     route
