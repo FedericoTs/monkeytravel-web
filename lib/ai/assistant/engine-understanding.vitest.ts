@@ -788,6 +788,21 @@ describe("buildPrompt", () => {
     expect(route).toContain(`A trip to a place nearby on one day ("make day 3 a trip to X", "trip to X on day 3") is a day trip and back, not a new stop: edit that day for it.`);
   });
 
+  // "Put Pisa as a stop on day 2" on Florence and Bologna: a stop on the way belongs to that day, though the rule
+  // for trips through several places sends a place of another city back to its own days.
+  it("keeps a stop asked for on one day, or on the way, on that day", () => {
+    const stopOnTheWay = buildPrompt({
+      message: "put Pisa as a stop on day 2",
+      destination: "Florence & Bologna",
+      tripTitle: "Italy",
+      days: [{ ...day(1, ["A"]), city: "Florence" }, { ...day(2, ["B"]), city: "Bologna" }] as ItineraryDay[],
+      locale: "en",
+      canPlanRoute: true,
+    });
+    expect(stopOnTheWay).toContain(`A place asked for as a stop on one day, or on the way between two of the trip's cities ("put X as a stop on day 2", "stop in X on the way to Y", "day 2: X, then Y"), is not a new route either: add it to that day and keep the day's city.`);
+    expect(stopOnTheWay).toContain("A stop they ask for on the way to a day's city is the exception: it stays on that day, before they arrive.");
+  });
+
   // "walk instead of driving" rewrote days for a change no edit can make: the page picks walking or a ride by
   // distance (lib/utils/travel-estimation.ts). And "we don't have a car" got "I'll keep your itinerary reliant on
   // trains…", a promise with nothing changed.

@@ -36,7 +36,7 @@ const twoCities = Array.from({ length: 14 }, (_, i) => ({
 })) as unknown as ItineraryDay[];
 const each = (...runs: Array<[string, number]>) => runs.flatMap(([city, n]) => Array.from({ length: n }, () => city));
 
-const isRouteQuestion = (req: unknown) => typeof req === "string" && req.includes("Does the message tell a different route");
+const isRouteQuestion = (req: unknown) => typeof req === "string" && req.includes("Does the message change where they stay");
 /** The route question answers `days`; the edit call moves Days 12-14's places to Lisbon in place. */
 const replies = (days: string[]) => async (req: unknown) =>
   isRouteQuestion(req)
@@ -64,9 +64,20 @@ describe("assistTrip on a route told anew", () => {
     const out = await assistTrip({ ...input, canPlanRoute: true });
     expect(out.route?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 7], ["Porto", 4], ["Lisboa", 3]]);
     expect(out.edits).toEqual([]);
+    // The route as it is stands beside the new one.
     expect(out.reply).toBe(
-      "Your new route: Lisboa (7 days) → Porto (4 days) → Lisboa (3 days). Tap the button below and I'll plan the whole trip that way, for the same dates.",
+      "Your route now: Lisboa (7 days) → Porto (7 days). New route: Lisboa (7 days) → Porto (4 days) → Lisboa (3 days). Tap the button below and I'll plan the whole trip that way, for the same dates.",
     );
+  });
+
+  // "Add a stop in Braga on day 12" read as a route with Porto gone: Porto was never named, so no route is offered
+  // and the change is the edit's to make, on that day.
+  it("offers no route when the one it reads drops a city the traveller never named", async () => {
+    generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 7], ["Braga, Portugal", 7])));
+    const out = await assistTrip({ ...input, message: "add a stop in Braga on day 12", canPlanRoute: true });
+    expect(generateContent.mock.calls.some(([req]) => isRouteQuestion(req))).toBe(true);
+    expect(out.route).toBeUndefined();
+    expect(out.reply).not.toContain("New route");
   });
 
   it("keeps the edit when the question reads no new route", async () => {
