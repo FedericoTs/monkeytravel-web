@@ -41,6 +41,8 @@ function draftTargets() {
     setMustDos: vi.fn(),
     setDietary: vi.fn(),
     setTripIntent: vi.fn(),
+    setArrival: vi.fn(),
+    setDeparture: vi.fn(),
     setChildrenAges: vi.fn(),
     setStay: vi.fn(),
     setFlexibleDates: vi.fn(),

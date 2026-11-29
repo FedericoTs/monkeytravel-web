@@ -5,7 +5,8 @@ import type { TripIntent } from "@/lib/posthog/events";
 import { dietsFrom, type Diet } from "@/lib/trips/diet";
 import { readStay } from "@/lib/trips/stay";
 import type { GeneratedItinerary, TripAnchor, TripStay, TripVibe, BudgetTier, TripPace } from "@/types";
-import { FRESH_ANSWERS, childAgeBands, isChosenTripIntent, type ChildAgeBand, type WizardAnswers } from "./answers";
+import { FRESH_ANSWERS, type WizardAnswers } from "./answers";
+import { childAgeBands, isArrival, isChosenTripIntent, isDeparture, type Arrival, type ChildAgeBand, type Departure } from "./answers";
 
 /** Where a restored draft goes: the wizard's fields, and the session tray. */
 export interface DraftTargets {
@@ -20,6 +21,8 @@ export interface DraftTargets {
   setTravelStyle: (value: "classic" | "backpacker") => void;
   setAnchors: (value: TripAnchor[]) => void;
   setTripIntent: (value: TripIntent) => void;
+  setArrival: (value: Arrival | null) => void;
+  setDeparture: (value: Departure | null) => void;
   setChildrenAges: (value: ChildAgeBand[]) => void;
   setFlexibleDates: (value: boolean) => void;
   setStay: (value: TripStay | null) => void;
@@ -44,6 +47,8 @@ export function applyAnswers(answers: WizardAnswers, to: AnswerTargets): void {
   to.setMustDos(answers.mustDos);
   to.setDietary(answers.dietary);
   to.setTripIntent(answers.tripIntent);
+  to.setArrival(answers.arrival);
+  to.setDeparture(answers.departure);
   to.setChildrenAges(answers.childrenAges);
   to.setFlexibleDates(answers.flexibleDates);
   to.setStay(answers.stay);
@@ -67,6 +72,8 @@ export function applyDraft(draft: ItineraryDraft, to: DraftTargets): void {
   if (draft.travelStyle === "backpacker") to.setTravelStyle("backpacker");
   if (draft.anchors && draft.anchors.length > 0) to.setAnchors(draft.anchors);
   if (isChosenTripIntent(draft.tripIntent)) to.setTripIntent(draft.tripIntent);
+  if (isArrival(draft.arrival)) to.setArrival(draft.arrival);
+  if (isDeparture(draft.departure)) to.setDeparture(draft.departure);
   const childrenAges = childAgeBands(draft.childrenAges);
   if (childrenAges.length > 0) to.setChildrenAges(childrenAges);
   if (draft.flexibleDates) to.setFlexibleDates(true);
@@ -88,6 +95,8 @@ export function applyDraft(draft: ItineraryDraft, to: DraftTargets): void {
       ...(Array.isArray(draft.mustDos) ? { mustDos: draft.mustDos } : {}),
       dietary: dietsFrom(draft.dietary),
       ...(isChosenTripIntent(draft.tripIntent) ? { tripIntent: draft.tripIntent } : {}),
+      ...(isArrival(draft.arrival) ? { arrival: draft.arrival } : {}),
+      ...(isDeparture(draft.departure) ? { departure: draft.departure } : {}),
       ...(childrenAges.length > 0 ? { childrenAges } : {}),
       ...(draft.flexibleDates ? { flexibleDates: true } : {}),
       ...(stay ? { stay } : {}),
@@ -123,6 +132,8 @@ export function applyKeptPlan(
   if (plan.budgetTier) to.setBudgetTier(plan.budgetTier);
   to.setTravelStyle(plan.travelStyle === "backpacker" ? "backpacker" : "classic");
   if (plan.tripIntent) to.setTripIntent(plan.tripIntent);
+  to.setArrival(plan.arrival ?? null);
+  to.setDeparture(plan.departure ?? null);
   to.setChildrenAges(plan.childrenAges ?? []);
   to.setFlexibleDates(plan.flexibleDates === true);
   to.setMustDos(plan.mustDos ?? []);
@@ -146,6 +157,8 @@ export function applyKeptPlan(
     mustDos: plan.mustDos ?? [],
     dietary: plan.dietary ?? [],
     tripIntent: plan.tripIntent ?? current.tripIntent,
+    arrival: plan.arrival ?? null,
+    departure: plan.departure ?? null,
     childrenAges: plan.childrenAges ?? [],
     flexibleDates: plan.flexibleDates === true,
     stay: plan.stay ?? null,
@@ -153,30 +166,37 @@ export function applyKeptPlan(
 }
 
 /**
+ * A session tray plan's answers: every answer the entry holds, a fresh wizard's value for those an older entry
+ * lacks.
+ */
+export function sessionTripAnswers(trip: SessionTripSnapshot): WizardAnswers {
+  return {
+    destination: trip.destination,
+    startDate: trip.startDate,
+    endDate: trip.endDate,
+    pace: trip.pace as WizardAnswers["pace"],
+    vibes: trip.vibes as TripVibe[],
+    budgetTier: trip.budgetTier as WizardAnswers["budgetTier"],
+    travelStyle: trip.travelStyle === "backpacker" ? "backpacker" : "classic",
+    anchors: trip.anchors ?? FRESH_ANSWERS.anchors,
+    mustDos: trip.mustDos ?? FRESH_ANSWERS.mustDos,
+    dietary: dietsFrom(trip.dietary),
+    tripIntent: trip.tripIntent ?? FRESH_ANSWERS.tripIntent,
+    childrenAges: childAgeBands(trip.childrenAges),
+    arrival: isArrival(trip.arrival) ? trip.arrival : null,
+    departure: isDeparture(trip.departure) ? trip.departure : null,
+    flexibleDates: trip.flexibleDates === true,
+    stay: readStay(trip.stay),
+  };
+}
+
+/**
  * Put a plan from the session tray back on screen, in place of the one there:
- * every answer the entry holds, a fresh wizard's value for those an older entry
- * lacks, no coordinates and one city. The tray has already made it current.
+ * its answers (sessionTripAnswers), no coordinates and one city. The tray has
+ * already made it current.
  */
 export function applySessionTrip(trip: SessionTripSnapshot, to: KeptPlanTargets): void {
-  applyAnswers(
-    {
-      destination: trip.destination,
-      startDate: trip.startDate,
-      endDate: trip.endDate,
-      pace: trip.pace as WizardAnswers["pace"],
-      vibes: trip.vibes as TripVibe[],
-      budgetTier: trip.budgetTier as WizardAnswers["budgetTier"],
-      travelStyle: trip.travelStyle === "backpacker" ? "backpacker" : "classic",
-      anchors: trip.anchors ?? FRESH_ANSWERS.anchors,
-      mustDos: trip.mustDos ?? FRESH_ANSWERS.mustDos,
-      dietary: dietsFrom(trip.dietary),
-      tripIntent: trip.tripIntent ?? FRESH_ANSWERS.tripIntent,
-      childrenAges: childAgeBands(trip.childrenAges),
-      flexibleDates: trip.flexibleDates === true,
-      stay: readStay(trip.stay),
-    },
-    to
-  );
+  applyAnswers(sessionTripAnswers(trip), to);
   to.setDestinationCoords(null);
   to.setMultiCityMode(false);
   to.setGeneratedItinerary(trip.itinerary);

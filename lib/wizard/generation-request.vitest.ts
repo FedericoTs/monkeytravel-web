@@ -14,6 +14,8 @@ const answers: WizardAnswers = {
   mustDos: [],
   dietary: [],
   tripIntent: "solo",
+  arrival: null,
+  departure: null,
   childrenAges: [],
   flexibleDates: false,
   stay: null,

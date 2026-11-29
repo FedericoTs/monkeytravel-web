@@ -52,6 +52,11 @@ import FinishTripEmail, {
   finishTripSubject,
   type FinishTripEmailProps,
 } from "./templates/FinishTrip";
+import PicksAddedEmail, {
+  picksAddedEmailText,
+  picksAddedSubject,
+  type PicksAddedEmailProps,
+} from "./templates/PicksAdded";
 import ParticipantPlanEmail, {
   participantPlanEmailText,
   participantPlanSubject,
@@ -63,13 +68,15 @@ import { normalizeEmailLocale, type EmailLocale } from "./copy";
 export type EmailTemplate =
   | { id: "invite"; props: InviteEmailProps }
   | { id: "vote_cast"; props: VoteCastEmailProps }
+  | { id: "picks_added"; props: PicksAddedEmailProps }
   | { id: "trip_reminder"; props: TripReminderEmailProps }
   | { id: "trip_followup"; props: TripFollowupEmailProps }
   | { id: "trip_day_digest"; props: TripDayDigestEmailProps }
   | { id: "finish_trip"; props: FinishTripEmailProps }
   | { id: "feedback_outreach"; props: FeedbackOutreachEmailProps }
   | { id: "participant_plan"; props: ParticipantPlanEmailProps }
-  | { id: "kept_plan"; props: ParticipantPlanEmailProps };
+  | { id: "kept_plan"; props: ParticipantPlanEmailProps }
+  | { id: "plan_reminder"; props: ParticipantPlanEmailProps };
 
 /** Stable outcome shape. */
 export interface SendOutcome {
@@ -182,6 +189,8 @@ export const NOTIFICATION_SETTING_KEY: Record<EmailTemplate["id"], string | null
   invite: null,
   // Vote-cast is collaboration — gated by emailNotifications + collabVotes
   vote_cast: "collabVotes",
+  // Must-dos from someone going: collaboration, the same switch as votes.
+  picks_added: "collabVotes",
   // Pre-trip cascade — gated by emailNotifications + tripReminders. The
   // tripReminders key is already populated at signup
   // (app/auth/callback/route.ts + app/[locale]/(app)/auth/signup/page.tsx);
@@ -208,6 +217,9 @@ export const NOTIFICATION_SETTING_KEY: Record<EmailTemplate["id"], string | null
   participant_plan: null,
   // Asked for: one email with a kept plan's link, to the address someone types.
   kept_plan: null,
+  // Asked for with a tick: reminders before a kept plan's trip. The tick is a row in plan_reminders, and its footer
+  // link deletes that row (lib/plans/plan-reminders.ts).
+  plan_reminder: null,
 };
 
 /**
@@ -220,13 +232,15 @@ export const NOTIFICATION_SETTING_KEY: Record<EmailTemplate["id"], string | null
 const UNSUB_KEY: Record<EmailTemplate["id"], UnsubKey | null> = {
   invite: null, // transactional — recipient may not have an account yet
   vote_cast: "collabVotes",
+  picks_added: "collabVotes",
   trip_reminder: "tripReminders",
   trip_followup: "marketingNotifications",
   trip_day_digest: "tripReminders",
   finish_trip: "marketingNotifications",
   feedback_outreach: "marketingNotifications",
   participant_plan: null, // the sender passes the guest link
-  kept_plan: null, // one email, with nothing after it to stop
+  kept_plan: null, // one email, with nothing after it to stop, or the reminders' link from the sender
+  plan_reminder: null, // the sender passes the reminder's link
 };
 
 /**
@@ -725,6 +739,12 @@ async function renderTemplate(
       );
       return { html, text, subject };
     }
+    case "picks_added": {
+      const html = await render(PicksAddedEmail(template.props));
+      const text = picksAddedEmailText(template.props);
+      const subject = picksAddedSubject(template.props.tripDestination, template.props.locale);
+      return { html, text, subject };
+    }
     case "trip_reminder": {
       // The cron route resolves the slot-specific subject in the
       // recipient's locale and passes it via props.heading — we mirror
@@ -776,7 +796,8 @@ async function renderTemplate(
       return { html, text, subject };
     }
     case "participant_plan":
-    case "kept_plan": {
+    case "kept_plan":
+    case "plan_reminder": {
       const html = await render(ParticipantPlanEmail(template.props));
       const text = participantPlanEmailText(template.props);
       const subject = participantPlanSubject(template.props);

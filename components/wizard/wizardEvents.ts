@@ -72,6 +72,16 @@ export const WIZARD_EVENT_STEPS = [
   // went out, with elapsed_ms how long it was open.
   "auth_google_pressed",
   "auth_modal_closed",
+  // Google's own one-tap prompt in the box: offered, signed in, failed. Nothing sends these any more (the box offers
+  // Google once, by its own button); they stay while the database's list of steps still holds them.
+  "auth_onetap_offered",
+  "auth_onetap_signed_in",
+  "auth_onetap_failed",
+  // The card on the plan of a visit's second place that asks a signed-out planner to sign in and keep them all
+  // (components/wizard/KeepBothCard.tsx): shown, signed in from it, or "Not now".
+  "keep_both_shown",
+  "keep_both_signed_in",
+  "keep_both_dismissed",
 ] as const;
 
 export type WizardEventStep = (typeof WIZARD_EVENT_STEPS)[number];

@@ -53,6 +53,9 @@ export interface SessionTripSnapshot {
   mustDos?: string[];
   dietary?: Diet[];
   tripIntent?: TripIntent;
+  /** When they arrive and leave, as the wizard had them (read back with isArrival / isDeparture). */
+  arrival?: string | null;
+  departure?: string | null;
   childrenAges?: ChildAgeBand[];
   flexibleDates?: boolean;
   stay?: TripStay | null;

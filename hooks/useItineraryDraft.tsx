@@ -49,6 +49,9 @@ export interface ItineraryDraft {
    * toward "unspecified" precisely where the evidence matters.
    */
   tripIntent?: ChosenTripIntent | "unspecified";
+  /** When they arrive and leave, as the wizard had them (read back with isArrival / isDeparture). */
+  arrival?: string | null;
+  departure?: string | null;
   /** A family's children's ages from step 1, read back through childAgeBands (lib/wizard/answers.ts). */
   childrenAges?: string[];
   /** Dates pencilled in rather than chosen; must survive the signup redirect like the rest. */

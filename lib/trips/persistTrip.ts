@@ -26,7 +26,7 @@ import type { PencilledDates } from "@/lib/trips/pencilled-dates";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { logWriteError } from "@/lib/supabase/log-write-error";
 import { tripSpanDays } from "@/lib/dates/iso-date";
-import { familyAges, isChosenTripIntent, type ChildAgeBand, type ChosenTripIntent } from "@/lib/wizard/answers";
+import { familyAges, isArrival, isChosenTripIntent, isDeparture, type ChildAgeBand, type ChosenTripIntent } from "@/lib/wizard/answers";
 
 export interface TripFormState {
   destination: string;
@@ -83,6 +83,9 @@ export interface TripFormState {
    * trip_intent means the user actively chose.
    */
   tripIntent?: ChosenTripIntent | "unspecified";
+  /** When they arrive and leave, when they said; written as trip_meta.arrival / departure. */
+  arrival?: string | null;
+  departure?: string | null;
   /** A family's children's ages, when they said; written as trip_meta.children_ages for a family's trip. */
   childrenAges?: ChildAgeBand[];
   /**
@@ -217,6 +220,9 @@ function buildTripRow(
     ...(isChosenTripIntent(formState.tripIntent)
       ? { trip_intent: formState.tripIntent }
       : {}),
+    // When they arrive and leave, as the plan was made for them: the first and last day.
+    ...(isArrival(formState.arrival) ? { arrival: formState.arrival } : {}),
+    ...(isDeparture(formState.departure) ? { departure: formState.departure } : {}),
     // The children's ages the plan was made for, on a family's trip only.
     ...(childrenAges.length > 0 ? { children_ages: childrenAges } : {}),
     ...(formState.flexibleDates

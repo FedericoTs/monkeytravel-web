@@ -83,7 +83,9 @@
     "usageLimitDefault": "Has usado tus generaciones de AI gratuitas.",
     "yourTripTo": "Tu viaje a",
     "kept": {
-      "yourPlans": "Tus planes",
+      "planFor": "Tu plan para {place}",
+      "open": "Abrir mi plan",
+      "otherPlans": "Tus otros planes",
       "days": "{count, plural, one {# día} other {# días}}",
       "changed": "Con tus cambios",
       "copyLink": "Copiar enlace",
@@ -103,7 +105,13 @@
       "emailSent": "Enviado a {email}. El enlace abre este plan en cualquier dispositivo.",
       "emailInvalid": "Esa dirección no parece correcta. Revísala e inténtalo de nuevo.",
       "emailLimited": "Demasiados correos por ahora. Inténtalo más tarde o copia el enlace.",
-      "emailFailed": "No se pudo enviar. Inténtalo de nuevo o copia el enlace."
+      "emailFailed": "No se pudo enviar. Inténtalo de nuevo o copia el enlace.",
+      "emailOfferRemind": "¿Aún no quieres crear una cuenta? Podemos enviarte este plan por correo y recordártelo antes del viaje.",
+      "emailNoteRemind": "No necesitas cuenta.",
+      "remindWeek": "Recuérdamelo también antes del viaje: un correo una semana antes y otro el día antes. Puedes darte de baja cuando quieras.",
+      "remindDay": "Recuérdamelo también el día antes del viaje. Puedes darte de baja cuando quieras.",
+      "remindPrivacy": "Privacidad",
+      "remindSent": "Enviado a {email}. Te lo recordaremos antes del viaje."
     },
     "draftRecovery": {
       "title": "Viaje sin guardar encontrado",
@@ -128,7 +136,7 @@
       "removeCityAria": "Eliminar ciudad {number}",
       "addCity": "+ Añadir ciudad",
       "startDateAria": "Fecha de inicio del viaje",
-      "nightsTotal": "{count, plural, one {# noche} other {# noches}} en total entre tus ciudades",
+      "daysTotal": "{count, plural, one {# día} other {# días}} entre tus ciudades",
       "endsOn": "termina el {date}",
       "longTripNudge": "¿{days} días de viaje? Los viajes tan largos suelen funcionar mejor con varias paradas: toca para dividir tu ruta en ciudades."
     },
@@ -277,6 +285,24 @@
         "hint": "Nombra los lugares o platos exactos: encajaremos cada uno en el día adecuado.",
         "placeholder": "p. ej. La Gran Muralla, pato pekinés — pulsa Intro para añadir",
         "remove": "Quitar {item}"
+      },
+      "travelDays": {
+        "title": "Tu primer y último día",
+        "hint": "El día 1 empieza cuando llegas y el último termina cuando te vas.",
+        "arriving": "Llegada",
+        "leaving": "Salida",
+        "anyTime": "Cualquier hora",
+        "arrive": {
+          "morning": "Por la mañana",
+          "afternoon": "Por la tarde",
+          "evening": "Por la noche",
+          "night": "Tarde por la noche"
+        },
+        "depart": {
+          "morning": "Por la mañana",
+          "afternoon": "Por la tarde",
+          "evening": "Por la noche"
+        }
       }
     },
     "step3": {
@@ -296,6 +322,14 @@
       "hotels": "Hoteles",
       "aiVerifiedTitle": "Itinerario generado por AI",
       "aiVerifiedBody": "Este itinerario fue creado por AI. Haz clic en \"Más\" en cualquier actividad para ver las fotos, valoraciones y niveles de precio de Google. Te recomendamos comprobar los horarios de apertura antes de tu viaje.",
+      "aiVerifiedBodyRows": "Este plan fue creado por AI. Toca una parada para ver sus detalles y fotos, y comprueba los horarios de apertura antes de ir.",
+      "checked": {
+        "lead": "{count, plural, one {Días de cierre comprobados para tus fechas: # lugar.} other {Días de cierre comprobados para tus fechas: # lugares.}}",
+        "noneShut": "No encontramos ninguno en un día de cierre.",
+        "fixed": "{count, plural, one {# estaba en un día de cierre y lo hemos corregido.} other {# estaban en un día de cierre y los hemos corregido.}}",
+        "left": "{count, plural, one {# sigue en un día de cierre: mira su nota.} other {# siguen en un día de cierre: mira sus notas.}}",
+        "fixedAndLeft": "{fixed, plural, one {# estaba en un día de cierre y lo hemos corregido;} other {# estaban en un día de cierre y los hemos corregido;}} {left, plural, one {# sigue: mira su nota.} other {# siguen: mira sus notas.}}"
+      },
       "notQuiteRight": "¿No es lo que buscabas?",
       "viewCards": "Tarjetas",
       "viewTimeline": "Cronología",
@@ -310,19 +344,6 @@
       "activities": "Actividades",
       "pace": "Ritmo",
       "days": "{count, plural, one {# día} other {# días}}",
-      "sky": {
-        "about": "unos {cost}",
-        "days": "Días",
-        "map": "Mapa",
-        "sunLine": "Sale el sol a las {sunrise} y se pone a las {sunset}.",
-        "sunUpAllDay": "Hoy el sol no se pone.",
-        "sunDownAllDay": "Hoy el sol no sale.",
-        "sunsetAt": "El sol se pone a las {time}",
-        "sunriseAt": "El sol sale a las {time}",
-        "toNext": "{distance} hasta la próxima parada",
-        "bookAhead": "reserva antes",
-        "endOfTrip": "Ese es todo el viaje."
-      },
       "dayLabel": "Día {n}",
       "packingSuggestions": "Sugerencias de equipaje",
       "dailyBudget": "Est. por persona",
@@ -345,6 +366,11 @@
       "shareCrewVotes": "{count, plural, =1 {# voto hasta ahora: mira qué eligieron} other {# votos hasta ahora: mira qué eligieron}}",
       "shareCrewMessage": "Planifiqué nuestro viaje a {destination}. Vota qué hacemos, sin crear cuenta: {url}",
       "shareAnonMessage": "Aquí tienes el plan de mi viaje a {destination}: {url}",
+      "shareCrewMessageDays": "Planifiqué nuestro viaje a {destination}:\n{days}\nVota qué hacemos, sin crear cuenta: {url}",
+      "shareAnonMessageDays": "Aquí tienes el plan de mi viaje a {destination}:\n{days}\nMíralo en el mapa y vota: {url}",
+      "shareDay": "Día {n}: {places}",
+      "shareDayInCity": "Día {n}, {city}: {places}",
+      "shareMoreDays": "{count, plural, one {y # día más} other {y # días más}}",
       "shareSendWhatsapp": "Enviar por WhatsApp",
       "shareSendNative": "Compartir",
       "twinTitle": "Ya tienes «{title}» para estas fechas",
@@ -366,7 +392,9 @@
         "stickySaving": "Guardando...",
         "stickyHint": "Tu viaje se guardará en tu cuenta",
         "dismiss": "Cerrar"
-      }
+      },
+      "benefitsTitle": "Llévate este plan a tu viaje",
+      "benefitsCta": "Guardar mi viaje, es gratis"
     },
     "anchors": {
       "cta": "Tengo planes fijos (vuelo, boda, hotel…)",
@@ -692,30 +720,20 @@
   },
   "editActivity": {
     "moveToDay": "Mover al día",
-
     "moveToAnotherDay": "Mover a otro día…",
-
     "moveSheetTitle": "¿A qué día lo movemos?",
-
     "currentDay": "Día actual",
-
     "emptyDay": "Nada planeado todavía",
-
     "activityCount": "{count, plural, one {# actividad} other {# actividades}}",
-
     "movedToDay": "Movido al día {day}",
     "removed": "Eliminada: \"{name}\"",
     "regenerated": "Cambiada por \"{name}\"",
     "madeRoom": "{count, plural, one {La parada siguiente ahora empieza más tarde} other {Las # paradas siguientes ahora empiezan más tarde}}, para hacer sitio",
     "overlap": "Se solapa con «{name}» {duration}",
     "makeRoom": "Hacer sitio",
-
     "dropHere": "Suelta aquí → inicio del día {day}",
-
     "dropIntoEmptyDay": "Suelta una actividad aquí",
-
     "dropAtEnd": "Suelta aquí → final del día",
-
     "moreActions": "Más acciones",
     "editActivity": "Editar actividad",
     "regenerateWithAI": "Regenerar con AI",
@@ -787,7 +805,15 @@
     "subtitle": "Crea una cuenta para guardar y acceder a tu viaje en cualquier momento",
     "saving": "Guardando tu viaje...",
     "success": "¡Viaje guardado exitosamente!",
-    "error": "Error al guardar el viaje. Por favor, inténtalo de nuevo."
+    "error": "Error al guardar el viaje. Por favor, inténtalo de nuevo.",
+    "keptToo": "También guardado en Mis Viajes: {places}"
+  },
+  "keepBoth": {
+    "titleTwo": "Guarda los dos viajes",
+    "titleMany": "Guarda los {count} viajes",
+    "body": "Inicia sesión gratis y cada lugar que planeaste hoy se queda en Mis Viajes.",
+    "signIn": "Iniciar sesión gratis",
+    "notNow": "Ahora no"
   },
   "startOver": {
     "title": "¿Empezar de nuevo?",
@@ -858,18 +884,6 @@
     "liveData": "Datos en vivo",
     "rainyDays": "~{count, plural, one {# día de lluvia previsto} other {# días de lluvia previstos}}",
     "holidaysAndEvents": "Festividades y eventos",
-    "suggestedVibes": "Estilos sugeridos para esta temporada",
-    "vibesHint": "Son sugerencias basadas en la temporada. Elegirás tus estilos en el siguiente paso.",
-    "vibeReasons": {
-      "christmas": "Perfecto para los mercados navideños y el ambiente invernal de cuento",
-      "festival": "Vive los festivales y celebraciones locales",
-      "valentine": "Ideal para una escapada romántica",
-      "spring": "Cerezos en flor y floraciones primaverales te esperan",
-      "summer": "Clima ideal para actividades al aire libre",
-      "autumnFoodie": "Temporada de cosecha con productos locales increíbles",
-      "autumnRetro": "Cafés vintage acogedores y colores otoñales",
-      "winter": "Perfecto para retiros de spa y escapadas acogedoras"
-    },
     "weatherFallback": {
       "tropicalWet": "Temporada de lluvias con chubascos por la tarde, húmedo",
       "tropicalDry": "Temporada seca con temperaturas cálidas",

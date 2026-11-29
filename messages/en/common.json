@@ -311,6 +311,7 @@
     "regeneratingActivity": "Regenerating activity with AI...",
     "savedInTrips": "{count, plural, one {In # saved trip} other {In # saved trips}}",
     "unverified": "Not verified on Google Maps: check it's open before you go.",
+    "pickedBy": "{name}'s pick",
     "closedOn": "Closed {dates}",
     "closedMoreDays": "{count, plural, one {# more day} other {# more days}}",
     "closedSource": "Official hours"
@@ -1147,21 +1148,6 @@
     "shared": "Shared"
   },
   "today": {
-    "expenses": {
-      "title": "Expenses",
-      "whoPaid": "Who paid?",
-      "amountPlaceholder": "Amount",
-      "save": "Save",
-      "cancel": "Cancel",
-      "spentSoFar": "Spent so far",
-      "youAreOwed": "You're owed {amount}",
-      "youOwe": "You owe {amount}",
-      "settledUp": "All settled up",
-      "paid": "paid",
-      "splitAcross": "split {count} ways",
-      "remove": "Remove",
-      "empty": "No expenses yet. Tap “Who paid?” on an activity to split a cost."
-    },
     "packing": {
       "title": "Packed?",
       "progress": "{done}/{total} packed"
@@ -1177,8 +1163,6 @@
       "doneDay": "called it a day",
       "title": "Recent activity",
       "join": "is going",
-      "expense": "paid {amount}",
-      "expenseActivity": "paid {amount} · {activity}",
       "justNow": "just now"
     },
     "chips": {
@@ -1211,8 +1195,7 @@
     "nothingToday": "Nothing planned for today.",
     "errors": {
       "failed": "That didn't work. Try again.",
-      "rateLimited": "Too many changes at once. Wait a moment and try again.",
-      "amount": "Enter an amount greater than zero."
+      "rateLimited": "Too many changes at once. Wait a moment and try again."
     }
   },
   "share": {
@@ -1259,10 +1242,13 @@
       "share": "Share",
       "copied": "Link copied",
       "more": "More",
-      "saveForLater": "Save for later",
       "fork": "Copy this trip",
       "namePrompt": "Your name?",
       "namePlaceholder": "So the others know it's you",
+      "picksPrompt": "Anything you don't want to miss?",
+      "picksPlaceholder": "A place, a dish, something to do",
+      "picksHint": "Up to three. Whoever is planning the trip can fit them in.",
+      "picksSent": "Your must-dos are with whoever is planning.",
       "emailPrompt": "Get each day's plan by email?",
       "emailPlaceholder": "you@example.com",
       "emailPurpose": "Only for this trip's daily plan. No newsletters, ever.",
@@ -1278,17 +1264,27 @@
       "getsUpdates": "gets updates",
       "guest": "no account",
       "followingAlong": "following along, not splitting costs",
-      "notInExpensesYet": "not in expenses yet",
+      "fromPublicPage": "from the public page",
       "remove": "Remove",
-      "planOwnLead": "Going somewhere else?"
+      "planOwnLead": "Going somewhere else?",
+      "fit": {
+        "title": "{name} doesn't want to miss",
+        "titleNoName": "Someone going doesn't want to miss",
+        "button": "Add to the plan",
+        "working": "Adding…",
+        "added": "Added to the plan: {list}.",
+        "noPlace": "No good place on this trip for: {list}.",
+        "failed": "That didn't work. Try again in a minute.",
+        "busy": "The plan was being saved just then. Try again.",
+        "undo": "Undo",
+        "undone": "Put back as it was.",
+        "undoFailed": "Couldn't undo: the plan has changed since.",
+        "waiting": "{count, plural, one {# must-do to add} other {# must-dos to add}}"
+      }
     },
     "savedHero": {
       "aiTitle": "AI-Generated Itinerary",
       "aiDescription": "This itinerary was created by AI. Click \"More\" on any activity to see Google's photos, ratings and price levels, and double-check opening hours and availability before your trip.",
-      "loveTitle": "Love this itinerary?",
-      "loveDescription": "Save it to your account and make it your own. Edit times, swap activities, add notes, and share with your travel companions.",
-      "saveButton": "Save to My Trips",
-      "saveSubtitle": "Save this itinerary and customize it for your dates",
       "planOwnButton": "✨ Plan your own {destination} trip — free",
       "planOwnButtonGeneric": "✨ Plan your own trip — free",
       "planOwnSubtitle": "Build your own AI itinerary from scratch"
@@ -2104,31 +2100,6 @@
       "saveAndContinue": "Save & Continue"
     }
   },
-  "referral": {
-    "title": "Invite friends, earn bananas",
-    "subtitle": "50 bananas for every friend who joins",
-    "tryAgain": "Try again",
-    "howItWorks": "How it works",
-    "steps": {
-      "step1": "Share your unique link with friends",
-      "step2": "They sign up and create their first trip",
-      "step3": "You earn 50 bananas — spend them on extra generations or priority queue"
-    },
-    "yourReferralLink": "Your referral link",
-    "copy": "Copy",
-    "copied": "Copied!",
-    "shareVia": "Share via",
-    "stats": {
-      "friendsJoined": "Friends joined",
-      "linkClicks": "Link clicks"
-    },
-    "share": {
-      "twitterText": "I've been planning trips with MonkeyTravel — the AI builds a full day-by-day itinerary in about 30 seconds, free. Join me:",
-      "whatsappText": "Hey! I've been using MonkeyTravel to plan trips — the AI builds a full day-by-day itinerary in about 30 seconds, and it's free. Try it:",
-      "emailSubject": "You're invited to MonkeyTravel",
-      "emailBody": "Hey!\n\nI've been using MonkeyTravel to plan trips with AI, and I thought you'd like it.\n\nDrop in a city and it builds a full day-by-day itinerary in about 30 seconds — free, and you don't need an account to try it.\n\nHappy travels!"
-    }
-  },
   "dataExport": {
     "title": "Export Your Data",
     "description": "Download all your personal data in JSON format (GDPR Article 20).",
@@ -2140,12 +2111,6 @@
     "includes": "Includes: Profile, trips, conversations, preferences"
   },
   "profile": {
-    "referralShare": {
-      "title": "Join MonkeyTravel",
-      "text": "Join me on MonkeyTravel and get a FREE AI-powered trip! 🌴✈️",
-      "copied": "Invite link copied",
-      "failed": "Couldn't get your invite link. Please try again."
-    },
     "avatarTooLarge": "That photo is over 5 MB. Please choose a smaller one.",
     "avatarWrongType": "Please choose a JPEG, PNG, WebP or GIF photo.",
     "avatarFailed": "Your photo couldn't be uploaded. Please try again.",
@@ -2161,7 +2126,6 @@
     "sections": {
       "personalInfo": "Personal Info",
       "travelPreferences": "Travel Preferences",
-      "referrals": "Referrals & Rewards",
       "betaAccess": "Beta Access",
       "account": "Account"
     },
@@ -2283,6 +2247,12 @@
       "aiPowered": "Edit and regenerate any day",
       "saveEdit": "Save and access from any device",
       "realTime": "Share and vote with friends"
+    },
+    "saveBenefits": {
+      "free": "Free, no password.",
+      "dayPlan": "Each trip day, that day's plan by email",
+      "reminders": "Weather and packing reminders before you go",
+      "group": "Your group can join the trip"
     },
     "redirecting": "Redirecting...",
     "googleFailed": "Couldn't continue with Google. Try again, or use your email.",
@@ -2497,122 +2467,6 @@
       "affiliateDisclosure": "Affiliate link — we may earn a small commission at no extra cost to you."
     }
   },
-  "calendar": {
-    "downloadIcs": "Add to Calendar",
-    "downloadIcsSubtitle": "Works with Apple Calendar, Google Calendar, Outlook"
-  },
-  "concierge": {
-    "triggerLabel": "Ask concierge",
-    "modalTitle": "Trip concierge",
-    "inputLabel": "Ask the concierge",
-    "placeholder": "Ask anything about your trip — \"what's near our Day 3 hotel for dinner?\", \"how long to Castello di Miramare from the city?\"",
-    "hint": "Read-only — won't change your itinerary.",
-    "send": "Ask",
-    "sending": "Asking…",
-    "thinking": "Thinking…",
-    "yourQuestion": "You asked",
-    "answer": "Concierge says",
-    "liveTripHint": "Today is in your trip window — answers ground in today's activities.",
-    "errorQuota": "Daily AI limit reached. Try again tomorrow.",
-    "errorGeneric": "Couldn't answer right now. Try again in a moment.",
-    "hintEditable": "Ask anything — or ask for a change and confirm it before it touches your plan.",
-    "proposalApplied": "Change applied to your trip.",
-    "applyError": "Couldn't apply that change. Your trip is unchanged — try again.",
-    "tryDifferentPrefill": "Propose a different option for that.",
-    "historyToggle": "Past concierge questions",
-    "historyCount": "({count})",
-    "historyLoading": "Loading…",
-    "historyEmpty": "No questions yet — your past chats with the concierge will show up here.",
-    "historyError": "Couldn't load history. Try again in a moment.",
-    "historyLiveTrip": "Live trip",
-    "historyLiveTripDay": "Day {day}"
-  },
-  "expenses": {
-    "title": "Trip expenses",
-    "emptyHint": "Track what you actually spend",
-    "addButton": "Add expense",
-    "fieldAmount": "Amount",
-    "fieldCurrency": "Currency",
-    "fieldDate": "Date",
-    "fieldCategory": "Category",
-    "fieldDescription": "Description",
-    "descriptionPlaceholder": "e.g., Dinner at La Trattoria",
-    "category": {
-      "transport": "Transport",
-      "accommodation": "Stay",
-      "food": "Food & drink",
-      "activity": "Activities",
-      "shopping": "Shopping",
-      "other": "Other"
-    },
-    "cancel": "Cancel",
-    "save": "Save",
-    "saving": "Saving…",
-    "loading": "Loading expenses…",
-    "empty": "No expenses logged yet.",
-    "toastAdded": "Expense added.",
-    "toastDeleted": "Expense removed.",
-    "undo": "Undo",
-    "errorAmountRequired": "Enter an amount greater than zero.",
-    "errorAddFailed": "Couldn't add the expense — try again.",
-    "errorDeleteFailed": "Couldn't delete the expense — try again.",
-    "errorDeleteNotYours": "You can only remove expenses you added.",
-    "errorLoadFailed": "Could not load expenses. Try again.",
-    "retry": "Try again",
-    "deleteAriaLabel": "Delete this expense",
-    "amountInvalid": "Enter an amount like {example}.",
-    "amountWhich": "Which amount did you mean?",
-    "settle": {
-      "openButton": "Settle up",
-      "title": "Settle Up",
-      "subtitleCount": "{count, plural, =1 {# transfer to close out} other {# transfers to close out}}",
-      "loading": "Calculating who owes what…",
-      "errorLoad": "Couldn't load settlements — try again.",
-      "retry": "Try again",
-      "empty": "All settled up!",
-      "emptyHint": "Every balance on this trip is even. Nice work.",
-      "owes": "owes",
-      "payAction": "Pay",
-      "guestNoPaymentLink": "No payment link: they joined without signing in. Pay them directly.",
-      "payComingSoon": "Pay (coming soon)"
-    },
-    "payments": {
-      "provider": {
-        "paypal": "PayPal",
-        "venmo": "Venmo",
-        "wise": "Wise"
-      },
-      "payVia": {
-        "paypal": "Pay via PayPal",
-        "venmo": "Pay via Venmo",
-        "wise": "Pay via Wise"
-      },
-      "recipientHasNoHandles": "Recipient hasn't set payment handles. Ask them to add one in Settings.",
-      "recipientHandlesInvalid": "Recipient's payment handles aren't valid. Ask them to update them in Settings.",
-      "settings": {
-        "title": "Payment handles",
-        "description": "Save your PayPal, Venmo, and Wise usernames so trip mates can pay you back with one tap from the Settle Up view.",
-        "breadcrumbProfile": "Profile",
-        "loading": "Loading your handles…",
-        "errorLoadFailed": "Could not load your payment handles. Try again.",
-        "retry": "Try again",
-        "save": "Save handles",
-        "saving": "Saving…",
-        "cancel": "Cancel",
-        "toastSaved": "Payment handles saved.",
-        "errorSaveFailed": "Couldn't save — try again.",
-        "errorTooLong": "Too long (max 64 characters).",
-        "errorInvalidHandle": "That doesn't look like a valid handle for this provider.",
-        "errorFixBeforeSave": "Fix the highlighted handle before saving.",
-        "help": {
-          "paypal": "Your PayPal.me username — the part after paypal.me/ in your link. Letters, numbers, dots, dashes, underscores.",
-          "venmo": "Your Venmo username — the part after @ in your Venmo handle. 5-30 characters.",
-          "wise": "Your Wise (TransferWise) username, e.g. @alyssaperez. Make sure 'Get paid' is enabled in your Wise account."
-        },
-        "privacyNote": "Only trip members you share an expense with can see these handles. We never see or process the payments — links open the provider's app directly."
-      }
-    }
-  },
   "advisory": {
     "chip": "Travel advice",
     "someAreas": "some areas",
@@ -2699,6 +2553,10 @@
     "morning_of": {
       "heading": "Travel day",
       "body": "Today's the day. Your {destination} plan for today is one tap away — open it whenever you need directions, today's stops, or what's next."
+    },
+    "need_10d": {
+      "heading": "What do you still need for your trip to {destination}?",
+      "body": "One tap is enough. It tells us what to make better before your trip."
     },
     "needAsk": {
       "question": "One question: what do you still need for this trip?",
@@ -2892,7 +2750,23 @@
     "intro": "Here's the link to the plan you made. It opens on any device and stays for 30 days after you last open it.",
     "cta": "Open my plan",
     "footerReason": "You asked us to send this, and we won't email you again about it.",
-    "footerLink": "Privacy policy"
+    "footerLink": "Privacy policy",
+    "introReminder": "Here's the link to the plan you made. It opens on any device, and it stays until two weeks after your trip.",
+    "reminderLineWeek": "We'll email you again a week before your trip, and the day before.",
+    "reminderLineDay": "We'll email you again the day before your trip.",
+    "footerReasonReminder": "You asked for this plan and for reminders before the trip: they're the only emails we'll send you.",
+    "footerLinkReminder": "Stop the reminders"
+  },
+  "planReminderEmail": {
+    "weekHeading": "{destination} is coming up",
+    "weekHeadingNoPlace": "Your trip is coming up",
+    "weekIntro": "Your plan is ready for the trip. Look it over, change what you like, and book what needs booking.",
+    "dayHeading": "{destination} tomorrow",
+    "dayHeadingNoPlace": "Your trip starts tomorrow",
+    "dayIntro": "Here's your plan for the trip. Have a wonderful time.",
+    "cta": "Open my plan",
+    "footerReason": "You asked us to remind you before this trip. We delete your address once it begins.",
+    "footerLink": "Stop the reminders"
   },
   "liveStats": {
     "title": "Live from the planner",
@@ -2953,6 +2827,91 @@
       "title": "{name} invited you to MonkeyTravel!",
       "description": "Plan a trip together in about 30 seconds. 30 AI-planned itineraries a month, free — no card, no trial.",
       "shortDescription": "Plan a trip together in about 30 seconds. Free — no card, no trial."
+    }
+  },
+  "story": {
+    "metaTitleGuess": "Guess where this trip goes",
+    "metaTitle": "{place}, told as a story",
+    "metaDescription": "Three clues, four answers, then the whole trip. Made with MonkeyTravel.",
+    "progress": "Part {current} of {total}",
+    "fullPlan": "See the full plan",
+    "next": "Next",
+    "back": "Back",
+    "guess": {
+      "title": "Guess where this trip goes",
+      "lead": "Pick letters. {max} wrong ones and the place is shown.",
+      "hidden": "A place still hidden",
+      "clue": "Clue {number}",
+      "clues": "Clues",
+      "when": "{days, plural, one {One day} other {# days}} in {month}, {where}",
+      "whenNoMonth": "{days, plural, one {One day} other {# days}}, {where}",
+      "whenNoWhere": "{days, plural, one {One day} other {# days}} in {month}",
+      "whenBare": "{days, plural, one {A one-day trip} other {A trip of # days}}",
+      "where": {
+        "europe": "somewhere in Europe",
+        "asia": "somewhere in Asia",
+        "africa": "somewhere in Africa",
+        "americas": "somewhere in the Americas",
+        "oceania": "somewhere in Oceania",
+        "atlantic": "on an island in the Atlantic",
+        "indian": "on an island in the Indian Ocean"
+      },
+      "see": "See the trip",
+      "skip": "Skip the guess",
+      "blank": "blank",
+      "keys": "Letters to pick",
+      "misses": "Wrong letters: {count} of {max}",
+      "sunset": "On the first evening the sun sets at {time}.",
+      "dayTitle": "One of its days is called “{title}”.",
+      "stop": "One stop on the plan: {name}.",
+      "solved": "{misses, plural, =0 {You got it without one wrong letter.} one {You got it with one wrong letter.} other {You got it with # wrong letters.}}",
+      "lost": "Out of tries. It's {place}.",
+      "tell": "Tell them how you did",
+      "told": "Copied. Paste it to them.",
+      "tellSolved": "{misses, plural, =0 {I guessed your trip without one wrong letter.} one {I guessed your trip with one wrong letter.} other {I guessed your trip with # wrong letters.}}",
+      "tellLost": "Your trip beat me: I couldn't guess it."
+    },
+    "reveal": {
+      "facts": "{days, plural, one {One day} other {# days}} and {stops, plural, one {# stop} other {# stops}}.",
+      "factsKm": "{days, plural, one {One day} other {# days}} and {stops, plural, one {# stop} other {# stops}}, about {km} km between them.",
+      "factsCities": "{days, plural, one {One day} other {# days}}, {cities} cities and {stops, plural, one {# stop} other {# stops}}.",
+      "route": "The trip's stops, joined in the order of the plan"
+    },
+    "day": {
+      "label": "Day {number}",
+      "in": "in {city}",
+      "more": "{count, plural, one {and # more stop} other {and # more stops}}",
+      "moreDays": "{count, plural, one {And # more day in the full plan.} other {And # more days in the full plan.}}"
+    },
+    "end": {
+      "title": "Want a trip like this?",
+      "body": "Tell the planner where and when, and get your own day-by-day plan in about 30 seconds. Free, no account needed.",
+      "plan": "Plan my trip",
+      "mineTitle": "This is what your friends see",
+      "mineBody": "Post the guess to your story and let them answer, or send them the link.",
+      "mineBodyPlain": "Post it to your story, or send them the link.",
+      "copy": "Copy the story link",
+      "copied": "Link copied. Paste it in a chat or a story."
+    },
+    "post": {
+      "guessTitle": "Guess where I'm going",
+      "reply": "Send me your guess",
+      "planYours": "Plan yours free at monkeytravel.app",
+      "guess": "Post the guess",
+      "place": "Post the answer",
+      "trip": "Post the trip",
+      "preparing": "Preparing the image…",
+      "shared": "Your link is copied too: add it as a link sticker.",
+      "saved": "Image saved. Add it to your story from your photos.",
+      "failed": "The image couldn't be made. Try again in a moment."
+    },
+    "wayIn": {
+      "note": "Showing it to friends who aren't coming? Tell it as a story they can guess.",
+      "cta": "See the story"
+    },
+    "mine": {
+      "note": "This is what your friends see.",
+      "post": "Post it"
     }
   }
 }

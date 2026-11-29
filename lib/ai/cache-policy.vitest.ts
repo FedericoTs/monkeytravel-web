@@ -9,6 +9,10 @@ const trip = (over: Partial<TripCreationParams> = {}) =>
 
 describe("cachePolicy", () => {
   // The shared pool is keyed without dates: a plan told the Christmas markets are open would answer a July trip.
+  it("counts a route city told when its ride gets in as tailored: the shared plans have no arrival", () => {
+    expect(cachePolicy(trip({ arrivesBy: { from: "London", mode: "train", at: "13:15" } }), false, 3).tailored).toBe(true);
+  });
+
   it("counts a plan told what's on at its dates as tailored", () => {
     expect(cachePolicy(trip({ whatsOn: ["Christmas markets are open."] }), false, 3).tailored).toBe(true);
     expect(cachePolicy(trip({ whatsOn: [] }), false, 3).tailored).toBe(false);
@@ -19,6 +23,15 @@ describe("cachePolicy", () => {
     expect(cachePolicy(trip({ mustDos: ["Belém Tower"] }), false, 3).tailored).toBe(true);
     expect(cachePolicy(trip({ profilePreferences: { dietaryPreferences: ["vegan"] } }), false, 3).tailored).toBe(true);
     expect(cachePolicy(trip({ mustDos: [], profilePreferences: { dietaryPreferences: [] } }), false, 3).tailored).toBe(false);
+  });
+
+  it("counts a plan for when they arrive or leave as tailored", () => {
+    expect(cachePolicy(trip({ arrival: { when: "evening", date: "2026-11-01" } }), false, 3).tailored).toBe(true);
+    expect(cachePolicy(trip({ departure: { when: "morning", date: "2026-11-03" } }), false, 3).tailored).toBe(true);
+  });
+
+  it("counts a special trip as tailored", () => {
+    expect(cachePolicy(trip({ occasion: { kind: "birthday", date: "2026-11-02" } }), false, 3).tailored).toBe(true);
   });
 
   it("counts a plan shaped by who's coming as tailored", () => {

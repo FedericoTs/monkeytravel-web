@@ -13,7 +13,7 @@ import { isIsoDate } from "@/lib/trips/anonymous-share";
 import { MAX_TRIP_DAYS_MULTI, MUST_DOS_MAX, MUST_DO_MAX_LENGTH, VIBES_MAX } from "@/lib/trips/request-limits";
 import { dietsFrom, type Diet } from "@/lib/trips/diet";
 import { readStay } from "@/lib/trips/stay";
-import { familyAges, isChosenTripIntent, type ChildAgeBand, type ChosenTripIntent } from "@/lib/wizard/answers";
+import { familyAges, isArrival, isChosenTripIntent, isDeparture, type Arrival, type ChildAgeBand, type ChosenTripIntent, type Departure } from "@/lib/wizard/answers";
 
 
 export interface KeptPlan {
@@ -26,6 +26,9 @@ export interface KeptPlan {
   budgetTier?: BudgetTier;
   travelStyle?: "classic" | "backpacker";
   tripIntent?: ChosenTripIntent;
+  /** When they arrive on the first day and leave on the last, when they said. */
+  arrival?: Arrival;
+  departure?: Departure;
   /** A family's children's ages, when they said. */
   childrenAges?: ChildAgeBand[];
   flexibleDates?: boolean;
@@ -137,6 +140,8 @@ export function parseKeptPlan(input: unknown): KeptPlan | null {
     ...(budgetTier ? { budgetTier } : {}),
     ...(input.travelStyle === "backpacker" || input.travelStyle === "classic" ? { travelStyle: input.travelStyle } : {}),
     ...(isChosenTripIntent(input.tripIntent) ? { tripIntent: input.tripIntent } : {}),
+    ...(isArrival(input.arrival) ? { arrival: input.arrival } : {}),
+    ...(isDeparture(input.departure) ? { departure: input.departure } : {}),
     ...(childrenAges.length > 0 ? { childrenAges } : {}),
     ...(input.flexibleDates === true ? { flexibleDates: true } : {}),
     ...(mustDos?.length ? { mustDos } : {}),
