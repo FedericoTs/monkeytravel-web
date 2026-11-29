@@ -59,6 +59,9 @@ test.describe("Unsubscribe API — token validation @prod", () => {
       },
     });
     expect(res.status()).toBe(400);
+    // Refused for its signature. An app with no signing secret refuses every
+    // token before it compares one, and this would pass with nothing checked.
+    expect((await res.json()).error).toMatch(/signature/);
   });
 
   test("GET /api/unsubscribe without token returns 400", async ({
