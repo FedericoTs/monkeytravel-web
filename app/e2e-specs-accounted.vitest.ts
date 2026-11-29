@@ -16,7 +16,6 @@ const NOT_IN_CI: Record<string, string> = {
   "email-invites.spec.ts": "reads production",
   "save-auth-wall.spec.ts": "makes a real plan, which spends on the model",
   "streaming-generation.spec.ts": "makes a real plan, which spends on the model",
-  "wizard-mobile.spec.ts": "makes a real plan, which spends on the model",
 };
 
 const root = process.cwd();
