@@ -3,8 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ItineraryDay } from "@/types";
 
 const generateContent = vi.fn();
+const modelAsked = vi.fn();
 vi.mock("@/lib/ai/gemini-call", () => ({
-  genAI: { getGenerativeModel: () => ({ generateContent: (prompt: unknown) => generateContent(prompt) }) },
+  genAI: {
+    getGenerativeModel: (params: unknown) => {
+      modelAsked(params);
+      return { generateContent: (prompt: unknown) => generateContent(prompt) };
+    },
+  },
   withTimeout: <T,>(p: Promise<T>) => p,
 }));
 vi.mock("@/lib/ai/gemini-cost", () => ({ geminiCostUsd: () => 0.0004, recordGeminiUsage: () => {} }));
@@ -18,12 +24,14 @@ const trip = Array.from({ length: 14 }, (_, i) => ({
   city: i < 7 ? "Lisboa" : "Porto",
   activities: [],
 })) as unknown as ItineraryDay[];
-const answer = (days: unknown) => ({ response: { text: () => JSON.stringify({ days }), usageMetadata: {} } });
+/** The model's answer: what the message is about (nights that change, unless said otherwise), then the days. */
+const answer = (days: unknown, about: unknown = "stays") => ({ response: { text: () => JSON.stringify({ about, days }), usageMetadata: {} } });
 const each = (...runs: Array<[string, number]>) => runs.flatMap(([city, n]) => Array.from({ length: n }, () => city));
 
 beforeEach(() => {
   process.env.GOOGLE_AI_API_KEY = "test-key";
   generateContent.mockReset();
+  modelAsked.mockReset();
 });
 afterEach(() => {
   delete process.env.GOOGLE_AI_API_KEY;
@@ -38,22 +46,28 @@ describe("the question about the route", () => {
     expect(q).toContain("Google Maps names it in Portuguese");
   });
 
-  // "Make day 3 trip to X" on a trip through several places came back as a new route with X as a stop, and the
-  // whole plan was made again.
-  it("reads a trip to a place nearby on one day as a day trip, not a new route", () => {
-    expect(routeQuestion("make day 3 a trip to Sintra", trip, "2027-03-10")).toContain(
-      'A trip to a place nearby on one day ("make day 3 a trip to X", "trip to X on day 3", "change day 2 to a trip from the city to X") is a day trip and back: that day stays in its city.',
+  // A stop, a visit or a day trip asked for on one day came back as a new route with the place as a city of the
+  // trip, and the whole plan was offered anew. Asked only for each day's city, a day with a stop in a place read as
+  // a night there: the question says first what the message is about, and a stop is not a night.
+  it("asks first what the message is about: nights that change, a place for a day, or anything else", () => {
+    const q = routeQuestion("aggiungi una tappa a Pisa il giorno 2", trip, "2027-03-10", "it");
+    expect(q).toContain("The city they sleep in on each day now:");
+    expect(q).toContain('First say what the message is about ("about"):');
+    expect(q).toContain('- "stays": the message itself says the nights change.');
+    expect(q).toContain(
+      '- "visit": it names a place for a day with none of that: something to see, visit, pass through or stop at ("a stop in X on day 2", "visit X on day 3", "stop in X on the way to Y", "day 2: X, then Y"), or a day trip ("make day 3 a trip to X"). A stop is not a night: they go there and sleep where they did.',
     );
+    expect(q).toContain('- "other": anything else. Sights, meals, times, the hour they arrive or leave, a question.');
+    // The days come after, and only for nights that change.
+    expect(q.indexOf('Then "days": for "stays"')).toBeGreaterThan(q.indexOf('- "other"'));
+    expect(q).toContain('For "visit" and "other", no days.');
   });
 
-  // "Put Pisa as a stop on day 2" on Florence and Bologna came back as Florence, then Pisa. Asked which city each
-  // day "is in", a day with a stop in Pisa read as a day in Pisa: the question is about where they sleep.
-  it("asks where they stay, and reads a stop asked for on one day or on the way as that day's stop", () => {
-    const q = routeQuestion("metti pisa come tappa nel giorno 2", trip, "2027-03-10", "it");
-    expect(q).toContain("The city they stay in on each day now (where they sleep that night):");
-    expect(q).toContain("Does the message change where they stay");
-    expect(q).toContain(
-      'A place asked for as a stop on one day, or on the way between two of the trip\'s cities ("put X as a stop on day 2", "stop in X on the way to Y", "day 2: X, then Y"), is that day\'s stop, not a new route: they sleep where they did and no city is dropped.',
+  // A city of the trip written the message's way ("Florencia" for the plan's Florence) read as a city gone and
+  // another one come.
+  it("asks for the trip's cities as the plan writes them, whatever the message calls them", () => {
+    expect(routeQuestion("una noche menos en Lisboa", trip, "2027-03-10", "es")).toContain(
+      "write a city of the trip the way the list above does, whatever the message calls it",
     );
   });
 
@@ -87,7 +101,34 @@ describe("askForRoute", () => {
     expect(out.costUsd).toBeGreaterThan(0);
   });
 
-  // The answer to "put Pisa as a stop on day 2" on Florence and Bologna, when the question still reads it as a route.
+  // The model that tells a place asked for on a day from a night there, saying which it is before any day.
+  it("asks the route-reading model, which says what the message is about before the days", async () => {
+    generateContent.mockResolvedValueOnce(answer([]));
+    await askForRoute({ message: "add Sintra to day 3", days: trip });
+    const asked = modelAsked.mock.calls[0][0] as { model: string; generationConfig: { temperature: number; responseSchema: { required: string[]; propertyOrdering: string[]; properties: { about: { enum: string[] } } } } };
+    expect(asked.model).toBe("gemini-3.6-flash");
+    expect(asked.generationConfig.temperature).toBe(0);
+    expect(asked.generationConfig.responseSchema.propertyOrdering).toEqual(["about", "days"]);
+    expect(asked.generationConfig.responseSchema.required).toEqual(["about", "days"]);
+    expect(asked.generationConfig.responseSchema.properties.about.enum).toEqual(["stays", "visit", "other"]);
+  });
+
+  // Days written for a message the model itself calls a visit: a stop on a day, with the place put on that day.
+  it("offers a route only for a message about nights that change, whatever days come with it", async () => {
+    const withSintra = each(["Lisboa, Portugal", 2], ["Sintra, Portugal", 1], ["Lisboa, Portugal", 4], ["Porto, Portugal", 7]);
+    generateContent.mockResolvedValueOnce(answer(withSintra, "visit"));
+    expect((await askForRoute({ message: "add a stop in Sintra on day 3", days: trip })).route).toEqual([]);
+    generateContent.mockResolvedValueOnce(answer(withSintra, "other"));
+    expect((await askForRoute({ message: "we land at 2am on the first day", days: trip })).route).toEqual([]);
+    // An answer that doesn't say is not one about nights.
+    generateContent.mockResolvedValueOnce({ response: { text: () => JSON.stringify({ days: withSintra }), usageMetadata: {} } });
+    expect((await askForRoute({ message: "add a stop in Sintra on day 3", days: trip })).route).toEqual([]);
+    generateContent.mockResolvedValueOnce(answer(withSintra, "stays"));
+    const told = await askForRoute({ message: "we sleep in Sintra on day 3", days: trip });
+    expect(told.route.map((s) => [s.name, s.days])).toEqual([["Lisboa", 2], ["Sintra", 1], ["Lisboa", 4], ["Porto", 7]]);
+  });
+
+  // A stop asked for on day 2 of Florence and Bologna, when the model still reads it as nights that change.
   it("offers nothing when the route it reads drops a city the traveller never named", async () => {
     const tuscany = [
       { day_number: 1, date: "2027-04-10", city: "Florence", activities: [] },
@@ -95,7 +136,7 @@ describe("askForRoute", () => {
     ] as unknown as ItineraryDay[];
     const toPisa = answer(["Florence, Italia", "Pisa, Italia"]);
     generateContent.mockResolvedValueOnce(toPisa);
-    expect((await askForRoute({ message: "Metti pisa come tappa nel giorno 2", days: tuscany })).route).toEqual([]);
+    expect((await askForRoute({ message: "Aggiungi una tappa a Pisa il giorno 2", days: tuscany })).route).toEqual([]);
     // Named, it is theirs to drop.
     generateContent.mockResolvedValueOnce(toPisa);
     const told = await askForRoute({ message: "Il giorno 2 dormiamo a Pisa invece che a Bologna", days: tuscany });

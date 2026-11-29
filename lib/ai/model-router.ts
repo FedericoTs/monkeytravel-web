@@ -23,6 +23,7 @@
  *   dinners                     | gemini-3.5-flash-lite  | A real restaurant for a full day the plan left without dinner
  *   transfers                   | gemini-3.5-flash-lite  | How travellers make each hop of a trip through several cities
  *   route-plan                  | gemini-3.5-flash-lite  | The bases of a trip typed as a whole country or region
+ *   route-reading               | gemini-3.6-flash       | Whether a message to the assistant tells a new route
  *
  * Env override:
  *   GEMINI_MODEL_OVERRIDE — when set, ALL purposes resolve to that model.
@@ -47,7 +48,8 @@ export type GeminiPurpose =
   | "closed-swaps"
   | "dinners"
   | "transfers"
-  | "route-plan";
+  | "route-plan"
+  | "route-reading";
 
 export type GeminiModelId =
   | "gemini-2.5-flash"
@@ -89,6 +91,11 @@ const PURPOSE_TO_MODEL: Record<GeminiPurpose, GeminiModelId> = {
   // The bases of a trip typed as a whole country or region, in order with their
   // days (lib/ai/route-plan.ts): the plans' own model knows the usual routes.
   "route-plan": "gemini-3.5-flash-lite",
+  // Whether a message tells a trip through several cities a new route
+  // (lib/ai/assistant/route-reading.ts): the lite model reads a place asked for
+  // on a day ("add Pisa to day 3") as a night there, this one tells them apart.
+  // One short question, asked only on those trips, so its price barely counts.
+  "route-reading": "gemini-3.6-flash",
 };
 
 const ALLOWED_OVERRIDES = new Set<string>([
