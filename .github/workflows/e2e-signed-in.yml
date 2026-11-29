@@ -47,6 +47,8 @@ jobs:
       NEXT_PUBLIC_EXP_SAVE_BOX_BENEFITS: "off"
       NEXT_PUBLIC_EXP_PHONE_PLAN_ROWS: "off"
       NEXT_PUBLIC_EXP_STORY_WAY_IN: "off"
+      # The fixture account that is the admin here (scripts/e2e-fixtures.mts); the others are not.
+      ADMIN_EMAILS: mt-e2e+test-voter@test.local
     steps:
       - uses: actions/checkout@v7
       - name: Supabase CLI
@@ -104,6 +106,7 @@ jobs:
             tests/e2e/key-flows.spec.ts \
             tests/e2e/move-between-days.spec.ts \
             tests/e2e/offline-trip.spec.ts \
+            tests/e2e/users-rls-lockdown.spec.ts \
             tests/e2e/places-checked.spec.ts \
             tests/e2e/participants.spec.ts \
             tests/e2e/today.spec.ts \
@@ -124,6 +127,7 @@ jobs:
           BASE_URL: http://localhost:3000
           KEY_FLOWS_AUTH_STATE: .auth/owner.json
           KEY_FLOWS_MATE_STATE: .auth/mate.json
+          KEY_FLOWS_ADMIN_STATE: .auth/voter.json
           # Signup and password reset mail goes to the local stack's Mailpit,
           # not to production's email quota.
           KEY_FLOWS_ALLOW_SIGNUP: "1"
