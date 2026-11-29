@@ -149,6 +149,9 @@ describe("what the field accepts", () => {
     const input = screen.getByLabelText("magicLink.codePrompt") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "Or enter this code: 123456" } });
     expect(input.value).toBe("123456");
+    // A length limit on the field makes a browser cut the paste at six characters ("Or ent") before the digits are
+    // picked out, and a change event set by a test never shows it: the field must carry none.
+    expect(input.hasAttribute("maxlength")).toBe(false);
   });
 
   it("will not submit a half-typed code", async () => {
