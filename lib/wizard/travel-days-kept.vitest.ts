@@ -53,6 +53,7 @@ function targets() {
     setMustDos: vi.fn(),
     setDietary: vi.fn(),
     setTripIntent: vi.fn(),
+    setChildrenAges: vi.fn(),
     setArrival: vi.fn(),
     setDeparture: vi.fn(),
     setStay: vi.fn(),

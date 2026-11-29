@@ -43,6 +43,7 @@ function draftTargets() {
     setTripIntent: vi.fn(),
     setArrival: vi.fn(),
     setDeparture: vi.fn(),
+    setChildrenAges: vi.fn(),
     setStay: vi.fn(),
     setFlexibleDates: vi.fn(),
     setGeneratedItinerary: vi.fn(),

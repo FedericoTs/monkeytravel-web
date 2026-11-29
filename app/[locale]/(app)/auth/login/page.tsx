@@ -20,6 +20,7 @@ import { withStoredReferral } from "@/lib/referral/client";
 import { logWriteError } from "@/lib/supabase/log-write-error";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { EmailCodeSignIn } from "@/components/auth/EmailCodeSignIn";
 import { AuthField, AuthPage, AuthPageLoading, AuthSubmitButton } from "@/components/auth/AuthPage";
 
 // A trip's own page: /trips/<id>, not the list, the wizard, a template or the editor.
@@ -35,6 +36,8 @@ function LoginForm() {
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
   const [resendError, setResendError] = useState<string | null>(null);
+  // A code was emailed: its step stands where the password form was.
+  const [codeSent, setCodeSent] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const locale = useLocale();
@@ -86,68 +89,74 @@ function LoginForm() {
       setError(humanizeAuthError(authError.message));
       setLoading(false);
     } else {
-      // Track successful login
-      trackLogin("email");
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setUserId(user.id);
-
-        // PostHog (task #207) — fire-and-forget so we never block the
-        // redirect on analytics. The SDK lazy-loads; a stalled network
-        // shouldn't park the user on /auth/login post-signin.
-        const userId = user.id;
-        const userEmail = user.email ?? email;
-        aliasAnonToUser(userId).catch(() => {
-          /* posthog not loaded — drop */
-        });
-        identify(userId, {
-          email: userEmail,
-          locale,
-        }).catch(() => {
-          /* posthog not loaded — SessionTracker will identify next visit */
-        });
-        captureUserLoggedIn({ method: "email" }).catch(() => {
-          /* posthog not loaded — event dropped, GA4 still captured above */
-        });
-
-        // Check if user needs to complete welcome flow first
-        const { data: profile } = logReadError("login: profile", await supabase
-          .from("users")
-          .select("welcome_completed, onboarding_completed, login_count")
-          .eq("id", user.id)
-          .single());
-
-        // Increment login count for returning users
-        if (profile) {
-          logWriteError("login: login count", await supabase
-            .from("users")
-            .update({ login_count: (profile.login_count || 0) + 1 })
-            .eq("id", user.id));
-        }
-
-        // New users need to see welcome page first (to enter beta code / join waitlist).
-        // /welcome is retired (it redirects to the wizard) and most accounts
-        // still have welcome_completed = false, so someone signing in from a
-        // trip, an invite or a shared trip skips it and keeps where they were
-        // going.
-        if (profile && !profile.welcome_completed && !hasDestination) {
-          router.push("/welcome");
-          router.refresh();
-          return;
-        }
-
-        // Users who completed welcome but not onboarding
-        if (profile && !profile.onboarding_completed && !hasDestination) {
-          router.push(`/onboarding?redirect=${encodeURIComponent(redirect)}`);
-          router.refresh();
-          return;
-        }
-      }
-      // This router adds the page's language itself: a redirect that already
-      // carries one (/it/trips/<id>) would become /it/it/..., a 404.
-      router.push(splitLocalePrefix(redirect).rest);
-      router.refresh();
+      await finishSignIn("email");
     }
+  };
+
+  /** After a sign-in either way (password or emailed code): the account's analytics, then where they were going. */
+  const finishSignIn = async (method: "email" | "magic-link") => {
+    // Track successful login
+    trackLogin("email");
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      setUserId(user.id);
+
+      // PostHog (task #207) — fire-and-forget so we never block the
+      // redirect on analytics. The SDK lazy-loads; a stalled network
+      // shouldn't park the user on /auth/login post-signin.
+      const userId = user.id;
+      const userEmail = user.email ?? email;
+      aliasAnonToUser(userId).catch(() => {
+        /* posthog not loaded — drop */
+      });
+      identify(userId, {
+        email: userEmail,
+        locale,
+      }).catch(() => {
+        /* posthog not loaded — SessionTracker will identify next visit */
+      });
+      captureUserLoggedIn({ method }).catch(() => {
+        /* posthog not loaded — event dropped, GA4 still captured above */
+      });
+
+      // Check if user needs to complete welcome flow first
+      const { data: profile } = logReadError("login: profile", await supabase
+        .from("users")
+        .select("welcome_completed, onboarding_completed, login_count")
+        .eq("id", user.id)
+        .single());
+
+      // Increment login count for returning users
+      if (profile) {
+        logWriteError("login: login count", await supabase
+          .from("users")
+          .update({ login_count: (profile.login_count || 0) + 1 })
+          .eq("id", user.id));
+      }
+
+      // New users need to see welcome page first (to enter beta code / join waitlist).
+      // /welcome is retired (it redirects to the wizard) and most accounts
+      // still have welcome_completed = false, so someone signing in from a
+      // trip, an invite or a shared trip skips it and keeps where they were
+      // going.
+      if (profile && !profile.welcome_completed && !hasDestination) {
+        router.push("/welcome");
+        router.refresh();
+        return;
+      }
+
+      // Users who completed welcome but not onboarding
+      if (profile && !profile.onboarding_completed && !hasDestination) {
+        router.push(`/onboarding?redirect=${encodeURIComponent(redirect)}`);
+        router.refresh();
+        return;
+      }
+    }
+    // This router adds the page's language itself: a redirect that already
+    // carries one (/it/trips/<id>) would become /it/it/..., a 404.
+    router.push(splitLocalePrefix(redirect).rest);
+    router.refresh();
   };
 
   /**
@@ -297,49 +306,63 @@ function LoginForm() {
         </div>
       </div>
 
-      <form onSubmit={handleLogin} className="space-y-4">
-        <AuthField
-          id="email"
-          type="email"
-          autoComplete="email"
-          label={t("emailLabel")}
-          invalid={error?.field === 'email'}
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (error?.field === 'email') setError(null);
-          }}
-          required
-          placeholder={t("emailPlaceholder")}
-        />
+      {!codeSent && (
+        <form onSubmit={handleLogin} className="space-y-4">
+          <AuthField
+            id="email"
+            type="email"
+            autoComplete="email"
+            label={t("emailLabel")}
+            invalid={error?.field === 'email'}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error?.field === 'email') setError(null);
+            }}
+            required
+            placeholder={t("emailPlaceholder")}
+          />
 
-        <AuthField
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          label={t("passwordLabel")}
-          labelAside={
-            <Link
-              href="/auth/forgot-password"
-              className="text-sm text-[var(--foreground)] underline decoration-[var(--primary)] underline-offset-2 hover:decoration-2"
-            >
-              {t("forgotPassword")}
-            </Link>
-          }
-          invalid={error?.field === 'password'}
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            if (error?.field === 'password') setError(null);
-          }}
-          required
-          placeholder={t("passwordPlaceholder")}
-        />
+          <AuthField
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            label={t("passwordLabel")}
+            labelAside={
+              <Link
+                href="/auth/forgot-password"
+                className="text-sm text-[var(--foreground)] underline decoration-[var(--primary)] underline-offset-2 hover:decoration-2"
+              >
+                {t("forgotPassword")}
+              </Link>
+            }
+            invalid={error?.field === 'password'}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (error?.field === 'password') setError(null);
+            }}
+            required
+            placeholder={t("passwordPlaceholder")}
+          />
 
-        <AuthSubmitButton loading={loading} loadingLabel={t("signingIn")}>
-          {t("submitButton")}
-        </AuthSubmitButton>
-      </form>
+          <AuthSubmitButton loading={loading} loadingLabel={t("signingIn")}>
+            {t("submitButton")}
+          </AuthSubmitButton>
+        </form>
+      )}
+
+      {/* The planner makes accounts with an emailed code, so most email accounts have no password their owner
+          knows: the same code signs them back in. */}
+      <EmailCodeSignIn
+        email={email}
+        redirect={redirect}
+        onSentChange={(sent) => {
+          setCodeSent(sent);
+          setError(null);
+        }}
+        onSignedIn={() => finishSignIn("magic-link")}
+      />
 
       <div className="mt-6 text-center">
         <p className="text-slate-600">

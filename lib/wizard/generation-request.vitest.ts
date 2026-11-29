@@ -16,6 +16,7 @@ const answers: WizardAnswers = {
   tripIntent: "solo",
   arrival: null,
   departure: null,
+  childrenAges: [],
   flexibleDates: false,
   stay: null,
 };
