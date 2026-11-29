@@ -819,7 +819,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const route = told.route.length > 0 ? told.route : outcome.route;
   if (route.length > 0) {
     return {
-      reply: routeOfferReply(input.locale, route),
+      reply: routeOfferReply(input.locale, route, planRoute(input.days)),
       edits: [],
       route,
       meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },

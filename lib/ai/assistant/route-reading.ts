@@ -15,7 +15,7 @@ import { addIsoDays } from "@/lib/dates/iso-date";
 import { isSameDestination } from "@/lib/trips/sameDestination";
 import type { ItineraryDay } from "@/types";
 import { note } from "./notes";
-import { planRoute, readRoute, type RouteStop } from "./route";
+import { leftOutUnnamed, planRoute, readRoute, type RouteStop } from "./route";
 
 const SCHEMA: ResponseSchema = {
   type: SchemaType.OBJECT,
@@ -25,10 +25,14 @@ const SCHEMA: ResponseSchema = {
 
 const TIMEOUT_MS = 8000;
 
-/** What the planner reads with a new route on offer: each stop with its days, then the button's promise. */
-export function routeOfferReply(language: string | undefined, route: RouteStop[]): string {
-  const stops = route.map((s) => note(language, "routeStop", { name: s.name, days: s.days })).join(" → ");
-  return note(language, "routeOffer", { route: stops });
+/**
+ * What the planner reads with a new route on offer: the route as it is (`now`, when the plan's days say their
+ * cities), the new one, each stop with its days, then the button's promise. The two side by side put a place the new
+ * route leaves out in sight before the button is pressed.
+ */
+export function routeOfferReply(language: string | undefined, route: RouteStop[], now: Array<{ name: string; days: number }> = []): string {
+  const stops = (list: Array<{ name: string; days: number }>) => list.map((s) => note(language, "routeStop", { name: s.name, days: s.days })).join(" → ");
+  return now.length > 0 ? note(language, "routeOfferFrom", { now: stops(now), route: stops(route) }) : note(language, "routeOffer", { route: stops(route) });
 }
 
 /** The plan day by day: each day with its date and city. */
@@ -43,7 +47,7 @@ export function planDays(days: ItineraryDay[], startDate?: string): string[] {
 export function routeQuestion(message: string, days: ItineraryDay[], startDate?: string, language?: string): string {
   const names = LANGUAGE_NAMES[resolveAiLanguage(language)];
   return [
-    `A traveller is talking to their trip planner about a trip of ${days.length} days through several cities. The city each day is in now:`,
+    `A traveller is talking to their trip planner about a trip of ${days.length} days through several cities. The city they stay in on each day now (where they sleep that night):`,
     ...planDays(days, startDate),
     "",
     "Their message:",
@@ -51,8 +55,8 @@ export function routeQuestion(message: string, days: ItineraryDay[], startDate?:
     message,
     '"""',
     "",
-    "Does the message tell a different route for the trip: days moved from one city to another, a return to a city, another order, or a city added or dropped? What to do inside the cities (sights, meals, times, a day trip and back) is not a new route, and neither is a question. A trip to a place nearby on one day (\"make day 3 a trip to X\", \"trip to X on day 3\", \"change day 2 to a trip from the city to X\") is a day trip and back: that day stays in its city.",
-    `If it does, give the city every day should be in, from day 1 to day ${days.length}, in order, one entry per day, each as "City, Country". Keep a day's city exactly as written above when the message doesn't change it. A day they travel is in the city they arrive in. Name a new city as Google Maps names it in ${names}. If it doesn't, give no days.`,
+    "Does the message change where they stay: days moved from one city to another, a return to a city, the cities in another order, or a city added to or dropped from the places they sleep in? Only that is a new route. What they see or do during a day is not, and neither is a question: sights, meals, times, a place they pass through. A trip to a place nearby on one day (\"make day 3 a trip to X\", \"trip to X on day 3\", \"change day 2 to a trip from the city to X\") is a day trip and back: that day stays in its city. A place asked for as a stop on one day, or on the way between two of the trip's cities (\"put X as a stop on day 2\", \"stop in X on the way to Y\", \"day 2: X, then Y\"), is that day's stop, not a new route: they sleep where they did and no city is dropped.",
+    `If it does, give the city they stay in on every day, from day 1 to day ${days.length}, in order, one entry per day, each as "City, Country". Keep a day's city exactly as written above when the message doesn't change where they stay that day. A day they travel is in the city they arrive in. Name a new city as Google Maps names it in ${names}. If it doesn't, give no days.`,
   ].join("\n");
 }
 
@@ -102,7 +106,11 @@ export async function askForRoute(
     recordGeminiUsage(modelName, usage);
     const answer = JSON.parse(result.response.text()) as { days?: unknown };
     const stops = stopsOfDays(answer.days, input.days.length);
-    return { route: stops ? readRoute(stops, input.days.length, planRoute(input.days)) : [], costUsd: geminiCostUsd(modelName, usage) };
+    const now = planRoute(input.days);
+    const route = stops ? readRoute(stops, input.days.length, now) : [];
+    // A city gone that the message never names: the route was read into a message about something else.
+    const told = leftOutUnnamed(now, route, input.message).length === 0;
+    return { route: told ? route : [], costUsd: geminiCostUsd(modelName, usage) };
   } catch (err) {
     console.warn("[route-reading] not read:", err instanceof Error ? err.message : String(err));
     return { route: [], costUsd: 0 };

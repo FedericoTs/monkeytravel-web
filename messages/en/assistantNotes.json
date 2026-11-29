@@ -41,5 +41,6 @@
   "currencySwitched": "Done: prices now show in {code}.",
   "elsewhereNote": "Pick a place below and I'll plan it for the same dates.",
   "routeStop": "{name} ({days, plural, =1 {# day} other {# days}})",
+  "routeOfferFrom": "Your route now: {now}. New route: {route}. Tap the button below and I'll plan the whole trip that way, for the same dates.",
   "routeOffer": "Your new route: {route}. Tap the button below and I'll plan the whole trip that way, for the same dates."
 }
