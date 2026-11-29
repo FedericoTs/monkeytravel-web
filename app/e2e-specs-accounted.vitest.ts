@@ -16,7 +16,6 @@ const NOT_IN_CI: Record<string, string> = {
   "autosave-unresolved-flag.spec.ts": "makes a real plan, which spends on the model",
   "collab-bug-fixes.spec.ts": "reads production",
   "email-invites.spec.ts": "reads production",
-  "invite-acceptance-rls.spec.ts": "needs a real invite token",
   "notification-preferences.spec.ts": "reads production",
   "save-auth-wall.spec.ts": "makes a real plan, which spends on the model",
   "share-prompt.spec.ts": "needs an account with a trip not yet shared",
