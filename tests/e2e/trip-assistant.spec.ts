@@ -15,6 +15,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { PendingChange } from "@/lib/ai/assistant/pending-change";
 import type { Activity, ItineraryDay } from "@/types";
 import { envVar } from "./env";
+import { removeTrip } from "./remove-trip";
 
 const SUPA_URL = envVar("NEXT_PUBLIC_SUPABASE_URL");
 const SERVICE_KEY = envVar("SUPABASE_SERVICE_ROLE_KEY");
@@ -173,7 +174,7 @@ test.describe("asking the AI on the trip page", () => {
   });
 
   test.afterEach(async () => {
-    if (tripId) await admin.from("trips").delete().eq("id", tripId);
+    await removeTrip(admin, tripId);
   });
 
   test.describe("the assistant", () => {
