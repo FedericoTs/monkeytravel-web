@@ -121,6 +121,7 @@ jobs:
             tests/e2e/share-window.spec.ts \
             tests/e2e/silent-write-failures.spec.ts \
             tests/e2e/trip-assistant.spec.ts \
+            tests/e2e/anonymous-voting.spec.ts \
             tests/e2e/trip-editing.spec.ts \
             tests/e2e/trip-menu.spec.ts \
             tests/e2e/book-ahead.spec.ts \
