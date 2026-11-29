@@ -38,9 +38,16 @@ export const OTP_CODE_LENGTH = 6;
  * a paste that plainly contains the right code is the sort of small refusal
  * that sends someone back to the mail app, which is the exact trip this
  * feature exists to avoid.
+ *
+ * Six digits standing together are the code, whatever other numbers the paste
+ * carries (a date before it, "60 minutes" after it); with none, every digit
+ * counts in order. The field that feeds this must have no length limit of its
+ * own: a browser cuts a paste at `maxLength` before this function sees it.
  */
 export function normalizeOtpCode(raw: string): string {
-  return (raw ?? "").replace(/\D+/g, "").slice(0, OTP_CODE_LENGTH);
+  const text = raw ?? "";
+  const together = text.match(new RegExp(`(?<!\\d)\\d{${OTP_CODE_LENGTH}}(?!\\d)`));
+  return together ? together[0] : text.replace(/\D+/g, "").slice(0, OTP_CODE_LENGTH);
 }
 
 /** Ready to submit: exactly six digits. */

@@ -461,7 +461,6 @@ export default function AuthPromptModal({
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   pattern="[0-9]*"
-                  maxLength={OTP_CODE_LENGTH}
                   value={code}
                   onChange={(e) => {
                     setCode(normalizeOtpCode(e.target.value));

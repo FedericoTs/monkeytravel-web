@@ -88,6 +88,9 @@ describe("signing in with a code sent by email", () => {
     show();
     send();
     await screen.findByText("magicLink.sentTitle");
+    // A length limit on the field makes a browser cut the paste at six characters before the digits are picked
+    // out, and a change event set by a test never shows it: the field must carry none.
+    expect(screen.getByLabelText("magicLink.codePrompt").hasAttribute("maxlength")).toBe(false);
     typeCode("Your code: 123 456");
     verify();
     await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
