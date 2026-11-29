@@ -118,6 +118,7 @@ jobs:
             tests/e2e/crew-consensus-writes.spec.ts \
             tests/e2e/itinerary-conflict.spec.ts \
             tests/e2e/regenerate-activity.spec.ts \
+            tests/e2e/collab-bug-fixes.spec.ts \
             tests/e2e/regenerate-day.spec.ts \
             tests/e2e/share-window.spec.ts \
             tests/e2e/silent-write-failures.spec.ts \
@@ -125,6 +126,7 @@ jobs:
             tests/e2e/anonymous-voting.spec.ts \
             tests/e2e/trip-editing.spec.ts \
             tests/e2e/trip-menu.spec.ts \
+            tests/e2e/share-prompt.spec.ts \
             tests/e2e/book-ahead.spec.ts \
             tests/e2e/trip-status.spec.ts \
             tests/e2e/what-you-need.spec.ts \
