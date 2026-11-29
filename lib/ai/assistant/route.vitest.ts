@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { planRoute, readRoute, routeLabel, routeRows } from "./route";
+import { leftOutUnnamed, planRoute, readRoute, routeLabel, routeRows } from "./route";
 
 const stop = (name: string, days: number, country = "Portugal") => ({ name, country, days });
 
@@ -69,5 +69,38 @@ describe("a route's other forms", () => {
     // A day with no city counts in the stay before it.
     expect(planRoute([{ city: "Porto" }, {}, { city: "Lisboa" }])).toEqual([{ name: "Porto", days: 2 }, { name: "Lisboa", days: 1 }]);
     expect(planRoute([{}, {}])).toEqual([]);
+  });
+});
+
+// "Put Pisa as a stop on day 2" on Florence and Bologna was read as Florence, then Pisa: Bologna was gone, and the
+// traveller had never mentioned it.
+describe("leftOutUnnamed: a city a new route drops that the traveller never named", () => {
+  const now = [{ name: "Florence" }, { name: "Bologna" }];
+  const toPisa = [{ name: "Florence" }, { name: "Pisa" }];
+
+  it("finds the city the message says nothing about", () => {
+    expect(leftOutUnnamed(now, toPisa, "Metti pisa come tappa nel giorno 2")).toEqual(["Bologna"]);
+    expect(leftOutUnnamed(now, [{ name: "Peccioli" }, { name: "Bologna" }], "Giorno 2 giganti di peccioli poi pisa e poi bologna")).toEqual(["Florence"]);
+  });
+
+  it("finds none when the message names what it drops, whatever the case or the accents", () => {
+    expect(leftOutUnnamed(now, toPisa, "Il giorno 2 dormiamo a Pisa invece che a BOLOGNA")).toEqual([]);
+    expect(leftOutUnnamed([{ name: "Málaga" }, { name: "Sevilla" }], [{ name: "Sevilla" }, { name: "Cádiz" }], "skip malaga, add Cadiz")).toEqual([]);
+    expect(leftOutUnnamed([{ name: "San Sebastián" }, { name: "Bilbao" }], [{ name: "Bilbao" }, { name: "Vitoria" }], "no San Sebastian, Vitoria after Bilbao")).toEqual([]);
+  });
+
+  it("finds none when every city is still on the route, in any order or twice", () => {
+    expect(leftOutUnnamed(now, [{ name: "bologna" }, { name: "Florence, Italia" }], "the other way round")).toEqual([]);
+    expect(leftOutUnnamed([{ name: "Lisboa" }, { name: "Porto" }, { name: "Lisboa" }], [{ name: "Lisboa" }, { name: "Porto" }], "no going back")).toEqual([]);
+  });
+
+  it("reads a name only as whole words", () => {
+    // "Bari" is not named by "Barista", nor "Nice" by "nicer".
+    expect(leftOutUnnamed([{ name: "Bari" }, { name: "Lecce" }], [{ name: "Lecce" }, { name: "Matera" }], "a barista course in Matera")).toEqual(["Bari"]);
+    expect(leftOutUnnamed([{ name: "Nice" }, { name: "Lyon" }], [{ name: "Lyon" }, { name: "Paris" }], "somewhere nicer: Paris")).toEqual(["Nice"]);
+  });
+
+  it("names a city left out twice once", () => {
+    expect(leftOutUnnamed([{ name: "Lisboa" }, { name: "Porto" }, { name: "Lisboa" }], [{ name: "Porto" }, { name: "Faro" }], "Faro at the end")).toEqual(["Lisboa"]);
   });
 });

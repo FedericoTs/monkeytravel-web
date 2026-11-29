@@ -48,6 +48,29 @@ export function planRoute(days: Array<{ city?: string }>): Array<{ name: string;
   return out;
 }
 
+/** A name or a message as it is compared: lower case, no accents, no punctuation. */
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+/**
+ * The plan's cities a new route leaves out although the traveller's message never names them. A route they tell
+ * names what it drops ("skip Bologna", "Pisa instead of Bologna"); one that loses a city they never mentioned was
+ * read into a message about something else: a stop on the way, a day's visit.
+ */
+export function leftOutUnnamed(current: Array<{ name: string }>, route: Array<{ name: string }>, message: string): string[] {
+  const said = ` ${plain(message)} `;
+  return current
+    .map((stop) => stop.name)
+    .filter((name, i, all) => all.findIndex((other) => isSameDestination(other, name)) === i)
+    .filter((name) => !route.some((stop) => isSameDestination(stop.name, name)))
+    .filter((name) => !said.includes(` ${plain(name)} `));
+}
+
 /**
  * The route a reply offers that the page can plan, or none: 2 to MAX_CITIES
  * stops the destination field would accept, one after another in different
