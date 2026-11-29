@@ -7,7 +7,9 @@
  * same activity updates the existing row. Signed in, the vote is the
  * account's on any browser, and this browser's guest votes become theirs.
  *
- * Body: { activity_id, vote_type ('up'|'down'|null), display_name?, comment? }
+ * Body: { activity_id, vote_type ('up'|'down'|null), display_name?, comment?, naming? }
+ * `naming: true` with a display_name puts the name on a vote already cast (the
+ * vote bar asks for it after the tap): the vote is written again, counted once.
  *   - vote_type === null removes the voter's vote on this activity.
  *
  * Returns: { up: number, down: number, myVote: 'up'|'down'|null }
@@ -35,6 +37,7 @@ interface VoteRequestBody {
   activity_id?: unknown;
   vote_type?: unknown;
   display_name?: unknown;
+  naming?: unknown;
   comment?: unknown;
 }
 
@@ -47,7 +50,7 @@ export async function POST(request: NextRequest, context: InviteTokenRouteContex
     if (write.errorResponse) return write.errorResponse;
     const { token, body, cookieStore, existingCookie } = write;
 
-    const { activity_id, vote_type, display_name, comment } = body;
+    const { activity_id, vote_type, display_name, comment, naming } = body;
 
     if (typeof activity_id !== "string" || activity_id.length === 0 || activity_id.length > 100) {
       return errors.badRequest("Invalid activity_id");
@@ -132,9 +135,12 @@ export async function POST(request: NextRequest, context: InviteTokenRouteContex
         return errors.internal("Failed to save vote", "SharedVote");
       }
 
+      // A name put on a vote already cast is the same vote: it was counted at the tap.
+      const namingOnly = naming === true && displayName !== null;
+
       // UX10X Phase 0.3: count an actual cast (this branch is vote_type !==
       // null; the delete/un-vote branch does NOT reach here). Fire-and-forget.
-      void logFunnelEventServer({
+      if (!namingOnly) void logFunnelEventServer({
         event_type: "vote_cast",
         trip_id: trip.id,
         anon_id: voterCookieId,
@@ -145,7 +151,7 @@ export async function POST(request: NextRequest, context: InviteTokenRouteContex
       // the delete branch above). No auth on this route — the anon voter
       // cookie id is the distinct id. Fire-and-forget; a telemetry failure
       // must never fail the vote.
-      captureServerEvent(voterCookieId, "crew_vote_cast", {
+      if (!namingOnly) captureServerEvent(voterCookieId, "crew_vote_cast", {
         trip_id: trip.id,
         activityId: activity_id,
         voteType: vote_type,

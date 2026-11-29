@@ -355,11 +355,11 @@
       "removeUpvoteAria": "Remover seu voto positivo",
       "downvoteAria": "Votar contra esta atividade",
       "removeDownvoteAria": "Remover seu voto negativo",
-      "nameQuestion": "Qual é o seu nome?",
+      "nameQuestion": "Adicionar seu nome?",
       "nameHint": "(para que quem criou a viagem saiba quem votou)",
       "namePlaceholder": "Sara",
-      "submit": "Votar",
-      "skip": "Pular",
+      "submit": "Adicionar",
+      "skip": "Não, obrigado",
       "afterVote": {
         "text": "Planejando uma viagem sua? Tenha um plano como este em cerca de um minuto.",
         "cta": "Planejar a minha, grátis"

@@ -3,9 +3,10 @@
 /**
  * Inline thumbs-up/down bar for anonymous voters on a shared trip page.
  *
- * Renders below each activity card on /shared/[token]. First time a viewer
- * votes, opens a small inline prompt asking for their display name (optional,
- * lets the trip owner see WHO voted instead of an opaque cookie id).
+ * Renders below each activity card on /shared/[token]. A tap is a vote, sent at
+ * once. After a viewer's first vote a small inline prompt offers to add their
+ * name to it (optional: it lets the trip owner see WHO voted). Asking for the
+ * name before sending left a tap uncounted until a second press.
  *
  * State is fully controlled by the parent (SharedTripView owns the tallies/
  * myVotes maps); this component just renders + emits intent.
@@ -32,12 +33,13 @@ interface AnonymousActivityVoteBarProps {
   pending?: boolean;
   /**
    * Fire a vote. Pass `null` for vote_type to remove an existing vote.
-   * displayName is only provided on the very first vote of the session.
+   * `naming` adds displayName to the vote just cast: the same vote, not another.
    */
   onVote: (args: {
     activityId: string;
     voteType: "up" | "down" | null;
     displayName?: string;
+    naming?: boolean;
   }) => void;
 }
 
@@ -52,42 +54,42 @@ export function AnonymousActivityVoteBar({
   const t = useTranslations("common.shared.vote");
   // Local state for the name prompt — only opens after a click, never on its own.
   const [showNamePrompt, setShowNamePrompt] = useState(false);
-  const [pendingVoteType, setPendingVoteType] = useState<"up" | "down" | null>(null);
+  // The vote the prompt would put a name on.
+  const [castVoteType, setCastVoteType] = useState<"up" | "down" | null>(null);
   const [nameInput, setNameInput] = useState("");
+
+  const closeNamePrompt = () => {
+    setShowNamePrompt(false);
+    setNameInput("");
+    setCastVoteType(null);
+  };
 
   const handleClick = (clicked: "up" | "down") => {
     // Toggle behavior: clicking your existing vote removes it.
     const nextVote: "up" | "down" | null = myVote === clicked ? null : clicked;
 
-    if (!hasDisplayName && nextVote !== null) {
-      // First vote of the session — pause and ask for a name. The user can
-      // skip (just press Vote without typing) and we'll send vote-only.
-      setPendingVoteType(nextVote);
-      setShowNamePrompt(true);
-      return;
-    }
-
+    // The tap is the vote.
     onVote({ activityId, voteType: nextVote });
+
+    if (!hasDisplayName && nextVote !== null) {
+      // First vote of the session: it is cast; now offer to say whose it is.
+      setCastVoteType(nextVote);
+      setShowNamePrompt(true);
+    } else {
+      closeNamePrompt();
+    }
   };
 
   const handleConfirmWithName = () => {
     const trimmed = nameInput.trim();
-    onVote({
-      activityId,
-      voteType: pendingVoteType,
-      displayName: trimmed.length > 0 ? trimmed : undefined,
-    });
-    setShowNamePrompt(false);
-    setNameInput("");
-    setPendingVoteType(null);
+    // Nothing typed adds nothing: the vote stands as it was cast.
+    if (trimmed.length > 0 && castVoteType !== null) {
+      onVote({ activityId, voteType: castVoteType, displayName: trimmed, naming: true });
+    }
+    closeNamePrompt();
   };
 
-  const handleSkipName = () => {
-    onVote({ activityId, voteType: pendingVoteType });
-    setShowNamePrompt(false);
-    setNameInput("");
-    setPendingVoteType(null);
-  };
+  const handleSkipName = closeNamePrompt;
 
   const upActive = myVote === "up";
   const downActive = myVote === "down";

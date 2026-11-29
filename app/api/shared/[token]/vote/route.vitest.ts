@@ -26,7 +26,8 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("nanoid", () => ({ nanoid: () => "fresh-browser-id-0001" }));
 vi.mock("@/lib/api/rate-limit", () => ({ createRateLimiter: () => ({ check: async () => ({ allowed: true }) }) }));
-vi.mock("@/lib/analytics/funnel-events", () => ({ logFunnelEventServer: async () => undefined }));
+const logFunnelEventServer = vi.fn<(...args: unknown[]) => Promise<void>>(async () => {});
+vi.mock("@/lib/analytics/funnel-events", () => ({ logFunnelEventServer: (...a: unknown[]) => logFunnelEventServer(...a) }));
 const captureServerEvent = vi.fn<(...args: unknown[]) => Promise<void>>(async () => {});
 vi.mock("@/lib/posthog/server", () => ({ captureServerEvent: (...a: unknown[]) => captureServerEvent(...a) }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -66,6 +67,7 @@ beforeEach(() => {
   cookieVote = null;
   tally = [];
   captureServerEvent.mockClear();
+  logFunnelEventServer.mockClear();
 });
 
 describe("POST /api/shared/[token]/vote", () => {
@@ -85,6 +87,36 @@ describe("POST /api/shared/[token]/vote", () => {
       activityId: "act-1",
       voteType: "up",
     });
+  });
+
+  it("counts the cast in the site's own rows too, once", async () => {
+    await vote({ vote_type: "up" });
+    expect(logFunnelEventServer).toHaveBeenCalledExactlyOnceWith({
+      event_type: "vote_cast",
+      trip_id: "trip-1",
+      anon_id: "browser-cookie-1",
+      metadata: { activity_id: "act-1", vote_type: "up" },
+    });
+  });
+
+  it("puts a name on a vote already cast without counting the vote again", async () => {
+    const res = await vote({ vote_type: "up", display_name: "  Lina ", naming: true });
+    expect(res.status).toBe(200);
+    const [upsert] = votesOp("upsert");
+    expect(upsert.value).toMatchObject({ voter_cookie_id: "browser-cookie-1", vote_type: "up", voter_display_name: "Lina" });
+    expect(logFunnelEventServer).not.toHaveBeenCalled();
+    expect(captureServerEvent).not.toHaveBeenCalled();
+  });
+
+  it("counts a vote that says it is a naming but brings no name", async () => {
+    await vote({ vote_type: "up", naming: true });
+    expect(logFunnelEventServer).toHaveBeenCalledTimes(1);
+    await vote({ vote_type: "down", display_name: "   ", naming: true });
+    expect(logFunnelEventServer).toHaveBeenCalledTimes(2);
+    expect(captureServerEvent).toHaveBeenCalledTimes(2);
+    // Anything but true is no naming.
+    await vote({ vote_type: "up", display_name: "Lina", naming: "yes" });
+    expect(logFunnelEventServer).toHaveBeenCalledTimes(3);
   });
 
   it("signed in, links this browser's guest votes, then adds the account's vote", async () => {
