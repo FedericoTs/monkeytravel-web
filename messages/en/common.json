@@ -355,11 +355,11 @@
       "removeUpvoteAria": "Remove your upvote",
       "downvoteAria": "Downvote this activity",
       "removeDownvoteAria": "Remove your downvote",
-      "nameQuestion": "What's your name?",
+      "nameQuestion": "Add your name?",
       "nameHint": "(so the trip owner knows who voted)",
       "namePlaceholder": "Sarah",
-      "submit": "Vote",
-      "skip": "Skip",
+      "submit": "Add",
+      "skip": "No thanks",
       "afterVote": {
         "text": "Planning a trip of your own? Get a plan like this in about a minute.",
         "cta": "Plan mine, free"
