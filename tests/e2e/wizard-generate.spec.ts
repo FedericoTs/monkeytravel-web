@@ -307,4 +307,32 @@ test.describe("wizard: planning a trip on a phone", () => {
     await expect(page.getByRole("button", { name: "Share this trip" })).toBeInViewport();
     await expect(page.locator('button[aria-controls="result-more"]')).toHaveAttribute("aria-expanded", "false");
   });
+
+  test("the plan fits the screen's width, and Save is in reach", async ({ page }) => {
+    await isolate(page);
+    await stubGeneration(page);
+
+    await page.goto("/trips/new");
+    const essentialOnly = page.getByRole("button", { name: /essential only/i });
+    await essentialOnly
+      .waitFor({ state: "visible", timeout: 4_000 })
+      .then(() => essentialOnly.click())
+      .catch(() => {});
+
+    const picks = page.getByRole("group", { name: "Popular right now" }).getByRole("button");
+    await planPick(page, picks.nth(0), "Lunch at the market");
+    // Nothing on the plan is wider than the screen: the page doesn't scroll sideways.
+    const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    const width = await pageWidth();
+    expect(width, `the plan is ${width}px wide on a 390px screen`).toBeLessThanOrEqual(390);
+    await expect(page.getByRole("button", { name: /Save Trip/ }).filter({ visible: true }).first()).toBeInViewport();
+
+    // The measure can tell: with something wider than the screen on the page, it says so.
+    await page.evaluate(() => {
+      const wide = document.createElement("div");
+      wide.style.cssText = "width:600px;height:1px";
+      document.body.append(wide);
+    });
+    expect(await pageWidth()).toBeGreaterThan(390);
+  });
 });

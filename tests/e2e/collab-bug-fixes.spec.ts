@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { acceptEssentialOnly } from "./consent-banner";
 
 /**
- * P0 collaboration bug fixes — verified live against monkeytravel.app.
+ * P0 collaboration bug fixes, on the pages a wrong link lands on.
  *
  * Coverage:
  *   - B2: invalid-invite page <title> no longer double-includes the
@@ -9,6 +10,9 @@ import { test, expect } from "@playwright/test";
  *   - B3: invalid-shared page renders the new friendly card instead of
  *         the global monkey-404 — same visual language as the invite
  *         error page.
+ *
+ * Both pages look their link up with the service key, so this runs where the
+ * app has one: the signed-in job's local database.
  *
  * B1 (personal message rendered on accept page) needs an authenticated
  * fixture user + a real invite token to verify end-to-end; the build-
@@ -29,6 +33,8 @@ test.describe("Collab P0 fixes @prod", () => {
       monkeyOccurrences,
       `<title> should contain "MonkeyTravel" exactly once, got: "${title}"`
     ).toBe(1);
+    // The invalid-invite page's own title, not an error page's.
+    expect(title).toContain("Invalid Invite Link");
   });
 
   test("B3: invalid shared trip uses friendly card (not generic 404)", async ({
@@ -54,13 +60,11 @@ test.describe("Collab P0 fixes @prod", () => {
   });
 });
 
-test.describe("Trip intent measurement toggle @prod", () => {
-  test("wizard step 1 shows the Who's coming? toggle with two options", async ({
+test.describe("Who's coming on wizard step 1 @prod", () => {
+  test("wizard step 1 offers Just me and With friends", async ({
     page,
   }) => {
     await page.goto("/trips/new");
-    // The toggle is the Phase-1 measurement experiment — both options
-    // must be present (no JS-side feature flag yet, it's pure HTML).
     await expect(
       page.getByRole("button", { name: /just me/i })
     ).toBeVisible();
@@ -71,6 +75,7 @@ test.describe("Trip intent measurement toggle @prod", () => {
 
   test("clicking With friends shows the contextual hint", async ({ page }) => {
     await page.goto("/trips/new");
+    await acceptEssentialOnly(page);
     await page.getByRole("button", { name: /with friends/i }).click();
     await expect(
       page.locator("text=/invite friends to vote after/i")
