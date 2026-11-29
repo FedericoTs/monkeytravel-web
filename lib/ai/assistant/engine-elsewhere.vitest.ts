@@ -65,6 +65,17 @@ describe("the prompt", () => {
     expect(p).toContain('This is for a day trip or a stop: the whole trip in another place always goes in "elsewhere".');
   });
 
+  // Asked for the place of the same name elsewhere ("the Seaside in Florida"), the days were rewritten in place
+  // under the old destination, or the place came back with nothing to tell it from the trip's own.
+  it("says a place of the same name in another state or country is another place, named with its state or region", () => {
+    const p = buildPrompt(input());
+    expect(p).toContain(
+      'A place of the same name in another state, region or country ("I meant the Paris in Texas", "not this Springfield, the one in Illinois") is another place too: it goes in "elsewhere" with its state or region in the name ("Paris, Texas"), never into the days.',
+    );
+    expect(p).toContain('{ "name": "city or area, with its state or region when another place shares its name", "country": "its country" }');
+    expect(p).toContain('"let\'s go to Seville"');
+  });
+
   it("does not where the page can't plan it, on a multi-city trip, or with a fixed plan", () => {
     const multiCity = [{ ...day(1), city: "Moab" }, { ...day(2), city: "Bluff" }] as ItineraryDay[];
     for (const p of [
@@ -93,6 +104,14 @@ describe("assistTrip", () => {
     expect(r.edits).toEqual([]);
     expect(r.reply).toBe("Málaga suits a sunny stag-do: direct flights, beaches and nightlife.");
     expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers the place of the trip's own name in another state, where the reply points at it", async () => {
+    const florida = { name: "Moab, Florida", country: "United States" };
+    generateContent.mockResolvedValue(answer({ reply: "Here is the Moab in Florida to pick.", edits: [], elsewhere: [florida] }));
+    const r = await assistTrip(input({ message: "Not Utah, the Moab in Florida" }));
+    expect(r.elsewhere).toEqual([florida]);
+    expect(r.edits).toEqual([]);
   });
 
   it("keeps no claim that the trip already moved, and asks the model nothing more", async () => {
