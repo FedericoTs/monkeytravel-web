@@ -17,7 +17,6 @@ const NOT_IN_CI: Record<string, string> = {
   "email-invites.spec.ts": "reads production",
   "notification-preferences.spec.ts": "reads production",
   "save-auth-wall.spec.ts": "makes a real plan, which spends on the model",
-  "share-prompt.spec.ts": "needs an account with a trip not yet shared",
   "streaming-generation.spec.ts": "makes a real plan, which spends on the model",
   "wizard-mobile.spec.ts": "makes a real plan, which spends on the model",
 };
