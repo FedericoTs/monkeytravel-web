@@ -2,6 +2,8 @@
 # conflict, trip status, expenses, crew, Today) against a production build of
 # the PR and a local Supabase stack with production's schema (supabase/ci).
 # Test accounts and trips live only in that stack, and no paid API is called.
+# Specs that check the database's own rules run here too: they need that
+# stack's policies, not an account.
 # The tests run in two halves side by side, each on its own runner with its
 # own stack, and the `e2e` check is green only when both are.
 name: E2E signed in
@@ -104,6 +106,7 @@ jobs:
           npx playwright test --project=chromium --workers=1 --shard=${{ matrix.half }}/2 --reporter=list,html,json \
             tests/e2e/waiting-room.spec.ts \
             tests/e2e/key-flows.spec.ts \
+            tests/e2e/trips-share-token-lockdown.spec.ts \
             tests/e2e/move-between-days.spec.ts \
             tests/e2e/offline-trip.spec.ts \
             tests/e2e/users-rls-lockdown.spec.ts \
