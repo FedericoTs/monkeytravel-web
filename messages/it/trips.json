@@ -83,7 +83,9 @@
     "usageLimitDefault": "Hai esaurito le tue generazioni AI gratuite.",
     "yourTripTo": "Il tuo viaggio a",
     "kept": {
-      "yourPlans": "I tuoi piani",
+      "planFor": "Il tuo piano per {place}",
+      "open": "Apri il mio piano",
+      "otherPlans": "I tuoi altri piani",
       "days": "{count, plural, one {# giorno} other {# giorni}}",
       "changed": "Con le tue modifiche",
       "copyLink": "Copia link",
@@ -103,7 +105,13 @@
       "emailSent": "Inviato a {email}. Il link apre questo piano su qualsiasi dispositivo.",
       "emailInvalid": "Questo indirizzo non sembra corretto. Controllalo e riprova.",
       "emailLimited": "Troppe email per ora. Riprova più tardi o copia il link.",
-      "emailFailed": "Invio non riuscito. Riprova o copia il link."
+      "emailFailed": "Invio non riuscito. Riprova o copia il link.",
+      "emailOfferRemind": "Non vuoi creare un account adesso? Possiamo inviarti questo piano via email e ricordartelo prima del viaggio.",
+      "emailNoteRemind": "Nessun account richiesto.",
+      "remindWeek": "Ricordamelo anche prima del viaggio: un'email una settimana prima e una il giorno prima. Puoi annullare quando vuoi.",
+      "remindDay": "Ricordamelo anche il giorno prima del viaggio. Puoi annullare quando vuoi.",
+      "remindPrivacy": "Privacy",
+      "remindSent": "Inviato a {email}. Te lo ricorderemo prima del viaggio."
     },
     "draftRecovery": {
       "title": "Viaggio non salvato trovato",
@@ -128,7 +136,7 @@
       "removeCityAria": "Rimuovi città {number}",
       "addCity": "+ Aggiungi città",
       "startDateAria": "Data di inizio del viaggio",
-      "nightsTotal": "{count, plural, one {# notte} other {# notti}} in totale tra le tue città",
+      "daysTotal": "{count, plural, one {# giorno} other {# giorni}} tra le tue città",
       "endsOn": "finisce il {date}",
       "longTripNudge": "{days} giorni di viaggio? I viaggi così lunghi rendono meglio con più tappe — tocca per dividere il percorso in città."
     },
@@ -268,6 +276,24 @@
         "hint": "Scrivi i luoghi o i piatti esatti: inseriremo ognuno nel giorno giusto.",
         "placeholder": "es. Grande Muraglia, anatra alla pechinese — premi Invio per aggiungere",
         "remove": "Rimuovi {item}"
+      },
+      "travelDays": {
+        "title": "Il primo e l'ultimo giorno",
+        "hint": "Il giorno 1 inizia quando arrivi e l'ultimo finisce quando parti.",
+        "arriving": "Arrivo",
+        "leaving": "Partenza",
+        "anyTime": "A qualsiasi ora",
+        "arrive": {
+          "morning": "Di mattina",
+          "afternoon": "Di pomeriggio",
+          "evening": "Di sera",
+          "night": "A tarda notte"
+        },
+        "depart": {
+          "morning": "Di mattina",
+          "afternoon": "Di pomeriggio",
+          "evening": "Di sera"
+        }
       }
     },
     "step3": {
@@ -287,6 +313,14 @@
       "hotels": "Hotel",
       "aiVerifiedTitle": "Itinerario generato dall'AI",
       "aiVerifiedBody": "Questo itinerario è stato creato dall'AI. Fai clic su \"Altro\" su qualsiasi attività per vedere foto, valutazioni e fasce di prezzo di Google. Ti consigliamo di ricontrollare gli orari di apertura prima del viaggio.",
+      "aiVerifiedBodyRows": "Questo piano è stato creato dall'AI. Tocca una tappa per vederne dettagli e foto, e controlla gli orari di apertura prima di andare.",
+      "checked": {
+        "lead": "{count, plural, one {Giorni di chiusura controllati per le tue date: # luogo.} other {Giorni di chiusura controllati per le tue date: # luoghi.}}",
+        "noneShut": "Non ne abbiamo trovato nessuno in un giorno di chiusura.",
+        "fixed": "{count, plural, one {# era in un giorno di chiusura e lo abbiamo sistemato.} other {# erano in un giorno di chiusura e li abbiamo sistemati.}}",
+        "left": "{count, plural, one {# è ancora in un giorno di chiusura: guarda la sua nota.} other {# sono ancora in un giorno di chiusura: guarda le loro note.}}",
+        "fixedAndLeft": "{fixed, plural, one {# era in un giorno di chiusura e lo abbiamo sistemato;} other {# erano in un giorno di chiusura e li abbiamo sistemati;}} {left, plural, one {# lo è ancora: guarda la sua nota.} other {# lo sono ancora: guarda le loro note.}}"
+      },
       "notQuiteRight": "Non è quello che cercavi?",
       "viewCards": "Schede",
       "viewTimeline": "Cronologia",
@@ -301,19 +335,6 @@
       "activities": "Attività",
       "pace": "Ritmo",
       "days": "{count, plural, one {# giorno} other {# giorni}}",
-      "sky": {
-        "about": "circa {cost}",
-        "days": "Giorni",
-        "map": "Mappa",
-        "sunLine": "Il sole sorge alle {sunrise} e tramonta alle {sunset}.",
-        "sunUpAllDay": "Oggi il sole non tramonta.",
-        "sunDownAllDay": "Oggi il sole non sorge.",
-        "sunsetAt": "Il sole tramonta alle {time}",
-        "sunriseAt": "Il sole sorge alle {time}",
-        "toNext": "{distance} alla prossima tappa",
-        "bookAhead": "da prenotare",
-        "endOfTrip": "Questo è tutto il viaggio."
-      },
       "dayLabel": "Giorno {n}",
       "packingSuggestions": "Cosa mettere in valigia",
       "dailyBudget": "Stima a persona",
@@ -362,7 +383,9 @@
         "stickySaving": "Salvataggio...",
         "stickyHint": "Il viaggio verrà salvato nel tuo account",
         "dismiss": "Chiudi"
-      }
+      },
+      "benefitsTitle": "Porta questo piano con te in viaggio",
+      "benefitsCta": "Salva il mio viaggio, è gratis"
     },
     "anchors": {
       "cta": "Ho già impegni fissi (volo, matrimonio, hotel…)",
@@ -688,30 +711,20 @@
   },
   "editActivity": {
     "moveToDay": "Sposta al giorno",
-
     "moveToAnotherDay": "Sposta in un altro giorno…",
-
     "moveSheetTitle": "In quale giorno?",
-
     "currentDay": "Giorno attuale",
-
     "emptyDay": "Ancora niente in programma",
-
     "activityCount": "{count, plural, one {# attività} other {# attività}}",
-
     "movedToDay": "Spostata al giorno {day}",
     "removed": "Rimossa: \"{name}\"",
     "regenerated": "Sostituita con \"{name}\"",
     "madeRoom": "{count, plural, one {La tappa successiva ora inizia più tardi} other {Le # tappe successive ora iniziano più tardi}}, per fare spazio",
     "overlap": "Si sovrappone a «{name}» per {duration}",
     "makeRoom": "Fai spazio",
-
     "dropHere": "Rilascia qui → inizio del giorno {day}",
-
     "dropIntoEmptyDay": "Rilascia qui un'attività",
-
     "dropAtEnd": "Rilascia qui → fine della giornata",
-
     "moreActions": "Altre azioni",
     "editActivity": "Modifica attività",
     "regenerateWithAI": "Rigenera con AI",
@@ -783,7 +796,15 @@
     "subtitle": "Crea un account per salvare e accedere al tuo viaggio in qualsiasi momento",
     "saving": "Salvataggio del tuo viaggio...",
     "success": "Viaggio salvato con successo!",
-    "error": "Impossibile salvare il viaggio. Riprova."
+    "error": "Impossibile salvare il viaggio. Riprova.",
+    "keptToo": "Salvato anche tra I Miei Viaggi: {places}"
+  },
+  "keepBoth": {
+    "titleTwo": "Tieni entrambi i viaggi",
+    "titleMany": "Tieni tutti e {count} i viaggi",
+    "body": "Accedi gratis e ogni posto che hai pianificato oggi resta tra I Miei Viaggi.",
+    "signIn": "Accedi gratis",
+    "notNow": "Non ora"
   },
   "startOver": {
     "title": "Ricominciare?",
@@ -854,18 +875,6 @@
     "liveData": "Dati in tempo reale",
     "rainyDays": "~{count, plural, one {# giorno di pioggia previsto} other {# giorni di pioggia previsti}}",
     "holidaysAndEvents": "Festività ed eventi",
-    "suggestedVibes": "Atmosfere suggerite per questa stagione",
-    "vibesHint": "Sono suggerimenti basati sulla stagione. Sceglierai le tue atmosfere nel prossimo step.",
-    "vibeReasons": {
-      "christmas": "Perfetto per i mercatini di Natale e l'atmosfera invernale da favola",
-      "festival": "Vivi i festival e le celebrazioni locali",
-      "valentine": "Ideale per una fuga romantica",
-      "spring": "Ciliegi in fiore e fioriture primaverili ti aspettano",
-      "summer": "Clima perfetto per attività all'aria aperta",
-      "autumnFoodie": "Stagione del raccolto con prodotti locali eccezionali",
-      "autumnRetro": "Caffè vintage accoglienti e colori autunnali",
-      "winter": "Ideale per ritiri termali e fughe accoglienti"
-    },
     "weatherFallback": {
       "tropicalWet": "Stagione delle piogge con acquazzoni pomeridiani, umido",
       "tropicalDry": "Stagione secca con temperature calde",

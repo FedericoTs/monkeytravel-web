@@ -23,6 +23,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { prefs } from "@/lib/platform/storage";
 import { createClient } from "@/lib/supabase/client";
 import { buildAuthCallbackUrl, localizePath } from "@/lib/auth/callback-url";
+import { SAVE_BENEFITS } from "@/lib/auth/save-benefits";
 import { withStoredReferral, attachStoredReferral } from "@/lib/referral/client";
 import { trackWizardEvent } from "@/components/wizard/wizardEvents";
 import {
@@ -67,7 +68,14 @@ interface AuthPromptModalProps {
    * need an account to keep planning — same sign-up, different words.
    */
   reason?: "save" | "generation_limit";
+  /**
+   * Keeping a plan: say what an account gives (the day's plan by email on each trip day, reminders before going, the
+   * group joining) above the sign-in buttons, instead of the sentence naming the two ways in. The header loses its
+   * icon to keep both ways in above the fold on a phone. The save_box_benefits experiment's "benefits" arm.
+   */
+  saveBenefits?: boolean;
 }
+
 
 const BENEFITS = [
   { icon: "M13 10V3L4 14h7v7l9-11h-7z", key: "aiPowered" },
@@ -94,11 +102,14 @@ export default function AuthPromptModal({
   redirectPath = "/trips/new",
   location = "wizard_save",
   reason = "save",
+  saveBenefits = false,
 }: AuthPromptModalProps) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("common.authPrompt");
   const atLimit = reason === "generation_limit";
+  // Only while keeping a plan (the cap has its own list); once the email is out, the sent state keeps its own words.
+  const benefitsFirst = saveBenefits && !atLimit;
   const title = atLimit ? t("generationLimit.title") : t("title");
   const subtitle = atLimit ? t("generationLimit.subtitle") : t("subtitle", { destination });
   const checkInbox = atLimit ? t("generationLimit.checkInbox") : t("magicLink.checkInbox");
@@ -352,7 +363,7 @@ export default function AuthPromptModal({
     router.push(localizePath(`/auth/login?redirect=${encodeURIComponent(redirectPath)}`, locale));
   };
 
-  // Google one-tap — the fastest path at peak intent. Magic-link forces an
+  // Google — the fastest path at peak intent, offered once, by this button. Magic-link forces an
   // inbox round-trip (request → switch app → find email → click), which
   // sheds users; OAuth is a single redirect. Same resume mechanism as the
   // other methods: persist pendingTripGeneration BEFORE we leave, so the
@@ -401,7 +412,9 @@ export default function AuthPromptModal({
     >
       {/* Gradient header, kept short so both sign-in paths sit above the fold on a phone */}
       <div className="bg-gradient-to-br from-[var(--primary)] to-[var(--primary)]/80 px-6 py-6 text-white text-center">
-        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+        {/* With the benefits listed below, the icon gives up its room so both ways in stay above the fold. */}
+        {!(benefitsFirst && !linkSent) && (
+        <div data-testid="auth-header-icon" className="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"
@@ -413,13 +426,16 @@ export default function AuthPromptModal({
             />
           </svg>
         </div>
+        )}
         <h2 className="text-2xl font-bold mb-2">
           {linkSent ? t("magicLink.sentTitle") : title}
         </h2>
         <p className="text-white/80">
           {linkSent
             ? t("magicLink.sentSubtitle", { email })
-            : subtitle}
+            : benefitsFirst
+              ? t("saveBenefits.free")
+              : subtitle}
         </p>
       </div>
 
@@ -559,7 +575,26 @@ export default function AuthPromptModal({
             </div>
             )}
 
-            {/* Google one-tap, above the email field. It stays an outline:
+            {benefitsFirst && (
+              <ul className="mb-4 space-y-2">
+                {SAVE_BENEFITS.map((benefit) => (
+                  <li key={benefit.key} className="flex items-start gap-2.5 text-sm text-slate-700">
+                    <svg
+                      aria-hidden="true"
+                      className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={benefit.icon} />
+                    </svg>
+                    <span>{t(`saveBenefits.${benefit.key}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Google, above the email field. It stays an outline:
                 as the filled main button it pushed away the people who would
                 rather not use Google, and they left instead of using email. */}
             <button

@@ -993,13 +993,14 @@ describe("assistTrip on a day that doesn't fit when they leave", () => {
     expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Breakfast near the hotel", "Transfer to BKK airport"]);
   });
 
-  it("says what still doesn't fit when the second try can't be had", async () => {
+  it("holds the day to the flight itself when the second try can't be had, and says what came out", async () => {
     generateContent
       .mockResolvedValueOnce(lastDay([["Breakfast near the hotel", "08:30"], ["Lunch at Baan Khanitha", "12:30"]]))
       .mockRejectedValueOnce(overloaded());
     const out = await run(message);
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Breakfast near the hotel"]);
     expect(out.reply).toBe(
-      "Day 5 is set for your 2 PM flight. (Check Day 5: you leave at 14:00, so plans should end by 11:00, and the day still has: Lunch at Baan Khanitha (12:30).)",
+      "Day 5 is set for your 2 PM flight. (Day 5: there's no time for Lunch at Baan Khanitha around your travel, so I left it out.)",
     );
   });
 
@@ -1016,7 +1017,25 @@ describe("assistTrip on a day that doesn't fit when they leave", () => {
     generateContent.mockResolvedValueOnce(lastDay([["Breakfast near the hotel", "08:30"], ["Lunch at Baan Khanitha", "12:30"]])).mockResolvedValueOnce(noTimes);
     const out = await run(message);
     expect(generateContent).toHaveBeenCalledTimes(2);
-    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Breakfast near the hotel", "Lunch at Baan Khanitha"]);
+    // The first reply stands, held to the flight: its lunch after 11:00 comes out.
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Breakfast near the hotel"]);
+  });
+
+  it("moves what a first day plans before the landing to after it, and says so", async () => {
+    const landing = {
+      response: {
+        text: () =>
+          JSON.stringify({
+            reply: "Day 1 now has the Grand Palace.",
+            travel_times: [{ day: 1, arrives: "14:00", by: "flight" }],
+            edits: [{ day_number: 1, activities: [{ name: "Grand Palace", start_time: "10:00", duration_minutes: 120 }] }],
+          }),
+      },
+    };
+    generateContent.mockResolvedValueOnce(landing).mockRejectedValueOnce(overloaded());
+    const out = await run({ ...message, message: "We land at 2 pm on day 1, add the Grand Palace that day" });
+    expect(out.edits[0].activities.map((a) => [a.name, a.start_time])).toEqual([["Grand Palace", "15:30"]]);
+    expect(out.reply).toBe("Day 1 now has the Grand Palace. (Day 1: you arrive at 14:00, so I moved Grand Palace to after 15:30.)");
   });
 });
 
@@ -1282,6 +1301,17 @@ describe("assistTrip on a trip through two cities", () => {
     const out = await run(ask);
     expect(JSON.stringify(generateContent.mock.calls[1][0])).toContain("left these places of the plan off every day: Jagalchi Market.");
     expect(named(out)).toEqual(["1: Haeundae Beach, Gamcheon Culture Village"]);
+    expect(out.reply).toBe("Grouped by area.");
+  });
+
+  // A day out the traveller planned on an earlier turn, asked next for photo times on each place: the change took
+  // that day's places off it as another city's, and said so in a note. The day keeps what it had.
+  it("keeps the places a day already had when the change is about something else", async () => {
+    const theirs = [days[0], { ...days[1], activities: [...days[1].activities, at("Gamcheon Culture Village", 35.0975, 129.0106)] }] as unknown as ItineraryDay[];
+    generateContent.mockResolvedValue(reply([[2, [["Gyeongbokgung Palace", 37.5796, 126.977], ["N Seoul Tower", 37.5512, 126.9882], ["Gamcheon Culture Village", 35.0975, 129.0106]]]]));
+    const out = await run({ ...ask, days: theirs, message: "add the best photo time to each place" });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(named(out)).toEqual(["2: Gyeongbokgung Palace, N Seoul Tower, Gamcheon Culture Village"]);
     expect(out.reply).toBe("Grouped by area.");
   });
 

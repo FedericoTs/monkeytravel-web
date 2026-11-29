@@ -18,6 +18,7 @@ import { ACTIVITY_TYPES } from "@/lib/trip/activity-type";
 import { SHORTEST_STOP_MINUTES } from "./edit-validation";
 import { allowanceRule, type AssistantAllowance } from "./allowance";
 import { IDEAS_RULE, turnedDown } from "./ideas-rule";
+import { tripFactsLines, type TripFacts } from "./trip-facts";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -80,6 +81,8 @@ export interface AssistInput {
   explainRemovals?: boolean;
   /** The currency the page shows prices in, when it isn't the plan's own. */
   display?: DisplayCurrency;
+  /** Who the trip is for and how it was planned (trip-facts.ts): every edit fits it. */
+  facts?: TripFacts;
   /**
    * A change the last reply prepared that the traveller hasn't saved yet,
    * which `days` already include: one line per day it changes.
@@ -236,7 +239,7 @@ Trip: ${input.tripTitle}
 Destination: ${input.destination}
 ${lengthLine}
 Currency: ${cur}
-Itinerary:
+${tripFactsLines(input.facts ?? {})}Itinerary:
 ${buildContext(input.days, input.display, input.startDate)}
 ${costLines(costs)}${unsaved}${buildHistory(input.history, input.message)}
 Traveller's new message: "${input.message}"
@@ -348,5 +351,6 @@ Rules:
   }
 7. The app shows prices in the traveller's chosen currency by itself. A request to see prices in another currency needs no edits: never rewrite days to change the currency, and don't say which currency the plan is shown in. Prices are per person: asked for a group's costs ("for 2 people"), give that many people's totals in "reply" and change nothing.
 8. Times are "HH:MM" and the plan shows them in 24-hour form. A request for AM/PM times needs no edits: say the plan shows 24-hour times.
-9. "travel_times" lists every time the traveller has said they arrive or leave, in this message or earlier (the latest wins), on the day it happens, whether or not you change that day; "by" is "flight" when they fly or land, or when it's unclear. On those days plan nothing before about 1.5 hours after landing (45 minutes after a train, bus or boat), and end everything by when they must set off: about 3 hours before a flight, 1 hour before a train, bus or boat. Only the arrival, the transfer, the check-in and the way to the airport or station may sit outside those hours.`;
+9. "travel_times" lists every time the traveller has said they arrive or leave, in this message or earlier (the latest wins), on the day it happens, whether or not you change that day; "by" is "flight" when they fly or land, or when it's unclear. On those days plan nothing before about 1.5 hours after landing (45 minutes after a train, bus or boat), and end everything by when they must set off: about 3 hours before a flight, 1 hour before a train, bus or boat. Only the arrival, the transfer, the check-in and the way to the airport or station may sit outside those hours.
+10. A budget the traveller gives is for everyone together unless they say per person or each. Never say the plan fits a budget ("well under", "within your budget") unless "reply" shows the figures: what everyone's activities cost, from the costs above, plus labelled estimates for what the plan leaves out. Asked to keep the trip under a budget, work that out: if it's over, swap the priciest stops for cheaper real ones in "edits" and give the new total; if it's under, say so with those figures.`;
 }

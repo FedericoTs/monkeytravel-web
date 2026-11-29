@@ -47,20 +47,6 @@ export const FLAG_ENHANCED_BOOKING = "enhanced-booking-panel";
 export const FLAG_AUTH_WALL_VARIANT = "auth-wall-variant";
 
 /**
- * Concierge surface gate
- *
- * Whether to show the TripConciergeChat button on all trips or only during the
- * live-trip window. Hypothesis: live-only positioning concentrates use around
- * the highest-utility moment ("what's near me after lunch").
- *
- * Variants: always | live-only | off
- *
- * Not wired: TripConciergeChat.tsx does not read it; the env flag is the
- * only switch.
- */
-export const FLAG_CONCIERGE_SURFACE = "concierge-surface";
-
-/**
  * Anonymous engagement on /explore
  *
  * Whether anonymous viewers can like/save trips with cookie-keyed state, or
@@ -145,6 +131,12 @@ export const FLAG_EXPLORE_UGC = "explore-ugc-v1";
 /*
  * RETIRED — no constant, nothing to re-wire.
  *
+ * result-sky (first-party, not a PostHog flag): for two weeks half the
+ * browsers that reached a plan saw it drawn as a sky, half the classic screen.
+ * The two could not be told apart on Save presses, so
+ * the classic screen, the simpler one, stays. The arm each counted session saw is
+ * in wizard_step_events.result_variant.
+ *
  * result-crew-first (first-party, not a PostHog flag): signed-out planners of
  * group trips saw either today's result screen or one that led with the crew
  * vote, 50/50. Crew-first did not lift shares, the bar the test had to clear,
@@ -166,7 +158,6 @@ export const FLAG_EXPLORE_UGC = "explore-ugc-v1";
  */
 export const UNWIRED_FLAGS: readonly string[] = [
   FLAG_AUTH_WALL_VARIANT,
-  FLAG_CONCIERGE_SURFACE,
   FLAG_EXPLORE_ANON_ENGAGEMENT,
   FLAG_WIZARD_LAYOUT,
   FLAG_WIZARD_UX_V2,
@@ -181,7 +172,6 @@ export const UNWIRED_FLAGS: readonly string[] = [
 export const FLAG_DEFAULTS: Record<string, boolean | string> = {
   [FLAG_ENHANCED_BOOKING]: false, // Start disabled, enable via PostHog
   [FLAG_AUTH_WALL_VARIANT]: "magic-link-primary",
-  [FLAG_CONCIERGE_SURFACE]: "always",
   [FLAG_EXPLORE_ANON_ENGAGEMENT]: "auth-gated",
   [FLAG_WIZARD_LAYOUT]: "two-step",
   [FLAG_WIZARD_UX_V2]: false,
@@ -196,7 +186,4 @@ export const FLAG_DEFAULTS: Record<string, boolean | string> = {
  * Remove the entry when the flag is ramped to 100% or reverted.
  */
 export const FLAG_REVIEW_DATES: Record<string, string> = {
-  // First-party, not a PostHog flag: lib/experiments/result-sky.ts. Two weeks
-  // from its start rather than one: a result screen needs that many plans.
-  "result-sky": "2026-11-28",
 };

@@ -14,9 +14,10 @@ import type { GeneratedItinerary, TripCreationParams } from "@/types";
 import { generateItinerary } from "@/lib/gemini";
 import { knownPlacesFor } from "./known-places";
 import { askForTransfers } from "./transfer-question";
-import { answeredTransfer } from "./transfer-legs";
+import { answeredTransfer, rideIn } from "./transfer-legs";
 import { cityPointsFor } from "./city-points";
-import { unmirroredCities } from "./mirrored-cities";
+import { curatedPointFor } from "./place-point";
+import { namesakesElsewhere, unmirroredCities } from "./mirrored-cities";
 import { daylightFor } from "./daylight";
 import { whatsOn } from "./whats-on";
 import {
@@ -45,6 +46,19 @@ export interface TransfersReport {
   used: number;
 }
 
+/** A city with its country named: "kochi, India" from the table's code, or the curated destination's country. */
+function withCountry(city: string, country: string): string {
+  let name = country;
+  if (/^[A-Z]{2}$/.test(country)) {
+    try {
+      name = new Intl.DisplayNames(["en"], { type: "region" }).of(country) ?? country;
+    } catch {
+      // The code as it is.
+    }
+  }
+  return `${city.trim()}, ${name}`;
+}
+
 /**
  * Generate a multi-city itinerary: one independent single-city generation per
  * leg (parallel), merged into one trip. `tripStartDate` is the trip's first day;
@@ -66,8 +80,12 @@ export async function generateMultiCityItinerary(
   const endsWhereItBegan = cities[cities.length - 1].toLowerCase() === cities[0].toLowerCase();
   const transfersAsked = askForTransfers(endsWhereItBegan ? cities : [...cities, cities[0]]);
   // Where each city is, for its own sunrise and sunset: a route sends no one
-  // place's coordinates.
-  const points = await cityPointsFor(cities);
+  // place's coordinates. A curated destination of that name first (the table
+  // has no "Santorini"; its biggest "Bali" is in India), then the cities
+  // table for the rest, which tells namesakes apart by the route.
+  const curated = await Promise.all(cities.map((city) => curatedPointFor(city)));
+  const tabled = await cityPointsFor(cities.map((city, i) => (curated[i] ? "" : city)));
+  const points = cities.map((_, i) => curated[i] ?? tabled[i]);
 
   // Derive each city's date sub-range from the cumulative nights so the legs
   // tile the trip with no gap or overlap.
@@ -77,6 +95,9 @@ export async function generateMultiCityItinerary(
     const cityEnd = addDaysISO(tripStartDate, cursor + leg.nights - 1);
     cursor += leg.nights;
     const daylight = daylightFor(points[i], cityStart, cityEnd);
+    // A later city's first day begins with the ride from the city before: its plan starts when the ride gets in,
+    // instead of planning a whole day whose morning the ride then takes (lib/ai/transfer-legs.ts arrivalDay).
+    const ride = i > 0 ? rideIn(points[i - 1] ?? null, points[i] ?? null) : null;
     // Each city's plan knows the whole route: a name that fits several places
     // (Córdoba, Mérida) or a misspelled one means the one on it. And what is on
     // there on its own dates (lib/ai/whats-on.ts).
@@ -88,6 +109,7 @@ export async function generateMultiCityItinerary(
       endDate: cityEnd,
       ...(daylight ? { daylight } : {}),
       whatsOn: whatsOn(points[i], cityStart, cityEnd),
+      ...(ride ? { arrivesBy: { from: legs[i - 1].city.trim(), ...ride } } : {}),
     };
   });
 
@@ -109,6 +131,19 @@ export async function generateMultiCityItinerary(
       returns.map(async ({ index, earlier }) => {
         perCityParams[index] = { ...perCityParams[index], alreadyPlanned: earlier };
         results[index] = await generate(perCityParams[index], index);
+      }),
+    );
+  }
+
+  // A city planned at a namesake on another continent ("kochi" in Japan on a trip through Kerala, though each city's
+  // plan knows the whole route) is asked once more with its country named: the route's points know which it is.
+  const elsewhere = namesakesElsewhere(results, points);
+  if (elsewhere.length > 0) {
+    console.warn(`[multi-city] planned at a namesake elsewhere, asked again: ${elsewhere.map((i) => cities[i]).join(", ")}`);
+    await Promise.all(
+      elsewhere.map(async (i) => {
+        perCityParams[i] = { ...perCityParams[i], destination: withCountry(legs[i].city, points[i]!.country!) };
+        results[i] = await generate(perCityParams[i], i);
       }),
     );
   }
