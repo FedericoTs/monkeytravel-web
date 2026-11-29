@@ -17,6 +17,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { visibleWithin } from "./helpers";
 import { envVar } from "./env";
+import { removeTrip } from "./remove-trip";
 
 const SUPA_URL = envVar("NEXT_PUBLIC_SUPABASE_URL");
 const SERVICE_KEY = envVar("SUPABASE_SERVICE_ROLE_KEY");
@@ -104,7 +105,7 @@ test.describe("Regenerate an activity", () => {
   });
 
   test.afterEach(async () => {
-    if (tripId) await admin.from("trips").delete().eq("id", tripId);
+    await removeTrip(admin, tripId);
   });
 
   test("at the monthly limit it says so, and the activity stays", async ({ page }) => {
