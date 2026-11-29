@@ -128,6 +128,36 @@ describe("a long trip written from facts", () => {
     expect((failure as InstanceType<typeof PartsError>).costUsd).toBeCloseTo(0.002);
   });
 
+  // Seen live on a trip starting on a Monday: day 1's lunch place was shut that day and the day kept no lunch.
+  it("eats at the stand-in when the day's listed place is shut, and at the listed one when it is open", async () => {
+    const standIn = { ...fact("Trattoria Monti"), spare: true, kind: "restaurant", serves: "both", closes: "23:00", lat: 41.8955, lng: 12.4935 };
+    generateContent.mockImplementation(async (q: string) =>
+      answerFor(q, (n, places) => [...places.map((p) => (n === 1 && p.name === "La Taverna dei Fori Imperiali" ? { ...p, shut_weekdays: [1] } : p)), standIn])
+    );
+    const days = (await run()).filter((e) => e.type === "day").map((e) => (e.day as { activities: Array<{ name: string; type: string }> }).activities);
+    const meals = (d: Array<{ name: string; type: string }>) => d.filter((a) => a.type === "restaurant").map((a) => a.name);
+    expect(meals(days[0])).toEqual(["Trattoria Monti", "Ai Tre Scalini"]);
+    expect(meals(days[1])).toEqual(["Da Vito e Dina", "Il Sorpasso"]);
+  });
+
+  it("never gives a stand-in to a meal the outline left out", async () => {
+    const lunchOnly: OutlineDay[] = outline.map((d) => (d.day_number === 3 ? { ...d, dinner: "" } : d));
+    const dinnerOnly: OutlineDay[] = outline.map((d) => (d.day_number === 3 ? { ...d, lunch: "" } : d));
+    const standIn = { ...fact("Trattoria Monti"), spare: true, kind: "restaurant", serves: "both", closes: "23:00" };
+    generateContent.mockImplementation(async (q: string) =>
+      answerFor(q, (n, places) => [...places.filter((p) => !(n === 3 && /Armando|Enzo/.test(String(p.name)))), standIn])
+    );
+    const lastDayMeals = async (days: OutlineDay[]) => {
+      const events: Array<{ type: string; [k: string]: unknown }> = [];
+      for await (const event of writeFromFacts(params(), 3, days, { language: "en" })) events.push(event as never);
+      const last = (events.filter((e) => e.type === "day")[2].day as { activities: Array<{ name: string; type: string; start_time: string }> }).activities;
+      return last.filter((a) => a.type === "restaurant").map((a) => `${Number(a.start_time.slice(0, 2)) < 16 ? "lunch" : "dinner"} ${a.name}`);
+    };
+    // The listed meal, shut, takes the stand-in; the one left out stays out.
+    expect(await lastDayMeals(lunchOnly)).toEqual(["lunch Trattoria Monti"]);
+    expect(await lastDayMeals(dinnerOnly)).toEqual(["dinner Trattoria Monti"]);
+  });
+
   it("plans nothing on a day the traveller isn't there for", async () => {
     generateContent.mockImplementation(async (q: string) => answerFor(q));
     const days = (await run(params({ arrival: { when: "night", date: "2027-04-12" } }))).filter((e) => e.type === "day").map((e) => (e.day as { activities: unknown[] }).activities);
