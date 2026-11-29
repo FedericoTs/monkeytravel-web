@@ -78,6 +78,11 @@ describe("the models in use", () => {
     }
   });
 
+  // The lite model reads a place asked for on a day as a night there, and a route is offered for a stop.
+  it("reads a route told to the assistant on the model that tells a stop from a night", () => {
+    expect(getModelForPurpose("route-reading")).toBe("gemini-3.6-flash");
+  });
+
   it("keeps a sibling a different model, which also falls back to a lasting one", () => {
     const models: GeminiModelId[] = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
     for (const model of models) expect(getSiblingModel(model)).not.toBe(model);

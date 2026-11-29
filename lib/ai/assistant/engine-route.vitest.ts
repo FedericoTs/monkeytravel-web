@@ -36,11 +36,14 @@ const twoCities = Array.from({ length: 14 }, (_, i) => ({
 })) as unknown as ItineraryDay[];
 const each = (...runs: Array<[string, number]>) => runs.flatMap(([city, n]) => Array.from({ length: n }, () => city));
 
-const isRouteQuestion = (req: unknown) => typeof req === "string" && req.includes("Does the message change where they stay");
-/** The route question answers `days`; the edit call moves Days 12-14's places to Lisbon in place. */
-const replies = (days: string[]) => async (req: unknown) =>
+const isRouteQuestion = (req: unknown) => typeof req === "string" && req.includes('First say what the message is about ("about")');
+/**
+ * The route question answers what the message is about and `days`; the edit call moves Days 12-14's places to
+ * Lisbon in place.
+ */
+const replies = (days: string[], about = "stays") => async (req: unknown) =>
   isRouteQuestion(req)
-    ? { response: { text: () => JSON.stringify({ days }), usageMetadata: {} } }
+    ? { response: { text: () => JSON.stringify({ about, days }), usageMetadata: {} } }
     : {
         response: {
           text: () =>
@@ -78,6 +81,17 @@ describe("assistTrip on a route told anew", () => {
     expect(generateContent.mock.calls.some(([req]) => isRouteQuestion(req))).toBe(true);
     expect(out.route).toBeUndefined();
     expect(out.reply).not.toContain("New route");
+  });
+
+  // "Add a stop in Braga on day 12" with a day of the trip written as Braga, in an answer that calls it a visit:
+  // Porto keeps its days, no route is offered, and the day's edit stands.
+  it("offers no route for a place asked for on a day, and keeps that day's edit", async () => {
+    generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 7], ["Porto, Portugal", 4], ["Braga, Portugal", 1], ["Porto, Portugal", 2]), "visit"));
+    const out = await assistTrip({ ...input, message: "add a stop in Braga on day 12", canPlanRoute: true });
+    expect(generateContent.mock.calls.some(([req]) => isRouteQuestion(req))).toBe(true);
+    expect(out.route).toBeUndefined();
+    expect(out.reply).not.toContain("New route");
+    expect(out.edits.map((e) => e.day_number)).toContain(12);
   });
 
   it("keeps the edit when the question reads no new route", async () => {

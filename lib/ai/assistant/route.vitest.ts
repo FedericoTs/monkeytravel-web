@@ -79,8 +79,8 @@ describe("leftOutUnnamed: a city a new route drops that the traveller never name
   const toPisa = [{ name: "Florence" }, { name: "Pisa" }];
 
   it("finds the city the message says nothing about", () => {
-    expect(leftOutUnnamed(now, toPisa, "Metti pisa come tappa nel giorno 2")).toEqual(["Bologna"]);
-    expect(leftOutUnnamed(now, [{ name: "Peccioli" }, { name: "Bologna" }], "Giorno 2 giganti di peccioli poi pisa e poi bologna")).toEqual(["Florence"]);
+    expect(leftOutUnnamed(now, toPisa, "Aggiungi una tappa a Pisa il giorno 2")).toEqual(["Bologna"]);
+    expect(leftOutUnnamed(now, [{ name: "Peccioli" }, { name: "Bologna" }], "Il giorno 2 prima Peccioli, poi Pisa e alla fine Bologna")).toEqual(["Florence"]);
   });
 
   it("finds none when the message names what it drops, whatever the case or the accents", () => {
