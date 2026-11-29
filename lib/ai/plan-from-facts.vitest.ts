@@ -46,7 +46,6 @@ const eat = (name: string, serves: PlaceFacts["serves"] = "both", over: Partial<
 const H = (h: number, m = 0) => h * 60 + m;
 const params = (over: Partial<TripCreationParams> = {}) =>
   ({ destination: "Rome, Italy", startDate: "2027-04-12", endDate: "2027-04-19", budgetTier: "balanced", pace: "moderate", vibes: [], interests: [], ...over }) as TripCreationParams;
-const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const day: OutlineDay = { day_number: 3, theme: "Old Rome", area: "Centro Storico", places: ["Pantheon", "Trevi Fountain"], lunch: "Armando al Pantheon", dinner: "Da Enzo al 29" };
 
 describe("the day's question and its answer", () => {
