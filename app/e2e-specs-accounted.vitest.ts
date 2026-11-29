@@ -21,7 +21,6 @@ const NOT_IN_CI: Record<string, string> = {
   "save-auth-wall.spec.ts": "makes a real plan, which spends on the model",
   "share-prompt.spec.ts": "needs an account with a trip not yet shared",
   "streaming-generation.spec.ts": "makes a real plan, which spends on the model",
-  "users-rls-lockdown.spec.ts": "reads production's policies with two accounts",
   "wizard-mobile.spec.ts": "makes a real plan, which spends on the model",
 };
 
