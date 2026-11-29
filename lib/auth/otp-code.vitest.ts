@@ -30,6 +30,17 @@ describe("normalizeOtpCode", () => {
     expect(normalizeOtpCode("123456").length).toBe(OTP_CODE_LENGTH);
   });
 
+  it("picks the six digits that stand together out of a paste with other numbers in it", () => {
+    // More of the email than the code: a date before it, a "60 minutes" after it.
+    expect(normalizeOtpCode("29 Nov 2026 Your code: 123456")).toBe("123456");
+    expect(normalizeOtpCode("Step 2 of 2: enter 654321, valid for 60 minutes")).toBe("654321");
+    // A longer number is not the code: the six digits that stand alone are.
+    expect(normalizeOtpCode("ref 1234567, code 654321")).toBe("654321");
+    // No six digits standing together: every digit counts, in order, as before.
+    expect(normalizeOtpCode("12 34 56")).toBe("123456");
+    expect(normalizeOtpCode("1234567")).toBe("123456");
+  });
+
   it("survives nothing at all", () => {
     expect(normalizeOtpCode("")).toBe("");
     expect(normalizeOtpCode("abc")).toBe("");
