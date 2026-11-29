@@ -107,6 +107,9 @@ describe("the day's question and its answer", () => {
     expect(samePlace("Sun", "Pyramid of the Sun")).toBe(false);
     expect(samePlace("Castel Sant'Angelo", "Ponte Sant'Angelo")).toBe(false);
     expect(samePlace("", "Pantheon")).toBe(false);
+    // Whole words only: a name inside another's word is another place.
+    expect(samePlace("Teatro Real", "Teatro Reale")).toBe(false);
+    expect(samePlace("Plaza Mayor", "Plaza Mayorga, Valladolid")).toBe(false);
   });
 });
 
@@ -259,6 +262,17 @@ describe("a day put in time", () => {
     expect(out.find((x) => x.meal === "dinner")!.start).toBeLessThanOrEqual(H(18, 30));
   });
 
+  // With no lunch to end the morning, a visit that would run into the nap waits for its end.
+  it("moves a visit that would run into the nap to after it, with no lunch between", () => {
+    const long = place("Musei Capitolini", { minutes: 180, opens: H(9), closes: H(19) });
+    const short = place("Bocca della Verità", { lat: 41.8881, lng: 12.4815, minutes: 60 });
+    const out = slots(
+      scheduleDay({ ...base, lunch: null, window: window({ rest: { from: H(13, 30), until: H(15, 30) }, dinnerBy: H(18, 30) }), visits: [long, short], taken: [] })
+    );
+    expect(out.filter((x) => !x.meal).every((x) => x.end <= H(13, 30) || x.start >= H(15, 30))).toBe(true);
+    expect(out.find((x) => x.name === "Bocca della Verità")!.start).toBeGreaterThanOrEqual(H(15, 30));
+  });
+
   it("holds only dinner on an evening arrival, and nothing past the end of a leaving day", () => {
     const evening = scheduleDay({ ...base, window: window({ start: H(19, 30), lunch: false, visits: false }), taken: [] });
     expect(slots(evening)).toEqual([{ name: "Da Enzo al 29", start: H(19, 30), end: H(21), meal: "dinner", spare: undefined }]);
@@ -296,5 +310,13 @@ describe("the day the page shows", () => {
     expect(out.activities[2].tips).toEqual([]);
     expect(itineraryDay(day, "2027-04-14", scheduled, { budgetTier: "premium" }).activities[0].estimated_cost?.tier).toBe("expensive");
     expect(itineraryDay(day, "2027-04-14", scheduled, { budgetTier: "balanced" }).activities[0].estimated_cost?.tier).toBe("moderate");
+  });
+
+  // The plan's meal steps and checks read a meal by its type: lunch at a food market is still a meal.
+  it("types a meal as a place to eat, whatever kind of place it is had at", () => {
+    const market = { slots: [{ place: place("Mercado da Ribeira", { kind: "market" }), start: H(13), minutes: 75, meal: "lunch" as const }], left: [] };
+    expect(itineraryDay(day, "2027-04-14", market, { budgetTier: "balanced" }).activities[0].type).toBe("restaurant");
+    const cafe = { slots: [{ place: place("Café A Brasileira", { kind: "cafe" }), start: H(13), minutes: 60, meal: "lunch" as const }], left: [] };
+    expect(itineraryDay(day, "2027-04-14", cafe, { budgetTier: "balanced" }).activities[0].type).toBe("cafe");
   });
 });
