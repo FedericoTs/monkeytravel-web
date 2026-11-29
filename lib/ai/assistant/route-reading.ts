@@ -1,10 +1,14 @@
 /**
  * Whether a message tells a trip through several cities its route anew ("we go
  * back to Lisbon on the 27th", "the last 3 days back in Lisbon"), read by one
- * short question of its own, beside the edit engine's: which city each day of
- * the trip is in. Day by day is a narrow, mechanical answer that keeps the days
- * the message doesn't change; the stops are made from it here, and checked by
- * readRoute before anything is offered. Any failure reads as no new route.
+ * short question of its own, beside the edit engine's. It answers two things in
+ * order: what the message is about (nights that change, a place for a day, or
+ * anything else), and, only for nights that change, the city they sleep in on
+ * each day. Saying which it is first keeps a stop or a visit asked for on a day
+ * ("a stop in Pisa on day 3") from being read as a night there. Day by day is a
+ * narrow, mechanical answer that keeps the days the message doesn't change; the
+ * stops are made from it here, and checked by readRoute before anything is
+ * offered. Any failure reads as no new route.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -17,10 +21,15 @@ import type { ItineraryDay } from "@/types";
 import { note } from "./notes";
 import { leftOutUnnamed, planRoute, readRoute, type RouteStop } from "./route";
 
+/** `about` comes first, so the days are written after the message has been said to change the nights or not. */
 const SCHEMA: ResponseSchema = {
   type: SchemaType.OBJECT,
-  properties: { days: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } } },
-  required: ["days"],
+  properties: {
+    about: { type: SchemaType.STRING, format: "enum", enum: ["stays", "visit", "other"] },
+    days: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+  },
+  required: ["about", "days"],
+  propertyOrdering: ["about", "days"],
 };
 
 const TIMEOUT_MS = 8000;
@@ -47,7 +56,7 @@ export function planDays(days: ItineraryDay[], startDate?: string): string[] {
 export function routeQuestion(message: string, days: ItineraryDay[], startDate?: string, language?: string): string {
   const names = LANGUAGE_NAMES[resolveAiLanguage(language)];
   return [
-    `A traveller is talking to their trip planner about a trip of ${days.length} days through several cities. The city they stay in on each day now (where they sleep that night):`,
+    `A traveller is talking to their trip planner about a trip of ${days.length} days through several cities. The city they sleep in on each day now:`,
     ...planDays(days, startDate),
     "",
     "Their message:",
@@ -55,8 +64,11 @@ export function routeQuestion(message: string, days: ItineraryDay[], startDate?:
     message,
     '"""',
     "",
-    "Does the message change where they stay: days moved from one city to another, a return to a city, the cities in another order, or a city added to or dropped from the places they sleep in? Only that is a new route. What they see or do during a day is not, and neither is a question: sights, meals, times, a place they pass through. A trip to a place nearby on one day (\"make day 3 a trip to X\", \"trip to X on day 3\", \"change day 2 to a trip from the city to X\") is a day trip and back: that day stays in its city. A place asked for as a stop on one day, or on the way between two of the trip's cities (\"put X as a stop on day 2\", \"stop in X on the way to Y\", \"day 2: X, then Y\"), is that day's stop, not a new route: they sleep where they did and no city is dropped.",
-    `If it does, give the city they stay in on every day, from day 1 to day ${days.length}, in order, one entry per day, each as "City, Country". Keep a day's city exactly as written above when the message doesn't change where they stay that day. A day they travel is in the city they arrive in. Name a new city as Google Maps names it in ${names}. If it doesn't, give no days.`,
+    'First say what the message is about ("about"):',
+    '- "stays": the message itself says the nights change. It speaks of sleeping, a night or nights, staying or a hotel in a place, of more or fewer days in a city of the trip, of dropping or swapping a city, of a return to a city, or of the cities\' order.',
+    '- "visit": it names a place for a day with none of that: something to see, visit, pass through or stop at ("a stop in X on day 2", "visit X on day 3", "stop in X on the way to Y", "day 2: X, then Y"), or a day trip ("make day 3 a trip to X"). A stop is not a night: they go there and sleep where they did.',
+    '- "other": anything else. Sights, meals, times, the hour they arrive or leave, a question.',
+    `Then "days": for "stays", the city they sleep in on every day, from day 1 to day ${days.length}, in order, one entry per day, each as "City, Country". Keep a day's city exactly as written above when the message doesn't change where they sleep that day, and write a city of the trip the way the list above does, whatever the message calls it. A day they travel is in the city they arrive in. Name a new city as Google Maps names it in ${names}. For "visit" and "other", no days.`,
   ].join("\n");
 }
 
@@ -85,7 +97,7 @@ export async function askForRoute(
   timeoutMs = TIMEOUT_MS,
 ): Promise<{ route: RouteStop[]; costUsd: number }> {
   if (!process.env.GOOGLE_AI_API_KEY) return { route: [], costUsd: 0 };
-  const modelName = getModelForPurpose("request-reading");
+  const modelName = getModelForPurpose("route-reading");
   const model = genAI.getGenerativeModel({
     model: modelName,
     generationConfig: {
@@ -104,8 +116,9 @@ export async function askForRoute(
     );
     const usage = result.response.usageMetadata;
     recordGeminiUsage(modelName, usage);
-    const answer = JSON.parse(result.response.text()) as { days?: unknown };
-    const stops = stopsOfDays(answer.days, input.days.length);
+    const answer = JSON.parse(result.response.text()) as { about?: unknown; days?: unknown };
+    // Days written for a message that changes no night are not a route.
+    const stops = answer.about === "stays" ? stopsOfDays(answer.days, input.days.length) : null;
     const now = planRoute(input.days);
     const route = stops ? readRoute(stops, input.days.length, now) : [];
     // A city gone that the message never names: the route was read into a message about something else.
