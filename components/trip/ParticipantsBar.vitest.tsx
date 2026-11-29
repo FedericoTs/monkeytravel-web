@@ -152,7 +152,7 @@ describe("the must-dos someone going adds", () => {
     return posts;
   }
   const open = async (token: string) => {
-    render(<ParticipantsBar shareToken={token} source="shared" crewAsk={false} tripTitle="Tokyo" onSaveForLater={() => {}} />);
+    render(<ParticipantsBar shareToken={token} source="shared" crewAsk={false} tripTitle="Tokyo" />);
     await waitFor(() => expect(countShown()).toBe("1"));
     fireEvent.click(screen.getByTestId("participants-join"));
     return screen.findByTestId("participants-pick-0");
