@@ -107,6 +107,32 @@ test.describe("recipient → participant", () => {
     expect(remaining.some((p) => p.display_name === name)).toBe(false);
   });
 
+  // A friend who opens the link signed out has no trips or profile here: the app's tab bar is for an account.
+  test("on a phone, the app's tab bar is under the owner's shared page and not under a signed-out friend's", async ({ request, browser, page }) => {
+    const res = await request.post(`/api/trips/${TRIP_ID}/share`);
+    expect(res.status(), "share mint failed").toBe(200);
+    const token = payload(await res.json()).shareToken as string;
+    expect(token).toBeTruthy();
+
+    const phone = { width: 390, height: 844 };
+    const anon = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: phone });
+    try {
+      const rp = await anon.newPage();
+      const r = await rp.goto(`/shared/${token}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+      expect(r?.status()).toBeLessThan(400);
+      await declineConsent(rp);
+      await expect(rp.getByTestId("participants-bar")).toBeVisible({ timeout: 30_000 });
+      await expect(rp.getByTestId("mobile-bottom-nav")).toHaveCount(0);
+    } finally {
+      await anon.close();
+    }
+
+    await page.setViewportSize(phone);
+    await page.goto(`/shared/${token}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await declineConsent(page);
+    await expect(page.getByTestId("mobile-bottom-nav")).toBeVisible({ timeout: 30_000 });
+  });
+
   // The fit and the Undo are answered by the test: no model call, and the stored trip is not changed.
   test("a guest's must-do: the owner adds it to the plan, which says whose pick it is, and Undo takes it out", async ({ request, browser, page }) => {
     const stamp = Date.now().toString(36);

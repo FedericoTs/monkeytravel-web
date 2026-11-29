@@ -46,6 +46,7 @@ vi.mock("next/dynamic", () => ({
   },
 }));
 vi.mock("@/lib/i18n/routing", () => ({
+  useRouter: () => ({ push: () => {} }),
   Link: ({ href, children, onClick, ...rest }: { href: string; children: ReactNode; onClick?: () => void }) => (
     <a
       href={href}

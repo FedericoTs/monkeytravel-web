@@ -278,6 +278,7 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
       <SharedTripView
         viewSource="shared"
         isOwner={isOwner}
+        tabBar={viewerUserId !== null}
         editorHref={isMember ? `/trips/${trip.id}` : undefined}
         liveState={computeTripDayState({
           startDate: trip.start_date,
