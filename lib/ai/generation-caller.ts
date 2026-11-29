@@ -14,7 +14,7 @@ import { whatsOn } from "@/lib/ai/whats-on";
 import { placePointFor } from "@/lib/ai/place-point";
 import { cleanStayName } from "@/lib/trips/stay";
 import type { TripCreationParams, UserProfilePreferences } from "@/types";
-import { childAgeBands, isArrival, isChosenTripIntent, isDeparture, isOccasion } from "@/lib/wizard/answers";
+import { familyAges, isArrival, isChosenTripIntent, isDeparture, isOccasion } from "@/lib/wizard/answers";
 import { isIsoDate } from "@/lib/trips/anonymous-share";
 import { addIsoDays, tripSpanDays } from "@/lib/dates/iso-date";
 
@@ -175,7 +175,7 @@ function withStay(body: Record<string, unknown>): Pick<TripCreationParams, "stay
 
 /** The children's ages, on a family's trip only, as the fixed bands (never the request's own words). */
 function withChildrenAges(body: Record<string, unknown>): Pick<TripCreationParams, "childrenAges"> {
-  const bands = body.tripIntent === "family" ? childAgeBands(body.childrenAges) : [];
+  const bands = familyAges(body.tripIntent, body.childrenAges);
   return bands.length > 0 ? { childrenAges: bands } : {};
 }
 
