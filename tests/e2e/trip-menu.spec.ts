@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { envVar } from "./env";
+import { removeTrip } from "./remove-trip";
 
 const SUPA_URL = envVar("NEXT_PUBLIC_SUPABASE_URL");
 const SERVICE_KEY = envVar("SUPABASE_SERVICE_ROLE_KEY");
@@ -85,7 +86,7 @@ test.describe("the trip's More menu", () => {
   });
 
   test.afterEach(async () => {
-    if (tripId) await admin.from("trips").delete().eq("id", tripId);
+    await removeTrip(admin, tripId);
   });
 
   test("offers the calendar once, as Export's calendar file, and the file holds the trip", async ({ page }) => {

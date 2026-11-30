@@ -80,11 +80,18 @@ function eatsAtMidday(stops: Stop[]): boolean {
   });
 }
 
-/** When lunch would start after a visit: twenty minutes after it ends, from noon, in whole quarter hours. None after half past two. */
-function lunchAfter(visit: Stop): number | null {
+/**
+ * When lunch would start after a visit: twenty minutes after it ends, from noon, in whole quarter hours. On a packed
+ * day the next stop starts sooner than that (a day put in time by code leaves ten minutes between stops): lunch then
+ * takes that stop's start, from noon, and the stop moves on after it. None after half past two.
+ */
+function lunchAfter(visit: Stop, next?: Stop): number | null {
   const start = minutesOf(visit.start_time);
   if (start === null) return null;
-  const time = Math.ceil(Math.max(EARLIEST, endOf(visit, start) + AFTER_MINUTES) / 15) * 15;
+  const end = endOf(visit, start);
+  let time = Math.ceil(Math.max(EARLIEST, end + AFTER_MINUTES) / 15) * 15;
+  const nextStarts = minutesOf(next?.start_time);
+  if (nextStarts !== null && nextStarts < time && nextStarts >= EARLIEST && nextStarts >= end) time = nextStarts;
   return time <= LATEST ? time : null;
 }
 
@@ -126,11 +133,34 @@ export interface LunchWanted {
  * gets in by one o'clock, and then only what comes after arriving: the visits there, and the ride itself, after which
  * lunch is looked for near the first place visited on arriving.
  */
-export function daysWithoutLunch(days: Day[], destination: string): LunchWanted[] {
+/** Which of the plan's first and last days count as full days: those the traveller gave no time of arriving or leaving for. */
+export interface FullEnds {
+  first?: boolean;
+  last?: boolean;
+}
+
+/** The first and last days are full days when the trip gives no time for arriving on the one or leaving on the other. */
+export const fullEnds = (params: { arrival?: unknown; departure?: unknown }): FullEnds => ({ first: !params.arrival, last: !params.departure });
+
+/** Out all day: a visit by half past eleven, and something from five (a dinner counts). A half day isn't. */
+const OUT_BY = 11 * 60 + 30;
+const OUT_FROM = 17 * 60;
+function outAllDay(stops: Stop[]): boolean {
+  return (
+    stops.some((stop) => !isMealStop(stop) && !isRide(stop) && (minutesOf(stop.start_time) ?? 24 * 60) <= OUT_BY) &&
+    stops.some((stop) => (minutesOf(stop.start_time) ?? -1) >= OUT_FROM)
+  );
+}
+
+export function daysWithoutLunch(days: Day[], destination: string, ends: FullEnds = {}): LunchWanted[] {
   return days
     .flatMap((day, i) => {
       const stops = day.activities ?? [];
-      if (i === 0 || i === days.length - 1 || !day.date || stops.length === 0 || eatsAtMidday(stops)) return [];
+      const firstDay = i === 0;
+      const lastDay = i === days.length - 1;
+      // The first and last days only when the trip makes them full days and the traveller is out all of it.
+      if ((firstDay && !ends.first) || (lastDay && !ends.last) || ((firstDay || lastDay) && !outAllDay(stops))) return [];
+      if (!day.date || stops.length === 0 || eatsAtMidday(stops)) return [];
       const rides = stops.filter(isRide);
       const ride = rides.length === 1 ? rides[0] : undefined;
       const arrives = ride ? endsAt(ride) : null;
@@ -144,8 +174,9 @@ export function daysWithoutLunch(days: Day[], destination: string): LunchWanted[
           (arrives === null || (minutesOf(stop.start_time) ?? -1) >= arrives)
       );
       const first = ride ? byTime(visits)[0] : undefined;
+      const order = byTime(stops);
       const fits = [...visits, ...(ride && first ? [ride] : [])]
-        .map((stop) => ({ stop, time: lunchAfter(stop) }))
+        .map((stop) => ({ stop, time: lunchAfter(stop, order[order.indexOf(stop) + 1]) }))
         .filter((choice): choice is { stop: Stop; time: number } => choice.time !== null)
         .sort((a, b) => Math.abs(a.time - BEST) - Math.abs(b.time - BEST) || a.time - b.time)
         .find(({ stop, time }) => withLunchAfter(day, stop, lunchAt(time, stop === ride ? ARRIVAL_LUNCH_MINUTES : LUNCH_MINUTES)) !== null);
@@ -305,7 +336,8 @@ export function withLunches<D extends Day>(
       continue;
     }
     const visit = (out[at].activities ?? []).find((s) => s.name === want.after)!;
-    const time = lunchAfter(visit);
+    const order = byTime(out[at].activities ?? []);
+    const time = lunchAfter(visit, order[order.indexOf(visit) + 1]);
     if (time === null) {
       turnedAway("late");
       continue;

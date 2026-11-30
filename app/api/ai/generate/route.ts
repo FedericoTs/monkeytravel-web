@@ -35,7 +35,7 @@ import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/li
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { askForReplacements, repeatedRestaurants, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
-import { askForLunches, daysWithoutLunch, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
+import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
 import { askedByName, keepMustDos } from "@/lib/ai/must-dos";
@@ -184,7 +184,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       );
     } else if (isAnchored) {
       // Anchored: deterministic segmentation around the fixed commitments,
-      // one small parallel generation per free gap, deterministic merge
+      // one small generation per free gap, one after another, deterministic merge
       // (lib/ai/anchored). MUST come before the cross-user cache branch — a
       // cached generic itinerary would silently ignore the constraints.
       // Also skips incremental generation (segments are
@@ -254,7 +254,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // A full day left without lunch gets one after a visit of it
     // (lib/ai/lunches.ts), asked for meanwhile and put in before the hours
     // step below sees the day's times.
-    const lunchesWanted = daysWithoutLunch(itinerary.days, params.destination);
+    const lunchesWanted = daysWithoutLunch(itinerary.days, params.destination, fullEnds(params));
     const lunchOptions = {
       budgetTier: params.budgetTier,
       diets: profilePreferences.dietaryPreferences,
@@ -287,7 +287,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // The days can have moved: a first or last day, planned without lunch, now
     // in the middle of the trip. Its lunch is asked for now; nothing is asked
     // when none moved.
-    const movedLunchesWanted = daysWithoutLunch(itinerary.days, params.destination).filter(
+    const movedLunchesWanted = daysWithoutLunch(itinerary.days, params.destination, fullEnds(params)).filter(
       (day) => !lunchesWanted.some((asked) => asked.after === day.after)
     );
     const movedLunchesAsked = askForLunches(movedLunchesWanted, lunchOptions);

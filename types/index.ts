@@ -203,6 +203,8 @@ export interface GeneratedItinerary {
    * writes trip_meta.timezone without importing the coordinate table.
    */
   timezone?: string;
+  /** "facts" when the days were written from facts (the plan_engine draw, lib/ai/plan-engine.ts); kept with the plan. */
+  engine?: "facts";
   /**
    * What was checked for the trip's own dates before the plan was shown
    * (lib/ai/plan-checks.ts). Stamped on the response by the generate routes;
@@ -579,8 +581,9 @@ export interface TripCreationParams {
    * Constraint-aware planning (F1, docs/CONSTRAINT_PLANNER_PLAN.md). When
    * present with ≥1 anchor, /api/ai/generate routes to the anchored planner
    * (lib/ai/anchored): deterministic segmentation around the anchors →
-   * per-segment parallel generation → deterministic merge. Absent ⇒ existing
-   * paths (full back-compat). Mutually exclusive with `destinations` in v1.
+   * per-segment generation, in the trip's order → deterministic merge.
+   * Absent ⇒ existing paths (full back-compat). Mutually exclusive with
+   * `destinations` in v1.
    */
   anchors?: TripAnchor[];
   // Profile-based preferences (fetched automatically from user profile)

@@ -40,6 +40,7 @@ jobs:
       NEXT_PUBLIC_EXP_SAVE_BOX_BENEFITS: "off"
       NEXT_PUBLIC_EXP_PHONE_PLAN_ROWS: "off"
       NEXT_PUBLIC_EXP_STORY_WAY_IN: "off"
+      NEXT_PUBLIC_EXP_PLAN_ENGINE: "off"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -86,7 +87,9 @@ jobs:
           tests/e2e/wizard-back.spec.ts
           tests/e2e/tools-packing-list.spec.ts
           tests/e2e/tools-check-plan.spec.ts
+          tests/e2e/tools-visa-checker.spec.ts
           tests/e2e/login-code.spec.ts
+          tests/e2e/touch-targets.spec.ts
           tests/e2e/mobile-webview.spec.ts
           tests/e2e/service-worker.spec.ts
           tests/e2e/consent-overlap.spec.ts

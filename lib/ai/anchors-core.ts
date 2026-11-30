@@ -378,12 +378,32 @@ function resolveMustEnd(
 // PROMPT BRIEF (deterministic — unit-tested here, injected by lib/ai/anchored)
 // ============================================================================
 
+/** Not places a trip can name twice: the ride between two of them, the place they stay. */
+const NOT_PLACES = new Set(["transport", "accommodation"]);
+
+/**
+ * The places the segments written so far hold, once each and in the trip's
+ * order, for the next segment to plan others (buildSegmentBrief). Every
+ * segment is the same destination on other days, and one written without
+ * them comes back with the same sights, restaurants and cafés.
+ */
+export function placesPlanned(written: GeneratedItinerary[]): string[] {
+  return dedupeStrings(
+    written
+      .flatMap((segment) => segment.days ?? [])
+      .flatMap((day) => day.activities ?? [])
+      .filter((stop) => !NOT_PLACES.has(stop.type))
+      .map((stop) => stop.name ?? "")
+  );
+}
+
 /**
  * The per-segment constraint brief appended to the generation prompt.
  * English on purpose: it is model-facing instruction text, not user copy
  * (the itinerary language is controlled separately by options.language).
+ * `planned` is what the trip's other days already hold (placesPlanned).
  */
-export function buildSegmentBrief(seg: TripSegment, totalDays: number): string {
+export function buildSegmentBrief(seg: TripSegment, totalDays: number, planned: string[] = []): string {
   const first = seg.days[0];
   const last = seg.days[seg.days.length - 1];
   const lines: string[] = [];
@@ -418,6 +438,11 @@ export function buildSegmentBrief(seg: TripSegment, totalDays: number): string {
     if (d.kind === "partial" && d.freeSlots.length > 0 && d.freeSlots.length < 3) {
       lines.push(`On ${d.date} only plan the ${d.freeSlots.join(" and ")} slot(s).`);
     }
+  }
+  if (planned.length > 0) {
+    lines.push(
+      `The trip's other days are planned already and have these places: ${planned.join("; ")}. Plan other sights, restaurants and cafés for this stretch: none of these again, under any name.`
+    );
   }
   return lines.join("\n");
 }

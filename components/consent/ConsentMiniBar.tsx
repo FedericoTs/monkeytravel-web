@@ -105,7 +105,7 @@ export function ConsentMiniBar({
             type="button"
             onClick={openSettings}
             data-testid="consent-mini-options"
-            className="min-h-[24px] sm:min-h-[44px] inline-flex items-center px-1 sm:-my-1 text-[11px] text-[var(--foreground)] underline underline-offset-2"
+            className="min-h-[24px] sm:min-h-[44px] pointer-coarse:min-h-[44px] inline-flex items-center px-1 sm:-my-1 text-[11px] text-[var(--foreground)] underline underline-offset-2"
           >
             {t("banner.miniOptions")}
           </button>

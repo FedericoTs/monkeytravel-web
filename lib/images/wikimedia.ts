@@ -215,7 +215,8 @@ export function pickImages(
   files: CommonsFile[],
   isCoverCandidate: (f: CommonsFile) => boolean,
 ): { cover: CommonsFile; gallery: CommonsFile[] } | null {
-  const usable = files.filter(isUsablePhoto);
+  // Called with the photo alone: filter's own second argument, the position in the list, would be read as the width.
+  const usable = files.filter((f) => isUsablePhoto(f));
   const cover = usable.find(isCoverCandidate) ?? usable[0];
   if (!cover) return null;
   return { cover, gallery: usable.filter((f) => f !== cover).slice(0, GALLERY_SIZE) };
