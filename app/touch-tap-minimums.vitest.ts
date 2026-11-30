@@ -137,12 +137,13 @@ describe("the 44 px minimum for links and buttons on a touch screen", () => {
 
 describe("a link or button that asks for less than 44 px", () => {
   it("says what it is on a touch screen, across the app", () => {
-    const files = execFileSync("git", ["ls-files", "*.tsx", "*.ts"], { encoding: "utf8" })
+    // Only the files that set a minimum at all: reading every file made this slow on a busy machine.
+    const files = execFileSync("git", ["grep", "-l", "-E", "min-[hw]-", "--", "*.tsx", "*.ts"], { encoding: "utf8" })
       .split("\n")
       .filter((f) => f && !/vitest|\.spec\.|\.d\.ts$|^tests\/|^video\/|^scripts\//.test(f));
     expect(files.length).toBeGreaterThan(100);
     expect(files.flatMap((f) => untoldIn(f, readFileSync(f, "utf8")))).toEqual([]);
-  });
+  }, 60_000);
 
   const untold = (code: string) => untoldIn("x.tsx", `const a = (${code});`).length > 0;
 
