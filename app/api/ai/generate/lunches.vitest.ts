@@ -55,10 +55,12 @@ const stop = (start_time: string, name: string, type: string, lat = 35.0, lng = 
   location: "Kyoto",
   coordinates: { lat, lng },
 });
+// A test can keep the first day out to dinner: a full day, when the trip gives no time for arriving.
+let firstDayDinner = false;
 const plan = () => ({
   destination: { name: "Kyoto", country: "Japan" },
   days: [
-    [stop("09:00", "Kinkaku-ji", "attraction")],
+    [stop("09:00", "Kinkaku-ji", "attraction"), ...(firstDayDinner ? [stop("19:00", "Gion Karyo", "restaurant")] : [])],
     [
       stop("10:00", "Fushimi Inari", "attraction", 34.9671, 135.7727),
       stop("13:30", "Kiyomizu-dera", "attraction", 34.9949, 135.785),
@@ -95,10 +97,28 @@ beforeEach(() => {
   logged.length = 0;
   lunchQuestions.length = 0;
   lunchAt = BY_THE_SHRINE;
+  firstDayDinner = false;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
 describe("the JSON route", () => {
+  it("asks the first day's lunch too when it is a full day and the trip gives no arriving time, and not when it does", async () => {
+    firstDayDinner = true;
+    const ask = async (extra: Record<string, unknown>) =>
+      POST(
+        new NextRequest("https://monkeytravel.app/api/ai/generate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ destination: "Kyoto & Osaka", startDate: "2027-04-05", endDate: "2027-04-07", vibes: ["cultural"], destinations: [{ city: "Kyoto", nights: 2 }, { city: "Osaka", nights: 1 }], ...extra }),
+        })
+      );
+    expect((await ask({})).status).toBe(200);
+    expect(lunchQuestions[0]).toContain("2027-04-05: lunch at 12:00, after Kinkaku-ji");
+    lunchQuestions.length = 0;
+    expect((await ask({ arrival: "morning" })).status).toBe(200);
+    expect(lunchQuestions.join("\n")).not.toContain("after Kinkaku-ji");
+  });
+
   it("gives a full day without lunch one, after the visit before it, and says so in the log", async () => {
     const legs = { destinations: [{ city: "Kyoto", nights: 2 }, { city: "Osaka", nights: 1 }] };
     const res = await POST(
