@@ -174,7 +174,7 @@ With Easter in March, April opens in shoulder season; the pressure sits in mid-m
 **Seville.** Wednesday 14 April, the Wednesday of Feria, is one of Seville's two 2027 local holidays, published by the regional government in the BOJA of 29 October 2026. With the Monday-to-Sunday format Seville restored in 2025, that puts the Feria de Abril on 13–18 April, opening with the alumbrado on the night of Monday 12 April, when the lights go on at midnight (check before booking), with afternoons around 23°C (73°F).
 **The trade-off:** most casetas are private, and Feria week prices run far above a normal April.
 
-**Thailand.** Songkran turns the country into a water fight from Tuesday 13 to Thursday 15 April, from Chiang Mai's moat to Bangkok's Silom Road, while the Gulf islands are in their driest stretch.
+**Thailand.** [Songkran](/blog/songkran-thailand) turns the country into a water fight from Tuesday 13 to Thursday 15 April, from Chiang Mai's moat to Bangkok's Silom Road, while the Gulf islands are in their driest stretch.
 **The trade-off:** it is the hottest month, with Bangkok's highs near 35°C (95°F), and buses and trains fill as Thais head home.
 
 **Key 2027 dates:**

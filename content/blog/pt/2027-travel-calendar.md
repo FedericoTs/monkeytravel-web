@@ -174,7 +174,7 @@ Com a Páscoa em março, abril começa em média temporada; a pressão fica no m
 **Sevilha.** A quarta-feira, 14 de abril, a quarta-feira da Feria, é um dos dois feriados municipais de Sevilha em 2027, publicados pela Junta de Andalucía no BOJA de 29 de outubro de 2026. Com o formato de segunda a domingo que Sevilha retomou em 2025, isso coloca a Feria de Abril de 13 a 18 de abril, com o alumbrado na noite da segunda-feira, 12 de abril, quando as luzes se acendem à meia-noite (confira antes de reservar), e tardes de cerca de 23 °C.
 **A contrapartida:** a maioria das casetas é privada, e os preços na semana da Feria ficam muito acima de um abril normal.
 
-**Tailândia.** O Songkran transforma o país numa guerra de água da terça-feira, 13, à quinta-feira, 15 de abril, do fosso de Chiang Mai à Silom Road, em Bangkok, enquanto as ilhas do Golfo vivem seu período mais seco.
+**Tailândia.** O [Songkran](/blog/songkran-thailand) transforma o país numa guerra de água da terça-feira, 13, à quinta-feira, 15 de abril, do fosso de Chiang Mai à Silom Road, em Bangkok, enquanto as ilhas do Golfo vivem seu período mais seco.
 **A contrapartida:** é o mês mais quente, com máximas perto de 35 °C em Bangkok, e ônibus e trens lotam com os tailandeses voltando para casa.
 
 **Datas-chave de 2027:**
