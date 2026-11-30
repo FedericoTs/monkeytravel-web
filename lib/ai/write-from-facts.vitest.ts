@@ -143,9 +143,11 @@ describe("a long trip written from facts", () => {
   it("never gives a stand-in to a meal the outline left out", async () => {
     const lunchOnly: OutlineDay[] = outline.map((d) => (d.day_number === 3 ? { ...d, dinner: "" } : d));
     const dinnerOnly: OutlineDay[] = outline.map((d) => (d.day_number === 3 ? { ...d, lunch: "" } : d));
+    // Two stand-ins, so one is still free for a meal the outline left out.
     const standIn = { ...fact("Trattoria Monti"), spare: true, kind: "restaurant", serves: "both", closes: "23:00" };
+    const second = { ...fact("Osteria della Pace"), spare: true, kind: "restaurant", serves: "both", closes: "23:00" };
     generateContent.mockImplementation(async (q: string) =>
-      answerFor(q, (n, places) => [...places.filter((p) => !(n === 3 && /Armando|Enzo/.test(String(p.name)))), standIn])
+      answerFor(q, (n, places) => [...places.filter((p) => !(n === 3 && /Armando|Enzo/.test(String(p.name)))), standIn, second])
     );
     const lastDayMeals = async (days: OutlineDay[]) => {
       const events: Array<{ type: string; [k: string]: unknown }> = [];
