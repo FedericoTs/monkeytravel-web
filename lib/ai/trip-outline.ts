@@ -115,7 +115,7 @@ export async function generateTripOutline(
       : "",
     "",
     `Return exactly ${totalDays} days, numbered 1 to ${totalDays}. Give each day its own area, keep each day's places close together, and never use a place on two days. The best-known sights come early; later days can go further out or off the beaten path. Use real place names as Google Maps shows them.`,
-    "Give each day its lunch, near its places at midday, and its dinner, near where it ends at the local dinner hour: real restaurants open then, suited to the budget, and never the same restaurant on two days.",
+    "Give each day its lunch, near its places at midday, and its dinner, near where it ends at the local dinner hour: real restaurants open then, suited to the budget (on a budget or balanced trip never a Michelin-starred, tasting-menu or fine-dining place unless the request asks for one or gives a special evening), and never the same restaurant on two days.",
     // The outline is shown while the plan is written, so it speaks the page's language.
     language && language !== "en" ? `Write each theme and area in ${LANGUAGE_NAMES[language]}.` : "",
   ];
