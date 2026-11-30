@@ -5,10 +5,25 @@
  * nor anyone reading them holds a working link.
  */
 
-const TOKEN_PATHS = /\/(shared|invite|feedback)\/[^/?#]+/g;
-const CODE_PATHS = /\/join\/[^/?#]+/g;
-// Unsubscribe and invite tokens, sign-in codes, and the day link's signed and send keys.
-const KEY_PARAMS = ["token", "code", "token_hash", "k", "s"];
+// "/" as written, or percent-encoded (once or more) inside another address.
+const SLASH = "(?:/|%(?:25)*2[Ff])";
+// A key ends where an address, an encoded address or a quoted attribute ends it.
+const KEY = String.raw`[^/?#&%\s"\\]+`;
+const KEYED_PATHS = new RegExp(`(${SLASH}(shared|invite|feedback|join|api/invites|api/plans)${SLASH})${KEY}`, "g");
+// Unsubscribe and invite tokens, sign-in codes, the day link's signed and send
+// keys, and an emailed answer link's key.
+const KEY_PARAMS = ["token", "code", "token_hash", "k", "s", "t"];
+const KEYED_PARAMS = new RegExp(
+  `((?:[?&]|%(?:25)*(?:3[Ff]|26))(?:${KEY_PARAMS.join("|")})(?:=|%(?:25)*3[Dd]))${KEY}`,
+  "g",
+);
+
+/** A key written anywhere in a text: in a path, or in a query, whose name stays. */
+function scrubText(text: string): string {
+  return text
+    .replace(KEYED_PATHS, (_whole, lead: string, kind: string) => lead + (kind === "join" ? ":code" : ":token"))
+    .replace(KEYED_PARAMS, "$1:key");
+}
 
 export function scrubUrl(value: string): string {
   const hashAt = value.indexOf("#");
@@ -16,25 +31,54 @@ export function scrubUrl(value: string): string {
   // A fragment with parameters (a sign-in return) goes; a plain anchor stays.
   const hash = hashAt === -1 || value.slice(hashAt).includes("=") ? "" : value.slice(hashAt);
   const queryAt = beforeHash.indexOf("?");
-  const path = (queryAt === -1 ? beforeHash : beforeHash.slice(0, queryAt))
-    .replace(TOKEN_PATHS, "/$1/:token")
-    .replace(CODE_PATHS, "/join/:code");
-  if (queryAt === -1) return path + hash;
-  const rawQuery = beforeHash.slice(queryAt + 1);
-  const params = new URLSearchParams(rawQuery);
+  if (queryAt === -1) return scrubText(beforeHash + hash);
+  let query = beforeHash.slice(queryAt + 1);
+  const params = new URLSearchParams(query);
   // Rebuilt only when a key is in it, so other queries keep their exact form.
-  if (!KEY_PARAMS.some((name) => params.has(name))) return `${path}?${rawQuery}${hash}`;
-  for (const name of KEY_PARAMS) params.delete(name);
-  const query = params.toString();
-  return path + (query ? `?${query}` : "") + hash;
+  if (KEY_PARAMS.some((name) => params.has(name))) {
+    for (const name of KEY_PARAMS) params.delete(name);
+    query = params.toString();
+  }
+  // The text pass finds a key carried inside another address (?redirect=%2Fshared%2F...).
+  return scrubText(beforeHash.slice(0, queryAt) + (query ? `?${query}` : "") + hash);
 }
 
-const URL_KEY = /(url|pathname|referrer|href)$/i;
+// Properties that hold one whole address: a key in its query is dropped, as
+// above. In any other text the key alone is replaced.
+const URL_KEY = /(url|referrer|href)$/i;
 
-function scrubValues(values: Record<string, unknown> | undefined): void {
-  if (!values) return;
-  for (const [name, value] of Object.entries(values)) {
-    if (typeof value === "string" && URL_KEY.test(name)) values[name] = scrubUrl(value);
+/**
+ * Every string in what an event carries, however deep: a clicked link's
+ * address sits in a list of elements, a web-vitals reading's in an object.
+ */
+function scrubDeep(node: unknown): void {
+  if (node === null || typeof node !== "object") return;
+  const bag = node as Record<string, unknown>;
+  for (const [name, value] of Object.entries(bag)) {
+    if (name === "$snapshot_data") scrubRecording(value);
+    else if (typeof value === "string") {
+      const scrubbed = URL_KEY.test(name) ? scrubUrl(value) : scrubText(value);
+      // Written only when it changed: a recording carries the SDK's own settings.
+      if (scrubbed !== value) bag[name] = scrubbed;
+    } else scrubDeep(value);
+    // A heatmap files its points under the page's address.
+    const scrubbedName = scrubUrl(name);
+    if (scrubbedName === name) continue;
+    const moved = bag[name];
+    const there = bag[scrubbedName];
+    delete bag[name];
+    bag[scrubbedName] = Array.isArray(there) && Array.isArray(moved) ? [...there, ...moved] : moved;
+  }
+}
+
+/**
+ * A recording's entries that note a page address, a request or a console line
+ * (rrweb's Meta, Custom and Plugin). The page's own copy arrives compressed,
+ * and rewriting compressed text would break the recording.
+ */
+function scrubRecording(entries: unknown): void {
+  for (const entry of Array.isArray(entries) ? entries : [entries]) {
+    if (entry && (entry.type === 4 || entry.type === 5 || entry.type === 6)) scrubDeep(entry.data);
   }
 }
 
@@ -47,21 +91,12 @@ interface Capture {
 
 /**
  * PostHog's before_send: every address on the event, on the person
- * properties it sets, and on a recording's page-change entries.
+ * properties it sets, and on what a recording notes.
  */
 export function scrubCapture<T extends Capture>(capture: T | null): T | null {
   if (!capture) return capture;
-  scrubValues(capture.properties);
-  scrubValues(capture.$set);
-  scrubValues(capture.$set_once);
-  const snapshots = capture.properties?.$snapshot_data;
-  if (Array.isArray(snapshots)) {
-    for (const entry of snapshots) {
-      // rrweb's Meta entry (type 4) records the page address.
-      if (entry && entry.type === 4 && entry.data && typeof entry.data.href === "string") {
-        entry.data.href = scrubUrl(entry.data.href);
-      }
-    }
-  }
+  scrubDeep(capture.properties);
+  scrubDeep(capture.$set);
+  scrubDeep(capture.$set_once);
   return capture;
 }
