@@ -34,8 +34,8 @@ const visitor = async (token: string, fixed: boolean): Promise<PostHog> => {
     disable_surveys: true,
     disable_compression: true,
     before_send: scrubCapture,
-    ...(fixed ? { loaded: (ph: PostHog) => keepKeysOutOfFlags(ph) } : {}),
   };
+  if (fixed) config.loaded = (ph) => keepKeysOutOfFlags(ph);
   const ph = posthog.init(token, config, token) as PostHog;
   // The banner answered "Accept all", as instrumentation-client.ts applies it, and the page counted: the SDK stores
   // the first page with the first event it captures.
