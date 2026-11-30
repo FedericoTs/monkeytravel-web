@@ -133,7 +133,7 @@ export function TripActionsMenuItem({
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`flex w-full min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium ${toneClasses}`}
+      className={`flex w-full min-h-[44px] items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium ${toneClasses}`}
     >
       {icon ? <span className={`flex h-5 w-5 shrink-0 items-center justify-center ${iconClasses}`}>{icon}</span> : null}
       <span className="min-w-0 flex-1">{children}</span>

@@ -513,7 +513,7 @@ export default function DateRangePicker({
                 onClick={() => applyDuration(preset.days, preset.weekend)}
                 aria-pressed={active}
                 className={`
-                  px-3.5 py-1.5 rounded-full text-xs font-medium min-h-[36px]
+                  px-3.5 py-1.5 rounded-full text-xs font-medium min-h-[36px] pointer-coarse:min-h-[44px]
                   border transition-all duration-200
                   ${active
                     ? "border-[var(--primary)] bg-[var(--primary)] text-white shadow-sm"

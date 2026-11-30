@@ -363,7 +363,7 @@ export default function AnonymousShareButton({
           <button
             type="button"
             onClick={() => sendOnWhatsApp(effectiveUrl)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
           >
             {t("wizard.result.shareSendWhatsapp")}
           </button>
@@ -371,7 +371,7 @@ export default function AnonymousShareButton({
             <button
               type="button"
               onClick={() => void sendNatively(effectiveUrl).then((went) => went === "sent" && closePanel())}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               {t("wizard.result.shareSendNative")}
             </button>

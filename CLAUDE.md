@@ -169,8 +169,10 @@ person's emailed link: it would answer for them.
 What a local preview or a unit test can't show:
 
 - The live theme needs `HERO_DOODLE_ENABLED=true` in `.env.local`.
-- On a touch screen, `app/globals.css` sets a 44 px minimum outside any layer, which beats
-  Tailwind's utilities. Use `min-h-0!`, and check with `isMobile` and `hasTouch`.
+- On a touch screen, `app/globals.css` gives every link and button a 44 px minimum, in the
+  base layer: a `min-h-*` or `min-w-*` class on the element replaces it. One under 44 px
+  says its touch size beside it (`pointer-coarse:min-h-[44px]`), or takes `!` when small is
+  meant on touch too. Check with `isMobile` and `hasTouch`.
 - `html` is 15 px on small screens, so `w-8` is 30 px there. Measure before quoting a size.
 - `isAnalyticsBot` drops a headless browser's clicks, so set a normal `userAgent`.
 - A dev server with production keys writes to production. Placeholder

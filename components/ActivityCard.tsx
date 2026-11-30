@@ -250,7 +250,7 @@ function ActivityCard({
               )}
               <button
                 onClick={handleMoreClick}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors ml-auto min-h-[36px]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors ml-auto min-h-[36px] pointer-coarse:min-h-[44px]"
               >
                 {expanded && !isMobile ? (
                   <>
