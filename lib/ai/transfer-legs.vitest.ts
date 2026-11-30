@@ -299,6 +299,42 @@ describe("dayWithTransfer", () => {
     expect(near.map((a) => `${a.start_time} ${a.name}`)).toEqual(["08:30 Flight to Hoi An", "12:20 Lunch at Banh Mi Phuong", "14:00 Bridge"]);
   });
 
+  // Seen on real trips through several cities: a bus in at 13:00 over a morning of sights and a lunch, the sights
+  // took the gaps after arriving, the lunch went past its hour and out, and the afternoon left no room for one.
+  it("moves the day's lunch to arriving ahead of the sights the ride pushes on, while lunch can start by half past two", () => {
+    const bus = { ...transfer, name: "Bus to Kraljevo", duration_minutes: 270 } as Activity;
+    const day = dayWithTransfer(bus, [
+      timed("National Museum", "09:00", 120),
+      timed("Old Town Walk", "11:30", 60),
+      { ...timed("Lunch at Restoran Piazza", "12:45", 60), type: "restaurant" } as Activity,
+      timed("Square of Serbian Warriors", "14:30", 90),
+      { ...timed("Dinner at Kafana", "19:30", 90), type: "restaurant" } as Activity,
+    ]);
+    expect(day.map((a) => `${a.start_time} ${a.name}`)).toEqual([
+      "08:30 Bus to Kraljevo",
+      "13:30 Lunch at Restoran Piazza",
+      "14:30 Square of Serbian Warriors",
+      "16:00 National Museum",
+      "18:00 Old Town Walk",
+      "19:30 Dinner at Kafana",
+    ]);
+    // A lunch planned before the ride's end is lunch on arriving too, more than an hour and a half later.
+    const early = dayWithTransfer(bus, [{ ...timed("Lunch at Restoran Piazza", "11:00", 60), type: "restaurant" } as Activity, timed("Square", "15:00", 60)]);
+    expect(early.map((a) => `${a.start_time} ${a.name}`)).toEqual(["08:30 Bus to Kraljevo", "13:30 Lunch at Restoran Piazza", "15:00 Square"]);
+    // Not when lunch would start after half past two, and never a breakfast, which belongs before the ride.
+    const late = dayWithTransfer({ ...bus, duration_minutes: 345 }, [{ ...timed("Lunch at Restoran Piazza", "12:30", 60), type: "restaurant" } as Activity]);
+    expect(late.map((a) => a.name)).toEqual(["Bus to Kraljevo"]);
+    const breakfast = dayWithTransfer(bus, [{ ...timed("Breakfast at Kafeterija", "08:00", 60), type: "cafe" } as Activity]);
+    expect(breakfast.map((a) => a.name)).toEqual(["Bus to Kraljevo"]);
+    // A dinner the ride runs into still moves an hour and a half at most.
+    const dinner = (rideMinutes: number) =>
+      dayWithTransfer({ ...bus, duration_minutes: rideMinutes } as Activity, [{ ...timed("Dinner at Kafana", "16:00", 60), type: "restaurant" } as Activity]).map(
+        (a) => `${a.start_time} ${a.name}`
+      );
+    expect(dinner(480)).toEqual(["08:30 Bus to Kraljevo", "17:00 Dinner at Kafana"]);
+    expect(dinner(525)).toEqual(["08:30 Bus to Kraljevo"]);
+  });
+
   it("leaves out what no gap holds by 20:00", () => {
     // Arriving at 17:00, three hours of museum would run into dinner and past 20:00.
     const day = dayWithTransfer({ ...transfer, duration_minutes: 480 }, [timed("Museum", "09:00", 180), timed("Dinner", "19:00", 90)]);

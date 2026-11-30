@@ -386,15 +386,20 @@ const ARRIVAL_BUFFER_MINUTES = 30;
 const MOVED_BY = 20 * 60;
 /** How far a meal may move: a lunch moved to the evening is no lunch. */
 const MEAL_MOVE_MINUTES = 90;
+/** A meal planned from half past ten to four is the day's lunch: it moves to arriving while it can start by half past two. */
+const LUNCH_FROM = 10 * 60 + 30;
+const LUNCH_UNTIL = 16 * 60;
+const LUNCH_LATEST = 14 * 60 + 30;
 const MEAL = /\b(?:restaurant|cafe|food\w*|bar|dining|meal|breakfast|brunch|lunch|dinner|colazione|pranzo|cena|desayuno|almuerzo|almoco|jantar)\b/;
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /**
  * The next city's first day with the transfer in it. What overlaps the
- * transfer moves, in order, to the first gap after arrival that holds it
- * (ending by 20:00; a meal only within 90 minutes of its time), or is left
- * out; what ends before it leaves or starts after arrival keeps its time. The
- * plan's own trip from the last city goes: the transfer stands for it.
+ * transfer moves, meals first and then in order, to the first gap after
+ * arrival that holds it (ending by 20:00; lunch while it can start by half past
+ * two, another meal only within 90 minutes of its time), or is left out; what
+ * ends before it leaves or starts after arrival keeps its time. The plan's own
+ * trip from the last city goes: the transfer stands for it.
  */
 export function dayWithTransfer(transfer: Activity, activities: Activity[]): Activity[] {
   return arrivalDay(transfer, activities).activities;
@@ -431,18 +436,24 @@ export function arrivalDay(
   const moved: Activity[] = [];
   const left: Activity[] = [];
   let from = arrive;
-  for (const a of overlapping.sort((x, y) => minutesOf(x.start_time)! - minutesOf(y.start_time)!)) {
+  const isMeal = (a: Activity) => MEAL.test(plain(`${a.type} ${a.name}`));
+  // Meals first: moved after the sights it was planned among, a lunch missed its hour and went, and the afternoon
+  // those sights filled had no room left for one.
+  const moving = overlapping.sort((x, y) => Number(isMeal(y)) - Number(isMeal(x)) || minutesOf(x.start_time)! - minutesOf(y.start_time)!);
+  for (const a of moving) {
     let at = from;
     for (const [start, end] of [...busy].sort((x, y) => x[0] - y[0])) {
       if (at < end && at + length(a) > start) at = end;
     }
-    const meal = MEAL.test(plain(`${a.type} ${a.name}`));
+    const meal = isMeal(a);
     const pastTheDay = daytime && !meal && isDaytimeSight(a) && !keepsToTheDay({ ...a, start_time: formatMinutesToTime(at) });
     if (at + length(a) > MOVED_BY || pastTheDay) {
       if (!meal) left.push(a);
       continue;
     }
-    if (meal && at - minutesOf(a.start_time)! > MEAL_MOVE_MINUTES) continue;
+    const planned = minutesOf(a.start_time)!;
+    const lunch = planned >= LUNCH_FROM && planned < LUNCH_UNTIL;
+    if (meal && (lunch ? at > LUNCH_LATEST : at - planned > MEAL_MOVE_MINUTES)) continue;
     busy.push([at, at + length(a)]);
     from = at + length(a);
     moved.push({ ...a, start_time: formatMinutesToTime(at), time_slot: at < 12 * 60 ? "morning" : at < 17 * 60 ? "afternoon" : "evening" });
