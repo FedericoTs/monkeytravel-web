@@ -372,6 +372,19 @@ describe("a day put in time", () => {
     expect(spare.end).toBeLessThanOrEqual(H(16));
   });
 
+  // The answer called the Centre Pompidou open 11:00-21:00; it is shut for works. Left out before the day is put in
+  // time, its morning goes to a spare sight instead of a hole once the plan route takes it out.
+  it("leaves out a place shut for long works on the day, whatever the answer says, and lets a spare take its time", () => {
+    const pompidou = place("Centre Pompidou", { kind: "museum", lat: 48.8606, lng: 2.3522, minutes: 120, opens: H(11), closes: H(21) });
+    expect(hoursOnDate(pompidou, "Paris, France", "2026-12-10")).toBeNull();
+    const nearby = place("Musée des Arts et Métiers", { kind: "museum", lat: 48.8665, lng: 2.3554, minutes: 90, opens: H(10), closes: H(18) });
+    const meals = { lunch: eat("Café Marly", "both", { lat: 48.8622, lng: 2.3354 }), dinner: eat("Le Grand Colbert", "dinner", { lat: 48.8676, lng: 2.3383 }) };
+    const paris = { ...base, ...meals, date: "2026-12-10", destination: "Paris, France", visits: [pompidou], spares: [nearby], taken: [] as string[] };
+    const out = scheduleDay(paris);
+    expect(out.left).toEqual([{ name: "Centre Pompidou", why: "shut" }]);
+    expect(slots(out)[0]).toMatchObject({ name: "Musée des Arts et Métiers", spare: true, start: H(10) });
+  });
+
   it("keeps a place on the checked list to the list's hours, not the answer's", () => {
     const borghese = place("Galleria Borghese", { minutes: 120, opens: H(14), closes: H(19) });
     const list = slots(scheduleDay({ ...base, visits: [borghese], taken: [] }));

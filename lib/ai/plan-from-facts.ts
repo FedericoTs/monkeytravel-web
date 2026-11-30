@@ -12,6 +12,7 @@
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { dinnerHours } from "@/lib/ai/meal-hours";
 import { hoursOn, knownClosingFor, shutBy } from "@/lib/ai/known-closings";
+import { closedOn } from "@/lib/ai/long-closures";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
 import { addIsoDays } from "@/lib/dates/iso-date";
 import { determineTimeSlot } from "@/lib/utils/activity-id";
@@ -390,6 +391,9 @@ export function lunchHours(at: Point | null): { from: number; by: number } {
 
 /** A place's hours on a date: the checked list's first, else the answer's; null when it is shut that day. */
 export function hoursOnDate(place: PlaceFacts, destination: string, date: string): { open: number; close: number } | null {
+  // Shut for long works then (lib/ai/long-closures.ts), whatever the answer says: left out before the day is put in
+  // time, so a spare takes its place, instead of taken out of the finished plan and leaving a hole.
+  if (closedOn(place.name, destination, date)) return null;
   // The checked list is of sights: a place to eat is never the one it is named after ("Armando al Pantheon").
   const entry = place.kind === "restaurant" || place.kind === "cafe" ? null : knownClosingFor(place.name, destination);
   if (entry) {
