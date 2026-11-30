@@ -66,6 +66,17 @@ describe("the day's question and its answer", () => {
     expect(dayFactsSchema(true).required).toEqual(["places", "trip"]);
   });
 
+  // Live, a Lisbon trip starting on a Monday: day 1's lunch place was shut that day, the day kept no lunch, and the
+  // lunch step after leaves a trip's first and last days alone. The answer brings a stand-in for such a meal.
+  it("asks a stand-in place to eat for each meal the day lists, and none for a day with no meal", () => {
+    const q = dayFactsQuestion(params(), day, [], "en", false);
+    expect(q).toContain(
+      "And for each meal listed above, add one other place to eat for it (spare: true), open for that meal on Wednesday and near Centro Storico: a stand-in in case the listed one is shut or doesn't serve it."
+    );
+    // A day the traveller has no meal on (arriving after lunch, leaving before dinner) is asked for none.
+    expect(dayFactsQuestion(params(), { ...day, lunch: undefined, dinner: undefined }, [], "en", false)).not.toContain("place to eat for it");
+  });
+
   it("reads a place with its pin, kind, hours and meals, and leaves out one it can't place", () => {
     const read = readPlace({ name: " Pantheon ", kind: "church", lat: 41.8986, lng: 12.4769, minutes: 45, opens: "09:00", closes: "19:00", shut_weekdays: [9, 2, "x"], serves: "neither", price: 5, currency: "eur", booking: true, address: "Piazza della Rotonda", description: "A temple.", tip: "Go early." });
     expect(read).toMatchObject({ name: "Pantheon", kind: "church", minutes: 45, opens: H(9), closes: H(19), shutWeekdays: [2], price: 5, currency: "EUR", booking: true });
