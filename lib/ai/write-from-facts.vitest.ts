@@ -90,12 +90,33 @@ describe("a long trip written from facts", () => {
     expect(generateContent.mock.calls.filter(([q]) => (q as string).includes("describe the destination"))).toHaveLength(1);
   });
 
-  it("moves a place shut on its day to the next day it is open on", async () => {
-    // Tuesday is day 2.
+  it("trades a day whose place is shut on its date with a day it and that day's places are open on", async () => {
+    // Tuesday is day 2. Its museum is shut then, and Castel Sant'Angelo is shut on Mondays (the checked list): the
+    // museum day trades with the Wednesday, and the Wednesday's places go on the Tuesday.
     generateContent.mockImplementation(async (q: string) => answerFor(q, (_, places) => places.map((p) => (p.name === "Museo Chiuso" ? { ...p, shut_weekdays: [2] } : p))));
-    const days = (await run()).filter((e) => e.type === "day").map((e) => (e.day as { activities: Array<{ name: string }> }).activities.map((a) => a.name));
-    expect(days[1]).not.toContain("Museo Chiuso");
-    expect(days[2]).toContain("Museo Chiuso");
+    const out = (await run()).filter((e) => e.type === "day").map((e) => e.day as { day_number: number; date: string; theme: string; activities: Array<{ name: string }> });
+    expect(out.map((d) => `${d.day_number} ${d.date} ${d.theme}`)).toEqual(["1 2027-04-12 Ancient Rome", "2 2027-04-13 Old town", "3 2027-04-14 Museums"]);
+    expect(out[2].activities.map((a) => a.name)).toEqual(expect.arrayContaining(["Museo Chiuso", "Castel Sant'Angelo"]));
+  });
+
+  // Live, a Lisbon trip from a Monday: the monuments' day fell on the Monday they are shut and they left the trip.
+  // Places of our own: the checked list's hours come before the model's word for a place it knows.
+  it("keeps a day's places in the trip when they are shut on its date and open on another day's", async () => {
+    const own: OutlineDay[] = [
+      { day_number: 1, theme: "Monuments", area: "Belem", places: ["Monastero Lunedi", "Torre Lunedi"], lunch: "", dinner: "" },
+      { day_number: 2, theme: "Hills", area: "Alto", places: ["Belvedere Alto"], lunch: "", dinner: "" },
+      { day_number: 3, theme: "River", area: "Riva", places: ["Passeggiata Riva"], lunch: "", dinner: "" },
+    ];
+    generateContent.mockImplementation(async (q: string) => {
+      const day = own[Number(/for day (\d+) of a trip/.exec(q)?.[1]) - 1];
+      const places = day.places.map((name) => fact(name, /Lunedi/.test(name) ? { shut_weekdays: [1] } : {}));
+      return { response: { text: () => JSON.stringify({ places }), usageMetadata: {} } };
+    });
+    const events: Array<{ type: string; [k: string]: unknown }> = [];
+    for await (const event of writeFromFacts(params(), 3, own, { language: "en" })) events.push(event as never);
+    const out = events.filter((e) => e.type === "day").map((e) => e.day as { theme: string; activities: Array<{ name: string }> });
+    expect(out.map((d) => d.theme)).toEqual(["Hills", "Monuments", "River"]);
+    expect(out[1].activities.map((a) => a.name)).toEqual(["Monastero Lunedi", "Torre Lunedi"]);
   });
 
   it("asks a day again once when its answer can't be read, and counts the second try", async () => {
@@ -122,7 +143,8 @@ describe("a long trip written from facts", () => {
     } catch (err) {
       failure = err;
     }
-    expect(handed).toHaveLength(1);
+    // No day goes out before every day's facts are in: days can trade dates.
+    expect(handed).toHaveLength(0);
     expect(failure).toBeInstanceOf(PartsError);
     expect((failure as Error).message).toContain("day 2 facts: upstream 503");
     expect((failure as InstanceType<typeof PartsError>).costUsd).toBeCloseTo(0.002);
