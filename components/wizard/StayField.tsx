@@ -62,14 +62,18 @@ export default function StayField({
   const [active, setActive] = useState(-1);
   // What this field last handed over: leaving the box with those words changes nothing.
   const emitted = useRef<TripStay | null>(stay);
-  const query = useDebounce(text, SEARCH_SETTLE_MS);
+  // The words being typed, which are what is searched. A stay as it arrived,
+  // or the name a pick put in the box, is in the box with nobody asking.
+  const [typed, setTyped] = useState("");
+  const query = useDebounce(typed, SEARCH_SETTLE_MS);
 
-  // A stay set from outside (a restored draft, Start Over, a new destination)
-  // shows in the box, adjusted as the prop changes rather than after.
+  // A stay set from outside (a link, a restored draft, Start Over, a new
+  // destination) shows in the box, adjusted as the prop changes rather than after.
   const [shown, setShown] = useState(stay);
   if (stay !== shown) {
     setShown(stay);
     setText(stay?.name ?? "");
+    setTyped("");
     setPlaces([]);
     if (stay) setOpen(true);
   }
@@ -79,11 +83,9 @@ export default function StayField({
     onChange(next);
   };
 
-  // The name a pick put in the box: it needs no search of its own.
-  const picked = useRef<string | null>(null);
   useEffect(() => {
     const input = query.trim();
-    if (!open || !near || input.length < 3 || input === picked.current) {
+    if (!open || !near || input.length < 3) {
       setPlaces([]);
       return;
     }
@@ -98,8 +100,8 @@ export default function StayField({
   }, [query, open, near, locale]);
 
   const pick = (place: StayPlace) => {
-    picked.current = place.name;
     setText(place.name);
+    setTyped("");
     setPlaces([]);
     emit({ name: cleanStayName(place.name), coordinates: { lat: place.lat, lng: place.lng } });
   };
@@ -114,6 +116,7 @@ export default function StayField({
 
   const clear = () => {
     setText("");
+    setTyped("");
     setPlaces([]);
     emit(null);
   };
@@ -149,7 +152,10 @@ export default function StayField({
           maxLength={STAY_NAME_MAX}
           placeholder={t("wizard.step1.stay.placeholder")}
           autoComplete="off"
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setTyped(event.target.value);
+          }}
           onBlur={commitTyped}
           onKeyDown={(event) => {
             if (!listOpen) return;

@@ -3,6 +3,7 @@ import { createClientWithViewer } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/destinations/types";
 import NewTripWizard, { type PrefilledDestination, type PrefilledTripShape } from "./NewTripWizard";
 import { MAX_TRIP_DAYS, MUST_DOS_MAX, MUST_DO_MAX_LENGTH } from "@/lib/trips/request-limits";
+import { cleanStayName } from "@/lib/trips/stay";
 
 /**
  * Server-component shell for the /trips/new wizard.
@@ -37,6 +38,7 @@ type SearchParams = {
   vibes?: string | string[];
   must?: string | string[];
   month?: string | string[];
+  stay?: string | string[];
 };
 
 /** First value of a possibly-repeated query param. */
@@ -94,7 +96,10 @@ function parseTripShape(sp: SearchParams): PrefilledTripShape {
     .filter(Boolean)
     .slice(0, MUST_DOS_MAX);
 
-  return { days, budget, vibes, mustDos, month };
+  // Where they're staying, when the link says so: a host's link for their guests carries it.
+  const stay = cleanStayName(one(sp.stay)) || null;
+
+  return { days, budget, vibes, mustDos, month, stay };
 }
 
 /**

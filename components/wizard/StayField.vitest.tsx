@@ -105,6 +105,94 @@ describe("suggestions near the destination", () => {
   });
 });
 
+describe("a stay it was handed", () => {
+  // Long enough for the search to have answered, had one been made.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it("isn't searched for when the box opens with it", async () => {
+    found([memmo]);
+    field({ name: "Memmo Alfama" });
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("isn't searched for when it arrives from outside, as a link's or a restored draft's does", async () => {
+    found([memmo]);
+    const onChange = vi.fn();
+    const { rerender } = render(<StayField stay={null} onChange={onChange} near={near} />);
+    rerender(<StayField stay={{ name: "Casa Lucia, Alfama" }} onChange={onChange} near={near} />);
+    await settle();
+    expect(box().value).toBe("Casa Lucia, Alfama");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("nor when the destination's place arrives after it", async () => {
+    found([memmo]);
+    const onChange = vi.fn();
+    const stay = { name: "Casa Lucia, Alfama" };
+    const { rerender } = render(<StayField stay={stay} onChange={onChange} near={null} />);
+    rerender(<StayField stay={stay} onChange={onChange} near={near} />);
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("is searched once its words are changed", async () => {
+    found([memmo]);
+    field({ name: "Memmo Alfama" });
+    fireEvent.change(box(), { target: { value: "Memmo Alf" } });
+    await screen.findByRole("option");
+    expect(posted()).toEqual([{ input: "Memmo Alf", near, locale: "pt" }]);
+  });
+
+  it("a pick's letters aren't searched again when the destination's place changes", async () => {
+    found([memmo]);
+    const onChange = vi.fn();
+    const stay = { name: "x" };
+    const { rerender } = render(<StayField stay={stay} onChange={onChange} near={near} />);
+    fireEvent.change(box(), { target: { value: "memmo" } });
+    fireEvent.mouseDown(await screen.findByRole("option"));
+    const searches = fetchMock.mock.calls.length;
+    rerender(<StayField stay={stay} onChange={onChange} near={{ ...near }} />);
+    await settle();
+    expect(fetchMock.mock.calls.length).toBe(searches);
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("nor are the letters of a box that was cleared", async () => {
+    found([memmo]);
+    const onChange = vi.fn();
+    const stay = { name: "x" };
+    const { rerender } = render(<StayField stay={stay} onChange={onChange} near={near} />);
+    fireEvent.change(box(), { target: { value: "memmo" } });
+    await screen.findByRole("option");
+    fireEvent.click(screen.getByRole("button", { name: "wizard.step1.stay.clear" }));
+    const searches = fetchMock.mock.calls.length;
+    rerender(<StayField stay={stay} onChange={onChange} near={{ ...near }} />);
+    await settle();
+    expect(fetchMock.mock.calls.length).toBe(searches);
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("typed words handed back as the stay aren't searched again", async () => {
+    found([memmo]);
+    const onChange = vi.fn();
+    const { rerender } = render(<StayField stay={null} onChange={onChange} near={near} />);
+    fireEvent.click(screen.getByRole("button", { name: "wizard.step1.stay.add" }));
+    fireEvent.change(box(), { target: { value: "near the Rossio" } });
+    await screen.findByRole("option");
+    fireEvent.blur(box());
+    expect(onChange).toHaveBeenCalledWith({ name: "near the Rossio" });
+    const searches = fetchMock.mock.calls.length;
+    rerender(<StayField stay={{ name: "near the Rossio" }} onChange={onChange} near={{ ...near }} />);
+    await settle();
+    expect(fetchMock.mock.calls.length).toBe(searches);
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+});
+
 describe("typed words and clearing", () => {
   it("hands over typed words as the stay, cleaned, when the box is left", () => {
     const { onChange } = field({ name: "x" }, null);
