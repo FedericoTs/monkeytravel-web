@@ -168,6 +168,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     let cacheHit = false;
     // A trip through several cities: how many of its hops took the answered way and time.
     let transfers: TransfersReport | null = null;
+    // A trip around fixed plans: how many there are, and the stretches of free days it was written in.
+    let fixedPlans: { count: number; stretches: number } | null = null;
 
     if (isMultiCity) {
       // Multi-city: generate each city independently and in parallel, then
@@ -197,6 +199,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         { language: userLanguage }
       );
       itinerary = anchored.itinerary;
+      fixedPlans = { count: params.anchors!.length, stretches: anchored.layout.segments.length };
       if (anchored.issues.length > 0) {
         console.warn(`[AI Generate] anchored issues: ${anchored.issues.join(" | ")}`);
       }
@@ -386,6 +389,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         ...(transfers ? { transfers } : {}),
         // The place typed before the route step 1 offered for it was taken.
         ...(routeFrom ? { route_from: routeFrom } : {}),
+        // A trip around fixed plans is a path of its own: what the later steps find on it is read apart.
+        ...(fixedPlans ? { fixed_plans: fixedPlans } : {}),
         // Full days the plan left without lunch, and how many got one; after_move: those found only once the
         // closing days had moved the days, as the stream logs them.
         ...(lunchesWanted.length + movedLunchesWanted.length > 0
