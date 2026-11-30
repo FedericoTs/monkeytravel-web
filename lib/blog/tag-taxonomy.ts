@@ -132,6 +132,7 @@ export const DESTINATION_NAMES: Record<string, Record<Locale, string>> = {
 export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   // --- AI Travel ---
   "ai-trip-planner-accuracy-2026":         { c: ["ai-trip-planner", "travel-data", "travel-technology", "trip-planning"] },
+  "ai-trip-plans-closed-days-study":       { c: ["itinerary", "ai-trip-planner", "travel-data", "travel-technology"] },
   "ai-trip-planner-vs-travel-agent":       { c: ["ai-trip-planner", "comparison", "travel-technology", "trip-planning"] },
   "best-ai-trip-planners-2026-compared":   { c: ["ai-trip-planner", "comparison", "review", "travel-technology"] },
   "best-ai-trip-planners-2027-compared":   { c: ["ai-trip-planner", "comparison", "review", "travel-technology"] },

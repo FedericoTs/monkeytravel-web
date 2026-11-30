@@ -651,6 +651,10 @@
     "cherry-blossoms-beyond-japan": {
       "title": "Fioritura dei ciliegi 2027: Corea, Washington e Spagna",
       "description": "Fioritura dei ciliegi 2027 fuori dal Giappone: Jinhae e Seul, Washington (festival dal 20 marzo all'11 aprile), Valle del Jerte, Bonn, Vancouver e Taiwan."
+    },
+    "ai-trip-plans-closed-days-study": {
+      "title": "Itinerari AI: 1 su 4 mette un luogo nel giorno di chiusura",
+      "description": "Dati da piani reali: il 26% delle prime bozze AI metteva un luogo in un giorno di chiusura e il 28% aveva una visita fuori orario."
     }
   }
 }
