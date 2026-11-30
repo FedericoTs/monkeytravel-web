@@ -162,14 +162,14 @@ describe("a long trip written from facts", () => {
     expect(meals(days[0])).toEqual(["Trattoria Monti", "Ai Tre Scalini"]);
     expect(meals(days[1])).toEqual(["Da Vito e Dina", "Il Sorpasso"]);
     // The log row counts what became of the six meals the outline gave.
-    expect(events.find((e) => e.type === "done")?.meals).toEqual({ listed: 5, stand_in: 1, lost: 0, unplaced: 0 });
+    expect(events.find((e) => e.type === "done")?.meals).toEqual({ listed: 5, stand_in: 1, lost: 0, unplaced: 0, from_places: 0 });
   });
 
   it("counts a meal lost when its place is shut and no stand-in serves it, and none for a day the traveller isn't there", async () => {
     generateContent.mockImplementation(async (q: string) =>
       answerFor(q, (n, places) => places.map((p) => (n === 2 && p.name === "Da Vito e Dina" ? { ...p, shut_weekdays: [2] } : p)))
     );
-    expect((await run()).find((e) => e.type === "done")?.meals).toEqual({ listed: 5, stand_in: 0, lost: 1, unplaced: 0 });
+    expect((await run()).find((e) => e.type === "done")?.meals).toEqual({ listed: 5, stand_in: 0, lost: 1, unplaced: 0, from_places: 0 });
     // Arriving at night: day 1 has no window, and its two meals aren't counted.
     const late = await run(params({ arrival: { when: "night", date: "2027-04-12" } }));
     expect(late.find((e) => e.type === "done")?.meals).toMatchObject({ listed: 3, lost: 1 });
@@ -193,6 +193,57 @@ describe("a long trip written from facts", () => {
     // The listed meal, shut, takes the stand-in; the one left out stays out.
     expect(await lastDayMeals(lunchOnly)).toEqual(["lunch Trattoria Monti"]);
     expect(await lastDayMeals(dinnerOnly)).toEqual(["dinner Trattoria Monti"]);
+  });
+
+  // Seen live on a week in Paris: a falafel shop the outline listed among a day's places went in at 11:00, and the
+  // day's listed lunch at 12:30.
+  it("eats at a place to eat the day lists among its places, instead of a meal on top of it", async () => {
+    const roscioli = { kind: "restaurant", serves: "both", closes: "23:00", minutes: 75, lat: 41.8941, lng: 12.4729 };
+    const pagliaccio = { kind: "restaurant", serves: "dinner", opens: "19:30", closes: "23:00", minutes: 90, lat: 41.8986, lng: 12.4688 };
+    const lastDay = async (places: string[], over: Record<string, Record<string, unknown>>) => {
+      const own: OutlineDay[] = outline.map((d) => (d.day_number === 3 ? { ...d, places } : d));
+      generateContent.mockImplementation(async (q: string) => {
+        const day = own[Number(/for day (\d+) of a trip/.exec(q)?.[1]) - 1];
+        const facts = [...day.places, day.lunch!, day.dinner!].map((n) => fact(n, over[n] ?? {}));
+        return { response: { text: () => JSON.stringify({ places: facts }), usageMetadata: {} } };
+      });
+      const events: Array<{ type: string; [k: string]: unknown }> = [];
+      for await (const event of writeFromFacts(params(), 3, own, { language: "en" })) events.push(event as never);
+      const day3 = (events.filter((e) => e.type === "day")[2].day as { activities: Array<{ name: string; type: string; start_time: string }> }).activities;
+      return {
+        meals: day3.filter((a) => a.type === "restaurant").map((a) => `${Number(a.start_time.slice(0, 2)) < 16 ? "lunch" : "dinner"} ${a.name}`),
+        counted: events.find((e) => e.type === "done")?.meals,
+      };
+    };
+    // The trattoria the day is built around is its lunch; the outline's own lunch place goes unused.
+    const lunch = await lastDay(["Pantheon", "Roscioli"], { Roscioli: roscioli });
+    expect(lunch.meals).toEqual(["lunch Roscioli", "dinner Da Enzo al 29"]);
+    expect(lunch.counted).toEqual({ listed: 5, stand_in: 0, lost: 0, unplaced: 0, from_places: 1 });
+    // One that serves only dinner is the dinner.
+    const dinner = await lastDay(["Pantheon", "Il Pagliaccio"], { "Il Pagliaccio": pagliaccio });
+    expect(dinner.meals).toEqual(["lunch Armando al Pantheon", "dinner Il Pagliaccio"]);
+    // A café is a stop for coffee, not the day's lunch.
+    const cafe = await lastDay(["Pantheon", "Sant'Eustachio Il Caffè"], {
+      "Sant'Eustachio Il Caffè": { kind: "cafe", serves: "lunch", closes: "23:00", minutes: 30, lat: 41.8982, lng: 12.4754 },
+    });
+    expect(cafe.meals).toEqual(["lunch Armando al Pantheon", "dinner Da Enzo al 29"]);
+  });
+
+  it("makes a place to eat on an arriving afternoon the dinner, never a lunch the traveller isn't there for", async () => {
+    const own: OutlineDay[] = outline.map((d) => (d.day_number === 1 ? { ...d, places: ["Colosseum", "Roscioli"], lunch: "" } : d));
+    generateContent.mockImplementation(async (q: string) => {
+      const day = own[Number(/for day (\d+) of a trip/.exec(q)?.[1]) - 1];
+      const facts = [...day.places, day.lunch!, day.dinner!]
+        .filter((n) => n !== "")
+        .map((n) => fact(n, n === "Roscioli" ? { kind: "restaurant", serves: "both", closes: "23:00", minutes: 75, lat: 41.8941, lng: 12.4729 } : {}));
+      return { response: { text: () => JSON.stringify({ places: facts }), usageMetadata: {} } };
+    });
+    const events: Array<{ type: string; [k: string]: unknown }> = [];
+    for await (const event of writeFromFacts(params({ arrival: { when: "afternoon", date: "2027-04-12" } }), 3, own, { language: "en" })) events.push(event as never);
+    const day1 = (events.filter((e) => e.type === "day")[0].day as { activities: Array<{ name: string; type: string; start_time: string }> }).activities;
+    expect(day1.filter((a) => a.type === "restaurant").map((a) => `${Number(a.start_time.slice(0, 2)) < 16 ? "lunch" : "dinner"} ${a.name}`)).toEqual([
+      "dinner Roscioli",
+    ]);
   });
 
   it("plans nothing on a day the traveller isn't there for", async () => {
