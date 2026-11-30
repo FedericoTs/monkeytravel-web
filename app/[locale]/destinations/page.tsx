@@ -300,7 +300,7 @@ export default async function DestinationsIndexPage({ params }: PageProps) {
                 <li key={tag}>
                   <Link
                     href={`/destinations/style/${tag}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)]"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)]"
                   >
                     {label}
                   </Link>

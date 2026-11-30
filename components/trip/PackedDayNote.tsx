@@ -36,7 +36,7 @@ export function PackedDayNote({
       <button
         type="button"
         onClick={onLighten}
-        className="ml-auto min-h-[44px] rounded font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 sm:min-h-0"
+        className="ml-auto min-h-[44px] rounded font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 sm:min-h-0 pointer-coarse:min-h-[44px]"
       >
         {t("daySummary.lighten")}
       </button>

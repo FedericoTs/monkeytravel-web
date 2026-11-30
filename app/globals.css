@@ -721,12 +721,17 @@ h1, h2, h3 {
   padding-top: env(safe-area-inset-top);
 }
 
-/* Touch-friendly tap targets */
-@media (pointer: coarse) {
-  button,
-  a {
-    min-height: 44px;
-    min-width: 44px;
+/* Touch-friendly tap targets: a link or a button is at least 44 px each
+   way. In the base layer, so a min-h-* or min-w-* class on the element
+   decides instead; one under 44 px gives its touch size beside it
+   (pointer-coarse:min-h-[44px]). */
+@layer base {
+  @media (pointer: coarse) {
+    button,
+    a {
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
 }
 

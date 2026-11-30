@@ -74,14 +74,14 @@ export default function RouteOffer({
         <button
           type="button"
           onClick={onTake}
-          className="inline-flex min-h-[40px] items-center rounded-[var(--radius-md)] border border-slate-300 bg-white px-3.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]"
+          className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center rounded-[var(--radius-md)] border border-slate-300 bg-white px-3.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]"
         >
           {t("wizard.routeOffer.take")}
         </button>
         <button
           type="button"
           onClick={onKeep}
-          className="inline-flex min-h-[40px] items-center text-sm text-slate-700 underline underline-offset-2 hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]"
+          className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center text-sm text-slate-700 underline underline-offset-2 hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]"
         >
           {keepDays ? t("wizard.routeOffer.keepFor", { place, days: keepDays }) : t("wizard.routeOffer.keep", { place })}
         </button>

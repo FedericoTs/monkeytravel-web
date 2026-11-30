@@ -141,7 +141,7 @@ export default function PreferencesStep({
                   type="button"
                   onClick={() => setMustDos((prev) => prev.filter((m) => m !== item))}
                   aria-label={t("wizard.step2.mustDos.remove", { item })}
-                  className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] min-h-[24px] min-w-[24px]"
+                  className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] min-h-[24px] min-w-[24px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]"
                 >
                   ×
                 </button>
@@ -187,7 +187,7 @@ export default function PreferencesStep({
                 onClick={() =>
                   setDietary((prev) => dietsFrom(picked ? prev.filter((d) => d !== diet) : [...prev, diet]))
                 }
-                className={`min-h-[40px] rounded-full border-2 px-3.5 text-sm font-medium transition-colors ${
+                className={`min-h-[40px] pointer-coarse:min-h-[44px] rounded-full border-2 px-3.5 text-sm font-medium transition-colors ${
                   picked
                     ? "border-[var(--primary)] bg-[var(--primary)]/5 text-slate-900"
                     : "border-slate-200 text-slate-600 hover:border-slate-300"
