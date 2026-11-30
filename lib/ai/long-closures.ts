@@ -92,6 +92,14 @@ export function isClosedPlace(name: string | undefined, closures: LongClosure[])
   return Boolean(name) && closures.some((c) => c.names.test(name!) && !c.notNames?.test(name!));
 }
 
+/** Whether a place by this name is shut on this date (YYYY-MM-DD), on a trip to this destination. */
+export function closedOn(name: string | undefined, destination: string, date: string): boolean {
+  return isClosedPlace(
+    name,
+    LONG_CLOSURES.filter((c) => c.city.test(destination) && date >= c.from && date < c.until)
+  );
+}
+
 /** The line that tells the planner, or "" when nothing on the list is shut on the trip. */
 export function longClosuresLine(trip: Trip): string {
   const closures = closuresFor(trip);

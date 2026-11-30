@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closuresFor, isClosedPlace, LONG_CLOSURES, longClosuresLine, withoutLongClosures } from "./long-closures";
+import { closedOn, closuresFor, isClosedPlace, LONG_CLOSURES, longClosuresLine, withoutLongClosures } from "./long-closures";
 import { buildUserPrompt } from "./trip-prompt";
 import type { TripCreationParams } from "@/types";
 
@@ -77,6 +77,22 @@ describe("which stops are the place", () => {
     ]) {
       expect(isClosedPlace(name, shut), String(name)).toBe(false);
     }
+  });
+});
+
+describe("on a given day", () => {
+  it("is shut on a date inside the closure, in its city, and open outside either", () => {
+    expect(closedOn("Centre Pompidou", "Paris, France", "2026-12-10")).toBe(true);
+    expect(closedOn("Centre Pompidou", "Paris, France", "2031-03-01")).toBe(false);
+    expect(closedOn("Centre Pompidou", "Málaga, Spain", "2026-12-10")).toBe(false);
+    expect(closedOn("Musée d'Orsay", "Paris, France", "2026-12-10")).toBe(false);
+    expect(closedOn(undefined, "Paris, France", "2026-12-10")).toBe(false);
+  });
+
+  it("is shut from its first day to the day before it opens again", () => {
+    const works = LONG_CLOSURES.find((c) => c.label.startsWith("Centre Pompidou"))!;
+    expect(closedOn("Centre Pompidou", "Paris, France", works.from)).toBe(true);
+    expect(closedOn("Centre Pompidou", "Paris, France", works.until)).toBe(false);
   });
 });
 

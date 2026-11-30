@@ -127,6 +127,21 @@ describe("generateTripOutline", () => {
     expect(prompts[1]).not.toContain("Places travellers kept here");
   });
 
+  // Seen live: a Paris outline listed the Centre Pompidou (shut for works to 2030), the plan route took it out of the
+  // finished day, and the day began at lunch.
+  it("names a place shut for the whole trip and never offers it as a kept place", async () => {
+    answer = JSON.stringify({ days: [day(1, ["a"]), day(2, ["b"]), day(3, ["c"])] });
+    const paris = { ...params, destination: "Paris, France", startDate: "2026-12-07", endDate: "2026-12-09" };
+    await generateTripOutline(paris, 3, "en", [
+      { name: "Centre Pompidou", type: "museum" },
+      { name: "Musée d'Orsay", type: "museum" },
+    ]);
+    expect(prompts[0]).toContain("Closed for the whole trip, never plan a visit: Centre Pompidou (closed for renovation until 2030).");
+    expect(prompts[0]).toContain("named exactly as listed: Musée d'Orsay.");
+    await generateTripOutline(params, 3, "en");
+    expect(prompts[1]).not.toContain("Closed for the whole trip");
+  });
+
   it("outlines the days for who's coming", async () => {
     answer = JSON.stringify({ days: [day(1, ["a"]), day(2, ["b"]), day(3, ["c"])] });
     await generateTripOutline({ ...params, tripIntent: "solo" }, 3);
