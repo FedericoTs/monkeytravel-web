@@ -175,6 +175,54 @@ describe("a long trip written from facts", () => {
     expect(late.find((e) => e.type === "done")?.meals).toMatchObject({ listed: 3, lost: 1 });
   });
 
+  // The log row's count of what became of the outline's places: a day with one stop left no trace of where its other
+  // places went (no facts in the answer, shut, no room).
+  describe("what became of the outline's places", () => {
+    const placesOf = async (change?: Parameters<typeof answerFor>[1]) => {
+      generateContent.mockImplementation(async (q: string) => answerFor(q, change));
+      return (await run()).find((e) => e.type === "done")?.places;
+    };
+
+    it("counts every place put in, and a full day with one sight as thin", async () => {
+      expect(await placesOf()).toEqual({ listed: 5, placed: 5, no_facts: 0, shut: 0, no_room: 0, spares: 0, thin: 1 });
+    });
+
+    it("counts a place the answer has no facts for, one shut on every day it could go, and one with no room", async () => {
+      expect(await placesOf((n, places) => places.filter((p) => !(n === 2 && p.name === "Castel Sant'Angelo")))).toEqual({
+        listed: 5, placed: 4, no_facts: 1, shut: 0, no_room: 0, spares: 0, thin: 2,
+      });
+      const always = [0, 1, 2, 3, 4, 5, 6];
+      expect(await placesOf((_, places) => places.map((p) => (p.name === "Museo Chiuso" ? { ...p, shut_weekdays: always } : p)))).toEqual({
+        listed: 5, placed: 4, no_facts: 0, shut: 1, no_room: 0, spares: 0, thin: 2,
+      });
+      expect(await placesOf((_, places) => places.map((p) => (p.name === "Museo Chiuso" ? { ...p, opens: "09:00", closes: "09:30" } : p)))).toEqual({
+        listed: 5, placed: 4, no_facts: 0, shut: 0, no_room: 1, spares: 0, thin: 2,
+      });
+    });
+
+    it("counts the spare sights that filled free time, and a day they filled as no longer thin", async () => {
+      const spare = { ...fact("Sant'Ivo alla Sapienza"), spare: true, lat: 41.8987, lng: 12.4747, minutes: 45 };
+      expect(await placesOf((n, places) => (n === 3 ? [...places, spare] : places))).toEqual({
+        listed: 5, placed: 5, no_facts: 0, shut: 0, no_room: 0, spares: 1, thin: 0,
+      });
+    });
+
+    it("counts a place shut on its day as put in when a later day takes it", async () => {
+      // Shut on Monday and Tuesday, and the leaving day can't trade: it goes on to Wednesday's morning.
+      generateContent.mockImplementation(async (q: string) =>
+        answerFor(q, (_, places) => places.map((p) => (p.name === "Museo Chiuso" ? { ...p, shut_weekdays: [1, 2] } : p)))
+      );
+      const leaving = await run(params({ departure: { when: "afternoon", date: "2027-04-14" } }));
+      expect(leaving.find((e) => e.type === "done")?.places).toMatchObject({ listed: 5, placed: 5, shut: 0 });
+    });
+
+    it("counts nothing for a day the traveller isn't there", async () => {
+      generateContent.mockImplementation(async (q: string) => answerFor(q));
+      const late = await run(params({ arrival: { when: "night", date: "2027-04-12" } }));
+      expect(late.find((e) => e.type === "done")?.places).toMatchObject({ listed: 3, placed: 3 });
+    });
+  });
+
   it("never gives a stand-in to a meal the outline left out", async () => {
     const lunchOnly: OutlineDay[] = outline.map((d) => (d.day_number === 3 ? { ...d, dinner: "" } : d));
     const dinnerOnly: OutlineDay[] = outline.map((d) => (d.day_number === 3 ? { ...d, lunch: "" } : d));

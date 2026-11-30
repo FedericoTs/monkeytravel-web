@@ -12,7 +12,7 @@ import { validateAndFixCoordinates } from "@/lib/trip/coordinate-fallback";
 import { withServerFields } from "@/lib/ai/server-fields";
 import { ensureTripSummary } from "@/lib/ai/itinerary-text";
 import { addIsoDays } from "@/lib/dates/iso-date";
-import { PartsError, type MealOutcomes, type PartsYield } from "@/lib/ai/plan-in-parts";
+import { PartsError, type MealOutcomes, type PartsYield, type PlaceOutcomes } from "@/lib/ai/plan-in-parts";
 import {
   dayFactsQuestion,
   dayFactsSchema,
@@ -106,6 +106,8 @@ export async function* writeFromFacts(
   let carried: PlaceFacts[] = [];
   // What became of each meal the outline gave a day the traveller is there for, for the plan's log row.
   const meals: MealOutcomes = { listed: 0, stand_in: 0, lost: 0, unplaced: 0, from_places: 0 };
+  // And of each place it gave such a day, with the spare sights used and the full days left thin.
+  const places: PlaceOutcomes = { listed: 0, placed: 0, no_facts: 0, shut: 0, no_room: 0, spares: 0, thin: 0 };
   let costUsd = 0;
   let retries = 0;
   // Every day's facts before the first goes out (they are asked at once, so this waits only for the slowest): a day
@@ -159,11 +161,22 @@ export async function* writeFromFacts(
       else if (samePlace(place.name, listed ?? "")) meals.listed++;
       else meals.stand_in++;
     }
+    if (window) {
+      const outlined = new Set<PlaceFacts>([...listed, ...welcome]);
+      places.listed += day.places.length;
+      places.no_facts += day.places.length - listed.length;
+      places.placed += scheduled.slots.filter((slot) => !slot.spare && outlined.has(slot.place)).length;
+      places.no_room += scheduled.left.filter((l) => l.why === "no room").length;
+      places.spares += scheduled.slots.filter((slot) => slot.spare).length;
+      if (window.visits && window.lunch && window.dinner && scheduled.slots.filter((slot) => !slot.meal).length < 2) places.thin++;
+    }
     const out = itineraryDay(day, date, scheduled, params);
     written.push(out);
     yield { type: "day", day: out as unknown as Record<string, unknown> };
   }
 
+  // Shut on their day and on every later one: carried past the last day.
+  places.shut += carried.length;
   const { name, country } = placeOf(params.destination);
   // What the stops cost one person, in the currency most of them give.
   const priced = written.flatMap((d) => d.activities).map((a) => a.estimated_cost).filter((c): c is NonNullable<typeof c> => !!c && c.amount > 0);
@@ -185,5 +198,5 @@ export async function* writeFromFacts(
       packing_suggestions: trip?.packing ?? [],
     },
   } as GeneratedItinerary);
-  yield { type: "done", itinerary: withServerFields(itinerary, params), costUsd, parts: days.length, retries, meals };
+  yield { type: "done", itinerary: withServerFields(itinerary, params), costUsd, parts: days.length, retries, meals, places };
 }
