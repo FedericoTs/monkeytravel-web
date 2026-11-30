@@ -111,6 +111,49 @@ describe("the day's question and its answer", () => {
     expect(readDayFacts(null, day)).toEqual({ places: new Map(), spares: [], spareMeals: [] });
   });
 
+  // "Pantheon" is in "Armando al Pantheon": the restaurant's facts were taken for the sight's, and the lunch had none.
+  it("matches a name exactly first, and a place to eat only to the day's meals, so a restaurant named after a sight stays apart", () => {
+    const rome = { ...day, places: ["Pantheon"], lunch: "Armando al Pantheon", dinner: "Da Enzo al 29" };
+    const facts = readDayFacts(
+      {
+        places: [
+          { name: "Pantheon", spare: false, kind: "church", lat: 41.8986, lng: 12.4769, minutes: 45 },
+          { name: "Armando al Pantheon", spare: false, kind: "restaurant", lat: 41.8984, lng: 12.4766, minutes: 75, serves: "both" },
+          { name: "Da Enzo", spare: false, kind: "restaurant", lat: 41.8889, lng: 12.4766, serves: "dinner" },
+        ],
+      },
+      rome
+    );
+    expect(facts.places.get("pantheon")).toMatchObject({ kind: "church", minutes: 45 });
+    expect(facts.places.get("armando al pantheon")).toMatchObject({ name: "Armando al Pantheon", kind: "restaurant" });
+    // A shorter name still finds its listed meal, a place to eat finds no sight, and the first answer for a name stays.
+    expect(facts.places.get("da enzo al 29")).toMatchObject({ name: "Da Enzo al 29", serves: "dinner" });
+    const twice = readDayFacts(
+      {
+        places: [
+          { name: "Pantheon Café", spare: false, kind: "cafe", lat: 41.8985, lng: 12.4768 },
+          { name: "Pantheon", spare: false, kind: "church", lat: 41.8986, lng: 12.4769, minutes: 45 },
+          { name: "Pantheon", spare: false, kind: "sight", lat: 41.9, lng: 12.48, minutes: 90 },
+        ],
+      },
+      { ...day, places: ["Pantheon"], lunch: undefined, dinner: undefined }
+    );
+    expect([...twice.places.values()]).toEqual([expect.objectContaining({ name: "Pantheon", kind: "church", minutes: 45 })]);
+    // A meal at a market, answered as a market, is still the day's lunch by its exact name.
+    const market = readDayFacts(
+      { places: [{ name: "Mercado de San Miguel", spare: false, kind: "market", lat: 40.4154, lng: -3.7088, serves: "both" }] },
+      { ...day, places: ["Plaza Mayor"], lunch: "Mercado de San Miguel", dinner: undefined }
+    );
+    expect(market.places.get("mercado de san miguel")).toMatchObject({ kind: "market" });
+  });
+
+  it("never judges a place to eat by a sight's checked hours: a restaurant named after the Pantheon is open on Christmas", () => {
+    const armando = { ...place("Armando al Pantheon", { kind: "restaurant", serves: "both" }) };
+    expect(servesOn(armando, "lunch", "Rome, Italy", "2027-12-25")).toBe(true);
+    // The Pantheon itself is shut that day by its list.
+    expect(hoursOnDate(place("Pantheon", { kind: "church" }), "Rome, Italy", "2027-12-25")).toBeNull();
+  });
+
   it("takes two names for one place only when one holds all of the other's words", () => {
     expect(samePlace("Teotihuacan Pyramid of the Sun", "Pyramid of the Sun")).toBe(true);
     expect(samePlace("Musée d'Orsay", "musee d orsay")).toBe(true);

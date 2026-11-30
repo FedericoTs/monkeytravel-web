@@ -12,7 +12,7 @@ import { validateAndFixCoordinates } from "@/lib/trip/coordinate-fallback";
 import { withServerFields } from "@/lib/ai/server-fields";
 import { ensureTripSummary } from "@/lib/ai/itinerary-text";
 import { addIsoDays } from "@/lib/dates/iso-date";
-import { PartsError, type PartsYield } from "@/lib/ai/plan-in-parts";
+import { PartsError, type MealOutcomes, type PartsYield } from "@/lib/ai/plan-in-parts";
 import {
   dayFactsQuestion,
   dayFactsSchema,
@@ -23,6 +23,7 @@ import {
   mealPlace,
   placesOf,
   readDayFacts,
+  samePlace,
   scheduleDay,
   type DayFacts,
   type PlaceFacts,
@@ -101,6 +102,8 @@ export async function* writeFromFacts(
   const from = params.stay?.coordinates ?? null;
   const written: ItineraryDay[] = [];
   let carried: PlaceFacts[] = [];
+  // What became of each meal the outline gave a day the traveller is there for, for the plan's log row.
+  const meals: MealOutcomes = { listed: 0, stand_in: 0, lost: 0, unplaced: 0 };
   let costUsd = 0;
   let retries = 0;
   let trip: DayFacts["trip"];
@@ -124,20 +127,19 @@ export async function* writeFromFacts(
     const welcome = carried.filter((p) => hoursOnDate(p, params.destination, date));
     const visits = [...listed.filter((p) => !shutToday.includes(p)), ...welcome].slice(0, 6);
     carried = [...carried.filter((p) => !welcome.includes(p) || !visits.includes(p)), ...shutToday];
+    // A stand-in takes a meal the outline gave the day, never one it left out (the traveller isn't there then).
+    const lunch = window && day.lunch ? mealPlace(factsFor(answer.facts, day.lunch), answer.facts.spareMeals, "lunch", params.destination, date, taken) : null;
+    const dinner = window && day.dinner ? mealPlace(factsFor(answer.facts, day.dinner), answer.facts.spareMeals, "dinner", params.destination, date, taken) : null;
     const scheduled = window
-      ? scheduleDay({
-          date,
-          destination: params.destination,
-          window,
-          visits,
-          // A stand-in takes a meal the outline gave the day, never one it left out (the traveller isn't there then).
-          lunch: day.lunch ? mealPlace(factsFor(answer.facts, day.lunch), answer.facts.spareMeals, "lunch", params.destination, date, taken) : null,
-          dinner: day.dinner ? mealPlace(factsFor(answer.facts, day.dinner), answer.facts.spareMeals, "dinner", params.destination, date, taken) : null,
-          spares: answer.facts.spares,
-          taken,
-          from,
-        })
+      ? scheduleDay({ date, destination: params.destination, window, visits, lunch, dinner, spares: answer.facts.spares, taken, from })
       : { slots: [], left: [] };
+    for (const [meal, listed, place] of [["lunch", day.lunch, lunch], ["dinner", day.dinner, dinner]] as const) {
+      if (!window || !window[meal] || !listed) continue;
+      if (!place) meals.lost++;
+      else if (!scheduled.slots.some((slot) => slot.meal === meal)) meals.unplaced++;
+      else if (samePlace(place.name, listed)) meals.listed++;
+      else meals.stand_in++;
+    }
     const out = itineraryDay(day, date, scheduled, params);
     written.push(out);
     yield { type: "day", day: out as unknown as Record<string, unknown> };
@@ -164,5 +166,5 @@ export async function* writeFromFacts(
       packing_suggestions: trip?.packing ?? [],
     },
   } as GeneratedItinerary);
-  yield { type: "done", itinerary: withServerFields(itinerary, params), costUsd, parts: days.length, retries };
+  yield { type: "done", itinerary: withServerFields(itinerary, params), costUsd, parts: days.length, retries, meals };
 }
