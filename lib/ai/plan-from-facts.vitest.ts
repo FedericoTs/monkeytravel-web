@@ -7,6 +7,7 @@ import {
   dayFactsQuestion,
   dayFactsSchema,
   dayWindow,
+  factsFor,
   hoursOnDate,
   itineraryDay,
   lunchHours,
@@ -110,6 +111,20 @@ describe("the day's question and its answer", () => {
     expect(facts.spareMeals.map((p) => p.name)).toEqual(["Gelateria del Teatro"]);
     expect(facts.trip).toEqual({ description: "The eternal city.", best_for: ["history", "food", "art", "walks"], weather_note: "Mild.", highlights: ["The Pantheon at opening"], packing: ["Walking shoes"] });
     expect(readDayFacts(null, day)).toEqual({ places: new Map(), spares: [], spareMeals: [] });
+  });
+
+  // Seen live in Paris, twice: the outline wrote "Basilique du Sacré-Cœur de Montmartre", the answer "Basilique du
+  // Sacre-Coeur de Montmartre". Accents were read alike, the joined letter wasn't, and the day lost its main sight.
+  it("finds a listed place the answer writes in plain letters for joined ones (œ, ı, ł, ø, ß)", () => {
+    const listed = ["Basilique du Sacré-Cœur de Montmartre", "Topkapı Palace", "Łazienki Park", "Bygdøy Folk Museum", "Schloß Charlottenburg"];
+    const plain = ["Basilique du Sacre-Coeur de Montmartre", "Topkapi Palace", "Lazienki Park", "Bygdoy Folk Museum", "Schloss Charlottenburg"];
+    const facts = readDayFacts(
+      { places: plain.map((name, i) => ({ name, spare: false, kind: "sight", lat: 41.9 + i / 100, lng: 12.48, minutes: 60 })) },
+      { ...day, places: listed, lunch: undefined, dinner: undefined }
+    );
+    for (const name of listed) expect(factsFor(facts, name)?.minutes, name).toBe(60);
+    expect(samePlace("Sacré-Cœur", "Basilique du Sacre Coeur")).toBe(true);
+    expect(samePlace("Ærø Island", "Aero Island")).toBe(true);
   });
 
   // "Pantheon" is in "Armando al Pantheon": the restaurant's facts were taken for the sight's, and the lunch had none.
