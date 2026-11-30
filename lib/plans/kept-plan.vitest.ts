@@ -68,6 +68,20 @@ describe("parseKeptPlan", () => {
     expect(parseKeptPlan(plan())!.itinerary.booking_links?.flights.map((l) => l.url)).toEqual(["https://flights.example"]);
   });
 
+  it("keeps a plan's tours and its way between cities, safe links only, and gives neither to a plan without them", () => {
+    expect(Object.keys(parseKeptPlan(plan())!.itinerary.booking_links ?? {})).toEqual(["flights", "hotels"]);
+    const withMore = plan() as { itinerary: { booking_links: Record<string, unknown> } };
+    withMore.itinerary.booking_links = {
+      flights: [],
+      hotels: [],
+      tours: [{ provider: "GetYourGuide", url: "https://tours.example/lisbon", label: "Tours" }, { provider: "Bad", url: "http://tours.example/plain", label: "Bad" }],
+      rides: [{ provider: "Google Maps", url: "https://rides.example/a-b", label: "Ride", city: "Lisbon → Porto" }, { provider: "Bad", url: "data:text/html,x", label: "Bad" }],
+    };
+    const kept = parseKeptPlan(withMore)!.itinerary.booking_links;
+    expect(kept?.tours?.map((l) => l.url)).toEqual(["https://tours.example/lisbon"]);
+    expect(kept?.rides).toEqual([{ provider: "Google Maps", url: "https://rides.example/a-b", label: "Ride", city: "Lisbon → Porto" }]);
+  });
+
   it("drops values the planner has no use for", () => {
     const kept = parseKeptPlan({ ...plan(), pace: "frantic", budgetTier: "infinite", travelStyle: "x", tripIntent: "unspecified", flexibleDates: "yes", stay: { name: "  " } })!;
     expect(kept).not.toHaveProperty("stay");

@@ -89,6 +89,40 @@ describe("the result view's booking links", () => {
     expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Skyscanner ↗", "Booking.com ↗", "Booking.com · Lyon ↗"]);
   });
 
+  it("lists tours and tickets, and a route's way between cities, each under its own heading and only when the plan has them", () => {
+    const plain = render(<ResultBookingLinks links={links} />);
+    expect(screen.queryByText("wizard.result.tours")).toBeNull();
+    expect(screen.queryByText("wizard.result.rides")).toBeNull();
+    plain.unmount();
+    const full = render(
+      <ResultBookingLinks
+        links={{
+          ...links,
+          tours: [
+            { provider: "GetYourGuide", url: "https://tours.example/1", label: "Tours" },
+            { provider: "GetYourGuide", url: "https://tours.example/2", label: "Tours", city: "Lyon" },
+          ],
+          rides: [{ provider: "Google Maps", url: "https://rides.example/1", label: "Ride", city: "Paris → Lyon" }],
+        }}
+      />
+    );
+    expect(screen.getByText("wizard.result.tours")).toBeTruthy();
+    expect(screen.getByText("wizard.result.rides")).toBeTruthy();
+    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "Skyscanner ↗",
+      "Booking.com ↗",
+      "Booking.com · Lyon ↗",
+      "GetYourGuide ↗",
+      "GetYourGuide · Lyon ↗",
+      "Google Maps · Paris → Lyon ↗",
+    ]);
+    // A plan kept with an empty list shows no empty heading.
+    full.unmount();
+    render(<ResultBookingLinks links={{ ...links, tours: [], rides: [] }} />);
+    expect(screen.queryByText("wizard.result.tours")).toBeNull();
+    expect(screen.queryByText("wizard.result.rides")).toBeNull();
+  });
+
   it("opens each provider in a new tab without handing it the page", () => {
     render(<ResultBookingLinks links={links} />);
     for (const a of screen.getAllByRole("link")) {
