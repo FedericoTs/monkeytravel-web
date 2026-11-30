@@ -1205,6 +1205,34 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     source: "https://royal.khs.go.kr/ROYAL/contents/R702000000.do?schGroupCode=cdg",
   },
   {
+    // The royal shrine, not the park in front of it. On Mondays, Thursdays and Fridays it is seen on timed tours only.
+    names: /\bjongmyo\b(?!\s*(?:plaza|citizens?|park))|종묘(?!광장|시민)/i,
+    city: SEOUL,
+    rules: [{ weekly: ["Tuesday"] }],
+    hours: [
+      { from: "02-01", to: "05-31", open: "09:00", close: "18:00", lastEntry: "17:00" },
+      { from: "06-01", to: "08-31", open: "09:00", close: "18:30", lastEntry: "17:30" },
+      { from: "09-01", to: "10-31", open: "09:00", close: "18:00", lastEntry: "17:00" },
+      { from: "01-01", to: "12-31", open: "09:00", close: "17:30", lastEntry: "16:30" },
+    ],
+    source: "https://royal.khs.go.kr/ROYAL/contents/R702000000.do",
+  },
+  {
+    // The palace, not the stone-wall road beside it (open at all hours).
+    names: /\bdeoksu(?:gung)?\b(?!\s*(?:palace\s*)?(?:stone\s*-?\s*wall|doldam))|덕수궁(?!\s*돌담)/i,
+    city: SEOUL,
+    rules: [{ weekly: ["Monday"] }],
+    hours: [{ from: "01-01", to: "12-31", open: "09:00", close: "21:00", lastEntry: "20:00" }],
+    source: "https://royal.khs.go.kr/ROYAL/contents/R702000000.do",
+  },
+  {
+    names: /\bchanggyeong(?:gung)?\b|창경궁/i,
+    city: SEOUL,
+    rules: [{ weekly: ["Monday"] }],
+    hours: [{ from: "01-01", to: "12-31", open: "09:00", close: "21:00", lastEntry: "20:00" }],
+    source: "https://royal.khs.go.kr/ROYAL/contents/R702000000.do",
+  },
+  {
     names: /\bleeum\b|리움/i,
     city: SEOUL,
     rules: [{ weekly: ["Monday"] }, yearly("01-01")],

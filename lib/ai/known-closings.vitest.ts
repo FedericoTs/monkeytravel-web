@@ -642,6 +642,28 @@ describe("the most planned sights' official hours", () => {
     expect(at("Bukchon Hanok Village", "Seoul, South Korea", "2027-01-28")).toEqual({ open: hm("10:00"), close: hm("17:00") });
   });
 
+  // Seen in three of three Seoul trips written from facts: Jongmyo Shrine on a Tuesday, the model calling it shut on
+  // Wednesdays or never. Its neighbours Deoksugung and Changgyeonggung shut on Mondays, from the same official page.
+  it("shut Jongmyo on Tuesdays, and Deoksugung and Changgyeonggung on Mondays", () => {
+    // Tuesday 26 January 2027; Monday 25 January; Thursday 15 July; Wednesday 10 February.
+    expect(at("Jongmyo Shrine", "Seoul", "2027-01-26")).toBeNull();
+    expect(at("종묘", "서울", "2027-01-26")).toBeNull();
+    expect(at("Jongmyo Shrine", "Seoul", "2027-01-25")).toEqual({ open: hm("09:00"), close: hm("17:30"), lastEntry: hm("16:30") });
+    expect(at("Jongmyo", "Seoul", "2027-07-15")).toEqual({ open: hm("09:00"), close: hm("18:30"), lastEntry: hm("17:30") });
+    expect(at("Jongmyo Royal Shrine", "Seúl", "2027-02-10")?.close).toBe(hm("18:00"));
+    expect(knownClosingFor("Jongmyo Plaza Park", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("Jongmyo Citizens Park", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("종묘광장공원", "서울")).toBeUndefined();
+    expect(at("Deoksugung Palace", "Seoul", "2027-01-25")).toBeNull();
+    expect(at("Deoksugung", "Seoul", "2027-01-26")).toEqual({ open: hm("09:00"), close: hm("21:00"), lastEntry: hm("20:00") });
+    expect(knownClosingFor("Deoksugung Stone Wall Road", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("Deoksugung Palace Stonewall Walkway", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("Deoksugung Doldam-gil", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("덕수궁 돌담길", "서울")).toBeUndefined();
+    expect(at("Changgyeonggung Palace", "Seoul", "2027-01-25")).toBeNull();
+    expect(at("창경궁", "Seoul, South Korea", "2027-01-26")).toEqual({ open: hm("09:00"), close: hm("21:00"), lastEntry: hm("20:00") });
+  });
+
   it("keep Bangkok's art centre shut on Mondays", () => {
     expect(at("Bangkok Art & Culture Centre (BACC)", "Bangkok", "2027-01-25")).toBeNull();
     expect(at("Bangkok Art and Culture Center", "Bangkok", "2027-01-26")).toEqual({ open: hm("10:00"), close: hm("20:00") });
