@@ -13,13 +13,15 @@ const KEYED_PATHS = new RegExp(`(${SLASH}(shared|invite|feedback|join|api/invite
 // Unsubscribe and invite tokens, sign-in codes, the day link's signed and send
 // keys, and an emailed answer link's key.
 const KEY_PARAMS = ["token", "code", "token_hash", "k", "s", "t"];
+/** Whether a query parameter of this name holds a key. */
+export const isKeyParam = (name: string) => KEY_PARAMS.includes(name);
 const KEYED_PARAMS = new RegExp(
   `((?:[?&]|%(?:25)*(?:3[Ff]|26))(?:${KEY_PARAMS.join("|")})(?:=|%(?:25)*3[Dd]))${KEY}`,
   "g",
 );
 
 /** A key written anywhere in a text: in a path, or in a query, whose name stays. */
-function scrubText(text: string): string {
+export function scrubText(text: string): string {
   return text
     .replace(KEYED_PATHS, (_whole, lead: string, kind: string) => lead + (kind === "join" ? ":code" : ":token"))
     .replace(KEYED_PARAMS, "$1:key");
@@ -51,7 +53,7 @@ const URL_KEY = /(url|referrer|href)$/i;
  * Every string in what an event carries, however deep: a clicked link's
  * address sits in a list of elements, a web-vitals reading's in an object.
  */
-function scrubDeep(node: unknown): void {
+export function scrubDeep(node: unknown): void {
   if (node === null || typeof node !== "object") return;
   const bag = node as Record<string, unknown>;
   for (const [name, value] of Object.entries(bag)) {
