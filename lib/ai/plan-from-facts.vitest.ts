@@ -307,6 +307,67 @@ describe("a day put in time", () => {
     const list = slots(scheduleDay({ ...base, visits: [late, early], taken: [] }));
     expect(list.find((x) => x.name === "Palazzo del Pomeriggio")!.start).toBeGreaterThanOrEqual(H(14));
     expect(list.find((x) => x.name === "Mercato del Mattino")!.end).toBeLessThanOrEqual(H(12));
+    // The wait for the afternoon place is the lunch hour: lunch is had then, not lost.
+    expect(list.find((x) => x.meal === "lunch")).toMatchObject({ name: "Armando al Pantheon", start: H(12, 30) });
+    expect(noOverlap(list)).toBe(true);
+  });
+
+  // Seen live in Bangkok: a day whose one sight was an evening riverfront market began at 16:00 with no lunch. Lunch was
+  // weighed only before a visit reached by lunchtime, not one that doesn't open until after it.
+  it("has lunch at the lunch hour before a visit that can't start until after it", () => {
+    const evening = place("Mercato della Sera", { kind: "market", minutes: 120, opens: H(16), closes: H(23) });
+    const list = slots(scheduleDay({ ...base, visits: [evening], taken: [] }));
+    expect(list.map((x) => x.name)).toEqual(["Armando al Pantheon", "Mercato della Sera", "Da Enzo al 29"]);
+    expect(list[0]).toMatchObject({ meal: "lunch", start: H(12, 30) });
+    expect(list[1].start).toBe(H(16));
+    expect(noOverlap(list)).toBe(true);
+  });
+
+  it("fills a free morning before the day's first stop with a spare sight, from where the day starts", () => {
+    const evening = place("Mercato della Sera", { kind: "market", minutes: 120, opens: H(16), closes: H(23) });
+    const near = place("Sant'Ivo alla Sapienza", { lat: 41.8987, lng: 12.4747, minutes: 45, opens: H(9), closes: H(19) });
+    const list = slots(scheduleDay({ ...base, visits: [evening], spares: [near], taken: [] }));
+    expect(list[0]).toMatchObject({ name: "Sant'Ivo alla Sapienza", spare: true, start: H(9, 30) });
+    expect(list[1]).toMatchObject({ meal: "lunch", start: H(12, 30) });
+    expect(noOverlap(list)).toBe(true);
+    // From a stay across town, the ride there comes first.
+    const stay = { lat: 41.9109, lng: 12.4964 };
+    const fromStay = slots(scheduleDay({ ...base, visits: [evening], spares: [near], taken: [], from: stay }));
+    expect(fromStay[0]).toMatchObject({ name: "Sant'Ivo alla Sapienza", start: H(9, 30) + travelMinutes(stay, near) });
+  });
+
+  it("takes the morning's spare near the day's first stop, not near the stay, and none too long to reach it in time", () => {
+    const evening = place("Mercato della Sera", { kind: "market", minutes: 120, opens: H(16), closes: H(23) });
+    const stay = { lat: 41.9109, lng: 12.4964 };
+    const byTheStay = place("Villa del Mattino", { lat: 41.9105, lng: 12.496, minutes: 45, opens: H(9), closes: H(19) });
+    const byLunch = place("Sant'Ivo alla Sapienza", { lat: 41.8987, lng: 12.4747, minutes: 45, opens: H(9), closes: H(19) });
+    const list = slots(scheduleDay({ ...base, visits: [evening], spares: [byTheStay, byLunch], taken: [], from: stay }));
+    expect(list[0]).toMatchObject({ name: "Sant'Ivo alla Sapienza", spare: true });
+    const tooLong = place("Giro dei Castelli", { minutes: 240, opens: H(8), closes: H(20) });
+    const none = slots(scheduleDay({ ...base, visits: [evening], spares: [tooLong], taken: [] }));
+    expect(none.some((x) => x.spare)).toBe(false);
+    expect(noOverlap(none)).toBe(true);
+  });
+
+  it("keeps a young child's nap free of a spare sight, and a day with nothing listed empty", () => {
+    const near = place("Sant'Ivo alla Sapienza", { lat: 41.8987, lng: 12.4747, minutes: 45, opens: H(9), closes: H(19) });
+    const nap = window({ start: H(11, 30), rest: { from: H(13, 30), until: H(15, 30) }, dinnerBy: H(18, 30) });
+    const list = slots(scheduleDay({ ...base, window: nap, visits: [], spares: [near], taken: [] }));
+    const spare = list.find((x) => x.spare)!;
+    expect(spare.name).toBe("Sant'Ivo alla Sapienza");
+    expect(spare.start).toBeGreaterThanOrEqual(H(15, 30));
+    expect(scheduleDay({ ...base, visits: [], lunch: null, dinner: null, spares: [near], taken: [] }).slots).toEqual([]);
+  });
+
+  it("leaves a morning under two hours free, and the spare goes to the afternoon's stretch", () => {
+    const evening = place("Mercato della Sera", { kind: "market", minutes: 120, opens: H(16), closes: H(23) });
+    const near = place("Sant'Ivo alla Sapienza", { lat: 41.8987, lng: 12.4747, minutes: 45, opens: H(9), closes: H(19) });
+    const list = slots(scheduleDay({ ...base, window: window({ start: H(11) }), visits: [evening], spares: [near], taken: [] }));
+    expect(list[0]).toMatchObject({ meal: "lunch", start: H(12, 30) });
+    const spare = list.find((x) => x.spare)!;
+    expect(spare.name).toBe("Sant'Ivo alla Sapienza");
+    expect(spare.start).toBeGreaterThanOrEqual(list[0].end);
+    expect(spare.end).toBeLessThanOrEqual(H(16));
   });
 
   it("keeps a place on the checked list to the list's hours, not the answer's", () => {
