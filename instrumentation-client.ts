@@ -23,6 +23,7 @@
  * @see https://posthog.com/docs/libraries/next-js
  */
 
+import { keepKeysOutOfFlags } from "@/lib/analytics/flags-first-page";
 import { reportPageTranslation } from "@/lib/analytics/page-translated";
 import { posthogActionFor, POSTHOG_COOKIELESS_MODE } from "@/lib/analytics/posthog-consent";
 import { scrubCapture } from "@/lib/analytics/scrub-url";
@@ -279,7 +280,12 @@ function initMonitoring() {
         // (lib/analytics/scrub-url.ts).
         before_send: scrubCapture,
         loaded: (ph) => {
+          // The feature-flag request isn't an event: the first page it sends
+          // gets its key replaced here (lib/analytics/flags-first-page.ts),
+          // before a stored choice lets it go out and after.
+          keepKeysOutOfFlags(ph);
           applyPosthogConsent(ph, initialConsent);
+          keepKeysOutOfFlags(ph);
           console.log("[PostHog] Initialized, consent:", posthogActionFor(initialConsent));
         },
       });
@@ -291,7 +297,9 @@ function initMonitoring() {
       // The banner answered, or the choice changed, after load: switch modes
       // in place instead of waiting for the next page load.
       window.addEventListener(CONSENT_CHANGE_EVENT, ((event: CustomEvent<StoredConsent>) => {
+        keepKeysOutOfFlags(posthog);
         applyPosthogConsent(posthog, event.detail ?? getStoredConsent());
+        keepKeysOutOfFlags(posthog);
       }) as EventListener);
     });
   } else if (typeof window !== "undefined") {
