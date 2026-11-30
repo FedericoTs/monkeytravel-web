@@ -63,7 +63,12 @@ const writer = (by: string) =>
       costUsd: 0.01,
       parts: 2,
       retries: 0,
-      ...(by === "facts" ? { meals: { listed: 12, stand_in: 2, lost: 1, unplaced: 1 } } : {}),
+      ...(by === "facts"
+        ? {
+            meals: { listed: 12, stand_in: 2, lost: 1, unplaced: 1 },
+            places: { listed: 14, placed: 11, no_facts: 1, shut: 1, no_room: 1, spares: 2, thin: 1 },
+          }
+        : {}),
     };
   };
 vi.mock("@/lib/ai/plan-in-parts", async (importOriginal) => ({
@@ -126,8 +131,9 @@ describe("the plan_engine draw on the stream route", () => {
     expect(itinerary?.engine).toBe("facts");
     expect(row.status).toBe(200);
     expect(row.metadata).toMatchObject({ engine: "facts", parts: 2 });
-    // What became of the outline's meals, for the draw's read.
+    // What became of the outline's meals and places, for the draw's read.
     expect(row.metadata?.facts_meals).toEqual({ listed: 12, stand_in: 2, lost: 1, unplaced: 1 });
+    expect(row.metadata?.facts_places).toEqual({ listed: 14, placed: 11, no_facts: 1, shut: 1, no_room: 1, spares: 2, thin: 1 });
     await new Promise((r) => setTimeout(r, 10));
     expect(cached).toHaveLength(0);
   });
@@ -141,6 +147,7 @@ describe("the plan_engine draw on the stream route", () => {
       expect(itinerary).not.toHaveProperty("engine");
       expect(row.metadata).not.toHaveProperty("engine");
       expect(row.metadata).not.toHaveProperty("facts_meals");
+      expect(row.metadata).not.toHaveProperty("facts_places");
     }
     await vi.waitFor(() => expect(cached.length).toBeGreaterThan(0));
   });
