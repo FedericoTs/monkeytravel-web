@@ -908,6 +908,15 @@
       "summer": "De quente a muito quente, dias longos, sol pleno",
       "autumn": "Temperaturas frescas, ar fresco, folhagem colorida",
       "winter": "Temperaturas frias, possível neve, dias mais curtos"
+    },
+    "weatherWords": {
+      "frequentRain": "Chuvas frequentes previstas",
+      "occasionalRain": "Possíveis chuvas ocasionais",
+      "hotDry": "Muito quente e quase sempre seco",
+      "coldSnow": "Frio, possível neve",
+      "warmPleasant": "Quente e agradável",
+      "mild": "Temperaturas amenas",
+      "cool": "Clima fresco previsto"
     }
   },
   "unavailable": {
