@@ -125,6 +125,25 @@ const generate = (extra: Record<string, unknown> = {}) =>
   );
 
 describe("the JSON route", () => {
+  it("adds no dinner to an evening the traveller fixed, and still adds one when their fixed plan is in the morning", async () => {
+    const concert = { id: "concert", date: "2027-04-06", type: "event", time_slot: "evening", start_time: "19:00", title: "Concert at Minami-za" };
+    const middleDay = async (anchor: Record<string, unknown>) => {
+      const res = await generate({ destination: "Kyoto, Japan", destinations: undefined, anchors: [anchor] });
+      expect(res.status).toBe(200);
+      const days = (await res.json()).itinerary.days as Array<{ activities: Array<{ name: string; start_time: string }> }>;
+      return days[1].activities.map((a) => `${a.start_time} ${a.name}`);
+    };
+    expect(await middleDay(concert)).toEqual(["09:00 Fushimi Inari", "12:30 Vermillion Cafe", "15:00 Gion", "19:00 Concert at Minami-za"]);
+    expect(logged.find((row) => row.status === 200)?.metadata).not.toHaveProperty("dinners");
+    expect(await middleDay({ ...concert, id: "class", time_slot: "morning", start_time: "07:00", title: "Tea class" })).toEqual([
+      "07:00 Tea class",
+      "09:00 Fushimi Inari",
+      "12:30 Vermillion Cafe",
+      "15:00 Gion",
+      "18:30 Gion Nanba",
+    ]);
+  });
+
   it("logs why a day is still without dinner: here the answer is in Osaka, far from Gion", async () => {
     answeredAt = { lat: 34.6687, lng: 135.5013 };
     expect((await generate()).status).toBe(200);
