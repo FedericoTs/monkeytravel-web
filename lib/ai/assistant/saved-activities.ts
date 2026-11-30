@@ -4,6 +4,7 @@
  */
 
 import type { Activity, ItineraryDay } from "@/types";
+import { plainLetters } from "@/lib/ai/destination-key";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 import type { DayEdit } from "./edit-validation";
 
@@ -16,10 +17,10 @@ const GENERIC_WORDS = new Set([
 ]);
 export const nameTokens = (name: string): string[] => [
   ...new Set(
-    name
+    // Joined letters in plain ones first: a must-do typed "Sacre Coeur" is the plan's "Sacré-Cœur".
+    plainLetters(name)
       .normalize("NFD")
       .replace(/\p{M}/gu, "")
-      .toLowerCase()
       .split(/[^\p{L}\p{N}]+/u)
       .filter((t) => t.length >= 3 && !GENERIC_WORDS.has(t)),
   ),

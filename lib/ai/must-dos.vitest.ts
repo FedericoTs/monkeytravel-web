@@ -52,6 +52,12 @@ describe("missingMustDos", () => {
     expect(missingMustDos(["gyeongbukgung palace", "casa batilo", "Acatanango"], days)).toEqual([]);
   });
 
+  // Typed on a phone in plain letters, written in the plan with joined ones (œ, ı, ł): the same places.
+  it("finds a must-do typed in plain letters in a stop written with joined ones, and the other way round", () => {
+    const days = plan([["Basilique du Sacré-Cœur de Montmartre", "Topkapı Palace"], ["Lazienki Park"]]);
+    expect(missingMustDos(["Sacre Coeur", "Topkapi palace", "Łazienki Park"], days)).toEqual([]);
+  });
+
   it("looks for what tells a must-do apart, not for what kind of thing it is", () => {
     const days = plan([["Ichiran Shibuya", "Takeshita Street, Harajuku"], ["Giant Panda Base", "Harbor Ridge Winery"]]);
     expect(missingMustDos(["Ichiran ramen", "Shopping in harajuku", "pandas", "Wineries", "Lake Como"], days)).toEqual(["Lake Como"]);
