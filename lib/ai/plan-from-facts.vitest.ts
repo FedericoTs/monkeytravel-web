@@ -18,6 +18,7 @@ import {
   samePlace,
   scheduleDay,
   servesOn,
+  sunsetAt,
   tradedDays,
   travelMinutes,
   type DayWindow,
@@ -504,6 +505,64 @@ describe("a day put in time", () => {
   it("has no meal at a place that doesn't serve it", () => {
     const out = slots(scheduleDay({ ...base, lunch: eat("Night bar", "dinner"), dinner: eat("Lunch spot", "lunch"), taken: [] }));
     expect(out.some((x) => x.meal)).toBe(false);
+  });
+});
+
+// Seen on Tokyo facts trips in December, dark from about 16:30: Yoyogi Park at 16:20-17:20 and Inokashira Park at
+// 16:40-17:40, where the least travel had put them.
+describe("a place seen outdoors, in daylight", () => {
+  const YOYOGI = { lat: 35.6716, lng: 139.695 };
+  const park = place("Parco Yoyo", { ...YOYOGI, kind: "park", minutes: 60 });
+  const museum = place("Museo di Ueno", { lat: 35.7188, lng: 139.7765, kind: "museum", minutes: 150, opens: H(14), closes: H(17) });
+  const tokyo = (date: string) => ({
+    date,
+    destination: "Tokyo, Japan",
+    window: window(),
+    lunch: eat("Trattoria di Ueno", "both", { lat: 35.714, lng: 139.774 }),
+    dinner: eat("Osteria Harajuku", "dinner", { lat: 35.67, lng: 139.7 }),
+    spares: [] as PlaceFacts[],
+    taken: [] as string[],
+  });
+
+  it("knows when the sun sets there that day, and says nothing where it can't", () => {
+    expect(sunsetAt(YOYOGI, "2026-12-07")).toBeGreaterThanOrEqual(H(16, 20));
+    expect(sunsetAt(YOYOGI, "2026-12-07")).toBeLessThanOrEqual(H(16, 40));
+    expect(sunsetAt(YOYOGI, "2027-06-21")).toBeGreaterThanOrEqual(H(18, 50));
+    expect(sunsetAt(null, "2026-12-07")).toBeNull();
+    // Tromsø in December: the sun doesn't rise. And a point no time zone holds.
+    expect(sunsetAt({ lat: 69.6492, lng: 18.9553 }, "2026-12-15")).toBeNull();
+    expect(sunsetAt({ lat: 95, lng: 0 }, "2026-12-07")).toBeNull();
+  });
+
+  it("ends a park by dusk in winter, where the least travel had put it after dark, and leaves summer as it was", () => {
+    const winter = scheduleDay({ ...tokyo("2026-12-07"), visits: [museum, park] });
+    expect(winter.left).toEqual([]);
+    const dusk = sunsetAt(YOYOGI, "2026-12-07")! + 15;
+    expect(slots(winter).find((x) => x.name === "Parco Yoyo")!.end).toBeLessThanOrEqual(dusk);
+    expect(noOverlap(slots(winter))).toBe(true);
+    // In June the sun sets near 19:00: the park after the museum, the shorter way.
+    const summer = slots(scheduleDay({ ...tokyo("2027-06-21"), visits: [museum, park] }));
+    expect(summer.find((x) => x.name === "Parco Yoyo")!.start).toBeGreaterThanOrEqual(summer.find((x) => x.name === "Museo di Ueno")!.end);
+  });
+
+  it("holds neither a place indoors nor an evening place to daylight", () => {
+    const late = place("Galleria Serale", { ...YOYOGI, kind: "museum", minutes: 90, opens: H(16), closes: H(20) });
+    expect(slots(scheduleDay({ ...tokyo("2026-12-07"), visits: [late] })).find((x) => x.name === "Galleria Serale")).toMatchObject({ start: H(16), end: H(17, 30) });
+    const view = place("Torre Panoramica", { ...YOYOGI, kind: "viewpoint", minutes: 60, opens: H(10), closes: H(22, 30), evening: true });
+    const evening = slots(scheduleDay({ ...tokyo("2026-12-07"), visits: [view] })).find((x) => x.name === "Torre Panoramica")!;
+    expect(evening.end).toBeGreaterThan(sunsetAt(YOYOGI, "2026-12-07")! + 60);
+  });
+
+  it("takes as a spare a park only in a stretch that ends by dusk, and an evening view still late", () => {
+    const uenoPark = place("Parco di Ueno", { lat: 35.7148, lng: 139.7731, kind: "park", minutes: 60 });
+    const nightView = place("Vista Notturna", { lat: 35.713, lng: 139.7745, kind: "viewpoint", minutes: 30, evening: true });
+    // Out from 11:30: the only free stretch is after the museum, 16:30 to dinner at 18:30.
+    const day = (date: string, spares: PlaceFacts[]) =>
+      slots(scheduleDay({ ...tokyo(date), window: window({ start: H(11, 30) }), dinner: eat("Osteria di Ueno", "dinner", { lat: 35.7125, lng: 139.775 }), visits: [museum], spares, taken: [] }));
+    expect(day("2026-12-07", [uenoPark]).some((x) => x.name === "Parco di Ueno")).toBe(false);
+    expect(day("2027-06-21", [uenoPark]).some((x) => x.name === "Parco di Ueno")).toBe(true);
+    const view = day("2026-12-07", [nightView]).find((x) => x.name === "Vista Notturna")!;
+    expect(view.end).toBeGreaterThan(sunsetAt(YOYOGI, "2026-12-07")! + 60);
   });
 });
 
