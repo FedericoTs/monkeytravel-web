@@ -51,17 +51,81 @@ const sameRestaurant = (a: Named, b: Named) =>
     ? eachInOther(a.own, b.own) && (others(a).length === 0 || others(b).length === 0 || others(a).some((w) => others(b).includes(w)))
     : eachInOther(a.words, b.words);
 
-/** A restaurant the plan visits again on a later day, and where another is looked for. */
+/** A restaurant the plan visits again on a later day, or one priced past its budget, and where another is looked for. */
 export interface RepeatWanted {
-  /** The repeated restaurant, as named on its later day. */
+  /** The restaurant to replace, as named on its day. */
   name: string;
   date: string;
   /** Its time, kept by the restaurant that replaces it. */
   start_time: string;
-  /** The stop before it with a pin, or the repeat itself when none comes before. */
+  /** The stop before it with a pin, or the restaurant itself when none comes before. */
   near: string;
   at: { lat: number; lng: number };
   city: string;
+  /** Why it goes: priced past the trip's budget (overBudgetMeals); a repeat when absent. */
+  why?: "over_budget";
+  /** For a meal priced past the budget, what its replacement must cost less than, a person, in US dollars. */
+  under?: number;
+}
+
+/** The stop before `index` with a pin, else the stop itself when it has one: where a replacement is looked for. */
+function anchorOf(stops: Stop[], index: number): Stop | undefined {
+  const before = stops
+    .slice(0, index)
+    .reverse()
+    .find((s) => s.name && s.type !== "transport" && isRealPoint(s.coordinates));
+  const anchor = before ?? (isRealPoint(stops[index].coordinates) ? stops[index] : undefined);
+  return anchor?.name && anchor.coordinates ? anchor : undefined;
+}
+
+/**
+ * The most a meal may cost one person, in US dollars, on a trip of each budget: past it is fine dining the traveller
+ * didn't choose (a starred tasting menu on a balanced trip), well above what such plans' meals cost. A premium trip
+ * has none.
+ */
+export const MEAL_CEILING_USD: Partial<Record<BudgetTier, number>> = { budget: 60, balanced: 100 };
+
+/** Whether the traveller's own words ask for fine dining ("one Michelin dinner", "a tasting menu"): the ceiling is off. */
+export const asksForFineDining = (words: string | undefined): boolean =>
+  /michelin|fine[- ]?dining|tasting[- ]menu|starred|gourmet|splurge|gastron[oó]m/i.test(words ?? "");
+
+/**
+ * Each meal priced at or past its trip's ceiling (MEAL_CEILING_USD), with the stop before it: replaced like a repeat,
+ * by a restaurant of the trip's budget near the same place. Priced, not named: a starred street stall at $35 stays.
+ * Left alone: a day in `keep.dates` (a special trip's evening, whose celebrated table is asked for), a place the
+ * traveller named (`keep.asked`), and a price not in US dollars (the plan's prices are).
+ */
+export function overBudgetMeals(
+  days: Day[],
+  destination: string,
+  budgetTier: BudgetTier | undefined,
+  keep: { dates?: string[]; asked?: (stop: { name?: string }) => boolean } = {}
+): RepeatWanted[] {
+  const ceiling = MEAL_CEILING_USD[budgetTier ?? "balanced"];
+  if (!ceiling) return [];
+  const wanted: RepeatWanted[] = [];
+  for (const day of days) {
+    if (!day.date || keep.dates?.includes(day.date)) continue;
+    const stops = [...(day.activities ?? [])].sort((a, b) => (minutesOf(a.start_time) ?? 24 * 60) - (minutesOf(b.start_time) ?? 24 * 60));
+    stops.forEach((stop, i) => {
+      const cost = stop.estimated_cost;
+      if (!isRestaurant(stop) || !stop.name || !stop.start_time || cost?.currency !== "USD" || !(Number(cost.amount) >= ceiling)) return;
+      if (keep.asked?.(stop)) return;
+      const anchor = anchorOf(stops, i);
+      if (!anchor?.name || !anchor.coordinates) return;
+      wanted.push({
+        name: stop.name,
+        date: day.date!,
+        start_time: stop.start_time,
+        near: anchor.name,
+        at: { lat: anchor.coordinates.lat, lng: anchor.coordinates.lng },
+        city: day.city || destination,
+        why: "over_budget",
+        under: ceiling,
+      });
+    });
+  }
+  return wanted.slice(0, MAX_REPEATS);
 }
 
 /** Each later day's visit to a restaurant the plan already visits on an earlier day. */
@@ -77,11 +141,7 @@ export function repeatedRestaurants(days: Day[], destination: string): RepeatWan
       if (named.words.length === 0) return;
       today.push(named);
       if (!day.date || !stop.start_time || !earlier.some((w) => sameRestaurant(named, w))) return;
-      const before = stops
-        .slice(0, i)
-        .reverse()
-        .find((s) => s.name && s.type !== "transport" && isRealPoint(s.coordinates));
-      const anchor = before ?? (isRealPoint(stop.coordinates) ? stop : undefined);
+      const anchor = anchorOf(stops, i);
       if (!anchor?.name || !anchor.coordinates) return;
       wanted.push({
         name: stop.name,
@@ -95,6 +155,26 @@ export function repeatedRestaurants(days: Day[], destination: string): RepeatWan
     earlier.push(...today);
   }
   return wanted.slice(0, MAX_REPEATS);
+}
+
+const sameMeal = (a: RepeatWanted, b: RepeatWanted) => a.date === b.date && a.name === b.name;
+
+/**
+ * The meals a plan replaces, each once: the restaurants it repeats on a later day, and the meals priced past its
+ * budget (overBudgetMeals) that aren't among them, none of those when the traveller's own words ask for fine dining.
+ * A repeat priced past the budget too must also come in under it.
+ */
+export function mealsToReplace(
+  days: Day[],
+  destination: string,
+  trip: { budgetTier?: BudgetTier; requirements?: string; keep?: Parameters<typeof overBudgetMeals>[3] }
+): { repeats: RepeatWanted[]; priced: RepeatWanted[] } {
+  const dear = asksForFineDining(trip.requirements) ? [] : overBudgetMeals(days, destination, trip.budgetTier, trip.keep);
+  const repeats = repeatedRestaurants(days, destination).map((repeat) => {
+    const also = dear.find((w) => sameMeal(w, repeat));
+    return also ? { ...repeat, under: also.under } : repeat;
+  });
+  return { repeats, priced: dear.filter((w) => !repeats.some((r) => sameMeal(r, w))) };
 }
 
 const PLACE: ResponseSchema = {
@@ -134,10 +214,14 @@ type RepeatOptions = { budgetTier?: BudgetTier; diets?: string[]; language: Supp
 
 /** The question: each repeat's place, date and time, the budget and diets, and the places the plan already eats at. */
 export function repeatQuestion(wanted: RepeatWanted[], opts: RepeatOptions): string {
+  const priced = wanted.some((w) => w.why === "over_budget");
   return [
-    "This trip names the same restaurant on two days. Name one other real restaurant for each of these meals, within a short walk or ride of the place named, open at that time on that date:",
+    `${priced ? "" : "This trip names the same restaurant on two days. "}Name one other real restaurant for each of these meals, within a short walk or ride of the place named, open at that time on that date:`,
     ...wanted.map(
-      (w, i) => `${i + 1}. ${w.city}, ${w.date} at ${w.start_time}, near ${w.near} (${w.at.lat.toFixed(5)}, ${w.at.lng.toFixed(5)}), instead of ${w.name}`
+      (w, i) =>
+        `${i + 1}. ${w.city}, ${w.date} at ${w.start_time}, near ${w.near} (${w.at.lat.toFixed(5)}, ${w.at.lng.toFixed(5)}), instead of ${w.name}${
+          w.why === "over_budget" ? ", priced past this trip's budget" : priced ? ", named on another day too" : ""
+        }`
     ),
     "",
     `Each one ${BUDGET_WORDS[opts.budgetTier ?? "balanced"]}${opts.diets?.length ? `, with good choices for a ${opts.diets.join(" and ")} diet` : ""}, a local place rather than a fast-food chain, and a different restaurant each time.`,
@@ -175,12 +259,17 @@ export async function askForReplacements(wanted: RepeatWanted[], opts: RepeatOpt
 
 /**
  * The days with each answered restaurant in its repeat's place, at the repeat's time and length. Left out when it
- * isn't a real place within 5 km of the place it was chosen near, the plan already holds it, or the repeat is gone
- * from its day by now. Pure.
+ * isn't a real place within 5 km of the place it was chosen near, the plan already holds it, the repeat is gone from
+ * its day by now, or, for a meal priced past the budget, it costs as much. Pure. `done`: the meals replaced.
  */
-export function withReplacements<D extends Day>(days: D[], wanted: RepeatWanted[], answer: RepeatAnswer): { days: D[]; replaced: number } {
+export function withReplacements<D extends Day>(
+  days: D[],
+  wanted: RepeatWanted[],
+  answer: RepeatAnswer
+): { days: D[]; replaced: number; done: RepeatWanted[] } {
   let out = days;
   let replaced = 0;
+  const done: RepeatWanted[] = [];
   for (const entry of answer.replacements ?? []) {
     const want = typeof entry.n === "number" ? wanted[entry.n - 1] : undefined;
     if (!want) continue;
@@ -189,6 +278,7 @@ export function withReplacements<D extends Day>(days: D[], wanted: RepeatWanted[
     if (index < 0) continue;
     const repeat = out[at].activities![index];
     const cost = Number(entry.cost_per_person_usd);
+    if (want.under !== undefined && Number.isFinite(cost) && cost >= want.under) continue;
     const activity = activityOf({
       ...entry,
       type: "restaurant",
@@ -203,6 +293,7 @@ export function withReplacements<D extends Day>(days: D[], wanted: RepeatWanted[
     const restaurant = { ...activity, type: "restaurant" } as Activity;
     out = out.map((d, i) => (i === at ? { ...d, activities: (d.activities ?? []).map((s, j) => (j === index ? restaurant : s)) } : d));
     replaced++;
+    done.push(want);
   }
-  return { days: out, replaced };
+  return { days: out, replaced, done };
 }

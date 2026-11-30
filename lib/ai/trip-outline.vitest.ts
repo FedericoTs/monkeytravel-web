@@ -60,7 +60,7 @@ describe("generateTripOutline", () => {
     answer = JSON.stringify({ days: [1, 2, 3].map((n) => ({ ...day(n, [`Place ${n}`]), lunch: `Lunch ${n}`, dinner: `Dinner ${n}` })) });
     await generateTripOutline(params, 3);
     expect(prompts[0]).toContain(
-      "Give each day its lunch, near its places at midday, and its dinner, near where it ends at the local dinner hour: real restaurants open then, suited to the budget, and never the same restaurant on two days."
+      "Give each day its lunch, near its places at midday, and its dinner, near where it ends at the local dinner hour: real restaurants open then, suited to the budget (on a budget or balanced trip never a Michelin-starred, tasting-menu or fine-dining place unless the request asks for one or gives a special evening), and never the same restaurant on two days."
     );
     expect(configs.at(-1)?.generationConfig?.responseSchema?.properties.days.items.required).toEqual(
       expect.arrayContaining(["lunch", "dinner"])

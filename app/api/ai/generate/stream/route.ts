@@ -43,7 +43,7 @@ import { planChecks } from "@/lib/ai/plan-checks";
 import { keepInsideHours } from "@/lib/ai/visit-hours";
 import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
-import { askForReplacements, repeatedRestaurants, withReplacements } from "@/lib/ai/repeated-meals";
+import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
@@ -389,6 +389,10 @@ export async function POST(request: NextRequest) {
       //       a cached plan's or a must-do's included.
       const longClosed = withoutLongClosures(finalItinerary, params);
       finalItinerary = longClosed.itinerary;
+      // 5a'''. Every price in US dollars before the meals are read against the
+      //        trip's budget below: days written from facts carry each place's
+      //        own local price (lib/ai/plan-currency.ts). 5c converts the rest.
+      finalItinerary = await inPlanCurrency(finalItinerary);
       // 5b. No stop on a day it's shut: the plan's sights are asked about,
       //     and its days ordered around their closing days. A cached plan has
       //     new dates, so it too (lib/ai/closing-days.ts). One shut on every
@@ -404,9 +408,16 @@ export async function POST(request: NextRequest) {
       };
       const dinnersAsked = askForDinners(dinnersWanted, mealOptions);
       //     A restaurant named again on a later day gets another, asked
-      //     for meanwhile too (lib/ai/repeated-meals.ts).
-      const repeatsWanted = repeatedRestaurants(finalItinerary.days, params.destination);
-      const repeatsAsked = askForReplacements(repeatsWanted, mealOptions);
+      //     for meanwhile too, and so does a meal priced past the trip's
+      //     budget, unless the traveller asked for fine dining, named the
+      //     place, or it is the special trip's evening (lib/ai/repeated-meals.ts).
+      const { repeats: repeatsWanted, priced: pricedWanted } = mealsToReplace(finalItinerary.days, params.destination, {
+        budgetTier: params.budgetTier,
+        requirements: params.requirements,
+        keep: { dates: params.occasion ? [params.occasion.date] : [], asked: askedByName(params.mustDos) },
+      });
+      const mealsWanted = [...repeatsWanted, ...pricedWanted];
+      const repeatsAsked = askForReplacements(mealsWanted, mealOptions);
       //     A sight visited again on another day gets another of its kind,
       //     asked for meanwhile too (lib/ai/repeated-sights.ts).
       const sightsWanted = repeatedSights(finalItinerary.days, params.destination, askedByName(params.mustDos));
@@ -462,7 +473,7 @@ export async function POST(request: NextRequest) {
       generationCost += dinnerAnswer.costUsd + movedDinnerAnswer.costUsd;
       // 5b'''. Then each repeated restaurant's replacement, in its place.
       const repeatAnswer = await repeatsAsked;
-      const repeats = withReplacements(finalItinerary.days, repeatsWanted, repeatAnswer.answer);
+      const repeats = withReplacements(finalItinerary.days, mealsWanted, repeatAnswer.answer);
       finalItinerary = { ...finalItinerary, days: repeats.days };
       generationCost += repeatAnswer.costUsd;
       // 5b''''. And each repeated sight's replacement, in its place.
@@ -610,7 +621,13 @@ export async function POST(request: NextRequest) {
                       },
                     }
                   : {}),
-                ...(repeatsWanted.length > 0 ? { repeated_restaurants: { found: repeatsWanted.length, replaced: repeats.replaced } } : {}),
+                ...(repeatsWanted.length > 0
+                  ? { repeated_restaurants: { found: repeatsWanted.length, replaced: repeats.done.filter((w) => w.why !== "over_budget").length } }
+                  : {}),
+                // Meals priced past the trip's budget, and how many got another.
+                ...(pricedWanted.length > 0
+                  ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
+                  : {}),
                 ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
                 ...(generationId ? { generation_id: generationId } : {}),
               },

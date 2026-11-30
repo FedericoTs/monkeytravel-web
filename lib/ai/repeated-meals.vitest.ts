@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { repeatQuestion, repeatedRestaurants, withReplacements, type RepeatAnswer } from "@/lib/ai/repeated-meals";
+import {
+  MEAL_CEILING_USD,
+  asksForFineDining,
+  mealsToReplace,
+  overBudgetMeals,
+  repeatQuestion,
+  repeatedRestaurants,
+  withReplacements,
+  type RepeatAnswer,
+} from "@/lib/ai/repeated-meals";
 
 /**
  * A plan can name the same restaurant on two days. The later one gets another
@@ -131,5 +140,117 @@ describe("the replacements", () => {
       expect(replaced).toBe(0);
       expect(names(days[2])).toContain("19:00 Gion Karyo");
     }
+  });
+});
+
+// A balanced trip given a starred tasting menu it didn't choose. Priced, not named: a starred street stall is a find.
+describe("the meals priced past a trip's budget", () => {
+  const priced = (start_time: string, name: string, usd: number, coordinates = at(35.0, 135.77)) => ({
+    ...stop(start_time, name, "restaurant", coordinates),
+    estimated_cost: { amount: usd, currency: "USD" },
+  });
+  const trip = () => [
+    day("2027-04-05", [stop("09:00", "Kinkaku-ji", "attraction"), priced("19:00", "Kitcho Arashiyama", 450)]),
+    day("2027-04-06", [stop("10:00", "Fushimi Inari", "attraction", at(34.9671, 135.7727)), priced("12:30", "Inari Sushi Koji", 18), priced("19:30", "Gion Karyo", 95)]),
+    day("2027-04-07", [stop("17:00", "Pontocho Alley", "attraction", at(35.0045, 135.7708)), priced("19:00", "Pontocho Kappa", 70)]),
+  ];
+
+  it("are each meal above the budget's ceiling, with the stop before it", () => {
+    expect(overBudgetMeals(trip(), "Kyoto", "balanced")).toEqual([
+      { name: "Kitcho Arashiyama", date: "2027-04-05", start_time: "19:00", near: "Kinkaku-ji", at: at(35.0, 135.77), city: "Kyoto", why: "over_budget", under: 100 },
+    ]);
+    expect(overBudgetMeals(trip(), "Kyoto", "budget").map((w) => w.name)).toEqual(["Kitcho Arashiyama", "Gion Karyo", "Pontocho Kappa"]);
+    expect(overBudgetMeals(trip(), "Kyoto", "premium")).toEqual([]);
+    // A trip that names no budget is a balanced one, as the planner reads it.
+    expect(overBudgetMeals(trip(), "Kyoto", undefined).map((w) => w.name)).toEqual(["Kitcho Arashiyama"]);
+    expect(MEAL_CEILING_USD).toEqual({ budget: 60, balanced: 100 });
+  });
+
+  it("are none when the traveller's own words ask for fine dining", () => {
+    for (const words of [
+      "One Michelin dinner please",
+      "a tasting menu on the last night",
+      "we love fine dining",
+      "una cena stella Michelin",
+      "one starred restaurant",
+      "gourmet food lovers",
+      "a splurge dinner for my birthday",
+      "una experiencia gastronómica",
+      "GASTRONOMIC tour",
+    ]) {
+      expect(asksForFineDining(words), words).toBe(true);
+    }
+    for (const words of [undefined, "", "vegetarian, no seafood", "cheap eats and street food"]) expect(asksForFineDining(words)).toBe(false);
+  });
+
+  it("leave the special trip's evening, a place the traveller named, and a price not in dollars", () => {
+    expect(overBudgetMeals(trip(), "Kyoto", "balanced", { dates: ["2027-04-05"] })).toEqual([]);
+    expect(overBudgetMeals(trip(), "Kyoto", "balanced", { asked: (s) => /kitcho/i.test(s.name ?? "") })).toEqual([]);
+    const yen = trip();
+    yen[0].activities[1] = { ...yen[0].activities[1], estimated_cost: { amount: 45000, currency: "JPY" } } as never;
+    expect(overBudgetMeals(yen, "Kyoto", "balanced")).toEqual([]);
+  });
+
+  it("are asked with the repeats in one question that says why", () => {
+    const q = repeatQuestion([...repeatedRestaurants(plan(), "Kyoto"), ...overBudgetMeals(trip(), "Kyoto", "balanced")], { language: "en", budgetTier: "balanced" });
+    expect(q).toMatch(/^Name one other real restaurant for each of these meals/);
+    expect(q).toContain("instead of Gion Karyo, named on another day too");
+    expect(q).toContain("instead of Kitcho Arashiyama, priced past this trip's budget");
+    expect(q).toContain("mid-priced");
+    // A question of repeats alone reads as before.
+    expect(repeatQuestion(repeatedRestaurants(plan(), "Kyoto"), { language: "en" })).toMatch(/^This trip names the same restaurant on two days/);
+  });
+
+  it("say which were replaced, so the log counts each kind", () => {
+    const wanted = overBudgetMeals(trip(), "Kyoto", "balanced");
+    const out = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 } }] });
+    expect(out.replaced).toBe(1);
+    expect(out.done.map((w) => w.why)).toEqual(["over_budget"]);
+    expect(names(out.days[0])).toEqual(["09:00 Kinkaku-ji", "19:00 Okonomiyaki Kiraku"]);
+    // An answer as dear as the ceiling is no fix: the meal stays as it was.
+    const dear = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 }, cost_per_person_usd: 140 }] });
+    expect(dear.replaced).toBe(0);
+    expect(names(dear.days[0])).toContain("19:00 Kitcho Arashiyama");
+    // One priced right at the ceiling is no fix either; one a dollar under it is.
+    const at100 = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 }, cost_per_person_usd: 100 }] });
+    expect(at100.replaced).toBe(0);
+    const at99 = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 }, cost_per_person_usd: 99 }] });
+    expect(at99.replaced).toBe(1);
+    // An answer that gives no price is taken: the question asked for the budget.
+    const unpriced = { n: 1, name: "Okonomiyaki Kiraku", description: "Okonomiyaki on the griddle.", location: "Arashiyama", coordinates: { lat: 35.0004, lng: 135.7702 } };
+    const noPrice = withReplacements(trip(), wanted, { replacements: [unpriced] });
+    expect(noPrice.replaced).toBe(1);
+  });
+
+  it("count a meal priced right at the ceiling, and only places to eat", () => {
+    const days = trip();
+    days[2].activities[1] = { ...days[2].activities[1], estimated_cost: { amount: 100, currency: "USD" } } as never;
+    days[1].activities[0] = { ...days[1].activities[0], estimated_cost: { amount: 400, currency: "USD" } } as never;
+    expect(overBudgetMeals(days, "Kyoto", "balanced").map((w) => w.name)).toEqual(["Kitcho Arashiyama", "Pontocho Kappa"]);
+  });
+
+  it("are at most ten to a question", () => {
+    const many = Array.from({ length: 12 }, (_, i) =>
+      day(`2027-05-${String(i + 1).padStart(2, "0")}`, [stop("09:00", "Kinkaku-ji", "attraction"), priced("19:00", `Ryotei ${i + 1}`, 300)])
+    );
+    expect(overBudgetMeals(many, "Kyoto", "balanced")).toHaveLength(10);
+  });
+
+  it("are each asked once with the repeats, a repeat priced past the budget too coming in under it", () => {
+    const again = [...trip(), day("2027-04-08", [stop("18:00", "Yasaka Shrine", "attraction", at(35.0036, 135.7785)), priced("19:00", "Gion Karyo", 95)])];
+    const budget = mealsToReplace(again, "Kyoto", { budgetTier: "budget" });
+    expect(budget.repeats).toEqual([
+      { name: "Gion Karyo", date: "2027-04-08", start_time: "19:00", near: "Yasaka Shrine", at: at(35.0036, 135.7785), city: "Kyoto", under: 60 },
+    ]);
+    expect(budget.priced.map((w) => `${w.date} ${w.name}`)).toEqual(["2027-04-05 Kitcho Arashiyama", "2027-04-06 Gion Karyo", "2027-04-07 Pontocho Kappa"]);
+    // On a balanced trip the repeat is only a repeat, and the traveller's words or the special evening keep the dear one.
+    const balanced = mealsToReplace(again, "Kyoto", { budgetTier: "balanced" });
+    expect(balanced.repeats.map((w) => w.under)).toEqual([undefined]);
+    expect(balanced.priced.map((w) => w.name)).toEqual(["Kitcho Arashiyama"]);
+    expect(mealsToReplace(again, "Kyoto", { budgetTier: "budget", requirements: "one Michelin dinner" })).toEqual({
+      repeats: [expect.not.objectContaining({ under: expect.anything() })],
+      priced: [],
+    });
+    expect(mealsToReplace(again, "Kyoto", { budgetTier: "balanced", keep: { dates: ["2027-04-05"] } }).priced).toEqual([]);
   });
 });

@@ -259,7 +259,8 @@ Rules:
 9. An activity's "type" says what the place is, and is one of: ${ACTIVITY_TYPES.join(", ")}. Never a travel vibe such as foodie, cultural, urban or romantic
 10. Every price is per person, and every price and the trip total is in US dollars ("currency": "USD") whatever the destination: the app shows prices in the traveller's own currency
 11. Every full day has lunch, and dinner in the evening, at real named places, on top of the day's sights and activities. Dinner is at the local hour, at a place that serves it then: from about 20:30 in Spain, and from about 19:30 in Italy, France, Portugal and Greece (young children: earlier, at a place open then)
-12. Place every sight, museum, church and market on a day and at a time it is open, using the weekday the request gives for each day: many museums close one day a week (often Monday), churches and cathedrals limit visits around services, and markets often trade only in the morning. Start a stop no earlier than the place opens`;
+12. Place every sight, museum, church and market on a day and at a time it is open, using the weekday the request gives for each day: many museums close one day a week (often Monday), churches and cathedrals limit visits around services, and markets often trade only in the morning. Start a stop no earlier than the place opens
+13. Places to eat fit the request's budget tier: on a budget trip, places where locals eat (most meals about $10-30 a person); on a balanced trip, mid-priced restaurants (most meals about $20-50 a person). On a budget or balanced trip never a Michelin-starred, tasting-menu or fine-dining restaurant, unless the request asks for one or gives a special evening`;
 
 // Shared chat prefix for BOTH trip-generation call sites (blocking +
 // streaming). Byte-identical history across requests is what makes Gemini's
