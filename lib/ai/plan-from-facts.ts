@@ -415,6 +415,9 @@ export function servesOn(place: PlaceFacts | null, meal: "lunch" | "dinner", des
   return hoursOnDate(place, destination, date) !== null;
 }
 
+/** A visit this long through midday has lunch there (as lib/ai/lunches.ts reads a day with one long visit). */
+const LUNCH_THERE_MINUTES = 240;
+
 interface Slot {
   place: PlaceFacts;
   start: number;
@@ -490,6 +493,11 @@ export function scheduleDay(input: {
     const restOver = () => {
       if (window.rest && t > window.rest.from - 30 && t < window.rest.until) t = window.rest.until;
     };
+    // When a visit can start from here: after the way there, not before it opens, not in a young child's rest.
+    const startOf = (place: PlaceFacts, hours: { open: number; close: number }) => {
+      const start = up5(Math.max(t + travelMinutes(at, place), hours.open));
+      return window.rest && start < window.rest.until && start + place.minutes > window.rest.from ? up5(Math.max(start, window.rest.until)) : start;
+    };
     for (const { place, hours } of order) {
       // Lunch first when the visit can't start before the lunch hour: reached then, or not open until then (an
       // evening market, else the day waits for it with no lunch).
@@ -498,15 +506,24 @@ export function scheduleDay(input: {
         lunched = true;
         restOver();
       }
-      const go = travelMinutes(at, place);
-      let start = up5(Math.max(t + go, hours.open));
-      if (window.rest && start < window.rest.until && start + place.minutes > window.rest.from) start = up5(Math.max(start, window.rest.until));
+      let start = startOf(place, hours);
+      // A visit that would run through lunchtime: one of four hours or more (a theme park, a day out) has lunch there;
+      // a shorter one goes after lunch (a second museum from 12:05 was left out, every order alike).
+      if (!lunched && start < lunchAt.from && start + place.minutes > lunchAt.by - 30) {
+        if (place.minutes >= LUNCH_THERE_MINUTES) lunched = true;
+        else if (eat(lunch!, lunchAt, 75, "lunch")) {
+          lunched = true;
+          restOver();
+          start = startOf(place, hours);
+        }
+      }
       const end = start + place.minutes;
       const crossesLunch = !lunched && start < lunchAt.from && end > lunchAt.by - 30;
       if (end > hours.close || end > lastEnd || crossesLunch) {
         skipped.push(place.name);
         continue;
       }
+      const go = travelMinutes(at, place);
       moved += go;
       slots.push({ place, start, minutes: place.minutes });
       t = end;
