@@ -5,6 +5,7 @@ import {
   estimateTransfer,
   buildTransferActivity,
   buildJourneyStops,
+  arrivalDay,
   dayWithTransfer,
   dayWithWayBack,
   inRailRegion,
@@ -113,6 +114,19 @@ describe("mergeCityItineraries + transfer legs", () => {
       { insertTransfers: false }
     );
     expect(bare.days.every((d) => d.activities.every((a) => a.type !== "transport"))).toBe(true);
+  });
+
+  it("writes the next city's lunch as the meal on arriving, however far the flight moves it", () => {
+    const lisbon = cityResult("Lisbon", 1, LISBON);
+    lisbon.days[0].activities = [
+      { ...act("Jerónimos Monastery", LISBON), type: "museum", start_time: "09:00", duration_minutes: 120 },
+      { ...act("Lunch at Taberna da Rua das Flores", LISBON), type: "restaurant", start_time: "11:00", duration_minutes: 60 },
+      { ...act("Belém Tower", LISBON), type: "landmark", start_time: "15:00", duration_minutes: 60 },
+    ] as Activity[];
+    const merged = mergeCityItineraries([{ city: "Rome", nights: 1 }, { city: "Lisbon", nights: 1 }], [cityResult("Rome", 1, ROME), lisbon], "2026-09-01");
+    const day = merged.days[1].activities.map((a) => `${a.start_time} ${a.name}`);
+    // The flight leaves at 08:30 and is in at 13:30; three hours on from its 11:00, the lunch is still the lunch.
+    expect(day.slice(0, 2)).toEqual(["08:30 Flight to Lisbon", "14:00 Lunch at Taberna da Rua das Flores"]);
   });
 
   it("survives cities with no usable coordinates via the fallback estimate", () => {
@@ -301,38 +315,42 @@ describe("dayWithTransfer", () => {
 
   // Seen on real trips through several cities: a bus in at 13:00 over a morning of sights and a lunch, the sights
   // took the gaps after arriving, the lunch went past its hour and out, and the afternoon left no room for one.
-  it("moves the day's lunch to arriving ahead of the sights the ride pushes on, while lunch can start by half past two", () => {
+  it("moves the day's meals ahead of the sights the ride pushes on", () => {
     const bus = { ...transfer, name: "Bus to Kraljevo", duration_minutes: 270 } as Activity;
-    const day = dayWithTransfer(bus, [
+    const morning = [
       timed("National Museum", "09:00", 120),
       timed("Old Town Walk", "11:30", 60),
       { ...timed("Lunch at Restoran Piazza", "12:45", 60), type: "restaurant" } as Activity,
       timed("Square of Serbian Warriors", "14:30", 90),
       { ...timed("Dinner at Kafana", "19:30", 90), type: "restaurant" } as Activity,
-    ]);
-    expect(day.map((a) => `${a.start_time} ${a.name}`)).toEqual([
+    ];
+    const expected = [
       "08:30 Bus to Kraljevo",
       "13:30 Lunch at Restoran Piazza",
       "14:30 Square of Serbian Warriors",
       "16:00 National Museum",
       "18:00 Old Town Walk",
       "19:30 Dinner at Kafana",
-    ]);
-    // A lunch planned before the ride's end is lunch on arriving too, more than an hour and a half later.
-    const early = dayWithTransfer(bus, [{ ...timed("Lunch at Restoran Piazza", "11:00", 60), type: "restaurant" } as Activity, timed("Square", "15:00", 60)]);
-    expect(early.map((a) => `${a.start_time} ${a.name}`)).toEqual(["08:30 Bus to Kraljevo", "13:30 Lunch at Restoran Piazza", "15:00 Square"]);
+    ];
+    // An edit the traveller timed and a plan being written alike.
+    expect(dayWithTransfer(bus, morning).map((a) => `${a.start_time} ${a.name}`)).toEqual(expected);
+    expect(arrivalDay(bus, morning, { lunchOnArriving: true }).activities.map((a) => `${a.start_time} ${a.name}`)).toEqual(expected);
+  });
+
+  it("makes a plan's lunch the meal on arriving while it can start by half past two, and keeps an edit's to the hour and a half", () => {
+    const bus = { ...transfer, name: "Bus to Kraljevo", duration_minutes: 270 } as Activity;
+    const lunch = (at: string) => ({ ...timed("Lunch at Restoran Piazza", at, 60), type: "restaurant" }) as Activity;
+    const writing = (ride: Activity, stops: Activity[]) => arrivalDay(ride, stops, { lunchOnArriving: true }).activities.map((a) => `${a.start_time} ${a.name}`);
+    // Planned at 11:00, it is lunch on arriving at 13:30, two and a half hours on.
+    expect(writing(bus, [lunch("11:00"), timed("Square", "15:00", 60)])).toEqual(["08:30 Bus to Kraljevo", "13:30 Lunch at Restoran Piazza", "15:00 Square"]);
+    expect(dayWithTransfer(bus, [lunch("11:00"), timed("Square", "15:00", 60)]).map((a) => a.name)).toEqual(["Bus to Kraljevo", "Square"]);
     // Not when lunch would start after half past two, and never a breakfast, which belongs before the ride.
-    const late = dayWithTransfer({ ...bus, duration_minutes: 345 }, [{ ...timed("Lunch at Restoran Piazza", "12:30", 60), type: "restaurant" } as Activity]);
-    expect(late.map((a) => a.name)).toEqual(["Bus to Kraljevo"]);
-    const breakfast = dayWithTransfer(bus, [{ ...timed("Breakfast at Kafeterija", "08:00", 60), type: "cafe" } as Activity]);
-    expect(breakfast.map((a) => a.name)).toEqual(["Bus to Kraljevo"]);
+    expect(writing({ ...bus, duration_minutes: 345 } as Activity, [lunch("12:30")])).toEqual(["08:30 Bus to Kraljevo"]);
+    expect(writing(bus, [{ ...timed("Breakfast at Kafeterija", "08:00", 60), type: "cafe" } as Activity])).toEqual(["08:30 Bus to Kraljevo"]);
     // A dinner the ride runs into still moves an hour and a half at most.
-    const dinner = (rideMinutes: number) =>
-      dayWithTransfer({ ...bus, duration_minutes: rideMinutes } as Activity, [{ ...timed("Dinner at Kafana", "16:00", 60), type: "restaurant" } as Activity]).map(
-        (a) => `${a.start_time} ${a.name}`
-      );
-    expect(dinner(480)).toEqual(["08:30 Bus to Kraljevo", "17:00 Dinner at Kafana"]);
-    expect(dinner(525)).toEqual(["08:30 Bus to Kraljevo"]);
+    const dinner = { ...timed("Dinner at Kafana", "16:00", 60), type: "restaurant" } as Activity;
+    expect(writing({ ...bus, duration_minutes: 480 } as Activity, [dinner])).toEqual(["08:30 Bus to Kraljevo", "17:00 Dinner at Kafana"]);
+    expect(writing({ ...bus, duration_minutes: 525 } as Activity, [dinner])).toEqual(["08:30 Bus to Kraljevo"]);
   });
 
   it("leaves out what no gap holds by 20:00", () => {

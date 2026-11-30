@@ -386,7 +386,7 @@ const ARRIVAL_BUFFER_MINUTES = 30;
 const MOVED_BY = 20 * 60;
 /** How far a meal may move: a lunch moved to the evening is no lunch. */
 const MEAL_MOVE_MINUTES = 90;
-/** A meal planned from half past ten to four is the day's lunch: it moves to arriving while it can start by half past two. */
+/** A meal planned from half past ten to four is the day's lunch: on a plan being written it moves to arriving while it can start by half past two. */
 const LUNCH_FROM = 10 * 60 + 30;
 const LUNCH_UNTIL = 16 * 60;
 const LUNCH_LATEST = 14 * 60 + 30;
@@ -396,10 +396,10 @@ const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCa
 /**
  * The next city's first day with the transfer in it. What overlaps the
  * transfer moves, meals first and then in order, to the first gap after
- * arrival that holds it (ending by 20:00; lunch while it can start by half past
- * two, another meal only within 90 minutes of its time), or is left out; what
- * ends before it leaves or starts after arrival keeps its time. The plan's own
- * trip from the last city goes: the transfer stands for it.
+ * arrival that holds it (ending by 20:00; a meal only within 90 minutes of its
+ * time), or is left out; what ends before it leaves or starts after arrival
+ * keeps its time. The plan's own trip from the last city goes: the transfer
+ * stands for it.
  */
 export function dayWithTransfer(transfer: Activity, activities: Activity[]): Activity[] {
   return arrivalDay(transfer, activities).activities;
@@ -411,12 +411,16 @@ export function dayWithTransfer(transfer: Activity, activities: Activity[]): Act
  * out isn't among them: it belongs to its hour of that day. With `daytime`, a
  * sight only moves to a gap that keeps it in the daytime (in by half past
  * four, done by six: a fort or a museum shuts by then), else it is left out
- * too; a show, a night out or a shop still moves into the evening.
+ * too; a show, a night out or a shop still moves into the evening. With
+ * `lunchOnArriving` (a plan being written), the day's lunch moves to arriving
+ * while it can start by half past two, however far that is from its time: the
+ * plan's lunch is the meal on arriving. An edit the traveller timed keeps the
+ * hour and a half.
  */
 export function arrivalDay(
   transfer: Activity,
   activities: Activity[],
-  { daytime = false }: { daytime?: boolean } = {}
+  { daytime = false, lunchOnArriving = false }: { daytime?: boolean; lunchOnArriving?: boolean } = {}
 ): { activities: Activity[]; left: Activity[] } {
   const leave = minutesOf(transfer.start_time) ?? 8 * 60 + 30;
   const arrive = leave + (transfer.duration_minutes || 0) + ARRIVAL_BUFFER_MINUTES;
@@ -452,7 +456,7 @@ export function arrivalDay(
       continue;
     }
     const planned = minutesOf(a.start_time)!;
-    const lunch = planned >= LUNCH_FROM && planned < LUNCH_UNTIL;
+    const lunch = lunchOnArriving && planned >= LUNCH_FROM && planned < LUNCH_UNTIL;
     if (meal && (lunch ? at > LUNCH_LATEST : at - planned > MEAL_MOVE_MINUTES)) continue;
     busy.push([at, at + length(a)]);
     from = at + length(a);
