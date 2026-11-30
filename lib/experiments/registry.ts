@@ -70,8 +70,8 @@ export const STORY_WAY_IN = {
 export const PLAN_ENGINE = {
   key: "plan_engine",
   arms: ["parts", "facts"],
-  starts: Date.UTC(2026, 10, 30, 12, 0),
-  reviewBy: "2026-12-21",
+  starts: Date.UTC(2026, 11, 2, 12, 0),
+  reviewBy: "2026-12-23",
 } as const satisfies Experiment;
 
 export const EXPERIMENTS: readonly Experiment[] = [STEP2_DEFAULT, SAVE_BOX_BENEFITS, PHONE_PLAN_ROWS, STORY_WAY_IN, PLAN_ENGINE];
