@@ -228,6 +228,44 @@ describe("the full days without lunch", () => {
     expect(daysWithoutLunch(walk, "Cancun")[0]).toMatchObject({ after: "Museo Maya", time: "14:00" });
   });
 
+  // A day put in time by code (the facts engine) leaves ten minutes between stops: twenty after a visit always fell
+  // after the next stop's start, so no visit could be followed and the day kept no lunch (seen live in Lisbon).
+  it("take a packed day's lunch in the next stop's slot, when that stop starts sooner and lunch can", () => {
+    const packed = plan();
+    packed[1].activities = [
+      stop("10:00", "Azulejo Museum", "museum", 90),
+      stop("11:45", "Castle", "landmark", 120),
+      stop("13:55", "Cathedral", "landmark", 45),
+      stop("14:45", "Commerce Square", "landmark", 45),
+      stop("19:30", "Solar", "restaurant", 90),
+    ];
+    // After the museum lunch would be before noon (the castle starts at 11:45): it follows the castle, at 13:55.
+    expect(daysWithoutLunch(packed, "Lisbon")[0]).toMatchObject({ after: "Castle", time: "13:55" });
+    const out = withLunches(packed, daysWithoutLunch(packed, "Lisbon"), { lunches: [{ ...fritanga, coordinates: { lat: 21.2501, lng: -86.7401 } }] });
+    expect(out.added).toBe(1);
+    // Lunch keeps the day's own walk after the castle (lib/trip/day-room.ts), and the two sights move on after it.
+    expect(names(out.days[1])).toEqual([
+      "10:00 Azulejo Museum",
+      "11:45 Castle",
+      "14:05 El Fish Fritanga",
+      "15:25 Cathedral",
+      "16:30 Commerce Square",
+      "19:30 Solar",
+    ]);
+  });
+
+  it("never start lunch before the visit it follows ends, when the next stop overlaps that visit", () => {
+    const overlapping = plan();
+    overlapping[1].activities = [
+      stop("10:30", "Castle", "landmark", 150),
+      stop("12:50", "Cathedral", "landmark", 45),
+      stop("15:30", "Commerce Square", "landmark", 45),
+    ];
+    // The castle ends at 13:00 and the cathedral starts at 12:50: lunch can't take the cathedral's slot.
+    const [wanted] = daysWithoutLunch(overlapping, "Lisbon");
+    expect(wanted?.time === "12:50").toBe(false);
+  });
+
   it("leave out a day with no room for lunch: a sight would be pushed past the afternoon", () => {
     const packed = plan();
     // Lunch at 12:30 moves the ruins to 13:50, and the cenote to 17:10.

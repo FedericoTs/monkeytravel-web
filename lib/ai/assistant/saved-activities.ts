@@ -99,14 +99,48 @@ const isMeal = (a: Activity) => MEAL_TYPES.has(normalizeActivityType(a.type, a.n
 /** A returned activity scoring this much against a saved one is that one. */
 export const SAME_ACTIVITY = 0.6;
 
+/** Name forms that put a place around a stop: "Barcelona: X", "X, Barcelona", "X (Barcelona)", "X - Barcelona". */
+const PLACE_WRAPS = [/^([^:]{2,60}):\s+(.+)$/, /^(.+),\s+([^,]{2,60})$/, /^(.+?)\s*\(([^()]{2,60})\)$/, /^(.+?)\s+[-–—]\s+(.{2,60})$/];
+
+/**
+ * A returned name without the place the model put around it, when that is the
+ * place the saved stop is in: "Barcelona: Sagrada Família" on a Barcelona day.
+ * Another place's name stays ("Milan: Duomo" is not Florence's Duomo).
+ */
+function withoutPlace(name: string, place: string): string {
+  const where = nameTokens(place);
+  const isPlace = (part: string) => {
+    const words = nameTokens(part);
+    return words.length > 0 && words.every((w) => where.some((p) => sameWord(w, p)));
+  };
+  // A place and its country can come one after the other: "X - Barcelona, Spain".
+  let left = name.trim();
+  for (let unwrapped = true; unwrapped; ) {
+    unwrapped = false;
+    for (const [i, wrap] of PLACE_WRAPS.entries()) {
+      const m = wrap.exec(left);
+      if (!m) continue;
+      const [around, stop] = i === 0 ? [m[1], m[2]] : [m[2], m[1]];
+      if (isPlace(around) && nameTokens(stop).length > 0) {
+        left = stop.trim();
+        unwrapped = true;
+        break;
+      }
+    }
+  }
+  return left;
+}
+
 /**
  * How surely a returned activity is a saved one: 2 under the same name, else
  * the share of the saved name's words it has, when it has no words of its own
- * and isn't a meal for a sight or a sight for a meal.
+ * and isn't a meal for a sight or a sight for a meal. `place` is where the saved
+ * one is: its name put around the returned one's ("Barcelona: …") is no word of its own.
  */
-export function sameActivityScore(saved: Activity, returned: Activity): number {
-  if (saved.name.trim().toLowerCase() === returned.name.trim().toLowerCase()) return 2;
-  const mine = nameTokens(returned.name);
+export function sameActivityScore(saved: Activity, returned: Activity, place = ""): number {
+  const name = place ? withoutPlace(returned.name, place) : returned.name;
+  if (saved.name.trim().toLowerCase() === name.trim().toLowerCase()) return 2;
+  const mine = nameTokens(name);
   const theirs = nameTokens(saved.name);
   if (!mine.length || isMeal(saved) !== isMeal(returned) || !mine.every((t) => theirs.some((u) => sameWord(t, u)))) return 0;
   return theirs.filter((u) => mine.some((t) => sameWord(t, u))).length / theirs.length;
@@ -116,9 +150,14 @@ export function keepSavedActivities(
   days: ItineraryDay[],
   edits: DayEdit[],
   talk: { reply?: string; message?: string } = {},
+  destination = "",
 ): DayEdit[] {
   const saved = days.flatMap((d) =>
     (Array.isArray(d.activities) ? d.activities : []).filter((a) => typeof a?.name === "string" && a.name.trim()),
+  );
+  // Where each saved stop is: its day's city on a route, the trip's place otherwise.
+  const placeOf = new Map<Activity, string>(
+    days.flatMap((d) => (Array.isArray(d.activities) ? d.activities : []).map((a) => [a, (typeof d.city === "string" && d.city.trim()) || destination] as const)),
   );
   const said = nameTokens(`${talk.reply ?? ""} ${talk.message ?? ""}`);
   const asked = nameTokens(talk.message ?? "").filter((t) => t.length >= 5);
@@ -129,7 +168,7 @@ export function keepSavedActivities(
       let best: { a: Activity; score: number } | null = null;
       for (const s of saved) {
         if (used.has(s)) continue;
-        const score = sameActivityScore(s, n);
+        const score = sameActivityScore(s, n, placeOf.get(s));
         if (score >= SAME_ACTIVITY && (!best || score > best.score)) best = { a: s, score };
       }
       if (!best) return n;
