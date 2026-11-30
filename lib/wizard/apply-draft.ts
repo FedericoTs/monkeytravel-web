@@ -6,7 +6,7 @@ import { dietsFrom, type Diet } from "@/lib/trips/diet";
 import { readStay } from "@/lib/trips/stay";
 import type { GeneratedItinerary, TripAnchor, TripStay, TripVibe, BudgetTier, TripPace } from "@/types";
 import { FRESH_ANSWERS, type WizardAnswers } from "./answers";
-import { childAgeBands, isArrival, isChosenTripIntent, isDeparture, type Arrival, type ChildAgeBand, type Departure } from "./answers";
+import { childAgeBands, isArrival, isChosenTripIntent, isDeparture, tripOccasion, type Arrival, type ChildAgeBand, type Departure, type Occasion } from "./answers";
 
 /** Where a restored draft goes: the wizard's fields, and the session tray. */
 export interface DraftTargets {
@@ -24,6 +24,8 @@ export interface DraftTargets {
   setArrival: (value: Arrival | null) => void;
   setDeparture: (value: Departure | null) => void;
   setChildrenAges: (value: ChildAgeBand[]) => void;
+  setOccasion: (value: Occasion | null) => void;
+  setOccasionDate: (value: string | null) => void;
   setFlexibleDates: (value: boolean) => void;
   setStay: (value: TripStay | null) => void;
   setGeneratedItinerary: (value: GeneratedItinerary) => void;
@@ -50,6 +52,8 @@ export function applyAnswers(answers: WizardAnswers, to: AnswerTargets): void {
   to.setArrival(answers.arrival);
   to.setDeparture(answers.departure);
   to.setChildrenAges(answers.childrenAges);
+  to.setOccasion(answers.occasion);
+  to.setOccasionDate(answers.occasionDate);
   to.setFlexibleDates(answers.flexibleDates);
   to.setStay(answers.stay);
 }
@@ -76,6 +80,11 @@ export function applyDraft(draft: ItineraryDraft, to: DraftTargets): void {
   if (isDeparture(draft.departure)) to.setDeparture(draft.departure);
   const childrenAges = childAgeBands(draft.childrenAges);
   if (childrenAges.length > 0) to.setChildrenAges(childrenAges);
+  const occasion = tripOccasion(draft.tripIntent, draft.occasion, draft.occasionDate);
+  if (occasion) {
+    to.setOccasion(occasion.occasion);
+    to.setOccasionDate(occasion.occasionDate ?? null);
+  }
   if (draft.flexibleDates) to.setFlexibleDates(true);
   const stay = readStay(draft.stay);
   if (stay) to.setStay(stay);
@@ -98,6 +107,7 @@ export function applyDraft(draft: ItineraryDraft, to: DraftTargets): void {
       ...(isArrival(draft.arrival) ? { arrival: draft.arrival } : {}),
       ...(isDeparture(draft.departure) ? { departure: draft.departure } : {}),
       ...(childrenAges.length > 0 ? { childrenAges } : {}),
+      ...(occasion ?? {}),
       ...(draft.flexibleDates ? { flexibleDates: true } : {}),
       ...(stay ? { stay } : {}),
     });
@@ -135,6 +145,8 @@ export function applyKeptPlan(
   to.setArrival(plan.arrival ?? null);
   to.setDeparture(plan.departure ?? null);
   to.setChildrenAges(plan.childrenAges ?? []);
+  to.setOccasion(plan.occasion ?? null);
+  to.setOccasionDate(plan.occasionDate ?? null);
   to.setFlexibleDates(plan.flexibleDates === true);
   to.setMustDos(plan.mustDos ?? []);
   to.setDietary(plan.dietary ?? []);
@@ -160,6 +172,8 @@ export function applyKeptPlan(
     arrival: plan.arrival ?? null,
     departure: plan.departure ?? null,
     childrenAges: plan.childrenAges ?? [],
+    occasion: plan.occasion ?? null,
+    occasionDate: plan.occasionDate ?? null,
     flexibleDates: plan.flexibleDates === true,
     stay: plan.stay ?? null,
   });
@@ -170,6 +184,7 @@ export function applyKeptPlan(
  * lacks.
  */
 export function sessionTripAnswers(trip: SessionTripSnapshot): WizardAnswers {
+  const occasion = tripOccasion(trip.tripIntent, trip.occasion, trip.occasionDate);
   return {
     destination: trip.destination,
     startDate: trip.startDate,
@@ -185,6 +200,8 @@ export function sessionTripAnswers(trip: SessionTripSnapshot): WizardAnswers {
     childrenAges: childAgeBands(trip.childrenAges),
     arrival: isArrival(trip.arrival) ? trip.arrival : null,
     departure: isDeparture(trip.departure) ? trip.departure : null,
+    occasion: occasion?.occasion ?? null,
+    occasionDate: occasion?.occasionDate ?? null,
     flexibleDates: trip.flexibleDates === true,
     stay: readStay(trip.stay),
   };

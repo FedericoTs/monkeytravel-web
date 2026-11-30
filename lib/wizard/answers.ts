@@ -5,6 +5,7 @@ import type { Diet } from "@/lib/trips/diet";
 import type { TripFormState } from "@/lib/trips/persistTrip";
 import type { GeneratedItinerary, TripAnchor, TripStay, TripVibe, BudgetTier, TripPace } from "@/types";
 import { REQUIREMENTS_MAX } from "@/lib/trips/request-limits";
+import { addIsoDays, isValidIsoDate, tripSpanDays } from "@/lib/dates/iso-date";
 
 /**
  * The requirements with the pasted plan items that have no day added as
@@ -66,6 +67,32 @@ export function isOccasion(value: unknown): value is Occasion {
   return (OCCASIONS as readonly unknown[]).includes(value);
 }
 
+const BIRTHDAY: readonly Occasion[] = ["birthday"];
+
+/** The special trips offered to who's coming: a couple's three, a birthday for anyone else who said; none before they say. */
+export function occasionsFor(tripIntent: unknown): readonly Occasion[] {
+  if (tripIntent === "couple") return OCCASIONS;
+  return isChosenTripIntent(tripIntent) ? BIRTHDAY : [];
+}
+
+/**
+ * The special trip a plan is made for: one offered to who's coming, with the day they asked for when it's an
+ * anniversary's or a birthday's and a real date; nothing otherwise. A honeymoon is the whole trip.
+ */
+export function tripOccasion(tripIntent: unknown, occasion: unknown, date: unknown): { occasion: Occasion; occasionDate?: string } | null {
+  if (!isOccasion(occasion) || !occasionsFor(tripIntent).includes(occasion)) return null;
+  return occasion !== "honeymoon" && typeof date === "string" && isValidIsoDate(date) ? { occasion, occasionDate: date } : { occasion };
+}
+
+/**
+ * The evening a special trip's day is on: the day asked for when it falls on the trip, else the day before the
+ * last (the last on a trip of one or two days). The planner and the saved trip use this one rule.
+ */
+export function occasionEvening(asked: unknown, startDate: string, endDate: string): string {
+  if (typeof asked === "string" && isValidIsoDate(asked) && asked >= startDate && asked <= endDate) return asked;
+  return tripSpanDays(startDate, endDate) >= 3 ? (addIsoDays(endDate, -1) ?? endDate) : endDate;
+}
+
 /** The age bands in a value, once each and youngest first; none for anything that isn't a list of them. */
 export function childAgeBands(value: unknown): ChildAgeBand[] {
   if (!Array.isArray(value)) return [];
@@ -108,6 +135,10 @@ export interface WizardAnswers {
   departure: Departure | null;
   /** The children's ages, when a family said. They stay if the answer above changes, but a plan is made for them only while it's a family. */
   childrenAges: ChildAgeBand[];
+  /** A special trip, when they said; a plan is made for it only while it's offered to who's coming (tripOccasion). */
+  occasion: Occasion | null;
+  /** The day of an anniversary or a birthday, when they picked one. */
+  occasionDate: string | null;
   flexibleDates: boolean;
   /** Where they're staying, when they said: the plan starts and ends each day near it. */
   stay: TripStay | null;
@@ -129,6 +160,8 @@ export const FRESH_ANSWERS: WizardAnswers = {
   arrival: null,
   departure: null,
   childrenAges: [],
+  occasion: null,
+  occasionDate: null,
   flexibleDates: false,
   stay: null,
 };
@@ -146,6 +179,7 @@ export function keptPlanOf(answers: WizardAnswers, itinerary: GeneratedItinerary
   const { destination, startDate, endDate, pace, vibes, budgetTier, travelStyle, tripIntent, flexibleDates, mustDos, dietary, stay } =
     answers;
   const childrenAges = familyAges(tripIntent, answers.childrenAges);
+  const occasion = tripOccasion(tripIntent, answers.occasion, answers.occasionDate);
   return {
     destination,
     startDate,
@@ -159,6 +193,7 @@ export function keptPlanOf(answers: WizardAnswers, itinerary: GeneratedItinerary
     ...(isArrival(answers.arrival) ? { arrival: answers.arrival } : {}),
     ...(isDeparture(answers.departure) ? { departure: answers.departure } : {}),
     ...(childrenAges.length > 0 ? { childrenAges } : {}),
+    ...(occasion ?? {}),
     ...(flexibleDates ? { flexibleDates: true } : {}),
     ...(mustDos.length > 0 ? { mustDos } : {}),
     ...(dietary.length > 0 ? { dietary } : {}),

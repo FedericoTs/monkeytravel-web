@@ -42,7 +42,7 @@ const ANSWERS = ["Just me", "Couple", "Family", "With friends"];
 test.describe("wizard: who's coming", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("four answers fit a phone two by two, and Family travels with the plan, with the children's ages", async ({ page }) => {
+  test("four answers fit a phone two by two, and Family travels with the plan, with the children's ages and a birthday", async ({ page }) => {
     await isolate(page);
     const generation = await stubGeneration(page);
     const groupSizes: unknown[] = [];
@@ -92,6 +92,13 @@ test.describe("wizard: who's coming", () => {
       expect(box.x + box.width).toBeLessThanOrEqual(375);
     }
 
+    // Anyone who said who's coming may make it a birthday trip (a couple has more to choose from).
+    const special = page.getByRole("group", { name: /A special trip/ });
+    await expect(special.getByRole("button")).toHaveText(["Birthday"]);
+    const birthday = special.getByRole("button", { name: "Birthday", exact: true });
+    await birthday.click();
+    await expect(birthday).toHaveAttribute("aria-pressed", "true");
+
     const pick = page.getByRole("group", { name: "Popular right now" }).getByRole("button").first();
     const place = (await pick.getAttribute("aria-label"))?.match(/^Start a trip to (.+) — /)?.[1];
     expect(place, "the pick names its place").toBeTruthy();
@@ -110,6 +117,7 @@ test.describe("wizard: who's coming", () => {
     expect([...generation.streamed, ...generation.json].map((r) => r.tripIntent)).toEqual(["family"]);
     // Youngest first, whatever order they were tapped in.
     expect([...generation.streamed, ...generation.json].map((r) => r.childrenAges)).toEqual([["under3", "teen"]]);
+    expect([...generation.streamed, ...generation.json].map((r) => r.occasion)).toEqual(["birthday"]);
     await expect.poll(() => groupSizes).toEqual(["family"]);
   });
 
@@ -118,5 +126,7 @@ test.describe("wizard: who's coming", () => {
     await page.goto("/trips/new?who=couple");
     await expect(page.getByRole("button", { name: "Couple", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("button", { name: "Just me", exact: true })).toHaveAttribute("aria-pressed", "false");
+    // A couple is offered all three special trips.
+    await expect(page.getByRole("group", { name: /A special trip/ }).getByRole("button")).toHaveText(["Honeymoon", "Anniversary", "Birthday"]);
   });
 });

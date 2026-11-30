@@ -54,6 +54,9 @@ export interface ItineraryDraft {
   departure?: string | null;
   /** A family's children's ages from step 1, read back through childAgeBands (lib/wizard/answers.ts). */
   childrenAges?: string[];
+  /** A special trip and its day, as the wizard had them (read back with tripOccasion). */
+  occasion?: string | null;
+  occasionDate?: string | null;
   /** Dates pencilled in rather than chosen; must survive the signup redirect like the rest. */
   flexibleDates?: boolean;
   /** Where they're staying, when they said (read back through lib/trips/stay.ts readStay). */

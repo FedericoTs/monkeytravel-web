@@ -171,7 +171,7 @@ import {
   type GenerationReport,
 } from "@/lib/wizard/generation-reports";
 import { applyAnswers, applySessionTrip, type DraftTargets } from "@/lib/wizard/apply-draft";
-import { FRESH_ANSWERS, keptPlanOf, sessionTripOf, withNote, withUndatedItems, type Arrival, type ChildAgeBand, type Departure, type WizardAnswers } from "@/lib/wizard/answers";
+import { FRESH_ANSWERS, keptPlanOf, sessionTripOf, withNote, withUndatedItems, type Arrival, type ChildAgeBand, type Departure, type Occasion, type WizardAnswers } from "@/lib/wizard/answers";
 import { generationRequest, routeLegs } from "@/lib/wizard/generation-request";
 import {
   classifyGenerationFailure,
@@ -497,6 +497,9 @@ export default function NewTripPage({
   const [departure, setDeparture] = useState<Departure | null>(null);
   // A family's children's ages, asked under "Who's coming?" (TripOptions).
   const [childrenAges, setChildrenAges] = useState<ChildAgeBand[]>([]);
+  // A special trip and its day, asked under "Who's coming?" too (TripOptions).
+  const [occasion, setOccasion] = useState<Occasion | null>(null);
+  const [occasionDate, setOccasionDate] = useState<string | null>(null);
 
   // Auth state comes from the single AuthProvider, not a local getUser()
   // listener. isAuthenticated is tri-state (null = loading, then true/false);
@@ -847,6 +850,8 @@ export default function NewTripPage({
       setArrival,
       setDeparture,
       setChildrenAges,
+      setOccasion,
+      setOccasionDate,
       setFlexibleDates,
       setStay,
       setGeneratedItinerary: (plan: GeneratedItinerary) => {
@@ -901,10 +906,12 @@ export default function NewTripPage({
       childrenAges,
       arrival,
       departure,
+      occasion,
+      occasionDate,
       flexibleDates,
       stay: tripStay,
     }),
-    [destination, startDate, endDate, pace, selectedVibes, budgetTier, travelStyle, anchors, mustDos, dietary, tripIntent, childrenAges, arrival, departure, flexibleDates, tripStay]
+    [destination, startDate, endDate, pace, selectedVibes, budgetTier, travelStyle, anchors, mustDos, dietary, tripIntent, childrenAges, arrival, departure, occasion, occasionDate, flexibleDates, tripStay]
   );
   // Who the plan is for, so the assistant's edits keep to it (the server keeps only what each may be).
   const assistantFacts = useMemo(
@@ -2102,6 +2109,12 @@ export default function NewTripPage({
               setTripIntent={setTripIntent}
               childrenAges={childrenAges}
               setChildrenAges={setChildrenAges}
+              occasion={occasion}
+              setOccasion={setOccasion}
+              occasionDate={occasionDate}
+              setOccasionDate={setOccasionDate}
+              startDate={startDate}
+              endDate={endDate}
             />
 
             {MULTI_CITY_ENABLED && (
