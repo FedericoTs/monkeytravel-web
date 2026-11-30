@@ -297,6 +297,8 @@ describe("a day put in time", () => {
     expect(at("Colosseum").start).toBeGreaterThanOrEqual(H(9));
     expect(at("Colosseum").end).toBeLessThanOrEqual(H(19));
     expect(list[0].start).toBeGreaterThanOrEqual(H(9, 30));
+    // The morning is spent on a visit open then, not waiting for lunch.
+    expect(list[0]).toMatchObject({ start: H(9, 30), meal: undefined });
     expect(list.every((x) => x.start % 5 === 0)).toBe(true);
   });
 
