@@ -432,8 +432,9 @@ function orders<T>(items: T[]): T[][] {
 
 /**
  * One day put in time: the listed visits in the order that keeps them inside their hours with the least travel,
- * lunch when the day reaches the lunch hour, dinner at the local hour, then a spare sight in each free stretch of
- * two hours or more. `from` is where the day starts (the stay), `taken` every place the trip already holds.
+ * lunch when the day reaches the lunch hour (before a visit that doesn't open until then too), dinner at the local
+ * hour, then a spare sight in each free stretch of two hours or more, the morning before the first stop included.
+ * `from` is where the day starts (the stay), `taken` every place the trip already holds.
  */
 export function scheduleDay(input: {
   date: string;
@@ -486,7 +487,9 @@ export function scheduleDay(input: {
       if (window.rest && t > window.rest.from - 30 && t < window.rest.until) t = window.rest.until;
     };
     for (const { place, hours } of order) {
-      if (!lunched && t + travelMinutes(at, place) >= lunchAt.from - 15) {
+      // Lunch first when the visit can't start before the lunch hour: reached then, or not open until then (an
+      // evening market, else the day waits for it with no lunch).
+      if (!lunched && Math.max(t + travelMinutes(at, place), hours.open) >= lunchAt.from - 15) {
         eat(lunch!, lunchAt, 75, "lunch");
         lunched = true;
         restOver();
@@ -532,7 +535,7 @@ export function scheduleDay(input: {
   }
   for (const name of best.skipped) left.push({ name, why: "no room" });
   for (const { place } of open.slice(6)) left.push({ name: place.name, why: "no room" });
-  return { slots: fillFreeTime(best.slots, input.spares, input.taken, destination, date, window), left };
+  return { slots: fillFreeTime(best.slots, input.spares, input.taken, destination, date, window, input.from ?? null), left };
 }
 
 /**
@@ -570,35 +573,38 @@ export function tradedDays(days: OutlineDay[], facts: DayFacts[], params: TripCr
   return order;
 }
 
-/** Free stretches of two hours or more (outside a rest) take the nearest spare sight that is open then and fits. */
-function fillFreeTime(slots: Slot[], spares: PlaceFacts[], taken: string[], destination: string, date: string, window: DayWindow): Slot[] {
+/**
+ * Free stretches of two hours or more (outside a rest) take the nearest spare sight that is open then and fits: each
+ * stretch between two stops, and the morning before the first one, from where the day starts.
+ */
+function fillFreeTime(slots: Slot[], spares: PlaceFacts[], taken: string[], destination: string, date: string, window: DayWindow, from: Point | null): Slot[] {
   const out = [...slots].sort((a, b) => a.start - b.start);
   if (!window.visits) return out;
   const usable = spares.filter((s) => !taken.some((t) => samePlace(t, s.name)));
   const used = new Set<string>();
-  for (let i = 0; i < out.length - 1; i++) {
-    const a = out[i];
-    const b = out[i + 1];
-    let from = a.start + a.minutes;
-    if (window.rest && from < window.rest.until && b.start > window.rest.from) from = Math.max(from, window.rest.until);
-    if (b.start - from < 120) continue;
+  // The spare nearest `near` that fits from `free` (leaving `at`) until `next` starts goes in at `index`.
+  const fill = (index: number, free: number, at: Point | null, near: Point, next: Slot) => {
+    if (window.rest && free < window.rest.until && next.start > window.rest.from) free = Math.max(free, window.rest.until);
+    if (next.start - free < 120) return;
     let pick: { place: PlaceFacts; start: number; d: number } | null = null;
     for (const s of usable) {
       if (used.has(s.name)) continue;
       const hours = hoursOnDate(s, destination, date);
       if (!hours) continue;
-      const start = up5(Math.max(from + travelMinutes(a.place, s), hours.open));
+      const start = up5(Math.max(free + travelMinutes(at, s), hours.open));
       const end = start + s.minutes;
-      if (end > hours.close || end + travelMinutes(s, b.place) > b.start) continue;
-      const d = km(a.place, s);
+      if (end > hours.close || end + travelMinutes(s, next.place) > next.start) continue;
+      const d = km(near, s);
       if (!pick || d < pick.d) pick = { place: s, start, d };
     }
-    if (pick) {
-      out.splice(i + 1, 0, { place: pick.place, start: pick.start, minutes: pick.place.minutes, spare: true });
-      used.add(pick.place.name);
-      taken.push(pick.place.name);
-    }
-  }
+    if (!pick) return;
+    out.splice(index, 0, { place: pick.place, start: pick.start, minutes: pick.place.minutes, spare: true });
+    used.add(pick.place.name);
+    taken.push(pick.place.name);
+  };
+  // The morning: from the day's start, near its first stop (the day's area; the stay may be across town).
+  if (out.length > 0) fill(0, window.start, from, out[0].place, out[0]);
+  for (let i = 0; i < out.length - 1; i++) fill(i + 1, out[i].start + out[i].minutes, out[i].place, out[i].place, out[i + 1]);
   return out;
 }
 
