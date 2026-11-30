@@ -134,10 +134,23 @@ describe("a long trip written from facts", () => {
     generateContent.mockImplementation(async (q: string) =>
       answerFor(q, (n, places) => [...places.map((p) => (n === 1 && p.name === "La Taverna dei Fori Imperiali" ? { ...p, shut_weekdays: [1] } : p)), standIn])
     );
-    const days = (await run()).filter((e) => e.type === "day").map((e) => (e.day as { activities: Array<{ name: string; type: string }> }).activities);
+    const events = await run();
+    const days = events.filter((e) => e.type === "day").map((e) => (e.day as { activities: Array<{ name: string; type: string }> }).activities);
     const meals = (d: Array<{ name: string; type: string }>) => d.filter((a) => a.type === "restaurant").map((a) => a.name);
     expect(meals(days[0])).toEqual(["Trattoria Monti", "Ai Tre Scalini"]);
     expect(meals(days[1])).toEqual(["Da Vito e Dina", "Il Sorpasso"]);
+    // The log row counts what became of the six meals the outline gave.
+    expect(events.find((e) => e.type === "done")?.meals).toEqual({ listed: 5, stand_in: 1, lost: 0, unplaced: 0 });
+  });
+
+  it("counts a meal lost when its place is shut and no stand-in serves it, and none for a day the traveller isn't there", async () => {
+    generateContent.mockImplementation(async (q: string) =>
+      answerFor(q, (n, places) => places.map((p) => (n === 2 && p.name === "Da Vito e Dina" ? { ...p, shut_weekdays: [2] } : p)))
+    );
+    expect((await run()).find((e) => e.type === "done")?.meals).toEqual({ listed: 5, stand_in: 0, lost: 1, unplaced: 0 });
+    // Arriving at night: day 1 has no window, and its two meals aren't counted.
+    const late = await run(params({ arrival: { when: "night", date: "2027-04-12" } }));
+    expect(late.find((e) => e.type === "done")?.meals).toMatchObject({ listed: 3, lost: 1 });
   });
 
   it("never gives a stand-in to a meal the outline left out", async () => {

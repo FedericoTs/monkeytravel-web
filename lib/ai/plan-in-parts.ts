@@ -44,9 +44,21 @@ interface PartRun {
   waiters: Array<() => void>;
 }
 
+/**
+ * What became of the meals an outline gave the days the traveller is there for, in a trip written from facts
+ * (lib/ai/write-from-facts.ts): eaten at the listed place, at a stand-in, lost (no place open for it), or not placed
+ * (a place, and no room in the day).
+ */
+export interface MealOutcomes {
+  listed: number;
+  stand_in: number;
+  lost: number;
+  unplaced: number;
+}
+
 export type PartsYield =
   | { type: "day"; day: Record<string, unknown> }
-  | { type: "done"; itinerary: GeneratedItinerary; costUsd: number; parts: number; retries: number };
+  | { type: "done"; itinerary: GeneratedItinerary; costUsd: number; parts: number; retries: number; meals?: MealOutcomes };
 
 /** Thrown when a part fails; carries what the parts that answered cost. */
 export class PartsError extends Error {
