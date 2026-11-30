@@ -16,6 +16,7 @@ import {
   samePlace,
   scheduleDay,
   servesOn,
+  tradedDays,
   travelMinutes,
   type DayWindow,
   type PlaceFacts,
@@ -152,6 +153,36 @@ describe("the day's question and its answer", () => {
     expect(servesOn(armando, "lunch", "Rome, Italy", "2027-12-25")).toBe(true);
     // The Pantheon itself is shut that day by its list.
     expect(hoursOnDate(place("Pantheon", { kind: "church" }), "Rome, Italy", "2027-12-25")).toBeNull();
+  });
+
+  // Seen in real answers: shut days numbered from Monday ("Museu do Fado: [0]"), and accented letters written as a
+  // reference ("Pal&#xE1;cio") or lost to a digit ("Pal3cio", "Cole3o", "Bel3m").
+  it("asks shut days by name and reads them so, and reads a letter written as a reference as the letter", () => {
+    const days = dayFactsSchema(false).properties?.places as { items: { properties: Record<string, { items?: { enum?: string[] } }>; required: string[] } };
+    expect(days.items.properties.shut_days.items?.enum).toEqual(["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]);
+    expect(days.items.required).toContain("shut_days");
+    expect(readPlace({ name: "Pal&#xE1;cio Nacional da Ajuda", kind: "museum", lat: 38.707, lng: -9.198, shut_days: ["monday", "Tuesday", "funday"], description: "Caf&eacute; &amp; palace &#233;" })).toMatchObject({
+      name: "Palácio Nacional da Ajuda",
+      shutWeekdays: [1, 2],
+      description: "Caf&eacute; & palace é",
+    });
+    // An answer in the old shape still reads.
+    expect(readPlace({ name: "Museo", kind: "museum", lat: 41.9, lng: 12.48, shut_weekdays: [1] })?.shutWeekdays).toEqual([1]);
+  });
+
+  it("leaves out a spare whose name lost a letter to a digit, and keeps one written right", () => {
+    const facts = readDayFacts(
+      {
+        places: [
+          { name: "Museu Cole3o Berardo", spare: true, kind: "museum", lat: 38.695, lng: -9.208 },
+          { name: "Museu Coleção Berardo", spare: true, kind: "museum", lat: 38.695, lng: -9.208 },
+          { name: "Comptoir Parisien Bel3m", spare: true, kind: "restaurant", lat: 38.697, lng: -9.205 },
+        ],
+      },
+      day
+    );
+    expect(facts.spares.map((p) => p.name)).toEqual(["Museu Coleção Berardo"]);
+    expect(facts.spareMeals).toEqual([]);
   });
 
   it("takes two names for one place only when one holds all of the other's words", () => {
@@ -337,6 +368,43 @@ describe("a day put in time", () => {
   it("has no meal at a place that doesn't serve it", () => {
     const out = slots(scheduleDay({ ...base, lunch: eat("Night bar", "dinner"), dinner: eat("Lunch spot", "lunch"), taken: [] }));
     expect(out.some((x) => x.meal)).toBe(false);
+  });
+});
+
+// Live, a Lisbon trip from a Monday: the Belém monuments' day fell on the Monday they are shut, they were carried to a
+// day with no room for them, and the trip ended without them.
+describe("which outline day goes on which date", () => {
+  const outlineDay = (n: number, places: string[]): OutlineDay => ({ day_number: n, theme: `Theme ${n}`, area: "Centro", places, lunch: "", dinner: "" });
+  const factsOf = (day: OutlineDay, shut: Record<string, number[]> = {}) =>
+    readDayFacts({ places: day.places.map((name) => ({ name, spare: false, kind: "museum", lat: 41.9, lng: 12.48, shut_weekdays: shut[name] ?? [] })) }, day);
+  const trip = (over: Partial<TripCreationParams> = {}) => params({ endDate: "2027-04-14", ...over });
+
+  it("trades a day whose places are shut on its date with the nearest day they and that day's places are open on", () => {
+    const days = [outlineDay(1, ["Mon Shut A", "Mon Shut B"]), outlineDay(2, ["Open C"]), outlineDay(3, ["Open D"])];
+    const facts = [factsOf(days[0], { "Mon Shut A": [1], "Mon Shut B": [1] }), factsOf(days[1]), factsOf(days[2])];
+    // The trip starts on a Monday: day 1's places go on the Tuesday, day 2's on the Monday.
+    expect(tradedDays(days, facts, trip(), 3)).toEqual([1, 0, 2]);
+  });
+
+  it("keeps the order when nothing is shut, or no trade leaves fewer places shut", () => {
+    const days = [outlineDay(1, ["A"]), outlineDay(2, ["B"]), outlineDay(3, ["C"])];
+    expect(tradedDays(days, days.map((d) => factsOf(d)), trip(), 3)).toEqual([0, 1, 2]);
+    // Shut every day it could go to: trading only moves the hole.
+    const always = [factsOf(days[0], { A: [1, 2, 3] }), factsOf(days[1]), factsOf(days[2])];
+    expect(tradedDays(days, always, trip(), 3)).toEqual([0, 1, 2]);
+    // The other days shut on the Monday too: a trade gains nothing.
+    const mondays = [factsOf(days[0], { A: [1] }), factsOf(days[1], { B: [1] }), factsOf(days[2], { C: [1] })];
+    expect(tradedDays(days, mondays, trip(), 3)).toEqual([0, 1, 2]);
+  });
+
+  it("never trades with a day the traveller isn't out all of: arriving at night, the first day keeps its places", () => {
+    const days = [outlineDay(1, ["Open A"]), outlineDay(2, ["Tue Shut B"]), outlineDay(3, ["Open C"])];
+    const facts = [factsOf(days[0]), factsOf(days[1], { "Tue Shut B": [2] }), factsOf(days[2])];
+    expect(tradedDays(days, facts, trip(), 3)).toEqual([1, 0, 2]);
+    expect(tradedDays(days, facts, trip({ arrival: { when: "night", date: "2027-04-12" } }), 3)).toEqual([0, 2, 1]);
+    // Its own places shut that day, a day they aren't out all of still isn't traded away.
+    const nightShut = [factsOf(days[0], { "Open A": [1] }), facts[1], facts[2]];
+    expect(tradedDays(days, nightShut, trip({ arrival: { when: "night", date: "2027-04-12" } }), 3)).toEqual([0, 2, 1]);
   });
 });
 

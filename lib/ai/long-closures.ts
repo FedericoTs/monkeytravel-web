@@ -7,6 +7,7 @@
  * venue that is open) are never taken for it.
  */
 import type { TripCreationParams } from "@/types";
+import { isLockedActivity } from "@/lib/ai/anchors-core";
 
 export type LongClosure = {
   /** What a plan calls it. */
@@ -97,8 +98,11 @@ export function longClosuresLine(trip: Trip): string {
   return closures.length ? `Closed for the whole trip, never plan a visit: ${closures.map((c) => c.label).join("; ")}.` : "";
 }
 
-/** The plan without its stops that are a place shut for the whole trip, and how many went. */
-export function withoutLongClosures<T extends { days: Array<{ activities?: Array<{ name?: string }> }> }>(
+/**
+ * The plan without its stops that are a place shut for the whole trip, and how many went. A fixed plan there stays:
+ * it is the traveller's own.
+ */
+export function withoutLongClosures<T extends { days: Array<{ activities?: Array<{ name?: string; locked?: boolean }> }> }>(
   itinerary: T,
   trip: Trip
 ): { itinerary: T; removed: number } {
@@ -106,7 +110,7 @@ export function withoutLongClosures<T extends { days: Array<{ activities?: Array
   if (closures.length === 0) return { itinerary, removed: 0 };
   let removed = 0;
   const days = itinerary.days.map((day) => {
-    const kept = (day.activities ?? []).filter((stop) => !isClosedPlace(stop.name, closures));
+    const kept = (day.activities ?? []).filter((stop) => isLockedActivity(stop) || !isClosedPlace(stop.name, closures));
     removed += (day.activities ?? []).length - kept.length;
     return kept.length === (day.activities ?? []).length ? day : { ...day, activities: kept };
   });

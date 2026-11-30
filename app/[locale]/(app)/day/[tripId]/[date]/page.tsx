@@ -197,7 +197,7 @@ export default async function TripDayPage({ params, searchParams }: PageProps) {
                 <a
                   key={d.day}
                   href={d.href}
-                  className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-[var(--foreground)] hover:border-slate-400"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-[var(--foreground)] hover:border-slate-400"
                 >
                   {t("heading", { day: d.day })}
                 </a>

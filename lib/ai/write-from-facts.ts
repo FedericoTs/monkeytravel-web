@@ -25,6 +25,7 @@ import {
   readDayFacts,
   samePlace,
   scheduleDay,
+  tradedDays,
   type DayFacts,
   type PlaceFacts,
 } from "@/lib/ai/plan-from-facts";
@@ -106,23 +107,31 @@ export async function* writeFromFacts(
   const meals: MealOutcomes = { listed: 0, stand_in: 0, lost: 0, unplaced: 0 };
   let costUsd = 0;
   let retries = 0;
-  let trip: DayFacts["trip"];
-  for (const [i, day] of days.entries()) {
-    let answer: Asked;
+  // Every day's facts before the first goes out (they are asked at once, so this waits only for the slowest): a day
+  // whose places are shut on its date trades dates with another (tradedDays).
+  const answers: Asked[] = [];
+  for (const i of days.keys()) {
     try {
-      answer = await asked[i];
+      answers.push(await asked[i]);
     } catch (err) {
       const spent = (await Promise.allSettled(asked)).reduce((n, r) => n + (r.status === "fulfilled" ? r.value.costUsd : 0), 0);
       throw new PartsError(err instanceof Error ? err.message : String(err), spent + (err instanceof PartsError ? err.costUsd : 0));
     }
+  }
+  for (const answer of answers) {
     costUsd += answer.costUsd;
     if (answer.retried) retries++;
-    trip ??= answer.facts.trip;
-    const date = addIsoDays(params.startDate, day.day_number - 1) ?? params.startDate;
+  }
+  const trip: DayFacts["trip"] = answers.find((answer) => answer.facts.trip)?.facts.trip;
+  const order = tradedDays(days, answers.map((answer) => answer.facts), params, totalDays);
+  for (const [at, planned] of order.entries()) {
+    const day = { ...days[planned], day_number: at + 1 };
+    const answer = answers[planned];
+    const date = addIsoDays(params.startDate, at) ?? params.startDate;
     const window = dayWindow(params, day.day_number, totalDays);
     const listed = day.places.map((name) => factsFor(answer.facts, name)).filter((p): p is PlaceFacts => !!p);
-    // A place shut today goes on to a later day it is open on; one carried from an earlier day joins the first open
-    // day with room.
+    // A place still shut today goes on to a later day it is open on; one carried from an earlier day joins the first
+    // open day with room.
     const shutToday = listed.filter((p) => !hoursOnDate(p, params.destination, date));
     const welcome = carried.filter((p) => hoursOnDate(p, params.destination, date));
     const visits = [...listed.filter((p) => !shutToday.includes(p)), ...welcome].slice(0, 6);

@@ -32,7 +32,7 @@ export default function PassportLinks({
             <li key={c}>
               <Link
                 href={`/passport/${passportSlug(c)}`}
-                className="inline-flex min-h-11 items-center text-[var(--foreground)] underline decoration-slate-300 underline-offset-4 hover:decoration-[var(--primary)]"
+                className="inline-flex min-h-[44px] items-center text-[var(--foreground)] underline decoration-slate-300 underline-offset-4 hover:decoration-[var(--primary)]"
               >
                 <span aria-hidden="true">{summary.flag}</span>&nbsp;{summary.name}
               </Link>

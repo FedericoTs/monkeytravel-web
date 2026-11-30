@@ -20,7 +20,7 @@ export default function TopicLinks({
           <li key={slug}>
             <Link
               href={`/blog/tag/${slug}`}
-              className="inline-flex min-h-11 items-center rounded-full border border-slate-200 bg-white px-4 text-sm text-[var(--foreground)] transition-colors hover:border-[var(--primary)]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-4 text-sm text-[var(--foreground)] transition-colors hover:border-[var(--primary)]"
             >
               #{display}
             </Link>

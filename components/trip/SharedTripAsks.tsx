@@ -62,7 +62,7 @@ export function SharedTripTopAsk({
             href={planOwnHref}
             onClick={() => onPlanOwn("public_top")}
             data-testid="public-plan-like-this"
-            className="inline-flex min-h-[40px] items-center rounded-xl bg-[var(--primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--primary-dark)]"
+            className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center rounded-xl bg-[var(--primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--primary-dark)]"
           >
             {t("share.planLikeThis.short")}
           </Link>

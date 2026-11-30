@@ -320,6 +320,6 @@ export default function TodayView({
 
 function chipClass(active: boolean): string {
   return active
-    ? "inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 text-sm font-semibold text-white disabled:opacity-60"
-    : "inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60";
+    ? "inline-flex min-h-[36px] pointer-coarse:min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 text-sm font-semibold text-white disabled:opacity-60"
+    : "inline-flex min-h-[36px] pointer-coarse:min-h-[44px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60";
 }

@@ -123,7 +123,7 @@ export default function WizardFooter({
           onClick={() => void handleExpressPlan()}
           disabled={expressBusy}
           aria-busy={expressBusy}
-          className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 disabled:opacity-70 transition-colors min-h-[48px] sm:min-h-0"
+          className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 disabled:opacity-70 transition-colors min-h-[48px] sm:min-h-0 pointer-coarse:min-h-[44px]"
         >
           {t("wizard.express.cta")} →
         </button>
@@ -138,7 +138,7 @@ export default function WizardFooter({
             handleFlexibleDates();
             setDatesPencilled(true);
           }}
-          className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 transition-colors min-h-[48px] sm:min-h-0"
+          className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 transition-colors min-h-[48px] sm:min-h-0 pointer-coarse:min-h-[44px]"
         >
           {t("wizard.step1.useFlexibleDates")}
         </button>
@@ -149,7 +149,7 @@ export default function WizardFooter({
         onClick={readsFirst ? onReadRequest : handleContinue}
         disabled={readsFirst ? readingRequest : !canProceed()}
         aria-busy={readsFirst && readingRequest ? true : undefined}
-        className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] sm:min-h-0"
+        className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] sm:min-h-0 pointer-coarse:min-h-[44px]"
       >
         {t("wizard.step1.continue")} →
       </button>
@@ -159,7 +159,7 @@ export default function WizardFooter({
         key="generate"
         onClick={() => void handleGenerate()}
         disabled={!canProceed()}
-        className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 min-h-[48px] sm:min-h-0"
+        className="bg-[var(--primary)] text-white px-8 py-3.5 sm:py-3 rounded-xl font-medium hover:bg-[var(--primary)]/90 active:bg-[var(--primary)]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 min-h-[48px] sm:min-h-0 pointer-coarse:min-h-[44px]"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
