@@ -13,7 +13,7 @@
 import type { Activity, GeneratedItinerary, ItineraryDay } from "@/types";
 import { arrivalDay, buildTransferActivity, buildWayBack, dayWithWayBack, type KnownHop } from "./transfer-legs";
 import { isDaytimeSight, keepsToTheDay, plannedMinutes, withStopAt } from "@/lib/trip/day-room";
-import { flightLink, hotelLinks } from "./booking-links";
+import { flightLink, hotelLinks, rideLinks, tourLinks } from "./booking-links";
 import { addIsoDays } from "@/lib/dates/iso-date";
 import { haversineKm } from "@/lib/map/geo";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
@@ -419,10 +419,13 @@ export function mergeCityItineraries(
       ),
     },
     // One way into the first city; a stay per city, to the morning the next
-    // one starts (the last one to the trip's last day).
+    // one starts (the last one to the trip's last day); tours in each city for
+    // the same days; and the way from each city to the next.
     booking_links: {
       flights: stays.length ? [flightLink(stays[0].city, stays[0].first)] : [],
       hotels: stays.flatMap((s, k) => hotelLinks(s.city, s.first, stays[k + 1]?.first ?? s.last, s.city)),
+      tours: stays.flatMap((s, k) => tourLinks(s.city, s.first, stays[k + 1]?.first ?? s.last, s.city)),
+      rides: stays.slice(1).flatMap((s, k) => rideLinks(stays[k].city, s.city)),
     },
   };
 }

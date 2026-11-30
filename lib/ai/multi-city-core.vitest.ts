@@ -178,6 +178,16 @@ describe("mergeCityItineraries", () => {
     expect(new URL(flights[0].url).searchParams.get("q")).toBe("One way flights to Rome on 2026-05-10");
   });
 
+  it("searches tours in each city for its own days, and the way from each city to the next", () => {
+    const tours = merged.booking_links?.tours ?? [];
+    expect(tours.map((l) => `${l.provider} · ${l.city}`)).toEqual(["GetYourGuide · Rome", "GetYourGuide · Paris"]);
+    expect(Object.fromEntries(new URL(tours[0].url).searchParams)).toEqual({ q: "Rome", date_from: "2026-05-10", date_to: "2026-05-13" });
+    expect(new URL(tours[1].url).searchParams.get("date_from")).toBe("2026-05-13");
+    const rides = merged.booking_links?.rides ?? [];
+    expect(rides.map((l) => `${l.provider} · ${l.city}`)).toEqual(["Google Maps · Rome → Paris"]);
+    expect(new URL(rides[0].url).searchParams.get("travelmode")).toBe("transit");
+  });
+
   it("gives a one-night stop a one-night stay", () => {
     const short = mergeCityItineraries(
       [{ city: "Rome", nights: 1 }, { city: "Paris", nights: 1 }],
