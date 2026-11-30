@@ -292,6 +292,8 @@ export interface TripMeta {
   departure?: Departure;
   /** A family's children's ages, youngest first, when they said on step 1. */
   children_ages?: ChildAgeBand[];
+  /** A special trip and the evening its plan gave it (lib/wizard/answers.ts occasionEvening). */
+  occasion?: { kind: Occasion; date: string };
   /**
    * Language the itinerary text is written in (Live Trip plan, Phase 1.3).
    * Stamped from the generation language at creation; every route that

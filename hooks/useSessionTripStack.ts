@@ -57,6 +57,9 @@ export interface SessionTripSnapshot {
   arrival?: string | null;
   departure?: string | null;
   childrenAges?: ChildAgeBand[];
+  /** A special trip and its day, as the wizard had them (read back with tripOccasion). */
+  occasion?: string | null;
+  occasionDate?: string | null;
   flexibleDates?: boolean;
   stay?: TripStay | null;
   /**

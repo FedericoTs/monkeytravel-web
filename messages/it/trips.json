@@ -197,6 +197,21 @@
         "teen": "Adolescenti",
         "hint": "Puoi sceglierne più di una. Ogni giornata sarà pensata per la loro età."
       },
+      "occasion": {
+        "label": "Un viaggio speciale?",
+        "optional": "(facoltativo)",
+        "honeymoon": "Luna di miele",
+        "anniversary": "Anniversario",
+        "birthday": "Compleanno",
+        "day": "In che giorno?",
+        "anyDay": "Lascia scegliere al piano",
+        "dayOption": "Giorno {n}, {date}",
+        "hint": {
+          "honeymoon": "Giornate senza fretta per voi due, un tramonto da un bel belvedere e una cena da ricordare, prenotata in anticipo.",
+          "anniversary": "Quella sera: un tramonto da un bel belvedere, poi cena in un locale rinomato, prenotata in anticipo.",
+          "birthday": "Quella sera: una cena di festa in un posto memorabile, prenotata in anticipo, e la cosa che amerebbe di più."
+        }
+      },
       "destinationLabel": "Destinazione",
       "travelDatesLabel": "Date del viaggio",
       "checkin": "ARRIVO",

@@ -197,6 +197,21 @@
         "teen": "Adolescentes",
         "hint": "Você pode escolher mais de uma. Cada dia vai se adaptar à idade delas."
       },
+      "occasion": {
+        "label": "Uma viagem especial?",
+        "optional": "(opcional)",
+        "honeymoon": "Lua de mel",
+        "anniversary": "Aniversário do casal",
+        "birthday": "Aniversário",
+        "day": "Em que dia?",
+        "anyDay": "Deixe o plano escolher",
+        "dayOption": "Dia {n}, {date}",
+        "hint": {
+          "honeymoon": "Dias sem pressa para vocês dois, um pôr do sol num belo mirante e um jantar para lembrar, reservado com antecedência.",
+          "anniversary": "Nessa noite: um pôr do sol num belo mirante e depois jantar num restaurante famoso, reservado com antecedência.",
+          "birthday": "Nessa noite: um jantar de comemoração num lugar memorável, reservado com antecedência, e o que a pessoa mais gostaria de fazer."
+        }
+      },
       "destinationLabel": "Destino",
       "travelDatesLabel": "Datas da viagem",
       "checkin": "CHECK-IN",

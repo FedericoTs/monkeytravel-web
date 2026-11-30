@@ -31,6 +31,8 @@ const fullDraft: ItineraryDraft = {
   arrival: "evening",
   departure: "morning",
   childrenAges: ["under3", "teen"],
+  occasion: "birthday",
+  occasionDate: "2027-05-02",
   flexibleDates: true,
   stay: { name: "  Memmo   Alfama ", coordinates: { lat: 38.7111, lng: -9.1306 } },
   savedAt: 1,
@@ -52,6 +54,8 @@ function targets() {
     setArrival: vi.fn(),
     setDeparture: vi.fn(),
     setChildrenAges: vi.fn(),
+    setOccasion: vi.fn(),
+    setOccasionDate: vi.fn(),
     setFlexibleDates: vi.fn(),
     setStay: vi.fn(),
     setGeneratedItinerary: vi.fn(),
@@ -78,6 +82,8 @@ describe("applyDraft", () => {
     expect(to.setArrival).toHaveBeenCalledWith("evening");
     expect(to.setDeparture).toHaveBeenCalledWith("morning");
     expect(to.setChildrenAges).toHaveBeenCalledWith(["under3", "teen"]);
+    expect(to.setOccasion).toHaveBeenCalledWith("birthday");
+    expect(to.setOccasionDate).toHaveBeenCalledWith("2027-05-02");
     expect(to.setFlexibleDates).toHaveBeenCalledWith(true);
     expect(to.setStay).toHaveBeenCalledWith(STAY);
     expect(to.setGeneratedItinerary).toHaveBeenCalledWith(itinerary);
@@ -98,6 +104,8 @@ describe("applyDraft", () => {
       arrival: "evening",
       departure: "morning",
       childrenAges: ["under3", "teen"],
+      occasion: "birthday",
+      occasionDate: "2027-05-02",
       flexibleDates: true,
       stay: STAY,
     });
@@ -128,12 +136,14 @@ describe("applyDraft", () => {
     expect(to.setMustDos).not.toHaveBeenCalled();
     expect(to.setTripIntent).not.toHaveBeenCalled();
     expect(to.setChildrenAges).not.toHaveBeenCalled();
+    expect(to.setOccasion).not.toHaveBeenCalled();
+    expect(to.setOccasionDate).not.toHaveBeenCalled();
     expect(to.setFlexibleDates).not.toHaveBeenCalled();
     expect(to.setStay).not.toHaveBeenCalled();
     expect(to.setDietary).toHaveBeenCalledWith([]);
     const entry = to.registerRestore.mock.calls[0][0];
     expect(entry).toMatchObject({ travelStyle: "classic", dietary: [] });
-    for (const lacking of ["anchors", "mustDos", "tripIntent", "childrenAges", "flexibleDates", "stay"]) expect(entry).not.toHaveProperty(lacking);
+    for (const lacking of ["anchors", "mustDos", "tripIntent", "childrenAges", "occasion", "occasionDate", "flexibleDates", "stay"]) expect(entry).not.toHaveProperty(lacking);
   });
 
   it("leaves out a stored stay that isn't one", () => {
@@ -183,6 +193,8 @@ describe("applyKeptPlan", () => {
     expect(to.setDietary).toHaveBeenCalledWith(["vegan"]);
     expect(to.setStay).toHaveBeenCalledWith(STAY);
     expect(to.setChildrenAges).toHaveBeenCalledWith([]);
+    expect(to.setOccasion).toHaveBeenCalledWith(null);
+    expect(to.setOccasionDate).toHaveBeenCalledWith(null);
     expect(to.setGeneratedItinerary).toHaveBeenCalledWith(itinerary);
     expect(to.registerRestore).toHaveBeenCalledWith({
       destination: "Lisbon, Portugal",
@@ -201,6 +213,8 @@ describe("applyKeptPlan", () => {
       arrival: null,
       departure: null,
       childrenAges: [],
+      occasion: null,
+      occasionDate: null,
       flexibleDates: true,
       stay: STAY,
     });

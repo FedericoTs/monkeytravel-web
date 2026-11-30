@@ -197,6 +197,21 @@
         "teen": "Teens",
         "hint": "You can pick more than one. Each day will fit their ages."
       },
+      "occasion": {
+        "label": "A special trip?",
+        "optional": "(optional)",
+        "honeymoon": "Honeymoon",
+        "anniversary": "Anniversary",
+        "birthday": "Birthday",
+        "day": "On which day?",
+        "anyDay": "Let the plan choose",
+        "dayOption": "Day {n}, {date}",
+        "hint": {
+          "honeymoon": "Unhurried days for the two of you, a sunset at a fine view, and one dinner to remember, booked ahead.",
+          "anniversary": "That evening: a sunset at a fine view, then dinner at a celebrated table, booked ahead.",
+          "birthday": "That evening: a celebration dinner somewhere memorable, booked ahead, and the one thing they'd love most."
+        }
+      },
       "destinationLabel": "Destination",
       "travelDatesLabel": "Travel dates",
       "checkin": "CHECK-IN",
