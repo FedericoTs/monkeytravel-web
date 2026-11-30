@@ -9,6 +9,7 @@
  * Plans written whole and then mended had a full day with no dinner in 1 long plan in 6, and a three-hour hole in
  * 3 in 4; here a meal is placed whenever its place serves it then, and free time is filled before the plan is shown.
  */
+import tzlookup from "tz-lookup";
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { foldText } from "@/lib/ai/destination-key";
 import { dinnerHours } from "@/lib/ai/meal-hours";
@@ -16,6 +17,7 @@ import { hoursOn, knownClosingFor, shutBy } from "@/lib/ai/known-closings";
 import { closedOn } from "@/lib/ai/long-closures";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
 import { addIsoDays } from "@/lib/dates/iso-date";
+import { sunTimes } from "@/lib/sky/sun";
 import { determineTimeSlot } from "@/lib/utils/activity-id";
 import type { OutlineDay } from "@/lib/ai/trip-outline";
 import type { Activity, ItineraryDay, TripCreationParams } from "@/types";
@@ -433,6 +435,33 @@ export function servesOn(place: PlaceFacts | null, meal: "lunch" | "dinner", des
 /** A visit this long through midday has lunch there (as lib/ai/lunches.ts reads a day with one long visit). */
 const LUNCH_THERE_MINUTES = 240;
 
+/** Places seen outdoors, in daylight: a park, a garden, a beach, a view. */
+const OUTDOORS: ReadonlySet<PlaceKind> = new Set<PlaceKind>(["park", "garden", "beach", "viewpoint"]);
+/** An outdoor visit ends by this long after sunset: dusk. */
+const DUSK_MINUTES = 15;
+/** An evening place seen outdoors (a sunset view) ends by this long after sunset: the blue hour. */
+const AFTERGLOW_MINUTES = 45;
+
+/** When the sun sets at a point on a date, in minutes after local midnight; null where it can't be told. */
+export function sunsetAt(at: Point | null, date: string): number | null {
+  if (!at) return null;
+  try {
+    return sunTimes(date, at.lat, at.lng, tzlookup(at.lat, at.lng)).sunset;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Hours that end by dusk for a place seen outdoors: Yoyogi Park was planned 16:20-17:20 in a Tokyo December, dark
+ * from 16:30. An evening one (a sunset view, a park the model calls best at sunset) ends by the blue hour instead:
+ * held to a late dinner, Park Güell went 18:00-19:30 with sunset at 17:25.
+ */
+function daylit(place: PlaceFacts, hours: { open: number; close: number }, sunset: number | null): { open: number; close: number } {
+  if (!OUTDOORS.has(place.kind) || sunset === null) return hours;
+  return { open: hours.open, close: Math.min(hours.close, sunset + (place.evening ? AFTERGLOW_MINUTES : DUSK_MINUTES)) };
+}
+
 interface Slot {
   place: PlaceFacts;
   start: number;
@@ -487,9 +516,12 @@ export function scheduleDay(input: {
   // Sights end in time for dinner, and the day ends by its end.
   const lastEnd = Math.min(window.end, dinner ? dinnerAt.from - 15 : window.end);
   // An evening place ends by the dinner hour, as late as its hours let it (dusk, much of the year): Hongdae at 09:30
-  // and a night view at 11:00 were the least travel. One that can't end by then goes after dinner (eveningAfter).
+  // and a night view at 11:00 were the least travel. One that can't end by then goes after dinner (below).
   const eveningBy = window.dinner ? Math.min(lastEnd, dinnerAt.from - 15) : lastEnd;
-  const held = (place: PlaceFacts, hours: { open: number; close: number }) => {
+  // Any other place seen outdoors ends by dusk.
+  const sunset = sunsetAt(anchor, date);
+  const held = (place: PlaceFacts, own: { open: number; close: number }) => {
+    const hours = daylit(place, own, sunset);
     if (!place.evening) return hours;
     // Left in time to reach dinner at its hour, on a five-minute mark.
     const by = Math.floor(Math.min(hours.close, eveningBy, dinner ? dinnerAt.from - travelMinutes(place, dinner) : eveningBy) / 5) * 5;
@@ -597,7 +629,7 @@ export function scheduleDay(input: {
   }
   for (const name of best.skipped) left.push({ name, why: "no room" });
   for (const { place } of open.slice(6)) left.push({ name: place.name, why: "no room" });
-  return { slots: fillFreeTime(best.slots, input.spares, input.taken, destination, date, window, input.from ?? null), left };
+  return { slots: fillFreeTime(best.slots, input.spares, input.taken, destination, date, window, input.from ?? null, sunset), left };
 }
 
 /**
@@ -640,7 +672,16 @@ export function tradedDays(days: OutlineDay[], facts: DayFacts[], params: TripCr
  * stretch between two stops, and the morning before the first one, from where the day starts. An evening spare goes
  * at the end of the stretch before dinner, and what it leaves free before it is filled the same way.
  */
-function fillFreeTime(slots: Slot[], spares: PlaceFacts[], taken: string[], destination: string, date: string, window: DayWindow, from: Point | null): Slot[] {
+function fillFreeTime(
+  slots: Slot[],
+  spares: PlaceFacts[],
+  taken: string[],
+  destination: string,
+  date: string,
+  window: DayWindow,
+  from: Point | null,
+  sunset: number | null
+): Slot[] {
   const out = [...slots].sort((a, b) => a.start - b.start);
   if (!window.visits) return out;
   const usable = spares.filter((s) => !taken.some((t) => samePlace(t, s.name)));
@@ -655,8 +696,9 @@ function fillFreeTime(slots: Slot[], spares: PlaceFacts[], taken: string[], dest
       if (used.has(s.name)) continue;
       // An evening spare (a night view, a nightlife street) takes only the stretch before dinner, as late as it fits.
       if (s.evening && next.meal !== "dinner") continue;
-      const hours = hoursOnDate(s, destination, date);
-      if (!hours) continue;
+      const own = hoursOnDate(s, destination, date);
+      if (!own) continue;
+      const hours = daylit(s, own, sunset);
       const earliest = up5(Math.max(free + travelMinutes(at, s), hours.open));
       const latest = Math.floor((Math.min(hours.close, next.start - travelMinutes(s, next.place)) - s.minutes) / 5) * 5;
       const start = s.evening ? Math.max(earliest, latest) : earliest;
