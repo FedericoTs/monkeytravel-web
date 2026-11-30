@@ -406,13 +406,18 @@ export function hoursOnDate(place: PlaceFacts, destination: string, date: string
 }
 
 /**
- * Whether a meal can be had at a place on a date: it serves that meal and isn't shut that day. A restaurant's hours
- * are often its lunch service alone, so they aren't held against a dinner; the meal steps after the plan
+ * Whether a meal can be had at a place on a date: it serves that meal, isn't shut that day, and is open for it by its
+ * own hours: lunch where it opens by the lunch hour's last start (a night spot opening at 16:00 isn't), dinner at a
+ * café still open an hour into the dinner hour (a day café shut at 18:00 isn't). A restaurant's hours are often its
+ * lunch service alone, so its closing time isn't held against a dinner; the meal steps after the plan
  * (lib/ai/lunches.ts, lib/ai/dinners.ts) find another place for a meal left out here.
  */
 export function servesOn(place: PlaceFacts | null, meal: "lunch" | "dinner", destination: string, date: string): place is PlaceFacts {
   if (!place || !(place.serves === "both" || place.serves === meal)) return false;
-  return hoursOnDate(place, destination, date) !== null;
+  const hours = hoursOnDate(place, destination, date);
+  if (!hours) return false;
+  if (meal === "lunch") return hours.open <= lunchHours(place).by;
+  return place.kind !== "cafe" || hours.close >= dinnerHours(place).from + 60;
 }
 
 /** A visit this long through midday has lunch there (as lib/ai/lunches.ts reads a day with one long visit). */
@@ -482,7 +487,8 @@ export function scheduleDay(input: {
     let moved = 0;
     const eat = (place: PlaceFacts, hours: { from: number; by: number }, minutes: number, meal: "lunch" | "dinner") => {
       const go = travelMinutes(at, place);
-      const start = up5(Math.max(t + go, hours.from));
+      // Not before the place opens that day: a dinner place opening at 19:00 isn't sat at 18:30.
+      const start = up5(Math.max(t + go, hours.from, hoursOnDate(place, destination, date)?.open ?? 0));
       if (start > hours.by) return false;
       moved += go;
       slots.push({ place, start, minutes, meal });
