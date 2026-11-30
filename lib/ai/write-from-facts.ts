@@ -130,8 +130,9 @@ export async function* writeFromFacts(
           destination: params.destination,
           window,
           visits,
-          lunch: mealPlace(factsFor(answer.facts, day.lunch), answer.facts.spareMeals, "lunch", params.destination, date, taken),
-          dinner: mealPlace(factsFor(answer.facts, day.dinner), answer.facts.spareMeals, "dinner", params.destination, date, taken),
+          // A stand-in takes a meal the outline gave the day, never one it left out (the traveller isn't there then).
+          lunch: day.lunch ? mealPlace(factsFor(answer.facts, day.lunch), answer.facts.spareMeals, "lunch", params.destination, date, taken) : null,
+          dinner: day.dinner ? mealPlace(factsFor(answer.facts, day.dinner), answer.facts.spareMeals, "dinner", params.destination, date, taken) : null,
           spares: answer.facts.spares,
           taken,
           from,

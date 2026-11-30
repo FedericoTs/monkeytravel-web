@@ -131,6 +131,11 @@ export function dayFactsQuestion(
     "",
     "For each of them give the facts asked, true of that place: its own pin (not the city's), what kind of place it is, how long a visit usually takes, its usual opening hours on this day and the weekdays it is shut, for a place to eat the meals it serves, what one person pays, whether to book ahead and its address. Name each exactly as listed and leave none out.",
     `Then add two spare sights (spare: true) near ${day.area} that suit the trip and are open on ${WEEKDAYS[weekdayOf(date)]}: places a traveller could add in free time, not places to eat.`,
+    // A meal place shut that day is left out of the day (mealPlace), and the lunch step after skips a trip's first and
+    // last days: a stand-in is asked every time, as "only if it's shut" was skipped about half the time.
+    day.lunch || day.dinner
+      ? `And for each meal listed above, add one other place to eat for it (spare: true), open for that meal on ${WEEKDAYS[weekdayOf(date)]} and near ${day.area}: a stand-in in case the listed one is shut or doesn't serve it.`
+      : "",
     elsewhere.length ? `A spare sight is never one of these, planned on the trip's other days: ${elsewhere.join("; ")}.` : "",
     withTrip
       ? "Also describe the destination (trip): what it is, what it is best for, its usual weather on these dates in words only, three or four highlights of the trip, and what to pack."
