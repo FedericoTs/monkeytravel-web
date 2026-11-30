@@ -39,7 +39,7 @@ All three are one missing primitive: **the app cannot accept user-owned state.**
 **Core rule: the LLM never does global constraint satisfaction.** LLMs are unreliable at it and it's unverifiable. Deterministic TypeScript owns the constraints; the LLM only fills bounded, well-specified gaps.
 
 ```
-anchors[] ──(deterministic segmentation)──► segments[] ──(per-segment LLM, parallel)──► merged itinerary
+anchors[] ──(deterministic segmentation)──► segments[] ──(per-segment LLM, in order)──► merged itinerary
                                                                                           │
                                               deterministic validation ◄─────────────────┘
                                               (anchors intact, geography sane, dates exact)
@@ -92,7 +92,7 @@ export function validateMergedItinerary(days, anchors): ValidationIssue[]
 `/api/ai/generate` (+ stream): new branch beside `isMultiCity`:
 1. `validateAnchors` (strict ISO dates, within range, ≤10, no two all-day anchors same day).
 2. `segmentTrip` → segments + anchor days.
-3. Per-segment generation in parallel (reuse multi-city executor). Segment prompt additions:
+3. Per-segment generation, one segment after another: a segment is the same destination on other days, so each is told the places the earlier ones hold. Segment prompt additions:
    - "The traveller starts this segment near **{startNear}**."
    - "**HARD CONSTRAINT:** the final day must end within easy evening reach of **{mustEndNear}** — they have *{next anchor title}* there the next {slot}."
    - Segment-scoped preferences ("dedicate one day to wine & food culture").
