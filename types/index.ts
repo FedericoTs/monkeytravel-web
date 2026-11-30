@@ -579,8 +579,9 @@ export interface TripCreationParams {
    * Constraint-aware planning (F1, docs/CONSTRAINT_PLANNER_PLAN.md). When
    * present with ≥1 anchor, /api/ai/generate routes to the anchored planner
    * (lib/ai/anchored): deterministic segmentation around the anchors →
-   * per-segment parallel generation → deterministic merge. Absent ⇒ existing
-   * paths (full back-compat). Mutually exclusive with `destinations` in v1.
+   * per-segment generation, in the trip's order → deterministic merge.
+   * Absent ⇒ existing paths (full back-compat). Mutually exclusive with
+   * `destinations` in v1.
    */
   anchors?: TripAnchor[];
   // Profile-based preferences (fetched automatically from user profile)
