@@ -6,7 +6,9 @@ import type { TripCreationParams } from "@/types";
 let answer = "";
 const prompts: string[] = [];
 // What the outline's model was set up with: its answer's shape (responseSchema) among it.
-const configs: Array<{ generationConfig?: { responseSchema?: { properties: { days: { items: { required: string[] } } } } } }> = [];
+const configs: Array<{
+  generationConfig?: { responseSchema?: { properties: { days: { items: { required: string[]; properties: { places: { description: string } } } } } } };
+}> = [];
 vi.mock("@/lib/ai/genai-compat", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/ai/genai-compat")>();
   return {
@@ -64,6 +66,15 @@ describe("generateTripOutline", () => {
     );
     expect(configs.at(-1)?.generationConfig?.responseSchema?.properties.days.items.required).toEqual(
       expect.arrayContaining(["lunch", "dinner"])
+    );
+  });
+
+  // Seen live: a falafel shop listed among a day's places was eaten at 11:00, then the day's lunch at 12:30.
+  it("builds a day around sights and experiences, its meals named on their own, a must-do place to eat aside", async () => {
+    answer = JSON.stringify({ days: [day(1, ["a"]), day(2, ["b"]), day(3, ["c"])] });
+    await generateTripOutline(params, 3);
+    expect(configs.at(-1)?.generationConfig?.responseSchema?.properties.days.items.properties.places.description).toContain(
+      "Not a restaurant or café to eat at unless it is a must-do: the day's lunch and dinner are named on their own."
     );
   });
 

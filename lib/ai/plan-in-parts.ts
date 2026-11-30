@@ -46,14 +46,15 @@ interface PartRun {
 
 /**
  * What became of the meals an outline gave the days the traveller is there for, in a trip written from facts
- * (lib/ai/write-from-facts.ts): eaten at the listed place, at a stand-in, lost (no place open for it), or not placed
- * (a place, and no room in the day).
+ * (lib/ai/write-from-facts.ts): eaten at the listed place, at a stand-in, lost (no place open for it), not placed
+ * (a place, and no room in the day), or at a place to eat the day listed among its places.
  */
 export interface MealOutcomes {
   listed: number;
   stand_in: number;
   lost: number;
   unplaced: number;
+  from_places: number;
 }
 
 export type PartsYield =
