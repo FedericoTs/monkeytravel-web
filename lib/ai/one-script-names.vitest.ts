@@ -52,6 +52,10 @@ describe("a name with two writing systems in one word", () => {
     expect(gluedNames(plan(["Green波 Restaurant", "Queen Victoria Market"], ["Green波 Restaurant"]).days)).toEqual(["Green波 Restaurant"]);
     expect(gluedNames([{ activities: [null, { name: 3 }, { name: "Nam대mun" }] }])).toEqual(["Nam대mun"]);
   });
+
+  it("isn't asked about on a fixed plan: its name is the traveller's own words", () => {
+    expect(gluedNames([{ activities: [{ name: "Dinner at 鮨Saito", locked: true }, { name: "Green波 Restaurant" }] }])).toEqual(["Green波 Restaurant"]);
+  });
 });
 
 describe("an answer that may stand in for it", () => {
@@ -94,6 +98,15 @@ describe("the plan with the usual names", () => {
     ]);
     expect(after[1]).toBe(before.days[1]);
     expect(after[0].activities[0].start_time).toBe("10:00");
+  });
+
+  it("leaves a fixed plan under that name as the traveller wrote it", () => {
+    const fixed = { name: "Green波 Restaurant", start_time: "20:00", locked: true };
+    const days = [{ day_number: 1, activities: [{ name: "Green波 Restaurant", start_time: "13:00" }, fixed] }, { day_number: 2, activities: [fixed] }];
+    const after = withNames(days, new Map([["Green波 Restaurant", "Green Wave Restaurant"]]));
+    expect(after[0].activities.map((a) => a.name)).toEqual(["Green Wave Restaurant", "Green波 Restaurant"]);
+    expect(after[0].activities[1]).toBe(fixed);
+    expect(after[1]).toBe(days[1]);
   });
 
   it("asks nothing when no name is glued", async () => {

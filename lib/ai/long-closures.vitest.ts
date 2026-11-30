@@ -121,6 +121,17 @@ describe("taking it out of a plan", () => {
     expect(itinerary.destination).toBe(before.destination);
   });
 
+  it("leaves a fixed plan at the place: it is the traveller's own", () => {
+    const fixed = { name: "Centre Pompidou, the library entrance", locked: true };
+    const before = { days: [{ day_number: 1, activities: [{ name: "Centre Pompidou" }, fixed, { name: "Le Georges" }] }] };
+    const { itinerary, removed } = withoutLongClosures(before, paris);
+    expect(removed).toBe(1);
+    expect(itinerary.days[0].activities).toEqual([fixed, { name: "Le Georges" }]);
+    // A plan whose only stop there is fixed is the same plan.
+    const only = { days: [{ day_number: 1, activities: [fixed] }] };
+    expect(withoutLongClosures(only, paris)).toEqual({ itinerary: only, removed: 0 });
+  });
+
   it("is the same plan for a trip nothing covers", () => {
     const before = plan();
     expect(withoutLongClosures(before, { ...paris, startDate: "2030-03-01", endDate: "2030-03-04" })).toEqual({ itinerary: before, removed: 0 });
