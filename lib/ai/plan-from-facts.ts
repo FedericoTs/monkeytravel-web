@@ -210,14 +210,20 @@ export function readDayFacts(raw: unknown, day: OutlineDay): DayFacts {
   const places = new Map<string, PlaceFacts>();
   const spares: PlaceFacts[] = [];
   const spareMeals: PlaceFacts[] = [];
+  // A name holding another ("Armando al Pantheon" holds "Pantheon") is matched exactly first, and a place to eat only
+  // to the day's meals, a sight only to its places: else a restaurant's facts were taken for the sight's.
+  const meals = [day.lunch ?? "", day.dinner ?? ""].filter((n) => n.trim() !== "");
   for (const item of Array.isArray(o.places) ? o.places : []) {
     const place = readPlace(item);
     if (!place) continue;
     const isSpare = (item as { spare?: unknown }).spare === true;
-    const named = listed.find((n) => samePlace(n, place.name));
     const eats = place.kind === "restaurant" || place.kind === "cafe";
-    if (named && !isSpare) places.set(key(named), { ...place, name: named });
-    else if (isSpare && !named) (eats ? spareMeals : spares).push(place);
+    const named =
+      listed.find((n) => key(n) === key(place.name)) ?? (eats ? meals : day.places).find((n) => samePlace(n, place.name));
+    if (named && !isSpare) {
+      // The first answer for a listed name stays.
+      if (!places.has(key(named))) places.set(key(named), { ...place, name: named });
+    } else if (isSpare && !named) (eats ? spareMeals : spares).push(place);
   }
   const t = o.trip && typeof o.trip === "object" ? (o.trip as Record<string, unknown>) : null;
   const list = (value: unknown, max: number, count: number) => (Array.isArray(value) ? value.map((w) => text(w, max)).filter(Boolean).slice(0, count) : []);
@@ -359,7 +365,8 @@ export function lunchHours(at: Point | null): { from: number; by: number } {
 
 /** A place's hours on a date: the checked list's first, else the answer's; null when it is shut that day. */
 export function hoursOnDate(place: PlaceFacts, destination: string, date: string): { open: number; close: number } | null {
-  const entry = knownClosingFor(place.name, destination);
+  // The checked list is of sights: a place to eat is never the one it is named after ("Armando al Pantheon").
+  const entry = place.kind === "restaurant" || place.kind === "cafe" ? null : knownClosingFor(place.name, destination);
   if (entry) {
     if (shutBy(entry, date)) return null;
     const h = hoursOn(entry, date);
