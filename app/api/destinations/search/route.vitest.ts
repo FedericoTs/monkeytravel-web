@@ -146,6 +146,44 @@ describe("a place named exactly what was typed", () => {
   });
 });
 
+// The city table also finds a place by its other names: Koror in Palau was "Little Tokyo", and a town near Venice, Italy
+// lists "Venice" among its names. Typing a famous name offered those beside the place itself.
+describe("a place found only by another of its names", () => {
+  const city = (id: number, name: string, country_code: string, population: number, ascii_name?: string) => ({ id, name, ascii_name, country_code, latitude: 0, longitude: 0, population });
+
+  it("is left out when what was typed has its own place", async () => {
+    s.geo = [city(21, "Tokyo", "JP", 9733276), city(22, "Nishi-Tokyo-shi", "JP", 207388), city(23, "Koror Town", "PW", 12676), city(24, "Tsukiji", "JP", 8268)];
+    expect((await search("Tokyo")).found).toEqual(["Tokyo, Japan", "Nishi-Tokyo-shi, Japan"]);
+    s.geo = [city(25, "New York City", "US", 8804190), city(26, "Buffalo", "US", 258071), city(27, "East New York", "US", 173198), city(28, "Albany", "US", 101228)];
+    expect((await search("new york")).found).toEqual(["New York City, United States", "East New York, United States"]);
+  });
+
+  it("is left out beside a curated place whose name starts with what was typed, even half typed", async () => {
+    s.geo = [city(31, "Venice", "US", 40885), city(32, "Dayton", "US", 135512), city(33, "Venice Gardens", "US", 7104)];
+    expect((await search("Venice")).found).toEqual(["Venice, Italy", "Venice, United States", "Venice Gardens, United States"]);
+    s.geo = [city(32, "Dayton", "US", 135512)];
+    expect((await search("Veni")).found).toEqual(["Venice, Italy"]);
+  });
+
+  it("still finds a city by its former or local name when nothing goes by that name", async () => {
+    s.geo = [city(41, "Ho Chi Minh City", "VN", 8993082)];
+    expect((await search("Saigon")).found).toEqual(["Ho Chi Minh City, Vietnam"]);
+    // A town with the word inside its name, not first, isn't the place typed, however big.
+    s.geo = [city(42, "Prague", "CZ", 1165581), city(43, "Nova Praha", "UA", 60000)];
+    expect((await search("praha")).found).toEqual(["Prague, Czech Republic", "Nova Praha, Ukraine"]);
+  });
+
+  it("counts a small town of that name as no reason to drop the city meant", async () => {
+    s.geo = [city(44, "Ho Chi Minh City", "VN", 8993082), city(45, "Saigon", "PH", 4000)];
+    expect((await search("Saigon")).found).toEqual(["Ho Chi Minh City, Vietnam", "Saigon, Philippines"]);
+  });
+
+  it("reads the plain-letters name too: \"lodz\" is Łódź's own name", async () => {
+    s.geo = [city(51, "Łódź", "PL", 672185, "Lodz"), city(52, "Zgierz", "PL", 56000)];
+    expect((await search("lodz")).found).toEqual(["Łódź, Poland"]);
+  });
+});
+
 describe("when the list can't be read", () => {
   it("answers what the other searches found", async () => {
     s.listError = { code: "57014", message: "timeout" };

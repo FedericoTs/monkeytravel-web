@@ -331,6 +331,12 @@ export async function POST(request: NextRequest) {
       return 0;
     });
 
+    // What was typed, as the city table reads it, and whether it has its own place: a curated one whose name starts
+    // with it, or (below) a city of some size whose own name does.
+    const typedName = normalizeForGeo(searchTerm);
+    let placeTyped = predictions.some((p) => normalizeForGeo(p.mainText).startsWith(typedName));
+    // City table places found only by another of their names, never by their own.
+    const byOtherName = new Set<string>();
     // Each city table place's population, for the place typed by its name below.
     const cityPopulation = new Map<string, number>();
     // GEO_CITIES LAYER — broaden with the population-ranked GeoNames table
@@ -354,6 +360,7 @@ export async function POST(request: NextRequest) {
             for (const g of geo as Array<{
               id: number;
               name: string;
+              ascii_name?: string | null;
               country_code: string;
               latitude: number | null;
               longitude: number | null;
@@ -365,6 +372,9 @@ export async function POST(request: NextRequest) {
               if (seen.has(key)) continue;
               seen.add(key);
               cityPopulation.set(`geo_${g.id}`, g.population ?? 0);
+              const own = [g.name, g.ascii_name ?? ""].map(normalizeForGeo);
+              if (!own.some((n) => n.includes(nq))) byOtherName.add(`geo_${g.id}`);
+              else if ((g.population ?? 0) >= EXACT_NAME_MIN_POPULATION && own.some((n) => n.startsWith(nq))) placeTyped = true;
               predictions.push({
                 placeId: `geo_${g.id}`,
                 mainText: g.name,
@@ -390,11 +400,17 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // A place the city table found only by another of its names is left out when what was typed has its own place:
+    // "Tokyo" offered Koror in Palau (once "Little Tokyo"), "Rome" Lomé, "Venice" Dayton, "New York" Buffalo and
+    // Albany. A former or local name still finds its city when nothing goes by it ("Saigon", "Praha").
+    if (placeTyped && byOtherName.size > 0) {
+      predictions.splice(0, predictions.length, ...predictions.filter((p) => !byOtherName.has(p.placeId)));
+    }
+
     // A place named exactly what was typed goes first: "Nice" is Nice, not Venice, which only contains the letters,
     // and "Bath" is Bath, not the bigger Bathinda. Enter takes the first row, so it must be the place typed. A city
     // from the city table has to be a city of some size to go first, so a country typed as the destination ("Mexico")
     // keeps its curated places ahead of a town of that name. The rest keep their order.
-    const typedName = normalizeForGeo(searchTerm);
     const namedAsTyped = (p: LocalDestinationPrediction) =>
       normalizeForGeo(p.mainText) === typedName &&
       (!p.placeId.startsWith("geo_") || (cityPopulation.get(p.placeId) ?? 0) >= EXACT_NAME_MIN_POPULATION);
