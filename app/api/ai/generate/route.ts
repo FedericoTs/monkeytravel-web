@@ -33,7 +33,7 @@ import { planChecks } from "@/lib/ai/plan-checks";
 import { keepInsideHours } from "@/lib/ai/visit-hours";
 import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
-import { askForReplacements, repeatedRestaurants, withReplacements } from "@/lib/ai/repeated-meals";
+import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
@@ -306,11 +306,21 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     itinerary = { ...itinerary, days: inHours.days };
 
     // A full day the plan left without dinner gets one (lib/ai/dinners.ts), a
-    // restaurant named again on a later day gets another (lib/ai/repeated-meals.ts),
+    // restaurant named again on a later day gets another, and so does a meal
+    // priced past the trip's budget unless the traveller asked for fine dining,
+    // named the place, or it is the special trip's evening (lib/ai/repeated-meals.ts),
     // and a sight visited again on another day another of its kind
     // (lib/ai/repeated-sights.ts): all asked at once, the dinners put in first.
+    // Every price is in US dollars first, so each meal is read against the budget
+    // (lib/ai/plan-currency.ts); the conversion below takes what comes in later.
+    await inPlanCurrency(itinerary);
     const dinnersWanted = daysWithoutDinner(itinerary.days, params.destination, eatsEarly(params));
-    const repeatsWanted = repeatedRestaurants(itinerary.days, params.destination);
+    const { repeats: repeatsWanted, priced: pricedWanted } = mealsToReplace(itinerary.days, params.destination, {
+      budgetTier: params.budgetTier,
+      requirements: params.requirements,
+      keep: { dates: params.occasion ? [params.occasion.date] : [], asked: named },
+    });
+    const mealsWanted = [...repeatsWanted, ...pricedWanted];
     const sightsWanted = repeatedSights(itinerary.days, params.destination, named);
     const mealOptions = {
       budgetTier: params.budgetTier,
@@ -320,12 +330,12 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     };
     const [dinnersAsked, repeatsAsked, sightsAsked] = await Promise.all([
       askForDinners(dinnersWanted, mealOptions),
-      askForReplacements(repeatsWanted, mealOptions),
+      askForReplacements(mealsWanted, mealOptions),
       askForSights(sightsWanted, { language: userLanguage, taken: sightNames(itinerary.days) }),
     ]);
     const dinners = withDinners(itinerary.days, dinnersWanted, dinnersAsked.answer);
     itinerary = { ...itinerary, days: dinners.days };
-    const repeats = withReplacements(itinerary.days, repeatsWanted, repeatsAsked.answer);
+    const repeats = withReplacements(itinerary.days, mealsWanted, repeatsAsked.answer);
     itinerary = { ...itinerary, days: repeats.days };
     const sights = withSightReplacements(itinerary.days, sightsWanted, sightsAsked.answer);
     itinerary = { ...itinerary, days: sights.days };
@@ -429,7 +439,13 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
           : {}),
         // The plan's own dinners moved to the local hour.
         ...(atHour.moved > 0 ? { dinners_at_hour: atHour.moved } : {}),
-        ...(repeatsWanted.length > 0 ? { repeated_restaurants: { found: repeatsWanted.length, replaced: repeats.replaced } } : {}),
+        ...(repeatsWanted.length > 0
+          ? { repeated_restaurants: { found: repeatsWanted.length, replaced: repeats.done.filter((w) => w.why !== "over_budget").length } }
+          : {}),
+        // Meals priced past the trip's budget, and how many got another.
+        ...(pricedWanted.length > 0
+          ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
+          : {}),
         // Sights visited again on another day, and how many got another place.
         ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
         // Stops on a day they're shut before and after the closing step, as the stream logs them.
