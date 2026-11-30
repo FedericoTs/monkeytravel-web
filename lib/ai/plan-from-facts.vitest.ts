@@ -400,6 +400,38 @@ describe("a day put in time", () => {
     expect(slots(out)[0]).toMatchObject({ name: "Musée des Arts et Métiers", spare: true, start: H(10) });
   });
 
+  // Seen on London weeks: after a 10:00 museum, the next would start at 12:05 and run through lunch, so every order
+  // dropped it ("no room") and spare sights filled an afternoon it fit in. Greenwich lost two places the same way.
+  it("has lunch before a visit that would run through lunchtime, and the visit after it", () => {
+    const museum = (name: string, closes: number) => place(name, { kind: "museum", minutes: 120, opens: H(10), closes });
+    const visits = [museum("Museo di Storia Naturale", H(17, 50)), museum("Museo della Scienza", H(18)), museum("Museo delle Arti", H(17, 45))];
+    const out = scheduleDay({ ...base, visits, taken: [] });
+    const list = slots(out);
+    expect(out.left).toEqual([]);
+    expect(list.filter((x) => !x.meal).map((x) => x.name).sort()).toEqual(visits.map((v) => v.name).sort());
+    expect(list.find((x) => x.meal === "lunch")).toMatchObject({ start: H(12, 30) });
+    expect(noOverlap(list)).toBe(true);
+    expect(list.every((x) => x.end <= (x.meal ? 24 * 60 : visits.find((v) => v.name === x.name)!.closes))).toBe(true);
+  });
+
+  it("orders the day's visits for the least travel: two neighbours together, the far one before or after", () => {
+    const near = place("Piazza Vicina", { ...ROME });
+    const far = place("Villa Lontana", { lat: 41.94, lng: 12.4769 });
+    const next = place("Chiesa Accanto", { lat: 41.8995, lng: 12.4769 });
+    const names = slots(scheduleDay({ ...base, lunch: null, dinner: null, visits: [near, far, next], taken: [] })).map((x) => x.name);
+    expect(Math.abs(names.indexOf("Piazza Vicina") - names.indexOf("Chiesa Accanto"))).toBe(1);
+  });
+
+  it("lets a visit of four hours or more fill midday, lunch had there, rather than leave it out", () => {
+    const park = place("Parco dei Divertimenti", { kind: "activity", minutes: 300, opens: H(9), closes: H(19) });
+    const out = scheduleDay({ ...base, visits: [park], taken: [] });
+    const list = slots(out);
+    expect(out.left).toEqual([]);
+    expect(list.find((x) => x.name === "Parco dei Divertimenti")).toMatchObject({ start: H(9, 30), end: H(14, 30) });
+    expect(list.some((x) => x.meal === "lunch")).toBe(false);
+    expect(list.find((x) => x.meal === "dinner")).toMatchObject({ start: H(19, 30) });
+  });
+
   it("keeps a place on the checked list to the list's hours, not the answer's", () => {
     const borghese = place("Galleria Borghese", { minutes: 120, opens: H(14), closes: H(19) });
     const list = slots(scheduleDay({ ...base, visits: [borghese], taken: [] }));
