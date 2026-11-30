@@ -59,20 +59,21 @@ const town = (n: number, lat: number, lng: number) => [
   stop("19:00", `Dinner ${n}`, "restaurant", lat - 0.002, lng, "Bangkok", 90),
 ];
 let withTrip = true;
+// The day out on the last day instead of the third (the outline puts days further out last).
+let lastDayTrip = false;
+const maeklong = () => [
+  stop("09:30", "Maeklong Railway Market", "market", 13.4083, 100.0006, "Samut Songkhram"),
+  stop("12:30", "Mae Klong Boat Noodle", "restaurant", 13.41, 99.999, "Samut Songkhram"),
+  stop("19:00", "Err Urban Local Thai", "restaurant", 13.7445, 100.493, "Bangkok", 90),
+];
 const plan = () => ({
   destination: { name: "Bangkok", country: "Thailand" },
   days: [
     town(1, 13.7465, 100.4913),
     town(2, 13.7454, 100.5341),
-    withTrip
-      ? [
-          stop("09:30", "Maeklong Railway Market", "market", 13.4083, 100.0006, "Samut Songkhram"),
-          stop("12:30", "Mae Klong Boat Noodle", "restaurant", 13.41, 99.999, "Samut Songkhram"),
-          stop("19:00", "Err Urban Local Thai", "restaurant", 13.7445, 100.493, "Bangkok", 90),
-        ]
-      : town(3, 13.73, 100.54),
+    withTrip && !lastDayTrip ? maeklong() : town(3, 13.73, 100.54),
     town(4, 13.7307, 100.54),
-    town(5, 13.7999, 100.55),
+    lastDayTrip ? maeklong() : town(5, 13.7999, 100.55),
   ].map((activities, i) => ({ day_number: i + 1, date: `2027-02-0${1 + i}`, theme: "t", activities })),
 });
 vi.mock("@/lib/gemini", () => ({
@@ -94,12 +95,12 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
 
 const { POST } = await import("./route");
 
-const complete = async () => {
+const complete = async (extra: Record<string, unknown> = {}) => {
   const res = await POST(
     new NextRequest("http://localhost/api/ai/generate/stream", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ destination: "Bangkok, Thailand", startDate: "2027-02-01", endDate: "2027-02-05", vibes: ["cultural"] }),
+      body: JSON.stringify({ destination: "Bangkok, Thailand", startDate: "2027-02-01", endDate: "2027-02-05", vibes: ["cultural"], ...extra }),
     })
   );
   const events = (await res.text()).split("\n\n").filter(Boolean);
@@ -115,6 +116,7 @@ const loggedRow = async () => {
 beforeEach(() => {
   logged.length = 0;
   withTrip = true;
+  lastDayTrip = false;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -130,6 +132,14 @@ describe("a plan with a day trip far from the base", () => {
     ]);
     expect(days.filter((_, i) => i !== 2).every((d) => d.activities.every((a) => a.type !== "transport"))).toBe(true);
     expect((await loggedRow()).day_trips).toEqual({ found: 1, added: 1 });
+  });
+
+  it("on the last day too, unless they leave that day at a time they gave", async () => {
+    lastDayTrip = true;
+    const rides = (days: Array<{ activities: Array<{ type: string }> }>) => days[4].activities.filter((a) => a.type === "transport").length;
+    expect(rides(await complete())).toBe(2);
+    logged.length = 0;
+    expect(rides(await complete({ departure: "evening" }))).toBe(0);
   });
 
   it("logs nothing of day trips when the plan has none", async () => {

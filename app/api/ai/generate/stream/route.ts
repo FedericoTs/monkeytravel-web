@@ -494,6 +494,8 @@ export async function POST(request: NextRequest) {
         stay: params.stay?.coordinates ?? null,
         language: userLanguage,
         currency: "USD",
+        // A time of leaving on the last day (as lib/ai/plan-from-facts.ts dayWindow reads it): that day may be the way home.
+        leaving: !!params.departure && params.departure.date === params.endDate,
       });
       finalItinerary = { ...finalItinerary, days: dayTrips.days };
       if (!cacheHit) {

@@ -28,6 +28,8 @@ const WALK_MINUTES = 10;
 const BACK_AFTER_MINUTES = 15;
 /** A day the rides would push past this is left as it was. */
 const LATEST_END = 23 * 60 + 30;
+/** This share of a trip's other days at its base makes it a trip based in one place: its last day out is a day out. */
+const BASED_SHARE = 2 / 3;
 const TOUR = /\btour\b|excursion|day trip|gita|escursione|excursi[oó]n|passeio/i;
 
 type Stop = {
@@ -75,6 +77,8 @@ export interface DayTripOptions {
   stay?: LatLng | null;
   language?: string;
   currency?: string;
+  /** They leave on the last day at a time they gave: that day may be the way home, so it stays as it is. */
+  leaving?: boolean;
 }
 
 /** The days with a ride out and back on each day trip. `found`: day trips with no ride; `added`: those that got one. Pure. */
@@ -89,9 +93,14 @@ export function withDayTripRides<D extends Day>(days: D[], opts: DayTripOptions)
   let found = 0;
   let added = 0;
 
+  // The last day out there is a day out on a trip based in one place that gives no time of leaving (the outline puts
+  // the days further out last: Tokyo's Hakone, Mexico City's Teotihuacan); on a trip spread through a region it is
+  // where the trip ends, and with a time of leaving it may be the way home.
+  const lastDay = days.length - 1;
+  const based = mids.filter((m, j) => j !== lastDay && !!m && haversineKm(base, m) < HOME_KM).length >= BASED_SHARE * lastDay;
   const out = days.map((day, i) => {
     const mid = mids[i];
-    if (i === 0 || i === days.length - 1 || !mid || haversineKm(base, mid) < FAR_KM || !home(i - 1) || !home(i + 1)) return day;
+    if (i === 0 || (i === lastDay && (opts.leaving || !based)) || !mid || haversineKm(base, mid) < FAR_KM || !home(i - 1) || !home(i + 1)) return day;
     const stops = byTime(day.activities ?? []);
     if (stops.some((s) => isRide(s as never))) return day;
     found++;
