@@ -27,7 +27,7 @@ vi.mock("@/lib/ai/genai-compat", async (importOriginal) => {
   };
 });
 
-const { generateTripOutline, splitIntoParts } = await import("./trip-outline");
+const { generateTripOutline, readableName, splitIntoParts } = await import("./trip-outline");
 
 const params = {
   destination: "Rome, Italy",
@@ -57,7 +57,42 @@ describe("splitIntoParts", () => {
   });
 });
 
+// Seen in Seoul trips' outlines: "Hwang生 Gukbap" as a day's dinner, three runs of four, and "汝矣島漢江公園 Yeouido
+// Hangang Park" among a day's places: shown as written to a traveller reading English.
+describe("readableName", () => {
+  it("drops letters of another script from a name in Latin letters, with what they leave behind", () => {
+    expect(readableName("Hwang生 Gukbap")).toBe("Hwang Gukbap");
+    expect(readableName("汝矣島漢江公園 Yeouido Hangang Park")).toBe("Yeouido Hangang Park");
+    expect(readableName("Ichiran (一蘭) Shibuya")).toBe("Ichiran Shibuya");
+    expect(readableName("Wat Pho（วัดโพธิ์）")).toBe("Wat Pho");
+    expect(readableName("Yeouido Park · 여의도공원")).toBe("Yeouido Park");
+    expect(readableName("すし Dai")).toBe("Dai");
+    expect(readableName("Ramen ラーメン Ichiran")).toBe("Ramen Ichiran");
+  });
+
+  it("keeps a name in Latin letters alone, accents and joined letters too, and one in another script alone", () => {
+    expect(readableName("  Basilique du Sacré-Cœur  ")).toBe("Basilique du Sacré-Cœur");
+    expect(readableName("Café de Flore (Saint-Germain)")).toBe("Café de Flore (Saint-Germain)");
+    expect(readableName("경복궁")).toBe("경복궁");
+    expect(readableName("東京 2020")).toBe("東京 2020");
+  });
+});
+
 describe("generateTripOutline", () => {
+  it("names each day's places and meals in the trip's letters", async () => {
+    answer = JSON.stringify({
+      days: [
+        { ...day(1, ["汝矣島漢江公園 Yeouido Hangang Park", "Ichiran (一蘭) Shibuya"]), lunch: "Wat Pho（วัดโพธิ์）Café", dinner: "Hwang生 Gukbap" },
+        { ...day(2, ["Yeouido Hangang Park"]), lunch: "Lunch 2", dinner: "Dinner 2" },
+        { ...day(3, ["c"]), lunch: "Lunch 3", dinner: "Dinner 3" },
+      ],
+    });
+    const outline = await generateTripOutline(params, 3);
+    expect(outline?.days[0]).toMatchObject({ places: ["Yeouido Hangang Park", "Ichiran Shibuya"], lunch: "Wat Pho Café", dinner: "Hwang Gukbap" });
+    // Read once cleaned, the park on day 2 is the one day 1 holds.
+    expect(outline?.days[1].places).toEqual([]);
+  });
+
   it("asks for every day's lunch and dinner, never the same restaurant on two days, and can't be answered without them", async () => {
     answer = JSON.stringify({ days: [1, 2, 3].map((n) => ({ ...day(n, [`Place ${n}`]), lunch: `Lunch ${n}`, dinner: `Dinner ${n}` })) });
     await generateTripOutline(params, 3);
