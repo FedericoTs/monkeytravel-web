@@ -87,14 +87,49 @@ describe("a day trip far from the base", () => {
     const out = withDayTripRides(trip(), { ...opts, language: "it" });
     expect(out.days[2].activities.filter((a) => a.type === "transport").map((a) => a.name)).toEqual(["Trasferimento a Samut Songkhram", "Trasferimento a Bangkok"]);
   });
+
+  // The outline puts the days further out last: Tokyo's last day at Hakone, Mexico City's at Teotihuacan, no ride.
+  it("on the last day too, when no time of leaving is given and the trip stays at its base", () => {
+    const days = trip();
+    days[4] = day(5, [away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant")]);
+    days[2] = { ...trip()[1], day_number: 3 };
+    const out = withDayTripRides(days, opts);
+    expect(names(out.days[4])).toEqual(["07:40 Transfer to Samut Songkhram", "09:30 Maeklong Railway Market", "12:30 Mae Klong Boat Noodle", "13:45 Transfer to Bangkok"]);
+    expect(out).toMatchObject({ found: 1, added: 1 });
+    // Three of its other four days at the base is a trip based there: an outing 27 km out on day 2 doesn't change it.
+    days[1] = day(2, [away("09:30", "Wat Phai Lom", at(13.9902, 100.5636), "landmark"), away("12:30", "Pak Kret riverside", at(13.9131, 100.4985), "restaurant")]);
+    expect(withDayTripRides(days, opts)).toMatchObject({ found: 1, added: 1 });
+  });
 });
 
 describe("what is left as it is", () => {
-  it("a first or last day out there: they may be arriving or leaving from elsewhere", () => {
+  it("a first day out there: they may be arriving from elsewhere", () => {
     const days = trip();
     days[0] = day(1, [away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant")]);
     days[2] = trip()[1];
     expect(withDayTripRides(days, opts)).toMatchObject({ days, found: 0, added: 0 });
+  });
+
+  it("a last day out there when they leave that day at a time they gave: it may be the way home", () => {
+    const days = trip();
+    days[4] = day(5, [away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant")]);
+    days[2] = { ...trip()[1], day_number: 3 };
+    expect(withDayTripRides(days, { ...opts, leaving: true })).toMatchObject({ days, found: 0, added: 0 });
+  });
+
+  // A trip through a region typed as one place (the North Island, Torres del Paine) ends in a town of the region.
+  it("a last day out there on a trip whose days spread far from the base", () => {
+    const north = (n: number, name: string, point: { lat: number; lng: number }) => day(n, [stop("10:00", name, "landmark", point, 120, "North")]);
+    const days = [
+      north(1, "Doi Suthep", at(18.8048, 98.9216)),
+      north(2, "Wat Rong Khun", at(19.8244, 99.7631)),
+      north(3, "Sukhothai Historical Park", at(17.0204, 99.7036)),
+      north(4, "Wat Mahathat Phitsanulok", at(16.8247, 100.2597)),
+      trip()[0],
+      { ...trip()[1], day_number: 6 },
+      day(7, [away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant")]),
+    ];
+    expect(withDayTripRides(days, { ...opts, stay: at(13.75, 100.4913) })).toMatchObject({ days, found: 0, added: 0 });
   });
 
   it("two days out there in a row: the base moved", () => {
