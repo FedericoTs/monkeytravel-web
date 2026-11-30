@@ -579,15 +579,20 @@ describe("a place seen outdoors, in daylight", () => {
     expect(summer.find((x) => x.name === "Parco Yoyo")!.start).toBeGreaterThanOrEqual(summer.find((x) => x.name === "Museo di Ueno")!.end);
   });
 
-  it("holds neither a place indoors nor an evening place to daylight", () => {
+  // Held to a late dinner, an evening view or park went into the dark: Park Güell 18:00-19:30, sunset 17:25.
+  it("holds no place indoors to daylight, an evening view to the blue hour, and an evening street to the dinner hour", () => {
+    const sunset = sunsetAt(YOYOGI, "2026-12-07")!;
     const late = place("Galleria Serale", { ...YOYOGI, kind: "museum", minutes: 90, opens: H(16), closes: H(20) });
     expect(slots(scheduleDay({ ...tokyo("2026-12-07"), visits: [late] })).find((x) => x.name === "Galleria Serale")).toMatchObject({ start: H(16), end: H(17, 30) });
     const view = place("Torre Panoramica", { ...YOYOGI, kind: "viewpoint", minutes: 60, opens: H(10), closes: H(22, 30), evening: true });
     const evening = slots(scheduleDay({ ...tokyo("2026-12-07"), visits: [view] })).find((x) => x.name === "Torre Panoramica")!;
-    expect(evening.end).toBeGreaterThan(sunsetAt(YOYOGI, "2026-12-07")! + 60);
+    expect(evening.end).toBeGreaterThan(sunset + 15);
+    expect(evening.end).toBeLessThanOrEqual(sunset + 45);
+    const street = place("Via Notturna", { ...YOYOGI, kind: "neighbourhood", minutes: 60, evening: true });
+    expect(slots(scheduleDay({ ...tokyo("2026-12-07"), visits: [street] })).find((x) => x.name === "Via Notturna")!.end).toBeGreaterThan(sunset + 60);
   });
 
-  it("takes as a spare a park only in a stretch that ends by dusk, and an evening view still late", () => {
+  it("takes as a spare a park only in a stretch that ends by dusk, and an evening view by the blue hour", () => {
     const uenoPark = place("Parco di Ueno", { lat: 35.7148, lng: 139.7731, kind: "park", minutes: 60 });
     const nightView = place("Vista Notturna", { lat: 35.713, lng: 139.7745, kind: "viewpoint", minutes: 30, evening: true });
     // Out from 11:30: the only free stretch is after the museum, 16:30 to dinner at 18:30.
@@ -596,7 +601,8 @@ describe("a place seen outdoors, in daylight", () => {
     expect(day("2026-12-07", [uenoPark]).some((x) => x.name === "Parco di Ueno")).toBe(false);
     expect(day("2027-06-21", [uenoPark]).some((x) => x.name === "Parco di Ueno")).toBe(true);
     const view = day("2026-12-07", [nightView]).find((x) => x.name === "Vista Notturna")!;
-    expect(view.end).toBeGreaterThan(sunsetAt(YOYOGI, "2026-12-07")! + 60);
+    expect(view.end).toBeGreaterThan(sunsetAt(YOYOGI, "2026-12-07")!);
+    expect(view.end).toBeLessThanOrEqual(sunsetAt(YOYOGI, "2026-12-07")! + 45);
   });
 });
 

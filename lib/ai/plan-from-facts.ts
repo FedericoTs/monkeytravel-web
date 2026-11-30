@@ -439,6 +439,8 @@ const LUNCH_THERE_MINUTES = 240;
 const OUTDOORS: ReadonlySet<PlaceKind> = new Set<PlaceKind>(["park", "garden", "beach", "viewpoint"]);
 /** An outdoor visit ends by this long after sunset: dusk. */
 const DUSK_MINUTES = 15;
+/** An evening place seen outdoors (a sunset view) ends by this long after sunset: the blue hour. */
+const AFTERGLOW_MINUTES = 45;
 
 /** When the sun sets at a point on a date, in minutes after local midnight; null where it can't be told. */
 export function sunsetAt(at: Point | null, date: string): number | null {
@@ -451,12 +453,13 @@ export function sunsetAt(at: Point | null, date: string): number | null {
 }
 
 /**
- * Hours that end by dusk for a place seen outdoors (not an evening place, which is held to the day's end instead):
- * Yoyogi Park was planned 16:20-17:20 in a Tokyo December, dark from 16:30.
+ * Hours that end by dusk for a place seen outdoors: Yoyogi Park was planned 16:20-17:20 in a Tokyo December, dark
+ * from 16:30. An evening one (a sunset view, a park the model calls best at sunset) ends by the blue hour instead:
+ * held to a late dinner, Park Güell went 18:00-19:30 with sunset at 17:25.
  */
 function daylit(place: PlaceFacts, hours: { open: number; close: number }, sunset: number | null): { open: number; close: number } {
-  if (place.evening || !OUTDOORS.has(place.kind) || sunset === null) return hours;
-  return { open: hours.open, close: Math.min(hours.close, sunset + DUSK_MINUTES) };
+  if (!OUTDOORS.has(place.kind) || sunset === null) return hours;
+  return { open: hours.open, close: Math.min(hours.close, sunset + (place.evening ? AFTERGLOW_MINUTES : DUSK_MINUTES)) };
 }
 
 interface Slot {
@@ -517,8 +520,9 @@ export function scheduleDay(input: {
   const eveningBy = window.dinner ? Math.min(lastEnd, dinnerAt.from - 15) : lastEnd;
   // Any other place seen outdoors ends by dusk.
   const sunset = sunsetAt(anchor, date);
-  const held = (place: PlaceFacts, hours: { open: number; close: number }) => {
-    if (!place.evening) return daylit(place, hours, sunset);
+  const held = (place: PlaceFacts, own: { open: number; close: number }) => {
+    const hours = daylit(place, own, sunset);
+    if (!place.evening) return hours;
     // Left in time to reach dinner at its hour, on a five-minute mark.
     const by = Math.floor(Math.min(hours.close, eveningBy, dinner ? dinnerAt.from - travelMinutes(place, dinner) : eveningBy) / 5) * 5;
     return { open: Math.max(hours.open, by - place.minutes), close: by };
