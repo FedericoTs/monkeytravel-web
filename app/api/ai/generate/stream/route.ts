@@ -33,7 +33,7 @@ import {
   finalize,
 } from "@/lib/streaming/day-parser";
 import { generateTripOutline } from "@/lib/ai/trip-outline";
-import { PartsError, writeInParts, writesInParts, type MealOutcomes } from "@/lib/ai/plan-in-parts";
+import { PartsError, writeInParts, writesInParts, type MealOutcomes, type PlaceOutcomes } from "@/lib/ai/plan-in-parts";
 import { writeFromFacts } from "@/lib/ai/write-from-facts";
 import { askedEngine } from "@/lib/ai/plan-engine";
 import { generationIdOf, generationOwner, keepGeneration } from "@/lib/ai/generation-result";
@@ -160,8 +160,9 @@ export async function POST(request: NextRequest) {
     // many were written twice, and when its outline was on screen.
     let parts = 0;
     let partRetries = 0;
-    // A trip written from facts: what became of the meals its outline gave (lib/ai/plan-in-parts.ts MealOutcomes).
+    // A trip written from facts: what became of the meals and the places its outline gave (lib/ai/plan-in-parts.ts).
     let factsMeals: MealOutcomes | undefined;
+    let factsPlaces: PlaceOutcomes | undefined;
     let outlineMs: number | null = null;
     // The days were written from facts (the plan_engine draw): the plan says so, and stays out of the cache.
     let factsWritten = false;
@@ -255,6 +256,7 @@ export async function POST(request: NextRequest) {
               parts = out.parts;
               partRetries = out.retries;
               factsMeals = out.meals;
+              factsPlaces = out.places;
             }
           }
         } catch (err) {
@@ -563,7 +565,9 @@ export async function POST(request: NextRequest) {
                 ...(firstDayMs !== null ? { first_day_ms: firstDayMs } : {}),
                 ...(parts > 0 ? { parts, outline_ms: outlineMs } : {}),
                 ...(partRetries > 0 ? { part_retries: partRetries } : {}),
-                ...(factsWritten ? { engine: "facts", ...(factsMeals ? { facts_meals: factsMeals } : {}) } : {}),
+                ...(factsWritten
+                  ? { engine: "facts", ...(factsMeals ? { facts_meals: factsMeals } : {}), ...(factsPlaces ? { facts_places: factsPlaces } : {}) }
+                  : {}),
                 ...(knownPlaces.length > 0
                   ? { known_places: knownPlaces.length, known_places_used: knownPlacesUsed(sanitized.days, knownPlaces) }
                   : {}),

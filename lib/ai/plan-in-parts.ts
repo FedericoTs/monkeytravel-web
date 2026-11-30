@@ -57,9 +57,32 @@ export interface MealOutcomes {
   from_places: number;
 }
 
+/**
+ * What became of the places an outline gave the days the traveller is there for, in a trip written from facts: put in
+ * a day (on theirs or a later one), left out for no facts in the day's answer, shut on their day and every later one,
+ * or with no room; the spare sights that filled free time; and the full days left with fewer than two sights.
+ */
+export interface PlaceOutcomes {
+  listed: number;
+  placed: number;
+  no_facts: number;
+  shut: number;
+  no_room: number;
+  spares: number;
+  thin: number;
+}
+
 export type PartsYield =
   | { type: "day"; day: Record<string, unknown> }
-  | { type: "done"; itinerary: GeneratedItinerary; costUsd: number; parts: number; retries: number; meals?: MealOutcomes };
+  | {
+      type: "done";
+      itinerary: GeneratedItinerary;
+      costUsd: number;
+      parts: number;
+      retries: number;
+      meals?: MealOutcomes;
+      places?: PlaceOutcomes;
+    };
 
 /** Thrown when a part fails; carries what the parts that answered cost. */
 export class PartsError extends Error {
