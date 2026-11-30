@@ -154,6 +154,36 @@ describe("the day's question and its answer", () => {
     expect(hoursOnDate(place("Pantheon", { kind: "church" }), "Rome, Italy", "2027-12-25")).toBeNull();
   });
 
+  // Seen in real answers: shut days numbered from Monday ("Museu do Fado: [0]"), and accented letters written as a
+  // reference ("Pal&#xE1;cio") or lost to a digit ("Pal3cio", "Cole3o", "Bel3m").
+  it("asks shut days by name and reads them so, and reads a letter written as a reference as the letter", () => {
+    const days = dayFactsSchema(false).properties?.places as { items: { properties: Record<string, { items?: { enum?: string[] } }>; required: string[] } };
+    expect(days.items.properties.shut_days.items?.enum).toEqual(["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]);
+    expect(days.items.required).toContain("shut_days");
+    expect(readPlace({ name: "Pal&#xE1;cio Nacional da Ajuda", kind: "museum", lat: 38.707, lng: -9.198, shut_days: ["monday", "Tuesday", "funday"], description: "Caf&eacute; &amp; palace &#233;" })).toMatchObject({
+      name: "Palácio Nacional da Ajuda",
+      shutWeekdays: [1, 2],
+      description: "Caf&eacute; & palace é",
+    });
+    // An answer in the old shape still reads.
+    expect(readPlace({ name: "Museo", kind: "museum", lat: 41.9, lng: 12.48, shut_weekdays: [1] })?.shutWeekdays).toEqual([1]);
+  });
+
+  it("leaves out a spare whose name lost a letter to a digit, and keeps one written right", () => {
+    const facts = readDayFacts(
+      {
+        places: [
+          { name: "Museu Cole3o Berardo", spare: true, kind: "museum", lat: 38.695, lng: -9.208 },
+          { name: "Museu Coleção Berardo", spare: true, kind: "museum", lat: 38.695, lng: -9.208 },
+          { name: "Comptoir Parisien Bel3m", spare: true, kind: "restaurant", lat: 38.697, lng: -9.205 },
+        ],
+      },
+      day
+    );
+    expect(facts.spares.map((p) => p.name)).toEqual(["Museu Coleção Berardo"]);
+    expect(facts.spareMeals).toEqual([]);
+  });
+
   it("takes two names for one place only when one holds all of the other's words", () => {
     expect(samePlace("Teotihuacan Pyramid of the Sun", "Pyramid of the Sun")).toBe(true);
     expect(samePlace("Musée d'Orsay", "musee d orsay")).toBe(true);
