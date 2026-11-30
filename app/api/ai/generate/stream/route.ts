@@ -43,6 +43,7 @@ import { planChecks } from "@/lib/ai/plan-checks";
 import { keepInsideHours } from "@/lib/ai/visit-hours";
 import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
+import { withDayTripRides } from "@/lib/ai/day-trips";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
@@ -484,6 +485,15 @@ export async function POST(request: NextRequest) {
       const atHour = atLocalDinnerHour(finalItinerary.days, eatsEarly(params));
       finalItinerary = { ...finalItinerary, days: atHour.days };
       generationCost += sightAnswer.costUsd;
+      // 5b''''''. A day trip far from the base gets its way there and back, once the day's meals are in their
+      //          places (lib/ai/day-trips.ts).
+      const dayTrips = withDayTripRides(finalItinerary.days, {
+        destination: params.destination,
+        stay: params.stay?.coordinates ?? null,
+        language: userLanguage,
+        currency: "USD",
+      });
+      finalItinerary = { ...finalItinerary, days: dayTrips.days };
       if (!cacheHit) {
         try {
           // Zero Google at generation: Wikimedia photos and type-relevant stock
@@ -629,6 +639,8 @@ export async function POST(request: NextRequest) {
                   ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
                   : {}),
                 ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
+                // Day trips far from the base with no ride, and how many got a way there and back.
+                ...(dayTrips.found > 0 ? { day_trips: { found: dayTrips.found, added: dayTrips.added } } : {}),
                 ...(generationId ? { generation_id: generationId } : {}),
               },
             });
