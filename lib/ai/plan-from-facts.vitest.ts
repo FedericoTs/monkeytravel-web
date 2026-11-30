@@ -297,6 +297,29 @@ describe("time between stops, meals and hours", () => {
     expect(mealPlace(mondayShut, spares, "lunch", "Rome, Italy", "2027-04-12", taken)).toBeNull();
     expect(mealPlace(lunchOnly, spares, "lunch", "Rome, Italy", "2027-04-12", taken)?.name).toBe("Armando al Pantheon");
   });
+
+  // Read by eye on facts trips: dinner at Kayaba Coffee at 18:30 (its answer: 08:00-18:00) and at a Goa café shut at
+  // 15:00; lunch at 13:05 at a rice-soup place opening at 16:00.
+  it("has lunch only where it opens by the lunch hour's last start, and dinner at a café only if it stays open for it", () => {
+    const night = eat("Khao Tom", "lunch", { opens: H(16), closes: H(23) });
+    const midday = eat("Trattoria", "lunch", { opens: H(13, 30), closes: H(15) });
+    expect(servesOn(night, "lunch", "Rome, Italy", "2027-04-13")).toBe(false);
+    expect(servesOn(midday, "lunch", "Rome, Italy", "2027-04-13")).toBe(true);
+    expect(servesOn({ ...midday, opens: H(14, 30) }, "lunch", "Rome, Italy", "2027-04-13")).toBe(false);
+    // In Spain lunch starts until 15:15.
+    expect(servesOn({ ...midday, ...MADRID, opens: H(14, 30) }, "lunch", "Madrid, Spain", "2027-04-13")).toBe(true);
+    const dayCafe = eat("Kayaba Coffee", "dinner", { kind: "cafe", opens: H(8), closes: H(18) });
+    const lateCafe = eat("Caffè della Sera", "dinner", { kind: "cafe", opens: H(8), closes: H(22) });
+    expect(servesOn(dayCafe, "dinner", "Rome, Italy", "2027-04-13")).toBe(false);
+    expect(servesOn(lateCafe, "dinner", "Rome, Italy", "2027-04-13")).toBe(true);
+    // An hour into Rome's 19:30 dinner hour: open until 20:30 is enough, until 20:00 isn't.
+    expect(servesOn({ ...lateCafe, closes: H(20, 30) }, "dinner", "Rome, Italy", "2027-04-13")).toBe(true);
+    expect(servesOn({ ...lateCafe, closes: H(20) }, "dinner", "Rome, Italy", "2027-04-13")).toBe(false);
+    // A restaurant whose answer gave its lunch service only still has dinner.
+    expect(servesOn(eat("Da Enzo", "both", { opens: H(12), closes: H(15) }), "dinner", "Rome, Italy", "2027-04-13")).toBe(true);
+    const standIn = eat("Osteria", "dinner");
+    expect(mealPlace(dayCafe, [standIn], "dinner", "Rome, Italy", "2027-04-13", [])?.name).toBe("Osteria");
+  });
 });
 
 const window = (over: Partial<DayWindow> = {}): DayWindow => ({ start: H(9, 30), end: H(22, 30), lunch: true, dinner: true, visits: true, rest: null, dinnerBy: null, ...over });
@@ -500,6 +523,17 @@ describe("a day put in time", () => {
     expect(evening.left.map((x) => x.why)).toEqual(["no room", "no room", "no room"]);
     const leaving = slots(scheduleDay({ ...base, window: window({ end: H(12, 30), lunch: false, dinner: false }), taken: [] }));
     expect(leaving.every((x) => x.end <= H(12, 30) && !x.meal)).toBe(true);
+  });
+
+  it("sits a meal no earlier than its place opens that day", () => {
+    const lateLunch = eat("Trattoria del Vicolo", "both", { lat: 41.8984, lng: 12.4766, opens: H(13), closes: H(15) });
+    const lateDinner = eat("Osteria della Sera", "dinner", { lat: 41.8889, lng: 12.4766, opens: H(20), closes: H(23) });
+    const list = slots(scheduleDay({ ...base, lunch: lateLunch, dinner: lateDinner, taken: [] }));
+    const lunchSlot = list.find((x) => x.meal === "lunch")!;
+    expect(lunchSlot.start).toBeGreaterThanOrEqual(H(13));
+    expect(lunchSlot.start).toBeLessThanOrEqual(H(14));
+    expect(list.find((x) => x.meal === "dinner")!.start).toBe(H(20));
+    expect(noOverlap(list)).toBe(true);
   });
 
   it("has no meal at a place that doesn't serve it", () => {
