@@ -220,6 +220,10 @@ export interface GeneratedItinerary {
   booking_links?: {
     flights: BookingLink[];
     hotels: BookingLink[];
+    /** Tours and tickets in the place; a plan made before these were offered has none. */
+    tours?: BookingLink[];
+    /** A route: the way from each city to the next. */
+    rides?: BookingLink[];
   };
 }
 
@@ -312,9 +316,11 @@ export interface TripMeta {
   timezone?: string;
   weather_note?: string;           // Weather info for the destination
   highlights?: string[];           // Trip highlights (3-5 bullet points)
-  booking_links?: {                // Affiliate booking links
+  booking_links?: {                // Search links to book the trip
     flights: BookingLink[];
     hotels: BookingLink[];
+    tours?: BookingLink[];
+    rides?: BookingLink[];
   };
   destination_best_for?: string[]; // Tags like "Culture", "Food", "Architecture"
   packing_suggestions?: string[];  // Suggested packing items

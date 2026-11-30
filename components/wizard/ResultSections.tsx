@@ -61,9 +61,13 @@ function LinkColumn({ title, links, label }: { title: string; links: BookingLink
   );
 }
 
-/** Where to book the trip's flights and hotels; a hotel names its city on a multi-city trip. */
+/**
+ * Where to book the trip's flights, hotels and tours, and how to get between a route's cities. A hotel or a tour
+ * search names its city on a multi-city trip, a ride the two cities it joins.
+ */
 export function ResultBookingLinks({ links }: { links: NonNullable<GeneratedItinerary["booking_links"]> }) {
   const t = useTranslations("trips");
+  const named = (link: BookingLink) => (link.city ? `${link.provider} · ${link.city}` : link.provider);
   return (
     <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-6 mb-8">
       <h3 className="font-semibold text-amber-900 mb-4 flex items-center gap-2">
@@ -74,11 +78,9 @@ export function ResultBookingLinks({ links }: { links: NonNullable<GeneratedItin
       </h3>
       <div className="grid md:grid-cols-2 gap-6">
         <LinkColumn title={t("wizard.result.flights")} links={links.flights} label={(link) => link.provider} />
-        <LinkColumn
-          title={t("wizard.result.hotels")}
-          links={links.hotels}
-          label={(link) => (link.city ? `${link.provider} · ${link.city}` : link.provider)}
-        />
+        <LinkColumn title={t("wizard.result.hotels")} links={links.hotels} label={named} />
+        {links.tours?.length ? <LinkColumn title={t("wizard.result.tours")} links={links.tours} label={named} /> : null}
+        {links.rides?.length ? <LinkColumn title={t("wizard.result.rides")} links={links.rides} label={named} /> : null}
       </div>
     </div>
   );

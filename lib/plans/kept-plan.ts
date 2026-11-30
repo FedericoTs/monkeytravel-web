@@ -105,7 +105,16 @@ function withSafeLinks(itinerary: Record<string, unknown>): Record<string, unkno
   return {
     ...itinerary,
     days,
-    ...(isRecord(links) ? { booking_links: { flights: safeList(links.flights), hotels: safeList(links.hotels) } } : {}),
+    ...(isRecord(links)
+      ? {
+          booking_links: {
+            flights: safeList(links.flights),
+            hotels: safeList(links.hotels),
+            ...(Array.isArray(links.tours) ? { tours: safeList(links.tours) } : {}),
+            ...(Array.isArray(links.rides) ? { rides: safeList(links.rides) } : {}),
+          },
+        }
+      : {}),
   };
 }
 
