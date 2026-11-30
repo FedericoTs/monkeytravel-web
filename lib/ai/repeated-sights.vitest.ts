@@ -104,6 +104,26 @@ describe("repeatedSights", () => {
     ]);
   });
 
+  it("never takes a fixed plan for the repeat: the planned visit to its place is, on whichever day it falls", () => {
+    const tour = { ...stop("14:00", "Miramare Castle tour", "activity"), locked: true, anchor_id: "tour" };
+    const visit = stop("10:00", "Miramare Castle", "attraction");
+    // The fixed plan comes later: the planned visit before it is the one to replace.
+    const before = [day(1, [visit]), day(2, [stop("09:00", "Caffè San Marco", "cafe"), tour])];
+    expect(repeatedSights(before, "Trieste").map((w) => `${w.date} ${w.name}`)).toEqual(["2026-12-01 Miramare Castle"]);
+    // The fixed plan comes first: the planned visit after it is, as for any repeat.
+    expect(repeatedSights([day(1, [tour]), day(2, [visit])], "Trieste").map((w) => `${w.date} ${w.name}`)).toEqual(["2026-12-02 Miramare Castle"]);
+    // A visit they asked for by name gives way to their fixed plan there too.
+    expect(repeatedSights(before, "Trieste", named("Miramare Castle")).map((w) => `${w.date} ${w.name}`)).toEqual(["2026-12-01 Miramare Castle"]);
+  });
+
+  it("leaves two fixed plans at one place, and still finds a planned visit to it on a third day", () => {
+    const first = { ...stop("10:00", "Miramare Castle tour", "activity"), locked: true, anchor_id: "first" };
+    const second = { ...stop("15:00", "Miramare Castle tour", "activity"), locked: true, anchor_id: "second" };
+    expect(repeatedSights([day(1, [first]), day(2, [second])], "Trieste")).toEqual([]);
+    const third = [day(1, [first]), day(2, [second]), day(3, [stop("10:00", "Miramare Castle", "attraction")])];
+    expect(repeatedSights(third, "Trieste").map((w) => `${w.date} ${w.name}`)).toEqual(["2026-12-03 Miramare Castle"]);
+  });
+
   it("names the day's city on a trip through several, and asks about ten at most", () => {
     const routeDays = [
       { ...day(1, [stop("10:00", "Louvre")]), city: "Paris" },
@@ -173,5 +193,16 @@ describe("withSightReplacements", () => {
     expect(keep({})).toBe(0);
     const moved = [days[0], day(2, [days[1].activities[0], { ...days[1].activities[1], start_time: "15:00" }])];
     expect(keep(offers(place("Tai Kwun")), moved)).toBe(0);
+  });
+
+  it("never puts a place where a fixed plan is, even asked to", () => {
+    const tour = { ...stop("14:00", "Miramare Castle tour", "activity"), locked: true, anchor_id: "tour" };
+    const fixed = [day(1, [stop("09:00", "Caffè San Marco", "cafe"), tour])];
+    const asked: SightRepeat[] = [
+      { name: "Miramare Castle tour", date: "2026-12-01", start_time: "14:00", type: "activity", near: "Caffè San Marco", at: { lat: 22.3, lng: 114.17 }, city: "Trieste" },
+    ];
+    const out = withSightReplacements(fixed, asked, offers(place("Faro della Vittoria", 22.3, 114.17)));
+    expect(out.replaced).toBe(0);
+    expect(out.days[0].activities[1]).toBe(tour);
   });
 });
