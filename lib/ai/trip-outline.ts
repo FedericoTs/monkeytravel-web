@@ -15,6 +15,7 @@ import type { TripCreationParams } from "@/types";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
 import type { KnownPlace } from "@/lib/ai/known-places";
 import { occasionLine, stayLine, travelDaysLine, travellersLine } from "@/lib/ai/trip-prompt";
+import { closuresFor, isClosedPlace, longClosuresLine } from "@/lib/ai/long-closures";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY || "");
 
@@ -94,6 +95,10 @@ export async function generateTripOutline(
     },
   });
 
+  // A place shut for the whole trip (lib/ai/long-closures.ts) is named as such and never offered as a kept place, as
+  // the plan's own prompt does: both engines build long trips from this outline, and one that lists it gets a hole.
+  const shut = closuresFor(params);
+  const kept = knownPlaces.filter((p) => !isClosedPlace(p.name, shut));
   const lines = [
     `Outline a ${totalDays}-day trip to ${params.destination}, ${params.startDate} to ${params.endDate}.`,
     `Budget: ${params.budgetTier}. Pace: ${params.pace}.`,
@@ -107,8 +112,9 @@ export async function generateTripOutline(
     params.mustDos?.length
       ? `Must-dos, each on exactly one sensible day as one of its places, meals included: ${params.mustDos.join("; ")}.`
       : "",
-    knownPlaces.length
-      ? `Places travellers kept here, to build the days from first where they suit this trip, each on one day at most and named exactly as listed: ${knownPlaces.map((p) => p.name).join("; ")}.`
+    longClosuresLine(params),
+    kept.length
+      ? `Places travellers kept here, to build the days from first where they suit this trip, each on one day at most and named exactly as listed: ${kept.map((p) => p.name).join("; ")}.`
       : "",
     params.requirements ? `Requirements: ${params.requirements}` : "",
     params.profilePreferences?.dietaryPreferences?.length
