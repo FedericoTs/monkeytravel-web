@@ -103,7 +103,7 @@ export function AnonymousActivityVoteBar({
           disabled={pending}
           aria-pressed={upActive}
           aria-label={upActive ? t("removeUpvoteAria") : t("upvoteAria")}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors min-h-[36px] disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors min-h-[36px] pointer-coarse:min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed ${
             upActive
               ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
               : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 border border-transparent"
@@ -119,7 +119,7 @@ export function AnonymousActivityVoteBar({
           disabled={pending}
           aria-pressed={downActive}
           aria-label={downActive ? t("removeDownvoteAria") : t("downvoteAria")}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors min-h-[36px] disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors min-h-[36px] pointer-coarse:min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed ${
             downActive
               ? "bg-rose-100 text-rose-700 border border-rose-300"
               : "bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700 border border-transparent"
