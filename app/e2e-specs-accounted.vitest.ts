@@ -11,20 +11,10 @@ import { join } from "node:path";
 const NOT_IN_CI: Record<string, string> = {
   "account-deletion.spec.ts": "permanently deletes the account it runs as",
   "anonymous-generation.spec.ts": "makes real plans, which spends on the model",
-  "anonymous-voting.spec.ts": "needs a real share link",
   "assistant-honesty.spec.ts": "asks the real assistant, which spends on the model",
   "autosave-unresolved-flag.spec.ts": "makes a real plan, which spends on the model",
-  "collab-bug-fixes.spec.ts": "reads production",
-  "email-invites.spec.ts": "reads production",
-  "invite-acceptance-rls.spec.ts": "needs a real invite token",
-  "notification-preferences.spec.ts": "reads production",
   "save-auth-wall.spec.ts": "makes a real plan, which spends on the model",
-  "share-prompt.spec.ts": "needs an account with a trip not yet shared",
   "streaming-generation.spec.ts": "makes a real plan, which spends on the model",
-  "tools-visa-checker.spec.ts": "reads production",
-  "trips-share-token-lockdown.spec.ts": "reads production's policies",
-  "users-rls-lockdown.spec.ts": "reads production's policies with two accounts",
-  "wizard-mobile.spec.ts": "makes a real plan, which spends on the model",
 };
 
 const root = process.cwd();
