@@ -20,6 +20,8 @@ const answers: WizardAnswers = {
   arrival: null,
   departure: null,
   childrenAges: [],
+  occasion: null,
+  occasionDate: null,
   flexibleDates: true,
   stay: { name: "Memmo Alfama", coordinates: { lat: 38.7111, lng: -9.1306 } },
 };

@@ -14,9 +14,8 @@ import { whatsOn } from "@/lib/ai/whats-on";
 import { placePointFor } from "@/lib/ai/place-point";
 import { cleanStayName } from "@/lib/trips/stay";
 import type { TripCreationParams, UserProfilePreferences } from "@/types";
-import { familyAges, isArrival, isChosenTripIntent, isDeparture, isOccasion } from "@/lib/wizard/answers";
+import { familyAges, isArrival, isChosenTripIntent, isDeparture, isOccasion, occasionEvening } from "@/lib/wizard/answers";
 import { isIsoDate } from "@/lib/trips/anonymous-share";
-import { addIsoDays, tripSpanDays } from "@/lib/dates/iso-date";
 
 // Anti-abuse: cap ANONYMOUS generations per IP/day (defense-in-depth on top of
 // the per-cookie limit, which a bot can reset by clearing cookies). Authenticated
@@ -187,9 +186,7 @@ function withChildrenAges(body: Record<string, unknown>): Pick<TripCreationParam
 function withOccasion(body: Record<string, unknown>): Pick<TripCreationParams, "occasion"> {
   const { occasion, occasionDate, startDate, endDate } = body;
   if (!isOccasion(occasion) || !isIsoDate(startDate) || !isIsoDate(endDate) || endDate < startDate) return {};
-  const onTrip = isIsoDate(occasionDate) && occasionDate >= startDate && occasionDate <= endDate;
-  const date = onTrip ? occasionDate : tripSpanDays(startDate, endDate) >= 3 ? (addIsoDays(endDate, -1) ?? endDate) : endDate;
-  return { occasion: { kind: occasion, date } };
+  return { occasion: { kind: occasion, date: occasionEvening(occasionDate, startDate, endDate) } };
 }
 
 /**

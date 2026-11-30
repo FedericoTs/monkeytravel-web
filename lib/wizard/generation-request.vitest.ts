@@ -17,6 +17,8 @@ const answers: WizardAnswers = {
   arrival: null,
   departure: null,
   childrenAges: [],
+  occasion: null,
+  occasionDate: null,
   flexibleDates: false,
   stay: null,
 };

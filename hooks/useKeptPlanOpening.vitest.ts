@@ -55,6 +55,8 @@ const targets = () => ({
   setArrival: vi.fn(),
   setDeparture: vi.fn(),
   setChildrenAges: vi.fn(),
+  setOccasion: vi.fn(),
+  setOccasionDate: vi.fn(),
   setFlexibleDates: vi.fn(),
   setStay: vi.fn(),
   setGeneratedItinerary: vi.fn(),
