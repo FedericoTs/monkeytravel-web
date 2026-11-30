@@ -14,6 +14,11 @@ interface StayPlace {
 }
 
 const SEARCH_SETTLE_MS = 350;
+const SEARCH_FROM_LETTERS = 3;
+
+/** The suggestions found, and the destination they were found near. */
+type Found = { near: { latitude: number; longitude: number } | null; places: StayPlace[] };
+const NOTHING_FOUND: Found = { near: null, places: [] };
 
 async function fetchStayPlaces(
   input: string,
@@ -58,7 +63,7 @@ export default function StayField({
   const inputId = useId();
   const [open, setOpen] = useState(Boolean(stay));
   const [text, setText] = useState(stay?.name ?? "");
-  const [places, setPlaces] = useState<StayPlace[]>([]);
+  const [found, setFound] = useState<Found>(NOTHING_FOUND);
   const [active, setActive] = useState(-1);
   // What this field last handed over: leaving the box with those words changes nothing.
   const emitted = useRef<TripStay | null>(stay);
@@ -74,7 +79,7 @@ export default function StayField({
     setShown(stay);
     setText(stay?.name ?? "");
     setTyped("");
-    setPlaces([]);
+    setFound(NOTHING_FOUND);
     if (stay) setOpen(true);
   }
 
@@ -83,26 +88,28 @@ export default function StayField({
     onChange(next);
   };
 
+  // A question: enough letters, typed by someone, with somewhere to search near.
+  const asked = query.trim();
+  const searching = open && near !== null && asked.length >= SEARCH_FROM_LETTERS;
+  // The suggestions on show are the ones found near this destination, while there is a question.
+  const places = searching && found.near === near ? found.places : NOTHING_FOUND.places;
+
   useEffect(() => {
-    const input = query.trim();
-    if (!open || !near || input.length < 3) {
-      setPlaces([]);
-      return;
-    }
+    if (!searching || !near) return;
     const controller = new AbortController();
-    void fetchStayPlaces(input, near, locale, controller.signal).then((found) => {
+    void fetchStayPlaces(asked, near, locale, controller.signal).then((places) => {
       if (!controller.signal.aborted) {
-        setPlaces(found);
+        setFound({ near, places });
         setActive(-1);
       }
     });
     return () => controller.abort();
-  }, [query, open, near, locale]);
+  }, [asked, searching, near, locale]);
 
   const pick = (place: StayPlace) => {
     setText(place.name);
     setTyped("");
-    setPlaces([]);
+    setFound(NOTHING_FOUND);
     emit({ name: cleanStayName(place.name), coordinates: { lat: place.lat, lng: place.lng } });
   };
 
@@ -117,7 +124,7 @@ export default function StayField({
   const clear = () => {
     setText("");
     setTyped("");
-    setPlaces([]);
+    setFound(NOTHING_FOUND);
     emit(null);
   };
 
@@ -153,8 +160,11 @@ export default function StayField({
           placeholder={t("wizard.step1.stay.placeholder")}
           autoComplete="off"
           onChange={(event) => {
-            setText(event.target.value);
-            setTyped(event.target.value);
+            const words = event.target.value;
+            setText(words);
+            setTyped(words);
+            // Too few letters to be a question: what was found for the longer words goes with them.
+            if (words.trim().length < SEARCH_FROM_LETTERS) setFound(NOTHING_FOUND);
           }}
           onBlur={commitTyped}
           onKeyDown={(event) => {
@@ -169,7 +179,7 @@ export default function StayField({
               event.preventDefault();
               pick(places[active]);
             } else if (event.key === "Escape") {
-              setPlaces([]);
+              setFound(NOTHING_FOUND);
             }
           }}
           className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 focus:border-[var(--secondary-ink)] focus:outline-none focus:ring-1 focus:ring-[var(--secondary-ink)] sm:text-sm"

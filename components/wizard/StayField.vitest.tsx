@@ -3,7 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key, useLocale: () => "pt" }));
 // Searches as typed: the settle time is the hook's business, tested on its own.
-vi.mock("@/hooks/useDebounce", () => ({ useDebounce: <T,>(value: T) => value }));
+// A test can hold the settled words back at `held`, as they are for a moment after someone stops typing.
+const settling = vi.hoisted(() => ({ held: null as string | null }));
+vi.mock("@/hooks/useDebounce", () => ({ useDebounce: <T,>(value: T) => (settling.held === null ? value : (settling.held as T)) }));
 
 import StayField from "./StayField";
 import type { TripStay } from "@/types";
@@ -27,6 +29,7 @@ function field(stay: TripStay | null = null, at: typeof near | null = near) {
 const box = () => screen.getByRole("combobox") as HTMLInputElement;
 
 beforeEach(() => {
+  settling.held = null;
   fetchMock.mockReset();
   found([]);
   vi.stubGlobal("fetch", fetchMock);
@@ -101,6 +104,67 @@ describe("suggestions near the destination", () => {
     field({ name: "x" });
     fireEvent.change(box(), { target: { value: "memmo" } });
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+});
+
+describe("when the suggestions go", () => {
+  // An answer that hasn't come yet.
+  const unanswered = () => fetchMock.mockReturnValue(new Promise(() => {}));
+
+  async function withSuggestions(stay: TripStay = { name: "x" }) {
+    found([memmo]);
+    const onChange = vi.fn();
+    const view = render(<StayField stay={stay} onChange={onChange} near={near} />);
+    fireEvent.change(box(), { target: { value: "memmo" } });
+    await screen.findByRole("option");
+    return { onChange, stay, ...view };
+  }
+
+  it("with Escape", async () => {
+    await withSuggestions();
+    fireEvent.keyDown(box(), { key: "Escape" });
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("when the words get too short to be a question, and they don't come back for other words", async () => {
+    await withSuggestions();
+    fireEvent.change(box(), { target: { value: "me" } });
+    expect(screen.queryByRole("option")).toBeNull();
+    unanswered();
+    fireEvent.change(box(), { target: { value: "mex" } });
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("when the destination changes: one place's suggestions aren't shown for another", async () => {
+    const { rerender, onChange, stay } = await withSuggestions();
+    unanswered();
+    const rome = { latitude: 41.9028, longitude: 12.4964 };
+    rerender(<StayField stay={stay} onChange={onChange} near={rome} />);
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(posted().at(-1)).toEqual({ input: "memmo", near: rome, locale: "pt" });
+  });
+
+  it("at once on a pick, while the typed letters are still settling", async () => {
+    await withSuggestions();
+    settling.held = "memmo";
+    fireEvent.mouseDown(screen.getByRole("option"));
+    expect(box().value).toBe("Memmo Alfama");
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("at once when the box is cleared, while the typed letters are still settling", async () => {
+    await withSuggestions();
+    settling.held = "memmo";
+    fireEvent.click(screen.getByRole("button", { name: "wizard.step1.stay.clear" }));
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("at once when a stay arrives from outside, while the typed letters are still settling", async () => {
+    const { rerender, onChange } = await withSuggestions();
+    settling.held = "memmo";
+    rerender(<StayField stay={{ name: "Casa Lucia, Alfama" }} onChange={onChange} near={near} />);
+    expect(box().value).toBe("Casa Lucia, Alfama");
     expect(screen.queryByRole("option")).toBeNull();
   });
 });
