@@ -245,6 +245,19 @@ describe("pickImages", () => {
   it("is null with no usable photo", () => {
     expect(pickImages([file("Courthouse.jpg", { width: 1200, height: 1600 })], () => true)).toBeNull();
   });
+
+  it("takes no photo too small for the hero, wherever it comes in the list", () => {
+    const small = (name: string) => file(name, { width: 1100, height: 700 });
+    expect(pickImages([small("Skyline.jpg")], () => true)).toBeNull();
+    const picked = pickImages([small("Skyline.jpg"), file("Castle.jpg"), small("Harbour.jpg"), file("Bridge.jpg")], (f) => f.name === "Skyline.jpg");
+    expect(picked?.cover.name).toBe("Castle.jpg");
+    expect(picked?.gallery.map((f) => f.name)).toEqual(["Bridge.jpg"]);
+  });
+
+  it("takes a photo exactly as wide as the hero needs, and none a pixel under", () => {
+    expect(pickImages([file("Exact.jpg", { width: 1280, height: 800 })], () => true)?.cover.name).toBe("Exact.jpg");
+    expect(pickImages([file("Under.jpg", { width: 1279, height: 800 })], () => true)).toBeNull();
+  });
 });
 
 describe("the place a destination names, for a trip", () => {
