@@ -13,6 +13,7 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
+import { isLockedActivity } from "@/lib/ai/anchors-core";
 import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isMealStop } from "@/lib/trip/pace";
@@ -64,6 +65,8 @@ export interface DinnerWanted {
 
 const isEveningMeal = (stop: Stop) => isMealStop(stop) && (minutesOf(stop.start_time) ?? 0) >= 17 * 60;
 const STAY = /^(accommodation|hotel|lodging)$/;
+/** A fixed plan from 17:00 takes the evening: it is the traveller's own. Their stay is where the day ends, not that. */
+const isFixedEvening = (stop: Stop) => isLockedActivity(stop) && !STAY.test(stop.type ?? "") && (minutesOf(stop.start_time) ?? 0) >= 17 * 60;
 
 /**
  * Where a city's days come back to: the plan's stay there, or else the middle of the days' pins, as many north of it
@@ -80,14 +83,15 @@ function townOf(days: Day[], city: string | undefined): Point | null {
 }
 
 /**
- * The full days (not the plan's first or last) with no meal from 17:00, each with the place dinner goes after and the
- * dinner hours there; a family that eats early (eatsEarly) has the usual ones. A day that ends out of town can have
- * dinner back in town too: after a day up the coast the model names one in town, and it was turned away as far.
+ * The full days (not the plan's first or last) with no meal from 17:00 and no fixed plan in the evening, each with the
+ * place dinner goes after and the dinner hours there; a family that eats early (eatsEarly) has the usual ones. A day
+ * that ends out of town can have dinner back in town too: after a day up the coast the model names one in town, and
+ * it was turned away as far.
  */
 export function daysWithoutDinner(days: Day[], destination: string, early = false): DinnerWanted[] {
   return days.flatMap((day, i) => {
     const stops = day.activities ?? [];
-    if (i === 0 || i === days.length - 1 || !day.date || stops.length === 0 || stops.some(isEveningMeal)) return [];
+    if (i === 0 || i === days.length - 1 || !day.date || stops.length === 0 || stops.some(isEveningMeal) || stops.some(isFixedEvening)) return [];
     const last = [...stops]
       // Dinner goes near a place that is where its pin says: not the placeholder of a stop with no location.
       .filter((s) => s.name && minutesOf(s.start_time) !== null && s.type !== "transport" && isRealPoint(s.coordinates))

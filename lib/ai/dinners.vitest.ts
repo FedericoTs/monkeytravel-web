@@ -69,6 +69,28 @@ describe("the full days without dinner", () => {
   });
 });
 
+describe("an evening the traveller fixed", () => {
+  // A fixed plan as the planner holds it: the traveller's words, no pin.
+  const fixed = (start_time: string, name: string, type = "event") => ({ ...stop(start_time, name, type, 120), coordinates: undefined, locked: true });
+  const withMiddle = (...more: Stop[]) => [plan()[0], day("2027-04-06", [stop("15:00", "Gion", "attraction", 120, at(35.0037, 135.7788)), ...more]), plan()[2]];
+
+  it("gets no dinner: a concert at seven, a table they booked at eight, a night train", () => {
+    expect(daysWithoutDinner(withMiddle(fixed("19:00", "Concert at Minami-za")), "Kyoto")).toEqual([]);
+    expect(daysWithoutDinner(withMiddle(fixed("20:00", "Dinner with the newlyweds")), "Kyoto")).toEqual([]);
+    expect(daysWithoutDinner(withMiddle(fixed("21:30", "Night train to Tokyo", "transport")), "Kyoto")).toEqual([]);
+    // The evening starts at five, as it does for a meal.
+    expect(daysWithoutDinner(withMiddle(fixed("17:00", "Tea ceremony")), "Kyoto")).toEqual([]);
+  });
+
+  it("is still open with a fixed plan earlier in the day, with the night's stay, or with a stop of the plan's own", () => {
+    expect(daysWithoutDinner(withMiddle(fixed("10:00", "Kimono fitting")), "Kyoto").map((w) => w.after)).toEqual(["Gion"]);
+    expect(daysWithoutDinner(withMiddle(fixed("16:59", "Kimono fitting")), "Kyoto").map((w) => w.after)).toEqual(["Gion"]);
+    // The stay is where the day ends, not what the evening holds.
+    expect(daysWithoutDinner(withMiddle(fixed("21:00", "Night at the ryokan", "lodging")), "Kyoto").map((w) => w.after)).toEqual(["Gion"]);
+    expect(daysWithoutDinner(withMiddle(stop("19:00", "Pontocho Alley", "attraction", 60, at(35.0045, 135.7709))), "Kyoto").map((w) => w.after)).toEqual(["Pontocho Alley"]);
+  });
+});
+
 describe("a dinner answered", () => {
   const wanted = daysWithoutDinner(plan(), "Kyoto");
 
