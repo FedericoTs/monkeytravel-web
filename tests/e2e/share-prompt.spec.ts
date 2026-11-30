@@ -1,4 +1,9 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { acceptEssentialOnly } from "./consent-banner";
+import { envVar } from "./env";
+import { removeTrip } from "./remove-trip";
 
 /**
  * Share prompt on trip detail — the live half of spec C1.
@@ -15,129 +20,140 @@ import { test, expect } from "@playwright/test";
  * rendered above the fold of a real trip. That is what this spec is for —
  * the gap between "the logic is right" and "the thing appears".
  *
- * Why this is skipped by default
- * ------------------------------
- * Every condition on the prompt requires an authenticated OWNER of a saved
- * trip that has no share link. There is no way to reach it anonymously, and
- * this repo (correctly) has no committed test credentials.
- *
- * Same convention as invite-acceptance-rls.spec.ts: point an env var at a
- * Playwright storageState file and the test runs; leave it unset and the
- * test skips with an explanatory message rather than failing.
- *
- * To produce the state file, once:
- *
- *   npx playwright open --save-storage=$HOME/.mt-owner-auth.json https://monkeytravel.app/auth/login
- *   # log in in the window that opens, then close it
- *   SHARE_PROMPT_AUTH_STATE=$HOME/.mt-owner-auth.json npx playwright test share-prompt
- *
- * The path is deliberately OUTSIDE the repo. That file is a live session —
- * whoever holds it is logged in as you. A repo-relative default (.auth/)
- * would be one stray `git add` away from being published, and this repo does
- * not gitignore such a directory today.
+ * Every test gets a trip of its own, owned by the fixture owner and never
+ * shared, and removed afterwards. Needs that owner's session and service
+ * credentials:
+ *   KEY_FLOWS_AUTH_STATE=.auth/owner.json KEY_FLOWS_TRIP_ID=<manifest tripId> \
+ *     npx playwright test tests/e2e/share-prompt.spec.ts --project=chromium
  */
 
-const AUTH_STATE = process.env.SHARE_PROMPT_AUTH_STATE;
+const SUPA_URL = envVar("NEXT_PUBLIC_SUPABASE_URL");
+const SERVICE_KEY = envVar("SUPABASE_SERVICE_ROLE_KEY");
+const FIXTURE_TRIP_ID = process.env.KEY_FLOWS_TRIP_ID;
+const AUTH_STATE = process.env.KEY_FLOWS_AUTH_STATE;
 
 /** Engagement threshold from SharePromptOnTrip (SCROLL_PX = 600). */
 const SCROLL_PX = 900; // comfortably past it
 
+function iso(offsetDays: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + offsetDays);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Three full days: a page long enough to scroll past the threshold. */
+function itinerary(firstDay: number) {
+  return [1, 2, 3].map((day) => ({
+    day_number: day,
+    date: iso(firstDay + day - 1),
+    title: `Day ${day}`,
+    activities: ["09:30", "12:30", "15:00", "19:30"].map((start, slot) => ({
+      id: `sp-d${day}a${slot + 1}`,
+      name: `Stop ${slot + 1} of day ${day}`,
+      start_time: start,
+      duration_minutes: 90,
+      type: slot === 1 || slot === 3 ? "restaurant" : "landmark",
+      location: "Old town",
+      description: "Automated E2E fixture.",
+    })),
+  }));
+}
+
+async function openTrip(page: Page, tripId: string) {
+  // The assistant opens by itself on a first visit, and the prompt then waits for the next one.
+  await page.addInitScript(() => localStorage.setItem("mt_ai_assistant_seen", String(Date.now())));
+  await page.goto(`/en/trips/${tripId}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  await acceptEssentialOnly(page);
+}
+
+/** Scrolls into the plan, past the prompt's threshold. */
+async function scrollIntoThePlan(page: Page) {
+  await page.evaluate((y) => window.scrollTo(0, y), SCROLL_PX);
+  await expect.poll(() => page.evaluate(() => window.scrollY), "the page is too short to scroll into").toBeGreaterThan(600);
+}
+
 test.describe("share prompt on trip detail", () => {
   test.skip(
-    !AUTH_STATE,
-    "set SHARE_PROMPT_AUTH_STATE=path/to/storageState.json for a user who owns at least one trip with no share link"
+    !SUPA_URL || !SERVICE_KEY || !FIXTURE_TRIP_ID || !AUTH_STATE,
+    "set SUPABASE_SERVICE_ROLE_KEY, KEY_FLOWS_TRIP_ID and KEY_FLOWS_AUTH_STATE",
   );
-
   test.use({ storageState: AUTH_STATE });
+  test.describe.configure({ timeout: 150_000 });
 
-  /**
-   * Finds a trip the user owns that has NOT been shared yet — the only kind
-   * the prompt targets.
-   *
-   * There is deliberately no API call to list trips here because there is no
-   * such endpoint: app/api/trips/ contains only [id]/ and duplicate/. The
-   * /trips page is a server component that reads Supabase directly. An
-   * earlier draft of this helper called GET /api/trips, which 404s, so every
-   * run skipped with "no unshared trip" and the spec would have looked
-   * healthy while testing nothing. Scrape the rendered list instead.
-   */
-  async function findUnsharedTrip(page: import("@playwright/test").Page) {
-    await page.goto("/trips");
-    await page.waitForLoadState("networkidle");
+  let admin: SupabaseClient;
+  let ownerId: string;
+  let tripId: string;
 
-    const ids: string[] = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('a[href*="/trips/"]'))
-        .map((a) => (a as HTMLAnchorElement).getAttribute("href") || "")
-        .map((h) => h.match(/\/trips\/([0-9a-f-]{36})(?:[/?#]|$)/i)?.[1] || "")
-        .filter((v, i, arr) => v && arr.indexOf(v) === i)
-    );
+  test.beforeAll(async () => {
+    admin = createClient(SUPA_URL, SERVICE_KEY, { auth: { persistSession: false } });
+    const { data, error } = await admin.from("trips").select("user_id").eq("id", FIXTURE_TRIP_ID!).single();
+    if (error) throw error;
+    ownerId = data.user_id as string;
+  });
 
-    for (const id of ids) {
-      const res = await page.request.get(`/api/trips/${id}/share`);
-      if (!res.ok()) continue;
-      const share = (await res.json()) as { shareToken?: string; shareUrl?: string };
-      if (!share.shareToken && !share.shareUrl) return id;
-    }
-    return null;
-  }
+  test.beforeEach(async () => {
+    tripId = randomUUID();
+    const { error } = await admin.from("trips").insert({
+      id: tripId,
+      user_id: ownerId,
+      title: "E2E share prompt (safe to delete)",
+      description: "Automated E2E fixture. Safe to delete.",
+      start_date: iso(60),
+      end_date: iso(62),
+      status: "planning",
+      visibility: "private",
+      itinerary: itinerary(60),
+      trip_meta: { destination: "Porto", e2e_fixture: true },
+    });
+    if (error) throw error;
+  });
+
+  test.afterEach(async () => {
+    await removeTrip(admin, tripId);
+  });
 
   test("does not fire on load, fires after the user scrolls in", async ({
     page,
   }) => {
-    const tripId = await findUnsharedTrip(page);
-    test.skip(
-      !tripId,
-      "no unshared trip on this account — every trip already has a link"
+    const prompt = page.locator('[aria-labelledby="share-after-save-title"]');
+    // The page asks whether the trip has a link: until it knows, no prompt says nothing.
+    const shareStatus = page.waitForResponse(
+      (r) => r.url().endsWith(`/api/trips/${tripId}/share`) && r.request().method() === "GET",
+      { timeout: 120_000 },
     );
-
-    await page.goto(`/trips/${tripId}`);
-    await page.waitForLoadState("networkidle");
+    await openTrip(page, tripId);
+    expect((await shareStatus).ok(), "the page could not read the trip's share status").toBe(true);
 
     // C1's entire point: the ask must not land before the user has read
     // anything. If this assertion ever fails, the prompt has regressed back
     // to asking at the moment of saving, which most people skip.
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("#trip-day-1")).toBeVisible({ timeout: 60_000 });
+    // Long enough for the prompt's own code to load, far short of its dwell time.
+    await page.waitForTimeout(3_000);
+    await expect(prompt).toHaveCount(0);
 
-    // Clear any prior dismissal for THIS trip so the run is repeatable —
-    // dismissal is deliberately permanent per trip.
-    await page.evaluate(
-      (id) => localStorage.removeItem(`share_prompt_dismissed:${id}`),
-      tripId
-    );
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-
-    await page.evaluate((y) => window.scrollTo(0, y), SCROLL_PX);
+    await scrollIntoThePlan(page);
 
     // The modal is dynamically imported, so allow for the chunk fetch.
-    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+    await expect(prompt).toBeVisible({ timeout: 15_000 });
   });
 
   test("dismissal persists for that trip across a reload", async ({
     page,
   }) => {
-    const tripId = await findUnsharedTrip(page);
-    test.skip(!tripId, "no unshared trip on this account");
+    const prompt = page.locator('[aria-labelledby="share-after-save-title"]');
+    await openTrip(page, tripId);
+    await scrollIntoThePlan(page);
+    await expect(prompt).toBeVisible({ timeout: 15_000 });
 
-    await page.goto(`/trips/${tripId}`);
-    await page.evaluate(
-      (id) => localStorage.removeItem(`share_prompt_dismissed:${id}`),
-      tripId
-    );
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-    await page.evaluate((y) => window.scrollTo(0, y), SCROLL_PX);
-
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible({ timeout: 15_000 });
-    await dialog.getByRole("button", { name: /close|chiudi|not now|dopo/i }).click();
-    await expect(dialog).toHaveCount(0);
+    // The X: it closes the prompt and shares nothing.
+    await prompt.getByRole("button", { name: "Close modal" }).click();
+    await expect(prompt).toHaveCount(0);
 
     // Saying no once must not mean being asked again tomorrow.
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-    await page.evaluate((y) => window.scrollTo(0, y), SCROLL_PX);
+    await openTrip(page, tripId);
+    await scrollIntoThePlan(page);
     await page.waitForTimeout(2_000);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(prompt).toHaveCount(0);
   });
 });
