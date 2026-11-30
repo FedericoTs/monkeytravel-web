@@ -510,6 +510,41 @@ export function scheduleDay(input: {
   return { slots: fillFreeTime(best.slots, input.spares, input.taken, destination, date, window), left };
 }
 
+/**
+ * Which outline day is planned on each date. A day whose places are shut on its date trades dates with another full
+ * day when fewer places are shut after the trade: the Belém monuments, shut on Mondays, take another day's date and
+ * that day's places take the Monday, each day keeping its area. Of equal trades the nearest date is taken. Days the
+ * traveller isn't out all of (arriving, leaving, a day with no sights) keep their places. For each date index, the
+ * index of the outline day planned on it.
+ */
+export function tradedDays(days: OutlineDay[], facts: DayFacts[], params: TripCreationParams, totalDays: number): number[] {
+  const order = days.map((_, i) => i);
+  const dateOf = (at: number) => addIsoDays(params.startDate, at) ?? params.startDate;
+  const full = days.map((_, at) => {
+    const window = dayWindow(params, at + 1, totalDays);
+    return !!window && window.visits && window.lunch && window.dinner;
+  });
+  const shut = (day: number, at: number) =>
+    days[day].places
+      .map((name) => factsFor(facts[day], name))
+      .filter((place): place is PlaceFacts => !!place && hoursOnDate(place, params.destination, dateOf(at)) === null).length;
+  for (let at = 0; at < order.length; at++) {
+    if (!full[at] || shut(order[at], at) === 0) continue;
+    let best = -1;
+    let bestGain = 0;
+    for (let other = 0; other < order.length; other++) {
+      if (other === at || !full[other]) continue;
+      const gain = shut(order[at], at) + shut(order[other], other) - shut(order[at], other) - shut(order[other], at);
+      if (gain > bestGain || (gain === bestGain && gain > 0 && Math.abs(other - at) < Math.abs(best - at))) {
+        best = other;
+        bestGain = gain;
+      }
+    }
+    if (best >= 0) [order[at], order[best]] = [order[best], order[at]];
+  }
+  return order;
+}
+
 /** Free stretches of two hours or more (outside a rest) take the nearest spare sight that is open then and fits. */
 function fillFreeTime(slots: Slot[], spares: PlaceFacts[], taken: string[], destination: string, date: string, window: DayWindow): Slot[] {
   const out = [...slots].sort((a, b) => a.start - b.start);
