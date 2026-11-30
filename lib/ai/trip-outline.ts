@@ -46,7 +46,8 @@ const SCHEMA: ResponseSchema = {
           area: { type: SchemaType.STRING, description: "The neighbourhood or nearby town the day happens in." },
           places: {
             type: SchemaType.ARRAY,
-            description: "2 to 4 real, named places the day is built around: sights and experiences, and any must-do put on this day.",
+            description:
+              "2 to 4 real, named places the day is built around: sights and experiences, and any must-do put on this day. Not a restaurant or café to eat at unless it is a must-do: the day's lunch and dinner are named on their own.",
             items: { type: SchemaType.STRING },
           },
           lunch: {

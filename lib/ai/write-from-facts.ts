@@ -25,6 +25,7 @@ import {
   readDayFacts,
   samePlace,
   scheduleDay,
+  servesOn,
   tradedDays,
   type DayFacts,
   type PlaceFacts,
@@ -104,7 +105,7 @@ export async function* writeFromFacts(
   const written: ItineraryDay[] = [];
   let carried: PlaceFacts[] = [];
   // What became of each meal the outline gave a day the traveller is there for, for the plan's log row.
-  const meals: MealOutcomes = { listed: 0, stand_in: 0, lost: 0, unplaced: 0 };
+  const meals: MealOutcomes = { listed: 0, stand_in: 0, lost: 0, unplaced: 0, from_places: 0 };
   let costUsd = 0;
   let retries = 0;
   // Every day's facts before the first goes out (they are asked at once, so this waits only for the slowest): a day
@@ -134,19 +135,28 @@ export async function* writeFromFacts(
     // open day with room.
     const shutToday = listed.filter((p) => !hoursOnDate(p, params.destination, date));
     const welcome = carried.filter((p) => hoursOnDate(p, params.destination, date));
-    const visits = [...listed.filter((p) => !shutToday.includes(p)), ...welcome].slice(0, 6);
+    // A restaurant the day lists among its places (a must-do, a famous stall) is that day's lunch, else its dinner,
+    // when it serves it then: not a visit on top of the listed meal (seen live: a falafel shop at 11:00, then lunch).
+    const eatsHere = (meal: "lunch" | "dinner", not?: PlaceFacts) =>
+      window?.[meal] ? listed.find((p) => p !== not && p.kind === "restaurant" && servesOn(p, meal, params.destination, date)) : undefined;
+    const lunchHere = eatsHere("lunch");
+    const dinnerHere = eatsHere("dinner", lunchHere);
+    const visits = [...listed.filter((p) => !shutToday.includes(p) && p !== lunchHere && p !== dinnerHere), ...welcome].slice(0, 6);
     carried = [...carried.filter((p) => !welcome.includes(p) || !visits.includes(p)), ...shutToday];
     // A stand-in takes a meal the outline gave the day, never one it left out (the traveller isn't there then).
-    const lunch = window && day.lunch ? mealPlace(factsFor(answer.facts, day.lunch), answer.facts.spareMeals, "lunch", params.destination, date, taken) : null;
-    const dinner = window && day.dinner ? mealPlace(factsFor(answer.facts, day.dinner), answer.facts.spareMeals, "dinner", params.destination, date, taken) : null;
+    const lunch =
+      lunchHere ?? (window && day.lunch ? mealPlace(factsFor(answer.facts, day.lunch), answer.facts.spareMeals, "lunch", params.destination, date, taken) : null);
+    const dinner =
+      dinnerHere ?? (window && day.dinner ? mealPlace(factsFor(answer.facts, day.dinner), answer.facts.spareMeals, "dinner", params.destination, date, taken) : null);
     const scheduled = window
       ? scheduleDay({ date, destination: params.destination, window, visits, lunch, dinner, spares: answer.facts.spares, taken, from })
       : { slots: [], left: [] };
-    for (const [meal, listed, place] of [["lunch", day.lunch, lunch], ["dinner", day.dinner, dinner]] as const) {
-      if (!window || !window[meal] || !listed) continue;
+    for (const [meal, listed, place, here] of [["lunch", day.lunch, lunch, lunchHere], ["dinner", day.dinner, dinner, dinnerHere]] as const) {
+      if (!window || !window[meal] || (!listed && !here)) continue;
       if (!place) meals.lost++;
       else if (!scheduled.slots.some((slot) => slot.meal === meal)) meals.unplaced++;
-      else if (samePlace(place.name, listed)) meals.listed++;
+      else if (here) meals.from_places++;
+      else if (samePlace(place.name, listed ?? "")) meals.listed++;
       else meals.stand_in++;
     }
     const out = itineraryDay(day, date, scheduled, params);
