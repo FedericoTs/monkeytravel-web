@@ -12,8 +12,6 @@ const NOT_IN_CI: Record<string, string> = {
   "account-deletion.spec.ts": "permanently deletes the account it runs as",
   "anonymous-generation.spec.ts": "makes real plans, which spends on the model",
   "assistant-honesty.spec.ts": "asks the real assistant, which spends on the model",
-  "autosave-unresolved-flag.spec.ts": "makes a real plan, which spends on the model",
-  "save-auth-wall.spec.ts": "makes a real plan, which spends on the model",
   "streaming-generation.spec.ts": "makes a real plan, which spends on the model",
 };
 
