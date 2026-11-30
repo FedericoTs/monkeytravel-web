@@ -1,5 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
+import { SchemaType } from "@/lib/ai/genai-compat";
 import { determineTimeSlot } from "@/lib/utils/activity-id";
 import type { OutlineDay } from "@/lib/ai/trip-outline";
 import type { TripCreationParams } from "@/types";
@@ -34,6 +35,7 @@ const place = (name: string, over: Partial<PlaceFacts> = {}): PlaceFacts => ({
   opens: 0,
   closes: 24 * 60 - 1,
   shutWeekdays: [],
+  evening: false,
   serves: "neither",
   price: 0,
   currency: "EUR",
@@ -183,6 +185,17 @@ describe("the day's question and its answer", () => {
     });
     // An answer in the old shape still reads.
     expect(readPlace({ name: "Museo", kind: "museum", lat: 41.9, lng: 12.48, shut_weekdays: [1] })?.shutWeekdays).toEqual([1]);
+  });
+
+  it("asks whether a place is at its best at sunset or after dark, and reads only a plain yes as one", () => {
+    expect(dayFactsQuestion(params(), day, [], "en", false)).toContain("whether it is at its best at sunset or after dark");
+    const placeSchema = (dayFactsSchema(false).properties?.places as { items: { required: string[]; properties: Record<string, unknown> } }).items;
+    expect(placeSchema.required).toContain("evening");
+    expect(placeSchema.properties.evening).toMatchObject({ type: SchemaType.BOOLEAN });
+    const raw = { name: "Hongdae", kind: "neighbourhood", lat: 37.5563, lng: 126.9236 };
+    expect(readPlace({ ...raw, evening: true })?.evening).toBe(true);
+    expect(readPlace({ ...raw, evening: "yes" })?.evening).toBe(false);
+    expect(readPlace(raw)?.evening).toBe(false);
   });
 
   it("leaves out a spare whose name lost a letter to a digit, and keeps one written right", () => {
@@ -525,6 +538,115 @@ describe("a day put in time", () => {
   it("has no meal at a place that doesn't serve it", () => {
     const out = slots(scheduleDay({ ...base, lunch: eat("Night bar", "dinner"), dinner: eat("Lunch spot", "lunch"), taken: [] }));
     expect(out.some((x) => x.meal)).toBe(false);
+  });
+});
+
+// Read by eye on eight facts trips: Hongdae at 09:30, night views at 10:00-11:35, Times Square at 14:40, the
+// Magic Fountain at 12:05; Yaowarat's street food (from 17:00, two hours) and a sunset temple left out for no room.
+describe("a place at its best at sunset or after dark", () => {
+  // Rome eats from 19:30, so the day's visits end by 19:15; Bangkok from 18:30, by 18:15.
+  const BANGKOK = { lat: 13.7398, lng: 100.5113 };
+  const colosseum = place("Colosseum", { lat: 41.8902, lng: 12.4922, minutes: 120, opens: H(9), closes: H(19) });
+  const pantheon = place("Pantheon", { ...ROME, minutes: 45, opens: H(9), closes: H(19) });
+  const street = (evening: boolean) => place("Via della Notte", { lat: 41.8992, lng: 12.4731, kind: "neighbourhood", minutes: 120, evening });
+  const rome = { date: "2027-04-14", destination: "Rome, Italy", window: window(), lunch: eat("Armando al Pantheon", "both", { lat: 41.8984, lng: 12.4766 }), dinner: eat("Da Enzo al 29", "dinner", { lat: 41.8889, lng: 12.4766 }), spares: [], taken: [] as string[] };
+  const temple = place("Wat Mangkon", { ...BANGKOK, lat: 13.7432, lng: 100.5097, kind: "temple", minutes: 45, opens: H(8), closes: H(17) });
+  const yaowarat = place("Yaowarat Road", { ...BANGKOK, kind: "market", minutes: 120, opens: H(17), closes: H(24) - 1, evening: true });
+  const bangkok = {
+    date: "2027-04-14",
+    destination: "Bangkok, Thailand",
+    window: window(),
+    lunch: eat("Guay Jub Ouan Pochana", "both", { lat: 13.7405, lng: 100.5098 }),
+    dinner: eat("Rongros", "dinner", { lat: 13.7402, lng: 100.5104 }),
+    spares: [],
+    taken: [] as string[],
+  };
+
+  it("ends it in time to reach dinner at its hour, after the day's other visits, where the least travel had put it first", () => {
+    const evening = slots(scheduleDay({ ...rome, visits: [street(true), colosseum, pantheon], taken: [] }));
+    const at = (list: typeof evening, name: string) => list.find((x) => x.name === name)!;
+    expect(at(evening, "Da Enzo al 29")).toMatchObject({ meal: "dinner", start: H(19, 30) });
+    expect(at(evening, "Via della Notte").end + travelMinutes(street(true), rome.dinner)).toBe(H(19, 30));
+    expect(at(evening, "Via della Notte").end - at(evening, "Via della Notte").start).toBe(120);
+    expect(evening.filter((x) => !x.meal).map((x) => x.name).at(-1)).toBe("Via della Notte");
+    expect(noOverlap(evening)).toBe(true);
+    // The same street, not an evening place: in the morning or around lunch, as before.
+    const day = slots(scheduleDay({ ...rome, visits: [street(false), colosseum, pantheon], taken: [] }));
+    expect(at(day, "Via della Notte").end).toBeLessThan(H(17));
+  });
+
+  it("goes after dinner when it can't end by it, inside its hours and the day", () => {
+    const out = scheduleDay({ ...bangkok, visits: [temple, yaowarat], taken: [] });
+    const list = slots(out);
+    expect(out.left).toEqual([]);
+    const dinner = list.find((x) => x.meal === "dinner")!;
+    expect(dinner.start).toBe(H(18, 30));
+    const market = list.find((x) => x.name === "Yaowarat Road")!;
+    expect(market.start).toBeGreaterThanOrEqual(dinner.end);
+    expect(market.start).toBeLessThanOrEqual(dinner.end + 15);
+    expect(market.end).toBeLessThanOrEqual(H(22, 30));
+    expect(list.at(-1)!.name).toBe("Yaowarat Road");
+    expect(noOverlap(list)).toBe(true);
+    // A day that ends early has no room for it after dinner either.
+    expect(scheduleDay({ ...bangkok, window: window({ end: H(21, 30) }), visits: [temple, yaowarat], taken: [] }).left).toEqual([{ name: "Yaowarat Road", why: "no room" }]);
+  });
+
+  it("never goes after dinner on a day with young children", () => {
+    const out = scheduleDay({ ...bangkok, window: window({ dinnerBy: H(19) }), visits: [temple, yaowarat], taken: [] });
+    expect(out.left).toEqual([{ name: "Yaowarat Road", why: "no room" }]);
+    expect(slots(out).every((x) => x.name !== "Yaowarat Road")).toBe(true);
+  });
+
+  it("is held to the dinner hour with no place for dinner, and never goes later", () => {
+    const out = scheduleDay({ ...bangkok, dinner: null, visits: [temple, yaowarat], taken: [] });
+    expect(out.left).toEqual([{ name: "Yaowarat Road", why: "no room" }]);
+    const view = place("Night View", { ...BANGKOK, kind: "viewpoint", minutes: 60, opens: H(10), closes: H(24) - 1, evening: true });
+    const list = slots(scheduleDay({ ...bangkok, dinner: null, visits: [temple, view], taken: [] }));
+    expect(list.find((x) => x.name === "Night View")).toMatchObject({ start: H(17, 15), end: H(18, 15) });
+  });
+
+  it("is had once: before dinner when it fits there, not again after it", () => {
+    const view = place("Night View", { ...BANGKOK, kind: "viewpoint", minutes: 60, opens: H(10), closes: H(24) - 1, evening: true });
+    const list = slots(scheduleDay({ ...bangkok, visits: [temple, view], taken: [] }));
+    expect(list.filter((x) => x.name === "Night View")).toHaveLength(1);
+    expect(list.find((x) => x.name === "Night View")!.end).toBeLessThanOrEqual(list.find((x) => x.meal === "dinner")!.start);
+  });
+
+  it("ends on the five-minute mark at or before its closing time when that comes before the dinner hour", () => {
+    const sunset = place("Pura Luhur", { ...BANGKOK, kind: "temple", minutes: 90, opens: H(7), closes: H(17), evening: true });
+    const list = slots(scheduleDay({ ...bangkok, visits: [sunset, temple], taken: [] }));
+    expect(list.find((x) => x.name === "Pura Luhur")).toMatchObject({ start: H(15, 30), end: H(17) });
+    const odd = slots(scheduleDay({ ...bangkok, visits: [{ ...sunset, closes: H(16, 58) }, temple], taken: [] }));
+    expect(odd.find((x) => x.name === "Pura Luhur")).toMatchObject({ start: H(15, 25), end: H(16, 55) });
+  });
+
+  it("takes as an evening spare only the stretch before dinner, as late as it fits, and a day spare what it leaves", () => {
+    const long = place("Grand Palace", { ...BANGKOK, lat: 13.75, lng: 100.4913, minutes: 165, opens: H(8, 30), closes: H(15, 30) });
+    const skyDeck = place("Sky Deck", { ...BANGKOK, lat: 13.7234, lng: 100.5283, kind: "viewpoint", minutes: 60, opens: H(10), closes: H(24) - 1, evening: true });
+    const garden = place("Lumphini Park", { ...BANGKOK, lat: 13.7314, lng: 100.5414, kind: "park", minutes: 60, opens: H(9), closes: H(18) });
+    const list = slots(scheduleDay({ ...bangkok, visits: [long], spares: [skyDeck, garden], taken: [] }));
+    const dinner = list.find((x) => x.meal === "dinner")!;
+    const deck = list.find((x) => x.name === "Sky Deck")!;
+    expect(deck.spare).toBe(true);
+    expect(deck.end + travelMinutes(skyDeck, bangkok.dinner)).toBeLessThanOrEqual(dinner.start);
+    expect(deck.end + travelMinutes(skyDeck, bangkok.dinner)).toBeGreaterThan(dinner.start - 5);
+    const park = list.find((x) => x.name === "Lumphini Park")!;
+    expect(park.start).toBeGreaterThanOrEqual(list.find((x) => x.meal === "lunch")!.end);
+    expect(park.end).toBeLessThanOrEqual(deck.start);
+    expect(noOverlap(list)).toBe(true);
+    // A stretch that ends at a visit, not at dinner, isn't one for it.
+    const market = place("Talat Noi", { ...BANGKOK, lat: 13.7335, lng: 100.5135, kind: "market", minutes: 90, opens: H(16), closes: H(18) });
+    const beforeMarket = slots(scheduleDay({ ...bangkok, dinner: null, visits: [long, market], spares: [skyDeck], taken: [] }));
+    expect(beforeMarket.some((x) => x.name === "Sky Deck")).toBe(false);
+    // A day holding only dinner: the evening spare late, the day spare in the morning before it.
+    const onlyDinner = slots(scheduleDay({ ...bangkok, lunch: null, visits: [], spares: [skyDeck, garden], taken: [] }));
+    expect(onlyDinner.map((x) => x.name)).toEqual(["Lumphini Park", "Sky Deck", "Rongros"]);
+    expect(onlyDinner[0].start).toBe(H(9, 30));
+    expect(noOverlap(onlyDinner)).toBe(true);
+    // One that shuts before the dinner hour ends at its closing time.
+    const point = place("Sunset Point", { ...BANGKOK, kind: "viewpoint", minutes: 60, opens: H(10), closes: H(17), evening: true });
+    const shutsFirst = slots(scheduleDay({ ...bangkok, lunch: null, visits: [], spares: [point], taken: [] }));
+    expect(shutsFirst.find((x) => x.name === "Sunset Point")).toMatchObject({ start: H(16), end: H(17) });
   });
 });
 
