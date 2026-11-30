@@ -24,6 +24,9 @@ export const PLACE_KINDS = [
 ] as const;
 export type PlaceKind = (typeof PLACE_KINDS)[number];
 
+/** Shut days are asked by name: numbered, the answer counted from Monday as often as from Sunday. */
+const SHUT_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
+
 /** The facts of one place, as read from the answer: times in minutes after midnight. */
 export interface PlaceFacts {
   name: string;
@@ -67,7 +70,11 @@ const PLACE_SCHEMA: ResponseSchema = {
     minutes: { type: SchemaType.INTEGER, description: "How long a visit usually takes, in minutes. A meal: 60 to 90." },
     opens: { type: SchemaType.STRING, description: "Its usual opening time on this day, HH:MM. 00:00 for a place that never closes (a square, a street)." },
     closes: { type: SchemaType.STRING, description: "Its usual closing time on this day, HH:MM. 23:59 for a place that never closes." },
-    shut_weekdays: { type: SchemaType.ARRAY, items: { type: SchemaType.INTEGER }, description: "The weekdays it is shut all day, 0 Sunday to 6 Saturday. [] when none." },
+    shut_days: {
+      type: SchemaType.ARRAY,
+      items: { type: SchemaType.STRING, format: "enum", enum: [...SHUT_DAYS] },
+      description: "The days of the week it is shut all day. [] when none.",
+    },
     serves: { type: SchemaType.STRING, format: "enum", enum: ["lunch", "dinner", "both", "neither"], description: "For a place to eat, the meals it serves. Anything else: neither." },
     price: { type: SchemaType.NUMBER, description: "What one person usually pays there, in the local currency. 0 when free." },
     currency: { type: SchemaType.STRING, description: "ISO code of the local currency." },
@@ -76,7 +83,7 @@ const PLACE_SCHEMA: ResponseSchema = {
     description: { type: SchemaType.STRING, description: "One sentence, 20 words at most." },
     tip: { type: SchemaType.STRING, description: "One practical tip, 12 words at most." },
   },
-  required: ["name", "spare", "kind", "lat", "lng", "minutes", "opens", "closes", "shut_weekdays", "serves", "price", "currency", "booking", "address", "description", "tip"],
+  required: ["name", "spare", "kind", "lat", "lng", "minutes", "opens", "closes", "shut_days", "serves", "price", "currency", "booking", "address", "description", "tip"],
 };
 
 /** The answer to one day's question. `trip` is asked on day 1 only (dayFactsSchema(true)). */
@@ -168,7 +175,25 @@ const timeOf = (value: unknown): number | null => {
   const minutes = Number(m[1]) * 60 + Number(m[2]);
   return Number(m[1]) <= 24 && Number(m[2]) < 60 ? Math.min(minutes, 24 * 60 - 1) : null;
 };
-const text = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "");
+/** A character written as a reference ("Pal&#xE1;cio", "&amp;"), as the answer sometimes writes an accented letter. */
+const REFERENCES: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+const unreferenced = (s: string) =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
+    if (ref[0] !== "#") return REFERENCES[ref.toLowerCase()] ?? whole;
+    const code = ref[1] === "x" || ref[1] === "X" ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+  });
+const text = (value: unknown, max: number) =>
+  typeof value === "string" ? unreferenced(value).replace(/\s+/g, " ").trim().slice(0, max) : "";
+/** A name that lost a letter to a digit ("Pal3cio", "Bel3m"): it can't be put right, so a spare named so is left out. */
+const garbled = (name: string) => /\p{L}\d\p{L}/u.test(name);
+/** The days an answer says a place is shut, by name (or, in the old shape, numbered from Sunday). */
+const shutDaysOf = (o: Record<string, unknown>): number[] =>
+  Array.isArray(o.shut_days)
+    ? [...new Set(o.shut_days.map((d) => SHUT_DAYS.indexOf(String(d).trim().toLowerCase() as (typeof SHUT_DAYS)[number])).filter((d) => d >= 0))]
+    : Array.isArray(o.shut_weekdays)
+      ? o.shut_weekdays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6)
+      : [];
 
 /** One place of the answer, or null when it can't be placed: no name, no pin, no kind. */
 export function readPlace(raw: unknown): PlaceFacts | null {
@@ -192,7 +217,7 @@ export function readPlace(raw: unknown): PlaceFacts | null {
     opens,
     // A closing time before the opening one is past midnight: open until the day ends.
     closes: closes <= opens ? 24 * 60 - 1 : closes,
-    shutWeekdays: Array.isArray(o.shut_weekdays) ? o.shut_weekdays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6) : [],
+    shutWeekdays: shutDaysOf(o),
     serves: ["lunch", "dinner", "both", "neither"].includes(o.serves as string) ? (o.serves as PlaceFacts["serves"]) : eats ? "both" : "neither",
     price: Number.isFinite(Number(o.price)) && Number(o.price) >= 0 ? Number(o.price) : 0,
     currency: /^[A-Z]{3}$/.test(text(o.currency, 3).toUpperCase()) ? text(o.currency, 3).toUpperCase() : "",
@@ -223,7 +248,7 @@ export function readDayFacts(raw: unknown, day: OutlineDay): DayFacts {
     if (named && !isSpare) {
       // The first answer for a listed name stays.
       if (!places.has(key(named))) places.set(key(named), { ...place, name: named });
-    } else if (isSpare && !named) (eats ? spareMeals : spares).push(place);
+    } else if (isSpare && !named && !garbled(place.name)) (eats ? spareMeals : spares).push(place);
   }
   const t = o.trip && typeof o.trip === "object" ? (o.trip as Record<string, unknown>) : null;
   const list = (value: unknown, max: number, count: number) => (Array.isArray(value) ? value.map((w) => text(w, max)).filter(Boolean).slice(0, count) : []);
