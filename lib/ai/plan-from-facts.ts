@@ -39,6 +39,11 @@ export interface PlaceFacts {
   opens: number;
   closes: number;
   shutWeekdays: number[];
+  /**
+   * At its best at sunset or after dark (a night market, a nightlife street, a night view, a fountain show, a sunset
+   * temple): the day's last visit before dinner, or after dinner when it can't end by then.
+   */
+  evening: boolean;
   serves: "lunch" | "dinner" | "both" | "neither";
   price: number;
   currency: string;
@@ -77,6 +82,10 @@ const PLACE_SCHEMA: ResponseSchema = {
       items: { type: SchemaType.STRING, format: "enum", enum: [...SHUT_DAYS] },
       description: "The days of the week it is shut all day. [] when none.",
     },
+    evening: {
+      type: SchemaType.BOOLEAN,
+      description: "true for a place at its best at sunset or after dark: a night market, a nightlife street, a night view, a light or fountain show, a sunset temple or viewpoint. Else false.",
+    },
     serves: { type: SchemaType.STRING, format: "enum", enum: ["lunch", "dinner", "both", "neither"], description: "For a place to eat, the meals it serves. Anything else: neither." },
     price: { type: SchemaType.NUMBER, description: "What one person usually pays there, in the local currency. 0 when free." },
     currency: { type: SchemaType.STRING, description: "ISO code of the local currency." },
@@ -85,7 +94,7 @@ const PLACE_SCHEMA: ResponseSchema = {
     description: { type: SchemaType.STRING, description: "One sentence, 20 words at most." },
     tip: { type: SchemaType.STRING, description: "One practical tip, 12 words at most." },
   },
-  required: ["name", "spare", "kind", "lat", "lng", "minutes", "opens", "closes", "shut_days", "serves", "price", "currency", "booking", "address", "description", "tip"],
+  required: ["name", "spare", "kind", "lat", "lng", "minutes", "opens", "closes", "shut_days", "evening", "serves", "price", "currency", "booking", "address", "description", "tip"],
 };
 
 /** The answer to one day's question. `trip` is asked on day 1 only (dayFactsSchema(true)). */
@@ -138,7 +147,7 @@ export function dayFactsQuestion(
     day.lunch ? `Lunch: ${day.lunch}.` : "",
     day.dinner ? `Dinner: ${day.dinner}.` : "",
     "",
-    "For each of them give the facts asked, true of that place: its own pin (not the city's), what kind of place it is, how long a visit usually takes, its usual opening hours on this day and the weekdays it is shut, for a place to eat the meals it serves, what one person pays, whether to book ahead and its address. Name each exactly as listed and leave none out.",
+    "For each of them give the facts asked, true of that place: its own pin (not the city's), what kind of place it is, how long a visit usually takes, its usual opening hours on this day and the weekdays it is shut, whether it is at its best at sunset or after dark, for a place to eat the meals it serves, what one person pays, whether to book ahead and its address. Name each exactly as listed and leave none out.",
     `Then add two spare sights (spare: true) near ${day.area} that suit the trip and are open on ${WEEKDAYS[weekdayOf(date)]}: places a traveller could add in free time, not places to eat.`,
     // A meal place shut that day is left out of the day (mealPlace), and the lunch step after skips a trip's first and
     // last days: a stand-in is asked every time, as "only if it's shut" was skipped about half the time.
@@ -219,6 +228,7 @@ export function readPlace(raw: unknown): PlaceFacts | null {
     // A closing time before the opening one is past midnight: open until the day ends.
     closes: closes <= opens ? 24 * 60 - 1 : closes,
     shutWeekdays: shutDaysOf(o),
+    evening: o.evening === true,
     serves: ["lunch", "dinner", "both", "neither"].includes(o.serves as string) ? (o.serves as PlaceFacts["serves"]) : eats ? "both" : "neither",
     price: Number.isFinite(Number(o.price)) && Number(o.price) >= 0 ? Number(o.price) : 0,
     currency: /^[A-Z]{3}$/.test(text(o.currency, 3).toUpperCase()) ? text(o.currency, 3).toUpperCase() : "",
@@ -471,6 +481,15 @@ export function scheduleDay(input: {
   const dinnerAt = window.dinnerBy !== null ? { from: Math.min(local.from, window.dinnerBy - 30), by: window.dinnerBy } : local;
   // Sights end in time for dinner, and the day ends by its end.
   const lastEnd = Math.min(window.end, dinner ? dinnerAt.from - 15 : window.end);
+  // An evening place ends by the dinner hour, as late as its hours let it (dusk, much of the year): Hongdae at 09:30
+  // and a night view at 11:00 were the least travel. One that can't end by then goes after dinner (eveningAfter).
+  const eveningBy = window.dinner ? Math.min(lastEnd, dinnerAt.from - 15) : lastEnd;
+  const held = (place: PlaceFacts, hours: { open: number; close: number }) => {
+    if (!place.evening) return hours;
+    // Left in time to reach dinner at its hour, on a five-minute mark.
+    const by = Math.floor(Math.min(hours.close, eveningBy, dinner ? dinnerAt.from - travelMinutes(place, dinner) : eveningBy) / 5) * 5;
+    return { open: Math.max(hours.open, by - place.minutes), close: by };
+  };
 
   let best: { slots: Slot[]; skipped: string[]; score: number } | null = null;
   for (const order of orders(open.slice(0, 6))) {
@@ -498,7 +517,8 @@ export function scheduleDay(input: {
       const start = up5(Math.max(t + travelMinutes(at, place), hours.open));
       return window.rest && start < window.rest.until && start + place.minutes > window.rest.from ? up5(Math.max(start, window.rest.until)) : start;
     };
-    for (const { place, hours } of order) {
+    for (const { place, hours: own } of order) {
+      const hours = held(place, own);
       // Lunch first when the visit can't start before the lunch hour: reached then, or not open until then (an
       // evening market, else the day waits for it with no lunch).
       if (!lunched && Math.max(t + travelMinutes(at, place), hours.open) >= lunchAt.from - 15) {
@@ -531,6 +551,21 @@ export function scheduleDay(input: {
     }
     if (!lunched) eat(lunch!, lunchAt, 75, "lunch");
     if (dinner) eat(dinner, { from: Math.max(dinnerAt.from, window.start), by: Math.min(dinnerAt.by, window.end - 60) }, 90, "dinner");
+    // After dinner, an evening place that couldn't end by it (Yaowarat's street food from 17:00, two hours, before an
+    // 18:30 dinner): inside its own hours and the day's end, and never on a day with young children.
+    if (window.dinnerBy === null && slots.some((s) => s.meal === "dinner")) {
+      for (const { place, hours } of order) {
+        if (!place.evening || !skipped.includes(place.name)) continue;
+        const go = travelMinutes(at, place);
+        const start = up5(Math.max(t + go, hours.open));
+        if (start + place.minutes > Math.min(hours.close, window.end)) continue;
+        moved += go;
+        slots.push({ place, start, minutes: place.minutes });
+        t = start + place.minutes;
+        at = place;
+        skipped.splice(skipped.indexOf(place.name), 1);
+      }
+    }
     const meals = slots.filter((s) => s.meal).length;
     const score = skipped.length * 1000 + ((lunch ? 1 : 0) + (dinner ? 1 : 0) - meals) * 600 + moved;
     if (!best || score < best.score) best = { slots, skipped, score };
@@ -596,36 +631,43 @@ export function tradedDays(days: OutlineDay[], facts: DayFacts[], params: TripCr
 
 /**
  * Free stretches of two hours or more (outside a rest) take the nearest spare sight that is open then and fits: each
- * stretch between two stops, and the morning before the first one, from where the day starts.
+ * stretch between two stops, and the morning before the first one, from where the day starts. An evening spare goes
+ * at the end of the stretch before dinner, and what it leaves free before it is filled the same way.
  */
 function fillFreeTime(slots: Slot[], spares: PlaceFacts[], taken: string[], destination: string, date: string, window: DayWindow, from: Point | null): Slot[] {
   const out = [...slots].sort((a, b) => a.start - b.start);
   if (!window.visits) return out;
   const usable = spares.filter((s) => !taken.some((t) => samePlace(t, s.name)));
   const used = new Set<string>();
-  // The spare nearest `near` that fits from `free` (leaving `at`) until `next` starts goes in at `index`.
-  const fill = (index: number, free: number, at: Point | null, near: Point, next: Slot) => {
+  // The spare nearest `near` that fits from `free` (leaving `at`) until `next` starts goes in at `index`. True when
+  // it was an evening spare, so the stretch now before it is looked at again.
+  const fill = (index: number, free: number, at: Point | null, near: Point, next: Slot): boolean => {
     if (window.rest && free < window.rest.until && next.start > window.rest.from) free = Math.max(free, window.rest.until);
-    if (next.start - free < 120) return;
+    if (next.start - free < 120) return false;
     let pick: { place: PlaceFacts; start: number; d: number } | null = null;
     for (const s of usable) {
       if (used.has(s.name)) continue;
+      // An evening spare (a night view, a nightlife street) takes only the stretch before dinner, as late as it fits.
+      if (s.evening && next.meal !== "dinner") continue;
       const hours = hoursOnDate(s, destination, date);
       if (!hours) continue;
-      const start = up5(Math.max(free + travelMinutes(at, s), hours.open));
+      const earliest = up5(Math.max(free + travelMinutes(at, s), hours.open));
+      const latest = Math.floor((Math.min(hours.close, next.start - travelMinutes(s, next.place)) - s.minutes) / 5) * 5;
+      const start = s.evening ? Math.max(earliest, latest) : earliest;
       const end = start + s.minutes;
       if (end > hours.close || end + travelMinutes(s, next.place) > next.start) continue;
       const d = km(near, s);
       if (!pick || d < pick.d) pick = { place: s, start, d };
     }
-    if (!pick) return;
+    if (!pick) return false;
     out.splice(index, 0, { place: pick.place, start: pick.start, minutes: pick.place.minutes, spare: true });
     used.add(pick.place.name);
     taken.push(pick.place.name);
+    return pick.place.evening;
   };
   // The morning: from the day's start, near its first stop (the day's area; the stay may be across town).
-  if (out.length > 0) fill(0, window.start, from, out[0].place, out[0]);
-  for (let i = 0; i < out.length - 1; i++) fill(i + 1, out[i].start + out[i].minutes, out[i].place, out[i].place, out[i + 1]);
+  if (out.length > 0 && fill(0, window.start, from, out[0].place, out[0])) fill(0, window.start, from, out[0].place, out[0]);
+  for (let i = 0; i < out.length - 1; i++) if (fill(i + 1, out[i].start + out[i].minutes, out[i].place, out[i].place, out[i + 1])) i--;
   return out;
 }
 
