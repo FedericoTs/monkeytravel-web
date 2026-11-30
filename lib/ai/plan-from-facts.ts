@@ -10,6 +10,7 @@
  * 3 in 4; here a meal is placed whenever its place serves it then, and free time is filled before the plan is shown.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
+import { foldText } from "@/lib/ai/destination-key";
 import { dinnerHours } from "@/lib/ai/meal-hours";
 import { hoursOn, knownClosingFor, shutBy } from "@/lib/ai/known-closings";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
@@ -153,11 +154,10 @@ export function dayFactsQuestion(
     .join("\n");
 }
 
+// A name as matched: accents and joined letters folded (lib/ai/destination-key.ts foldText), so the outline's
+// "Sacré-Cœur" or "Topkapı" is the answer's "Sacre-Coeur" or "Topkapi", then words only.
 const key = (name: string) =>
-  name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+  foldText(name)
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
