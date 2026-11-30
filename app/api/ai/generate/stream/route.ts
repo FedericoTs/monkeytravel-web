@@ -45,7 +45,7 @@ import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, wit
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { askForReplacements, repeatedRestaurants, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
-import { askForLunches, daysWithoutLunch, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
+import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
 import { askedByName, keepMustDos } from "@/lib/ai/must-dos";
@@ -413,7 +413,7 @@ export async function POST(request: NextRequest) {
       const sightsAsked = askForSights(sightsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
       //     A full day left without lunch gets one after a visit of it,
       //     asked for meanwhile too (lib/ai/lunches.ts).
-      const lunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination);
+      const lunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination, fullEnds(params));
       const lunchesAsked = askForLunches(lunchesWanted, mealOptions);
       const openDays = await keepOffClosingDays(
         finalItinerary,
@@ -434,7 +434,7 @@ export async function POST(request: NextRequest) {
         (day) => !dinnersWanted.some((asked) => asked.after === day.after)
       );
       const movedDinnersAsked = askForDinners(movedDinnersWanted, mealOptions);
-      const movedLunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination).filter(
+      const movedLunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination, fullEnds(params)).filter(
         (day) => !lunchesWanted.some((asked) => asked.after === day.after)
       );
       const movedLunchesAsked = askForLunches(movedLunchesWanted, mealOptions);

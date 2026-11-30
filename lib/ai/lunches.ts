@@ -133,11 +133,34 @@ export interface LunchWanted {
  * gets in by one o'clock, and then only what comes after arriving: the visits there, and the ride itself, after which
  * lunch is looked for near the first place visited on arriving.
  */
-export function daysWithoutLunch(days: Day[], destination: string): LunchWanted[] {
+/** Which of the plan's first and last days count as full days: those the traveller gave no time of arriving or leaving for. */
+export interface FullEnds {
+  first?: boolean;
+  last?: boolean;
+}
+
+/** The first and last days are full days when the trip gives no time for arriving on the one or leaving on the other. */
+export const fullEnds = (params: { arrival?: unknown; departure?: unknown }): FullEnds => ({ first: !params.arrival, last: !params.departure });
+
+/** Out all day: a visit by half past eleven, and something from five (a dinner counts). A half day isn't. */
+const OUT_BY = 11 * 60 + 30;
+const OUT_FROM = 17 * 60;
+function outAllDay(stops: Stop[]): boolean {
+  return (
+    stops.some((stop) => !isMealStop(stop) && !isRide(stop) && (minutesOf(stop.start_time) ?? 24 * 60) <= OUT_BY) &&
+    stops.some((stop) => (minutesOf(stop.start_time) ?? -1) >= OUT_FROM)
+  );
+}
+
+export function daysWithoutLunch(days: Day[], destination: string, ends: FullEnds = {}): LunchWanted[] {
   return days
     .flatMap((day, i) => {
       const stops = day.activities ?? [];
-      if (i === 0 || i === days.length - 1 || !day.date || stops.length === 0 || eatsAtMidday(stops)) return [];
+      const firstDay = i === 0;
+      const lastDay = i === days.length - 1;
+      // The first and last days only when the trip makes them full days and the traveller is out all of it.
+      if ((firstDay && !ends.first) || (lastDay && !ends.last) || ((firstDay || lastDay) && !outAllDay(stops))) return [];
+      if (!day.date || stops.length === 0 || eatsAtMidday(stops)) return [];
       const rides = stops.filter(isRide);
       const ride = rides.length === 1 ? rides[0] : undefined;
       const arrives = ride ? endsAt(ride) : null;

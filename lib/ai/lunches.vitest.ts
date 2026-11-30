@@ -181,6 +181,28 @@ describe("the full days without lunch", () => {
     expect(wanted).toEqual({ after: "Coba Ruins", at: COBA, date: "2027-03-11", city: "Cancun", time: "12:30" });
   });
 
+  // Read live on a long Lisbon trip from a Monday: day 1 went from the castle at 09:30 to a viewpoint at 12:50 and
+  // dinner at 19:30, with no lunch, and the step left it alone as the trip's first day.
+  it("take a first or last day the traveller gave no time for, when they are out all day: a stop by half past eleven and one from five", () => {
+    const ends = plan();
+    ends[0].activities = [stop("09:30", "Castle", "landmark", 90), stop("11:10", "Cathedral", "landmark", 45), stop("19:30", "Fado house", "restaurant")];
+    ends[2].activities = [stop("09:00", "Ruins", "landmark", 120), stop("17:30", "Market walk", "attraction", 60)];
+    const full = { first: true, last: true };
+    expect(daysWithoutLunch(ends, "Cancun", full).map((w) => `${w.date} ${w.after} ${w.time}`)).toEqual([
+      "2027-03-10 Cathedral 12:15",
+      "2027-03-11 MUSA Underwater Museum 12:30",
+      "2027-03-12 Ruins 12:00",
+    ]);
+    // Not when the trip gave a time for arriving or leaving, nor for a half day: out only from the afternoon, or
+    // only in the morning.
+    expect(daysWithoutLunch(ends, "Cancun").map((w) => w.date)).toEqual(["2027-03-11"]);
+    expect(daysWithoutLunch(ends, "Cancun", { first: true }).map((w) => w.date)).toEqual(["2027-03-10", "2027-03-11"]);
+    const halves = plan();
+    halves[0].activities = [stop("12:00", "Old town walk", "attraction", 60), stop("19:30", "Fado house", "restaurant")];
+    halves[2].activities = [stop("09:00", "Ruins", "landmark", 120)];
+    expect(daysWithoutLunch(halves, "Cancun", full).map((w) => w.date)).toEqual(["2027-03-11"]);
+  });
+
   it("leave out the first and last days, a day with a ride, and a visit with no pin", () => {
     const ends = plan();
     ends[0].activities = middle(plan());
