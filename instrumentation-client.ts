@@ -30,6 +30,7 @@ import { scrubCapture } from "@/lib/analytics/scrub-url";
 import { CONSENT_CHANGE_EVENT } from "@/lib/consent/types";
 import { configureSentry } from "@/lib/observability/sentry";
 import { SENTRY_DATA_COLLECTION } from "@/lib/observability/sentry-data-collection";
+import { scrubSentryEvent } from "@/lib/observability/sentry-scrub";
 import { survivePageTranslators } from "@/lib/platform/survive-page-translators";
 import { POSTHOG_READY_EVENT } from "@/lib/posthog/client";
 
@@ -196,7 +197,9 @@ function initSentry(Sentry: typeof import("@sentry/nextjs")) {
       // The page's route ("/:locale/trip/:slug"), which groups an error by
       // page. Only tracing names routes, and tracing is not in the bundle.
       if (!event.transaction) event.transaction = Sentry.resolveCurrentRoute();
-      return event;
+      // A shared trip's or a day link's address, with its key replaced
+      // (lib/observability/sentry-scrub.ts).
+      return scrubSentryEvent(event);
     },
 
     // Drop breadcrumbs from browser extensions. Per LIVE_AUDIT P5,
