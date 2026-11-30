@@ -75,6 +75,27 @@ const normalize = (place: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
+/**
+ * Letters the plan's languages (all written in Latin letters) don't read: Han, kana, Hangul, Thai, and the marks
+ * written with them that Unicode counts as common (the long vowel in ラーメン, the kana middle dot, CJK punctuation).
+ */
+const OTHER_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\u3000-\u303F\u30FB\u30FC]+/gu;
+
+/**
+ * A place's name as the plan's page reads it: one written in Latin letters loses the letters of another script mixed
+ * into it ("Hwang生 Gukbap", "汝矣島漢江公園 Yeouido Hangang Park"), with the brackets and dashes they leave behind.
+ * A name in another script alone stays as it is.
+ */
+export function readableName(name: string): string {
+  const trimmed = name.trim();
+  if (!/\p{Script=Latin}/u.test(trimmed)) return trimmed;
+  return trimmed
+    .replace(OTHER_SCRIPT, " ")
+    .replace(/[(（[［]\s*[)）\]］]/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s\-–—·•/|,:;]+|[\s\-–—·•/|,:;]+$/g, "");
+}
+
 /** The outline, or null when it can't be had: the caller then writes the trip in one piece. */
 export async function generateTripOutline(
   params: TripCreationParams,
@@ -143,7 +164,7 @@ export async function generateTripOutline(
     const seen = new Set<string>();
     const eaten = new Set<string>();
     for (const day of days) {
-      day.places = day.places.filter((p) => {
+      day.places = day.places.map((p) => (typeof p === "string" ? readableName(p) : p)).filter((p) => {
         const key = normalize(p);
         if (!key || seen.has(key)) return false;
         seen.add(key);
@@ -151,7 +172,7 @@ export async function generateTripOutline(
       });
       for (const meal of ["lunch", "dinner"] as const) {
         const raw = day[meal];
-        const name = typeof raw === "string" ? raw.trim() : "";
+        const name = typeof raw === "string" ? readableName(raw) : "";
         const key = normalize(name);
         day[meal] = key && !eaten.has(key) ? name : "";
         if (key) eaten.add(key);
