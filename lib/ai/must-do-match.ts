@@ -70,3 +70,13 @@ export function missingMustDos(mustDos: string[], days: Array<{ activities?: Arr
     return words.length > 0 && !held(words, names);
   });
 }
+
+/**
+ * The must-dos still to ask for when part of a trip is written: the ones its
+ * days don't hold (missingMustDos), and every wish, which no one stop
+ * settles. One per thing. Pure; unit-tested.
+ */
+export function mustDosStillToPlan(mustDos: string[], days: Array<{ activities?: Array<{ name?: string } | null> }>): string[] {
+  const missing = missingMustDos(mustDos, days);
+  return items(mustDos).filter((mustDo) => tellingWords(mustDo).length === 0 || missing.includes(mustDo));
+}

@@ -16,6 +16,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
 }));
 
 import { askedByName, askForMustDos, keepMustDos, missingMustDos, withMustDos, type MustDoAnswer } from "./must-dos";
+import { mustDosStillToPlan } from "./must-do-match";
 
 const at = (start_time: string, name: string, lat = 35.7148, lng = 139.7967, extra: Partial<Activity> = {}) =>
   ({ start_time, duration_minutes: 90, name, type: "attraction", description: "", location: "", coordinates: { lat, lng }, tips: [], booking_required: false, time_slot: "morning", ...extra }) as Activity;
@@ -58,6 +59,25 @@ describe("missingMustDos", () => {
 
   it("never finds a wish missing", () => {
     expect(missingMustDos(["eat good food", "take cute pics", "Kids activities", "nature", "museums", "explore"], plan([["Senso-ji"]]))).toEqual([]);
+  });
+});
+
+describe("mustDosStillToPlan", () => {
+  it("keeps the must-dos the days written so far don't hold, and drops the ones they do", () => {
+    const days = plan([["Castello di Miramare", "Piazza Unità d'Italia"], ["Gyeongbokgung Palace"]]);
+    expect(mustDosStillToPlan(["Miramare Castle", "Risiera di San Sabba", "gyeongbukgung palace", "Grotta Gigante"], days)).toEqual(["Risiera di San Sabba", "Grotta Gigante"]);
+  });
+
+  it("keeps every wish, which no one stop settles", () => {
+    expect(mustDosStillToPlan(["eat good food", "museums", "Senso-ji"], plan([["Senso-ji", "Tokyo National Museum"]]))).toEqual(["eat good food", "museums"]);
+  });
+
+  it("reads a list typed as one must-do thing by thing, each once", () => {
+    expect(mustDosStillToPlan(["Senso-ji, Ichiran ramen, pandas", "pandas"], plan([["Senso-ji"]]))).toEqual(["Ichiran ramen", "pandas"]);
+  });
+
+  it("keeps them all while nothing is written", () => {
+    expect(mustDosStillToPlan(["Senso-ji", "eat good food"], [])).toEqual(["Senso-ji", "eat good food"]);
   });
 
   it("checks each thing of a must-do that lists several", () => {

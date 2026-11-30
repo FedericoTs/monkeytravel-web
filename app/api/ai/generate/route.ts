@@ -186,7 +186,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       );
     } else if (isAnchored) {
       // Anchored: deterministic segmentation around the fixed commitments,
-      // one small parallel generation per free gap, deterministic merge
+      // one small generation per free gap, one after another, deterministic merge
       // (lib/ai/anchored). MUST come before the cross-user cache branch — a
       // cached generic itinerary would silently ignore the constraints.
       // Also skips incremental generation (segments are
