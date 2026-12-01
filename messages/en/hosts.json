@@ -12,7 +12,7 @@
     "place": "Name of your place",
     "placePlaceholder": "Casa Lucia",
     "area": "Neighbourhood or street",
-    "areaHint": "So the plan knows where your guests sleep and ends each day a short ride from it.",
+    "areaHint": "So the plan knows where your guests sleep and is built around it.",
     "areaPlaceholder": "Trastevere",
     "city": "City or town",
     "cityPlaceholder": "Rome, Italy",
@@ -50,7 +50,7 @@
     },
     "near": {
       "title": "Planned around where they sleep",
-      "body": "Give your neighbourhood or street: the planner is told where your guests are staying, and plans each day to end a short ride from it."
+      "body": "Give your neighbourhood or street: the planner is told where your guests are staying, and builds their days around it."
     },
     "picks": {
       "title": "Your places, in the plan",
@@ -93,8 +93,14 @@
     "tipsNote": "Written by your host. They go into your plan as places to keep, and you can take any of them out.",
     "cta": "Plan my stay",
     "ctaNote": "Free, with no account needed to see your plan. You pick your dates on the next screen.",
+    "hostToo": "Have a place of your own?",
+    "hostTooLink": "Make a free link like this for your guests",
     "missingTitle": "This link is missing its details",
     "missingBody": "Ask your host to send it again, or start a plan of your own.",
     "missingCta": "Start a plan"
+  },
+  "guide": {
+    "lead": "Choosing what to recommend?",
+    "link": "How to give guests local recommendations they actually use, with a full example"
   }
 }

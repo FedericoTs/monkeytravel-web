@@ -88,7 +88,8 @@
       "aiItineraryGenerator": "Generatore di Itinerari AI",
       "packingList": "Generatore Lista Bagaglio",
       "visaChecker": "Verifica Requisiti Visto",
-      "multiCityTripPlanner": "Pianificatore Viaggi Multi-Città"
+      "multiCityTripPlanner": "Pianificatore Viaggi Multi-Città",
+      "forHosts": "Link gratuito con un piano per i tuoi ospiti"
     },
     "destinationPicks": {
       "heading": "Pronto a partire? Inizia da una di queste",
@@ -655,6 +656,10 @@
     "ai-trip-plans-closed-days-study": {
       "title": "Itinerari AI: 1 su 4 mette un luogo nel giorno di chiusura",
       "description": "Dati da piani reali: il 26% delle prime bozze AI metteva un luogo in un giorno di chiusura e il 28% aveva una visita fuori orario."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Welcome book Airbnb: consigli per gli ospiti e un esempio",
+      "description": "Cosa scrivere nel welcome book: cinque posti vicini, mandati dove gli ospiti Airbnb leggono. Strumenti, prezzi e un esempio completo di pagina."
     }
   }
 }

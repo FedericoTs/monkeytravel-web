@@ -20,6 +20,7 @@ const PAGES = [
   "familyTripPlanner",
   "freeTripPlanner",
   "groupTripPlanner",
+  "hosts",
   "landing",
   "multiCityTripPlanner",
   "soloTripPlanner",
@@ -28,10 +29,10 @@ const PAGES = [
 ];
 
 const NOT_PROMISED: Record<string, string[]> = {
-  en: ["real prices", "real pricing", "current prices", "actual prices", "actual hotel rates", "real-time availability", "availability checked", "verified data", "verified accommodations", "verified for family", "vetted", "safety ratings", "safe routes", "kids' pricing", "enter each child's age", "data points", "best deals", "thousands of families", "the only ai", "the only free ai", "3 complete itineraries", "start and end near", "starts and ends near"],
-  es: ["precios reales", "precios actuales", "disponibilidad verificados", "datos verificados", "verificada para familias", "verificado para familias", "rutas seguras", "precios para niños", "introduce la edad de cada niño", "miles de datos", "mejores ofertas", "miles de familias", "el único planificador", "3 itinerarios completos", "empezará y terminará cerca", "empieza y termina cerca"],
-  it: ["prezzi reali", "prezzi attuali", "disponibilità verificati", "dati verificati", "verificata per le famiglie", "verificato per famiglie", "percorsi sicuri", "prezzi bambini", "inserire l'età di ogni bambino", "migliaia di dati", "migliori offerte", "migliaia di famiglie", "l'unico pianificatore", "3 itinerari completi", "partirà e finirà lì vicino", "inizia e finisce vicino"],
-  pt: ["preços reais", "preços atuais", "disponibilidade verificados", "dados verificados", "avaliada pensando nas famílias", "avaliado para famílias", "rotas seguras", "preços para crianças", "informar a idade de cada criança", "milhares de dados", "melhores ofertas", "milhares de famílias", "o único planejador", "3 roteiros completos", "começar e terminar perto", "começa e termina perto"],
+  en: ["real prices", "real pricing", "current prices", "actual prices", "actual hotel rates", "real-time availability", "availability checked", "verified data", "verified accommodations", "verified for family", "vetted", "safety ratings", "safe routes", "kids' pricing", "enter each child's age", "data points", "best deals", "thousands of families", "the only ai", "the only free ai", "3 complete itineraries", "start and end near", "starts and ends near", "ends each day a short ride", "end a short ride"],
+  es: ["precios reales", "precios actuales", "disponibilidad verificados", "datos verificados", "verificada para familias", "verificado para familias", "rutas seguras", "precios para niños", "introduce la edad de cada niño", "miles de datos", "mejores ofertas", "miles de familias", "el único planificador", "3 itinerarios completos", "empezará y terminará cerca", "empieza y termina cerca", "termina cada día a un trayecto corto", "terminar a un trayecto corto"],
+  it: ["prezzi reali", "prezzi attuali", "disponibilità verificati", "dati verificati", "verificata per le famiglie", "verificato per famiglie", "percorsi sicuri", "prezzi bambini", "inserire l'età di ogni bambino", "migliaia di dati", "migliori offerte", "migliaia di famiglie", "l'unico pianificatore", "3 itinerari completi", "partirà e finirà lì vicino", "inizia e finisce vicino", "chiude ogni giornata a breve distanza", "finire a breve distanza"],
+  pt: ["preços reais", "preços atuais", "disponibilidade verificados", "dados verificados", "avaliada pensando nas famílias", "avaliado para famílias", "rotas seguras", "preços para crianças", "informar a idade de cada criança", "milhares de dados", "melhores ofertas", "milhares de famílias", "o único planejador", "3 roteiros completos", "começar e terminar perto", "começa e termina perto", "termina cada dia a uma curta distância", "terminar a uma curta distância"],
 };
 
 /**

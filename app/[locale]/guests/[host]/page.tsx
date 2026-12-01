@@ -76,6 +76,13 @@ export default async function GuestPage({ params, searchParams }: PageProps) {
                 </Link>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">{t("ctaNote")}</p>
               </div>
+
+              <p className="mt-14 border-t border-slate-200 pt-6 text-sm leading-relaxed text-slate-600">
+                {t("hostToo")}{" "}
+                <Link href="/for-hosts" className="font-medium text-slate-900 underline underline-offset-2">
+                  {t("hostTooLink")}
+                </Link>
+              </p>
             </>
           ) : (
             <>

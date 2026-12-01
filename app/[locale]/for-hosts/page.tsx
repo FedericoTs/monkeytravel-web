@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import HostLinkBuilder, { type HostLinkLabels } from "@/components/hosts/HostLinkBuilder";
+import { Link } from "@/lib/i18n/routing";
 import { buildAlternates } from "@/lib/seo/canonical";
 import { ogImages } from "@/lib/seo/og-image";
 
@@ -113,6 +114,12 @@ export default async function ForHostsPage({ params }: PageProps) {
               </div>
             ))}
           </dl>
+          <p className="mt-8 max-w-3xl leading-relaxed text-slate-700">
+            {t("guide.lead")}{" "}
+            <Link href="/blog/local-recommendations-for-guests" className="font-medium text-slate-900 underline underline-offset-2">
+              {t("guide.link")}
+            </Link>
+          </p>
         </section>
       </main>
       <Footer />

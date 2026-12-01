@@ -60,6 +60,8 @@ const CONCEPT_TO_LANDING: Record<string, LandingPageLink> = {
   "travel-documents": { path: "/tools/visa-checker", labelKey: "visaChecker" },
   "travel-checklist": { path: "/tools/packing-list", labelKey: "packingList" },
   "itinerary": { path: "/ai-itinerary-generator", labelKey: "aiItineraryGenerator" },
+  // A host's reader is sent to the page that makes a plan link for their guests, not to plan a trip.
+  "hosting": { path: "/for-hosts", labelKey: "forHosts" },
   "ai-trip-planner": { path: HOME, labelKey: "freeTripPlanner" },
 };
 

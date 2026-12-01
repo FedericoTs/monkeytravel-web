@@ -12,7 +12,7 @@
     "place": "Nome della tua struttura",
     "placePlaceholder": "Casa Lucia",
     "area": "Quartiere o via",
-    "areaHint": "Così il piano sa dove dormono i tuoi ospiti e chiude ogni giornata a breve distanza.",
+    "areaHint": "Così il piano sa dove dormono i tuoi ospiti e si costruisce intorno a quel posto.",
     "areaPlaceholder": "Trastevere",
     "city": "Città o paese",
     "cityPlaceholder": "Roma, Italia",
@@ -50,7 +50,7 @@
     },
     "near": {
       "title": "Pianificato intorno a dove dormono",
-      "body": "Indica il quartiere o la via: il pianificatore sa dove alloggiano i tuoi ospiti e organizza ogni giornata per finire a breve distanza."
+      "body": "Indica il quartiere o la via: il pianificatore sa dove alloggiano i tuoi ospiti e organizza le loro giornate intorno a quel posto."
     },
     "picks": {
       "title": "I tuoi posti, nel piano",
@@ -93,8 +93,14 @@
     "tipsNote": "Scritti da chi ti ospita. Entrano nel tuo piano come posti da mantenere, e puoi toglierne quanti vuoi.",
     "cta": "Organizza il mio soggiorno",
     "ctaNote": "Gratis, senza account per vedere il piano. Le date le scegli nella schermata successiva.",
+    "hostToo": "Hai una struttura?",
+    "hostTooLink": "Crea gratis un link come questo per i tuoi ospiti",
     "missingTitle": "A questo link mancano i dettagli",
     "missingBody": "Chiedi a chi ti ospita di inviartelo di nuovo, oppure inizia un piano per conto tuo.",
     "missingCta": "Inizia un piano"
+  },
+  "guide": {
+    "lead": "Devi scegliere cosa consigliare?",
+    "link": "Come dare agli ospiti consigli che usano davvero, con un esempio di welcome book"
   }
 }
