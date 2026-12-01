@@ -92,6 +92,14 @@
       "q": "Can I change my places later?",
       "a": "Yes. The link holds what you wrote, so make a new one here and send that instead. The old one keeps working as it was."
     },
+    "print": {
+      "q": "Can I print it?",
+      "a": "Yes. Under your link there is a card with a QR code to print for the fridge or the welcome book, an A4 poster for a reception desk, or the code as a picture for your own guide."
+    },
+    "stats": {
+      "q": "Can I see if my guests use it?",
+      "a": "Yes. With your link you get a private stats link: how many guests opened your link and how many started a plan in the last 30 days. Nothing about who they are, and only you can open it."
+    },
     "data": {
       "q": "What do you keep of what I write?",
       "a": "No host account and no profile: your place and your picks travel inside the link. We count how many times a link is opened, under your place's name, and a plan a guest makes holds your picks."

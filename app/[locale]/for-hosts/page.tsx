@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const GETS = ["dates", "near", "picks", "checked"] as const;
-const QUESTIONS = ["free", "account", "languages", "change", "data"] as const;
+const QUESTIONS = ["free", "account", "languages", "change", "print", "stats", "data"] as const;
 
 /**
  * For people who host travellers: one link to put in a welcome message. Each
