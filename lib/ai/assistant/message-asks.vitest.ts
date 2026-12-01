@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { asksForEveryDay } from "./message-asks";
+import { asksForEveryDay, asksToUndo } from "./message-asks";
 
 describe("asksForEveryDay", () => {
   it("hears every day of the trip in the four languages", () => {
@@ -23,5 +23,45 @@ describe("asksForEveryDay", () => {
     for (const ask of ["add a restaurant on day 1", "make the first days lighter", "a day trip to Sintra", "more days in Porto", "everybody wants dinner at 8"]) {
       expect(asksForEveryDay(ask), ask).toBe(false);
     }
+  });
+});
+
+describe("asksToUndo", () => {
+  it.each([
+    "undo",
+    "Undo that please",
+    "switch it back pls",
+    "put it back the way it was",
+    "change it back",
+    "revert the last change",
+    "go back to the previous version",
+    "I liked it how it was before, put it back",
+    "deshacer",
+    "deshaz el último cambio",
+    "déjalo como estaba",
+    "vuelve a como estaba antes",
+    "annulla",
+    "annulla l'ultima modifica",
+    "rimettilo com'era",
+    "torna com'era prima",
+    "desfazer",
+    "desfaça a última mudança",
+    "volta como estava",
+  ])("hears a change asked to be taken back: %s", (text) => {
+    expect(asksToUndo(text)).toBe(true);
+  });
+
+  it.each([
+    "cancel day 2",
+    "annulla il giorno 5",
+    "go back to the hotel after lunch",
+    "I want to come back to Rome next year",
+    "put the Colosseum back on day 3",
+    "put it back on day 3",
+    "I'm undoubtedly coming back",
+    "how was the weather back then",
+    "undo is not what I want: add a museum on day 2 and move the dinner to 20:00 and keep everything else as it is",
+  ])("leaves any other ask to the assistant: %s", (text) => {
+    expect(asksToUndo(text)).toBe(false);
   });
 });
