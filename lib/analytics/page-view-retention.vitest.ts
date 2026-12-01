@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
 
 /**
- * Raw page views are kept 90 days for people and 7 days for everything the
+ * Raw page views are kept 60 days for people and 7 days for everything the
  * human view leaves out; wizard step events are kept 90 days, their step-1
  * heartbeats 14, and the purged tables are vacuumed right after the purge. The
  * nightly purge's idea of "not human" must stay the complement of
@@ -21,8 +21,8 @@ describe("page view retention", () => {
   const purge = latest(/create or replace function public\.purge_old_analytics_rows/i);
   const view = latest(/create or replace view public\.page_views_human/i);
 
-  it("keeps human page views 90 days and the rest 7", () => {
-    expect(purge).toContain("select id from public.page_views where created_at < now() - interval '90 days'");
+  it("keeps human page views 60 days (the four-week comparisons read 56) and the rest 7", () => {
+    expect(purge).toContain("select id from public.page_views where created_at < now() - interval '60 days'");
     expect(purge).toContain("p.created_at < now() - interval '7 days'");
     expect(purge).not.toContain("p.created_at < now() - interval '14 days'");
   });
@@ -38,6 +38,7 @@ describe("page view retention", () => {
 
   it("stays callable by the service role only", () => {
     expect(purge).toContain("revoke execute on function public.purge_old_analytics_rows() from public, anon, authenticated");
+    expect(purge).toContain("grant execute on function public.purge_old_analytics_rows() to service_role");
   });
 });
 
@@ -110,22 +111,32 @@ describe("label and consent retention", () => {
     expect(purge).toContain("select 1 from public.trip_views v where v.session_id = x.session_id and v.viewed_on = x.day");
   });
 
-  it("keeps consent decisions 13 months and banner impressions 30 days", () => {
+  it("keeps consent decisions 13 months and banner impressions 14 days", () => {
     expect(purge).toContain(
-      "where (event in ('shown', 'minimized') and created_at < now() - interval '30 days') or created_at < now() - interval '395 days'",
+      "where (event in ('shown', 'minimized') and created_at < now() - interval '14 days') or created_at < now() - interval '395 days'",
     );
+  });
+
+  it("keeps first-engagement rows 90 days, in batches, and reports the count", () => {
+    expect(purge).toContain(
+      "delete from public.session_engagement where session_id in ( select session_id from public.session_engagement where first_engaged_at < now() - interval '90 days' order by first_engaged_at limit 6000 );",
+    );
+    expect(purge).toContain("session_engagement_deleted bigint");
+    expect(purge).toContain("session_engagement_deleted := v_se;");
   });
 });
 
 describe("how much one night's purge deletes", () => {
   const purge = latest(/create or replace function public\.purge_old_analytics_rows/i);
 
-  // The purge is one statement under a 2-minute limit, and a timeout undoes all of it.
+  // The purge is one statement under a 2-minute limit, and a timeout undoes all of it. A night's purge runs far
+  // under it; page views at 12000 drain the rows past 60 days within a week.
   it.each([
-    ["page views", "order by created_at limit 6000 ); get diagnostics v_pv = row_count;"],
+    ["page views", "order by created_at limit 12000 ); get diagnostics v_pv = row_count;"],
     ["API calls", "order by timestamp limit 6000 ); get diagnostics v_api = row_count;"],
     ["wizard events", "order by created_at limit 6000 ); get diagnostics v_wiz = row_count;"],
     ["consent events", "order by created_at limit 6000 ); get diagnostics v_ce = row_count;"],
+    ["first engagements", "order by first_engaged_at limit 6000 ); get diagnostics v_se = row_count;"],
   ])("drains %s in small batches", (_name, batch) => {
     expect(purge).toContain(batch);
   });
