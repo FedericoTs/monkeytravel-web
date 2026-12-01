@@ -370,11 +370,42 @@ describe("how long the trip is", () => {
     "we leave a day earlier",
     "let's end the trip on the 5th",
     "partiamo un giorno prima",
+    "take day 3 out",
+    "can you take out the last day",
+    "please take the final day away",
+    "we don't need day 4 anymore",
+    "I dont need the 6th day",
+    "we do not need the last 2 days",
+    "cancel day 2, the rest is fine",
+    "get rid of the last day",
+    "scrap the 3rd day",
+    "ditch the final day",
+    "no need for day 6",
+    "saca el día 4",
+    "no necesitamos el último día",
+    "no hace falta el día 5",
+    "saquen el último día",
+    "corta el último día",
+    "non abbiamo bisogno del giorno 3",
+    "leva il giorno 3",
+    "non ci serve l'ultimo giorno",
+    "taglia l'ultimo giorno",
+    "corta o dia 3",
+    "não precisamos do último dia",
   ])("hears a shorter trip asked for: %s", (text) => {
     expect(asksForFewerDays(text)).toBe(true);
   });
 
-  it.each(["No in this chat here, count, it's 8", "Count em, day by day", "Count", "add a museum on day 2", "make day 3 lighter"])(
+  it.each([
+    "No in this chat here, count, it's 8",
+    "Count em, day by day",
+    "Count",
+    "add a museum on day 2",
+    "make day 3 lighter",
+    "I don't need a car on day 2",
+    "take a day off in the middle",
+    "tagliatelle on day 2 please",
+  ])(
     "hears no shorter trip in: %s",
     (text) => {
       expect(asksForFewerDays(text)).toBe(false);
@@ -409,6 +440,7 @@ describe("how long the trip is", () => {
     expect(correctionFor({ ...told, message: "isn't 28 nov to 6 dec 8 days instead of 9 days?" }, agreed)).toContain('Your "reply" gives it another number of days.');
     // Asked for, or agreed to when offered, a shorter trip is a change.
     expect(correctionFor({ ...told, message: "please make it 8 days, remove the last day" }, { reply: "Your trip now ends on December 5.", edits: [], tripLength: 8 })).toBeNull();
+    expect(correctionFor({ ...told, message: "we don't need day 9. cancel it." }, { reply: "Your trip now ends on December 5.", edits: [], tripLength: 8 })).toBeNull();
     const offer = { role: "assistant" as const, text: "Would you like me to remove the last day and shorten your trip to 8 days?" };
     expect(correctionFor({ ...told, message: "yes", history: [offer] }, { reply: "Done: 8 days, ending December 5.", edits: [], tripLength: 8 })).toBeNull();
     // The right count, or a count nobody asked about, needs nothing.
