@@ -91,6 +91,14 @@ describe("distribution is no longer degenerate", () => {
     expect(total.get("/multi-city-trip-planner") ?? 0).toBeGreaterThan(0);
   });
 
+  it("sends a host's reader first to the page that makes their guests' link, named in every language", () => {
+    expect(landingPagesForPost("local-recommendations-for-guests", 3)[0]).toEqual({ path: "/for-hosts", labelKey: "forHosts" });
+    for (const locale of LOCALES) {
+      const blog = JSON.parse(readFileSync(join(process.cwd(), "messages", locale, "blog.json"), "utf8"));
+      expect(blog.detail.relatedToolsLabels.forHosts, locale).toBeTruthy();
+    }
+  });
+
   it("a specific page outranks a generic one when both apply", () => {
     // group-trip-itinerary-template is group-travel + itinerary + trip-planning:
     // the group planner must come before the generic itinerary generator.
