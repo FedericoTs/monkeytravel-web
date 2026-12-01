@@ -24,6 +24,7 @@
     "updatedDays": "Dias {days} atualizados",
     "undo": "Desfazer",
     "undoGone": "Não dá para desfazer: o plano mudou desde então.",
+    "undoneByWords": "Pronto: o roteiro voltou a ser como era antes dessa mudança.",
     "editPreview": "Atualizar o dia {number}?",
     "editPreviewDays": "Atualizar os dias {days}?",
     "tripLength": "A sua viagem passa a ter {count, plural, one {# dia} other {# dias}} e termina em {date}.",

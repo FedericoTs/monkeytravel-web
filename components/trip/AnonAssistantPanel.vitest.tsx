@@ -354,3 +354,56 @@ describe("its short look, for a phone's rows", () => {
     unmount();
   });
 });
+
+// "Switch it back pls" went to the model, which rebuilt the plan and lost what the change had left alone.
+describe("taking a change back in words", () => {
+  it("takes the newest change back as Undo does, without asking the model", async () => {
+    const onUndoEdits = vi.fn(() => true);
+    renderPanel({ onUndoEdits });
+    await ask();
+    await screen.findByRole("button", { name: "assistant.undo" });
+    fetchMock.mockClear();
+    await ask("switch it back please");
+    expect(onUndoEdits).toHaveBeenCalledWith("edit-1");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByText("assistant.undoneByWords")).toBeTruthy();
+    expect(screen.getByText("switch it back please")).toBeTruthy();
+    expect(screen.getByText("assistant.editPreview")).toBeTruthy();
+    expect(capture).toHaveBeenCalledWith("anon_assistant_edit_undone", expect.objectContaining({ via: "words" }));
+  });
+
+  it("says so when the plan has changed since, and asks nothing", async () => {
+    renderPanel({ onUndoEdits: () => false });
+    await ask();
+    await screen.findByRole("button", { name: "assistant.undo" });
+    fetchMock.mockClear();
+    await ask("undo");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getAllByText("assistant.undoGone").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "assistant.undo" })).toBeNull();
+  });
+
+  it("asks the model when there is no change to take back", async () => {
+    renderPanel({ onUndoEdits: () => true });
+    await ask("undo");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).message).toBe("undo");
+  });
+
+  it("asks the model for anything else after a change", async () => {
+    const onUndoEdits = vi.fn(() => true);
+    renderPanel({ onUndoEdits });
+    await ask();
+    await screen.findByRole("button", { name: "assistant.undo" });
+    await ask("make day 3 slower");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(onUndoEdits).not.toHaveBeenCalled();
+  });
+
+  it("counts the button's undo as the button's", async () => {
+    renderPanel({ onUndoEdits: () => true });
+    await ask();
+    fireEvent.click(await screen.findByRole("button", { name: "assistant.undo" }));
+    expect(capture).toHaveBeenCalledWith("anon_assistant_edit_undone", expect.objectContaining({ via: "button" }));
+  });
+});

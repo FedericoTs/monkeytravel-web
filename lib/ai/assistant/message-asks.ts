@@ -190,3 +190,35 @@ export function listedPlaces(text: string): string[] {
   }
   return [];
 }
+
+// Taking back the last change, in words: "undo", "switch it back", "put it back the way it was", "revert", "go back to
+// the previous version", "deshacer", "déjalo como estaba", "annulla l'ultima modifica", "rimettilo com'era",
+// "desfazer", "volta como estava". Never a word that also asks for something else ("annulla il giorno 5" drops a
+// day), and only in a short message: a longer one asks for more than taking a change back.
+const UNDO = new RegExp(
+  [
+    String.raw`undo`,
+    String.raw`(?:switch|change|put|set|turn|bring)\s+(?:it|this|that|them|everything)\s+back(?!\s+(?:on|to|in|at)(?![\p{L}]))`,
+    String.raw`revert\p{L}*`,
+    String.raw`go\s+back\s+to\s+(?:the\s+)?(?:previous|earlier|old|original|last)\s+(?:version|plan|one)`,
+    String.raw`desha(?:cer|z|ga|gas|gan)`,
+    String.raw`d[eé]jalo\s+como\s+(?:estaba|antes)`,
+    String.raw`vuelve\s+a\s+como\s+estaba`,
+    String.raw`annulla\s+(?:l['’]\s*ultima|la|questa)\s+modific\p{L}*`,
+    String.raw`(?:rimetti\p{L}*|torna)\s+com['’]era`,
+    String.raw`desfa(?:zer|z|ça|ca|çam)`,
+    String.raw`volta(?:r)?\s+como\s+(?:estava|era)`,
+  ]
+    .map((words) => String.raw`(?<![\p{L}])` + words + String.raw`(?![\p{L}])`)
+    .join("|"),
+  "iu"
+);
+/** On its own, a word that elsewhere asks for more: "annulla". */
+const UNDO_ALONE = /^\s*annulla\s*[.!]*\s*$/iu;
+const UNDO_MAX = 80;
+
+/** Does a short message ask for the last change to be taken back? */
+export function asksToUndo(text: string): boolean {
+  const message = text.trim();
+  return message.length > 0 && message.length <= UNDO_MAX && (UNDO.test(message) || UNDO_ALONE.test(message));
+}
