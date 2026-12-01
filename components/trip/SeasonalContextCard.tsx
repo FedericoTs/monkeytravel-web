@@ -8,6 +8,7 @@ import { buildSeasonalContext, SEASON_EMOJI } from "@/lib/seasonal";
 import { useLocale, formatTemperatureRange } from "@/lib/locale";
 import { isPlausibleTripRange } from "@/lib/dates/iso-date";
 import { formatDateRange } from "@/lib/datetime";
+import { weatherWordsOf } from "@/lib/weather/conditions";
 
 // One weather request per settled edit, not one per keystroke. The day digits
 // of a valid date are valid dates too (2026-10-03 on the way to 2026-10-30);
@@ -129,6 +130,9 @@ export default function SeasonalContextCard({
     return null;
   }
 
+  // Which of the weather's few phrases the endpoint used, when it is one this page has words for.
+  const saidAs = weatherData ? weatherWordsOf(weatherData.conditions) : null;
+
   const getSeasonLabel = () => {
     // "Spring Season" / "Stagione Primavera" / "Temporada de Primavera"
     return t("seasonLabel", { season: t(`seasons.${seasonalContext.season}`) });
@@ -214,7 +218,10 @@ export default function SeasonalContextCard({
                     {formatTemperatureRange(weatherData.temperature.min, weatherData.temperature.max, preferences.temperatureUnit)}
                   </span>
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5">{weatherData.conditions}</div>
+                <div className="text-xs text-slate-500 mt-0.5">
+                  {/* The endpoint's words are English for everyone: said here in the page's language. */}
+                  {saidAs ? t(`weatherWords.${saidAs}`) : weatherData.conditions}
+                </div>
                 {weatherData.precipitation.rainyDays > 0 && (
                   <div className="text-xs text-blue-500 mt-0.5 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

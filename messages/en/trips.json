@@ -908,6 +908,15 @@
       "summer": "Warm to hot, long days, peak sunshine",
       "autumn": "Cool temperatures, crisp air, colorful foliage",
       "winter": "Cold temperatures, possible snow, shorter days"
+    },
+    "weatherWords": {
+      "frequentRain": "Frequent rain expected",
+      "occasionalRain": "Occasional rain possible",
+      "hotDry": "Hot and mostly dry",
+      "coldSnow": "Cold, possible snow",
+      "warmPleasant": "Warm and pleasant",
+      "mild": "Mild temperatures",
+      "cool": "Cool weather expected"
     }
   },
   "unavailable": {
