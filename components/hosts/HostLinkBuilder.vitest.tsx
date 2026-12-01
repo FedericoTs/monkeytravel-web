@@ -224,3 +224,40 @@ describe("the card for the welcome book", () => {
     }
   });
 });
+
+describe("sending the message", () => {
+  // A click on a link would navigate the test page away: kept from happening, as a real browser would leave.
+  const press = (link: HTMLElement) => {
+    link.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    fireEvent.click(link);
+  };
+
+  it("isn't offered before there is a link", () => {
+    expect(screen.queryByRole("link", { name: words.shareWhatsApp })).toBeNull();
+    expect(screen.queryByRole("link", { name: words.shareEmail })).toBeNull();
+  });
+
+  it("opens WhatsApp with the message, in a new tab", () => {
+    writeLucia();
+    const whatsapp = screen.getByRole("link", { name: words.shareWhatsApp });
+    expect(whatsapp.getAttribute("href")).toBe(`https://wa.me/?text=${encodeURIComponent(messageBox().value)}`);
+    expect(whatsapp.getAttribute("target")).toBe("_blank");
+    press(whatsapp);
+    expect(capture).toHaveBeenCalledWith("host_link_shared", { channel: "whatsapp", places: 1, has_area: true });
+  });
+
+  it("opens an email named for the city, with the message as its body", () => {
+    writeLucia();
+    const email = screen.getByRole("link", { name: words.shareEmail });
+    expect(email.getAttribute("href")).toBe(`mailto:?subject=${encodeURIComponent("Plan your days in Rome, Italy")}&body=${encodeURIComponent(messageBox().value)}`);
+    press(email);
+    expect(capture).toHaveBeenCalledWith("host_link_shared", { channel: "email", places: 1, has_area: true });
+  });
+
+  it("keeps a city with a dollar sign as written in the subject", () => {
+    type(place(), "Casa $1");
+    type(city(), "Rio $$");
+    const email = screen.getByRole("link", { name: words.shareEmail });
+    expect(new URL(email.getAttribute("href") ?? "").searchParams.get("subject")).toBe("Plan your days in Rio $$");
+  });
+});

@@ -34,6 +34,8 @@
     "message": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}, com os lugares que eu sempre recomendo: {link}",
     "messageNoTips": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}: {link}",
     "copyMessage": "Copiar mensagem",
+    "shareWhatsApp": "Enviar pelo WhatsApp",
+    "shareEmail": "Enviar por e-mail",
     "cardLabel": "Um cartão para o seu manual do hóspede",
     "cardHint": "Imprima para a geladeira ou o manual do hóspede, ou salve o código para usar no seu próprio guia. Funciona mesmo quando um site de reservas tira os links das mensagens.",
     "cardTitle": "Planeje os seus dias em {city}",
