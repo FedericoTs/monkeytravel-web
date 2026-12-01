@@ -24,6 +24,7 @@
     "updatedDays": "Giorni {days} aggiornati",
     "undo": "Annulla",
     "undoGone": "Non si può annullare: il piano è cambiato nel frattempo.",
+    "undoneByWords": "Fatto: il piano è tornato com'era prima di quella modifica.",
     "editPreview": "Aggiornare il giorno {number}?",
     "editPreviewDays": "Aggiornare i giorni {days}?",
     "tripLength": "Il tuo viaggio diventa di {count, plural, one {# giorno} other {# giorni}} e finisce il {date}.",

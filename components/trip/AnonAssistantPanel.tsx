@@ -25,6 +25,7 @@ import { routeLabel, type RouteStop } from "@/lib/ai/assistant/route";
 import { isModelOutageResponse } from "@/lib/ai/model-outage";
 import type { Activity, ItineraryDay } from "@/types";
 import type { TripFacts } from "@/lib/ai/assistant/trip-facts";
+import { asksToUndo } from "@/lib/ai/assistant/message-asks";
 
 interface AnonEdit {
   day_number: number;
@@ -179,6 +180,29 @@ export default function AnonAssistantPanel({
     if (!q || loading) return;
     setError(null);
     setInput("");
+    // "Switch it back": the newest change taken back as its Undo button does, with no question to the model, which
+    // would rebuild the plan and lose what the change left alone.
+    const undoAt = messages.reduce((last, msg, idx) => (msg.editState === "applied" ? idx : last), -1);
+    const undoable = undoAt >= 0 ? messages[undoAt] : undefined;
+    if (onUndoEdits && undoable?.undoId && asksToUndo(q)) {
+      const undone = onUndoEdits(undoable.undoId);
+      if (undone) {
+        capture("anon_assistant_edit_undone", {
+          destination,
+          day_number: undoable.edits?.[0]?.day_number,
+          day_count: undoable.edits?.length ?? 0,
+          via: "words",
+        });
+      }
+      setMessages((m) => [
+        ...m.map((msg, i) =>
+          i !== undoAt ? msg : undone ? { ...msg, editState: "pending" as const, undoId: undefined } : { ...msg, undoId: undefined, undoGone: true }
+        ),
+        { role: "user", text: q },
+        { role: "assistant", text: undone ? t("assistant.undoneByWords") : t("assistant.undoGone") },
+      ]);
+      return;
+    }
     // The conversation so far, so "yes" or "No I mean…" can be understood
     // (the model used to see only this one message). Before the last six
     // messages, the traveller's own: a 23:00 arrival still holds.
@@ -522,6 +546,7 @@ export default function AnonAssistantPanel({
                                   destination,
                                   day_number: m.edits?.[0]?.day_number,
                                   day_count: m.edits?.length ?? 0,
+                                  via: "button",
                                 });
                                 patchMessage(i, { editState: "pending", undoId: undefined });
                               } else {

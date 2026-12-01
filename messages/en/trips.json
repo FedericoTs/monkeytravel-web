@@ -24,6 +24,7 @@
     "updatedDays": "Days {days} updated",
     "undo": "Undo",
     "undoGone": "Can't undo: the plan has changed since.",
+    "undoneByWords": "Done: the plan is back as it was before that change.",
     "editPreview": "Update Day {number}?",
     "editPreviewDays": "Update days {days}?",
     "tripLength": "Your trip becomes {count, plural, one {# day} other {# days}}, ending {date}.",
