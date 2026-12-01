@@ -50,6 +50,7 @@ describe("inFestiveSeason", () => {
     ["2027-01-06", false],
     ["2027-12-01", true],
     ["not a date", false],
+    ["2026-12-1", false],
   ])("%s is in the weeks nearly every market is open: %s", (date, inSeason) => {
     expect(inFestiveSeason(date as string)).toBe(inSeason);
   });
