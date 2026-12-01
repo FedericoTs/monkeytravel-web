@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Un piano per i tuoi ospiti, in un link",
-    "description": "Per chi ospita: dai a ogni ospite un piano gratuito giorno per giorno che parte dalla tua porta e include i posti che consigli sempre. Un link, nessun account."
+    "description": "Per chi ospita: dai a ogni ospite un piano gratuito giorno per giorno costruito intorno alla tua struttura, con i posti che consigli. Un link, nessun account."
   },
   "hero": {
-    "title": "Dai a ogni ospite un piano che parte dalla tua porta",
+    "title": "Dai a ogni ospite un piano costruito intorno alla tua struttura",
     "subtitle": "Scrivi la tua struttura e i posti che consigli sempre. Ottieni un link per il tuo messaggio di benvenuto: ogni ospite lo apre, sceglie le date e riceve un piano giorno per giorno con dentro i tuoi posti. Gratis, senza account né per te né per loro."
   },
   "builder": {
@@ -12,7 +12,7 @@
     "place": "Nome della tua struttura",
     "placePlaceholder": "Casa Lucia",
     "area": "Quartiere o via",
-    "areaHint": "Così ogni giornata del piano inizia e finisce vicino a te.",
+    "areaHint": "Così il piano sa dove dormono i tuoi ospiti e chiude ogni giornata a breve distanza.",
     "areaPlaceholder": "Trastevere",
     "city": "Città o paese",
     "cityPlaceholder": "Roma, Italia",
@@ -31,8 +31,8 @@
     "copied": "Copiato",
     "preview": "Guarda cosa vedranno i tuoi ospiti",
     "messageLabel": "Un messaggio da incollare",
-    "message": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno che parte da {place} e include i posti che consiglio sempre: {link}",
-    "messageNoTips": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno che parte da {place}: {link}",
+    "message": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}, con i posti che consiglio sempre: {link}",
+    "messageNoTips": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}: {link}",
     "copyMessage": "Copia messaggio"
   },
   "gets": {
@@ -42,8 +42,8 @@
       "body": "Giorno per giorno, con orari, pasti e il tragitto tra una tappa e l'altra, per le date che sceglie."
     },
     "near": {
-      "title": "Giornate che iniziano e finiscono vicino a te",
-      "body": "Indica il quartiere o la via, e la prima e l'ultima tappa di ogni giornata vengono pianificate lì vicino."
+      "title": "Pianificato intorno a dove dormono",
+      "body": "Indica il quartiere o la via: il pianificatore sa dove alloggiano i tuoi ospiti e organizza ogni giornata per finire a breve distanza."
     },
     "picks": {
       "title": "I tuoi posti, nel piano",
@@ -79,9 +79,9 @@
   },
   "guest": {
     "metaTitle": "{place}: organizza il tuo soggiorno a {city}",
-    "metaDescription": "Un piano gratuito giorno per giorno per il tuo soggiorno a {city}, a partire da {place}.",
+    "metaDescription": "Un piano gratuito giorno per giorno per il tuo soggiorno a {city}, costruito intorno a {place}.",
     "title": "Organizza le tue giornate a {city}",
-    "lead": "{place} ha preparato questo per i suoi ospiti: un piano gratuito giorno per giorno che inizia e finisce vicino a dove alloggi.",
+    "lead": "{place} ha preparato questo per i suoi ospiti: un piano gratuito giorno per giorno costruito intorno a dove alloggi.",
     "tipsTitle": "{place} consiglia",
     "tipsNote": "Scritti da chi ti ospita. Entrano nel tuo piano come posti da mantenere, e puoi toglierne quanti vuoi.",
     "cta": "Organizza il mio soggiorno",
