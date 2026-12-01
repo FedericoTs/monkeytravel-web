@@ -36,6 +36,13 @@ function writeLucia() {
 }
 /** The link once its tag is in: a moment after the words, the link gains its &h=. */
 const tagged = () => waitFor(() => expect(linkBox().value).toMatch(/&h=[a-z0-9]{8}$/));
+/** The card's code once it is drawn for the link now in the box: the card redraws a moment after the link changes. */
+const codeForLink = () =>
+  waitFor(() => {
+    const code = screen.getByRole("img", { name: words.codeAlt });
+    expect(code.querySelector("path")?.getAttribute("d")).toBe(qrPath(qrModules(linkBox().value)));
+    return code;
+  });
 
 beforeEach(() => {
   capture.mockReset();
@@ -169,9 +176,8 @@ describe("the card for the welcome book", () => {
     expect(screen.getByText("Plan your days in Rome, Italy")).toBeTruthy();
     expect(screen.getByText(words.cardBody.replace("{place}", "Casa Lucia"))).toBeTruthy();
     expect(screen.getByText("monkeytravel.app")).toBeTruthy();
-    const code = await screen.findByRole("img", { name: words.codeAlt });
+    const code = await codeForLink();
     const modules = qrModules(linkBox().value);
-    expect(code.querySelector("path")?.getAttribute("d")).toBe(qrPath(modules));
     const side = modules.length + 8;
     expect(code.getAttribute("viewBox")).toBe(`0 0 ${side} ${side}`);
   });
@@ -223,8 +229,8 @@ describe("the card for the welcome book", () => {
     });
     try {
       writeLucia();
-    await tagged();
-      await screen.findByRole("img", { name: words.codeAlt });
+      await tagged();
+      await codeForLink();
       fireEvent.click(screen.getByRole("button", { name: words.downloadCode }));
       await waitFor(() => expect(clicked).toHaveLength(1));
       expect(clicked[0].download).toBe("qr-casa-lucia.png");
