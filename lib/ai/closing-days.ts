@@ -26,7 +26,7 @@
  */
 import { easterSunday } from "@/lib/ai/easter";
 import { withClosingNotes, withKnownClosings, type OpenHours } from "@/lib/ai/known-closings";
-import { insideHours, knownHoursFor } from "@/lib/ai/visit-hours";
+import { insideHours, keepInsideHours, knownHoursFor, type InsideHours } from "@/lib/ai/visit-hours";
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
@@ -54,6 +54,8 @@ export type Weekday = (typeof WEEKDAYS)[number];
 export type Closings = Map<string, Weekday[]>;
 /** A place's name, lower-cased, to the plan's dates (YYYY-MM-DD) it is shut on besides its weekdays. */
 export type ShutDates = Map<string, string[]>;
+/** What the closing step found shut: weekly closing days and shut dates, the season included. */
+export type Shut = { closings: Closings; shutDates: ShutDates };
 /** The model saying nothing: what the checked list makes of a plan on its own. */
 const NO_ANSWER: { closings: Closings; shutDates: ShutDates } = { closings: new Map(), shutDates: new Map() };
 
@@ -417,7 +419,9 @@ export function moveShutStops<T extends Day>(
   closings: Closings,
   shutDates: ShutDates,
   named: (stop: TimedStop) => boolean = NONE_NAMED,
-  hoursOn: HoursOn = NO_HOURS
+  hoursOn: HoursOn = NO_HOURS,
+  /** The shut stops that may move; every one when not given. */
+  only?: (stop: TimedStop, date: string | undefined) => boolean
 ): { days: T[]; moved: number } {
   if ((closings.size === 0 && shutDates.size === 0) || days.length < 2) return { days, moved: 0 };
   let current = days;
@@ -427,7 +431,7 @@ export function moveShutStops<T extends Day>(
     let s = 0;
     while (s < (current[d].activities ?? []).length) {
       const stop = (current[d].activities ?? [])[s] as TimedStop;
-      if (moved >= most || !stopShutOn(stop, current[d].date, closings, shutDates)) {
+      if (moved >= most || !stopShutOn(stop, current[d].date, closings, shutDates) || (only && !only(stop, current[d].date))) {
         s++;
         continue;
       }
@@ -436,11 +440,17 @@ export function moveShutStops<T extends Day>(
         .filter(({ day, i }) => i !== d && day.date !== undefined && !stopShutOn(stop, day.date, closings, shutDates))
         .sort((a, b) => plannedMinutes(a.day) - plannedMinutes(b.day) || Math.abs(a.i - d) - Math.abs(b.i - d));
       const left = { ...current[d], activities: (current[d].activities ?? []).filter((_, k) => k !== s) };
-      // At its own time, or at its place's opening that day when that comes later, on the first day with room.
+      // At its own time, or at its place's opening that day when that comes later, on the first day with room; at the
+      // opening when its own time would run past the closing. Never at a time its place is shut that day.
       const putIn = (rules: RoomRules): { i: number; into: T; from: T } | null => {
         for (const option of options) {
-          const into = withStopAt(option.day, notBefore(stop, hoursOn(stop, option.day.date)?.open), rules);
-          if (into) return { i: option.i, into, from: left };
+          const hours = hoursOn(stop, option.day.date);
+          const times = hours ? [notBefore(stop, hours.open), notBefore({ ...stop, start_time: "00:00" }, hours.open)] : [stop];
+          for (const placed of times) {
+            if (!inItsHours(placed, option.day.date, hoursOn)) continue;
+            const into = withStopAt(option.day, placed, rules);
+            if (into) return { i: option.i, into, from: left };
+          }
         }
         return null;
       };
@@ -546,6 +556,8 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   reworded: number;
   stopsMoved: number;
   swapped: number;
+  /** What it found shut, for a later step that moves a stop (keepVisitsInHours). */
+  shut: Shut;
 }> {
   const places = placesToAsk(itinerary.days);
   const dates = tripDates(itinerary.days);
@@ -616,6 +628,7 @@ function report<T extends { days: Day[] }>(
     reworded: settled.reworded,
     stopsMoved: settled.stopsMoved,
     swapped: settled.swapped,
+    shut: { closings, shutDates: allShut },
   };
 }
 
@@ -670,4 +683,44 @@ export async function keepOffClosingDaysByCity<T extends { days: Day[] }>(
     swapped: runs.reduce((sum, run) => sum + run.swapped, 0),
   };
   return report(itinerary, settled, answer.costUsd + season.costUsd, places.length, known, closings, shutDates, allShut, listed, destination);
+}
+
+/**
+ * Each visit to a place of known hours kept inside them (keepInsideHours), and a visit its own day can't fit moved to
+ * another day of its city where it fits, as a stop shut on its day is (moveShutStops): never to a day it is shut, never
+ * pushing a sight it trades with onto a day that one is shut (`shut`, from the closing step), and inside its hours
+ * there. Then the hours step again on the days that changed. Without `shut` (a trip whose days are kept as planned,
+ * around a fixed plan) nothing changes days. The counts are the first pass's, with what the second one did added.
+ */
+export function keepVisitsInHours<T extends Day>(
+  days: T[],
+  destination: string,
+  shut: Shut | null,
+  hoursFor: typeof knownHoursFor = knownHoursFor
+): InsideHours<T> & { movedDays: number } {
+  const first = keepInsideHours(days, destination, hoursFor);
+  if (!shut || first.stuck.length === 0) return { ...first, movedDays: 0 };
+  const stuckOn = new Map<string, string[]>();
+  for (const { name, date } of first.stuck) stuckOn.set(placeKey(name), [...(stuckOn.get(placeKey(name)) ?? []), date]);
+  const shutDates: ShutDates = new Map(shut.shutDates);
+  for (const [place, dates] of stuckOn) shutDates.set(place, [...new Set([...(shutDates.get(place) ?? []), ...dates])].sort());
+  const isStuck = (stop: TimedStop, date: string | undefined) => Boolean(date && stuckOn.get(placeKey(stop.name ?? ""))?.includes(date));
+  let movedDays = 0;
+  const runs = cityRuns(first.days).map((part) => {
+    const city = part.city || destination;
+    const hoursOn: HoursOn = (stop, date) => (date ? hoursFor(stop.name, city, date) : null);
+    const out = moveShutStops(part.days, shut.closings, shutDates, NONE_NAMED, hoursOn, isStuck);
+    movedDays += out.moved;
+    return out.days;
+  });
+  if (movedDays === 0) return { ...first, movedDays: 0 };
+  const again = keepInsideHours(runs.flat(), destination, hoursFor);
+  return {
+    ...again,
+    checked: first.checked,
+    outside: first.outside,
+    moved: first.moved + again.moved,
+    shortened: first.shortened + again.shortened,
+    movedDays,
+  };
 }
