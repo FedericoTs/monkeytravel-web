@@ -268,7 +268,7 @@
         "optional": "(facoltativo)",
         "placeholder": "Hotel, indirizzo o zona",
         "clear": "Cancella dove alloggi",
-        "hint": "Ogni giorno partirà e finirà lì vicino."
+        "hint": "Pianifichiamo le giornate intorno a dove alloggi."
       }
     },
     "express": {
