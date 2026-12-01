@@ -105,7 +105,7 @@ describe("telling the planner", () => {
     expect(buildUserPrompt(params())).toContain(
       "- Closed for the whole trip, never plan a visit: Centre Pompidou (closed for renovation until 2030).\n"
     );
-    expect(buildUserPrompt(params({ destination: "Lisbon, Portugal" }))).not.toContain("Closed for the whole trip");
+    expect(buildUserPrompt(params({ destination: "Porto, Portugal" }))).not.toContain("Closed for the whole trip");
   });
 
   it("and the place travellers kept is not offered again", () => {
@@ -227,5 +227,38 @@ describe("Bangkok's Vimanmek Mansion and Ananta Samakhom Throne Hall, shut since
     const { itinerary, removed } = withoutLongClosures(plan, bangkok);
     expect(removed).toBe(2);
     expect(itinerary.days[0].activities.map((a) => a.name)).toEqual(["Wat Benchamabophit"]);
+  });
+});
+
+describe("Lisbon's Azulejo Museum, shut for works since November 2025 with no date to reopen", () => {
+  const lisbon = { destination: "Lisbon, Portugal", startDate: "2026-12-21", endDate: "2026-12-25" };
+
+  it("is kept out of a trip this winter, whatever the plan calls it", () => {
+    const shut = closuresFor(lisbon);
+    expect(shut.map((c) => c.label)).toEqual(["National Azulejo Museum (closed for refurbishment, no reopening date yet)"]);
+    for (const name of ["National Azulejo Museum", "Museu Nacional do Azulejo", "National Tile Museum", "Museo Nacional del Azulejo", "Museo Nazionale dell'Azulejo"]) {
+      expect(isClosedPlace(name, shut), name).toBe(true);
+    }
+    expect(closuresFor({ ...lisbon, destination: "Lisboa, Portugal" })).toHaveLength(1);
+    expect(closedOn("National Azulejo Museum", "Lisbon", "2026-12-22")).toBe(true);
+  });
+
+  it("not a workshop that paints azulejos, nor on a trip to another Portuguese city", () => {
+    expect(isClosedPlace("Azulejo painting workshop", closuresFor(lisbon))).toBe(false);
+    expect(closuresFor({ ...lisbon, destination: "Porto, Portugal" })).toEqual([]);
+  });
+
+  it("is left to a trip that runs past the winter, when it may be open again", () => {
+    expect(closuresFor({ ...lisbon, startDate: "2027-03-30", endDate: "2027-04-02" })).toEqual([]);
+    expect(closuresFor({ ...lisbon, startDate: "2027-05-10", endDate: "2027-05-14" })).toEqual([]);
+    expect(closedOn("National Azulejo Museum", "Lisbon", "2027-04-01")).toBe(false);
+  });
+
+  it("is taken out of a Lisbon plan, and the rest of the day stays", () => {
+    const plan = { days: [{ activities: [{ name: "National Azulejo Museum" }, { name: "Cervejaria Ramiro" }] }, { activities: [{ name: "São Jorge Castle" }] }] };
+    const { itinerary, removed } = withoutLongClosures(plan, lisbon);
+    expect(removed).toBe(1);
+    expect(itinerary.days[0].activities.map((a) => a.name)).toEqual(["Cervejaria Ramiro"]);
+    expect(itinerary.days[1]).toBe(plan.days[1]);
   });
 });

@@ -47,6 +47,9 @@ export type KnownClosing = {
   city: RegExp;
   /** None: open every day. */
   rules: Rule[];
+  /** Days it is shut that its page doesn't give: its keeper's order, made known days before and the same in the
+   * winters before. The plan keeps it off them, and no note names them, since the page a note links to doesn't. */
+  unposted?: Rule[];
   /** Days a rule above would shut it, that it is open. */
   openOn?: string[];
   /** Seasons of every year it is open every day, its weekly closure aside (Shinjuku Gyoen's cherry-blossom weeks). */
@@ -125,6 +128,8 @@ const VENICE = /\bvenice\b|\bvenezia\b|\bvenecia\b|\bveneza\b/i;
 const MILAN = /\bmilano?\b|\bmil[aá]n\b|\bmil[aã]o\b/i;
 /** Gyeongju is a day out from Busan as often as a stay. */
 const GYEONGJU_BUSAN = /\bgyeongju\b|\bkyongju\b|\bkyeongju\b|경주|\bbusan\b|\bpusan\b|부산/i;
+/** Lisbon, with the towns its day trips go to: a day in Sintra is planned under Lisbon's name. */
+const LISBON = /\blisbon\b|\blisboa\b|\blisbona\b|\blisbonne\b|\bsintra\b|\bcascais\b|\bestoril\b/i;
 
 const day = (date: string) => ({ from: date, to: date });
 /** Shut every year from one month-day to another (or on one), e.g. yearly("12-29", "01-03"). */
@@ -132,6 +137,11 @@ const yearly = (from: string, to = from): Rule => ({ yearly: { from, to } });
 const OPEN_EVERY_DAY: Rule[] = [];
 /** India's national holidays: Republic Day, Independence Day and Gandhi Jayanti. */
 const INDIA_NATIONAL_HOLIDAYS: Rule[] = [yearly("01-26"), yearly("08-15"), yearly("10-02")];
+/** Portugal's national monuments and museums: 1 January, Easter Sunday, 1 May, 13 June (Lisbon's day) and 25 December. */
+const PORTUGAL_MONUMENT_DAYS: Rule[] = [yearly("01-01"), { easter: "western" }, yearly("05-01"), yearly("06-13"), yearly("12-25")];
+/** Their keeper shuts them all on 24 and 31 December when the state gives its staff the two days, as it has in the
+ * winters before, and says so days ahead. Their pages give neither day: held for this winter, to be read again. */
+const PORTUGAL_MONUMENT_EVES: Rule[] = [day("2026-12-24"), day("2026-12-31")];
 
 export const KNOWN_CLOSINGS: KnownClosing[] = [
   // Tokyo
@@ -1087,6 +1097,21 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
   // Its own pages give three different sets of hours: none held here.
   // No word boundary after the "ó": a boundary only follows a letter of a to z.
   { names: /\bcasa batll[oó]/i, city: BARCELONA, rules: OPEN_EVERY_DAY, source: "https://www.casabatllo.es/en/visit/" },
+  {
+    // Its page lists dated closures, not a standing rule: Christmas Day, and a week of January. The evening
+    // shows keep other hours and are left out. No word boundary after the "à": one only follows a to z.
+    names: /\bcasa mil[aà]|\bla pedrera\b/i,
+    notNames: /\bnight\b|\bnoche\b|\bnotte\b|\bnoite\b|\bnit\b|\bjazz\b/i,
+    city: BARCELONA,
+    rules: [day("2026-12-25"), { from: "2027-01-11", to: "2027-01-17" }],
+    hours: [
+      { from: "01-01", to: "01-01", open: "11:00", close: "20:30" },
+      { from: "12-26", to: "01-03", open: "09:00", close: "20:30" },
+      { from: "11-02", to: "02-25", open: "09:00", close: "18:30" },
+      { from: "02-26", to: "11-01", open: "09:00", close: "20:30" },
+    ],
+    source: "https://www.lapedrera.com/en/practical-information/",
+  },
   // Madrid
   {
     names: /\bmuseo (?:nacional )?del prado\b|\bprado museum\b|\bmus[eé]e du prado\b|\bmuseu do prado\b|\bthe prado\b/i,
@@ -1754,6 +1779,166 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     ],
     source: "https://gyeongju.museum.go.kr/kor/html/sub01/0101.html",
   },
+  // Lisbon and Sintra. The national monuments and museums share one calendar (Museus e Monumentos de Portugal):
+  // Mondays, 1 January, Easter Sunday, 1 May, 13 June (Lisbon's own holiday) and 25 December. Their pages give
+  // nothing for 24 and 31 December, the two days their keeper shuts them without a page saying so.
+  {
+    names: /\bjer[oó]nimos\b|\bhieronymites\b|\bgeronimi\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Monday"] }, ...PORTUGAL_MONUMENT_DAYS],
+    unposted: PORTUGAL_MONUMENT_EVES,
+    hours: [{ from: "01-01", to: "12-31", open: "09:30", close: "17:30", lastEntry: "17:00" }],
+    source: "https://www.museusemonumentos.pt/pt/museus-e-monumentos/mosteiro-dos-jeronimos-e-capela-de-sao-jeronimo",
+  },
+  {
+    names: /\btorre de bel[eé]m\b|\bbel[eé]m tower\b|\btower of bel[eé]m\b|\btorre di bel[eé]m\b|\btour de bel[eé]m\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Monday"] }, ...PORTUGAL_MONUMENT_DAYS],
+    unposted: PORTUGAL_MONUMENT_EVES,
+    hours: [{ from: "01-01", to: "12-31", open: "09:30", close: "17:30" }],
+    source: "https://www.museusemonumentos.pt/pt/museus-e-monumentos/torre-de-belem",
+  },
+  {
+    names: /\bpante[aã]o nacional\b|\bnational pantheon\b|\bpante[oó]n nacional\b|\bpantheon nazionale\b|\bsanta engr[aá]cia\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Monday"] }, ...PORTUGAL_MONUMENT_DAYS],
+    unposted: PORTUGAL_MONUMENT_EVES,
+    hours: [
+      { from: "04-01", to: "09-30", open: "10:00", close: "18:00", lastEntry: "17:40" },
+      { from: "10-01", to: "03-31", open: "10:00", close: "17:00", lastEntry: "16:40" },
+    ],
+    source: "https://www.panteaonacional.gov.pt/visitar",
+  },
+  {
+    // A museum of azulejos, not a workshop or a shop that paints them. Shut for works too (long-closures.ts).
+    names: /^(?=.*\bazulejos?\b)(?=.*\bmuse[uo]m?\b)|\btile museum\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Monday"] }, ...PORTUGAL_MONUMENT_DAYS],
+    unposted: PORTUGAL_MONUMENT_EVES,
+    hours: [{ from: "01-01", to: "12-31", open: "10:00", close: "18:00", lastEntry: "17:15" }],
+    source: "https://www.museusemonumentos.pt/pt/museus-e-monumentos/museu-nacional-do-azulejo",
+  },
+  {
+    names: /\bmuseu nacional de arte antiga\b|\bnational museum of ancient art\b|\bmnaa\b|\bmuseo nacional de arte antiguo\b|\bmuseo nazionale d.arte antica\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Monday"] }, ...PORTUGAL_MONUMENT_DAYS],
+    unposted: PORTUGAL_MONUMENT_EVES,
+    hours: [{ from: "01-01", to: "12-31", open: "10:00", close: "18:00" }],
+    source: "https://www.museusemonumentos.pt/pt/museus-e-monumentos/museu-nacional-de-arte-antiga",
+  },
+  {
+    names: /\bmuseu (?:nacional )?dos coches\b|\b(?:national )?coach museum\b|\bmuseo (?:nacional )?de (?:los )?(?:carruajes|coches)\b|\bmuseo (?:nazionale )?delle carrozze\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Monday"] }, ...PORTUGAL_MONUMENT_DAYS],
+    unposted: PORTUGAL_MONUMENT_EVES,
+    hours: [{ from: "01-01", to: "12-31", open: "10:00", close: "18:00", lastEntry: "17:30" }],
+    source: "https://www.mncoches.gov.pt/visita",
+  },
+  {
+    // The museum, with its late Saturdays: the foundation's garden around it keeps its own, longer days.
+    names: /\bgulbenkian\b/i,
+    notNames: /\bgardens?\b|\bjardim\b|\bjardins\b|\bjard[ií]n\b|\bjardines\b|\bgiardin[oi]\b|\bpark\b|\bparque\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Tuesday"] }, yearly("01-01"), { easter: "western" }, yearly("05-01"), yearly("12-24", "12-25")],
+    hours: [
+      { from: "01-01", to: "12-31", days: ["Saturday"], open: "10:00", close: "21:00", lastEntry: "20:30" },
+      { from: "01-01", to: "12-31", open: "10:00", close: "18:00", lastEntry: "17:30" },
+    ],
+    source: "https://gulbenkian.pt/en/useful-information/opening-hours/",
+  },
+  {
+    names: /\bmaat\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Tuesday"] }, yearly("01-01"), yearly("05-01"), yearly("12-25")],
+    hours: [
+      { from: "12-24", to: "12-24", open: "10:00", close: "15:00" },
+      { from: "12-31", to: "12-31", open: "10:00", close: "15:00" },
+      { from: "01-01", to: "12-31", open: "10:00", close: "19:00" },
+    ],
+    source: "https://www.maat.pt/en/plan-a-visit",
+  },
+  {
+    // Open seven days a week, shut on five days of the year.
+    names: /\bcastelo de s[aã]o jorge\b|\bs[aã]o jorge castle\b|\bcastle of s[aã]o jorge\b|\bcastillo de san jorge\b|\bcastello di san giorgio\b|\bcastello di s[aã]o jorge\b|\b(?:st\.?|saint) george.?s castle\b/i,
+    city: LISBON,
+    rules: [yearly("01-01"), yearly("05-01"), yearly("12-24", "12-25"), yearly("12-31")],
+    hours: [
+      { from: "03-01", to: "10-31", open: "09:00", close: "21:00", lastEntry: "20:30" },
+      { from: "11-01", to: "02-29", open: "09:00", close: "18:00", lastEntry: "17:30" },
+    ],
+    source: "https://castelodesaojorge.pt/como-visitar/horarios/",
+  },
+  {
+    // Open every day of the year, with its own hours on four of them.
+    names: /\bocean[aá]rio\b|\boceanarium\b|\blisbon aquarium\b|\bacuario de lisboa\b|\bacquario di lisbona\b|\baqu[aá]rio de lisboa\b/i,
+    city: LISBON,
+    rules: OPEN_EVERY_DAY,
+    hours: [
+      { from: "12-24", to: "12-24", open: "10:00", close: "19:00", lastEntry: "18:00" },
+      { from: "12-31", to: "12-31", open: "10:00", close: "19:00", lastEntry: "18:00" },
+      { from: "12-25", to: "12-25", open: "11:00", close: "20:00", lastEntry: "19:00" },
+      { from: "01-01", to: "01-01", open: "11:00", close: "20:00", lastEntry: "19:00" },
+      { from: "01-01", to: "12-31", open: "10:00", close: "20:00", lastEntry: "19:00" },
+    ],
+    source: "https://oceanario.pt/planear-visita/",
+  },
+  {
+    names: /\bmuse[uo] d[oe]l? fado\b|\bfado museum\b|\bmuseum of fado\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Monday"] }, yearly("01-01"), yearly("05-01"), yearly("12-24", "12-25"), yearly("12-31")],
+    hours: [{ from: "01-01", to: "12-31", open: "10:00", close: "18:00", lastEntry: "17:30" }],
+    source: "https://www.museudofado.pt/en/visit",
+  },
+  {
+    // Its longer day in Easter week moves with Easter and is not held: the shorter one is the safe one.
+    names: /\bconvento d[oe]l? carmo\b|\bcarmo convent\b|\bconvent of carmo\b|\bconvento del carmen\b|\bmuseu arqueol[oó]gico do carmo\b|\bcarmo arch(?:a)?eological museum\b/i,
+    city: LISBON,
+    rules: [{ weekly: ["Sunday"] }, yearly("01-01"), yearly("05-01"), yearly("12-25")],
+    hours: [
+      { from: "12-26", to: "01-06", open: "10:00", close: "19:00", lastEntry: "18:40" },
+      { from: "05-01", to: "10-31", open: "10:00", close: "19:00", lastEntry: "18:40" },
+      { from: "11-01", to: "04-30", open: "10:00", close: "18:00", lastEntry: "17:40" },
+    ],
+    source: "https://www.museuarqueologicodocarmo.pt/info.html",
+  },
+  // Sintra's parks and palaces (Parques de Sintra): every day of the year but Christmas (24 and 25 December) and
+  // New Year (31 December and 1 January). A day trip from Lisbon is planned under Lisbon's name.
+  {
+    // The palace's hours, the park around it opening earlier and closing later. Its page gives a last ticket and,
+    // half an hour on, a last way in: the earlier is held.
+    names: /\bpal[aá]cio (?:nacional )?da pena\b|\bparque (?:e pal[aá]cio (?:nacional )?)?da pena\b|\bpena (?:national )?palace\b|\b(?:national )?palace of pena\b|\bpena park\b|\bpalacio (?:nacional )?de (?:la )?pena\b|\bpalazzo (?:nazionale )?(?:della |da |di )?pena\b/i,
+    city: LISBON,
+    rules: [yearly("12-24", "12-25"), yearly("12-31", "01-01")],
+    hours: [{ from: "01-01", to: "12-31", open: "09:30", close: "18:30", lastEntry: "17:30" }],
+    hoursSource: "https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/",
+    source: "https://www.parquesdesintra.pt/en/plan-your-visit/faqs/",
+  },
+  {
+    names: /\bpal[aá]cio nacional de sintra\b|\bsintra national palace\b|\bnational palace of sintra\b|\bpalacio nacional de sintra\b|\bpalazzo nazionale di sintra\b/i,
+    city: LISBON,
+    rules: [yearly("12-24", "12-25"), yearly("12-31", "01-01")],
+    hours: [{ from: "01-01", to: "12-31", open: "09:30", close: "18:30", lastEntry: "17:30" }],
+    hoursSource: "https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/",
+    source: "https://www.parquesdesintra.pt/en/plan-your-visit/faqs/",
+  },
+  {
+    names: /\bcastelo dos mouros\b|\bmoorish castle\b|\bcastle of the moors\b|\bcastillo de los moros\b|\bcastello dei mori\b/i,
+    city: LISBON,
+    rules: [yearly("12-24", "12-25"), yearly("12-31", "01-01")],
+    hours: [{ from: "01-01", to: "12-31", open: "09:30", close: "18:00", lastEntry: "17:30" }],
+    hoursSource: "https://www.parquesdesintra.pt/pt/planear-a-visita/horarios-e-precos/",
+    source: "https://www.parquesdesintra.pt/en/plan-your-visit/faqs/",
+  },
+  {
+    names: /\bregaleira\b/i,
+    city: LISBON,
+    rules: [yearly("12-24", "12-25"), yearly("12-31", "01-01")],
+    hours: [
+      { from: "04-01", to: "09-30", open: "09:00", close: "19:30", lastEntry: "17:30" },
+      { from: "10-01", to: "03-31", open: "10:00", close: "18:30", lastEntry: "17:30" },
+    ],
+    source: "https://www.regaleira.pt/en/visitas",
+  },
 ];
 
 const isDate = (s: string | undefined): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -1784,12 +1969,21 @@ function inYearly(date: string, { from, to }: YearlySpan): boolean {
   return from <= to ? monthDay >= from && monthDay <= to : monthDay >= from || monthDay <= to;
 }
 
-/** Whether a place's rules shut it on a date (YYYY-MM-DD). */
+/** Whether a place is shut on a date (YYYY-MM-DD): by its page's rules, or on a day it is shut without the page saying so. */
 export function shutBy(entry: KnownClosing, date: string): boolean {
+  return shutByRules(entry, entry.unposted ? [...entry.rules, ...entry.unposted] : entry.rules, date);
+}
+
+/** Whether a place's own page says it is shut on a date: all a note may tell a traveller, under that page's link. */
+export function saidShut(entry: KnownClosing, date: string): boolean {
+  return shutByRules(entry, entry.rules, date);
+}
+
+function shutByRules(entry: KnownClosing, rules: Rule[], date: string): boolean {
   if (!isDate(date) || entry.openOn?.includes(date)) return false;
   if (entry.openEveryYear?.some((season) => inYearly(date, season))) return false;
   const d = at(date);
-  return entry.rules.some((rule) => {
+  return rules.some((rule) => {
     if ("weekly" in rule) return weeklyShut(rule, date);
     if ("nth" in rule) return weekdayOf(date) === rule.nth && rule.of.includes(Math.ceil(d.getUTCDate() / 7));
     if ("yearly" in rule) return inYearly(date, rule.yearly);
@@ -1864,7 +2058,7 @@ export type ClosingNote = { dates: string[]; source: string };
 
 /**
  * The days with each listed stop's closures noted on it: the dates of its city's days (all the trip's on a trip to
- * one place) the list shuts it on, with the list's official page. From the list alone, since the model's word on a
+ * one place) its own page shuts it on (`saidShut`), with that page. From the list alone, since the model's word on a
  * closing day changes from one call to the next, and only on a trip whose dates all fall in the window the list was
  * checked for. A stop the list shuts on none of those dates, and a meal, get no note. Pure: the days come back as
  * they were when nothing is noted.
@@ -1881,7 +2075,7 @@ export function withClosingNotes<D extends Day & { city?: string }>(days: D[], d
       if (isMealStop(stop)) return stop;
       const entry = knownClosingFor(stop.name, day.city || destination);
       if (!entry) return stop;
-      const shut = dates.filter((date) => shutBy(entry, date));
+      const shut = dates.filter((date) => saidShut(entry, date));
       if (shut.length === 0) return stop;
       noted = true;
       const closing: ClosingNote = { dates: shut, source: entry.source };

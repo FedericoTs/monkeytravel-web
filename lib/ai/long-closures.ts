@@ -77,6 +77,16 @@ export const LONG_CLOSURES: LongClosure[] = [
     label: "Ananta Samakhom Throne Hall (closed inside since 2017; its outside is seen from the Royal Plaza)",
     source: "https://en.wikipedia.org/wiki/Ananta_Samakhom_Throne_Hall",
   },
+  {
+    // Shut for refurbishment since 1 November 2025. Its keeper's page says it is shut and gives no day it reopens:
+    // listed through the winter, the part that is likely, and to be read again before it runs out.
+    names: /^(?=.*\bazulejos?\b)(?=.*\bmuse[uo]m?\b)|\btile museum\b/i,
+    city: /\blisbon\b|\blisboa\b|\blisbona\b|\blisbonne\b/i,
+    from: "2025-11-01",
+    until: "2027-04-01",
+    label: "National Azulejo Museum (closed for refurbishment, no reopening date yet)",
+    source: "https://www.museusemonumentos.pt/pt/museus-e-monumentos/museu-nacional-do-azulejo",
+  },
 ];
 
 type Trip = Pick<TripCreationParams, "destination" | "startDate" | "endDate">;
