@@ -33,6 +33,7 @@ import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { rewordMovedDays, type WordDay, type WordStop } from "@/lib/ai/moved-day-words";
 import { askSeasonalClosings, placesForTheSeason, tripDates, withSeasonalClosings } from "@/lib/ai/seasonal-closings";
+import { festiveMarketsOpen } from "@/lib/ai/festive-markets";
 import {
   isDaytimeSight,
   keepsToTheDay,
@@ -553,7 +554,8 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
     askSeason(destination, placesForTheSeason(itinerary.days), dates),
   ]);
   // The sights on the checked list are decided by it, not by the model (lib/ai/known-closings.ts).
-  const { closings, shutDates, known } = checked(answer, itinerary.days, destination);
+  // A Christmas market is open every day of its season, whatever the answer says (lib/ai/festive-markets.ts).
+  const { closings, shutDates, known } = checked(festiveMarketsOpen(answer), itinerary.days, destination);
   const listed = checked(NO_ANSWER, itinerary.days, destination).shutDates;
   const allShut = withSeasonalClosings(shutDates, season.shut, dates, destination);
   const settled = await settleDays(itinerary.days, closings, allShut, destination, reword, swap, named);
@@ -650,7 +652,8 @@ export async function keepOffClosingDaysByCity<T extends { days: Day[] }>(
     ask(destination, places, holidayDatesToAsk(itinerary.days)),
     askSeason(destination, placesForTheSeason(itinerary.days), dates),
   ]);
-  const { closings, shutDates, known } = checked(answer, itinerary.days, destination);
+  const answered = festiveMarketsOpen(answer);
+  const { closings, shutDates, known } = checked(answered, itinerary.days, destination);
   const listed = checked(NO_ANSWER, itinerary.days, destination).shutDates;
   const allShut = withSeasonalClosings(shutDates, season.shut, dates, destination);
   const parts = cityRuns(itinerary.days);
