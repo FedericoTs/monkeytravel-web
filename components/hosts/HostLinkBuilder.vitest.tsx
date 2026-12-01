@@ -410,6 +410,24 @@ describe("the place on the map", () => {
     slow[0]([{ name: "Vicolo del Cinque", detail: "Trastevere", lat: 41.8903, lng: 12.4693 }]);
     await new Promise((settled) => setTimeout(settled, 50));
     expect(screen.queryByRole("button", { name: /^Vicolo del Cinque/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Via della Lungaretta 12/ })).toBeTruthy();
+  });
+
+  it("shows nothing for words cut back under three letters", async () => {
+    answer([LUNGARETTA]);
+    writeLucia();
+    type(pinBox(), "Lungaretta");
+    await screen.findByRole("button", { name: /^Via della Lungaretta 12/ });
+    type(pinBox(), "Lu");
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Via della Lungaretta 12/ })).toBeNull());
+    expect(screen.queryByText(words.pinNone)).toBeNull();
+  });
+
+  it("shows an empty box when the pin is taken away right after the pick", async () => {
+    await pinLungaretta();
+    fireEvent.click(screen.getByRole("button", { name: words.removePin }));
+    expect(screen.queryByRole("button", { name: /^Via della Lungaretta 12/ })).toBeNull();
+    expect(screen.queryByText(words.pinNone)).toBeNull();
   });
 
   it("says when nothing is found, and credits OpenStreetMap for what it finds", async () => {

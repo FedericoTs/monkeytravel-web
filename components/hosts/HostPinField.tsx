@@ -65,28 +65,27 @@ export default function HostPinField({
 }) {
   const id = useId();
   const [text, setText] = useState("");
-  const [found, setFound] = useState<Place[] | null>(null);
-  const query = useDebounce(text, SEARCH_SETTLE_MS);
+  // The places found, with the words and the city they were found for.
+  const [answer, setAnswer] = useState<{ words: string; city: string; places: Place[] } | null>(null);
+  const words = useDebounce(text, SEARCH_SETTLE_MS).trim();
   // Where the city is, asked once per city rather than at every pause in the typing.
   const cityAt = useRef<{ city: string; near: Near } | null>(null);
+  // What shows is the answer to the settled words near this city: none for a few letters, or for another city.
+  const found = words.length >= SEARCH_FROM_LETTERS && answer?.words === words && answer.city === city ? answer.places : null;
 
   useEffect(() => {
-    const words = query.trim();
-    if (words.length < SEARCH_FROM_LETTERS) {
-      setFound(null);
-      return;
-    }
+    if (words.length < SEARCH_FROM_LETTERS) return;
     const asking = new AbortController();
     void (async () => {
       const known = cityAt.current?.city === city ? cityAt.current.near : null;
       const near = known ?? (await cityNear(city, asking.signal));
       if (near && !known) cityAt.current = { city, near };
       const places = near ? await placesNear(words, near, asking.signal) : [];
-      // An answer to words the host has since changed is no answer.
-      if (!asking.signal.aborted) setFound(places);
+      // An answer to words the host has since changed would replace the answer to the new ones.
+      if (!asking.signal.aborted) setAnswer({ words, city, places });
     })();
     return () => asking.abort();
-  }, [query, city]);
+  }, [words, city]);
 
   if (pin) {
     return (
@@ -129,6 +128,8 @@ export default function HostPinField({
                 onClick={() => {
                   onPin({ lat: place.lat, lng: place.lng, label: place.detail ? `${place.name}, ${place.detail}` : place.name }, i + 1, found.length);
                   setText("");
+                  // Gone with the words, so taking the pin away shows an empty box, not this list again.
+                  setAnswer(null);
                 }}
                 className="block min-h-[44px] w-full px-4 py-2 text-left text-sm text-slate-900 hover:bg-slate-50"
               >
