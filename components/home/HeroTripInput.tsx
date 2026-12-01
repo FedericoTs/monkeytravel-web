@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/routing";
+import { keptPlansServerSnapshot, keptPlansSnapshot, subscribeKeptPlans } from "@/lib/plans/kept-plans-client";
+import { capture } from "@/lib/posthog/events";
 
 /**
  * Homepage hero destination input. Puts the first real action on screen one:
@@ -17,6 +20,15 @@ import { useRouter } from "@/lib/i18n/routing";
  * blank field and stall (cold-start paralysis) — each chip does exactly what
  * typing the destination + submitting does, so it lifts the homepage→wizard
  * entry rate without adding a decision.
+ *
+ * A browser that kept a plan (lib/plans/kept-plans-client.ts) gets it in the
+ * starters' place instead, "Open your Lisbon plan (May 12 – May 15)", which
+ * opens it in the wizard by its link (#plan=): people who come back after a
+ * first plan land here too, where nothing said their plan was kept. The
+ * server draws the starters (the list is the browser's), and on a phone they
+ * take two lines, so they stay in the layout unseen and the button sits over
+ * them: nothing below moves when it swaps in. Its words are the browser's too
+ * (common.keptPlan), not the page's: the page the server sends is the same.
  */
 export default function HeroTripInput({
   placeholder,
@@ -30,13 +42,42 @@ export default function HeroTripInput({
   starters?: string[];
 }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("common.keptPlan");
   const [value, setValue] = useState("");
+  const latest = useSyncExternalStore(subscribeKeptPlans, keptPlansSnapshot, keptPlansServerSnapshot)[0];
+  const fmt = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+  // "Open your {place} plan ({dates})". Where the words are missing, the starters stay.
+  const keptLabel =
+    latest && t.has("open")
+      ? t("open", {
+          place: latest.destination.split(",")[0],
+          dates: `${fmt.format(new Date(`${latest.startDate}T00:00:00Z`))} – ${fmt.format(new Date(`${latest.endDate}T00:00:00Z`))}`,
+        })
+      : null;
+
+  const kept = latest && keptLabel ? { label: keptLabel, token: latest.token } : null;
 
   // Carry a destination into the wizard with it prefilled. Empty → plain wizard.
   const go = (dest: string) => {
     const v = dest.trim();
     router.push(v ? `/trips/new?destination=${encodeURIComponent(v)}` : "/trips/new");
   };
+
+  // The kept plan's button, placed by its caller: over the unseen starters, or in a row of its own.
+  const keptButton = (place: string) =>
+    kept && (
+      <button
+        type="button"
+        onClick={() => {
+          void capture("home_kept_plan_opened");
+          router.push(`/trips/new#plan=${kept.token}`);
+        }}
+        className={`${place} inline-flex min-h-[44px] max-w-full items-center justify-center rounded-full bg-[var(--accent)] px-5 py-2 text-center text-sm font-semibold text-slate-900 transition-colors hover:bg-[var(--accent)]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900`}
+      >
+        {kept.label}
+      </button>
+    );
 
   return (
     <div className="w-full">
@@ -72,8 +113,9 @@ export default function HeroTripInput({
         </button>
       </form>
 
-      {starters.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+      {starters.length > 0 ? (
+        <div className={`mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start${kept ? " invisible relative" : ""}`}>
+          {keptButton("visible absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 lg:mx-0")}
           {startersLabel && (
             <span className="text-sm text-[var(--foreground-muted)]">{startersLabel}</span>
           )}
@@ -95,6 +137,8 @@ export default function HeroTripInput({
             </button>
           ))}
         </div>
+      ) : (
+        kept && <div className="mt-3 flex justify-center lg:justify-start">{keptButton("")}</div>
       )}
     </div>
   );
