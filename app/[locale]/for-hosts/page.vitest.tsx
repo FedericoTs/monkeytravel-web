@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it, vi } from "vitest";
-import { isValidElement, type ReactElement } from "react";
+import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import en from "@/messages/en/hosts.json";
 import it_ from "@/messages/it/hosts.json";
@@ -32,6 +32,13 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/components/Navbar", () => ({ default: () => null }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/hosts/HostLinkBuilder", () => ({ default: () => null }));
+vi.mock("@/lib/i18n/routing", () => ({
+  Link: ({ href, children, className }: { href: string; children: ReactNode; className?: string }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ),
+}));
 
 const { default: ForHostsPage, generateMetadata } = await import("./page");
 const { default: HostLinkBuilder } = await import("@/components/hosts/HostLinkBuilder");
@@ -91,5 +98,11 @@ describe("the page for hosts", () => {
       if (typeof part !== "string") expect(html).toContain(part.q);
     }
     expect(html).not.toContain(en.hero.title);
+  });
+
+  it("leads to the guide on what to recommend, in the page's language", async () => {
+    const html = renderToStaticMarkup(await ForHostsPage(at("it")));
+    expect(html).toContain(`${it_.guide.lead} <a href="/blog/local-recommendations-for-guests"`);
+    expect(html).toContain(`>${it_.guide.link}</a>`);
   });
 });

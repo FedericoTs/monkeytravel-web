@@ -88,7 +88,8 @@
       "aiItineraryGenerator": "Generador de Itinerarios AI",
       "packingList": "Generador de Lista de Equipaje",
       "visaChecker": "Verificador de Visa",
-      "multiCityTripPlanner": "Planificador de Viajes Multiciudad"
+      "multiCityTripPlanner": "Planificador de Viajes Multiciudad",
+      "forHosts": "Enlace gratis con un plan para tus huéspedes"
     },
     "destinationPicks": {
       "heading": "¿Listo para planificar? Empieza por uno de estos",
@@ -655,6 +656,10 @@
     "ai-trip-plans-closed-days-study": {
       "title": "Planes de viaje con AI: 1 de cada 4 falla el día de cierre",
       "description": "Datos de planes reales: el 26% de los primeros borradores de AI ponía un lugar en un día de cierre y el 28% tenía una visita fuera de horario."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Recomendaciones para huéspedes de Airbnb, con un ejemplo",
+      "description": "Recomendaciones para huéspedes de Airbnb que de verdad se usan: cinco sitios cerca, enviados donde leen. Herramientas, precios y un ejemplo de guía."
     }
   }
 }

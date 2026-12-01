@@ -50,7 +50,7 @@ describe("a guest's page", () => {
     expect(html).toContain("Villa Farnesina");
     expect(html).toContain("Written by your host.");
 
-    expect(links(html)).toHaveLength(1);
+    expect(links(html)).toHaveLength(2);
     const planner = new URL(links(html)[0], "https://example.test");
     expect(planner.pathname).toBe("/trips/new");
     expect(planner.searchParams.get("destination")).toBe("Rome, Italy");
@@ -71,6 +71,14 @@ describe("a guest's page", () => {
     const html = await open({ s: "Tom & Jerry's", c: "Rome", t: ['The "Old" Bridge'] });
     expect(html).toContain("Tom &amp; Jerry&#x27;s recommends");
     expect(html).toContain("The &quot;Old&quot; Bridge");
+  });
+
+  it("tells a guest with a place of their own where to make a link like it, after the way to the planner", async () => {
+    const html = await open(queryOf(guestPath(lucia)));
+    expect(links(html)).toEqual([expect.stringMatching(/^\/trips\/new\?/), "/for-hosts"]);
+    expect(html).toContain(`${en.guest.hostToo} <a href="/for-hosts"`);
+    expect(html).toContain(`>${en.guest.hostTooLink}</a>`);
+    expect(html.indexOf(en.guest.cta)).toBeLessThan(html.indexOf(en.guest.hostToo));
   });
 
   it.each<[string, Query]>([

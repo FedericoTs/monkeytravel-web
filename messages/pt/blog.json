@@ -88,7 +88,8 @@
       "aiItineraryGenerator": "Gerador de Roteiros com AI",
       "packingList": "Gerador de Lista de Bagagem",
       "visaChecker": "Verificador de Exigências de Visto",
-      "multiCityTripPlanner": "Planejador de Viagens Multicidade"
+      "multiCityTripPlanner": "Planejador de Viagens Multicidade",
+      "forHosts": "Link grátis com um roteiro para seus hóspedes"
     },
     "destinationPicks": {
       "heading": "Pronto para planejar? Comece por um destes",
@@ -655,6 +656,10 @@
     "ai-trip-plans-closed-days-study": {
       "title": "Roteiros com AI: 1 em 4 põe um lugar no dia de fechamento",
       "description": "Dados de roteiros reais: 26% dos primeiros rascunhos de AI colocavam um lugar em um dia de fechamento e 28% tinham uma visita fora do horário."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Manual do hóspede: modelo com dicas locais para Airbnb",
+      "description": "Dicas locais para o manual do hóspede do Airbnb: cinco lugares perto, enviados onde o hóspede lê. Ferramentas, preços e um modelo de página pronto."
     }
   }
 }

@@ -12,7 +12,7 @@
     "place": "Nombre de tu alojamiento",
     "placePlaceholder": "Casa Lucía",
     "area": "Barrio o calle",
-    "areaHint": "Así el plan sabe dónde duermen tus huéspedes y termina cada día a un trayecto corto.",
+    "areaHint": "Así el plan sabe dónde duermen tus huéspedes y se organiza en torno a ese lugar.",
     "areaPlaceholder": "Trastevere",
     "city": "Ciudad o pueblo",
     "cityPlaceholder": "Roma, Italia",
@@ -50,7 +50,7 @@
     },
     "near": {
       "title": "Planificado alrededor de donde duermen",
-      "body": "Indica tu barrio o tu calle: el planificador sabe dónde se alojan tus huéspedes y organiza cada día para terminar a un trayecto corto."
+      "body": "Indica tu barrio o tu calle: el planificador sabe dónde se alojan tus huéspedes y organiza sus días en torno a ese lugar."
     },
     "picks": {
       "title": "Tus sitios, en el plan",
@@ -93,8 +93,14 @@
     "tipsNote": "Escrito por tu anfitrión. Entran en tu plan como sitios que mantener, y puedes quitar cualquiera.",
     "cta": "Planificar mi estancia",
     "ctaNote": "Gratis, sin cuenta para ver tu plan. Eliges tus fechas en la siguiente pantalla.",
+    "hostToo": "¿Tienes un alojamiento?",
+    "hostTooLink": "Crea gratis un enlace como este para tus huéspedes",
     "missingTitle": "A este enlace le faltan sus datos",
     "missingBody": "Pide a tu anfitrión que te lo envíe de nuevo, o empieza un plan por tu cuenta.",
     "missingCta": "Empezar un plan"
+  },
+  "guide": {
+    "lead": "¿Eliges qué recomendar?",
+    "link": "Cómo dar a tus huéspedes recomendaciones que de verdad usan, con un ejemplo completo"
   }
 }
