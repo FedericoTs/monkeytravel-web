@@ -80,6 +80,33 @@ test.describe("where they're staying, for the plan", () => {
     expect(streamed[0].stay).toBe("an apartment near the Rossio");
     expect(streamed[0]).not.toHaveProperty("stayCoords");
   });
+
+  test("a stay a link carries is in the box, unsearched, and goes with the plan as words", async ({ page }) => {
+    await isolate(page);
+    const { streamed } = await stubGeneration(page);
+    let searches = 0;
+    await page.route("**/api/places/stay-search", (route) => {
+      searches += 1;
+      return route.fulfill({ json: { places: [{ name: "Somewhere Else", detail: "Another street", lat: 38.71, lng: -9.13 }] } });
+    });
+    const stayBox = page.getByRole("combobox", { name: "Where are you staying?" });
+
+    // The stay alone is enough for the link to be read.
+    await page.goto("/trips/new?destination=lisbon&stay=Casa%20Lucia%2C%20Alfama&from=host");
+    await acceptEssentialOnly(page);
+    await expect(stayBox).toHaveValue("Casa Lucia, Alfama");
+
+    // A place the planner knows, so there is somewhere to search near: nobody typed the stay, so nothing is searched.
+    await page.goto("/trips/new?destination=lisbon&days=3&stay=Casa%20Lucia%2C%20Alfama&from=host");
+    await expect(page.locator("input[role='combobox']").first()).toHaveValue("Lisbon");
+    await expect(stayBox).toHaveValue("Casa Lucia, Alfama");
+
+    await generate(page);
+    await expect.poll(() => streamed.length).toBe(1);
+    expect(streamed[0].stay).toBe("Casa Lucia, Alfama");
+    expect(streamed[0]).not.toHaveProperty("stayCoords");
+    expect(searches).toBe(0);
+  });
 });
 
 test.describe("when they arrive and leave, for the plan", () => {
