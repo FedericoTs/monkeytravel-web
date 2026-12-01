@@ -38,9 +38,8 @@ import { writeFromFacts } from "@/lib/ai/write-from-facts";
 import { askedEngine } from "@/lib/ai/plan-engine";
 import { generationIdOf, generationOwner, keepGeneration } from "@/lib/ai/generation-result";
 import { knownPlacesFor, knownPlacesUsed, type KnownPlace } from "@/lib/ai/known-places";
-import { keepOffClosingDays } from "@/lib/ai/closing-days";
+import { keepOffClosingDays, keepVisitsInHours } from "@/lib/ai/closing-days";
 import { planChecks } from "@/lib/ai/plan-checks";
-import { keepInsideHours } from "@/lib/ai/visit-hours";
 import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { withDayTripRides } from "@/lib/ai/day-trips";
@@ -463,8 +462,8 @@ export async function POST(request: NextRequest) {
       generationCost += lunchAnswer.costUsd + movedLunchAnswer.costUsd;
       // 5b'. Each visit to a place of known hours inside them: a garden that
       //      shuts at four isn't planned from half past two to half past four
-      //      (lib/ai/visit-hours.ts).
-      const inHours = keepInsideHours(finalItinerary.days, params.destination);
+      //      (lib/ai/visit-hours.ts); one its day can't fit moves to another day of the trip.
+      const inHours = keepVisitsInHours(finalItinerary.days, params.destination, openDays.shut);
       finalItinerary = { ...finalItinerary, days: inHours.days };
       // 5b''. The dinners, after the places they were chosen near, wherever those now are.
       const dinnerAnswer = await dinnersAsked;
@@ -605,6 +604,7 @@ export async function POST(request: NextRequest) {
                         outside: inHours.outside,
                         moved: inHours.moved,
                         shortened: inHours.shortened,
+                        ...(inHours.movedDays > 0 ? { moved_days: inHours.movedDays } : {}),
                         ...(inHours.left.length > 0 ? { left: inHours.left.slice(0, 5) } : {}),
                       },
                     }

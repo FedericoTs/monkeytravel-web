@@ -28,9 +28,8 @@ import {
 } from "@/lib/ai/multi-city";
 import { generateAnchoredItinerary, validateAnchors } from "@/lib/ai/anchored";
 import { knownPlacesFor } from "@/lib/ai/known-places";
-import { keepOffClosingDays, keepOffClosingDaysByCity } from "@/lib/ai/closing-days";
+import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours } from "@/lib/ai/closing-days";
 import { planChecks } from "@/lib/ai/plan-checks";
-import { keepInsideHours } from "@/lib/ai/visit-hours";
 import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
@@ -299,10 +298,10 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     const lunchesLeft = lunchesLeftTogether(lunches.left, movedLunches.left);
     itinerary = { ...itinerary, days: movedLunches.days };
 
-    // Each visit to a place of known hours inside them (lib/ai/visit-hours.ts).
-    // Visits trade slots within their own day, so a multi-city or anchored
-    // trip keeps its days.
-    const inHours = keepInsideHours(itinerary.days, params.destination);
+    // Each visit to a place of known hours inside them (lib/ai/visit-hours.ts):
+    // visits trade slots within their own day, and one its day can't fit moves
+    // to another day of its city, never on a trip kept around a fixed plan.
+    const inHours = keepVisitsInHours(itinerary.days, params.destination, closing?.shut ?? null);
     itinerary = { ...itinerary, days: inHours.days };
 
     // A full day the plan left without dinner gets one (lib/ai/dinners.ts), a
@@ -422,6 +421,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
                 outside: inHours.outside,
                 moved: inHours.moved,
                 shortened: inHours.shortened,
+                ...(inHours.movedDays > 0 ? { moved_days: inHours.movedDays } : {}),
                 ...(inHours.left.length > 0 ? { left: inHours.left.slice(0, 5) } : {}),
               },
             }
