@@ -9,6 +9,7 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { knownClosingFor } from "@/lib/ai/known-closings";
+import { openForTheSeason } from "@/lib/ai/festive-markets";
 import type { ShutDates } from "@/lib/ai/closing-days";
 
 type Stop = { name?: string; type?: string };
@@ -98,7 +99,7 @@ export async function askSeasonalClosings(
  * (lib/ai/known-closings.ts) is decided by it alone, as its closing days are.
  */
 export function withSeasonalClosings(shutDates: ShutDates, shut: Set<string>, dates: string[], destination: string): ShutDates {
-  const decided = [...shut].filter((place) => !knownClosingFor(place, destination));
+  const decided = [...shut].filter((place) => !knownClosingFor(place, destination) && !openForTheSeason(place, dates));
   if (decided.length === 0 || dates.length === 0) return shutDates;
   const out = new Map(shutDates);
   for (const place of decided) out.set(place, [...new Set([...(out.get(place) ?? []), ...dates])].sort());
