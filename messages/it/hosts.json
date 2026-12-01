@@ -41,6 +41,7 @@
     "cardTitle": "Organizza le tue giornate a {city}",
     "cardBody": "Inquadra qui con la fotocamera del telefono: un piano gratuito giorno per giorno per le tue date, costruito intorno a {place}.",
     "printCard": "Stampa il biglietto",
+    "printPoster": "Stampa poster A4",
     "downloadCode": "Scarica il codice QR",
     "codeAlt": "Codice QR che apre il link con il piano per i tuoi ospiti"
   },

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { capture } from "@/lib/posthog";
-import { printCard } from "@/lib/hosts/print-card";
+import { POSTER_PRINT_CSS, printCard } from "@/lib/hosts/print-card";
 
 /** The card's words, in the page's language. */
 export interface HostCardLabels {
@@ -13,6 +13,7 @@ export interface HostCardLabels {
   /** With {place}. */
   cardBody: string;
   printCard: string;
+  printPoster: string;
   downloadCode: string;
   codeAlt: string;
 }
@@ -60,10 +61,10 @@ export default function HostCard({ url, place, city, places, hasArea, labels }: 
     };
   }, [url]);
 
-  const print = () => {
+  const print = (format: "card" | "poster") => {
     if (!card.current || !code) return;
-    printCard(card.current);
-    void capture("host_card_printed", { places, has_area: hasArea });
+    printCard(card.current, document, undefined, format === "poster" ? POSTER_PRINT_CSS : undefined);
+    void capture("host_card_printed", { format, places, has_area: hasArea });
   };
 
   const download = async () => {
@@ -112,8 +113,11 @@ export default function HostCard({ url, place, city, places, hasArea, labels }: 
         <p className="host-card-site mt-3 text-xs text-slate-500">monkeytravel.app</p>
       </div>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
-        <button type="button" onClick={print} disabled={!code} className={PRIMARY}>
+        <button type="button" onClick={() => print("card")} disabled={!code} className={PRIMARY}>
           {labels.printCard}
+        </button>
+        <button type="button" onClick={() => print("poster")} disabled={!code} className={SECONDARY}>
+          {labels.printPoster}
         </button>
         <button type="button" onClick={() => void download()} disabled={!code} className={SECONDARY}>
           {labels.downloadCode}

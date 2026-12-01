@@ -41,6 +41,7 @@
     "cardTitle": "Planeje os seus dias em {city}",
     "cardBody": "Aponte a câmera do celular aqui e receba um roteiro grátis dia a dia para as suas datas, pensado em torno de {place}.",
     "printCard": "Imprimir cartão",
+    "printPoster": "Imprimir cartaz A4",
     "downloadCode": "Baixar código QR",
     "codeAlt": "Código QR que abre o link com o roteiro para os seus hóspedes"
   },
