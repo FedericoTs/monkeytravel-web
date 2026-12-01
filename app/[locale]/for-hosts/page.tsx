@@ -73,6 +73,7 @@ export default async function ForHostsPage({ params }: PageProps) {
     shareWhatsApp: t("builder.shareWhatsApp"),
     shareEmail: t("builder.shareEmail"),
     cardLabel: t("builder.cardLabel"),
+    printPoster: t("builder.printPoster"),
     cardHint: t("builder.cardHint"),
     printCard: t("builder.printCard"),
     downloadCode: t("builder.downloadCode"),
