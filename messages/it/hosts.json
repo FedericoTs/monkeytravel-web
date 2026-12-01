@@ -85,6 +85,14 @@
       "q": "Posso cambiare i miei posti più avanti?",
       "a": "Sì. Il link contiene ciò che hai scritto, quindi creane uno nuovo qui e invia quello. Quello vecchio continua a funzionare com'era."
     },
+    "print": {
+      "q": "Posso stamparlo?",
+      "a": "Sì. Sotto il tuo link c'è un biglietto con un codice QR da stampare per il frigo o il welcome book, un poster A4 per la reception, oppure il codice come immagine per la tua guida."
+    },
+    "stats": {
+      "q": "Posso vedere se i miei ospiti lo usano?",
+      "a": "Sì. Insieme al tuo link ricevi un link privato alle statistiche: quanti ospiti hanno aperto il tuo link e quanti hanno iniziato un piano negli ultimi 30 giorni. Niente su chi sono, e solo tu puoi aprirlo."
+    },
     "data": {
       "q": "Cosa conservate di ciò che scrivo?",
       "a": "Nessun account e nessun profilo per chi ospita: la tua struttura e i tuoi posti viaggiano dentro il link. Contiamo quante volte un link viene aperto, con il nome della tua struttura, e il piano creato da un ospite contiene i tuoi posti."

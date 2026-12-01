@@ -85,6 +85,14 @@
       "q": "Posso mudar os meus lugares depois?",
       "a": "Sim. O link contém o que você escreveu, então crie um novo aqui e envie esse. O antigo continua funcionando como estava."
     },
+    "print": {
+      "q": "Posso imprimir?",
+      "a": "Sim. Abaixo do seu link há um cartão com um código QR para imprimir para a geladeira ou o manual do hóspede, um cartaz A4 para a recepção, ou o código como imagem para o seu próprio guia."
+    },
+    "stats": {
+      "q": "Posso ver se meus hóspedes usam?",
+      "a": "Sim. Junto com seu link você recebe um link privado de estatísticas: quantos hóspedes abriram seu link e quantos começaram um roteiro nos últimos 30 dias. Nada sobre quem são, e só você pode abri-lo."
+    },
     "data": {
       "q": "O que vocês armazenam do que eu escrevo?",
       "a": "Nenhuma conta de anfitrião e nenhum perfil: a sua hospedagem e os seus lugares viajam dentro do link. Contamos quantas vezes um link é aberto, com o nome da sua hospedagem, e o roteiro que um hóspede cria contém os seus lugares."

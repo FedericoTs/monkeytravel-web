@@ -85,6 +85,14 @@
       "q": "¿Puedo cambiar mis sitios más adelante?",
       "a": "Sí. El enlace contiene lo que escribiste, así que crea uno nuevo aquí y envía ese. El anterior sigue funcionando como estaba."
     },
+    "print": {
+      "q": "¿Puedo imprimirlo?",
+      "a": "Sí. Debajo de tu enlace hay una tarjeta con un código QR para imprimir para la nevera o el libro de bienvenida, un póster A4 para la recepción, o el código como imagen para tu propia guía."
+    },
+    "stats": {
+      "q": "¿Puedo ver si mis huéspedes lo usan?",
+      "a": "Sí. Con tu enlace recibes un enlace privado de estadísticas: cuántos huéspedes abrieron tu enlace y cuántos empezaron un plan en los últimos 30 días. Nada sobre quiénes son, y solo tú puedes abrirlo."
+    },
     "data": {
       "q": "¿Qué se guarda de lo que escribo?",
       "a": "Ni cuenta de anfitrión ni perfil: tu alojamiento y tus sitios viajan dentro del enlace. Contamos cuántas veces se abre un enlace, con el nombre de tu alojamiento, y el plan que crea un huésped contiene tus sitios."
