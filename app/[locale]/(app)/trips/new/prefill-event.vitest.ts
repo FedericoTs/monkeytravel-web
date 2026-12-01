@@ -16,4 +16,24 @@ describe("the link's prefill event", () => {
     expect(SRC).toMatch(/return whenSeen\(\(\) => onPostHogReady\(\(ph\) => ph\.capture\("wizard_prefilled_from_article", prefilled\)\)\);/);
     expect(SRC).not.toContain('posthog?.capture("wizard_prefilled_from_article"');
   });
+
+  it("names a host's link as where it came from, beside the other links that fill the planner", () => {
+    const sources = /const prefillSource = [^;]+;/.exec(SRC)?.[0] ?? "";
+    for (const from of ["trip", "check", "match", "place", "host"]) expect(sources, from).toContain(`from === "${from}"`);
+    expect(sources).toContain('? from : "article"');
+  });
+});
+
+describe("a stay a link carries", () => {
+  // The effect that applies what a link filled in, up to where it reports it.
+  const applied = SRC.slice(SRC.indexOf("const { days, budget, vibes, mustDos: mustDosToKeep"), SRC.indexOf("const prefilled = {"));
+
+  it("goes into the stay as words, with no place of its own", () => {
+    expect(applied).toContain("stay: stayToKeep = null } = prefilledTripShape;");
+    expect(applied).toContain("if (stayToKeep) setStay({ name: stayToKeep });");
+  });
+
+  it("is enough on its own for the link to be applied", () => {
+    expect(applied).toContain("if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep) return;");
+  });
 });

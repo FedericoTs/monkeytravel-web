@@ -33,6 +33,8 @@ export interface PrefilledTripShape {
   mustDos: string[];
   /** 1-12: the month a month's guide links for; dates are pencilled in then. */
   month?: number | null;
+  /** Where they're staying, from a host's link for their guests. */
+  stay?: string | null;
 }
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { GeneratedItinerary, TripAnchor, TripStay, TripVibe, SeasonalContext, BudgetTier, TripPace } from "@/types";
@@ -287,7 +289,7 @@ function seasonalPopular(month: number, limit = 6): SeasonalPopular[] {
 // coords filled in by autocomplete on confirm.
 /** Where a link that fills in the trip's shape came from. */
 const prefillSource = (from: string | null | undefined) =>
-  from === "trip" || from === "check" || from === "match" || from === "place" ? from : "article";
+  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" ? from : "article";
 
 function capitalizeFreeText(param: string | null | undefined): string {
   const trimmed = (param ?? "").trim().slice(0, 120);
@@ -742,12 +744,14 @@ export default function NewTripPage({
   // never typed.
   useEffect(() => {
     if (!prefilledTripShape) return;
-    const { days, budget, vibes, mustDos: mustDosToKeep, month = null } = prefilledTripShape;
-    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month) return;
+    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null } = prefilledTripShape;
+    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep) return;
 
     if (budget) setBudgetTier(budget);
     if (vibes.length > 0) setSelectedVibes(vibes as TripVibe[]);
     if (mustDosToKeep.length > 0) setMustDos(mustDosToKeep);
+    // Nobody here picked it from the suggestions: it goes to the plan as words, as a typed stay does.
+    if (stayToKeep) setStay({ name: stayToKeep });
 
     // Dates: the wizard gates step 1 on a real start+end, and `days` alone
     // can't produce one. Resolve it exactly the way the "I'm flexible" button
