@@ -13,6 +13,7 @@
   "/[locale]/destinations/[slug]",
   "/[locale]/destinations/style/[tag]",
   "/[locale]/family-trip-planner",
+  "/[locale]/for-hosts",
   "/[locale]/free-ai-trip-planner",
   "/[locale]/group-trip-planner",
   "/[locale]/multi-city-trip-planner",

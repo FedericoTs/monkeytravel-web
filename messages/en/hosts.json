@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "title": "A trip plan for your guests, in one link",
+    "description": "For hosts: give every guest a free day-by-day plan that starts at your door and includes the places you always recommend. One link, no account."
+  },
+  "hero": {
+    "title": "Give every guest a plan that starts at your door",
+    "subtitle": "Write your place and the spots you always recommend. You get one link for your welcome message: each guest opens it, picks their dates and gets a day-by-day plan with your places in it. Free, with no account for you or for them."
+  },
+  "builder": {
+    "title": "Make your link",
+    "place": "Name of your place",
+    "placePlaceholder": "Casa Lucia",
+    "area": "Neighbourhood or street",
+    "areaHint": "So each day of the plan starts and ends near you.",
+    "areaPlaceholder": "Trastevere",
+    "city": "City or town",
+    "cityPlaceholder": "Rome, Italy",
+    "optional": "(optional)",
+    "tips": "Places you always recommend",
+    "tipsHint": "One per box, up to five: a restaurant, a viewpoint, a market. Every guest's plan keeps them.",
+    "tipLabel": "Place {n}",
+    "tipExample1": "Da Enzo al 29",
+    "tipExample2": "Villa Farnesina",
+    "tipExample3": "Mercato di Testaccio",
+    "addTip": "+ Add another place",
+    "needed": "Write your place and its city to get your link.",
+    "notPlain": "Leave out links, email addresses and phone numbers: plain names only.",
+    "linkLabel": "Your link",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "preview": "See what your guests will see",
+    "messageLabel": "A message you can paste",
+    "message": "Hi! To help you plan your days in {city}, here is a free day-by-day planner that starts from {place} and includes the places I always recommend: {link}",
+    "messageNoTips": "Hi! To help you plan your days in {city}, here is a free day-by-day planner that starts from {place}: {link}",
+    "copyMessage": "Copy message"
+  },
+  "gets": {
+    "title": "What each guest gets",
+    "dates": {
+      "title": "A plan for their own dates",
+      "body": "Day by day, with times, meals and the way between stops, for the dates they pick."
+    },
+    "near": {
+      "title": "Days that start and end near you",
+      "body": "Give your neighbourhood or street, and each day's first and last stops are planned close to it."
+    },
+    "picks": {
+      "title": "Your places, in the plan",
+      "body": "The places you recommend are kept in every guest's plan. A guest can still take one out."
+    },
+    "checked": {
+      "title": "Famous sights on a day they are open",
+      "body": "For well-known sights, the plan is checked against their official closing days."
+    }
+  },
+  "faq": {
+    "title": "Questions hosts ask",
+    "free": {
+      "q": "Is it free?",
+      "a": "Yes, for you and for your guests. There is nothing to pay and no account to open to see a plan."
+    },
+    "account": {
+      "q": "Do my guests need an account?",
+      "a": "No. They open your link, pick their dates and see the full plan. Signing in is only for saving it to an account."
+    },
+    "languages": {
+      "q": "Which languages does it work in?",
+      "a": "English, Spanish, Italian and Portuguese. Your link opens in the language of the guest's phone, and the plan is written in it."
+    },
+    "change": {
+      "q": "Can I change my places later?",
+      "a": "Yes. The link holds what you wrote, so make a new one here and send that instead. The old one keeps working as it was."
+    },
+    "data": {
+      "q": "What do you keep of what I write?",
+      "a": "No host account and no profile: your place and your picks travel inside the link. We count how many times a link is opened, under your place's name, and a plan a guest makes holds your picks."
+    }
+  },
+  "guest": {
+    "metaTitle": "{place}: plan your stay in {city}",
+    "metaDescription": "A free day-by-day plan for your stay in {city}, starting from {place}.",
+    "title": "Plan your days in {city}",
+    "lead": "{place} set this up for its guests: a free day-by-day plan that starts and ends near where you are staying.",
+    "tipsTitle": "{place} recommends",
+    "tipsNote": "Written by your host. They go into your plan as places to keep, and you can take any of them out.",
+    "cta": "Plan my stay",
+    "ctaNote": "Free, with no account needed to see your plan. You pick your dates on the next screen.",
+    "missingTitle": "This link is missing its details",
+    "missingBody": "Ask your host to send it again, or start a plan of your own.",
+    "missingCta": "Start a plan"
+  }
+}
