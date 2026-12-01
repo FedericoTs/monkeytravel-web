@@ -33,7 +33,14 @@
     "messageLabel": "Un messaggio da incollare",
     "message": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}, con i posti che consiglio sempre: {link}",
     "messageNoTips": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}: {link}",
-    "copyMessage": "Copia messaggio"
+    "copyMessage": "Copia messaggio",
+    "cardLabel": "Un biglietto per il tuo welcome book",
+    "cardHint": "Stampalo per il frigo o il welcome book, oppure salva il codice per la tua guida. Funziona anche dove un sito di prenotazione toglie i link dai messaggi.",
+    "cardTitle": "Organizza le tue giornate a {city}",
+    "cardBody": "Inquadra qui con la fotocamera del telefono: un piano gratuito giorno per giorno per le tue date, costruito intorno a {place}.",
+    "printCard": "Stampa il biglietto",
+    "downloadCode": "Scarica il codice QR",
+    "codeAlt": "Codice QR che apre il link con il piano per i tuoi ospiti"
   },
   "gets": {
     "title": "Cosa riceve ogni ospite",

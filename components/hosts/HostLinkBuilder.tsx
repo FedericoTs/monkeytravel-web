@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { capture } from "@/lib/posthog";
+import HostCard, { type HostCardLabels } from "@/components/hosts/HostCard";
 import {
   HOST_AREA_MAX,
   HOST_CITY_MAX,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/hosts/guest-link";
 
 /** The builder's words, in the page's language: the page reads them, so this needs no catalog of its own. */
-export interface HostLinkLabels {
+export interface HostLinkLabels extends HostCardLabels {
   title: string;
   place: string;
   placePlaceholder: string;
@@ -250,6 +251,8 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
                 {copied === "message" ? labels.copied : labels.copyMessage}
               </button>
             </div>
+
+            <HostCard url={url} place={link.place} city={link.city} places={link.tips.length} hasArea={Boolean(link.area)} labels={labels} />
           </div>
         ) : (
           <p className="text-slate-700">{labels.needed}</p>
