@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { capture } from "@/lib/posthog";
 import HostCard, { type HostCardLabels } from "@/components/hosts/HostCard";
+import HostPinField, { type HostPin, type HostPinLabels } from "@/components/hosts/HostPinField";
 import { HOST_KEY, hostTag, makeHostKey } from "@/lib/hosts/host-key";
 import {
   HOST_AREA_MAX,
@@ -16,7 +17,7 @@ import {
 } from "@/lib/hosts/guest-link";
 
 /** The builder's words, in the page's language: the page reads them, so this needs no catalog of its own. */
-export interface HostLinkLabels extends HostCardLabels {
+export interface HostLinkLabels extends HostCardLabels, HostPinLabels {
   title: string;
   place: string;
   placePlaceholder: string;
@@ -79,6 +80,8 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
   const [place, setPlace] = useState("");
   const [area, setArea] = useState("");
   const [city, setCity] = useState("");
+  // Found near the city as it was typed: a different city takes it away rather than send guests to the old one.
+  const [pin, setPin] = useState<HostPin | null>(null);
   const [tips, setTips] = useState<string[]>(() => Array.from({ length: BOXES_AT_FIRST }, () => ""));
   const [copied, setCopied] = useState<"link" | "message" | "stats" | null>(null);
   const linkBox = useRef<HTMLInputElement>(null);
@@ -86,7 +89,7 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
   const statsBox = useRef<HTMLInputElement>(null);
   const [keyed, setKeyed] = useState<{ base: string; key: string; tag: string } | null>(null);
 
-  const link = cleanGuestLink({ place, area, city, tips });
+  const link = cleanGuestLink({ place, area, city, tips, pin: pin ?? undefined });
   // Only once there is a link, which is after someone typed: never while the page is first drawn.
   const base = link ? guestPath(link) : "";
   // The link's tag and the host's key, made in this browser and kept here per link: rebuilding the same link
@@ -139,12 +142,18 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
       // No clipboard here (an old browser, a page inside another): the words are selected to copy by hand.
       (what === "link" ? linkBox.current : what === "stats" ? statsBox.current : messageBox.current)?.select();
     }
-    void capture("host_link_copied", { what, places: link?.tips.length ?? 0, has_area: Boolean(link?.area) });
+    void capture("host_link_copied", { what, places: link?.tips.length ?? 0, has_area: Boolean(link?.area), pinned: Boolean(link?.pin) });
   };
 
   // Sent from the host's own WhatsApp or email: counted by the way it went, never with their words.
   const shared = (channel: "whatsapp" | "email") =>
-    void capture("host_link_shared", { channel, places: link?.tips.length ?? 0, has_area: Boolean(link?.area) });
+    void capture("host_link_shared", { channel, places: link?.tips.length ?? 0, has_area: Boolean(link?.area), pinned: Boolean(link?.pin) });
+
+  // Whether hosts pin their place, and whether the first place found is usually theirs: never where it is.
+  const pinned = (next: HostPin | null, rank?: number, results?: number) => {
+    setPin(next);
+    if (next) void capture("host_place_pinned", { rank, results });
+  };
   const subject = link ? labels.cardTitle.replace("{city}", () => link.city) : "";
 
   const setTip = (at: number, words: string) => setTips((all) => all.map((tip, i) => (i === at ? words : tip)));
@@ -181,7 +190,10 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
             maxLength={HOST_CITY_MAX}
             placeholder={labels.cityPlaceholder}
             autoComplete="address-level2"
-            onChange={(event) => setCity(event.target.value)}
+            onChange={(event) => {
+              setCity(event.target.value);
+              setPin(null);
+            }}
             className={FIELD}
           />
         </div>
@@ -205,6 +217,8 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
             {labels.areaHint}
           </p>
         </div>
+
+        {hostWords(city, HOST_CITY_MAX) && <HostPinField city={city} pin={pin} onPin={pinned} labels={labels} />}
 
         <fieldset>
           <legend className={LABEL}>

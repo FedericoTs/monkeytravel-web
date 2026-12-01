@@ -136,14 +136,14 @@ describe("copying", () => {
     expect(writeText).toHaveBeenCalledWith(linkBox().value);
     await waitFor(() => expect(screen.getByRole("button", { name: words.copied })).toBeTruthy());
     expect(screen.getByRole("status").textContent).toBe(words.copied);
-    expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "link", places: 1, has_area: true });
+    expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "link", places: 1, has_area: true, pinned: false });
   });
 
   it("copies the message", async () => {
     writeLucia();
     fireEvent.click(screen.getByRole("button", { name: words.copyMessage }));
     expect(writeText).toHaveBeenCalledWith(messageBox().value);
-    await waitFor(() => expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "message", places: 1, has_area: true }));
+    await waitFor(() => expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "message", places: 1, has_area: true, pinned: false }));
   });
 
   it("selects the words to copy by hand where there is no clipboard", async () => {
@@ -261,7 +261,7 @@ describe("sending the message", () => {
     expect(whatsapp.getAttribute("href")).toBe(`https://wa.me/?text=${encodeURIComponent(messageBox().value)}`);
     expect(whatsapp.getAttribute("target")).toBe("_blank");
     press(whatsapp);
-    expect(capture).toHaveBeenCalledWith("host_link_shared", { channel: "whatsapp", places: 1, has_area: true });
+    expect(capture).toHaveBeenCalledWith("host_link_shared", { channel: "whatsapp", places: 1, has_area: true, pinned: false });
   });
 
   it("opens an email named for the city, with the message as its body", () => {
@@ -269,7 +269,7 @@ describe("sending the message", () => {
     const email = screen.getByRole("link", { name: words.shareEmail });
     expect(email.getAttribute("href")).toBe(`mailto:?subject=${encodeURIComponent("Plan your days in Rome, Italy")}&body=${encodeURIComponent(messageBox().value)}`);
     press(email);
-    expect(capture).toHaveBeenCalledWith("host_link_shared", { channel: "email", places: 1, has_area: true });
+    expect(capture).toHaveBeenCalledWith("host_link_shared", { channel: "email", places: 1, has_area: true, pinned: false });
   });
 
   it("keeps a city with a dollar sign as written in the subject", () => {
@@ -312,6 +312,129 @@ describe("the host's private stats link", () => {
     await tagged();
     fireEvent.click(screen.getByRole("button", { name: words.copyStats }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(statsBox().value));
-    expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "stats", places: 1, has_area: true });
+    expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "stats", places: 1, has_area: true, pinned: false });
+  });
+});
+
+describe("the place on the map", () => {
+  const ROME = { latitude: 41.89332, longitude: 12.48293 };
+  const LUNGARETTA = { name: "Via della Lungaretta 12", detail: "Trastevere, Roma", lat: 41.889117, lng: 12.469871 };
+  const pinBox = () => screen.getByLabelText(new RegExp(`^${words.pinLabel}`)) as HTMLInputElement;
+  const calls = (path: string) =>
+    vi.mocked(fetch).mock.calls.filter(([url]) => url === path).map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+  /** The city found where the planner finds it, and the places Photon would answer with. */
+  const answer = (places: unknown[], city: unknown = { predictions: [{ coordinates: ROME }] }) =>
+    vi.mocked(fetch).mockImplementation(async (url) => ({ ok: true, json: async () => (url === "/api/destinations/search" ? city : { places }) }) as Response);
+  const pinLungaretta = async () => {
+    answer([LUNGARETTA]);
+    writeLucia();
+    type(pinBox(), "Lungaretta 12");
+    fireEvent.click(await screen.findByRole("button", { name: /^Via della Lungaretta 12/ }));
+  };
+
+  it("is offered once the city is written, and only then", () => {
+    type(place(), "Casa Lucia");
+    expect(screen.queryByLabelText(new RegExp(`^${words.pinLabel}`))).toBeNull();
+    type(city(), "Rome, Italy");
+    expect(pinBox().placeholder).toBe(words.pinPlaceholder);
+  });
+
+  it("finds the place near the host's city and puts the very spot in the link, rounded to about a metre", async () => {
+    await pinLungaretta();
+    expect(calls("/api/destinations/search")).toEqual([{ input: "Rome", limit: 1, locale: "en" }]);
+    expect(calls("/api/places/stay-search")).toEqual([{ input: "Lungaretta 12", near: ROME, locale: "en" }]);
+    const url = new URL(linkBox().value);
+    expect(url.searchParams.get("la")).toBe("41.88912");
+    expect(url.searchParams.get("lo")).toBe("12.46987");
+    expect(screen.getByText("On the map: Via della Lungaretta 12, Trastevere, Roma")).toBeTruthy();
+    expect(capture).toHaveBeenCalledWith("host_place_pinned", { rank: 1, results: 1 });
+  });
+
+  it("asks where the city is once, however often the host pauses while typing", async () => {
+    answer([LUNGARETTA]);
+    writeLucia();
+    type(pinBox(), "Lungaretta");
+    await screen.findByRole("button", { name: /^Via della Lungaretta 12/ });
+    type(pinBox(), "Lungaretta 12");
+    await waitFor(() => expect(calls("/api/places/stay-search")).toHaveLength(2));
+    expect(calls("/api/destinations/search")).toHaveLength(1);
+  });
+
+  it("asks nothing before three letters", async () => {
+    answer([LUNGARETTA]);
+    writeLucia();
+    type(pinBox(), "Lu");
+    await new Promise((settled) => setTimeout(settled, 500));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("goes when the city changes, rather than send guests to the old one", async () => {
+    await pinLungaretta();
+    type(city(), "Florence, Italy");
+    expect(new URL(linkBox().value).searchParams.get("la")).toBeNull();
+    expect(pinBox().value).toBe("");
+  });
+
+  it("can be taken away, which isn't counted as a pin", async () => {
+    await pinLungaretta();
+    fireEvent.click(screen.getByRole("button", { name: words.removePin }));
+    expect(new URL(linkBox().value).searchParams.get("lo")).toBeNull();
+    expect(pinBox().value).toBe("");
+    expect(capture.mock.calls.filter(([event]) => event === "host_place_pinned")).toHaveLength(1);
+  });
+
+  it("names a place without a street line by its name alone, and counts which of the places it was", async () => {
+    const villa = { name: "Casa Lucia B&B", detail: "", lat: 41.8892, lng: 12.4701 };
+    answer([LUNGARETTA, villa]);
+    writeLucia();
+    type(pinBox(), "Casa Lucia");
+    fireEvent.click(await screen.findByRole("button", { name: "Casa Lucia B&B" }));
+    expect(screen.getByText("On the map: Casa Lucia B&B")).toBeTruthy();
+    expect(capture).toHaveBeenCalledWith("host_place_pinned", { rank: 2, results: 2 });
+  });
+
+  it("shows the places for the latest words, never a slower answer to earlier ones", async () => {
+    const slow: Array<(places: unknown[]) => void> = [];
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      if (url === "/api/destinations/search") return { ok: true, json: async () => ({ predictions: [{ coordinates: ROME }] }) } as Response;
+      const places = await new Promise<unknown[]>((settle) => slow.push(settle));
+      return { ok: true, json: async () => ({ places }) } as Response;
+    });
+    writeLucia();
+    type(pinBox(), "Lungaretta");
+    await waitFor(() => expect(slow).toHaveLength(1));
+    type(pinBox(), "Lungaretta 12");
+    await waitFor(() => expect(slow).toHaveLength(2));
+    slow[1]([LUNGARETTA]);
+    await screen.findByRole("button", { name: /^Via della Lungaretta 12/ });
+    slow[0]([{ name: "Vicolo del Cinque", detail: "Trastevere", lat: 41.8903, lng: 12.4693 }]);
+    await new Promise((settled) => setTimeout(settled, 50));
+    expect(screen.queryByRole("button", { name: /^Vicolo del Cinque/ })).toBeNull();
+  });
+
+  it("says when nothing is found, and credits OpenStreetMap for what it finds", async () => {
+    answer([]);
+    writeLucia();
+    type(pinBox(), "Nowhere street");
+    expect(await screen.findByText(words.pinNone)).toBeTruthy();
+    expect(screen.getByRole("link", { name: words.pinCredit }).getAttribute("href")).toBe("https://www.openstreetmap.org/copyright");
+  });
+
+  it("finds nothing near a city the planner doesn't know, and asks nothing more", async () => {
+    answer([LUNGARETTA], { predictions: [] });
+    writeLucia();
+    type(pinBox(), "Lungaretta 12");
+    expect(await screen.findByText(words.pinNone)).toBeTruthy();
+    expect(calls("/api/places/stay-search")).toHaveLength(0);
+  });
+
+  it("is counted with the link when it is copied or sent", async () => {
+    await pinLungaretta();
+    fireEvent.click(screen.getByRole("button", { name: words.copyLink }));
+    await waitFor(() => expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "link", places: 1, has_area: true, pinned: true }));
+    const whatsapp = screen.getByRole("link", { name: words.shareWhatsApp });
+    whatsapp.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    fireEvent.click(whatsapp);
+    expect(capture).toHaveBeenCalledWith("host_link_shared", { channel: "whatsapp", places: 1, has_area: true, pinned: true });
   });
 });

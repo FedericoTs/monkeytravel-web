@@ -15,6 +15,8 @@ export interface GuestLink {
   city: string;
   /** The places the host recommends, in their words. */
   tips: string[];
+  /** Where the place is, when the host found it on the map: the planner gets the very spot, not a guess from a name. */
+  pin?: { lat: number; lng: number };
 }
 
 export const HOST_PLACE_MAX = 60;
@@ -35,13 +37,29 @@ export function hostWords(raw: unknown, max: number): string {
   return whole.slice(0, max).trim();
 }
 
+/** A point on the map from a link, to 5 decimals (about a metre), or undefined when it isn't one. */
+export function cleanPin(lat: unknown, lng: unknown): { lat: number; lng: number } | undefined {
+  const a = typeof lat === "string" && lat.trim() !== "" ? Number(lat) : lat;
+  const b = typeof lng === "string" && lng.trim() !== "" ? Number(lng) : lng;
+  if (typeof a !== "number" || typeof b !== "number" || !Number.isFinite(a) || !Number.isFinite(b)) return undefined;
+  if (Math.abs(a) > 90 || Math.abs(b) > 180) return undefined;
+  return { lat: Math.round(a * 1e5) / 1e5, lng: Math.round(b * 1e5) / 1e5 };
+}
+
 /** What a host wrote, cleaned, or null without both a place and a city. */
-export function cleanGuestLink(raw: { place?: unknown; area?: unknown; city?: unknown; tips?: readonly unknown[] }): GuestLink | null {
+export function cleanGuestLink(raw: {
+  place?: unknown;
+  area?: unknown;
+  city?: unknown;
+  tips?: readonly unknown[];
+  pin?: { lat?: unknown; lng?: unknown };
+}): GuestLink | null {
   const place = hostWords(raw.place, HOST_PLACE_MAX);
   const city = hostWords(raw.city, HOST_CITY_MAX);
   if (!place || !city) return null;
   const tips = (raw.tips ?? []).map((tip) => hostWords(tip, HOST_TIP_MAX)).filter(Boolean);
-  return { place, area: hostWords(raw.area, HOST_AREA_MAX), city, tips: [...new Set(tips)].slice(0, HOST_TIPS_MAX) };
+  const pin = raw.pin ? cleanPin(raw.pin.lat, raw.pin.lng) : undefined;
+  return { place, area: hostWords(raw.area, HOST_AREA_MAX), city, tips: [...new Set(tips)].slice(0, HOST_TIPS_MAX), ...(pin ? { pin } : {}) };
 }
 
 type Query = Record<string, string | string[] | undefined>;
@@ -49,7 +67,8 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 
 /** What a guest's link says, or null when it doesn't name both a place and a city. */
 export function readGuestLink(query: Query): GuestLink | null {
-  return cleanGuestLink({ place: first(query.s), area: first(query.a), city: first(query.c), tips: [query.t ?? []].flat() });
+  const pin = { lat: first(query.la), lng: first(query.lo) };
+  return cleanGuestLink({ place: first(query.s), area: first(query.a), city: first(query.c), tips: [query.t ?? []].flat(), pin });
 }
 
 /** A short mark that tells two links apart when their names read alike in plain letters. */
@@ -85,6 +104,10 @@ export function guestPath(link: GuestLink): string {
   const query = new URLSearchParams({ c: link.city, s: link.place });
   if (link.area) query.set("a", link.area);
   for (const tip of link.tips) query.append("t", tip);
+  if (link.pin) {
+    query.set("la", link.pin.lat.toFixed(5));
+    query.set("lo", link.pin.lng.toFixed(5));
+  }
   return `/guests/${hostSlug(link.place, link.city)}?${query}`;
 }
 
@@ -97,6 +120,10 @@ export function stayLine(link: Pick<GuestLink, "place" | "area">): string {
 export function plannerPath(link: GuestLink): string {
   const query = new URLSearchParams({ destination: link.city, stay: stayLine(link) });
   for (const tip of link.tips) query.append("must", tip);
+  if (link.pin) {
+    query.set("stayLat", link.pin.lat.toFixed(5));
+    query.set("stayLng", link.pin.lng.toFixed(5));
+  }
   query.set("from", "host");
   return `/trips/new?${query}`;
 }
