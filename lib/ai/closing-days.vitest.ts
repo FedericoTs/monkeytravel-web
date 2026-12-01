@@ -28,6 +28,7 @@ import {
   holidayDatesToAsk,
   keepOffClosingDays,
   keepOffClosingDaysByCity,
+  keepVisitsInHours,
   moveShutStops,
   orderAroundClosings,
   placesToAsk,
@@ -1323,5 +1324,77 @@ describe("a trip through several cities", () => {
     const result = await keepOffClosingDaysByCity(plan, "Seville & Granada", closedOn([]), asReword, undefined, modelOnly);
     expect(result.itinerary).toBe(plan);
     expect(result).toMatchObject({ shutBefore: 0, shutAfter: 0, stopsMoved: 0, swapped: 0 });
+  });
+});
+
+// A famous sight its day can't fit inside its hours: Sagrada Família at 09:30 on a Sunday (it opens at 10:30 then).
+describe("a visit its day can't fit inside its hours", () => {
+  type Timed = { name: string; type: string; start_time: string; duration_minutes: number };
+  const at = (name: string, type: string, start_time: string, duration_minutes: number): Timed => ({ name, type, start_time, duration_minutes });
+  const barcelona = () => [
+    { day_number: 1, date: "2026-12-06", activities: [at("Sagrada Família", "attraction", "09:30", 120), at("Park Güell", "park", "11:00", 120)] },
+    { day_number: 2, date: "2026-12-07", activities: [at("Picasso Museum", "museum", "15:00", 90)] },
+  ];
+  // Sundays 10:30 to 18:00, other days 09:00 to 18:00.
+  const sagrada = (name: string | undefined, _city: string, date: string) =>
+    /sagrada/i.test(name ?? "") ? { open: date === "2026-12-06" ? 630 : 540, close: 1080 } : null;
+  const nothingShut = { closings: new Map(), shutDates: new Map() };
+  const names = (days: Array<{ activities: Timed[] }>) => days.map((d) => d.activities.map((a) => `${a.name} ${a.start_time}`));
+
+  it("moves to another day of the trip where it fits, at its own time", () => {
+    const out = keepVisitsInHours(barcelona(), "Barcelona, Spain", nothingShut, sagrada);
+    expect(names(out.days)).toEqual([["Park Güell 11:00"], ["Sagrada Família 09:30", "Picasso Museum 15:00"]]);
+    expect(out).toMatchObject({ checked: 1, outside: 1, movedDays: 1, left: [], stuck: [] });
+  });
+
+  it("never moves to a day it is shut", () => {
+    const shut = { closings: new Map([["sagrada família", ["Monday" as const]]]), shutDates: new Map() };
+    const out = keepVisitsInHours(barcelona(), "Barcelona, Spain", shut, sagrada);
+    expect(names(out.days)).toEqual(names(barcelona()));
+    expect(out).toMatchObject({ movedDays: 0, left: ["Sagrada Família (2026-12-06 09:30)"] });
+    // Shut on that date alone, a holiday say: the same.
+    const onTheDate = { closings: new Map(), shutDates: new Map([["sagrada família", ["2026-12-07"]]]) };
+    expect(keepVisitsInHours(barcelona(), "Barcelona, Spain", onTheDate, sagrada).movedDays).toBe(0);
+  });
+
+  it("changes no day of a trip whose days are kept as planned", () => {
+    const out = keepVisitsInHours(barcelona(), "Barcelona, Spain", null, sagrada);
+    expect(names(out.days)).toEqual(names(barcelona()));
+    expect(out).toMatchObject({ movedDays: 0, left: ["Sagrada Família (2026-12-06 09:30)"] });
+  });
+
+  it("stays in its own city on a trip through several", () => {
+    const days = barcelona().map((d, i) => ({ ...d, city: i === 0 ? "Barcelona" : "Madrid" }));
+    const out = keepVisitsInHours(days, "Barcelona & Madrid", nothingShut, sagrada);
+    expect(names(out.days)).toEqual(names(barcelona()));
+    expect(out.movedDays).toBe(0);
+  });
+
+  it("moves only the visit outside its hours, not a stop the closing step left where it is", () => {
+    const shut = { closings: new Map(), shutDates: new Map([["picasso museum", ["2026-12-07"]]]) };
+    const out = keepVisitsInHours(barcelona(), "Barcelona, Spain", shut, sagrada);
+    expect(names(out.days)).toEqual([["Park Güell 11:00"], ["Sagrada Família 09:30", "Picasso Museum 15:00"]]);
+    expect(out.movedDays).toBe(1);
+  });
+
+  it("leaves a plan with every visit in its hours as it was", () => {
+    const fine = barcelona().map((d, i) => (i === 0 ? { ...d, activities: [at("Sagrada Família", "attraction", "11:00", 120)] } : d));
+    const out = keepVisitsInHours(fine, "Barcelona, Spain", nothingShut, sagrada);
+    expect(out.days).toEqual(fine);
+    expect(out).toMatchObject({ checked: 1, outside: 0, movedDays: 0, left: [] });
+  });
+});
+
+describe("a stop moved to another day", () => {
+  it("starts at its place's opening there when its own time would run past the closing", () => {
+    const days = [
+      { day_number: 1, date: "2026-12-06", activities: [{ name: "Royal Palace", type: "attraction", start_time: "15:00", duration_minutes: 120 }] },
+      { day_number: 2, date: "2026-12-07", activities: [{ name: "Botanic Garden", type: "park", start_time: "16:00", duration_minutes: 60 }] },
+    ];
+    // Shut on the first date; open 10:00 to 14:00 on the second.
+    const hours = (stop: { name?: string }, date: string | undefined) => (/palace/i.test(stop.name ?? "") && date === "2026-12-07" ? { open: 600, close: 840 } : null);
+    const out = moveShutStops(days, new Map(), new Map([["royal palace", ["2026-12-06"]]]), undefined, hours);
+    expect(out.moved).toBe(1);
+    expect(out.days[1].activities.map((a) => `${a.name} ${a.start_time}`)).toEqual(["Royal Palace 10:00", "Botanic Garden 16:00"]);
   });
 });
