@@ -14,6 +14,8 @@ vi.mock("@/lib/api/rate-limit", () => ({
 
 type Row = Record<string, unknown> & { token: string; opens: number };
 const rows = new Map<string, Row>();
+// A kept plan lasts thirty days from when it is kept: counted from now, so the plan in this test is never an expired one.
+const EXPIRES_AT = new Date(Date.now() + 30 * 86_400_000).toISOString();
 
 const fakeAdmin = {
   from(table: string) {
@@ -23,7 +25,7 @@ const fakeAdmin = {
         return {
           select: () => ({
             single: async () => {
-              const stored: Row = { ...row, token: String(row.token), opens: 0, expires_at: "2026-12-01T00:00:00.000Z" };
+              const stored: Row = { ...row, token: String(row.token), opens: 0, expires_at: EXPIRES_AT };
               rows.set(stored.token, stored);
               return { data: { expires_at: stored.expires_at }, error: null };
             },
@@ -95,7 +97,7 @@ describe("POST /api/plans", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     const { token, key, expiresAt } = await res.json();
     expect(token).toMatch(/^[A-Za-z0-9_-]{22}$/);
-    expect(expiresAt).toBe("2026-12-01T00:00:00.000Z");
+    expect(expiresAt).toBe(EXPIRES_AT);
     const row = rows.get(token)!;
     expect(row.key_hash).toBe(createHash("sha256").update(key).digest("hex"));
     expect(JSON.stringify(row)).not.toContain(key);
