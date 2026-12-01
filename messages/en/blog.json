@@ -88,7 +88,8 @@
       "aiItineraryGenerator": "AI Itinerary Generator",
       "packingList": "Packing List Generator",
       "visaChecker": "Visa Requirements Checker",
-      "multiCityTripPlanner": "Multi-City Trip Planner"
+      "multiCityTripPlanner": "Multi-City Trip Planner",
+      "forHosts": "Free plan link for your guests"
     },
     "destinationPicks": {
       "heading": "Ready to plan? Start with one of these",
@@ -655,6 +656,10 @@
     "ai-trip-plans-closed-days-study": {
       "title": "AI Trip Plans: 1 in 4 Puts a Sight on a Closed Day",
       "description": "New data from real trip plans: 26% of AI first drafts put a listed sight on a day it is closed, and 28% had a visit outside opening hours."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Local recommendations for Airbnb guests, with an example",
+      "description": "Give Airbnb guests local tips they use: five picks near your place, sent where they read. Guidebook tools and prices, plus a written-out example page."
     }
   }
 }

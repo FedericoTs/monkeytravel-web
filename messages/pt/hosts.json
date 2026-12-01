@@ -12,7 +12,7 @@
     "place": "Nome da sua hospedagem",
     "placePlaceholder": "Casa Lucia",
     "area": "Bairro ou rua",
-    "areaHint": "Assim o roteiro sabe onde os seus hóspedes dormem e termina cada dia a uma curta distância.",
+    "areaHint": "Assim o roteiro sabe onde os seus hóspedes dormem e é pensado em torno desse lugar.",
     "areaPlaceholder": "Trastevere",
     "city": "Cidade",
     "cityPlaceholder": "Roma, Itália",
@@ -43,7 +43,7 @@
     },
     "near": {
       "title": "Planejado em torno de onde eles dormem",
-      "body": "Informe o seu bairro ou a sua rua: o planejador sabe onde os seus hóspedes estão hospedados e organiza cada dia para terminar a uma curta distância."
+      "body": "Informe o seu bairro ou a sua rua: o planejador sabe onde os seus hóspedes estão hospedados e organiza os dias em torno desse lugar."
     },
     "picks": {
       "title": "Os seus lugares, no roteiro",
@@ -86,8 +86,14 @@
     "tipsNote": "Escrito pelo seu anfitrião. Entram no seu roteiro como lugares para manter, e você pode tirar qualquer um.",
     "cta": "Planejar a minha estadia",
     "ctaNote": "Grátis, sem conta para ver o seu roteiro. Você escolhe as datas na próxima tela.",
+    "hostToo": "Tem uma hospedagem?",
+    "hostTooLink": "Crie grátis um link como este para os seus hóspedes",
     "missingTitle": "Faltam os detalhes neste link",
     "missingBody": "Peça ao seu anfitrião para enviar de novo, ou comece um roteiro por conta própria.",
     "missingCta": "Começar um roteiro"
+  },
+  "guide": {
+    "lead": "Escolhendo o que recomendar?",
+    "link": "Como dar dicas que os hóspedes usam de verdade, com um modelo completo"
   }
 }

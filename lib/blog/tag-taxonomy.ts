@@ -94,6 +94,7 @@ export const CONCEPTS: Record<string, Record<Locale, string>> = {
   "week-long-trip":     { en: "week-long trip",       it: "viaggio di una settimana", es: "viaje de una semana",      pt: "viagem de uma semana" },
   "multi-city-trip":    { en: "multi-city trip",      it: "viaggio multi-città",      es: "viaje multiciudad",        pt: "viagem multicidade" },
   "trip-planning":      { en: "trip planning",        it: "pianificazione viaggi",    es: "planificación de viajes",  pt: "planejamento de viagem" },
+  "hosting":            { en: "for hosts",            it: "per host",                 es: "para anfitriones",         pt: "para anfitriões" },
 };
 
 /**
@@ -269,6 +270,7 @@ export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   "plan-group-trip-by-voting":             { c: ["group-travel", "itinerary", "trip-planning"] },
   "sustainable-travel-guide-2026":         { c: ["sustainable-travel", "trip-planning", "best-destinations"] },
   "travel-moods-2026":                     { c: ["travel-data", "trip-planning"] },
+  "local-recommendations-for-guests":      { c: ["hosting", "trip-planning"] },
 };
 
 export function tagsFor(slug: string, locale: Locale): string[] {
