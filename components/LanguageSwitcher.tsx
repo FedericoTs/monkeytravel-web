@@ -71,8 +71,9 @@ export default function LanguageSwitcher({
 
     writeLocaleCookie(newLocale);
 
-    // Navigate to new locale
-    router.push(newPath);
+    // The same page in the new language: what follows the path goes with it, since a link's
+    // details (a quiz result's friends, a host's place and picks) live there.
+    router.push(`${newPath}${window.location.search}${window.location.hash}`);
     setIsOpen(false);
   };
 

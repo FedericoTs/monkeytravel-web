@@ -81,6 +81,7 @@ jobs:
           tests/e2e/month-guide-place-links.spec.ts
           tests/e2e/daylight-request.spec.ts
           tests/e2e/stay-request.spec.ts
+          tests/e2e/host-link.spec.ts
           tests/e2e/read-request.spec.ts
           tests/e2e/route-offer.spec.ts
           tests/e2e/whos-coming.spec.ts

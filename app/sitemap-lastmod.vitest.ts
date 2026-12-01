@@ -64,6 +64,7 @@ const COVERAGE: Record<string, string[]> = {
     "messages/en/destinations.json",
   ],
   LASTMOD_LEGAL: ["app/[locale]/privacy", "app/[locale]/terms"],
+  LASTMOD_HOSTS: ["app/[locale]/for-hosts", "components/hosts", "messages/en/hosts.json"],
 };
 
 function gitAvailable(): boolean {

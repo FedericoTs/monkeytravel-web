@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "title": "Un plan para tus huéspedes, en un enlace",
+    "description": "Para anfitriones: dale a cada huésped un plan gratis día a día que empieza en tu puerta e incluye los sitios que siempre recomiendas. Un enlace, sin cuenta."
+  },
+  "hero": {
+    "title": "Dale a cada huésped un plan que empieza en tu puerta",
+    "subtitle": "Escribe tu alojamiento y los sitios que siempre recomiendas. Obtienes un enlace para tu mensaje de bienvenida: cada huésped lo abre, elige sus fechas y recibe un plan día a día con tus sitios dentro. Gratis, sin cuenta para ti ni para ellos."
+  },
+  "builder": {
+    "title": "Crea tu enlace",
+    "place": "Nombre de tu alojamiento",
+    "placePlaceholder": "Casa Lucía",
+    "area": "Barrio o calle",
+    "areaHint": "Así cada día del plan empieza y termina cerca de ti.",
+    "areaPlaceholder": "Trastevere",
+    "city": "Ciudad o pueblo",
+    "cityPlaceholder": "Roma, Italia",
+    "optional": "(opcional)",
+    "tips": "Los sitios que siempre recomiendas",
+    "tipsHint": "Uno por casilla, hasta cinco: un restaurante, un mirador, un mercado. El plan de cada huésped los conserva.",
+    "tipLabel": "Sitio {n}",
+    "tipExample1": "Da Enzo al 29",
+    "tipExample2": "Villa Farnesina",
+    "tipExample3": "Mercato di Testaccio",
+    "addTip": "+ Añadir otro sitio",
+    "needed": "Escribe tu alojamiento y su ciudad para obtener tu enlace.",
+    "notPlain": "Sin enlaces, correos ni teléfonos: solo nombres.",
+    "linkLabel": "Tu enlace",
+    "copyLink": "Copiar enlace",
+    "copied": "Copiado",
+    "preview": "Mira lo que verán tus huéspedes",
+    "messageLabel": "Un mensaje para pegar",
+    "message": "¡Hola! Para ayudarte a organizar tus días en {city}, aquí tienes un planificador gratis día a día que empieza en {place} e incluye los sitios que siempre recomiendo: {link}",
+    "messageNoTips": "¡Hola! Para ayudarte a organizar tus días en {city}, aquí tienes un planificador gratis día a día que empieza en {place}: {link}",
+    "copyMessage": "Copiar mensaje"
+  },
+  "gets": {
+    "title": "Lo que recibe cada huésped",
+    "dates": {
+      "title": "Un plan para sus propias fechas",
+      "body": "Día a día, con horarios, comidas y el camino entre paradas, para las fechas que elija."
+    },
+    "near": {
+      "title": "Días que empiezan y terminan cerca de ti",
+      "body": "Indica tu barrio o tu calle, y la primera y la última parada de cada día se planifican cerca."
+    },
+    "picks": {
+      "title": "Tus sitios, en el plan",
+      "body": "Los sitios que recomiendas se mantienen en el plan de cada huésped. El huésped puede quitar alguno."
+    },
+    "checked": {
+      "title": "Los lugares famosos, en un día en que abren",
+      "body": "En los lugares más conocidos, el plan se comprueba con sus días de cierre oficiales."
+    }
+  },
+  "faq": {
+    "title": "Preguntas de los anfitriones",
+    "free": {
+      "q": "¿Es gratis?",
+      "a": "Sí, para ti y para tus huéspedes. No hay nada que pagar ni cuenta que abrir para ver un plan."
+    },
+    "account": {
+      "q": "¿Mis huéspedes necesitan una cuenta?",
+      "a": "No. Abren tu enlace, eligen sus fechas y ven el plan completo. Iniciar sesión solo sirve para guardarlo en una cuenta."
+    },
+    "languages": {
+      "q": "¿En qué idiomas funciona?",
+      "a": "En inglés, español, italiano y portugués. Tu enlace se abre en el idioma del teléfono del huésped, y el plan se escribe en ese idioma."
+    },
+    "change": {
+      "q": "¿Puedo cambiar mis sitios más adelante?",
+      "a": "Sí. El enlace contiene lo que escribiste, así que crea uno nuevo aquí y envía ese. El anterior sigue funcionando como estaba."
+    },
+    "data": {
+      "q": "¿Qué se guarda de lo que escribo?",
+      "a": "Ni cuenta de anfitrión ni perfil: tu alojamiento y tus sitios viajan dentro del enlace. Contamos cuántas veces se abre un enlace, con el nombre de tu alojamiento, y el plan que crea un huésped contiene tus sitios."
+    }
+  },
+  "guest": {
+    "metaTitle": "{place}: organiza tu estancia en {city}",
+    "metaDescription": "Un plan gratis día a día para tu estancia en {city}, empezando en {place}.",
+    "title": "Organiza tus días en {city}",
+    "lead": "{place} ha preparado esto para sus huéspedes: un plan gratis día a día que empieza y termina cerca de donde te alojas.",
+    "tipsTitle": "{place} recomienda",
+    "tipsNote": "Escrito por tu anfitrión. Entran en tu plan como sitios que mantener, y puedes quitar cualquiera.",
+    "cta": "Planificar mi estancia",
+    "ctaNote": "Gratis, sin cuenta para ver tu plan. Eliges tus fechas en la siguiente pantalla.",
+    "missingTitle": "A este enlace le faltan sus datos",
+    "missingBody": "Pide a tu anfitrión que te lo envíe de nuevo, o empieza un plan por tu cuenta.",
+    "missingCta": "Empezar un plan"
+  }
+}

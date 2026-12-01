@@ -33,6 +33,7 @@ const LASTMOD_TOOLS = "2026-11-21";
 const LASTMOD_EXPLORE = "2026-10-28";
 const LASTMOD_DESTINATIONS = "2026-11-07";
 const LASTMOD_LEGAL = "2026-11-26";
+const LASTMOD_HOSTS = "2026-12-01";
 
 // The pt content only exists from LASTMOD_PT_CONTENT on. pt pages must NEVER
 // carry an en/es/it date that PRE-DATES that (Google discounts pre-creation
@@ -118,6 +119,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     });
   }
+
+  // The page where a host makes the link they give their guests. The guests'
+  // own pages are one host's each and stay out of search.
+  const hostPages: MetadataRoute.Sitemap = locales.map((locale) => ({
+    url: `${SITE_URL}${locale === defaultLocale ? "" : `/${locale}`}/for-hosts`,
+    lastModified: LASTMOD_HOSTS,
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
 
   // SEO landing pages (× 3 locales)
   const landingPages: MetadataRoute.Sitemap = [];
@@ -323,5 +333,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  return [...staticPages, ...contactPages, ...landingPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
+  return [...staticPages, ...contactPages, ...hostPages, ...landingPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
 }

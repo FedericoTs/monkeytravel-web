@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "title": "Un piano per i tuoi ospiti, in un link",
+    "description": "Per chi ospita: dai a ogni ospite un piano gratuito giorno per giorno che parte dalla tua porta e include i posti che consigli sempre. Un link, nessun account."
+  },
+  "hero": {
+    "title": "Dai a ogni ospite un piano che parte dalla tua porta",
+    "subtitle": "Scrivi la tua struttura e i posti che consigli sempre. Ottieni un link per il tuo messaggio di benvenuto: ogni ospite lo apre, sceglie le date e riceve un piano giorno per giorno con dentro i tuoi posti. Gratis, senza account né per te né per loro."
+  },
+  "builder": {
+    "title": "Crea il tuo link",
+    "place": "Nome della tua struttura",
+    "placePlaceholder": "Casa Lucia",
+    "area": "Quartiere o via",
+    "areaHint": "Così ogni giornata del piano inizia e finisce vicino a te.",
+    "areaPlaceholder": "Trastevere",
+    "city": "Città o paese",
+    "cityPlaceholder": "Roma, Italia",
+    "optional": "(facoltativo)",
+    "tips": "I posti che consigli sempre",
+    "tipsHint": "Uno per casella, fino a cinque: un ristorante, un belvedere, un mercato. Il piano di ogni ospite li mantiene.",
+    "tipLabel": "Posto {n}",
+    "tipExample1": "Da Enzo al 29",
+    "tipExample2": "Villa Farnesina",
+    "tipExample3": "Mercato di Testaccio",
+    "addTip": "+ Aggiungi un altro posto",
+    "needed": "Scrivi la tua struttura e la sua città per ottenere il link.",
+    "notPlain": "Niente link, email o numeri di telefono: solo nomi.",
+    "linkLabel": "Il tuo link",
+    "copyLink": "Copia link",
+    "copied": "Copiato",
+    "preview": "Guarda cosa vedranno i tuoi ospiti",
+    "messageLabel": "Un messaggio da incollare",
+    "message": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno che parte da {place} e include i posti che consiglio sempre: {link}",
+    "messageNoTips": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno che parte da {place}: {link}",
+    "copyMessage": "Copia messaggio"
+  },
+  "gets": {
+    "title": "Cosa riceve ogni ospite",
+    "dates": {
+      "title": "Un piano per le sue date",
+      "body": "Giorno per giorno, con orari, pasti e il tragitto tra una tappa e l'altra, per le date che sceglie."
+    },
+    "near": {
+      "title": "Giornate che iniziano e finiscono vicino a te",
+      "body": "Indica il quartiere o la via, e la prima e l'ultima tappa di ogni giornata vengono pianificate lì vicino."
+    },
+    "picks": {
+      "title": "I tuoi posti, nel piano",
+      "body": "I posti che consigli restano nel piano di ogni ospite. L'ospite può comunque toglierne qualcuno."
+    },
+    "checked": {
+      "title": "Le attrazioni famose, in un giorno in cui sono aperte",
+      "body": "Per le attrazioni più note, il piano viene controllato con i loro giorni di chiusura ufficiali."
+    }
+  },
+  "faq": {
+    "title": "Le domande di chi ospita",
+    "free": {
+      "q": "È gratis?",
+      "a": "Sì, per te e per i tuoi ospiti. Non c'è niente da pagare e nessun account da aprire per vedere un piano."
+    },
+    "account": {
+      "q": "I miei ospiti hanno bisogno di un account?",
+      "a": "No. Aprono il tuo link, scelgono le date e vedono il piano completo. Accedere serve solo per salvarlo in un account."
+    },
+    "languages": {
+      "q": "In quali lingue funziona?",
+      "a": "In inglese, spagnolo, italiano e portoghese. Il tuo link si apre nella lingua del telefono dell'ospite, e il piano viene scritto in quella lingua."
+    },
+    "change": {
+      "q": "Posso cambiare i miei posti più avanti?",
+      "a": "Sì. Il link contiene ciò che hai scritto, quindi creane uno nuovo qui e invia quello. Quello vecchio continua a funzionare com'era."
+    },
+    "data": {
+      "q": "Cosa conservate di ciò che scrivo?",
+      "a": "Nessun account e nessun profilo per chi ospita: la tua struttura e i tuoi posti viaggiano dentro il link. Contiamo quante volte un link viene aperto, con il nome della tua struttura, e il piano creato da un ospite contiene i tuoi posti."
+    }
+  },
+  "guest": {
+    "metaTitle": "{place}: organizza il tuo soggiorno a {city}",
+    "metaDescription": "Un piano gratuito giorno per giorno per il tuo soggiorno a {city}, a partire da {place}.",
+    "title": "Organizza le tue giornate a {city}",
+    "lead": "{place} ha preparato questo per i suoi ospiti: un piano gratuito giorno per giorno che inizia e finisce vicino a dove alloggi.",
+    "tipsTitle": "{place} consiglia",
+    "tipsNote": "Scritti da chi ti ospita. Entrano nel tuo piano come posti da mantenere, e puoi toglierne quanti vuoi.",
+    "cta": "Organizza il mio soggiorno",
+    "ctaNote": "Gratis, senza account per vedere il piano. Le date le scegli nella schermata successiva.",
+    "missingTitle": "A questo link mancano i dettagli",
+    "missingBody": "Chiedi a chi ti ospita di inviartelo di nuovo, oppure inizia un piano per conto tuo.",
+    "missingCta": "Inizia un piano"
+  }
+}
