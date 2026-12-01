@@ -34,6 +34,8 @@
     "message": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}, con i posti che consiglio sempre: {link}",
     "messageNoTips": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}: {link}",
     "copyMessage": "Copia messaggio",
+    "shareWhatsApp": "Invia su WhatsApp",
+    "shareEmail": "Invia per email",
     "cardLabel": "Un biglietto per il tuo welcome book",
     "cardHint": "Stampalo per il frigo o il welcome book, oppure salva il codice per la tua guida. Funziona anche dove un sito di prenotazione toglie i link dai messaggi.",
     "cardTitle": "Organizza le tue giornate a {city}",

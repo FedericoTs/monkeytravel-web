@@ -42,6 +42,8 @@ export interface HostLinkLabels extends HostCardLabels {
   message: string;
   messageNoTips: string;
   copyMessage: string;
+  shareWhatsApp: string;
+  shareEmail: string;
 }
 
 const BOXES_AT_FIRST = 3;
@@ -50,6 +52,8 @@ const COPIED_FOR_MS = 2000;
 const FIELD =
   "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20";
 const LABEL = "mb-1.5 block text-sm font-medium text-slate-800";
+const SHARE =
+  "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 hover:border-slate-400";
 const COPY =
   "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--primary)] px-5 text-sm font-semibold text-white hover:opacity-90";
 
@@ -100,6 +104,11 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
     }
     void capture("host_link_copied", { what, places: link?.tips.length ?? 0, has_area: Boolean(link?.area) });
   };
+
+  // Sent from the host's own WhatsApp or email: counted by the way it went, never with their words.
+  const shared = (channel: "whatsapp" | "email") =>
+    void capture("host_link_shared", { channel, places: link?.tips.length ?? 0, has_area: Boolean(link?.area) });
+  const subject = link ? labels.cardTitle.replace("{city}", () => link.city) : "";
 
   const setTip = (at: number, words: string) => setTips((all) => all.map((tip, i) => (i === at ? words : tip)));
 
@@ -247,9 +256,17 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
                 onFocus={(event) => event.target.select()}
                 className={`${FIELD} resize-none text-sm leading-relaxed`}
               />
-              <button type="button" onClick={() => void copy("message", message)} className={`${COPY} mt-2`}>
-                {copied === "message" ? labels.copied : labels.copyMessage}
-              </button>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" onClick={() => void copy("message", message)} className={COPY}>
+                  {copied === "message" ? labels.copied : labels.copyMessage}
+                </button>
+                <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener" onClick={() => shared("whatsapp")} className={SHARE}>
+                  {labels.shareWhatsApp}
+                </a>
+                <a href={`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`} onClick={() => shared("email")} className={SHARE}>
+                  {labels.shareEmail}
+                </a>
+              </div>
             </div>
 
             <HostCard url={url} place={link.place} city={link.city} places={link.tips.length} hasArea={Boolean(link.area)} labels={labels} />
