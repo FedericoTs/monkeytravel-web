@@ -268,7 +268,7 @@
         "optional": "(optional)",
         "placeholder": "Hotel, address or area",
         "clear": "Clear where you’re staying",
-        "hint": "Each day will start and end near it."
+        "hint": "We plan your days around it."
       }
     },
     "express": {
