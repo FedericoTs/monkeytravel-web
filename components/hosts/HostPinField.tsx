@@ -65,13 +65,14 @@ export default function HostPinField({
 }) {
   const id = useId();
   const [text, setText] = useState("");
-  // The places found, with the words and the city they were found for.
-  const [answer, setAnswer] = useState<{ words: string; city: string; places: Place[] } | null>(null);
+  // The latest places found, with the city they were found near.
+  const [answer, setAnswer] = useState<{ city: string; places: Place[] } | null>(null);
   const words = useDebounce(text, SEARCH_SETTLE_MS).trim();
   // Where the city is, asked once per city rather than at every pause in the typing.
   const cityAt = useRef<{ city: string; near: Near } | null>(null);
-  // What shows is the answer to the settled words near this city: none for a few letters, or for another city.
-  const found = words.length >= SEARCH_FROM_LETTERS && answer?.words === words && answer.city === city ? answer.places : null;
+  // What shows is the latest answer while the words are a question (it stays until the next one arrives, as the
+  // planner's stay box does): none for a few letters, none found near another city.
+  const found = words.length >= SEARCH_FROM_LETTERS && answer?.city === city ? answer.places : null;
 
   useEffect(() => {
     if (words.length < SEARCH_FROM_LETTERS) return;
@@ -82,7 +83,7 @@ export default function HostPinField({
       if (near && !known) cityAt.current = { city, near };
       const places = near ? await placesNear(words, near, asking.signal) : [];
       // An answer to words the host has since changed would replace the answer to the new ones.
-      if (!asking.signal.aborted) setAnswer({ words, city, places });
+      if (!asking.signal.aborted) setAnswer({ city, places });
     })();
     return () => asking.abort();
   }, [words, city]);

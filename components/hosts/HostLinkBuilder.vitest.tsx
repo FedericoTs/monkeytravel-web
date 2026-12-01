@@ -423,6 +423,23 @@ describe("the place on the map", () => {
     expect(screen.queryByText(words.pinNone)).toBeNull();
   });
 
+  it("shows no places found near the old city once the city changes", async () => {
+    let florence: (() => void) | null = null;
+    vi.mocked(fetch).mockImplementation(async (url, init) => {
+      if (url === "/api/destinations/search") {
+        if (JSON.parse(String((init as RequestInit).body)).input === "Florence") await new Promise<void>((go) => (florence = go));
+        return { ok: true, json: async () => ({ predictions: [{ coordinates: ROME }] }) } as Response;
+      }
+      return { ok: true, json: async () => ({ places: [LUNGARETTA] }) } as Response;
+    });
+    writeLucia();
+    type(pinBox(), "Lungaretta");
+    await screen.findByRole("button", { name: /^Via della Lungaretta 12/ });
+    type(city(), "Florence, Italy");
+    await waitFor(() => expect(florence).not.toBeNull());
+    expect(screen.queryByRole("button", { name: /^Via della Lungaretta 12/ })).toBeNull();
+  });
+
   it("shows an empty box when the pin is taken away right after the pick", async () => {
     await pinLungaretta();
     fireEvent.click(screen.getByRole("button", { name: words.removePin }));
