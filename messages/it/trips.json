@@ -908,6 +908,15 @@
       "summer": "Da caldo a torrido, giornate lunghe, sole pieno",
       "autumn": "Temperature fresche, aria frizzante, foliage colorato",
       "winter": "Temperature rigide, possibili nevicate, giornate corte"
+    },
+    "weatherWords": {
+      "frequentRain": "Piogge frequenti previste",
+      "occasionalRain": "Possibili piogge occasionali",
+      "hotDry": "Molto caldo e per lo più asciutto",
+      "coldSnow": "Freddo, possibili nevicate",
+      "warmPleasant": "Caldo e piacevole",
+      "mild": "Temperature miti",
+      "cool": "Tempo fresco previsto"
     }
   },
   "unavailable": {
