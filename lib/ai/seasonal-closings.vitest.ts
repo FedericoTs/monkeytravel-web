@@ -117,6 +117,15 @@ describe("withSeasonalClosings", () => {
     expect(before.get("zoji la pass")).toEqual(["2026-12-25"]);
   });
 
+  it("never shuts a Christmas market for the season when a day of the trip is in its season, and does after it", () => {
+    const before = new Map<string, string[]>();
+    const market = new Set(["mercatini di natale di bratislava", "hyde park winter wonderland"]);
+    expect(withSeasonalClosings(before, market, ["2026-12-05", "2026-12-06"], "Bratislava, Slovakia")).toBe(before);
+    expect(withSeasonalClosings(before, market, ["2026-12-19", "2026-12-28"], "London, United Kingdom")).toBe(before);
+    const january = withSeasonalClosings(before, market, ["2027-01-10", "2027-01-11"], "Bratislava, Slovakia");
+    expect(january.get("mercatini di natale di bratislava")).toEqual(["2027-01-10", "2027-01-11"]);
+  });
+
   it("leaves a place on the checked list to the list, and the map as it was when nothing is shut", () => {
     const before = new Map<string, string[]>();
     expect(withSeasonalClosings(before, new Set(["tower of london"]), ["2026-12-17"], "London, United Kingdom")).toBe(before);

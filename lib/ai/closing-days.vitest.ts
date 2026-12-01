@@ -893,6 +893,30 @@ describe("a stop shut for the season", () => {
     expect(result.leftShut).toEqual(["Zoji La Pass (2026-12-18)"]);
   });
 
+  it("keeps a Christmas market on its December weekend, whatever the questions say", async () => {
+    // Vienna, Saturday 5 and Sunday 6 December 2026: the markets are open every day of their season.
+    const vienna = () => [
+      { day_number: 1, date: "2026-12-05", activities: [stop("Albertina", "museum", "10:00", 120), stop("Wiener Christkindlmarkt", "market", "17:00", 120)] },
+      { day_number: 2, date: "2026-12-06", activities: [stop("Mercatini natalizi", "market", "16:00", 120), stop("Belvedere", "museum", "10:00", 120)] },
+    ];
+    const marketsShut = async () => ({
+      closings: new Map([["mercatini natalizi", ["Sunday" as const]]]),
+      shutDates: new Map([["wiener christkindlmarkt", ["2026-12-05"]]]),
+      costUsd: 0.0004,
+    });
+    const marketsOutOfSeason = async (_destination: string, places: string[]) => ({
+      shut: new Set(places.filter((place) => /christkindl|natalizi/i.test(place)).map((place) => place.toLowerCase())),
+      costUsd: 0.0001,
+    });
+    const swap = vi.fn(async (days: WordDay[], _stuck: StuckStop[]) => ({ days, swapped: 0, costUsd: 0 }));
+    const result = await keepOffClosingDays({ days: vienna() }, "Vienna, Austria", marketsShut, undefined, swap, undefined, undefined, marketsOutOfSeason);
+    expect(swap).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ shutBefore: 0, seasonal: 0, shutAfter: 0, stopsMoved: 0, swapped: 0 });
+    expect(result.itinerary.days.map((d) => d.activities.map((a) => a.name))).toEqual(vienna().map((d) => d.activities.map((a) => a.name)));
+    const byCity = await keepOffClosingDaysByCity({ days: vienna() }, "Vienna, Austria", marketsShut, undefined, () => swap, undefined, undefined, marketsOutOfSeason);
+    expect(byCity).toMatchObject({ shutBefore: 0, seasonal: 0, shutAfter: 0 });
+  });
+
   it("stays where it is without a swap, named in the log", async () => {
     const result = await keepOffClosingDays({ days: kashmir() }, "Kashmir, India", openEveryDay, undefined, undefined, undefined, undefined, passShut);
     expect(result).toMatchObject({ shutBefore: 0, seasonal: 1, shutAfter: 1 });
