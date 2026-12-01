@@ -789,6 +789,9 @@
     "questions": "¿Preguntas?",
     "contactSupport": "Contactar Soporte"
   },
+  "keptPlan": {
+    "open": "Abrir tu plan para {place} ({dates})"
+  },
   "features": {
     "learnMore": "Saber más"
   },
