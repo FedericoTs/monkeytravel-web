@@ -70,6 +70,8 @@ export default async function ForHostsPage({ params }: PageProps) {
     message: t.raw("builder.message"),
     messageNoTips: t.raw("builder.messageNoTips"),
     copyMessage: t("builder.copyMessage"),
+    shareWhatsApp: t("builder.shareWhatsApp"),
+    shareEmail: t("builder.shareEmail"),
     cardLabel: t("builder.cardLabel"),
     cardHint: t("builder.cardHint"),
     printCard: t("builder.printCard"),

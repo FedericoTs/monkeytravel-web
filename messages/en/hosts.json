@@ -34,6 +34,8 @@
     "message": "Hi! To help you plan your days in {city}, here is a free day-by-day planner built around {place}, with the places I always recommend: {link}",
     "messageNoTips": "Hi! To help you plan your days in {city}, here is a free day-by-day planner built around {place}: {link}",
     "copyMessage": "Copy message",
+    "shareWhatsApp": "Send on WhatsApp",
+    "shareEmail": "Send by email",
     "cardLabel": "A card for your welcome book",
     "cardHint": "Print it for the fridge or the welcome book, or save the code to put in your own guide. It works where a booking site takes links out of messages.",
     "cardTitle": "Plan your days in {city}",
