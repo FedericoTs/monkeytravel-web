@@ -6,6 +6,9 @@ import { HOST_TIPS_MAX, guestPath, readGuestLink } from "@/lib/hosts/guest-link"
 
 const capture = vi.fn();
 vi.mock("@/lib/posthog", () => ({ capture: (...args: unknown[]) => capture(...args) }));
+const printCard = vi.fn();
+vi.mock("@/lib/hosts/print-card", () => ({ printCard: (...args: unknown[]) => printCard(...args) }));
+import { qrModules, qrPath } from "@/lib/hosts/qr-code";
 
 import HostLinkBuilder, { messageFor, type HostLinkLabels } from "./HostLinkBuilder";
 
@@ -147,5 +150,77 @@ describe("copying", () => {
     await waitFor(() => expect(linkBox().selectionEnd).toBe(linkBox().value.length));
     expect(linkBox().selectionStart).toBe(0);
     expect(screen.queryByRole("button", { name: words.copied })).toBeNull();
+  });
+});
+
+describe("the card for the welcome book", () => {
+  it("isn't there before a link is", () => {
+    expect(screen.queryByText(words.cardLabel)).toBeNull();
+    expect(screen.queryByRole("img", { name: words.codeAlt })).toBeNull();
+  });
+
+  it("names the city and the place, and its code is the link in the box, square for square", async () => {
+    writeLucia();
+    expect(screen.getByText("Plan your days in Rome, Italy")).toBeTruthy();
+    expect(screen.getByText(words.cardBody.replace("{place}", "Casa Lucia"))).toBeTruthy();
+    expect(screen.getByText("monkeytravel.app")).toBeTruthy();
+    const code = await screen.findByRole("img", { name: words.codeAlt });
+    const modules = qrModules(linkBox().value);
+    expect(code.querySelector("path")?.getAttribute("d")).toBe(qrPath(modules));
+    const side = modules.length + 8;
+    expect(code.getAttribute("viewBox")).toBe(`0 0 ${side} ${side}`);
+  });
+
+  it("draws the new link when the host changes a word", async () => {
+    writeLucia();
+    await screen.findByRole("img", { name: words.codeAlt });
+    type(city(), "Florence");
+    await waitFor(() =>
+      expect(screen.getByRole("img", { name: words.codeAlt }).querySelector("path")?.getAttribute("d")).toBe(qrPath(qrModules(linkBox().value)))
+    );
+    expect(linkBox().value).toContain("Florence");
+  });
+
+  it("prints the card alone, and counts it without the host's words", async () => {
+    writeLucia();
+    await screen.findByRole("img", { name: words.codeAlt });
+    fireEvent.click(screen.getByRole("button", { name: words.printCard }));
+    expect(printCard).toHaveBeenCalledTimes(1);
+    const printed = printCard.mock.calls[0][0] as HTMLElement;
+    expect(printed.textContent).toContain("Plan your days in Rome, Italy");
+    expect(printed.querySelector("svg[role=img]")).not.toBeNull();
+    expect(printed.textContent).not.toContain(words.printCard);
+    expect(capture).toHaveBeenCalledWith("host_card_printed", { places: 1, has_area: true });
+  });
+
+  it("saves the code as a picture named for the place", async () => {
+    const fills: number[][] = [];
+    const context = { fillStyle: "", fillRect: (...r: number[]) => fills.push(r) };
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as never);
+    const toBlob = vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((done: BlobCallback) => done(new Blob(["png"], { type: "image/png" })));
+    const createObjectURL = vi.fn(() => "blob:qr");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+    const clicked: HTMLAnchorElement[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this);
+    });
+    try {
+      writeLucia();
+      await screen.findByRole("img", { name: words.codeAlt });
+      fireEvent.click(screen.getByRole("button", { name: words.downloadCode }));
+      await waitFor(() => expect(clicked).toHaveLength(1));
+      expect(clicked[0].download).toBe("qr-casa-lucia.png");
+      expect(clicked[0].href).toBe("blob:qr");
+      const modules = qrModules(linkBox().value);
+      // The white page, sixteen pixels a module with the margins, then one black square a dark module.
+      const side = (modules.length + 8) * 16;
+      expect(fills[0]).toEqual([0, 0, side, side]);
+      expect(fills).toHaveLength(1 + modules.flat().filter(Boolean).length);
+      expect(capture).toHaveBeenCalledWith("host_qr_downloaded", { places: 1, has_area: true });
+    } finally {
+      getContext.mockRestore();
+      toBlob.mockRestore();
+      click.mockRestore();
+    }
   });
 });
