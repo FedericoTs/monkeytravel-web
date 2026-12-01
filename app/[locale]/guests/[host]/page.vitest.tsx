@@ -98,7 +98,7 @@ describe("how the page is served", () => {
     const metadata = await generateMetadata(asked(queryOf(guestPath(lucia))));
     expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(metadata.title).toBe("Casa Lucia: plan your stay in Rome, Italy");
-    expect(metadata.description).toBe("A free day-by-day plan for your stay in Rome, Italy, starting from Casa Lucia.");
+    expect(metadata.description).toBe("A free day-by-day plan for your stay in Rome, Italy, built around Casa Lucia.");
     expect(metadata.openGraph).toMatchObject({ title: "Casa Lucia: plan your stay in Rome, Italy", siteName: "MonkeyTravel" });
     expect(metadata.openGraph?.images).toHaveLength(1);
   });

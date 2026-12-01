@@ -17,7 +17,7 @@ test.describe("a host's link for their guests", () => {
   test("the link a host makes takes a guest to the planner, around the host's place", async ({ page }) => {
     await page.goto("/for-hosts");
     await acceptEssentialOnly(page);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Give every guest a plan that starts at your door");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Give every guest a plan built around your place");
     await expect(page.getByText("Write your place and its city to get your link.")).toBeVisible();
 
     await page.getByLabel("Name of your place").fill("Casa Lucia");
@@ -30,7 +30,7 @@ test.describe("a host's link for their guests", () => {
     expect(made.origin).toBe(new URL(page.url()).origin);
     expect(made.pathname).toMatch(/^\/guests\/casa-lucia-lisbon-[a-z0-9]{4}$/);
     await expect(page.getByLabel("A message you can paste")).toHaveValue(
-      `Hi! To help you plan your days in Lisbon, here is a free day-by-day planner that starts from Casa Lucia and includes the places I always recommend: ${link}`,
+      `Hi! To help you plan your days in Lisbon, here is a free day-by-day planner built around Casa Lucia, with the places I always recommend: ${link}`,
     );
 
     // As the guest: the link, opened.
@@ -62,7 +62,7 @@ test.describe("a host's link for their guests", () => {
 
   test("the hosts' page and the guest's page speak the visitor's language", async ({ page }) => {
     await page.goto("/it/for-hosts");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dai a ogni ospite un piano che parte dalla tua porta");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dai a ogni ospite un piano costruito intorno alla tua struttura");
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", "https://monkeytravel.app/it/for-hosts");
 
     await page.goto("/es/guests/casa-lucia-lisbon?c=Lisboa&s=Casa+Lucia&t=Time+Out+Market");

@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "A trip plan for your guests, in one link",
-    "description": "For hosts: give every guest a free day-by-day plan that starts at your door and includes the places you always recommend. One link, no account."
+    "description": "For hosts: give every guest a free day-by-day plan built around your place, with the places you always recommend in it. One link, no account."
   },
   "hero": {
-    "title": "Give every guest a plan that starts at your door",
+    "title": "Give every guest a plan built around your place",
     "subtitle": "Write your place and the spots you always recommend. You get one link for your welcome message: each guest opens it, picks their dates and gets a day-by-day plan with your places in it. Free, with no account for you or for them."
   },
   "builder": {
@@ -12,7 +12,7 @@
     "place": "Name of your place",
     "placePlaceholder": "Casa Lucia",
     "area": "Neighbourhood or street",
-    "areaHint": "So each day of the plan starts and ends near you.",
+    "areaHint": "So the plan knows where your guests sleep and ends each day a short ride from it.",
     "areaPlaceholder": "Trastevere",
     "city": "City or town",
     "cityPlaceholder": "Rome, Italy",
@@ -31,8 +31,8 @@
     "copied": "Copied",
     "preview": "See what your guests will see",
     "messageLabel": "A message you can paste",
-    "message": "Hi! To help you plan your days in {city}, here is a free day-by-day planner that starts from {place} and includes the places I always recommend: {link}",
-    "messageNoTips": "Hi! To help you plan your days in {city}, here is a free day-by-day planner that starts from {place}: {link}",
+    "message": "Hi! To help you plan your days in {city}, here is a free day-by-day planner built around {place}, with the places I always recommend: {link}",
+    "messageNoTips": "Hi! To help you plan your days in {city}, here is a free day-by-day planner built around {place}: {link}",
     "copyMessage": "Copy message"
   },
   "gets": {
@@ -42,8 +42,8 @@
       "body": "Day by day, with times, meals and the way between stops, for the dates they pick."
     },
     "near": {
-      "title": "Days that start and end near you",
-      "body": "Give your neighbourhood or street, and each day's first and last stops are planned close to it."
+      "title": "Planned around where they sleep",
+      "body": "Give your neighbourhood or street: the planner is told where your guests are staying, and plans each day to end a short ride from it."
     },
     "picks": {
       "title": "Your places, in the plan",
@@ -79,9 +79,9 @@
   },
   "guest": {
     "metaTitle": "{place}: plan your stay in {city}",
-    "metaDescription": "A free day-by-day plan for your stay in {city}, starting from {place}.",
+    "metaDescription": "A free day-by-day plan for your stay in {city}, built around {place}.",
     "title": "Plan your days in {city}",
-    "lead": "{place} set this up for its guests: a free day-by-day plan that starts and ends near where you are staying.",
+    "lead": "{place} set this up for its guests: a free day-by-day plan built around where you are staying.",
     "tipsTitle": "{place} recommends",
     "tipsNote": "Written by your host. They go into your plan as places to keep, and you can take any of them out.",
     "cta": "Plan my stay",
