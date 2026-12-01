@@ -37,6 +37,9 @@ export const FUNNEL_EVENT_TYPES = [
   // A trip's story: a friend's guess played to its end, and the story watched to its last part.
   "story_guessed",
   "story_finished",
+  "host_link_opened",
+  "host_plan_started",
+  "host_stats_opened",
 ] as const;
 
 export type FunnelEventType = (typeof FUNNEL_EVENT_TYPES)[number];

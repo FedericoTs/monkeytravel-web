@@ -34,6 +34,9 @@
     "message": "Hi! To help you plan your days in {city}, here is a free day-by-day planner built around {place}, with the places I always recommend: {link}",
     "messageNoTips": "Hi! To help you plan your days in {city}, here is a free day-by-day planner built around {place}: {link}",
     "copyMessage": "Copy message",
+    "statsLabel": "Your private stats link",
+    "statsHint": "Keep this one to yourself: it shows how many guests opened your link and started a plan in the last 30 days, and nothing about who they are.",
+    "copyStats": "Copy stats link",
     "shareWhatsApp": "Send on WhatsApp",
     "shareEmail": "Send by email",
     "cardLabel": "A card for your welcome book",
@@ -105,5 +108,17 @@
   "guide": {
     "lead": "Choosing what to recommend?",
     "link": "How to give guests local recommendations they actually use, with a full example"
+  },
+  "stats": {
+    "metaTitle": "Your link's stats",
+    "title": "How your link is doing",
+    "period": "The last 30 days",
+    "opened": "Guests who opened your link",
+    "started": "Guests who started a plan",
+    "note": "A guest counts once, when their phone or computer opens your link; nothing about who they are. Links made before the hosts page had stats aren't counted.",
+    "unavailable": "The counts can't be read right now. Try again in a minute.",
+    "missingTitle": "This stats link isn't complete",
+    "missingBody": "Open the private stats link exactly as the hosts page gave it to you, or make your link again to get a new one.",
+    "again": "Make a link for your guests"
   }
 }

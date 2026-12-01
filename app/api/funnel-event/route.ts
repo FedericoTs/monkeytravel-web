@@ -20,6 +20,7 @@ import { createRateLimiter } from "@/lib/api/rate-limit";
 import { writesTelemetry } from "@/lib/analytics/telemetry-env";
 import { readJsonBody } from "@/lib/api/json-body";
 import { GUESS_MISSES } from "@/lib/story/letters";
+import { HOST_TAG } from "@/lib/hosts/host-key";
 
 // Which "plan your own" button was pressed, so each can be read: on a trip
 // page, a match result, under a place in a month's guide, or at the end of a trip's story.
@@ -61,6 +62,11 @@ const BodySchema = z.union([
     trip_id: z.string().uuid(),
     guessed: z.boolean(),
   }),
+  // A host's guest link opened, or its "Plan my stay" pressed: counted by the link's tag, never by who.
+  z.object({
+    event_type: z.enum(["host_link_opened", "host_plan_started"]),
+    host: z.string().regex(HOST_TAG),
+  }),
 ]);
 
 function metadataOf(body: z.infer<typeof BodySchema>) {
@@ -73,6 +79,7 @@ function metadataOf(body: z.infer<typeof BodySchema>) {
   }
   if (body.event_type === "story_guessed") return { right: body.right, misses: body.misses };
   if (body.event_type === "story_finished") return { guessed: body.guessed };
+  if ("host" in body) return { host: body.host };
   return "kind" in body ? { kind: body.kind, method: body.method } : { format: body.format, method: body.method };
 }
 
