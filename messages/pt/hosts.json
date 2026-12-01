@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Um roteiro para os seus hóspedes, em um link",
-    "description": "Para anfitriões: dê a cada hóspede um roteiro grátis dia a dia que começa na sua porta e inclui os lugares que você sempre recomenda. Um link, sem conta."
+    "description": "Para anfitriões: dê a cada hóspede um roteiro grátis dia a dia pensado em torno da sua hospedagem, com os lugares que você recomenda. Um link, sem conta."
   },
   "hero": {
-    "title": "Dê a cada hóspede um roteiro que começa na sua porta",
+    "title": "Dê a cada hóspede um roteiro pensado em torno da sua hospedagem",
     "subtitle": "Escreva a sua hospedagem e os lugares que você sempre recomenda. Você recebe um link para a sua mensagem de boas-vindas: cada hóspede abre, escolhe as datas e recebe um roteiro dia a dia com os seus lugares. Grátis, sem conta para você nem para eles."
   },
   "builder": {
@@ -12,7 +12,7 @@
     "place": "Nome da sua hospedagem",
     "placePlaceholder": "Casa Lucia",
     "area": "Bairro ou rua",
-    "areaHint": "Assim cada dia do roteiro começa e termina perto de você.",
+    "areaHint": "Assim o roteiro sabe onde os seus hóspedes dormem e termina cada dia a uma curta distância.",
     "areaPlaceholder": "Trastevere",
     "city": "Cidade",
     "cityPlaceholder": "Roma, Itália",
@@ -31,8 +31,8 @@
     "copied": "Copiado",
     "preview": "Veja o que os seus hóspedes vão ver",
     "messageLabel": "Uma mensagem para colar",
-    "message": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia que começa em {place} e inclui os lugares que eu sempre recomendo: {link}",
-    "messageNoTips": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia que começa em {place}: {link}",
+    "message": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}, com os lugares que eu sempre recomendo: {link}",
+    "messageNoTips": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}: {link}",
     "copyMessage": "Copiar mensagem"
   },
   "gets": {
@@ -42,8 +42,8 @@
       "body": "Dia a dia, com horários, refeições e o caminho entre as paradas, para as datas que o hóspede escolher."
     },
     "near": {
-      "title": "Dias que começam e terminam perto de você",
-      "body": "Informe o seu bairro ou a sua rua, e a primeira e a última parada de cada dia são planejadas ali perto."
+      "title": "Planejado em torno de onde eles dormem",
+      "body": "Informe o seu bairro ou a sua rua: o planejador sabe onde os seus hóspedes estão hospedados e organiza cada dia para terminar a uma curta distância."
     },
     "picks": {
       "title": "Os seus lugares, no roteiro",
@@ -79,9 +79,9 @@
   },
   "guest": {
     "metaTitle": "{place}: planeje a sua estadia em {city}",
-    "metaDescription": "Um roteiro grátis dia a dia para a sua estadia em {city}, começando em {place}.",
+    "metaDescription": "Um roteiro grátis dia a dia para a sua estadia em {city}, pensado em torno de {place}.",
     "title": "Planeje os seus dias em {city}",
-    "lead": "{place} preparou isto para os hóspedes: um roteiro grátis dia a dia que começa e termina perto de onde você está hospedado.",
+    "lead": "{place} preparou isto para os hóspedes: um roteiro grátis dia a dia pensado em torno de onde você está hospedado.",
     "tipsTitle": "{place} recomenda",
     "tipsNote": "Escrito pelo seu anfitrião. Entram no seu roteiro como lugares para manter, e você pode tirar qualquer um.",
     "cta": "Planejar a minha estadia",

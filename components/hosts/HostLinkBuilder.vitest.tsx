@@ -108,14 +108,14 @@ describe("the message to paste", () => {
   it("names the city and the place, mentions the host's picks and ends with the link", () => {
     writeLucia();
     expect(messageBox().value).toBe(
-      `Hi! To help you plan your days in Rome, Italy, here is a free day-by-day planner that starts from Casa Lucia and includes the places I always recommend: ${linkBox().value}`,
+      `Hi! To help you plan your days in Rome, Italy, here is a free day-by-day planner built around Casa Lucia, with the places I always recommend: ${linkBox().value}`,
     );
   });
 
   it("doesn't mention picks a host didn't write", () => {
     type(place(), "Casa Lucia");
     type(city(), "Rome");
-    expect(messageBox().value).toBe(`Hi! To help you plan your days in Rome, here is a free day-by-day planner that starts from Casa Lucia: ${linkBox().value}`);
+    expect(messageBox().value).toBe(`Hi! To help you plan your days in Rome, here is a free day-by-day planner built around Casa Lucia: ${linkBox().value}`);
   });
 
   it("keeps a name as written, whatever signs it holds", () => {

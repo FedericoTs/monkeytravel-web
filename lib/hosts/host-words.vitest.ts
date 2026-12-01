@@ -44,4 +44,19 @@ describe.each(LOCALES)("the hosts' pages in %s", (locale) => {
   it("gives the same examples of places everywhere: they are names, not words to translate", () => {
     for (const key of ["tipExample1", "tipExample2", "tipExample3"]) expect(words.builder[key]).toBe(english.builder[key]);
   });
+
+  // A real plan made from a host's link ended its days near the stay, and began three of five across town or out of
+  // it (a day in Belém starts in Belém). So the pages say the plan is built around the place and ends near it, and
+  // never that the days start there.
+  it("doesn't promise that a guest's days start at the host's door", () => {
+    const whole = JSON.stringify(words).toLowerCase();
+    for (const promise of NOT_PROMISED[locale]) expect(whole, promise).not.toContain(promise);
+  });
 });
+
+const NOT_PROMISED: Record<string, string[]> = {
+  en: ["starts at your door", "start at your door", "start and end near", "starts and ends near", "first and last stops"],
+  es: ["empieza en tu puerta", "empiezan en tu puerta", "empieza y termina cerca", "empiezan y terminan cerca", "primera y la última parada"],
+  it: ["parte dalla tua porta", "partono dalla tua porta", "inizia e finisce vicino", "iniziano e finiscono vicino", "la prima e l'ultima tappa"],
+  pt: ["começa na sua porta", "começam na sua porta", "começa e termina perto", "começam e terminam perto", "a primeira e a última parada"],
+};
