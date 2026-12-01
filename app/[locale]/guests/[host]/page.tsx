@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { plannerPath, readGuestLink } from "@/lib/hosts/guest-link";
+import { readHostTag } from "@/lib/hosts/host-key";
+import GuestLinkPing, { PlanMyStayLink } from "@/components/hosts/GuestLinkPing";
 import { Link } from "@/lib/i18n/routing";
 import { ogImages } from "@/lib/seo/og-image";
 
@@ -44,6 +46,8 @@ export default async function GuestPage({ params, searchParams }: PageProps) {
   setRequestLocale(locale);
   const t = await getTranslations("hosts.guest");
   const link = readGuestLink(query);
+  // The host's count goes by the link's tag; a link made before tags counts nothing.
+  const tag = link ? readHostTag(query.h) : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)]">
@@ -71,9 +75,10 @@ export default async function GuestPage({ params, searchParams }: PageProps) {
               )}
 
               <div className="mt-8">
-                <Link href={plannerPath(link)} className={CTA}>
+                {tag && <GuestLinkPing tag={tag} />}
+                <PlanMyStayLink href={plannerPath(link)} tag={tag} className={CTA}>
                   {t("cta")}
-                </Link>
+                </PlanMyStayLink>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">{t("ctaNote")}</p>
               </div>
 

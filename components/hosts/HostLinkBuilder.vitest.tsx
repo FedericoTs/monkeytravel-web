@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import en from "@/messages/en/hosts.json";
 import { HOST_TIPS_MAX, guestPath, readGuestLink } from "@/lib/hosts/guest-link";
+import { hostTag } from "@/lib/hosts/host-key";
 
 const capture = vi.fn();
 vi.mock("@/lib/posthog", () => ({ capture: (...args: unknown[]) => capture(...args) }));
@@ -33,6 +34,8 @@ function writeLucia() {
   type(area(), lucia.area);
   type(tip(1), lucia.tips[0]);
 }
+/** The link once its tag is in: a moment after the words, the link gains its &h=. */
+const tagged = () => waitFor(() => expect(linkBox().value).toMatch(/&h=[a-z0-9]{8}$/));
 
 beforeEach(() => {
   capture.mockReset();
@@ -146,6 +149,7 @@ describe("copying", () => {
   it("selects the words to copy by hand where there is no clipboard", async () => {
     writeText.mockRejectedValue(new Error("no clipboard"));
     writeLucia();
+    await tagged();
     fireEvent.click(screen.getByRole("button", { name: words.copyLink }));
     await waitFor(() => expect(linkBox().selectionEnd).toBe(linkBox().value.length));
     expect(linkBox().selectionStart).toBe(0);
@@ -161,6 +165,7 @@ describe("the card for the welcome book", () => {
 
   it("names the city and the place, and its code is the link in the box, square for square", async () => {
     writeLucia();
+    await tagged();
     expect(screen.getByText("Plan your days in Rome, Italy")).toBeTruthy();
     expect(screen.getByText(words.cardBody.replace("{place}", "Casa Lucia"))).toBeTruthy();
     expect(screen.getByText("monkeytravel.app")).toBeTruthy();
@@ -218,6 +223,7 @@ describe("the card for the welcome book", () => {
     });
     try {
       writeLucia();
+    await tagged();
       await screen.findByRole("img", { name: words.codeAlt });
       fireEvent.click(screen.getByRole("button", { name: words.downloadCode }));
       await waitFor(() => expect(clicked).toHaveLength(1));
@@ -271,5 +277,41 @@ describe("sending the message", () => {
     type(city(), "Rio $$");
     const email = screen.getByRole("link", { name: words.shareEmail });
     expect(new URL(email.getAttribute("href") ?? "").searchParams.get("subject")).toBe("Plan your days in Rio $$");
+  });
+});
+
+describe("the host's private stats link", () => {
+  const statsBox = () => screen.getByLabelText(words.statsLabel) as HTMLInputElement;
+
+  it("comes with the link: the guest link carries the key's fingerprint, only the stats link the key", async () => {
+    writeLucia();
+    await tagged();
+    const stats = new URL(statsBox().value);
+    expect(stats.pathname).toBe("/for-hosts/stats");
+    const key = stats.searchParams.get("k") ?? "";
+    expect(key).toMatch(/^[a-z0-9]{16}$/);
+    expect(new URL(linkBox().value).searchParams.get("h")).toBe(await hostTag(key));
+    expect(linkBox().value).not.toContain(key);
+    expect(messageBox().value).not.toContain(key);
+    expect(messageBox().value).toContain(linkBox().value);
+  });
+
+  it("keeps the same key when the same link is made again in this browser", async () => {
+    writeLucia();
+    await tagged();
+    const first = statsBox().value;
+    cleanup();
+    render(<HostLinkBuilder labels={labels} />);
+    writeLucia();
+    await tagged();
+    expect(statsBox().value).toBe(first);
+  });
+
+  it("copies the stats link, and counts it as the stats link", async () => {
+    writeLucia();
+    await tagged();
+    fireEvent.click(screen.getByRole("button", { name: words.copyStats }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(statsBox().value));
+    expect(capture).toHaveBeenCalledWith("host_link_copied", { what: "stats", places: 1, has_area: true });
   });
 });

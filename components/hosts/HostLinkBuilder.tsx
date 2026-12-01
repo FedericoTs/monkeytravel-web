@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { capture } from "@/lib/posthog";
 import HostCard, { type HostCardLabels } from "@/components/hosts/HostCard";
+import { HOST_KEY, hostTag, makeHostKey } from "@/lib/hosts/host-key";
 import {
   HOST_AREA_MAX,
   HOST_CITY_MAX,
@@ -42,6 +43,9 @@ export interface HostLinkLabels extends HostCardLabels {
   message: string;
   messageNoTips: string;
   copyMessage: string;
+  statsLabel: string;
+  statsHint: string;
+  copyStats: string;
   shareWhatsApp: string;
   shareEmail: string;
 }
@@ -76,13 +80,46 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
   const [area, setArea] = useState("");
   const [city, setCity] = useState("");
   const [tips, setTips] = useState<string[]>(() => Array.from({ length: BOXES_AT_FIRST }, () => ""));
-  const [copied, setCopied] = useState<"link" | "message" | null>(null);
+  const [copied, setCopied] = useState<"link" | "message" | "stats" | null>(null);
   const linkBox = useRef<HTMLInputElement>(null);
   const messageBox = useRef<HTMLTextAreaElement>(null);
+  const statsBox = useRef<HTMLInputElement>(null);
+  const [keyed, setKeyed] = useState<{ base: string; key: string; tag: string } | null>(null);
 
   const link = cleanGuestLink({ place, area, city, tips });
   // Only once there is a link, which is after someone typed: never while the page is first drawn.
-  const url = link ? `${window.location.origin}${guestPath(link)}` : "";
+  const base = link ? guestPath(link) : "";
+  // The link's tag and the host's key, made in this browser and kept here per link: rebuilding the same link
+  // keeps the same count. Until the tag is ready (a moment), the link goes without it.
+  useEffect(() => {
+    if (!base) return;
+    let current = true;
+    const stored = (() => {
+      try {
+        const key = window.localStorage.getItem(`mt-host-key:${base}`);
+        return key && HOST_KEY.test(key) ? key : null;
+      } catch {
+        return null;
+      }
+    })();
+    const key = stored ?? makeHostKey();
+    if (!stored) {
+      try {
+        window.localStorage.setItem(`mt-host-key:${base}`, key);
+      } catch {
+        // A browser that keeps nothing still gets a key for this visit.
+      }
+    }
+    void hostTag(key).then((tag) => {
+      if (current) setKeyed({ base, key, tag });
+    });
+    return () => {
+      current = false;
+    };
+  }, [base]);
+  const tagged = keyed?.base === base ? keyed : null;
+  const url = link ? `${window.location.origin}${base}${tagged ? `&h=${tagged.tag}` : ""}` : "";
+  const statsUrl = tagged ? `${window.location.origin}/for-hosts/stats?k=${tagged.key}` : "";
   const message = link ? messageFor(link.tips.length > 0 ? labels.message : labels.messageNoTips, { city: link.city, place: link.place, link: url }) : "";
 
   // Words that were typed and can't go in a link: said once, under the form.
@@ -93,14 +130,14 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
     ...tips.map((tip) => [tip, HOST_TIP_MAX] as const),
   ].some(([words, max]) => words.trim() !== "" && hostWords(words, max) === "");
 
-  const copy = async (what: "link" | "message", text: string) => {
+  const copy = async (what: "link" | "message" | "stats", text: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(what);
       window.setTimeout(() => setCopied((now) => (now === what ? null : now)), COPIED_FOR_MS);
     } catch {
       // No clipboard here (an old browser, a page inside another): the words are selected to copy by hand.
-      (what === "link" ? linkBox.current : messageBox.current)?.select();
+      (what === "link" ? linkBox.current : what === "stats" ? statsBox.current : messageBox.current)?.select();
     }
     void capture("host_link_copied", { what, places: link?.tips.length ?? 0, has_area: Boolean(link?.area) });
   };
@@ -242,6 +279,29 @@ export default function HostLinkBuilder({ labels }: { labels: HostLinkLabels }) 
                 {labels.preview}
               </a>
             </div>
+
+            {statsUrl && (
+              <div>
+                <label htmlFor={`${id}-stats`} className={LABEL}>
+                  {labels.statsLabel}
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id={`${id}-stats`}
+                    ref={statsBox}
+                    type="text"
+                    readOnly
+                    value={statsUrl}
+                    onFocus={(event) => event.target.select()}
+                    className={`${FIELD} min-w-0 text-sm`}
+                  />
+                  <button type="button" onClick={() => void copy("stats", statsUrl)} className={SHARE}>
+                    {copied === "stats" ? labels.copied : labels.copyStats}
+                  </button>
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{labels.statsHint}</p>
+              </div>
+            )}
 
             <div>
               <label htmlFor={`${id}-message`} className={LABEL}>
