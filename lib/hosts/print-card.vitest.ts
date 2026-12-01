@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CARD_PRINT_CSS, printCard } from "./print-card";
+import { CARD_PRINT_CSS, POSTER_PRINT_CSS, printCard } from "./print-card";
 
 /** A host's card printed alone: a copy in a hidden frame with its own page, gone once printing is over. */
 
@@ -54,6 +54,16 @@ describe("printCard", () => {
     expect(document.querySelector("iframe")).not.toBeNull();
     vi.advanceTimersByTime(1_000);
     expect(document.querySelector("iframe")).toBeNull();
+  });
+
+  it("prints the poster with its own page styles: A4, the code readable from a step away", () => {
+    let printed: Document | null = null;
+    printCard(card(), document, (view) => {
+      printed = view.document;
+    }, POSTER_PRINT_CSS);
+    expect((printed as unknown as Document).querySelector("style")?.textContent).toBe(POSTER_PRINT_CSS);
+    expect(POSTER_PRINT_CSS).toContain("size: A4 portrait");
+    expect(POSTER_PRINT_CSS).toContain(".host-card-code { display: block; width: 120mm; height: 120mm;");
   });
 
   it("sizes the code to read from a hand's length on paper", () => {

@@ -39,6 +39,7 @@
     "cardTitle": "Plan your days in {city}",
     "cardBody": "Point your phone camera here for a free day-by-day plan for your dates, built around {place}.",
     "printCard": "Print card",
+    "printPoster": "Print A4 poster",
     "downloadCode": "Download QR code",
     "codeAlt": "QR code that opens the plan link for your guests"
   },

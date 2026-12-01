@@ -7,7 +7,7 @@ import { HOST_TIPS_MAX, guestPath, readGuestLink } from "@/lib/hosts/guest-link"
 const capture = vi.fn();
 vi.mock("@/lib/posthog", () => ({ capture: (...args: unknown[]) => capture(...args) }));
 const printCard = vi.fn();
-vi.mock("@/lib/hosts/print-card", () => ({ printCard: (...args: unknown[]) => printCard(...args) }));
+vi.mock("@/lib/hosts/print-card", () => ({ printCard: (...args: unknown[]) => printCard(...args), POSTER_PRINT_CSS: "poster styles" }));
 import { qrModules, qrPath } from "@/lib/hosts/qr-code";
 
 import HostLinkBuilder, { messageFor, type HostLinkLabels } from "./HostLinkBuilder";
@@ -190,7 +190,19 @@ describe("the card for the welcome book", () => {
     expect(printed.textContent).toContain("Plan your days in Rome, Italy");
     expect(printed.querySelector("svg[role=img]")).not.toBeNull();
     expect(printed.textContent).not.toContain(words.printCard);
-    expect(capture).toHaveBeenCalledWith("host_card_printed", { places: 1, has_area: true });
+    expect(printCard.mock.calls[0][3]).toBeUndefined();
+    expect(capture).toHaveBeenCalledWith("host_card_printed", { format: "card", places: 1, has_area: true });
+  });
+
+  it("prints the same card as an A4 poster for a reception desk, counted as a poster", async () => {
+    writeLucia();
+    await screen.findByRole("img", { name: words.codeAlt });
+    printCard.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: words.printPoster }));
+    expect(printCard).toHaveBeenCalledTimes(1);
+    expect((printCard.mock.calls[0][0] as HTMLElement).textContent).toContain("Plan your days in Rome, Italy");
+    expect(printCard.mock.calls[0][3]).toBe("poster styles");
+    expect(capture).toHaveBeenCalledWith("host_card_printed", { format: "poster", places: 1, has_area: true });
   });
 
   it("saves the code as a picture named for the place", async () => {

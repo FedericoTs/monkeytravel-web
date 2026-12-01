@@ -39,6 +39,7 @@
     "cardTitle": "Organiza tus días en {city}",
     "cardBody": "Apunta aquí la cámara del móvil y tendrás un plan gratis día a día para tus fechas, pensado alrededor de {place}.",
     "printCard": "Imprimir tarjeta",
+    "printPoster": "Imprimir póster A4",
     "downloadCode": "Descargar código QR",
     "codeAlt": "Código QR que abre el enlace con el plan para tus huéspedes"
   },

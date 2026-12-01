@@ -71,6 +71,7 @@ export default async function ForHostsPage({ params }: PageProps) {
     messageNoTips: t.raw("builder.messageNoTips"),
     copyMessage: t("builder.copyMessage"),
     cardLabel: t("builder.cardLabel"),
+    printPoster: t("builder.printPoster"),
     cardHint: t("builder.cardHint"),
     printCard: t("builder.printCard"),
     downloadCode: t("builder.downloadCode"),
