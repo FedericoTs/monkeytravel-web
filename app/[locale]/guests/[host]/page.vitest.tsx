@@ -25,6 +25,14 @@ vi.mock("@/lib/i18n/routing", () => ({
   ),
 }));
 vi.mock("@/components/Navbar", () => ({ default: () => null }));
+vi.mock("@/components/hosts/GuestLinkPing", () => ({
+  default: ({ tag }: { tag: string }) => <i data-ping={tag} />,
+  PlanMyStayLink: ({ href, tag, className, children }: { href: string; tag: string | null; className?: string; children: ReactNode }) => (
+    <a href={href} className={className} data-tag={tag ?? ""}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
 
 const { default: GuestPage, generateMetadata, dynamic, dynamicParams } = await import("./page");
@@ -115,5 +123,23 @@ describe("how the page is served", () => {
     const metadata = await generateMetadata(asked({}));
     expect(metadata.title).toBe(en.guest.missingTitle);
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+});
+
+describe("the host's count", () => {
+  it("counts a guest's visit and their way to the planner by the link's tag", async () => {
+    const html = await open({ ...queryOf(guestPath(lucia)), h: "a1b2c3d4" });
+    expect(html).toContain('data-ping="a1b2c3d4"');
+    expect(html).toContain('data-tag="a1b2c3d4"');
+  });
+
+  it.each<[string, Query]>([
+    ["a link made before tags", queryOf(guestPath(lucia))],
+    ["a tag of the wrong shape", { ...queryOf(guestPath(lucia)), h: "A1B2-3D4" }],
+    ["a tag on a link missing its details", { c: "Rome", h: "a1b2c3d4" }],
+  ])("counts nothing for %s", async (_name, query) => {
+    const html = await open(query);
+    expect(html).not.toContain("data-ping");
+    expect(html).not.toContain('data-tag="a1b2c3d4"');
   });
 });

@@ -126,6 +126,24 @@ describe("client-fired funnel events", () => {
     expect((await post({ event_type: "story_finished", guessed: false })).status).toBe(400);
   });
 
+  it("records a host's guest link opened and a plan started from it, by the link's tag alone", async () => {
+    expect((await post({ event_type: "host_link_opened", host: "a1b2c3d4" })).status).toBe(204);
+    expect(inserted[0]).toMatchObject({ event_type: "host_link_opened", trip_id: null });
+    expect(inserted[0]?.metadata).toEqual({ host: "a1b2c3d4" });
+    expect((await post({ event_type: "host_plan_started", host: "a1b2c3d4" })).status).toBe(204);
+    expect(inserted[1]?.metadata).toEqual({ host: "a1b2c3d4" });
+  });
+
+  it.each([
+    ["no tag", { event_type: "host_link_opened" }],
+    ["a tag of the wrong shape", { event_type: "host_link_opened", host: "A1B2-3D4" }],
+    ["a tag too long", { event_type: "host_plan_started", host: "a1b2c3d4e5" }],
+    ["the host's own stats page, which only the server writes", { event_type: "host_stats_opened", host: "a1b2c3d4" }],
+  ])("refuses a host event with %s", async (_name, body) => {
+    expect((await post(body)).status).toBe(400);
+    expect(inserted).toHaveLength(0);
+  });
+
   it("records a plan pressed on a match result, with no trip to point to", async () => {
     const res = await post({ event_type: "plan_own_clicked", destination: "kyoto", surface: "match" });
     expect(res.status).toBe(204);

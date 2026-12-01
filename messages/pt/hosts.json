@@ -34,6 +34,9 @@
     "message": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}, com os lugares que eu sempre recomendo: {link}",
     "messageNoTips": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}: {link}",
     "copyMessage": "Copiar mensagem",
+    "statsLabel": "Seu link privado de estatísticas",
+    "statsHint": "Guarde só para você: mostra quantos hóspedes abriram seu link e começaram um roteiro nos últimos 30 dias, e nada sobre quem são.",
+    "copyStats": "Copiar link de estatísticas",
     "shareWhatsApp": "Enviar pelo WhatsApp",
     "shareEmail": "Enviar por e-mail",
     "cardLabel": "Um cartão para o seu manual do hóspede",
@@ -104,5 +107,17 @@
   "guide": {
     "lead": "Escolhendo o que recomendar?",
     "link": "Como dar dicas que os hóspedes usam de verdade, com um modelo completo"
+  },
+  "stats": {
+    "metaTitle": "As estatísticas do seu link",
+    "title": "Como vai o seu link",
+    "period": "Os últimos 30 dias",
+    "opened": "Hóspedes que abriram seu link",
+    "started": "Hóspedes que começaram um roteiro",
+    "note": "Cada hóspede conta uma vez, quando o celular ou computador dele abre seu link; nada sobre quem é. Links criados antes de haver estatísticas não são contados.",
+    "unavailable": "Os números não podem ser lidos agora. Tente de novo em um minuto.",
+    "missingTitle": "Este link de estatísticas está incompleto",
+    "missingBody": "Abra o link privado de estatísticas exatamente como a página para anfitriões o deu a você, ou crie seu link de novo para receber um novo.",
+    "again": "Criar um link para seus hóspedes"
   }
 }

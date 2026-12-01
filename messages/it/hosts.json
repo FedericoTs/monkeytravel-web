@@ -34,6 +34,9 @@
     "message": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}, con i posti che consiglio sempre: {link}",
     "messageNoTips": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}: {link}",
     "copyMessage": "Copia messaggio",
+    "statsLabel": "Il tuo link privato alle statistiche",
+    "statsHint": "Tienilo per te: mostra quanti ospiti hanno aperto il tuo link e iniziato un piano negli ultimi 30 giorni, e niente su chi sono.",
+    "copyStats": "Copia il link alle statistiche",
     "shareWhatsApp": "Invia su WhatsApp",
     "shareEmail": "Invia per email",
     "cardLabel": "Un biglietto per il tuo welcome book",
@@ -104,5 +107,17 @@
   "guide": {
     "lead": "Devi scegliere cosa consigliare?",
     "link": "Come dare agli ospiti consigli che usano davvero, con un esempio di welcome book"
+  },
+  "stats": {
+    "metaTitle": "Le statistiche del tuo link",
+    "title": "Come va il tuo link",
+    "period": "Gli ultimi 30 giorni",
+    "opened": "Ospiti che hanno aperto il tuo link",
+    "started": "Ospiti che hanno iniziato un piano",
+    "note": "Ogni ospite conta una volta, quando il suo telefono o computer apre il tuo link; niente su chi sia. I link creati prima che ci fossero le statistiche non vengono contati.",
+    "unavailable": "Ora non è possibile leggere i numeri. Riprova tra un minuto.",
+    "missingTitle": "Questo link alle statistiche è incompleto",
+    "missingBody": "Apri il link privato alle statistiche esattamente come te l'ha dato la pagina per host, oppure crea di nuovo il tuo link per averne uno nuovo.",
+    "again": "Crea un link per i tuoi ospiti"
   }
 }
