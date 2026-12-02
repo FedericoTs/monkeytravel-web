@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { isValidElement } from "react";
 
 /**
  * A recipient opening a share link is counted in PostHog as crew_link_visited,
@@ -138,5 +139,37 @@ describe("a visit to a trip a signed-out planner shared", () => {
     await visit();
     expect(madeThisShareLink).not.toHaveBeenCalled();
     expect(logSharedTripVisit).not.toHaveBeenCalled();
+  });
+});
+
+/** The props the page hands its view. */
+function findView(node: unknown): Record<string, unknown> | null {
+  if (Array.isArray(node)) return node.map(findView).find(Boolean) ?? null;
+  if (!isValidElement(node)) return null;
+  const props = node.props as Record<string, unknown>;
+  if (typeof node.type === "function" && node.type.name === "SharedTripView") return props;
+  return findView(props.children);
+}
+
+// A trip shared before the list of closing days held its places said nothing of them on the day they are shut.
+describe("the closures on the shared trip", () => {
+  it("are said from the list as it is now", async () => {
+    // Monday 14 and Tuesday 15 December 2026: the Louvre shuts on Tuesdays.
+    row = {
+      ...ROW,
+      start_date: "2026-12-14",
+      end_date: "2026-12-15",
+      trip_meta: { destination: "Paris", timezone: "Europe/Paris" },
+      itinerary: [
+        { day_number: 1, date: "2026-12-14", activities: [{ id: "a1", name: "Louvre Museum", type: "museum", start_time: "10:00" }] },
+        { day_number: 2, date: "2026-12-15", activities: [] },
+      ],
+    };
+    const page = await SharedTripPage({ params: Promise.resolve({ locale: "en", token: TOKEN }), searchParams: Promise.resolve({}) });
+    const shown = findView(page)?.trip as { itinerary: Array<{ activities: object[] }> };
+    expect(shown.itinerary[0].activities[0]).toHaveProperty("closing", {
+      dates: ["2026-12-15"],
+      source: "https://www.louvre.fr/en/visit/hours-admission",
+    });
   });
 });
