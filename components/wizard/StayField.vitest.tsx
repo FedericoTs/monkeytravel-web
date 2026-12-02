@@ -115,6 +115,16 @@ describe("suggestions near the destination", () => {
     expect(screen.queryByRole("link", { name: "wizard.step1.stay.credit" })).toBeNull();
   });
 
+  it("sits in the page's flow on a phone, so the page can scroll it clear of the bottom bar, and floats from wider screens up", async () => {
+    found([memmo]);
+    field({ name: "x" });
+    fireEvent.change(box(), { target: { value: "memmo" } });
+    const list = (await screen.findByRole("listbox")).parentElement as HTMLElement;
+    const classes = list.className.split(/\s+/);
+    expect(classes).toContain("sm:absolute");
+    expect(classes).not.toContain("absolute");
+  });
+
   it("shows nothing when the search fails", async () => {
     fetchMock.mockRejectedValue(new Error("offline"));
     field({ name: "x" });

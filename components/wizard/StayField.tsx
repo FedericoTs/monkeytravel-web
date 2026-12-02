@@ -196,7 +196,9 @@ export default function StayField({
         )}
       </div>
       {listOpen && (
-        <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+        // In the page's flow on a phone: floating, the list ran under the planner's fixed bottom bar with nothing below
+        // it to scroll by. From wider screens up, where no bar covers it, it floats over the page.
+        <div className="relative z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:absolute">
           <ul id={listId} role="listbox">
             {places.map((place, i) => (
               <li
