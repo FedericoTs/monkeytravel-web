@@ -2594,6 +2594,7 @@
     "today": "Today's plan",
     "tomorrow": "Tomorrow's plan",
     "yourHighlights": "Your highlights",
+    "closedThatDay": "Closed on the day you planned",
     "weatherNoRain": "{range} · no rain expected",
     "weatherWithRain": "{range} · rain on {wet} of {days, plural, one {# day} other {# days}}",
     "weatherFirstDays": "Weather for your first {days, plural, one {day} other {# days}}"

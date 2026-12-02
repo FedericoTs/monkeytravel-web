@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import {
   buildContextBlocks,
   FORECAST_SLOTS,
+  shutStopItems,
   stripInventedWeatherRationale,
   type ContextLabels,
 } from "./trip-context";
@@ -29,6 +30,7 @@ const L: ContextLabels = {
   today: "Today's plan",
   tomorrow: "Tomorrow's plan",
   yourHighlights: "Your highlights",
+  closedThatDay: "Closed on the day you planned",
 };
 
 // Shaped like the real row measured in production (a Paris trip).
@@ -123,6 +125,67 @@ describe("slot → block mapping", () => {
 
   it("an unknown slot gets nothing rather than a default block", () => {
     expect(buildContextBlocks("some_future_slot", FULL, L)).toEqual([]);
+  });
+});
+
+/**
+ * A trip saved before the checked list of closing days held its places can
+ * have a stop on the very day it's shut. The emails that still leave time to
+ * move it name it, with that day.
+ */
+describe("stops planned on a day they're shut", () => {
+  const on = (date: string) => `on ${date}`;
+  // Monday 14 to Wednesday 16 December 2026, in Paris. The Louvre shuts on
+  // Tuesdays and is planned on the Tuesday; the Musée d'Orsay shuts on Mondays
+  // but is planned on the Wednesday; the café is a meal.
+  const days = [
+    { date: "2026-12-14", activities: [{ name: "Sainte-Chapelle", type: "landmark" }] },
+    { date: "2026-12-15", activities: [{ name: "Louvre Museum", type: "museum" }, { name: "Café du Louvre", type: "restaurant" }] },
+    { date: "2026-12-16", activities: [{ name: "Musée d'Orsay", type: "museum" }] },
+  ];
+
+  it("names each with the day it's planned on, as the caller writes dates", () => {
+    expect(shutStopItems(days, "Paris", on)).toEqual([{ text: "Louvre Museum", meta: "on 2026-12-15" }]);
+  });
+
+  it("names a place once, on its first such day", () => {
+    const twice = [...days, { date: "2026-12-22", activities: [{ name: "Louvre Museum", type: "museum" }] }];
+    expect(shutStopItems(twice, "Paris", on)).toEqual([{ text: "Louvre Museum", meta: "on 2026-12-15" }]);
+  });
+
+  it("finds a place by its day's own city on a trip through several", () => {
+    const tour = [
+      { date: "2026-12-14", city: "Rome", activities: [{ name: "Trevi Fountain" }] },
+      { date: "2026-12-15", city: "Paris", activities: [{ name: "Louvre Museum", type: "museum" }] },
+    ];
+    expect(shutStopItems(tour, "Our grand tour", on)).toEqual([{ text: "Louvre Museum", meta: "on 2026-12-15" }]);
+  });
+
+  it("says nothing where the trip isn't, or past the window the list was checked for", () => {
+    expect(shutStopItems(days, "Lisbon", on)).toEqual([]);
+    expect(shutStopItems([{ date: "2027-06-15", activities: [{ name: "Louvre Museum" }] }], "Paris", on)).toEqual([]);
+  });
+
+  const shutStops = [{ text: "Louvre Museum", meta: "December 15" }];
+
+  it("comes first a week before, after the weather three days before, and after day one the day before", () => {
+    expect(buildContextBlocks("visa_check_7d", { ...FULL, shutStops }, L).map((b) => b.label)).toEqual([L.closedThatDay, L.goingFor]);
+    expect(buildContextBlocks("weather_3d", { ...FULL, shutStops }, L).map((b) => b.label)).toEqual([L.weather, L.closedThatDay]);
+    expect(buildContextBlocks("confirm_1d", { ...FULL, shutStops }, L).map((b) => b.label)).toEqual([L.dayOne, L.closedThatDay]);
+    expect(buildContextBlocks("visa_check_7d", { ...FULL, shutStops }, L)[0].items).toEqual(shutStops);
+  });
+
+  it("is not in the packing email, on the morning of, or after the trip", () => {
+    for (const slot of ["pack_early_14d", "morning_of", "followup_return_3d"]) {
+      expect(buildContextBlocks(slot, { ...FULL, shutStops }, L).map((b) => b.label), slot).not.toContain(L.closedThatDay);
+    }
+  });
+
+  it("keeps to three lines, each kept to the caps", () => {
+    const many = Array.from({ length: 5 }, (_, i) => ({ text: `Place ${i} ${"x".repeat(100)}`, meta: "December 15" }));
+    const items = buildContextBlocks("visa_check_7d", { ...FULL, shutStops: many }, L)[0].items ?? [];
+    expect(items).toHaveLength(3);
+    expect(items.every((i) => i.text.length <= 81 && i.text.endsWith("…"))).toBe(true);
   });
 });
 
@@ -277,8 +340,10 @@ describe("defensive parsing — arbitrary jsonb must not throw", () => {
             highlights: junk,
             packingSuggestions: junk,
             day1: junk,
+            shutStops: junk,
           }, L)
         , `${slot} / ${JSON.stringify(junk)}`).not.toThrow();
+        expect(() => shutStopItems(junk, "Paris", (date) => date), JSON.stringify(junk)).not.toThrow();
       }
     }
   });

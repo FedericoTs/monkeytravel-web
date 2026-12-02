@@ -2594,6 +2594,7 @@
     "today": "Il piano di oggi",
     "tomorrow": "Il piano di domani",
     "yourHighlights": "I tuoi momenti migliori",
+    "closedThatDay": "Chiuso nel giorno previsto",
     "weatherNoRain": "{range} · nessuna pioggia prevista",
     "weatherWithRain": "{range} · pioggia {wet, plural, one {# giorno} other {# giorni}} su {days}",
     "weatherFirstDays": "Il tempo {days, plural, one {del primo giorno} other {dei primi # giorni}}"
