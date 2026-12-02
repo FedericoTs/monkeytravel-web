@@ -5,19 +5,23 @@
 
 
 
-// "Add 2 more days", "one more night", "extend the trip", "un día más",
-// "2 giorni in più", "mais um dia", or a length in days. The wizard's date
-// change asks with "set trip_length". A day of the trip is where a change
-// goes, not more days: "add dinner on day 3", "l'ultimo giorno".
+// "Add 2 more days", "one more night", "add a week", "extend the trip", "un día
+// más", "una semana más", "2 giorni in più", "mais um dia", "uma semana a mais",
+// or a length in days or weeks. The wizard's date change asks with "set
+// trip_length". A day or week of the trip is where a change goes, not more
+// days: "add dinner on day 3", "l'ultimo giorno", "la última noche", "this week".
 const L = "\\p{L}";
 const THAT_DAY =
-  "(?<!(?:first|last|next|same|second|third|final|each|every|that|this|primo|ultimo|secondo|terzo|stesso|ogni|quel|questo|primer|primero|último|segundo|tercer|tercero|mismo|cada|ese|este|primeiro|terceiro|mesmo|esse)\\s+)";
+  "(?<!(?:first|last|next|same|second|third|final|each|every|that|this|prim[oa]|ultim[oa]|second[oa]|terz[oa]|stess[oa]|prossim[oa]|ogni|quel(?:l[oa])?|quest[oa]|primer[oa]?|últim[oa]|segund[oa]|tercer[oa]?|mism[oa]|pr[oó]xim[oa]|cada|es[ea]|est[ea]|primeir[oa]|terceir[oa]|mesm[oa]|ess[ea])\\s+)";
 const MORE_DAYS = new RegExp(
   [
     "trip_length",
-    `(?<![${L}])(?:add|adding|extra|more|another|extend|extending|longer|lengthen|más|otro|otra|añad\\p{L}*|agreg\\p{L}*|extend\\p{L}*|alarg\\p{L}*|più|altr[oi]|aggiung\\p{L}*|allung\\p{L}*|estend\\p{L}*|mais|outr[oa]s?|adicion\\p{L}*|acrescent\\p{L}*|prolong\\p{L}*)(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])${THAT_DAY}(?:day|days|night|nights|día|días|noche|noches|giorno|giorni|notte|notti|dia|dias|noite|noites)(?![${L}])(?!\\s*\\d)`,
-    `(?<![${L}])(?:giorn[oi]|nott[ei])\\s+in\\s+più`,
-    `(?<![${L}\\p{N}])\\d{1,2}\\s*(?:days|nights|días|noches|giorni|notti|dias|noites)(?![${L}])`,
+    `(?<![${L}])(?:add|adding|extra|more|another|extend|extending|longer|lengthen|más|otro|otra|añad\\p{L}*|agreg\\p{L}*|extend\\p{L}*|alarg\\p{L}*|più|altr[oi]|aggiung\\p{L}*|allung\\p{L}*|estend\\p{L}*|mais|outr[oa]s?|adicion\\p{L}*|acrescent\\p{L}*|prolong\\p{L}*)(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])${THAT_DAY}(?:day|days|night|nights|week|weeks|día|días|noche|noches|semana|semanas|giorno|giorni|notte|notti|settimana|settimane|dia|dias|noite|noites)(?![${L}])(?!\\s*\\d)`,
+    `(?<![${L}])(?:giorn[oi]|nott[ei]|settiman[ae])\\s+in\\s+più`,
+    // Counted, so "los días más tranquilos" asks for calmer days, not more.
+    `(?<![${L}])(?:un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\\s+(?:d[ií]as?|noches?|semanas?)\\s+más(?![${L}])(?!\\s+o\\s+menos)`,
+    `(?<![${L}])(?:dias?|noites?|semanas?)\\s+a\\s+mais(?![${L}])`,
+    `(?<![${L}\\p{N}])\\d{1,2}\\s*(?:days|nights|weeks|días|noches|semanas|giorni|notti|settimane|dias|noites)(?![${L}])`,
   ].join("|"),
   "iu",
 );
