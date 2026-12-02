@@ -621,7 +621,11 @@ export function correctionWithRule(
     return said("trip_length", `${tripLengthLine(input.days, input.startDate)} ${wrong} Keep every day and give this count. If they count it differently, say kindly that ${current} days are ${current - 1} nights, day by day with the dates if they ask. Add or remove days only when they ask for that.`);
   }
   if (o.tripLength === undefined && input.canAddDays !== false && asksForMoreDays(recent, current) && (o.lengthRefused || claimsLongerTrip(o.reply))) {
-    return said("longer_incomplete", `The longer trip didn't come back whole. The trip has ${current} days. Set "trip_length" to the new total, and return every day from the first new one to the new last day, in "edits" or listed in "more_days": new days in the middle of the trip move the later days along. If you can't, change nothing and say why in "reply".`);
+    // On a trip through several cities new days go after the last day: a part can't move a later city's days along.
+    const where = input.days.some((d) => d.city)
+      ? "new days go after the last day, each city's days staying where they are"
+      : "new days in the middle of the trip move the later days along";
+    return said("longer_incomplete", `The longer trip didn't come back whole. The trip has ${current} days. Set "trip_length" to the new total, and return every day from the first new one to the new last day, in "edits" or listed in "more_days": ${where}. If you can't, change nothing and say why in "reply".`);
   }
   if (o.edits.length > 0 && o.tripLength === undefined && o.edits.every((e) => leavesDayAsItWas(input.days, e))) {
     return said("no_change", `Your edits left every day as it was. Make the change the traveller asked for, or say plainly in "reply" that you didn't.`);
