@@ -28,9 +28,9 @@ describe("a stay a link carries", () => {
   // The effect that applies what a link filled in, up to where it reports it.
   const applied = SRC.slice(SRC.indexOf("const { days, budget, vibes, mustDos: mustDosToKeep"), SRC.indexOf("const prefilled = {"));
 
-  it("goes into the stay as words, with no place of its own", () => {
-    expect(applied).toContain("stay: stayToKeep = null } = prefilledTripShape;");
-    expect(applied).toContain("if (stayToKeep) setStay({ name: stayToKeep });");
+  it("goes into the stay as words, with its spot only when the link has one", () => {
+    expect(applied).toContain("stay: stayToKeep = null, stayAt = null } = prefilledTripShape;");
+    expect(applied).toContain("if (stayToKeep) setStay(stayAt ? { name: stayToKeep, coordinates: stayAt } : { name: stayToKeep });");
   });
 
   it("is enough on its own for the link to be applied", () => {
