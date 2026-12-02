@@ -87,6 +87,8 @@ const FILL_START_MS = 36_000;
 const THINKING_BUDGET = 1024;
 /** Later than this, a reply that needs correcting stands: the route has 60 s. */
 const CORRECTION_DEADLINE_MS = 25_000;
+/** The shortest a route may make a trip: two places, a day each. */
+const SHORTEST_ROUTE = 2;
 
 export interface AssistResult {
   reply: string;
@@ -808,12 +810,17 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // A trip through several cities told a new route: read by a question of its
   // own (route-reading.ts), asked beside the edit. A route either reads is
   // offered as a whole, for the page to plan anew, and no day moves for it.
-  // Asked for more days ("add a week in X"), the route may make the trip longer, for a traveller who may add days:
-  // the page plans it ending later, rather than the edits making a longer trip in parts that lose the later city.
-  const longest = input.canAddDays !== false && asksForMoreDays(input.message, input.days.length) ? maxTripDays(input.days) : input.days.length;
+  // Asked for more days ("add a week in X") or fewer ("one night less in Lisbon"), the route may make the trip longer
+  // or shorter, for a traveller who may change its days: the page plans it ending later or earlier, rather than the
+  // edits making a longer trip in parts that lose the later city, or the route moving the night to another city.
+  const mayChangeLength = input.canAddDays !== false;
+  const routeSpan = {
+    longest: mayChangeLength && asksForMoreDays(input.message, input.days.length) ? maxTripDays(input.days) : input.days.length,
+    shortest: mayChangeLength && asksForFewerDays(input.message) ? SHORTEST_ROUTE : input.days.length,
+  };
   const routeRead =
     canOfferRoute(input) && input.days.some((d) => d.city)
-      ? askForRoute({ message: input.message, days: input.days, startDate: input.startDate, locale: input.locale, longest })
+      ? askForRoute({ message: input.message, days: input.days, startDate: input.startDate, locale: input.locale, span: routeSpan })
       : null;
   const prompt = buildPrompt(input);
   let outcome = readOutcome(input, await ask(prompt), cur);

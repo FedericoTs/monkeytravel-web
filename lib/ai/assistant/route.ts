@@ -73,14 +73,23 @@ export function leftOutUnnamed(current: Array<{ name: string }>, route: Array<{ 
 }
 
 /**
+ * How long a route may make the trip: its own `length` unless the traveller asked for more days ("add a week in X":
+ * up to `longest`) or fewer ("one night less in Lisbon": down to `shortest`). The page plans a route of another
+ * length ending later or earlier.
+ */
+export interface RouteSpan {
+  shortest?: number;
+  longest?: number;
+}
+
+/**
  * The route a reply offers that the page can plan, or none: 2 to MAX_CITIES
  * stops the destination field would accept, one after another in different
  * places, each 1 to ROUTE_STOP_NIGHTS_MAX days, the days adding up to the trip's
- * `length`, and not the plan's own route (`current`): the same places with the same days. Days moved from one of
- * its places to another ("back to Edinburgh a day earlier") are a new route. Asked for more days ("add a week in
- * X"), the trip may grow up to `longest` days: the page plans it ending later.
+ * `length` (or within `span`), and not the plan's own route (`current`): the same places with the same days. Days
+ * moved from one of its places to another ("back to Edinburgh a day earlier") are a new route.
  */
-export function readRoute(raw: unknown, length: number, current: Array<{ name: string; days: number }>, longest = length): RouteStop[] {
+export function readRoute(raw: unknown, length: number, current: Array<{ name: string; days: number }>, span: RouteSpan = {}): RouteStop[] {
   if (!Array.isArray(raw) || raw.length < 2 || raw.length > MAX_CITIES) return [];
   const text = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
   const stops: RouteStop[] = [];
@@ -95,7 +104,7 @@ export function readRoute(raw: unknown, length: number, current: Array<{ name: s
     stops.push(stop);
   }
   const total = routeDays(stops);
-  if (total < length || total > Math.max(length, longest)) return [];
+  if (total < Math.min(length, span.shortest ?? length) || total > Math.max(length, span.longest ?? length)) return [];
   const same = current.length === stops.length && stops.every((s, i) => isSameDestination(s.name, current[i].name) && s.days === current[i].days);
   return same ? [] : stops;
 }

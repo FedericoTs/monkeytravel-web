@@ -132,6 +132,26 @@ describe("assistTrip on a route told anew", () => {
     expect(asked.some((q) => q.includes("longer trip"))).toBe(false);
   });
 
+  // "One night less in Lisbon": the route had to keep the trip's days, so the night went to Porto. Asked for fewer
+  // days, the route may shrink, and the offer says the trip ends earlier.
+  it("offers a shorter route when the traveller asks for fewer days, and says it ends earlier", async () => {
+    generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 6], ["Porto, Portugal", 7])));
+    const out = await assistTrip({ ...input, message: "one night less in Lisbon please", canPlanRoute: true });
+    expect(out.route?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 6], ["Porto", 7]]);
+    expect(out.reply).toContain("That's 13 days, so the trip ends 1 day earlier.");
+    const asked = generateContent.mock.calls.map(([req]) => req).find(isRouteQuestion) as string;
+    expect(asked).toContain("(at least 2)");
+    expect(asked).not.toContain("longer trip");
+  });
+
+  it("lets the route shrink only when fewer days are asked for, and only for a traveller who may change them", async () => {
+    generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 6], ["Porto, Portugal", 7])));
+    expect((await assistTrip({ ...input, message: "we sleep in Porto from the 16th", canPlanRoute: true })).route).toBeUndefined();
+    expect((await assistTrip({ ...input, message: "one night less in Lisbon please", canPlanRoute: true, canAddDays: false })).route).toBeUndefined();
+    const asked = generateContent.mock.calls.map(([req]) => req).filter(isRouteQuestion) as string[];
+    expect(asked.some((q) => q.includes("shorter trip"))).toBe(false);
+  });
+
   it("asks no route question on a trip with a fixed plan, which a plan made anew couldn't keep", async () => {
     generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 7], ["Porto, Portugal", 4], ["Lisboa, Portugal", 3])));
     const fixed = twoCities.map((d, i) =>

@@ -10,12 +10,23 @@ describe("readRoute: a route the page can plan", () => {
   // Asked for more days ("add a week in Évora"), the trip may grow up to `longest`, never shrink.
   it("takes a longer route up to the longest the trip may be, when it may grow", () => {
     const longer = [stop("Lisboa", 7), stop("Évora", 7), stop("Porto", 7)];
-    expect(readRoute(longer, 14, current, 21)).toEqual(longer);
+    expect(readRoute(longer, 14, current, { longest: 21 })).toEqual(longer);
     expect(readRoute(longer, 14, current)).toEqual([]);
-    expect(readRoute([stop("Lisboa", 8), stop("Évora", 7), stop("Porto", 7)], 14, current, 21)).toEqual([]);
-    expect(readRoute([stop("Lisboa", 6), stop("Porto", 7)], 14, current, 21)).toEqual([]);
+    expect(readRoute([stop("Lisboa", 8), stop("Évora", 7), stop("Porto", 7)], 14, current, { longest: 21 })).toEqual([]);
+    expect(readRoute([stop("Lisboa", 6), stop("Porto", 7)], 14, current, { longest: 21 })).toEqual([]);
     // The same length still reads, as a route for the same dates.
-    expect(readRoute([stop("Lisboa", 4), stop("Porto", 10)], 14, current, 21)).toEqual([stop("Lisboa", 4), stop("Porto", 10)]);
+    expect(readRoute([stop("Lisboa", 4), stop("Porto", 10)], 14, current, { longest: 21 })).toEqual([stop("Lisboa", 4), stop("Porto", 10)]);
+  });
+
+  // Asked for fewer days ("one night less in Lisbon"), the trip may shrink down to `shortest`, never grow.
+  it("takes a shorter route down to the shortest the trip may be, when it may shrink", () => {
+    const shorter = [stop("Lisboa", 6), stop("Porto", 7)];
+    expect(readRoute(shorter, 14, current, { shortest: 2 })).toEqual(shorter);
+    expect(readRoute(shorter, 14, current)).toEqual([]);
+    expect(readRoute(shorter, 14, current, { shortest: 14 })).toEqual([]);
+    expect(readRoute([stop("Lisboa", 6), stop("Porto", 7)], 14, current, { shortest: 13 })).toEqual(shorter);
+    expect(readRoute([stop("Lisboa", 5), stop("Porto", 7)], 14, current, { shortest: 13 })).toEqual([]);
+    expect(readRoute([stop("Lisboa", 8), stop("Porto", 7)], 14, current, { shortest: 2 })).toEqual([]);
   });
 
   it("takes a return to the first city, the days adding up to the trip's", () => {
