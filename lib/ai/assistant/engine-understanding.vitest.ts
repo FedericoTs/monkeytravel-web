@@ -412,6 +412,31 @@ describe("how long the trip is", () => {
     },
   );
 
+  // A week is a length too: "cut a week" was a shorter trip nobody asked for, so the trip kept every day.
+  it.each([
+    "cut a week",
+    "remove the last week",
+    "we leave a week earlier",
+    "one week less",
+    "make it 2 weeks",
+    "we don't need the second week",
+    "quita una semana",
+    "una semana menos",
+    "togli una settimana",
+    "una settimana in meno",
+    "tira uma semana",
+    "uma semana a menos",
+  ])("hears a shorter trip asked for in weeks: %s", (text) => {
+    expect(asksForFewerDays(text)).toBe(true);
+  });
+
+  it.each(["add a museum next week", "the week before Christmas", "llegamos la semana antes de Navidad", "we took a week off work for this"])(
+    "hears no shorter trip in: %s",
+    (text) => {
+      expect(asksForFewerDays(text)).toBe(false);
+    },
+  );
+
   it("knows when the count is in question", () => {
     for (const m of ["Also kind if confused isn't 28 nov to 6 dec 8 days instead of 9 days?", "Still 9 days?", "Count", "No in this chat here, count, it's 8", "how many nights is it", "quanti giorni sono?", "¿cuántos días son?"]) {
       expect(talksAboutDayCount(m), m).toBe(true);
