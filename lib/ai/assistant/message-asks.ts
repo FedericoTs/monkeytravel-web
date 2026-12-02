@@ -73,17 +73,21 @@ export function asksForMoreDays(text: string, tripDays?: number): boolean {
 // day earlier", "end it on the 5th", "make it 8 days", "un día menos", "togli un
 // giorno", "tira um dia", "take day 3 out", "cancel day 2", "saca el día 4", "leva
 // il giorno 3", or a day they don't need: "we don't need day 4", "não precisamos do
-// dia 3". A count they argue about ("count, it's 8") asks for nothing.
+// dia 3". A count they argue about ("count, it's 8") asks for nothing. A week too:
+// "cut a week", "una semana menos", "togli una settimana", "uma semana a menos",
+// but "the week before Christmas" is a date.
 const DAY_WORD = "(?:day|days|night|nights|día|días|noche|noches|giorno|giorni|notte|notti|dia|dias|noite|noites)";
+const WEEK_WORD = "(?:week|weeks|semana|semanas|settimana|settimane)";
 const FEWER_DAYS = new RegExp(
   [
     "trip_length",
     `(?<![${L}])(?:shorten\\p{L}*|shorter|acort\\p{L}*|accorci\\p{L}*|encurt\\p{L}*|end|ends|ending|finish\\p{L}*|termin\\p{L}*|acab\\p{L}*|fini\\p{L}*)(?![${L}])`,
-    `(?<![${L}])(?:cut|cutting|remove|removing|drop|dropping|delete|lose|fewer|less|reduce\\p{L}*|skip|quit\\p{L}*|elimin\\p{L}*|borr\\p{L}*|menos|reduc\\p{L}*|togli\\p{L}*|rimuov\\p{L}*|cancel\\p{L}*|meno|riduc\\p{L}*|riduci|tir[ae]\\p{L}*|remov\\p{L}*|exclu\\p{L}*|reduz\\p{L}*|tak(?:e|ing)\\s+(?:out|away)|get(?:ting)?\\s+rid\\s+of|scrap(?:s|ped|ping)?|ditch(?:es|ed|ing)?|saca(?:r|d|mos)?|saque(?:mos|n)?|cort(?:a|ar|ad|e|en|emos|amos)|lev(?:a|ate|are|iamo)|tagli(?:a|amo|are|ate))(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])${DAY_WORD}(?![${L}])`,
+    `(?<![${L}])(?:cut|cutting|remove|removing|drop|dropping|delete|lose|fewer|less|reduce\\p{L}*|skip|quit\\p{L}*|elimin\\p{L}*|borr\\p{L}*|menos|reduc\\p{L}*|togli\\p{L}*|rimuov\\p{L}*|cancel\\p{L}*|meno|riduc\\p{L}*|riduci|tir[ae]\\p{L}*|remov\\p{L}*|exclu\\p{L}*|reduz\\p{L}*|tak(?:e|ing)\\s+(?:out|away)|get(?:ting)?\\s+rid\\s+of|scrap(?:s|ped|ping)?|ditch(?:es|ed|ing)?|saca(?:r|d|mos)?|saque(?:mos|n)?|cort(?:a|ar|ad|e|en|emos|amos)|lev(?:a|ate|are|iamo)|tagli(?:a|amo|are|ate))(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
     `(?<![${L}])tak(?:e|ing)\\s+(?:[\\p{L}\\p{N}]+\\s+){0,2}${DAY_WORD}(?:\\s+\\d{1,2})?\\s+(?:out|away)(?![${L}])`,
-    `(?<![${L}])(?:do(?:n['’]?t|\\s+not)\\s+(?:really\\s+)?need|no\\s+need\\s+(?:for|of)|no\\s+necesit\\p{L}*|no\\s+(?:nos\\s+)?hace\\s+falta|non\\s+(?:ci\\s+|mi\\s+)?serv\\p{L}*|non\\s+(?:ci\\s+)?(?:abbiamo|ho)\\s+bisogno|n[ãa]o\\s+precis\\p{L}*)\\s+(?:(?!(?:on|in|at|for|during|no|na)\\s)[\\p{L}\\p{N}'’]+\\s+){0,3}${DAY_WORD}(?![${L}])`,
+    `(?<![${L}])(?:do(?:n['’]?t|\\s+not)\\s+(?:really\\s+)?need|no\\s+need\\s+(?:for|of)|no\\s+necesit\\p{L}*|no\\s+(?:nos\\s+)?hace\\s+falta|non\\s+(?:ci\\s+|mi\\s+)?serv\\p{L}*|non\\s+(?:ci\\s+)?(?:abbiamo|ho)\\s+bisogno|n[ãa]o\\s+precis\\p{L}*)\\s+(?:(?!(?:on|in|at|for|during|no|na)\\s)[\\p{L}\\p{N}'’]+\\s+){0,3}(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
     `(?<![${L}])${DAY_WORD}\\s+(?:less|fewer|earlier|sooner|before|menos|antes|in\\s+meno|prima|a\\s+menos)(?![${L}])`,
-    `(?<![${L}\\p{N}])\\d{1,2}(?:\\s*|-)${DAY_WORD}(?![${L}])`,
+    `(?<![${L}])${WEEK_WORD}\\s+(?:less|fewer|earlier|sooner|menos|in\\s+meno|a\\s+menos)(?![${L}])`,
+    `(?<![${L}\\p{N}])\\d{1,2}(?:\\s*|-)(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
   ].join("|"),
   "iu",
 );
