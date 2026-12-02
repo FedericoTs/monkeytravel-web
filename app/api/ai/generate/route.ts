@@ -34,6 +34,7 @@ import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/li
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
+import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
@@ -327,10 +328,14 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       language: userLanguage,
       taken: placesToEat(itinerary.days),
     };
-    const [dinnersAsked, repeatsAsked, sightsAsked] = await Promise.all([
+    // A full day below its pace with three hours free gets a place near the stop before them (lib/ai/long-gaps.ts),
+    // asked with the others and put in once the day's dinner has its hour.
+    const gapsWanted = longGaps(itinerary.days, params.destination, params.pace);
+    const [dinnersAsked, repeatsAsked, sightsAsked, gapsAsked] = await Promise.all([
       askForDinners(dinnersWanted, mealOptions),
       askForReplacements(mealsWanted, mealOptions),
       askForSights(sightsWanted, { language: userLanguage, taken: sightNames(itinerary.days) }),
+      askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(itinerary.days) }),
     ]);
     const dinners = withDinners(itinerary.days, dinnersWanted, dinnersAsked.answer);
     itinerary = { ...itinerary, days: dinners.days };
@@ -341,6 +346,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // The plan's own last dinner of a day at the local hour (lib/ai/meal-hours.ts): 19:30 in Cádiz is 20:30.
     const atHour = atLocalDinnerHour(itinerary.days, eatsEarly(params));
     itinerary = { ...itinerary, days: atHour.days };
+    const gaps = withGapsFilled(itinerary.days, gapsWanted, gapsAsked.answer);
+    itinerary = { ...itinerary, days: gaps.days };
 
     // Assign activity images server-side (prevents a client race), cached
     // plans included: ZERO Google here. Every activity still gets an image — a
@@ -453,6 +460,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
           : {}),
         // Sights visited again on another day, and how many got another place.
         ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
+        // Full days below their pace with three hours free, and how many got a place.
+        ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
         // Stops on a day they're shut before and after the closing step, as the stream logs them.
         ...(closing && closing.asked > 0
           ? {
