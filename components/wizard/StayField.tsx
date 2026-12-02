@@ -196,25 +196,40 @@ export default function StayField({
         )}
       </div>
       {listOpen && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-          {places.map((place, i) => (
-            <li
-              key={`${place.name}-${place.lat}-${place.lng}`}
-              id={`${listId}-${i}`}
-              role="option"
-              aria-selected={i === active}
-              // Before the input's blur, so the pick wins over the typed words.
-              onMouseDown={(event) => {
-                event.preventDefault();
-                pick(place);
-              }}
-              className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-slate-100" : "hover:bg-slate-50"}`}
+        <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+          <ul id={listId} role="listbox">
+            {places.map((place, i) => (
+              <li
+                key={`${place.name}-${place.lat}-${place.lng}`}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                // Before the input's blur, so the pick wins over the typed words.
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  pick(place);
+                }}
+                className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-slate-100" : "hover:bg-slate-50"}`}
+              >
+                <span className="block font-medium text-slate-900">{place.name}</span>
+                {place.detail && <span className="block text-xs text-slate-500">{place.detail}</span>}
+              </li>
+            ))}
+          </ul>
+          {/* The suggestions are OpenStreetMap's, whose licence asks for this credit where they show. */}
+          <p className="border-t border-slate-100 px-3 py-1.5 text-xs text-slate-500">
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              // Keeps the box in focus, so the suggestions stay while the credit opens.
+              onMouseDown={(event) => event.preventDefault()}
+              className="underline underline-offset-2"
             >
-              <span className="block font-medium text-slate-900">{place.name}</span>
-              {place.detail && <span className="block text-xs text-slate-500">{place.detail}</span>}
-            </li>
-          ))}
-        </ul>
+              {t("wizard.step1.stay.credit")}
+            </a>
+          </p>
+        </div>
       )}
       <p className="mt-1 text-xs text-slate-500">{t("wizard.step1.stay.hint")}</p>
     </div>
