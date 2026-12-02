@@ -60,3 +60,61 @@ describe("a pasted plan the server won't read", () => {
     expect(await pasted()).toBe(words.error);
   });
 });
+
+/**
+ * A fixed plan takes the time the traveller gives it. With no time field, a hotel was always put at 21:00, and a
+ * family who checked in at 15:00 could change it neither here nor by asking the assistant.
+ */
+describe("a fixed plan's time", () => {
+  const panel = itTrips.wizard.anchors;
+  const add = (type: string, time: string, existing: TripAnchor[] = []) => {
+    const onChange = vi.fn();
+    render(
+      <NextIntlClientProvider locale="it" messages={{ trips: itTrips, common: itCommon }}>
+        <AnchorEditor anchors={existing} onChange={onChange} startDate="2027-05-10" endDate="2027-05-12" />
+      </NextIntlClientProvider>
+    );
+    const opens = new RegExp(panel.cta.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (existing.length === 0) fireEvent.click(screen.getByRole("button", { name: opens }));
+    fireEvent.change(screen.getByRole("combobox", { name: panel.type }), { target: { value: type } });
+    fireEvent.change(screen.getByRole("textbox", { name: panel.titleLabel }), { target: { value: "Check-in hotel" } });
+    const label = type === "lodging" ? panel.checkInTime : panel.time;
+    if (time) fireEvent.change(screen.getByLabelText(label), { target: { value: time } });
+    fireEvent.click(screen.getByRole("button", { name: panel.add }));
+    return onChange.mock.calls.at(-1)?.[0] as TripAnchor[];
+  };
+
+  it("keeps the check-in time given for a night's stay", () => {
+    const [stay] = add("lodging", "15:00");
+    expect(stay).toMatchObject({ type: "lodging", start_time: "15:00" });
+  });
+
+  it("keeps a given time for any other plan, which then needs no part of the day", () => {
+    const [flight] = add("transport", "07:40");
+    expect(flight.start_time).toBe("07:40");
+    expect(flight.time_slot).toBeUndefined();
+  });
+
+  it("asks for no time: without one, a plan keeps its part of the day as before", () => {
+    const [stay] = add("lodging", "");
+    expect(stay.start_time).toBeUndefined();
+    cleanup();
+    const [event] = add("event", "");
+    expect(event).toMatchObject({ time_slot: "all_day" });
+    expect(event.start_time).toBeUndefined();
+  });
+
+  it("shows a plan's time in the list", () => {
+    render(
+      <NextIntlClientProvider locale="it" messages={{ trips: itTrips, common: itCommon }}>
+        <AnchorEditor
+          anchors={[{ id: "s1", date: "2027-05-10", type: "lodging", title: "Check-in hotel", start_time: "15:00" } as TripAnchor]}
+          onChange={vi.fn()}
+          startDate="2027-05-10"
+          endDate="2027-05-12"
+        />
+      </NextIntlClientProvider>
+    );
+    expect(screen.getByRole("listitem").textContent).toContain("15:00");
+  });
+});
