@@ -742,6 +742,7 @@
     "moveToAnotherDay": "Mover a otro día…",
     "moveSheetTitle": "¿A qué día lo movemos?",
     "currentDay": "Día actual",
+    "moveSheetClosed": "Cerrado",
     "emptyDay": "Nada planeado todavía",
     "activityCount": "{count, plural, one {# actividad} other {# actividades}}",
     "movedToDay": "Movido al día {day}",
