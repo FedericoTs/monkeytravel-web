@@ -74,7 +74,20 @@ export const PLAN_ENGINE = {
   reviewBy: "2026-12-23",
 } as const satisfies Experiment;
 
-export const EXPERIMENTS: readonly Experiment[] = [STEP2_DEFAULT, SAVE_BOX_BENEFITS, PHONE_PLAN_ROWS, STORY_WAY_IN, PLAN_ENGINE];
+/**
+ * What a signed-out planner's main button does once their plan can be kept by link: as today, Save, which asks them
+ * to sign in ("save"), or "Email me this plan", the address card with its reminder offer, with saving to an account a
+ * quiet action beside it ("email"). Counted when the plan can be emailed, where the arms first differ. Replaces
+ * save_box_benefits on the same screen: never two draws on one step.
+ */
+export const PLAN_EMAIL_FIRST = {
+  key: "plan_email_first",
+  arms: ["save", "email"],
+  starts: Date.UTC(2026, 11, 4, 0, 0),
+  reviewBy: "2026-12-21",
+} as const satisfies Experiment;
+
+export const EXPERIMENTS: readonly Experiment[] = [STEP2_DEFAULT, SAVE_BOX_BENEFITS, PHONE_PLAN_ROWS, STORY_WAY_IN, PLAN_ENGINE, PLAN_EMAIL_FIRST];
 
 export function experimentByKey(key: string): Experiment | undefined {
   return EXPERIMENTS.find((experiment) => experiment.key === key);
