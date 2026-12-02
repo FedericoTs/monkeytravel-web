@@ -3,14 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeSupabase, type FakeQuery } from "@/tests/fake-supabase";
 
 /**
- * My Trips reads the home's trip on the server: only the one trip, only when
- * there is one, and not for the holdout. A failed read leaves the countdown bare.
+ * My Trips reads the home's trip on the server: only the one trip, and only
+ * when there is one. A failed read leaves the countdown bare.
  */
 
 const NEXT = { id: "trip-next", title: "Lisbon Trip", start_date: "2099-12-01", end_date: "2099-12-05", status: "planning", is_archived: false };
 const PAST = { id: "trip-past", title: "Rome", start_date: "2001-01-01", end_date: "2001-01-05", status: "planning", is_archived: false };
 let trips: unknown[];
-let holdout: boolean;
 let readFails: boolean;
 let queries: FakeQuery[];
 
@@ -37,14 +36,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/components/trips/TripsPageClient", () => ({ default: () => null }));
 vi.mock("@/lib/blog/api", () => ({ getAllFrontmatter: () => [], tOr: (_t: unknown, _key: string, fallback: string) => fallback }));
-vi.mock("@/lib/trips/waiting-room", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/trips/waiting-room")>()),
-  inWaitingRoom: () => !holdout,
-}));
 
 const { default: TripsPage } = await import("./page");
 
-type WaitingRoomProp = { trip: { id: string; highlights: string[] }; holdout: boolean } | null;
+type WaitingRoomProp = { trip: { id: string; highlights: string[] } } | null;
 const open = async () => {
   const page = await TripsPage({ params: Promise.resolve({ locale: "en" }) });
   return (page as { props: { waitingRoom: WaitingRoomProp } }).props.waitingRoom;
@@ -53,7 +48,6 @@ const tripReads = () => queries.filter((q) => q.table === "trips" && q.end === "
 
 beforeEach(() => {
   trips = [NEXT, PAST];
-  holdout = false;
   readFails = false;
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -61,7 +55,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("the home's trip", () => {
   it("is read on its own, for that trip", async () => {
     const room = await open();
-    expect(room).toMatchObject({ holdout: false, trip: { id: "trip-next", title: "Lisbon", highlights: ["Tram 28"] } });
+    expect(room).toEqual({ trip: expect.objectContaining({ id: "trip-next", title: "Lisbon", highlights: ["Tram 28"] }) });
     expect(tripReads()).toHaveLength(1);
     expect(tripReads()[0].filters).toContainEqual(["eq", "id", "trip-next"]);
   });
@@ -69,12 +63,6 @@ describe("the home's trip", () => {
   it("isn't there with no trip coming, and nothing more is read", async () => {
     trips = [PAST];
     expect(await open()).toBeNull();
-    expect(tripReads()).toEqual([]);
-  });
-
-  it("costs the holdout no read", async () => {
-    holdout = true;
-    expect(await open()).toMatchObject({ holdout: true, trip: { id: "trip-next", highlights: [] } });
     expect(tripReads()).toEqual([]);
   });
 

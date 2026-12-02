@@ -270,7 +270,8 @@
         "optional": "(opcional)",
         "placeholder": "Hotel, endereço ou bairro",
         "clear": "Limpar onde você vai ficar",
-        "hint": "Planejamos seus dias em torno de onde você vai ficar."
+        "hint": "Planejamos seus dias em torno de onde você vai ficar.",
+        "credit": "Lugares © colaboradores do OpenStreetMap"
       }
     },
     "express": {

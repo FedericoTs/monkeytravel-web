@@ -17,6 +17,13 @@
     "city": "City or town",
     "cityPlaceholder": "Rome, Italy",
     "optional": "(optional)",
+    "pinLabel": "Your place on the map",
+    "pinHint": "Type the street and number, or your place's name, and pick it from the list: then the plan knows exactly where your guests sleep.",
+    "pinPlaceholder": "Via della Lungaretta 12",
+    "pinned": "On the map: {place}",
+    "removePin": "Remove",
+    "pinNone": "Nothing found. Try the street name alone, or leave this empty: the neighbourhood above is enough.",
+    "pinCredit": "Places © OpenStreetMap contributors",
     "tips": "Places you always recommend",
     "tipsHint": "One per box, up to five: a restaurant, a viewpoint, a market. Every guest's plan keeps them.",
     "tipLabel": "Place {n}",
@@ -84,7 +91,7 @@
     "change": {
       "q": "Can I change my places later?",
       "a": "Yes. The link holds what you wrote, so make a new one here and send that instead. The old one keeps working as it was."
-    },
+    },
     "print": {
       "q": "Can I print it?",
       "a": "Yes. Under your link there is a card with a QR code to print for the fridge or the welcome book, an A4 poster for a reception desk, or the code as a picture for your own guide."

@@ -1721,15 +1721,6 @@
   "tripStrip": {
     "label": "Preparativos"
   },
-  "bookAhead": {
-    "title": "Reserva con antelación",
-    "intro": "Estas paradas necesitan reserva. Marca cada una cuando la tengas.",
-    "progress": "{booked} de {total} reservadas",
-    "day": "Día {day}",
-    "bookOnline": "Reservar online",
-    "markBooked": "Reservado: {name}",
-    "saveFailed": "No se ha guardado. Inténtalo de nuevo."
-  },
   "proposeActivity": {
     "title": "Proponer Actividad",
     "titleReplacement": "Proponer Reemplazo",
@@ -2603,6 +2594,7 @@
     "today": "El plan de hoy",
     "tomorrow": "El plan de mañana",
     "yourHighlights": "Tus momentos destacados",
+    "closedThatDay": "Cerrado el día previsto",
     "weatherNoRain": "{range} · sin lluvia prevista",
     "weatherWithRain": "{range} · lluvia {wet} de {days, plural, one {# día} other {# días}}",
     "weatherFirstDays": "El tiempo en {days, plural, one {tu primer día} other {tus primeros # días}}"

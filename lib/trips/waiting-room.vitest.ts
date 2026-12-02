@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeTrip, inWaitingRoom, waitingRoomTrip, waitingStage } from "./waiting-room";
+import { homeTrip, waitingRoomTrip, waitingStage } from "./waiting-room";
 
 const TODAY = "2026-11-06";
 const trip = (id: string, start_date: string, end_date: string, more: Record<string, unknown> = {}) => ({
@@ -54,20 +54,6 @@ describe("the trip the home is about", () => {
     ["no trips", []],
   ])("is none with %s", (_name, trips) => {
     expect(homeTrip(trips, TODAY)).toBeNull();
-  });
-});
-
-describe("the holdout", () => {
-  const ids = Array.from({ length: 4000 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
-
-  it("keeps an account on one side", () => {
-    for (const id of ids.slice(0, 50)) expect(inWaitingRoom(id)).toBe(inWaitingRoom(id));
-  });
-
-  it("sends about one in ten to the holdout", () => {
-    const held = ids.filter((id) => !inWaitingRoom(id)).length / ids.length;
-    expect(held).toBeGreaterThan(0.07);
-    expect(held).toBeLessThan(0.13);
   });
 });
 

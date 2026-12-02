@@ -99,6 +99,32 @@ describe("suggestions near the destination", () => {
     expect(onChange).toHaveBeenCalledWith({ name: "Memmo Príncipe Real", coordinates: { lat: 38.716, lng: -9.15 } });
   });
 
+  it("credits OpenStreetMap under its suggestions, linked to its terms, and only while they show", async () => {
+    found([memmo]);
+    field({ name: "x" });
+    expect(screen.queryByRole("link", { name: "wizard.step1.stay.credit" })).toBeNull();
+    fireEvent.change(box(), { target: { value: "memmo" } });
+    await screen.findByRole("option");
+    const credit = screen.getByRole("link", { name: "wizard.step1.stay.credit" });
+    expect(credit.getAttribute("href")).toBe("https://www.openstreetmap.org/copyright");
+    expect(credit.getAttribute("target")).toBe("_blank");
+    expect(screen.getByRole("listbox").contains(credit)).toBe(false);
+    // Pressed, it keeps the box in focus: the suggestions stay while the credit opens.
+    expect(fireEvent.mouseDown(credit)).toBe(false);
+    fireEvent.mouseDown(screen.getByRole("option"));
+    expect(screen.queryByRole("link", { name: "wizard.step1.stay.credit" })).toBeNull();
+  });
+
+  it("sits in the page's flow on a phone, so the page can scroll it clear of the bottom bar, and floats from wider screens up", async () => {
+    found([memmo]);
+    field({ name: "x" });
+    fireEvent.change(box(), { target: { value: "memmo" } });
+    const list = (await screen.findByRole("listbox")).parentElement as HTMLElement;
+    const classes = list.className.split(/\s+/);
+    expect(classes).toContain("sm:absolute");
+    expect(classes).not.toContain("absolute");
+  });
+
   it("shows nothing when the search fails", async () => {
     fetchMock.mockRejectedValue(new Error("offline"));
     field({ name: "x" });

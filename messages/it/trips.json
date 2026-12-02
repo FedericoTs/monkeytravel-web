@@ -270,7 +270,8 @@
         "optional": "(facoltativo)",
         "placeholder": "Hotel, indirizzo o zona",
         "clear": "Cancella dove alloggi",
-        "hint": "Pianifichiamo le giornate intorno a dove alloggi."
+        "hint": "Pianifichiamo le giornate intorno a dove alloggi.",
+        "credit": "Luoghi © collaboratori di OpenStreetMap"
       }
     },
     "express": {

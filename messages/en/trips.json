@@ -270,7 +270,8 @@
         "optional": "(optional)",
         "placeholder": "Hotel, address or area",
         "clear": "Clear where you’re staying",
-        "hint": "We plan your days around it."
+        "hint": "We plan your days around it.",
+        "credit": "Places © OpenStreetMap contributors"
       }
     },
     "express": {

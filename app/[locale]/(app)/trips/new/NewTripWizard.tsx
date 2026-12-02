@@ -35,6 +35,8 @@ export interface PrefilledTripShape {
   month?: number | null;
   /** Where they're staying, from a host's link for their guests. */
   stay?: string | null;
+  /** Where that stay is, when the host found it on the map. */
+  stayAt?: { lat: number; lng: number } | null;
 }
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { GeneratedItinerary, TripAnchor, TripStay, TripVibe, SeasonalContext, BudgetTier, TripPace } from "@/types";
@@ -761,14 +763,15 @@ export default function NewTripPage({
   // never typed.
   useEffect(() => {
     if (!prefilledTripShape) return;
-    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null } = prefilledTripShape;
+    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null, stayAt = null } = prefilledTripShape;
     if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep) return;
 
     if (budget) setBudgetTier(budget);
     if (vibes.length > 0) setSelectedVibes(vibes as TripVibe[]);
     if (mustDosToKeep.length > 0) setMustDos(mustDosToKeep);
-    // Nobody here picked it from the suggestions: it goes to the plan as words, as a typed stay does.
-    if (stayToKeep) setStay({ name: stayToKeep });
+    // A host who found their place on the map sends where it is: a placed stay, as one picked from the suggestions.
+    // Otherwise it goes to the plan as words, as a typed stay does.
+    if (stayToKeep) setStay(stayAt ? { name: stayToKeep, coordinates: stayAt } : { name: stayToKeep });
 
     // Dates: the wizard gates step 1 on a real start+end, and `days` alone
     // can't produce one. Resolve it exactly the way the "I'm flexible" button

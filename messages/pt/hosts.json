@@ -17,6 +17,13 @@
     "city": "Cidade",
     "cityPlaceholder": "Roma, Itália",
     "optional": "(opcional)",
+    "pinLabel": "O seu alojamento no mapa",
+    "pinHint": "Escreva a rua e o número, ou o nome do seu alojamento, e escolha-o da lista: assim o roteiro sabe exatamente onde os seus hóspedes dormem.",
+    "pinPlaceholder": "Via della Lungaretta 12",
+    "pinned": "No mapa: {place}",
+    "removePin": "Remover",
+    "pinNone": "Nada encontrado. Tente só o nome da rua, ou deixe em branco: o bairro acima já chega.",
+    "pinCredit": "Lugares © colaboradores do OpenStreetMap",
     "tips": "Os lugares que você sempre recomenda",
     "tipsHint": "Um por campo, até cinco: um restaurante, um mirante, um mercado. O roteiro de cada hóspede mantém todos.",
     "tipLabel": "Lugar {n}",
@@ -84,7 +91,7 @@
     "change": {
       "q": "Posso mudar os meus lugares depois?",
       "a": "Sim. O link contém o que você escreveu, então crie um novo aqui e envie esse. O antigo continua funcionando como estava."
-    },
+    },
     "print": {
       "q": "Posso imprimir?",
       "a": "Sim. Abaixo do seu link há um cartão com um código QR para imprimir para a geladeira ou o manual do hóspede, um cartaz A4 para a recepção, ou o código como imagem para o seu próprio guia."

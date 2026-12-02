@@ -1721,15 +1721,6 @@
   "tripStrip": {
     "label": "Getting ready"
   },
-  "bookAhead": {
-    "title": "Book ahead",
-    "intro": "These stops need a booking. Tick each one once it's done.",
-    "progress": "{booked} of {total} booked",
-    "day": "Day {day}",
-    "bookOnline": "Book online",
-    "markBooked": "Booked: {name}",
-    "saveFailed": "That didn't save. Try again."
-  },
   "proposeActivity": {
     "title": "Propose Activity",
     "titleReplacement": "Propose Replacement",
@@ -2603,6 +2594,7 @@
     "today": "Today's plan",
     "tomorrow": "Tomorrow's plan",
     "yourHighlights": "Your highlights",
+    "closedThatDay": "Closed on the day you planned",
     "weatherNoRain": "{range} · no rain expected",
     "weatherWithRain": "{range} · rain on {wet} of {days, plural, one {# day} other {# days}}",
     "weatherFirstDays": "Weather for your first {days, plural, one {day} other {# days}}"
