@@ -157,8 +157,17 @@ describe("a plan with a full day left without lunch", () => {
     expect(lunchQuestions[0]).toContain("1. Kyoto, Japan, 2027-04-05: lunch at 12:00, after Kinkaku-ji");
     lunchQuestions.length = 0;
     const arriving = await complete({ arrival: "morning" });
-    expect(arriving[0]).toEqual(["09:00 Kinkaku-ji", "19:00 Gion Karyo"]);
+    // Arriving in the morning, they're free from 11:00: the plan's 09:00 visit waits for them (lib/ai/travel-days.ts).
+    expect(arriving[0]).toEqual(["11:00 Kinkaku-ji", "19:00 Gion Karyo"]);
     expect(lunchQuestions.join("\n")).not.toContain("after Kinkaku-ji");
+    // The log keeps the model's own fit, and what holding the day changed.
+    await vi.waitFor(() => expect(logged.filter((row) => row.status === 200)).toHaveLength(2));
+    expect(logged.filter((row) => row.status === 200)[1].metadata?.travel_days).toEqual({
+      arrival: "morning",
+      early: 1,
+      late: 0,
+      held: { moved: 1, shortened: 0, left: 0 },
+    });
   });
 
   it("logs why the day is still without lunch: here the answer is in Osaka, far from the shrine", async () => {
