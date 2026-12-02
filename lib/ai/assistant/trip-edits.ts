@@ -16,6 +16,8 @@ import { assistTrip, type Corrected } from "./engine";
 import { lengthUnchangedNote, ownerAddsDaysReply, waitingKeptNote } from "@/lib/ai/assistant/honesty";
 import type { DisplayCurrency } from "@/lib/ai/assistant/plan-costs";
 import { addDaysISO, computeExtendedEndDate } from "@/lib/ai/assistant/structural";
+import { nameTokens } from "@/lib/ai/assistant/saved-activities";
+import { samePlace } from "@/lib/ai/repeated-sights";
 import { validateAndFixCoordinates } from "@/lib/trip/coordinate-fallback";
 import { applyAssistantEdits } from "@/lib/trips/day-edit-merge";
 import { generateActivityId } from "@/lib/utils/activity-id";
@@ -109,14 +111,19 @@ export function mergeTripEdits(days: ItineraryDay[], edits: DayEdit[]): Itinerar
 const DAY_LABEL: Record<string, string> = { en: "Day", es: "Día", it: "Giorno", pt: "Dia" };
 const LEAVES_OUT: Record<string, string> = { en: "Leaves out", es: "Deja fuera", it: "Lascia fuori", pt: "Deixa de fora" };
 
-/** Saved activities of the revised days that none of them holds any more. */
+/**
+ * Saved activities of the revised days that none of them holds any more, by id or by name: a place moved to a new
+ * day gets that day's new id, and the model may write it a little differently ("Grafton Street shopping").
+ */
 function leftOut(days: ItineraryDay[], revisedDays: ItineraryDay[]): string[] {
-  const kept = new Set(revisedDays.flatMap((d) => d.activities.map((a) => a.id)));
+  const held = revisedDays.flatMap((d) => d.activities);
+  const kept = new Set(held.map((a) => a.id));
+  const names = held.map((a) => nameTokens(typeof a.name === "string" ? a.name : ""));
   const revised = new Set(revisedDays.map((d) => d.day_number));
   return days
     .filter((d) => revised.has(d.day_number))
     .flatMap((d) => d.activities ?? [])
-    .filter((a) => a?.id && !kept.has(a.id))
+    .filter((a) => a?.id && !kept.has(a.id) && !names.some((name) => samePlace(nameTokens(a.name ?? ""), name)))
     .map((a) => a.name);
 }
 
