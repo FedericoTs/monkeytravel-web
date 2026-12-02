@@ -70,7 +70,7 @@ describe("missingMustDos", () => {
   // Wishes are typed in the traveller's own language, and a kind of place alone names none: each one found "missing"
   // cost the plan a question to the model, answered by the places already in it.
   it("never finds a wish missing in Italian, Spanish or Portuguese either, nor a kind of place alone", () => {
-    const wishes = ["Mangiare cose tipiche", "Conocer los lugares famosos", "Provar os melhores doces sem gastar muito", "terme", "spa", "gelaterie e pasticcerie"];
+    const wishes = ["Mangiare cose tipiche", "Conocer los lugares famosos", "Provar os melhores doces e comer barato", "terme", "spa", "gelaterie e pasticcerie"];
     expect(missingMustDos(wishes, plan([["Senso-ji"]]))).toEqual([]);
   });
 
