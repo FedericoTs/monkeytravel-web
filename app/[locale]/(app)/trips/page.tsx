@@ -8,7 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { TRIP_CARD_COLUMNS } from "@/lib/trips/columns";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { isValidTimeZone, todayInTimeZone } from "@/lib/trip/live";
-import { homeTrip, inWaitingRoom, waitingRoomTrip } from "@/lib/trips/waiting-room";
+import { homeTrip, waitingRoomTrip } from "@/lib/trips/waiting-room";
 
 // Locale-aware <title>.
 export async function generateMetadata({
@@ -133,11 +133,10 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
   const serverToday = todayInTimeZone(isValidTimeZone(visitorZone) ? visitorZone : "UTC");
 
   // The home's trip, and only for it what the cards don't read. A failed read
-  // leaves the countdown without its details. The holdout pays for no read.
+  // leaves the countdown without its details.
   const nextTrip = process.env.WAITING_ROOM === "off" ? null : homeTrip(trips ?? [], serverToday);
-  const holdout = !inWaitingRoom(user.id);
   const nextTripRead =
-    nextTrip && !holdout
+    nextTrip
       ? logReadError(
           "my trips: next trip",
           await supabase
@@ -150,7 +149,7 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
 
   return (
     <TripsPageClient
-      waitingRoom={nextTrip ? { trip: waitingRoomTrip(nextTrip, nextTripRead), holdout } : null}
+      waitingRoom={nextTrip ? { trip: waitingRoomTrip(nextTrip, nextTripRead) } : null}
       trips={trips || []}
       sharedTrips={sharedTrips}
       displayName={displayName}
