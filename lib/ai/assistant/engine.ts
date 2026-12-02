@@ -70,7 +70,7 @@ import { keepRides } from "./rides";
 import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
 import { dropLeftoverMeals } from "./leftover-meals";
 import { type TravelTime, readTravelTimes, toldTravelTimes, outsideTravelTimes, fitTravelTimes, minutesOf, keepDepartureTime, withPlanDeparture } from "./travel-times";
-import { composeReply, type PlaceOnDay } from "./edit-reply";
+import { composeReply, withoutFixedPlanClaims, type PlaceOnDay } from "./edit-reply";
 import { maxTripDays } from "./structural";
 import { offeredAgain } from "./ideas-rule";
 import { askForNames, gluedNames, renamesOf, withNames } from "@/lib/ai/one-script-names";
@@ -1131,6 +1131,15 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days));
   // A list that still came back short says what's missing, whatever the reply claims.
   const listMissing = daysLeft.length === 0 ? missingFromList(input, edits) : [];
+
+  // A day's summary that gives a fixed plan the rule kept another time ("before your 19:00 flight") is the card's
+  // claim too: it goes, as the reply's does.
+  if (lockedDays.length > 0) {
+    edits = edits.map((e) => {
+      const kept = lockedDays.filter((d) => d.dayNumber === e.day_number);
+      return kept.length > 0 && e.summary ? { ...e, summary: withoutFixedPlanClaims(e.summary, kept, input.destination) } : e;
+    });
+  }
 
   const currency = currencyRequested(input.message) ?? undefined;
   // The count from the dates, when the reply gives another or a cut was turned down.

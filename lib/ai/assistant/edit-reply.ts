@@ -46,7 +46,46 @@ import { currencySwitchedNote, withoutCurrencyTalk } from "@/lib/ai/assistant/cu
 import type { PlacesAway } from "./city-days";
 import type { DayEdit } from "./edit-validation";
 import { nameTokens, ownWords, sameWord } from "./saved-activities";
+import { TELLS_TIME } from "./message-asks";
 import type { OutsideTravelTimes, TravelTimesFit } from "./travel-times";
+
+// "Moved", "updated", "aggiornato", "cambiado", "alterado": the words a reply says a thing changed with.
+const CHANGED_WORDS =
+  /(?<![\p{L}])(?:mov\p{L}*|chang\p{L}*|updat\p{L}*|shift\p{L}*|reschedul\p{L}*|spost\p{L}*|aggiorn\p{L}*|cambi\p{L}*|modific\p{L}*|impost\p{L}*|actualiz\p{L}*|ajust\p{L}*|mud\p{L}*|alter\p{L}*|atualiz\p{L}*)(?![\p{L}])/iu;
+
+// A clock time as a reply writes one: "19:00", "15.00", "9h30", "5 pm".
+const CLOCK_IN_TEXT = /(?<![\p{L}\p{N}])(?:(\d{1,2})[:.h](\d{2})(?![\p{N}])|(\d{1,2})\s*([ap])\.?m\.?(?![\p{L}]))/giu;
+
+/** The clock times a text gives, as HH:MM. */
+function clockTimesIn(text: string): string[] {
+  return [...text.matchAll(CLOCK_IN_TEXT)].map((m) => {
+    const hours = m[1] !== undefined ? Number(m[1]) : (Number(m[3]) % 12) + (m[4]?.toLowerCase() === "p" ? 12 : 0);
+    return `${String(hours).padStart(2, "0")}:${m[2] ?? "00"}`;
+  });
+}
+
+/**
+ * The text without its sentences that say a fixed plan the rule kept now has another time ("I've moved your flight
+ * to 19:00", "Ho aggiornato l'orario del check-in alle 15:00", "a relaxed afternoon before your 19:00 flight"): a
+ * sentence that names the plan (its first own word, "flight", "check") and either says something changed with a
+ * time, or gives it a time it doesn't keep. A sentence that names it at its own time ("before your 15:00 flight")
+ * stays.
+ */
+export function withoutFixedPlanClaims(text: string, kept: Array<{ names: string[]; times?: string[] }>, destination?: string): string {
+  const heads = kept.flatMap((k) => k.names.map((name) => ownWords(name, destination)[0])).filter((w): w is string => Boolean(w));
+  const keptTimes = kept.flatMap((k) => k.times ?? []);
+  const claims = (sentence: string) => {
+    const said = nameTokens(sentence);
+    if (!heads.some((head) => said.some((s) => sameWord(head, s)))) return false;
+    const times = clockTimesIn(sentence);
+    return (CHANGED_WORDS.test(sentence) && TELLS_TIME.test(sentence)) || (keptTimes.length > 0 && times.some((t) => !keptTimes.includes(t)));
+  };
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => !claims(sentence))
+    .join(" ")
+    .trim();
+}
 
 /** A place, and the day of the plan that has it. */
 export type PlaceOnDay = { name: string; day: number };
@@ -71,7 +110,7 @@ export function composeReply(p: {
   edits: DayEdit[];
   tripLength?: number;
   /** Fixed plans, by day, that the reply moved or took out: they stay as they were. */
-  lockedDays: { dayNumber: number; names: string[] }[];
+  lockedDays: { dayNumber: number; names: string[]; times?: string[] }[];
   lengthRefused: boolean;
   locale?: string;
   /** The trip's place, whose words name none of its stops. */
@@ -174,7 +213,10 @@ export function composeReply(p: {
     return p.reply || wizardFallbackReply(locale, false);
   }
 
-  let text = p.reply || p.edits.map((e) => e.summary).filter(Boolean).join(" ") || wizardFallbackReply(locale, true);
+  // "I've moved your flight to 19:00" beside a flight the rule kept at 15:00: that sentence goes (the note below says
+  // what stayed), and what each day now does stands in when it was all the reply said.
+  const reply = p.lockedDays.length > 0 ? withoutFixedPlanClaims(p.reply, p.lockedDays, p.destination) : p.reply;
+  let text = reply || p.edits.map((e) => e.summary).filter(Boolean).join(" ") || wizardFallbackReply(locale, true);
   // Next to a currency switch, the model's "the plan is already in EUR" goes;
   // the prices of the change stay.
   if (p.currency) text = withoutCurrencyTalk(text, true) || text;
