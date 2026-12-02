@@ -1,7 +1,10 @@
 /**
  * Step 1's route offer: a destination typed as a whole country or region
  * ("Thailand", 14 days) gets the bases most travellers use, from
- * /api/wizard/route-plan, to take as a trip through several cities. Client-safe.
+ * /api/wizard/route-plan, to take as a trip through several cities. A place
+ * picked from the suggestions gets it from a longer stay: a region picked as
+ * one place ("North Island, New Zealand") moves base, and the question answers
+ * a city alone, which offers nothing. Client-safe.
  */
 import type { RouteStop } from "@/components/trips/MultiCityRouteBuilder";
 import { tripSpanDays } from "@/lib/dates/iso-date";
@@ -9,6 +12,9 @@ import { MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI } from "@/lib/trips/request-limits";
 
 /** Shorter trips stay in one place: a route needs a few days in each base. */
 export const ROUTE_OFFER_MIN_DAYS = 5;
+
+/** A picked place is asked about from this long a stay: a city's long trip still stays in the city. */
+export const PICKED_ROUTE_MIN_DAYS = 8;
 
 type RoutePlaceState = {
   /** Multi-city planning is switched on for the site. */
@@ -33,15 +39,16 @@ export function routePlace(state: RoutePlaceState): string | null {
 
 /**
  * The place and length to ask a route for, or null when step 1 offers none: no
- * place a route may be asked for (routePlace), no dates yet, a trip too short
- * to move, or longer than a trip through several cities may be.
+ * place a route may be asked for (routePlace; a picked one from
+ * PICKED_ROUTE_MIN_DAYS), no dates yet, a trip too short to move, or longer
+ * than a trip through several cities may be.
  */
 export function routeOfferAsk(state: RoutePlaceState & { startDate: string; endDate: string }): { place: string; days: number } | null {
-  const place = routePlace(state);
-  if (!place || !state.startDate || !state.endDate) return null;
+  if (!state.startDate || !state.endDate) return null;
   const days = tripSpanDays(state.startDate, state.endDate);
   if (!(days >= ROUTE_OFFER_MIN_DAYS && days <= MAX_TRIP_DAYS_MULTI)) return null;
-  return { place, days };
+  const place = routePlace(state) ?? (state.picked && days >= PICKED_ROUTE_MIN_DAYS ? routePlace({ ...state, picked: false }) : null);
+  return place ? { place, days } : null;
 }
 
 /**
