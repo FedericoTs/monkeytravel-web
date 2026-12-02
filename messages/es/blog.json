@@ -660,6 +660,10 @@
     "local-recommendations-for-guests": {
       "title": "Recomendaciones para huéspedes de Airbnb, con un ejemplo",
       "description": "Recomendaciones para huéspedes de Airbnb que de verdad se usan: cinco sitios cerca, enviados donde leen. Herramientas, precios y un ejemplo de guía."
+    },
+    "qr-codes-for-guests": {
+      "title": "Códigos QR para Airbnb: wifi, guía de la casa y qué hacer",
+      "description": "Qué códigos QR poner para tus huéspedes de Airbnb y cómo crearlos gratis: wifi, guía de la casa, qué hacer. Y los que dejan de funcionar, y las reseñas."
     }
   }
 }
