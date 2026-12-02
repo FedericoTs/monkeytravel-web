@@ -892,10 +892,10 @@
   "seasonalContext": {
     "seasonLabel": "Estação de {season}",
     "seasons": {
-      "spring": "Primavera",
-      "summer": "Verão",
-      "autumn": "Outono",
-      "winter": "Inverno"
+      "spring": "primavera",
+      "summer": "verão",
+      "autumn": "outono",
+      "winter": "inverno"
     },
     "crowd": {
       "peak": "Alta temporada",
