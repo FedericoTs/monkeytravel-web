@@ -1141,4 +1141,9 @@ describe("Hanoi's national museums and N Seoul Tower", () => {
     expect(hoursOn(tower, "2026-12-14")).toEqual({ open: 600, close: 1350, lastEntry: 1320 });
     expect(knownClosingFor("Namsan Park", "Seoul")).not.toBe(tower);
   });
+
+  it("knows Madrid's Retiro written with the article apart, as plans do", () => {
+    expect(knownClosingFor("Parque de El Retiro", "Madrid")).toBe(knownClosingFor("Parque del Retiro", "Madrid"));
+    expect(knownClosingFor("Parque de El Retiro", "Madrid")).toBeDefined();
+  });
 });

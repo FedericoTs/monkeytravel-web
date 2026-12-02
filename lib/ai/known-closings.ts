@@ -1368,7 +1368,7 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
   },
   {
     // The park's gates; the palaces inside it keep their own hours.
-    names: /\bparque del retiro\b|\bretiro park\b|\bbuen retiro\b|\bparco del retiro\b/i,
+    names: /\bparque del retiro\b|\bparque de el retiro\b|\bretiro park\b|\bbuen retiro\b|\bparco del retiro\b/i,
     notNames: /\bpalacio de cristal\b|\bcrystal palace\b|\bpalacio de vel[aá]zquez\b/i,
     city: MADRID,
     rules: OPEN_EVERY_DAY,
