@@ -7,7 +7,9 @@ import { isLockedActivity, lockedActivityNames } from "@/lib/ai/anchors-core";
 import { maxTripDays } from "@/lib/ai/assistant/structural";
 import type { Activity, ItineraryDay } from "@/types";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
-import { SAME_ACTIVITY, sameActivityScore } from "./saved-activities";
+import { SAME_ACTIVITY, nameTokens, sameActivityScore, sameWord } from "./saved-activities";
+import { toldClockTimes } from "./message-asks";
+import { determineTimeSlot } from "@/lib/utils/activity-id";
 import { knownPoints, stopLocation } from "./stop-location";
 
 const VALID_TIME_SLOTS = new Set(["morning", "afternoon", "evening"]);
@@ -102,12 +104,34 @@ const minutes = (time: unknown) => {
 };
 
 /**
- * An edited day's activities around its fixed plans. Each stays as stored, at
- * its time: the traveller set it, and only they change it (anchors-core). The
- * reply's own copy of a fixed plan gives way to it, on its day or any other.
- * The fixed plans the reply took out, moved or copied go into `moved`.
+ * The time a reply moved a fixed plan to, when the traveller asked for it: the message names the plan and gives
+ * that very time ("metti il check-in alle 15.00"). The traveller set the plan, so their own words change it.
  */
-function aroundFixedPlans(activities: Activity[], own: Activity[], others: Activity[], moved: Activity[]): Activity[] {
+function retimedBy(told: string): (fixed: Activity, copy: Activity) => string | null {
+  const times = toldClockTimes(told);
+  if (times.length === 0) return () => null;
+  const words = nameTokens(told);
+  return (fixed, copy) => {
+    const at = clockTime(copy.start_time);
+    if (!at || !times.includes(at)) return null;
+    return nameTokens(fixed.name ?? "").some((w) => words.some((t) => sameWord(w, t))) ? at : null;
+  };
+}
+
+/**
+ * An edited day's activities around its fixed plans. Each stays as stored, at
+ * its time: the traveller set it, and only they change it (anchors-core), which
+ * they do by naming it and giving it a time (`retimed`). The reply's own copy of
+ * a fixed plan gives way to it, on its day or any other. The fixed plans the
+ * reply took out, moved or copied go into `moved`.
+ */
+function aroundFixedPlans(
+  activities: Activity[],
+  own: Activity[],
+  others: Activity[],
+  moved: Activity[],
+  retimed: (fixed: Activity, copy: Activity) => string | null
+): Activity[] {
   const kept: Activity[] = [];
   const out: Activity[] = [];
   for (const a of activities) {
@@ -117,6 +141,12 @@ function aroundFixedPlans(activities: Activity[], own: Activity[], others: Activ
     else if (!kept.includes(fixed) && clockTime(a.start_time) === clockTime(fixed.start_time)) {
       out.push(fixed);
       kept.push(fixed);
+    } else if (!kept.includes(fixed)) {
+      const at = retimed(fixed, a);
+      if (at) {
+        out.push({ ...fixed, start_time: at, time_slot: determineTimeSlot(at) });
+        kept.push(fixed);
+      }
     }
   }
   for (const fixed of own.filter((f) => !kept.includes(f))) {
@@ -144,7 +174,9 @@ export function validateEdits(
   raw: { edits: unknown[]; tripLength: unknown; moreDays?: unknown },
   cur: string,
   /** The traveller asked for a free day, so a day emptied is the change. */
-  allowEmpty = false
+  allowEmpty = false,
+  /** What the traveller asked: a fixed plan of theirs it names and gives a time to goes to that time. */
+  told = ""
 ): {
   edits: DayEdit[];
   tripLength?: number;
@@ -201,9 +233,12 @@ export function validateEdits(
   const fixedOn = (n: number, on: boolean) => [...fixedDay].filter(([, d]) => (d === n) === on).map(([a]) => a);
   const moved: Activity[] = [];
   const edits: DayEdit[] = [];
+  const retimed = retimedBy(told);
   for (const edit of [...byDay.values()].sort((a, b) => a.day_number - b.day_number)) {
     if (edit.day_number > length) continue;
-    const activities = fixedDay.size ? aroundFixedPlans(edit.activities, fixedOn(edit.day_number, true), fixedOn(edit.day_number, false), moved) : edit.activities;
+    const activities = fixedDay.size
+      ? aroundFixedPlans(edit.activities, fixedOn(edit.day_number, true), fixedOn(edit.day_number, false), moved, retimed)
+      : edit.activities;
     edits.push({ ...edit, activities });
   }
   const lockedDays = [...new Set(moved.map((a) => fixedDay.get(a)!))]

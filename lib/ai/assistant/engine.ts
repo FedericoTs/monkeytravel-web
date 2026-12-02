@@ -131,6 +131,8 @@ function readOutcome(input: AssistInput, obj: Record<string, unknown>, cur: stri
     cur,
     // Asked now, or in the message a "yes" answers ("Delete everything?").
     asksForFreeDay(input.message) || asksForFreeDay([...(input.history ?? [])].reverse().find((t) => t.role === "user")?.text ?? ""),
+    // A fixed plan of theirs they name and give a time to ("the check-in is at 15:00") goes to that time.
+    askedNow(input),
   );
   const told = [input.message, ...(input.history ?? []).slice(-4).filter((t) => t.role === "user").map((t) => t.text)].join("\n");
   const cityEdits = keepDayCities(input.days, keepSavedActivities(input.days, checked.edits, { reply, message: input.message }, input.destination), told);
