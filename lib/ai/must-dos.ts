@@ -198,8 +198,40 @@ const WHOLE_DAY_MINUTES = 240;
 function mayTakeWholeDay(days: Day[], at: number): boolean {
   if (at <= 0 || at >= days.length - 1) return false;
   const day = days[at];
-  if (day.activities.some((a) => a.type === "transport" || Boolean((a as { transport_mode?: string }).transport_mode))) return false;
+  if (day.activities.some(isRide)) return false;
   return days.some((d, i) => i !== at && d.city === day.city);
+}
+
+const isRide = (a: Activity) => a.type === "transport" || Boolean((a as { transport_mode?: string }).transport_mode);
+
+/**
+ * The hours of day `at` the traveller spends where the day is, around its ride: after one that brings them (the trip's
+ * first day, or a day reaching another city), before one that takes them away (the trip's last day, or the day before
+ * another city), between the two on a day that does both. A day with no ride, or one out and back (a day trip by
+ * train), is whole.
+ */
+function hoursThere(days: Day[], at: number): { from: number; to: number } {
+  const whole = { from: 0, to: 24 * 60 };
+  const rides = days[at].activities.filter(isRide).flatMap((a) => {
+    const start = minutesOf(a.start_time);
+    return start === null ? [] : [{ start, end: start + (a.duration_minutes || 60) }];
+  });
+  if (rides.length === 0) return whole;
+  const city = days[at].city;
+  const elsewhere = (i: number) => city !== undefined && days[i]?.city !== undefined && days[i].city !== city;
+  const arriving = at === 0 || elsewhere(at - 1);
+  const leaving = at === days.length - 1 || elsewhere(at + 1);
+  const from = arriving ? Math.min(...rides.map((r) => r.end)) : 0;
+  const to = leaving ? Math.max(...rides.map((r) => r.start)) : 24 * 60;
+  return from < to ? { from, to } : whole;
+}
+
+/** Whether the activity's time on day `at` falls in the hours spent there (hoursThere). */
+function inHoursThere(days: Day[], at: number, activity: Activity): boolean {
+  const start = minutesOf(activity.start_time);
+  if (start === null) return false;
+  const { from, to } = hoursThere(days, at);
+  return start >= from && start + (activity.duration_minutes || 60) <= to;
 }
 
 /** How far from a day's places a must-do may go to that day when its own has no room: a day's return trip. */
@@ -241,12 +273,12 @@ function asWholeDay<D extends Day>(days: D[], at: number, activity: Activity, fi
 
 /**
  * Where the model put it: on its day, at its time, in place of the one it names (never a fixed one or a ride), clear
- * of the rest give or take half an hour. A long one takes the whole day where it may; one marked as a day trip, only
- * there.
+ * of the rest give or take half an hour, and in the hours spent there on a day with a ride. A long one takes the whole
+ * day where it may; one marked as a day trip, only there.
  */
 function onItsDay<D extends Day>(days: D[], at: number, activity: Activity, entry: NonNullable<MustDoAnswer["added"]>[number], fixed: Fixed): D[] | null {
   if ((activity.duration_minutes || 0) >= WHOLE_DAY_MINUTES && mayTakeWholeDay(days, at)) return asWholeDay(days, at, activity, fixed);
-  if (entry.whole_day === true) return null;
+  if (entry.whole_day === true || !inHoursThere(days, at, activity)) return null;
   const gone = typeof entry.replaces === "string" ? entry.replaces.trim().toLowerCase() : "";
   const replaced = gone ? days[at].activities.find((a) => a.name?.trim().toLowerCase() === gone && !fixed(a) && a.type !== "transport") : undefined;
   const rest = days[at].activities.filter((a) => a !== replaced);
@@ -298,7 +330,7 @@ function onAnotherDay<D extends Day>(days: D[], activity: Activity, fixed: Fixed
     for (const start of startsNear(activity)) {
       const moved = { ...activity, start_time: clock(start), time_slot: determineTimeSlot(clock(start)) };
       const day = days[i].activities;
-      if (day.some((a) => overlap(a, moved) > 0)) continue;
+      if (!inHoursThere(days, i, moved) || day.some((a) => overlap(a, moved) > 0)) continue;
       if (isMealStop(moved) && day.some((a) => isMealStop(a) && Math.abs((minutesOf(a.start_time) ?? -999) - start) < MEAL_GAP_MINUTES)) continue;
       const next = put(days, i, day, moved);
       if (next) return { days: next, activity: moved };
@@ -312,6 +344,7 @@ function onAnotherDay<D extends Day>(days: D[], activity: Activity, fixed: Fixed
  * as the question asks of them. Never a fixed plan, a ride or a stop asked for by name, and a meal only for a meal.
  */
 function makingWay<D extends Day>(days: D[], at: number, activity: Activity, fixed: Fixed): D[] | null {
+  if (!inHoursThere(days, at, activity)) return null;
   const meal = isMealStop(activity);
   const inTheWay = days[at].activities.filter((a) => overlap(a, activity) > 30);
   if (inTheWay.some((a) => fixed(a) || a.type === "transport" || isMealStop(a) !== meal)) return null;
