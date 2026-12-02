@@ -1169,6 +1169,37 @@ describe("assistTrip on a day with a fixed plan", () => {
     expect(out.reply).toBe("Here's Day 2 with the tile museum. (The fixed plan on Day 2 stays as you set it: Flight to Lisbon.)");
   });
 
+  // A replay: the flight kept at 15:00, the reply "Here's your updated Day 2 with your flight moved to 19:00" and the
+  // day's card "a relaxed afternoon before your 19:00 flight". Both claims go; what else changed stays.
+  it("says nothing of a fixed plan moving when the rule kept it, in the reply or on the day's card", async () => {
+    const moved = {
+      response: {
+        text: () =>
+          JSON.stringify({
+            reply: "Here's your updated Day 2 with your flight moved to 19:00. I've added a tile museum in the morning.",
+            edits: [
+              {
+                day_number: 2,
+                summary: "A tile museum, then a relaxed afternoon before your 19:00 flight.",
+                activities: [
+                  { name: "Bolhão market", start_time: "09:00" },
+                  { name: "Tile museum", start_time: "11:00" },
+                  { name: "Flight to Lisbon", start_time: "19:00" },
+                ],
+              },
+            ],
+          }),
+      },
+    };
+    generateContent.mockResolvedValue(moved);
+    const out = await run({ ...ask, message: "move my flight to 19:00 and add a tile museum" });
+    expect(named(out)).toEqual([["Bolhão market 09:00", "Tile museum 11:00", "Flight to Lisbon 15:00"]]);
+    expect(out.reply).not.toContain("19:00");
+    expect(out.reply).toContain("I've added a tile museum in the morning.");
+    expect(out.reply).toContain("(The fixed plan on Day 2 stays as you set it: Flight to Lisbon.)");
+    expect(out.edits[0].summary).not.toContain("19:00");
+  });
+
   it("changes nothing, and says why, when only the fixed plan was to move", async () => {
     generateContent.mockResolvedValue(dayTwo("I've moved your flight to 18:00.", [["Bolhão market", "09:00"], ["Flight to Lisbon", "18:00"]]));
     const out = await run({ ...ask, message: "move my flight to 18:00" });

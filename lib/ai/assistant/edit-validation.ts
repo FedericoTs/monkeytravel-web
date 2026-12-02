@@ -148,7 +148,7 @@ export function validateEdits(
 ): {
   edits: DayEdit[];
   tripLength?: number;
-  lockedDays: { dayNumber: number; names: string[] }[];
+  lockedDays: { dayNumber: number; names: string[]; times?: string[] }[];
   lengthRefused: boolean;
   overCap: boolean;
   /** The reply asked for more days, whether they came back or not. */
@@ -208,7 +208,11 @@ export function validateEdits(
   }
   const lockedDays = [...new Set(moved.map((a) => fixedDay.get(a)!))]
     .sort((a, b) => a - b)
-    .map((dayNumber) => ({ dayNumber, names: [...new Set(moved.filter((a) => fixedDay.get(a) === dayNumber))].map((a) => a.name?.trim() || "Fixed plan") }));
+    .map((dayNumber) => {
+      const kept = [...new Set(moved.filter((a) => fixedDay.get(a) === dayNumber))];
+      // The times they stay at: a reply that gives one another time says something untrue.
+      return { dayNumber, names: kept.map((a) => a.name?.trim() || "Fixed plan"), times: kept.map((a) => clockTime(a.start_time)).filter((t): t is string => Boolean(t)) };
+    });
   // Stops asked for shorter than a stop can be, among the ones the change keeps.
   const shortest = [...new Set(raised)].filter((name) =>
     edits.some((e) => e.activities.some((a) => a.name === name && a.duration_minutes === SHORTEST_STOP_MINUTES)),
