@@ -66,6 +66,22 @@ describe("missingMustDos", () => {
   it("never finds a wish missing", () => {
     expect(missingMustDos(["eat good food", "take cute pics", "Kids activities", "nature", "museums", "explore"], plan([["Senso-ji"]]))).toEqual([]);
   });
+
+  // Wishes are typed in the traveller's own language, and a kind of place alone names none: each one found "missing"
+  // cost the plan a question to the model, answered by the places already in it.
+  it("never finds a wish missing in Italian, Spanish or Portuguese either, nor a kind of place alone", () => {
+    const wishes = ["Mangiare cose tipiche", "Conocer los lugares famosos", "Provar os melhores doces sem gastar muito", "terme", "spa", "gelaterie e pasticcerie"];
+    expect(missingMustDos(wishes, plan([["Senso-ji"]]))).toEqual([]);
+  });
+
+  // A must-do can carry another name in brackets, and the plan may write either one.
+  it("takes a name in brackets as the same place under another name, and a note in brackets as no name", () => {
+    expect(missingMustDos(["Hagia Sophia (Ayasofya)"], plan([["Ayasofya Mosque"]]))).toEqual([]);
+    expect(missingMustDos(["Hagia Sophia (Ayasofya)"], plan([["Hagia Sophia Grand Mosque"]]))).toEqual([]);
+    expect(missingMustDos(["Hagia Sophia (Ayasofya)"], plan([["Blue Mosque"]]))).toEqual(["Hagia Sophia (Ayasofya)"]);
+    expect(missingMustDos(["Montserrat (if possible)"], plan([["Montserrat Monastery"]]))).toEqual([]);
+    expect(missingMustDos(["Montserrat (if possible)"], plan([["Sagrada Familia"]]))).toEqual(["Montserrat (if possible)"]);
+  });
 });
 
 describe("mustDosStillToPlan", () => {
@@ -84,6 +100,10 @@ describe("mustDosStillToPlan", () => {
 
   it("keeps them all while nothing is written", () => {
     expect(mustDosStillToPlan(["Senso-ji", "eat good food"], [])).toEqual(["Senso-ji", "eat good food"]);
+  });
+
+  it("drops a must-do the days hold under the name in its brackets, and keeps a wish in another language", () => {
+    expect(mustDosStillToPlan(["Hagia Sophia (Ayasofya)", "Mangiare cose tipiche"], plan([["Ayasofya Mosque"]]))).toEqual(["Mangiare cose tipiche"]);
   });
 
   it("checks each thing of a must-do that lists several", () => {
@@ -112,6 +132,14 @@ describe("askedByName", () => {
     expect(askedByName(["eat good food", "museums"])({ name: "British Museum" })).toBe(false);
     expect(askedByName(undefined)({ name: "British Museum" })).toBe(false);
     expect(askedByName([])({ name: "British Museum" })).toBe(false);
+  });
+
+  it("knows a stop by either name of a must-do with another in brackets, and by no note in brackets", () => {
+    const asked = askedByName(["Hagia Sophia (Ayasofya)", "Montserrat (if possible)"]);
+    expect(asked({ name: "Ayasofya" })).toBe(true);
+    expect(asked({ name: "Hagia Sophia" })).toBe(true);
+    expect(asked({ name: "Montserrat Monastery" })).toBe(true);
+    expect(asked({ name: "Blue Mosque" })).toBe(false);
   });
 });
 
