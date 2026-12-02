@@ -8,6 +8,7 @@ import {
   HOST_TIPS_MAX,
   HOST_TIP_MAX,
   cleanGuestLink,
+  cleanPin,
   guestPath,
   hostSlug,
   hostWords,
@@ -174,5 +175,52 @@ describe("the planner, for a guest", () => {
     expect(HOST_PLACE_MAX + ", ".length + HOST_AREA_MAX).toBeLessThanOrEqual(STAY_NAME_MAX);
     expect(HOST_TIP_MAX).toBeLessThanOrEqual(MUST_DO_MAX_LENGTH);
     expect(HOST_TIPS_MAX).toBeLessThanOrEqual(MUST_DOS_MAX);
+  });
+});
+
+describe("the place on the map", () => {
+  it.each<[unknown, unknown, { lat: number; lng: number }]>([
+    [41.88913, 12.47021, { lat: 41.88913, lng: 12.47021 }],
+    ["41.889134567", "12.470212345", { lat: 41.88913, lng: 12.47021 }],
+    [-33.8568, 151.2153, { lat: -33.8568, lng: 151.2153 }],
+  ])("keeps a real point, to about a metre: %s, %s", (lat, lng, pin) => {
+    expect(cleanPin(lat, lng)).toEqual(pin);
+  });
+
+  it.each<[unknown, unknown]>([
+    [91, 0],
+    [0, 181],
+    ["", "12"],
+    ["abc", "12"],
+    [Number.NaN, 1],
+    [Number.POSITIVE_INFINITY, 0],
+    [undefined, 12],
+    [null, null],
+  ])("refuses %s, %s", (lat, lng) => {
+    expect(cleanPin(lat, lng)).toBeUndefined();
+  });
+
+  it("travels in the guest's link and on to the planner, beside the stay", () => {
+    const link = cleanGuestLink({ ...lucia, pin: { lat: 41.88913, lng: 12.47021 } });
+    expect(link?.pin).toEqual({ lat: 41.88913, lng: 12.47021 });
+    const guest = new URL(guestPath(link!), "https://example.test");
+    expect(guest.searchParams.get("la")).toBe("41.88913");
+    expect(guest.searchParams.get("lo")).toBe("12.47021");
+    const query = Object.fromEntries([...new Set(guest.searchParams.keys())].map((key) => [key, guest.searchParams.getAll(key)]));
+    const back = readGuestLink(query);
+    expect(back?.pin).toEqual({ lat: 41.88913, lng: 12.47021 });
+    const planner = new URL(plannerPath(back!), "https://example.test");
+    expect(planner.searchParams.get("stay")).toBe("Casa Lucia, Trastevere");
+    expect(planner.searchParams.get("stayLat")).toBe("41.88913");
+    expect(planner.searchParams.get("stayLng")).toBe("12.47021");
+  });
+
+  it("is left out of a link without one, and half a point or a wrong one is no pin", () => {
+    const plain = cleanGuestLink(lucia)!;
+    expect(plain).not.toHaveProperty("pin");
+    expect(guestPath(plain)).not.toMatch(/[?&](?:la|lo)=/);
+    expect(plannerPath(plain)).not.toMatch(/stayLat|stayLng/);
+    expect(readGuestLink({ s: "Casa Lucia", c: "Rome", la: "41.9" })?.pin).toBeUndefined();
+    expect(readGuestLink({ s: "Casa Lucia", c: "Rome", la: "95", lo: "12" })?.pin).toBeUndefined();
   });
 });

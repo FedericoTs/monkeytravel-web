@@ -104,3 +104,22 @@ describe("where they're staying, from a link", () => {
     expect(await stayFor("x".repeat(STAY_NAME_MAX + 30))).toHaveLength(STAY_NAME_MAX);
   });
 });
+
+const stayAtFor = async (sp: Record<string, string>) => {
+  const page = await NewTripPage({ params: Promise.resolve({ locale: "en" }), searchParams: Promise.resolve(sp) });
+  if (!isValidElement(page)) throw new Error("no element");
+  return (page.props as { prefilledTripShape: { stayAt: unknown } }).prefilledTripShape.stayAt;
+};
+
+describe("where the stay is, from a host's link", () => {
+  it("comes with the stay, to about a metre", async () => {
+    expect(await stayAtFor({ stay: "Casa Lucia", stayLat: "41.889134", stayLng: "12.470212" })).toEqual({ lat: 41.88913, lng: 12.47021 });
+  });
+
+  it("is nothing without a stay, or when it isn't a point on the map", async () => {
+    expect(await stayAtFor({ stayLat: "41.9", stayLng: "12.5" })).toBeNull();
+    expect(await stayAtFor({ stay: "Casa Lucia", stayLat: "95", stayLng: "12.5" })).toBeNull();
+    expect(await stayAtFor({ stay: "Casa Lucia", stayLat: "41.9" })).toBeNull();
+    expect(await stayAtFor({ stay: "Casa Lucia" })).toBeNull();
+  });
+});

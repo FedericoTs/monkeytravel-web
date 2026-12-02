@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/destinations/types";
 import NewTripWizard, { type PrefilledDestination, type PrefilledTripShape } from "./NewTripWizard";
 import { MAX_TRIP_DAYS, MUST_DOS_MAX, MUST_DO_MAX_LENGTH } from "@/lib/trips/request-limits";
 import { cleanStayName } from "@/lib/trips/stay";
+import { cleanPin } from "@/lib/hosts/guest-link";
 
 /**
  * Server-component shell for the /trips/new wizard.
@@ -39,6 +40,8 @@ type SearchParams = {
   must?: string | string[];
   month?: string | string[];
   stay?: string | string[];
+  stayLat?: string | string[];
+  stayLng?: string | string[];
 };
 
 /** First value of a possibly-repeated query param. */
@@ -98,8 +101,10 @@ function parseTripShape(sp: SearchParams): PrefilledTripShape {
 
   // Where they're staying, when the link says so: a host's link for their guests carries it.
   const stay = cleanStayName(one(sp.stay)) || null;
+  // And where it is, when the host found it on the map: then it is a placed stay, as one picked from the suggestions.
+  const stayAt = stay ? (cleanPin(one(sp.stayLat), one(sp.stayLng)) ?? null) : null;
 
-  return { days, budget, vibes, mustDos, month, stay };
+  return { days, budget, vibes, mustDos, month, stay, stayAt };
 }
 
 /**
