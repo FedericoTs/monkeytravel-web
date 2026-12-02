@@ -20,6 +20,7 @@ const LABELS: ContextLabels = {
   today: "Today's plan",
   tomorrow: "Tomorrow's plan",
   yourHighlights: "Highlights",
+  closedThatDay: "Closed on the day you planned",
 };
 
 const day = (n: number, stops: Array<[string, string]>) => ({
