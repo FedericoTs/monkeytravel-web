@@ -19,6 +19,7 @@
     "discard": "Manter original",
     "planElsewhere": "Planejar {place} para estas datas",
     "planRoute": "Planejar {route} para estas datas",
+    "planRouteDays": "Planejar {route}: {days} dias",
     "applied": "Aplicado",
     "updatedDay": "Dia {number} atualizado",
     "updatedDays": "Dias {days} atualizados",
