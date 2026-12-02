@@ -32,6 +32,8 @@ interface MoveToDaySheetProps {
   days: MoveToDayOption[];
   currentDayNumber: number;
   onPick: (dayNumber: number) => void;
+  /** The trip's dates the place is shut on (its closing note's): those days are marked, so an open one is picked. */
+  closedOn?: string[];
 }
 
 /** "Fri 12 Sep" in the viewer's locale. Noon avoids timezone date shifts. */
@@ -49,6 +51,7 @@ export default function MoveToDaySheet({
   days,
   currentDayNumber,
   onPick,
+  closedOn,
 }: MoveToDaySheetProps) {
   const t = useTranslations("trips");
   const locale = useLocale();
@@ -99,6 +102,11 @@ export default function MoveToDaySheet({
                     </span>
                     <span className="block text-xs text-slate-500">{meta}</span>
                   </span>
+                  {d.date && closedOn?.includes(d.date) && (
+                    <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
+                      {t("editActivity.moveSheetClosed")}
+                    </span>
+                  )}
                   {isCurrent && (
                     <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
                       {t("editActivity.currentDay")}

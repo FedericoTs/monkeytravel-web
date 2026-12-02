@@ -314,7 +314,8 @@
     "pickedBy": "Escolha de {name}",
     "closedOn": "Fechado {dates}",
     "closedMoreDays": "{count, plural, one {mais # dia} other {mais # dias}}",
-    "closedSource": "Horário oficial"
+    "closedSource": "Horário oficial",
+    "closedMove": "Mover para um dia aberto"
   },
   "trip": {
     "cards": "Cartões",
