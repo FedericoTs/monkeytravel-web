@@ -296,6 +296,51 @@ describe("withMustDos: on another day when its own has no room", () => {
     expect(withMustDos(tokyo(), ["Kinkaku-ji"], { added: [kinkakuji] }).added).toEqual([]);
   });
 
+  // Seen live: a sight answered for the last afternoon went in after that day's train home had left.
+  it("on a day with a ride, keeps to the hours spent there: before a ride away, after a ride in", () => {
+    const shop = { must_do: 1, day_number: 2, activity: { start_time: "18:30", duration_minutes: 120, name: "Ginza Six", type: "shopping", description: "", location: "Ginza", coordinates: { lat: 35.6696, lng: 139.764 } } };
+    // The last day's flight leaves at 17:00: not after it, but at the first day's free time nearest its own.
+    const leaving = withMustDos(tokyo(), ["Ginza Six"], { added: [shop] });
+    expect(leaving.added).toEqual(["Ginza Six"]);
+    expect(named(leaving.days)[1]).not.toContain("Ginza Six");
+    expect(named(leaving.days)[0]).toBe("1: 09:00 Senso-ji | 12:00 Monja Street Restaurant | 17:00 Ginza Six | 19:00 Omoide Yokocho");
+    // The train reaches Naples at 10:30 on day 4: not before it, but on a Naples day with room.
+    const early = { must_do: 1, day_number: 4, activity: { start_time: "06:30", duration_minutes: 60, name: "Naples Underground", type: "attraction", description: "", location: "", coordinates: { lat: 40.8508, lng: 14.256 } } };
+    const arriving = withMustDos(romeNaples(), ["Naples Underground"], { added: [early] });
+    expect(arriving.added).toEqual(["Naples Underground"]);
+    expect(named(arriving.days)[3]).toBe("4: 09:00 Train to Naples | 13:00 Spaccanapoli");
+    expect(named(arriving.days)[5]).toBe("6: 08:00 Naples Underground | 10:00 Archaeological Museum");
+  });
+
+  it("never makes way for one after the day's ride away", () => {
+    const full = [
+      {
+        day_number: 1,
+        date: "2026-12-03",
+        activities: [
+          at("14:00", "Ueno Park", 35.7148, 139.7967, { duration_minutes: 120 }),
+          at("16:00", "Akihabara Electric Town", 35.6984, 139.7731, { duration_minutes: 120 }),
+          at("18:00", "Kanda Matsuya", 35.6955, 139.7707, { type: "restaurant" }),
+          at("19:30", "Shibuya Sky", 35.6585, 139.7023, { duration_minutes: 120 }),
+          at("21:30", "Golden Gai", 35.6938, 139.7036, { duration_minutes: 120, type: "nightlife" }),
+        ],
+      },
+      {
+        day_number: 2,
+        date: "2026-12-04",
+        activities: [
+          at("09:00", "Meiji Jingu", 35.6764, 139.6993, { duration_minutes: 120 }),
+          at("11:00", "Takeshita Street", 35.6715, 139.705, { duration_minutes: 120 }),
+          at("13:00", "Afuri Harajuku", 35.67, 139.708, { duration_minutes: 60, type: "restaurant" }),
+          at("14:00", "Omotesando Hills", 35.6672, 139.7087, { duration_minutes: 60 }),
+          at("15:00", "Train home", 35.6812, 139.7671, { duration_minutes: 120, type: "transport" }),
+        ],
+      },
+    ];
+    const late = { must_do: 1, day_number: 2, activity: { start_time: "17:30", duration_minutes: 120, name: "Tokyo Skytree", type: "landmark", description: "", location: "Oshiage", coordinates: { lat: 35.7101, lng: 139.8107 } } };
+    expect(withMustDos(full, ["Skytree"], { added: [late] }).added).toEqual([]);
+  });
+
   it("never puts one in place of another the same answer put in, or of a stop asked for by name", () => {
     const two = withMustDos(romeNaples(), ["Pompeii", "Amalfi"], {
       added: [dayTrip(5, "Pompeii Archaeological Park", 40.7508, 14.4869), { ...dayTrip(5, "Amalfi Coast boat day", 40.634, 14.6027), must_do: 2 }],
