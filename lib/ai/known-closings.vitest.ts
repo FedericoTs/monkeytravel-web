@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { keepOffClosingDays, type Weekday } from "@/lib/ai/closing-days";
-import { KNOWN_CLOSINGS, hoursOn, knownClosingFor, saidShut, shutBy, withClosingNotes, withKnownClosings, type KnownClosing } from "@/lib/ai/known-closings";
+import {
+  KNOWN_CLOSINGS,
+  hoursOn,
+  knownClosingFor,
+  saidShut,
+  shutBy,
+  withClosingNotes,
+  withCurrentClosingNotes,
+  withKnownClosings,
+  type KnownClosing,
+} from "@/lib/ai/known-closings";
 import { keepInsideHours } from "@/lib/ai/visit-hours";
 
 const entry = (name: string, destination: string) => {
@@ -543,6 +553,48 @@ describe("closures said on the stop", () => {
   it("says nothing past the window the list was checked for", () => {
     const days = [on("2027-06-15", ["Louvre Museum"]), on("2027-06-16", [])];
     expect(withClosingNotes(days, "Paris")).toBe(days);
+  });
+});
+
+// A saved trip kept the notes it was made with: none when the list didn't hold its places yet, and dates it no longer
+// has once its dates or stops changed. Shown again, it says what the list says now.
+describe("closures on a saved trip shown again", () => {
+  const LOUVRE = "https://www.louvre.fr/en/visit/hours-admission";
+  const louvre = (closing?: { dates: string[]; source: string }) => ({
+    id: "a1",
+    name: "Louvre Museum",
+    type: "museum",
+    start_time: "10:00",
+    ...(closing ? { closing } : {}),
+  });
+  const on = (date: string, activities: object[] = []) => ({ date, activities });
+
+  it("notes a trip saved before the list held its places, keeping all the stop holds", () => {
+    // Monday 14 to Wednesday 16 December 2026: the Louvre shuts on Tuesdays.
+    const days = [on("2026-12-14", [louvre()]), on("2026-12-15"), on("2026-12-16")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toEqual({ ...louvre(), closing: { dates: ["2026-12-15"], source: LOUVRE } });
+  });
+
+  it("names the trip's dates as they are now, not the ones the note was written for", () => {
+    // The trip moved a week on: its note still named the Tuesday before.
+    const days = [on("2026-12-14", [louvre({ dates: ["2026-12-08"], source: LOUVRE })]), on("2026-12-15"), on("2026-12-16")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toHaveProperty("closing", { dates: ["2026-12-15"], source: LOUVRE });
+  });
+
+  it("drops the note once the trip has none of the place's closing days", () => {
+    // Wednesday 16 to Friday 18 December, with the note from the Tuesday it had.
+    const days = [on("2026-12-16", [louvre({ dates: ["2026-12-15"], source: LOUVRE })]), on("2026-12-17"), on("2026-12-18")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toEqual(louvre());
+  });
+
+  it("drops it past the window the list was checked for, where nothing is said", () => {
+    const days = [on("2027-06-15", [louvre({ dates: ["2026-12-15"], source: LOUVRE })]), on("2027-06-16")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toEqual(louvre());
+  });
+
+  it("gives the same days back when there is nothing to say or drop", () => {
+    const days = [on("2026-12-16", [louvre()]), on("2026-12-17"), on("2026-12-18")];
+    expect(withCurrentClosingNotes(days, "Paris")).toBe(days);
   });
 });
 

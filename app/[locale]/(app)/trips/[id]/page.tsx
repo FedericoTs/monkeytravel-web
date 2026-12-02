@@ -13,6 +13,8 @@ import TripDetailClient from "./TripDetailClient";
 import { computeTripDayState } from "@/lib/trip/live";
 import TripEngagementSection from "@/components/explore/TripEngagementSection";
 import { refreshTripItinerary } from "@/lib/places/refreshItineraryPhotos";
+import { withCurrentClosingNotes } from "@/lib/ai/known-closings";
+import { getTripDestination } from "@/lib/trips/destination";
 import { publicNameOrNull } from "@/lib/profile/public-name";
 import { TRIP_COLUMNS } from "@/lib/trips/columns";
 import { emailedInviteToken } from "@/lib/invites/emailed-invite";
@@ -120,11 +122,13 @@ export default async function TripDetailPage({
   // of truth, see lib/places/refreshItineraryPhotos.ts) need only the trip
   // and the viewer, so they go out in one round trip.
   const rawItinerary = (trip.itinerary as ItineraryDay[]) || [];
-  const [{ count: collaboratorCount, error: countError }, viewerRead, itinerary] = await Promise.all([
+  const [{ count: collaboratorCount, error: countError }, viewerRead, refreshed] = await Promise.all([
     supabase.from("trip_collaborators").select("*", { count: "exact", head: true }).eq("trip_id", id),
     supabase.from("users").select("display_name").eq("id", user.id).maybeSingle(),
     refreshTripItinerary(rawItinerary),
   ]);
+  // The closures its dates meet, from the list as it is now, not as it was when the trip was saved.
+  const itinerary = withCurrentClosingNotes(refreshed, getTripDestination(trip));
   // Without the count a group trip would show as a solo one, with no voting.
   if (countError) throw countError;
   const { data: viewerProfile } = logReadError("trip page: viewer name", viewerRead);

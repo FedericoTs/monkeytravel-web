@@ -2087,3 +2087,21 @@ export function withClosingNotes<D extends Day & { city?: string }>(days: D[], d
   });
   return changed ? out : days;
 }
+
+/**
+ * A saved trip's closures as the list says them now, for the trip shown again: the notes it was saved with are only
+ * those the list held then, for the dates and stops it had then. Each is set aside and `withClosingNotes` says them
+ * afresh. Pure: the days come back as they were when there is nothing to say or set aside.
+ */
+export function withCurrentClosingNotes<D extends Day & { city?: string }>(days: D[], destination: string): D[] {
+  const hasNote = (day: D) => (day.activities ?? []).some((stop) => "closing" in stop);
+  const bare = days.some(hasNote) ? days.map((day) => (hasNote(day) ? { ...day, activities: (day.activities ?? []).map(withoutNote) } : day)) : days;
+  return withClosingNotes(bare, destination);
+}
+
+function withoutNote<S extends Stop>(stop: S): S {
+  if (!("closing" in stop)) return stop;
+  const rest: S & { closing?: unknown } = { ...stop };
+  delete rest.closing;
+  return rest;
+}
