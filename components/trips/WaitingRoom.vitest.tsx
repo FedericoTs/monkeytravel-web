@@ -32,10 +32,10 @@ const TRIP: WaitingRoomTrip = {
   firstStop: "São Jorge Castle",
 };
 
-const show = (trip: Partial<WaitingRoomTrip> = {}, today = "2026-11-06", holdout = false) =>
+const show = (trip: Partial<WaitingRoomTrip> = {}, today = "2026-11-06") =>
   render(
     <NextIntlClientProvider locale="en" messages={{ common: enCommon }} timeZone="UTC">
-      <WaitingRoom trip={{ ...TRIP, ...trip }} today={today} holdout={holdout} />
+      <WaitingRoom trip={{ ...TRIP, ...trip }} today={today} />
     </NextIntlClientProvider>,
   );
 
@@ -125,14 +125,6 @@ describe("dates that are only a placeholder", () => {
   });
 });
 
-describe("the holdout", () => {
-  it("sees nothing, and is counted", () => {
-    show({}, "2026-11-06", true);
-    expect(screen.queryByTestId("waiting-room")).toBeNull();
-    expect(capture).toHaveBeenCalledWith("waiting_room_seen", { arm: "holdout", stage: "far", pencilled: false });
-  });
-});
-
 describe("what's recorded", () => {
   it("that it was seen, once, and at which stage", () => {
     const { rerender } = show({}, "2026-11-20");
@@ -141,7 +133,7 @@ describe("what's recorded", () => {
         <WaitingRoom trip={TRIP} today="2026-11-21" />
       </NextIntlClientProvider>,
     );
-    expect(capture.mock.calls).toEqual([["waiting_room_seen", { arm: "shown", stage: "weeks", pencilled: false }]]);
+    expect(capture.mock.calls).toEqual([["waiting_room_seen", { stage: "weeks", pencilled: false }]]);
   });
 
   it("the card's click", () => {

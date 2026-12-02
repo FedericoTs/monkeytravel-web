@@ -4,7 +4,7 @@
  * the check-in, the way to the airport or station) never counts. Read for the plan's log and for the evals.
  */
 
-import { JOURNEY, minutesOf } from "@/lib/ai/assistant/travel-times";
+import { heldToHours, JOURNEY, minutesOf } from "@/lib/ai/assistant/travel-times";
 import type { Arrival, Departure } from "@/lib/wizard/answers";
 import type { Activity, ItineraryDay, TripCreationParams } from "@/types";
 
@@ -54,4 +54,52 @@ export function travelDaysFit(
       ).length
     : 0;
   return { ...(arrival ? { arrival: arrival.when } : {}), ...(departure ? { departure: departure.when } : {}), early, late };
+}
+
+/** The plan held to when they arrive and leave, and what that did to it, by stop name. */
+export interface TravelDaysHeld {
+  days: ItineraryDay[];
+  moved: string[];
+  shortened: string[];
+  left: string[];
+}
+
+/**
+ * The plan held to when they arrive and leave, in code: told in words, the model still often planned the first day
+ * before they get there, or the last after they're gone. The arrival day's
+ * stops before they can be there move to the first gap after it or come out; the leaving day's that run past when
+ * they must be gone end then or come out (lib/ai/assistant/travel-times.ts heldToHours); the journey keeps its time.
+ * A day that already fits is the same day. Null when neither was asked. Pure.
+ */
+export function fitTravelDays(
+  days: ItineraryDay[],
+  { arrival, departure }: Pick<TripCreationParams, "arrival" | "departure">
+): TravelDaysHeld | null {
+  if (!arrival && !departure) return null;
+  const held: TravelDaysHeld = { days, moved: [], shortened: [], left: [] };
+  held.days = days.map((day) => {
+    const arrives = arrival && day.date === arrival.date ? arrival : undefined;
+    const leaves = departure && day.date === departure.date ? departure : undefined;
+    const outside = arrives || leaves ? travelDaysFit([day], { arrival: arrives, departure: leaves }) : null;
+    if (!outside || outside.early + outside.late === 0) return day;
+    const from = arrives ? ARRIVAL_FROM[arrives.when] : undefined;
+    const until = leaves ? DEPARTURE_BY[leaves.when] : undefined;
+    const before = (day.activities ?? []).filter((a) => !isJourney(a));
+    const activities = heldToHours(day.activities ?? [], { from, until, journey: from !== undefined && until !== undefined && until < from });
+    const kept = new Map(activities.map((a) => [a.name, a]));
+    for (const a of before) {
+      const now = kept.get(a.name);
+      if (!now) held.left.push(a.name);
+      else if (now.start_time !== a.start_time) held.moved.push(a.name);
+      else if (now.duration_minutes !== a.duration_minutes) held.shortened.push(a.name);
+    }
+    return { ...day, activities };
+  });
+  return held;
+}
+
+/** What holding the plan changed, for the plan's log: counts of stops moved, shortened and left out; none when nothing. */
+export function travelHeldLog(held: TravelDaysHeld | null): { held?: { moved: number; shortened: number; left: number } } {
+  if (!held || held.moved.length + held.shortened.length + held.left.length === 0) return {};
+  return { held: { moved: held.moved.length, shortened: held.shortened.length, left: held.left.length } };
 }

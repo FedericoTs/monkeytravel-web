@@ -21,8 +21,22 @@ describe("routeOfferAsk", () => {
     expect(routeOfferAsk(state({ endDate: "2027-01-30" }))).toEqual({ place: "Thailand", days: 21 });
   });
 
-  it("asks nothing for a picked place, a route already, a refused destination or multi-city switched off", () => {
-    expect(routeOfferAsk(state({ picked: true }))).toBeNull();
+  // A place picked from the suggestions is a city as a rule, but a region picked as one place ("North Island, New
+  // Zealand", 14 days) moved base with no ride between: at a longer stay it is asked about too, and the question
+  // answers a city alone (no offer).
+  it("asks for a picked place only from eight days, up to one place's length", () => {
+    const picked = (endDate: string) => routeOfferAsk(state({ picked: true, destination: "North Island, New Zealand", endDate }));
+    expect(picked("2027-01-16")).toBeNull();
+    expect(picked("2027-01-17")).toEqual({ place: "North Island, New Zealand", days: 8 });
+    expect(picked("2027-01-23")).toEqual({ place: "North Island, New Zealand", days: 14 });
+    // Still never for a route already, a refused destination, or multi-city off.
+    expect(routeOfferAsk(state({ picked: true, multiCityMode: true }))).toBeNull();
+    expect(routeOfferAsk(state({ picked: true, destinationProblem: "tooShort" }))).toBeNull();
+    expect(routeOfferAsk(state({ picked: true, enabled: false }))).toBeNull();
+  });
+
+  it("asks nothing for a short stay at a picked place, a route already, a refused destination or multi-city switched off", () => {
+    expect(routeOfferAsk(state({ picked: true, endDate: "2027-01-16" }))).toBeNull();
     expect(routeOfferAsk(state({ multiCityMode: true }))).toBeNull();
     expect(routeOfferAsk(state({ destinationProblem: "tooShort" }))).toBeNull();
     expect(routeOfferAsk(state({ enabled: false }))).toBeNull();
@@ -45,6 +59,7 @@ describe("routePlace", () => {
     expect(place()).toBe("Viet Nam");
   });
 
+  // A picked place's dates keep one place's limit: its route is only an offer.
   it("is none for a picked place, a route already, a refused destination, an empty field or multi-city off", () => {
     expect(place({ picked: true })).toBeNull();
     expect(place({ multiCityMode: true })).toBeNull();

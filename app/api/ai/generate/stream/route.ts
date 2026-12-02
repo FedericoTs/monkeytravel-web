@@ -51,7 +51,7 @@ import { withoutLongClosures } from "@/lib/ai/long-closures";
 import { askedByName, keepMustDos } from "@/lib/ai/must-dos";
 import { keepNamesInOneScript } from "@/lib/ai/one-script-names";
 import { tripSpanDays } from "@/lib/dates/iso-date";
-import { travelDaysFit } from "@/lib/ai/travel-days";
+import { fitTravelDays, travelDaysFit, travelHeldLog } from "@/lib/ai/travel-days";
 import { isModelOutOfCredit, MODEL_OUTAGE_MESSAGE } from "@/lib/ai/model-outage";
 
 // Allow the function to run long enough for slow generations. Vercel
@@ -510,6 +510,10 @@ export async function POST(request: NextRequest) {
       }
       // 5c. Every price in one currency, a plan written in parts or cached included.
       finalItinerary = await inPlanCurrency(finalItinerary);
+      // 5d. Held to when they arrive and leave (lib/ai/travel-days.ts), after the model's own fit is measured.
+      const travelDays = travelDaysFit(finalItinerary.days, params);
+      const travelHeld = fitTravelDays(finalItinerary.days, params);
+      if (travelHeld) finalItinerary = { ...finalItinerary, days: travelHeld.days };
 
       // 6b. Cache write — only when we actually generated fresh.
       // Backpacker + classic each have their own cache pool (Tier 1.2
@@ -575,7 +579,7 @@ export async function POST(request: NextRequest) {
                 // Must-dos the plan held nowhere, and how many of them went in.
                 ...(mustDosIn.missing > 0 ? { must_dos: { missing: mustDosIn.missing, added: mustDosIn.added } } : {}),
                 // When they arrive and leave, and the stops planned before they're there or after they've gone.
-                ...(params.arrival || params.departure ? { travel_days: travelDaysFit(sanitized.days, params) } : {}),
+                ...(travelDays ? { travel_days: { ...travelDays, ...travelHeldLog(travelHeld) } } : {}),
                 ...(namesIn.glued > 0 ? { names: { glued: namesIn.glued, renamed: namesIn.renamed } } : {}),
                 ...(longClosed.removed > 0 ? { long_closures_removed: longClosed.removed } : {}),
                 // Stops on a day they're shut, before and after the days were ordered, and stops moved on their own.

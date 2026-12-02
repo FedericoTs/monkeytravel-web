@@ -30,19 +30,17 @@ function stageCard(trip: WaitingRoomTrip, stage: WaitingStage, t: ReturnType<typ
   return { label: t("whileYouWait"), lines: trip.highlights, cta: t("lookThrough"), href: `/trips/${trip.id}` };
 }
 
-export default function WaitingRoom({ trip, today, holdout = false }: { trip: WaitingRoomTrip; today: string; holdout?: boolean }) {
+export default function WaitingRoom({ trip, today }: { trip: WaitingRoomTrip; today: string }) {
   const t = useTranslations("common.waitingRoom");
   const locale = useLocale();
   const daysToGo = dayDiff(today, trip.startDate);
   const stage = waitingStage(daysToGo);
 
   useEffect(() => {
-    void capture("waiting_room_seen", { arm: holdout ? "holdout" : "shown", stage, pencilled: trip.pencilled });
+    void capture("waiting_room_seen", { stage, pencilled: trip.pencilled });
     // Once a visit, however the page's clock moves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  if (holdout) return null;
 
   const card = trip.pencilled
     ? { label: t("datesLabel"), lines: [t("datesNote")], cta: t("setDates"), href: `/trips/${trip.id}` }

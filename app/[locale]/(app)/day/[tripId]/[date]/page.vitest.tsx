@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { randomBytes } from "crypto";
 import { renderToStaticMarkup } from "react-dom/server";
-import { fakeSupabase } from "@/tests/fake-supabase";
+import { fakeSupabase, type FakeQuery } from "@/tests/fake-supabase";
 import { signDayLink, verifyDayLink } from "@/lib/trips/day-link";
 
 /**
@@ -17,7 +17,12 @@ const SECRET = randomBytes(32).toString("hex");
 const TRIP = "11111111-2222-4333-8444-555555555555";
 let trip: Record<string, unknown> | null;
 let signedIn: boolean;
-const db = () => fakeSupabase(() => ({ data: trip, error: null })).client;
+/** The row as a read naming its columns gets it: only those columns. */
+const asRead = (q: FakeQuery) =>
+  trip && q.columns ? Object.fromEntries(q.columns.split(",").map((c) => c.trim()).filter((c) => c in trip!).map((c) => [c, trip![c]])) : trip;
+const db = () => fakeSupabase((q) => ({ data: asRead(q), error: null })).client;
+/** The stops the page drew a card for. */
+const cards: unknown[] = [];
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => db() }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -33,7 +38,12 @@ vi.mock("next-intl/server", () => ({
     values ? `${key} ${JSON.stringify(values)}` : key,
   getFormatter: async () => ({ dateTime: () => "Monday" }),
 }));
-vi.mock("@/components/ActivityCard", () => ({ default: () => null }));
+vi.mock("@/components/ActivityCard", () => ({
+  default: ({ activity }: { activity: unknown }) => {
+    cards.push(activity);
+    return null;
+  },
+}));
 vi.mock("@/components/trip/DayRouteLink", () => ({ DayRouteLink: () => null }));
 vi.mock("@/components/trip/SendDayToGroup", () => ({ default: () => null }));
 
@@ -77,6 +87,7 @@ beforeEach(() => {
   vi.setSystemTime(Date.UTC(2026, 10, 16, 20));
   trip = tripOf("2026-11-15", "2026-11-18", 4);
   signedIn = false;
+  cards.length = 0;
 });
 
 afterEach(() => {
@@ -180,5 +191,44 @@ describe("the words in every language", () => {
     expect(words.headingOf).toContain("{day}");
     expect(words.headingOf).toContain("{total}");
     expect(words.days?.trim()).toBeTruthy();
+  });
+});
+
+// A trip saved before the list of closing days held its places said nothing of them on the day they are shut.
+describe("the closures on the day", () => {
+  it("are said from the list as it is now, for the place the trip is in", async () => {
+    // Monday 14 and Tuesday 15 December 2026, in Paris whatever the trip is called: the Louvre shuts on Tuesdays.
+    trip = {
+      title: "Our winter break",
+      start_date: "2026-12-14",
+      end_date: "2026-12-15",
+      itinerary: [
+        { day_number: 1, date: "2026-12-14", activities: [stop("Canal Saint-Martin walk")] },
+        { day_number: 2, date: "2026-12-15", activities: [{ ...stop("Louvre Museum"), type: "museum" }] },
+      ],
+      trip_meta: { destination: "Paris" },
+      budget: null,
+    };
+    await page("2026-12-15");
+    expect(cards).toEqual([
+      { ...stop("Louvre Museum"), type: "museum", closing: { dates: ["2026-12-15"], source: "https://www.louvre.fr/en/visit/hours-admission" } },
+    ]);
+  });
+
+  it("finds the place by the day's own city on a trip through several", async () => {
+    // Rome on Monday 14, Paris on Tuesday 15 December 2026.
+    trip = {
+      title: "Our grand tour",
+      start_date: "2026-12-14",
+      end_date: "2026-12-15",
+      itinerary: [
+        { day_number: 1, date: "2026-12-14", city: "Rome", activities: [stop("Trevi Fountain")] },
+        { day_number: 2, date: "2026-12-15", city: "Paris", activities: [{ ...stop("Louvre Museum"), type: "museum" }] },
+      ],
+      trip_meta: {},
+      budget: null,
+    };
+    await page("2026-12-15");
+    expect(cards[0]).toHaveProperty("closing", { dates: ["2026-12-15"], source: "https://www.louvre.fr/en/visit/hours-admission" });
   });
 });

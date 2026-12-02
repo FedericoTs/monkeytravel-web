@@ -202,12 +202,37 @@ const startOf = (a: Activity) => minutesOf(a.start_time);
 const byStart = (a: Activity, b: Activity) => (startOf(a) || 0) - (startOf(b) || 0);
 
 /**
+ * A day's activities held to the hours around its travel, in minutes of the day: what starts before `from` moves to
+ * the first gap after it, as a ride's arrival day does (by the evening, a sight in the daytime, a meal within its hour
+ * and a half), or comes out; on a day that goes from one place to another (`journey`), what falls during the ride
+ * does the same; what runs past `until` ends then when an hour of it, and half, is left, or comes out. The travel
+ * itself keeps its time. Pure; the plan's arrival and leaving days use it too (lib/ai/travel-days.ts).
+ */
+export function heldToHours(activities: Activity[], { from, until, journey = false }: { from?: number; until?: number; journey?: boolean }): Activity[] {
+  const travel = activities.filter(isTravel);
+  let rest = activities.filter((a) => !isTravel(a));
+  if (from !== undefined) {
+    // The travel stands in as a ride: from midnight, or on a journey day from when they set off.
+    const setOff = journey && until !== undefined ? until : 0;
+    const ride = { name: "", start_time: formatMinutesToTime(setOff), duration_minutes: Math.max(0, from - setOff - RIDE_BUFFER) } as Activity;
+    rest = arrivalDay(ride, rest, { daytime: true }).activities.filter((a) => a !== ride);
+  }
+  if (until !== undefined && !journey) {
+    rest = rest.flatMap((a) => {
+      const start = startOf(a);
+      const length = a.duration_minutes || 60;
+      if (Number.isNaN(start) || start + length <= until + TRAVEL_SLACK) return [a];
+      const room = Math.floor((until - start) / 5) * 5;
+      return room >= Math.max(SHORTEST_CUT, length / 2) ? [{ ...a, duration_minutes: room }] : [];
+    });
+  }
+  return [...travel, ...rest].sort(byStart);
+}
+
+/**
  * The edited days held to the times the traveller gave, in code rather than by asking again (the second try left
- * them outside more often than not). What starts before they can be there moves to the first gap after it, as a
- * ride's arrival day does (by the evening, a sight in the daytime, a meal within its hour and a half), or comes out;
- * on a day that goes from one place to another, what falls during the ride does the same; what runs past when they
- * must set off ends then when an hour of it is left, or comes out. The travel itself keeps its time. Days without a
- * time, or that already fit, are as they were; `fits` says what changed, for the reply.
+ * them outside more often than not), with heldToHours. Days without a time, or that already fit, are as they were;
+ * `fits` says what changed, for the reply.
  */
 export function fitTravelTimes<E extends Pick<DayEdit, "day_number" | "activities">>(
   edits: E[],
@@ -221,24 +246,9 @@ export function fitTravelTimes<E extends Pick<DayEdit, "day_number" | "activitie
     const margin = TRAVEL_MARGIN[t.by ?? ""] ?? TRAVEL_MARGIN.flight;
     const from = t.arrives ? minutesOf(t.arrives) + margin.after : 0;
     const until = t.leaves ? minutesOf(t.leaves) - margin.before : 24 * 60;
-    const travel = e.activities.filter(isTravel);
-    let rest = e.activities.filter((a) => !isTravel(a));
-    const before = new Map(rest.map((a) => [a, a.start_time]));
-    if (t.arrives) {
-      // The travel stands in as a ride: from midnight, or on a journey day from when they set off.
-      const setOff = outside.journey ? until : 0;
-      const ride = { name: "", start_time: formatMinutesToTime(setOff), duration_minutes: Math.max(0, from - setOff - RIDE_BUFFER) } as Activity;
-      rest = arrivalDay(ride, rest, { daytime: true }).activities.filter((a) => a !== ride);
-    }
-    if (t.leaves && !outside.journey) {
-      rest = rest.flatMap((a) => {
-        const start = startOf(a);
-        const length = a.duration_minutes || 60;
-        if (Number.isNaN(start) || start + length <= until + TRAVEL_SLACK) return [a];
-        const room = Math.floor((until - start) / 5) * 5;
-        return room >= Math.max(SHORTEST_CUT, length / 2) ? [{ ...a, duration_minutes: room }] : [];
-      });
-    }
+    const before = new Map(e.activities.filter((a) => !isTravel(a)).map((a) => [a, a.start_time]));
+    const activities = heldToHours(e.activities, { from: t.arrives ? from : undefined, until: t.leaves ? until : undefined, journey: !!outside.journey });
+    const rest = activities.filter((a) => !isTravel(a));
     const kept = new Map(rest.map((a) => [a.name, a]));
     const fit: TravelTimesFit = {
       day: e.day_number,
@@ -258,7 +268,7 @@ export function fitTravelTimes<E extends Pick<DayEdit, "day_number" | "activitie
       else if (now.duration_minutes !== a.duration_minutes) fit.shortened.push(a.name);
     }
     fits.push(fit);
-    return { ...e, activities: [...travel, ...rest].sort(byStart) };
+    return { ...e, activities };
   });
   return { edits: fitted, fits };
 }

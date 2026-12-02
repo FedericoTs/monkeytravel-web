@@ -43,7 +43,7 @@ interface TripsPageClientProps {
    */
   serverToday?: string;
   /** The trip the home is about, when there is one (lib/trips/waiting-room.ts). */
-  waitingRoom?: { trip: WaitingRoomTrip; holdout: boolean } | null;
+  waitingRoom?: { trip: WaitingRoomTrip } | null;
 }
 
 type SortOption = "newest" | "oldest" | "upcoming" | "alphabetical";
@@ -441,7 +441,7 @@ export default function TripsPageClient({ trips, sharedTrips = [], displayName, 
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
-        {waitingRoom && today && <WaitingRoom trip={waitingRoom.trip} holdout={waitingRoom.holdout} today={today} />}
+        {waitingRoom && today && <WaitingRoom trip={waitingRoom.trip} today={today} />}
 
         {/* Stats Cards */}
         {activeTrips.length > 0 && (
