@@ -219,6 +219,7 @@ const ctxFor = (slot: string) =>
     dayOne: contextLabels.dayOne,
     today: contextLabels.today,
     yourHighlights: contextLabels.yourHighlights,
+    closedThatDay: contextLabels.closedThatDay,
   });
 
 const REMINDER_SLOTS = [

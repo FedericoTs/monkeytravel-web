@@ -86,6 +86,8 @@
  * on this product.
  */
 
+import { withClosingNotes, type ClosingNote } from "@/lib/ai/known-closings";
+
 /**
  * The only slots whose blocks can render a forecast.
  *
@@ -126,6 +128,7 @@ export interface ContextLabels {
   today: string;
   tomorrow: string;
   yourHighlights: string;
+  closedThatDay: string;
 }
 
 /**
@@ -157,6 +160,12 @@ export interface TripContextSource {
   day1?: unknown;
   /** The whole `trips.itinerary`, for the cities the highlights come from. */
   itinerary?: unknown;
+  /**
+   * The stops the trip has on a day their official page says they're shut, as
+   * `shutStopItems` lists them, the date already formatted by the caller like
+   * the forecast line, so this module stays free of next-intl.
+   */
+  shutStops?: unknown;
 }
 
 // Length caps. An email is skim-read on a phone; these keep a block to a
@@ -387,6 +396,54 @@ function dayActivities(day: unknown, limit: number): ContextItem[] {
   return out;
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object";
+
+/**
+ * The stops a trip has on a day their official page says they're shut, from
+ * the checked list of closing days (lib/ai/known-closings.ts) as it is now:
+ * a trip saved before the list held its places is covered too. In plan order,
+ * each place once, with the date of its first such day as `formatDate` writes
+ * it.
+ */
+export function shutStopItems(itinerary: unknown, destination: string, formatDate: (date: string) => string): ContextItem[] {
+  if (!Array.isArray(itinerary)) return [];
+  const days = itinerary.filter(isRecord).map((day) => ({
+    date: typeof day.date === "string" ? day.date : undefined,
+    city: typeof day.city === "string" ? day.city : undefined,
+    activities: (Array.isArray(day.activities) ? day.activities : []).filter(isRecord).map((stop) => ({
+      name: typeof stop.name === "string" ? stop.name : undefined,
+      type: typeof stop.type === "string" ? stop.type : undefined,
+    })),
+  }));
+  const items: ContextItem[] = [];
+  const named = new Set<string>();
+  for (const day of withClosingNotes(days, destination)) {
+    for (const stop of day.activities) {
+      const closing = (stop as { closing?: ClosingNote }).closing;
+      const text = str(stop.name, MAX_ITEM);
+      if (!text || !day.date || !closing?.dates.includes(day.date) || named.has(text)) continue;
+      named.add(text);
+      const meta = str(formatDate(day.date), MAX_META);
+      items.push(meta ? { text, meta } : { text });
+    }
+  }
+  return items;
+}
+
+/** Lines already made, as `shutStopItems` makes them: each kept to the caps. */
+function madeItems(value: unknown, limit: number): ContextItem[] {
+  if (!Array.isArray(value)) return [];
+  const out: ContextItem[] = [];
+  for (const raw of value.filter(isRecord)) {
+    const text = str(raw.text, MAX_ITEM);
+    if (!text) continue;
+    const meta = str(raw.meta, MAX_META);
+    out.push(meta ? { text, meta } : { text });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 /** Drop blocks that ended up with nothing to show, then cap the count. */
 function compact(blocks: Array<ContextBlock | null>): ContextBlock[] {
   return blocks
@@ -404,9 +461,16 @@ function compact(blocks: Array<ContextBlock | null>): ContextBlock[] {
  * at that exact moment, not a generic "about your trip" box.
  *
  *   pack_early_14d   weather + what to pack   — the packing email
- *   visa_check_7d    what you're going for    — motivation, not logistics
- *   weather_3d       the weather note         — the email is literally this
- *   confirm_1d       day one                  — what you land into
+ *   visa_check_7d    shut that day, then what you're going for
+ *                                            — motivation, not logistics,
+ *                                              after the one thing to change
+ *   weather_3d       the weather note, then shut that day
+ *                                            — the email is literally the first
+ *   confirm_1d       day one, then shut that day
+ *                                            — what you land into
+ *
+ * "Shut that day" names the stops planned on a day their official page says
+ * they're shut, while there is still time to move them.
  *   morning_of       today's plan, tomorrow's — same day, different framing;
  *                                              the day-2 digest is due the same
  *                                              morning and yields to this email
@@ -424,6 +488,7 @@ export function buildContextBlocks(
   // Deliberately reads forecastLine, NOT weatherNote. The latter is invented;
   // see the header.
   const forecast = str(src.forecastLine, MAX_NOTE);
+  const shut: ContextBlock = { label: labels.closedThatDay, items: madeItems(src.shutStops, MAX_LIST_ITEMS) };
 
   switch (slot) {
     case "pack_early_14d":
@@ -445,23 +510,16 @@ export function buildContextBlocks(
       ]);
 
     case "visa_check_7d":
-      return compact([
-        {
-          label: labels.goingFor,
-          items: highlightsAcrossCities(src.highlights, src.itinerary, MAX_LIST_ITEMS),
-        },
-      ]);
+      return compact([shut, { label: labels.goingFor, items: highlightsAcrossCities(src.highlights, src.itinerary, MAX_LIST_ITEMS) }]);
 
     case "weather_3d":
       // This slot's entire reason to exist. With a real forecast it can now
       // answer the question its copy asks; without one it renders bare rather
       // than inventing an answer.
-      return compact([forecast ? { label: labels.weather, note: forecast } : null]);
+      return compact([forecast ? { label: labels.weather, note: forecast } : null, shut]);
 
     case "confirm_1d":
-      return compact([
-        { label: labels.dayOne, items: dayActivities(src.day1, MAX_LIST_ITEMS) },
-      ]);
+      return compact([{ label: labels.dayOne, items: dayActivities(src.day1, MAX_LIST_ITEMS) }, shut]);
 
     case "morning_of":
       return compact([

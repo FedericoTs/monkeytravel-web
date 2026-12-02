@@ -84,6 +84,9 @@ export type TripEmailRow = {
   shared_at: string | null;
   // The dates the planner pencilled in, if it did (lib/trips/pencilled-dates.ts).
   dates_pencilled: unknown;
+  // Where the trip goes (trip_meta.destination): the closing days of its
+  // places are looked up by it.
+  trip_destination?: string | null;
 };
 
 export type SlotRow = {
