@@ -660,6 +660,10 @@
     "local-recommendations-for-guests": {
       "title": "Welcome book Airbnb: consigli per gli ospiti e un esempio",
       "description": "Cosa scrivere nel welcome book: cinque posti vicini, mandati dove gli ospiti Airbnb leggono. Strumenti, prezzi e un esempio completo di pagina."
+    },
+    "qr-codes-for-guests": {
+      "title": "Codici QR per Airbnb e B&B: wifi, manuale e cosa fare",
+      "description": "Quali codici QR stampare per ospiti Airbnb e B&B, tutti gratis: cartello wifi, manuale della casa, cosa fare. In più: codici che scadono e recensioni."
     }
   }
 }

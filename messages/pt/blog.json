@@ -660,6 +660,10 @@
     "local-recommendations-for-guests": {
       "title": "Manual do hóspede: modelo com dicas locais para Airbnb",
       "description": "Dicas locais para o manual do hóspede do Airbnb: cinco lugares perto, enviados onde o hóspede lê. Ferramentas, preços e um modelo de página pronto."
+    },
+    "qr-codes-for-guests": {
+      "title": "QR codes no Airbnb: wi-fi, manual do hóspede e o que fazer",
+      "description": "Quais QR codes colocar para hóspedes do Airbnb e como fazer cada um grátis: wi-fi, manual do hóspede, o que fazer. E mais: os que expiram e avaliações."
     }
   }
 }
