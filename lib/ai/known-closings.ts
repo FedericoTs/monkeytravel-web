@@ -1292,6 +1292,17 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     hours: [{ from: "01-01", to: "12-31", open: "10:00", close: "20:00" }],
     source: "https://www.bacc.or.th/en/plan-your-visit",
   },
+  {
+    // Wednesday to Sunday. Its December 2026 calendar also shuts it on 16 December (Queen Sirikit's royal cremation)
+    // and opens only the Buddhaisawan Chapel on 28, 29 and 31 December; the chapel isn't held to the museum's days.
+    // Its later months' calendars weren't out on 2 December.
+    names: /\bbangkok national museum\b|\bnational museum,? bangkok\b|\bnational museum of bangkok\b|\bmuseo nacional de bangkok\b|\bmuseo nazionale di bangkok\b|\bmuseu nacional de bang(?:kok|uecoque)\b|พิพิธภัณฑสถานแห่งชาติ\s*พระนคร/i,
+    notNames: /\bbuddhaisawan\b/i,
+    city: BANGKOK,
+    rules: [{ weekly: ["Monday", "Tuesday"] }, day("2026-12-16"), day("2026-12-31")],
+    hours: [{ from: "01-01", to: "12-31", open: "08:30", close: "16:00" }],
+    source: "https://www.finearts.go.th/museumbangkok/view/67198",
+  },
   // Rome
   {
     // The basilica, not the square in front of it.

@@ -1142,6 +1142,19 @@ describe("Hanoi's national museums and N Seoul Tower", () => {
     expect(knownClosingFor("Namsan Park", "Seoul")).not.toBe(tower);
   });
 
+  it("knows the Bangkok National Museum: shut Mondays and Tuesdays, for the royal cremation and on New Year's Eve", () => {
+    const museum = knownClosingFor("Bangkok National Museum", "Bangkok")!;
+    expect(museum.source).toBe("https://www.finearts.go.th/museumbangkok/view/67198");
+    expect(knownClosingFor("National Museum Bangkok", "Bangkok")).toBe(museum);
+    // Monday 14, Tuesday 15, Wednesday 16 (the cremation) and Thursday 31 December 2026.
+    for (const date of ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-31"]) expect(saidShut(museum, date), date).toBe(true);
+    expect(saidShut(museum, "2026-12-17")).toBe(false);
+    expect(hoursOn(museum, "2026-12-17")).toEqual({ open: 510, close: 960 });
+    // Another of the city's national museums, and the chapel that opens on the museum's shut days.
+    expect(knownClosingFor("National Museum of Royal Barges", "Bangkok")).not.toBe(museum);
+    expect(knownClosingFor("Buddhaisawan Chapel, Bangkok National Museum", "Bangkok")).not.toBe(museum);
+  });
+
   it("knows Madrid's Retiro written with the article apart, as plans do", () => {
     expect(knownClosingFor("Parque de El Retiro", "Madrid")).toBe(knownClosingFor("Parque del Retiro", "Madrid"));
     expect(knownClosingFor("Parque de El Retiro", "Madrid")).toBeDefined();
