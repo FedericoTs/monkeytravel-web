@@ -135,6 +135,27 @@ export function tellsWhereTheyStay(message: string): boolean {
 // A clock time: "23:00", "21h30", "3pm", "2 p.m.", "las 23 horas", "alle 14", "às 9h".
 export const TELLS_TIME = /(?<![\p{L}\p{N}])(?:\d{1,2}[:.h]\d{2}|\d{1,2}\s*[ap]\.?m\.?(?![\p{L}])|(?:las|alle|às|as)\s+\d{1,2}(?![\p{N}]))/iu;
 
+// TELLS_TIME's forms, each part captured: "17:30" or "5.30 pm"; "5pm"; "alle 17" (a price such as "15.000" isn't one).
+const CLOCK =
+  /(?<![\p{L}\p{N}])(?:(\d{1,2})[:.h](\d{2})(?![\p{N}])(?:\s*([ap])\.?m\.?(?![\p{L}]))?|(\d{1,2})\s*([ap])\.?m\.?(?![\p{L}])|(?:las|alle|às|as)\s+(\d{1,2})(?![\p{N}:.h]))/giu;
+
+/** The clock times a message gives, as "HH:MM", each once, in the order given: "5:30 pm" is "17:30", "alle 15" "15:00". */
+export function toldClockTimes(message: string): string[] {
+  const times: string[] = [];
+  for (const m of message.matchAll(CLOCK)) {
+    let hours = Number(m[1] ?? m[4] ?? m[6]);
+    const minutes = Number(m[2] ?? 0);
+    const half = m[3] ?? m[5];
+    if (half) {
+      if (hours < 1 || hours > 12) continue;
+      hours = (hours % 12) + (half.toLowerCase() === "p" ? 12 : 0);
+    }
+    if (hours > 23 || minutes > 59) continue;
+    times.push(`${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`);
+  }
+  return [...new Set(times)];
+}
+
 // Asking for something to be added: "add", "include", "agrega", "aggiungi",
 // and the polite forms many travellers write: "adicione", "coloque", "añada".
 const ADD_ASK =

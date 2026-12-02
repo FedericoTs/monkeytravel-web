@@ -1169,9 +1169,20 @@ describe("assistTrip on a day with a fixed plan", () => {
     expect(out.reply).toBe("Here's Day 2 with the tile museum. (The fixed plan on Day 2 stays as you set it: Flight to Lisbon.)");
   });
 
-  it("changes nothing, and says why, when only the fixed plan was to move", async () => {
-    generateContent.mockResolvedValue(dayTwo("I've moved your flight to 18:00.", [["Bolhão market", "09:00"], ["Flight to Lisbon", "18:00"]]));
+  // Their own words move their own fixed plan: a family asked three times to set their check-in to 15:00, and each
+  // reply said it was done while the plan kept the old time.
+  it("moves the fixed plan when they name it and give it a time, still fixed", async () => {
+    generateContent.mockResolvedValue(dayTwo("Here's Day 2 with your flight at 18:00.", [["Bolhão market", "09:00"], ["Flight to Lisbon", "18:00"]]));
     const out = await run({ ...ask, message: "move my flight to 18:00" });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(named(out)).toEqual([["Bolhão market 09:00", "Flight to Lisbon 18:00"]]);
+    expect(out.edits[0].activities[1]).toMatchObject({ id: "anchor-f1", anchor_id: "f1", locked: true, start_time: "18:00" });
+    expect(out.reply).toBe("Here's Day 2 with your flight at 18:00.");
+  });
+
+  it("changes nothing, and says why, when only the fixed plan was to move and they gave no time", async () => {
+    generateContent.mockResolvedValue(dayTwo("I've moved your flight to 18:00.", [["Bolhão market", "09:00"], ["Flight to Lisbon", "18:00"]]));
+    const out = await run({ ...ask, message: "move my flight later in the day" });
     expect(out.edits).toEqual([]);
     expect(out.reply).toMatch(/^Day 2 has a fixed plan you set \(Flight to Lisbon\), so I left it as it is/);
   });

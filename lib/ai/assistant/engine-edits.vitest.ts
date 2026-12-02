@@ -173,6 +173,42 @@ describe("validateEdits", () => {
       expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"] }]);
     });
 
+    // A family asked three times to set their check-in, a fixed plan of their own, to 15:00. Each time it was put
+    // back at its old time while the reply said it was done. Their own words move their own plan.
+    describe("when the traveller gives it a new time", () => {
+      const told = (message: string, activities: unknown[], days = withFlight()) =>
+        validateEdits(days, { edits: [{ day_number: 2, activities }], tripLength: null }, "EUR", false, message);
+
+      it("moves the fixed plan the message names to the time it gives, still fixed", () => {
+        const out = told("Our flight to Lisbon is at 5:30 pm, not 15:00", [at("Tile museum", "10:00"), at("Flight to Lisbon", "17:30")]);
+        expect(shown(out)).toEqual([["Tile museum 10:00", "Flight to Lisbon 17:30"]]);
+        expect(out.edits[0].activities[1]).toMatchObject({ id: "anchor-f1", anchor_id: "f1", locked: true, start_time: "17:30", time_slot: "evening", duration_minutes: 120 });
+        expect(out.lockedDays).toEqual([]);
+      });
+
+      it("hears it in the traveller's language, named as they named it", () => {
+        const checkIn = { id: "anchor-c1", anchor_id: "c1", name: "CHECK-IN HOTEL", time_slot: "evening", start_time: "21:00", duration_minutes: 60, locked: true };
+        const days = [day(1), day(2, { activities: [act("Mercato"), checkIn] as never }), day(3)];
+        const out = told("metti il check-in alle 15.00", [at("CHECK-IN HOTEL", "15:00"), at("Mercato", "16:30")], days);
+        expect(shown(out)).toEqual([["CHECK-IN HOTEL 15:00", "Mercato 16:30"]]);
+        expect(out.lockedDays).toEqual([]);
+      });
+
+      it("keeps it where it was when the message gives the time to something else", () => {
+        const out = told("dinner at 17:30 please", [at("Tile museum", "10:00"), at("Flight to Lisbon", "17:30")]);
+        expect(shown(out)).toEqual([["Tile museum 10:00", "Flight to Lisbon 15:00"]]);
+        expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"] }]);
+      });
+
+      it("keeps it where it was when the reply moves it to a time the message doesn't give", () => {
+        for (const message of ["our flight leaves later, around 6", "our flight is at 17:30"]) {
+          const out = told(message, [at("Tile museum", "10:00"), at("Flight to Lisbon", "18:00")]);
+          expect(shown(out), message).toEqual([["Tile museum 10:00", "Flight to Lisbon 15:00"]]);
+          expect(out.lockedDays, message).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"] }]);
+        }
+      });
+    });
+
     it("drops a copy of a fixed plan on another day, and a second copy on its own", () => {
       const out = onDay(3, [at("Beach", "10:00"), at("Flight to Lisbon", "15:00")]);
       expect(shown(out)).toEqual([["Beach 10:00"]]);
