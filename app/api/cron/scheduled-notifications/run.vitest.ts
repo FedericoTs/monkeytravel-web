@@ -11,6 +11,11 @@ import TripReminderEmail, {
   tripReminderSubject,
   type TripReminderEmailProps,
 } from "@/lib/email/templates/TripReminder";
+import TripDayDigestEmail, {
+  tripDayDigestEmailText,
+  tripDayDigestSubject,
+  type TripDayDigestEmailProps,
+} from "@/lib/email/templates/TripDayDigest";
 import { verifyDayLink } from "@/lib/trips/day-link";
 import { verifyFeedbackToken } from "@/lib/feedback/token";
 
@@ -1102,5 +1107,41 @@ describe("a stop planned on a day it's shut", () => {
       expect(blocks.map((b) => b.label).at(-1), slot).toBe(closed);
       expect(blocks.at(-1)?.items, slot).toEqual([{ text: "Louvre Museum", meta: "December 15" }]);
     }
+  });
+
+  type DigestProps = TripDayDigestEmailProps & { blocks: Array<{ label: string; items: unknown[] }> };
+  const digestOf = () => sends()[0].template.props as unknown as DigestProps;
+
+  it("is named first in the evening email before that day, above the day's plan, and the email passes the check", async () => {
+    trips = [paris({ start_date: daysFromNow(1), end_date: daysFromNow(3) })];
+    rows = [due("row-a", "a", "in_trip_day_2")];
+    await run();
+    const props = { ...digestOf(), locale: sends()[0].locale as TripDayDigestEmailProps["locale"] };
+    expect(props.blocks[0]).toEqual({ label: messages("en").emailContext.closedThatDay, items: [{ text: "Louvre Museum", meta: "December 15" }] });
+    expect(props.blocks[1].items).toEqual([
+      { text: "Louvre Museum", meta: "10:00" },
+      { text: "Café du Louvre", meta: "13:00" },
+    ]);
+    expect(logged()).toMatchObject({ closed_stops: 1 });
+    const html = await render(TripDayDigestEmail(props));
+    expect(html).toContain("December 15");
+    expect(sends()[0].verify({ html, text: tripDayDigestEmailText(props), subject: tripDayDigestSubject(props) })).toEqual({ ok: true });
+  });
+
+  it("says nothing in the evening email before a day the places are open, nor without where the trip goes", async () => {
+    const closed = messages("en").emailContext.closedThatDay;
+    // The Wednesday: the Musée d'Orsay shuts on Mondays only, and the Louvre, planned again, opens that day.
+    const days = paris().itinerary as Array<{ day_number: number; date: string; activities: object[] }>;
+    const again = days.map((d) => (d.day_number === 3 ? { ...d, activities: [...d.activities, { name: "Louvre Museum", type: "museum", start_time: "15:00" }] } : d));
+    trips = [paris({ start_date: daysFromNow(1), end_date: daysFromNow(3), itinerary: again })];
+    rows = [due("row-a", "a", "in_trip_day_3")];
+    await run();
+    expect(digestOf().blocks.map((b) => b.label)).not.toContain(closed);
+    expect(logged()).not.toHaveProperty("closed_stops");
+    dispatchEmail.mockClear();
+    trips = [paris({ id: "b", start_date: daysFromNow(1), end_date: daysFromNow(3), trip_destination: null })];
+    rows = [due("row-b", "b", "in_trip_day_2")];
+    await run();
+    expect(digestOf().blocks.map((b) => b.label)).not.toContain(closed);
   });
 });
