@@ -85,7 +85,9 @@ export default function AnchorEditor({
     title: string;
     location: string;
     slot: AnchorSlot;
-  }>({ date: "", type: "event", title: "", location: "", slot: "all_day" });
+    /** HH:MM, or "" when they give none. */
+    time: string;
+  }>({ date: "", type: "event", title: "", location: "", slot: "all_day", time: "" });
 
   // Paste-a-plan import (F2). Lives inside the panel rather than as its own
   // step-1 surface: the closed state must stay one small link, because
@@ -139,11 +141,12 @@ export default function AnchorEditor({
       type: draft.type,
       title: title.slice(0, 120),
       ...(location ? { location: location.slice(0, 160) } : {}),
-      // Lodging is always an end-of-day constraint — no slot to pick.
-      ...(draft.type !== "lodging" ? { time_slot: draft.slot } : {}),
+      // A time they give is theirs (a stay's is its check-in) and says the part of the day; without one, the
+      // part of the day they picked. Lodging is an end-of-day constraint either way.
+      ...(/^\d{2}:\d{2}$/.test(draft.time) ? { start_time: draft.time } : draft.type !== "lodging" ? { time_slot: draft.slot } : {}),
     };
     onChange([...anchors, anchor]);
-    setDraft((d) => ({ ...d, title: "", location: "" }));
+    setDraft((d) => ({ ...d, title: "", location: "", time: "" }));
   };
 
   const removeAnchor = (id: string) => onChange(anchors.filter((a) => a.id !== id));
@@ -397,10 +400,16 @@ export default function AnchorEditor({
                     {a.title}
                     {a.location ? <span className="text-slate-500"> · {a.location}</span> : null}
                   </span>
-                  {a.type !== "lodging" && a.time_slot && a.time_slot !== "all_day" && (
-                    <span className="hidden sm:inline text-slate-500">
-                      {t(`wizard.anchors.slot.${a.time_slot}`)}
-                    </span>
+                  {a.start_time ? (
+                    <span className="text-slate-500 tabular-nums">{a.start_time}</span>
+                  ) : (
+                    a.type !== "lodging" &&
+                    a.time_slot &&
+                    a.time_slot !== "all_day" && (
+                      <span className="hidden sm:inline text-slate-500">
+                        {t(`wizard.anchors.slot.${a.time_slot}`)}
+                      </span>
+                    )
                   )}
                   <button
                     type="button"
@@ -501,7 +510,20 @@ export default function AnchorEditor({
                 )}
               </div>
 
-              {draft.type !== "lodging" && draft.slot === "all_day" && (
+              {/* A time of their own: a flight's, a dinner booking's, a stay's check-in. */}
+              <label className="flex items-center gap-2">
+                <span className="text-[11px] font-medium text-slate-500">
+                  {draft.type === "lodging" ? t("wizard.anchors.checkInTime") : t("wizard.anchors.time")}
+                </span>
+                <input
+                  type="time"
+                  value={draft.time}
+                  onChange={(e) => setDraft((d) => ({ ...d, time: e.target.value }))}
+                  className="min-h-[44px] rounded-lg border border-slate-200 px-2 py-2 text-sm tabular-nums"
+                />
+              </label>
+
+              {draft.type !== "lodging" && draft.slot === "all_day" && !draft.time && (
                 <p className="text-[11px] text-slate-500">{t("wizard.anchors.allDayHint")}</p>
               )}
 
