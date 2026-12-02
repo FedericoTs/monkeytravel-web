@@ -447,7 +447,10 @@ export default function AnonAssistantPanel({
                     }}
                     className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
                   >
-                    {t("assistant.planRoute", { route: routeLabel(m.route) })}
+                    {/* A route of another length than the trip ("add a week in X") plans other dates: its days, not "for these dates". */}
+                    {routeDays(m.route) === days.length
+                      ? t("assistant.planRoute", { route: routeLabel(m.route) })
+                      : t("assistant.planRouteDays", { route: routeLabel(m.route), days: routeDays(m.route) })}
                   </button>
                 </div>
               )}
