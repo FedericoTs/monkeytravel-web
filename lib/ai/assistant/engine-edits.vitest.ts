@@ -658,6 +658,20 @@ describe("buildPrompt", () => {
     expect(ask(true)).not.toContain("isn't the owner");
   });
 
+  // "Add 2 more days in Busan" on Busan then Seoul came back as Busan days 5-6 over Seoul's, with Seoul's last days on
+  // no day: a longer trip comes in parts, and no part can move a later city's days along. On a trip through several
+  // cities, new days go after the last day.
+  it("puts new days after the last day on a trip through several cities, and says where they went", () => {
+    const route = trip().map((d, i) => ({ ...d, city: i < 2 ? "Busan" : "Seoul" }));
+    const longer = buildPrompt({ message: "add 2 more days in Busan", destination: "Busan & Seoul", tripTitle: "Korea", days: route, locale: "en", canAddDays: true });
+    expect(longer).toContain("each city's days stay where they are: new days go after the last day");
+    expect(longer).toContain(`say in "reply" where the new days went`);
+    expect(longer).not.toContain("New days in the middle of the trip move the later days along");
+    // One place: new days can still go anywhere, the later days moving along.
+    const one = buildPrompt({ message: "add 2 more days", destination: "Lisbon", tripTitle: "Lisbon", days: trip(), locale: "en", canAddDays: true });
+    expect(one).toContain("New days in the middle of the trip move the later days along");
+  });
+
   // A late arrival said early on still shapes Day 1 several messages later.
   it("keeps what the traveller said before the last six turns, in their words only", () => {
     const history = [
