@@ -920,6 +920,33 @@
       "warmPleasant": "Warm and pleasant",
       "mild": "Mild temperatures",
       "cool": "Cool weather expected"
+    },
+    "holidays": {
+      "newYearsDay": "New Year's Day",
+      "threeKingsDay": "Three Kings Day",
+      "valentinesDay": "Valentine's Day",
+      "stPatricksDay": "St. Patrick's Day",
+      "kingsDay": "King's Day (Netherlands)",
+      "songkran": "Songkran (Thai New Year)",
+      "cincoDeMayo": "Cinco de Mayo",
+      "laborDay": "Labor Day",
+      "summerSolstice": "Summer Solstice",
+      "midsummer": "Midsummer",
+      "saoJoao": "São João (Portugal)",
+      "independenceDay": "Independence Day",
+      "bastilleDay": "Bastille Day",
+      "ferragosto": "Ferragosto",
+      "halloween": "Halloween",
+      "republicDayPortugal": "Republic Day (Portugal)",
+      "spanishNationalDay": "Day of the Spanish Nation",
+      "dayOfTheDead": "Day of the Dead",
+      "guyFawkesNight": "Guy Fawkes Night",
+      "allSaintsDay": "All Saints' Day",
+      "singlesDay": "Singles' Day",
+      "bonfireNight": "Bonfire Night",
+      "christmas": "Christmas",
+      "newYearsEve": "New Year's Eve",
+      "boxingDay": "Boxing Day"
     }
   },
   "unavailable": {
