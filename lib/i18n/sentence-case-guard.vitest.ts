@@ -35,6 +35,16 @@ describe("planner labels in sentence case", () => {
     expect(offenders).toEqual([]);
   });
 
+  // The season card's heading is put together from two keys ("Temporada de {season}" and "Invierno"), so the
+  // label check above never saw "Temporada de Invierno" or "Stagione Primavera".
+  it.each(["it", "es", "pt"])("%s season headings, put together, in sentence case", (locale) => {
+    const card = JSON.parse(readFileSync(`messages/${locale}/trips.json`, "utf8")).seasonalContext;
+    for (const name of Object.values(card.seasons) as string[]) {
+      const heading = card.seasonLabel.replace("{season}", name);
+      expect(titleCased(heading), heading).toBe(false);
+    }
+  });
+
   it("catches an English-style label and lets real exceptions through", () => {
     expect(titleCased("Salva Viaggio")).toBe(true);
     expect(titleCased("Salva viaggio")).toBe(false);
