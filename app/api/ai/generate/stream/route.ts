@@ -45,6 +45,7 @@ import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { withDayTripRides } from "@/lib/ai/day-trips";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
+import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
@@ -424,6 +425,10 @@ export async function POST(request: NextRequest) {
       //     asked for meanwhile too (lib/ai/repeated-sights.ts).
       const sightsWanted = repeatedSights(finalItinerary.days, params.destination, askedByName(params.mustDos));
       const sightsAsked = askForSights(sightsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
+      //     A full day below its pace with three hours free gets a place near the stop before them, asked for
+      //     meanwhile too (lib/ai/long-gaps.ts).
+      const gapsWanted = longGaps(finalItinerary.days, params.destination, params.pace);
+      const gapsAsked = askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
       //     A full day left without lunch gets one after a visit of it,
       //     asked for meanwhile too (lib/ai/lunches.ts).
       const lunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination, fullEnds(params));
@@ -486,6 +491,11 @@ export async function POST(request: NextRequest) {
       const atHour = atLocalDinnerHour(finalItinerary.days, eatsEarly(params));
       finalItinerary = { ...finalItinerary, days: atHour.days };
       generationCost += sightAnswer.costUsd;
+      // 5b'''''''. Each long gap's place, once the day's dinner has its hour.
+      const gapAnswer = await gapsAsked;
+      const gaps = withGapsFilled(finalItinerary.days, gapsWanted, gapAnswer.answer);
+      finalItinerary = { ...finalItinerary, days: gaps.days };
+      generationCost += gapAnswer.costUsd;
       // 5b''''''. A day trip far from the base gets its way there and back, once the day's meals are in their
       //          places (lib/ai/day-trips.ts).
       const dayTrips = withDayTripRides(finalItinerary.days, {
@@ -649,6 +659,8 @@ export async function POST(request: NextRequest) {
                   ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
                   : {}),
                 ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
+                // Full days below their pace with three hours free, and how many got a place.
+                ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
                 // Day trips far from the base with no ride, and how many got a way there and back.
                 ...(dayTrips.found > 0 ? { day_trips: { found: dayTrips.found, added: dayTrips.added } } : {}),
                 ...(generationId ? { generation_id: generationId } : {}),
