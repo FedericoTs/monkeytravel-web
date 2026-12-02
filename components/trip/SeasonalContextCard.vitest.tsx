@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { WEATHER_WORDS } from "@/lib/weather/conditions";
+import { HOLIDAYS_BY_MONTH } from "@/lib/seasonal";
 
 vi.mock("next-intl", () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
@@ -32,6 +35,41 @@ describe("the season card", () => {
     expect(text).not.toContain("vibesHint");
     expect(text).not.toContain("vibes.types");
     expect(text).not.toContain("vibeReasons");
+  });
+});
+
+/**
+ * The holidays inside the trip's dates are named in the page's language: "Christmas", "New Year's Eve" and
+ * "Boxing Day" were English on the Spanish, Italian and Portuguese planners.
+ */
+describe("the holidays' names", () => {
+  it("names a holiday with the page's words, not the list's English", () => {
+    const { container } = render(<SeasonalContextCard destination="London, United Kingdom" startDate="2026-12-24" endDate="2027-01-01" />);
+    const text = container.textContent ?? "";
+    // The card shows the first three.
+    for (const key of ["christmas", "boxingDay", "newYearsEve"]) expect(text).toContain(`trips.seasonalContext.holidays.${key}`);
+    for (const english of ["Christmas", "Boxing Day", "New Year's Eve"]) expect(text).not.toContain(english);
+  });
+
+  const entries = Object.values(HOLIDAYS_BY_MONTH).flat();
+  const words = (locale: string) =>
+    JSON.parse(readFileSync(join(process.cwd(), "messages", locale, "trips.json"), "utf8")).seasonalContext.holidays as Record<string, string>;
+
+  it("gives every holiday on the list its own key", () => {
+    const keys = entries.map((entry) => entry.key);
+    expect(keys.every((key) => /^[a-z][A-Za-z]*$/.test(key))).toBe(true);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it.each(["en", "es", "it", "pt"])("has words in %s for every holiday on the list, and none for one it doesn't have", (locale) => {
+    const named = words(locale);
+    for (const entry of entries) expect(named[entry.key], `${locale}: ${entry.key}`).toBeTruthy();
+    expect(Object.keys(named).sort()).toEqual(entries.map((entry) => entry.key).sort());
+  });
+
+  it("says each holiday in English as the list does", () => {
+    const named = words("en");
+    for (const entry of entries) expect(named[entry.key]).toBe(entry.name);
   });
 });
 
