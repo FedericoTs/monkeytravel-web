@@ -66,9 +66,7 @@ import {
   PreTripChecklist,
 } from "@/components/timeline";
 import { useChecklist } from "@/hooks/useChecklist";
-import BookAheadList from "@/components/trip/BookAheadList";
 import TripStrip, { type TripStripItem } from "@/components/trip/TripStrip";
-import { bookAheadStops, readBookedIds } from "@/lib/trips/book-ahead";
 import { useToast } from "@/components/ui/Toast";
 import { trackTripViewed } from "@/lib/analytics";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
@@ -246,7 +244,6 @@ export default function TripDetailClient({
   // The counts the strip's chips show, told by their cards.
   const [goingCount, setGoingCount] = useState<number | null>(null);
   const [picksWaiting, setPicksWaiting] = useState(0);
-  const [bookedCount, setBookedCount] = useState<number | null>(null);
   // The hero's cover: the stored one, else one the hero looks up, which the
   // owner's visit stores on the trip.
   const { coverImageUrl, handleCoverImageFetched } = useTripCover({
@@ -870,7 +867,6 @@ export default function TripDetailClient({
   // What sits beside the plan, as the chips of the row under the header
   // (TripStrip). Each card tells its chip the count it shows.
   const stripItems: TripStripItem[] = [];
-  const stopsToBook = bookAheadStops(editedItinerary).length;
   // First in the row, where it is seen; as a chip, its late arrival moves only
   // the other chips, never the plan.
   if (!isActiveTripPhase && advisory && !advisoryCoversCountry) {
@@ -977,23 +973,6 @@ export default function TripDetailClient({
           )}
         </div>
       ),
-    });
-  }
-  // The stops the plan says need a booking, with a Booked tick.
-  if (isPreTripPhase && isOwner && stopsToBook > 0) {
-    stripItems.push({
-      id: "book",
-      label: tCommon("bookAhead.title"),
-      detail: bookedCount === null ? null : tCommon("bookAhead.progress", { booked: bookedCount, total: stopsToBook }),
-      content: (
-        <BookAheadList
-          tripId={trip.id}
-          itinerary={editedItinerary}
-          initialBooked={readBookedIds(trip.meta)}
-          onProgress={setBookedCount}
-        />
-      ),
-      keepMounted: true,
     });
   }
   // The owner's /explore counts and the publish switch, rendered by the server
