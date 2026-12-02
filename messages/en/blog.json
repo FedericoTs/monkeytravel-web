@@ -660,6 +660,10 @@
     "local-recommendations-for-guests": {
       "title": "Local recommendations for Airbnb guests, with an example",
       "description": "Give Airbnb guests local tips they use: five picks near your place, sent where they read. Guidebook tools and prices, plus a written-out example page."
+    },
+    "qr-codes-for-guests": {
+      "title": "Airbnb QR code signs: wifi, house guide and things to do",
+      "description": "Which QR codes to put up for Airbnb guests and how to make each free: wifi, house guide, things to do. Plus codes that stop working, and review rules."
     }
   }
 }

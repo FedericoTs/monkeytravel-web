@@ -271,6 +271,7 @@ export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   "sustainable-travel-guide-2026":         { c: ["sustainable-travel", "trip-planning", "best-destinations"] },
   "travel-moods-2026":                     { c: ["travel-data", "trip-planning"] },
   "local-recommendations-for-guests":      { c: ["hosting", "trip-planning"] },
+  "qr-codes-for-guests":                   { c: ["hosting", "trip-planning"] },
 };
 
 export function tagsFor(slug: string, locale: Locale): string[] {
