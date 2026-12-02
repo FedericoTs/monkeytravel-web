@@ -6,7 +6,14 @@ import { gapQuestion, longGaps, withGapsFilled, type GapAnswer, type LongGap } f
  * ends at three and dinner is at seven. One real place near the stop before goes in, if one can.
  */
 
-type Stop = { start_time: string; name: string; type: string; duration_minutes?: number; coordinates?: { lat: number; lng: number }; transport_mode?: string };
+type Stop = {
+  start_time: string;
+  name: string;
+  type: string;
+  duration_minutes?: number;
+  coordinates?: { lat: number; lng: number };
+  transport_mode?: "train" | "flight" | "bus" | "ferry" | "ground";
+};
 const stop = (start_time: string, name: string, type: string, lat: number, lng: number, duration_minutes = 90): Stop => ({
   start_time,
   name,
