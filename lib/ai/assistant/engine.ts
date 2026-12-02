@@ -70,7 +70,7 @@ import { keepRides } from "./rides";
 import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
 import { dropLeftoverMeals } from "./leftover-meals";
 import { type TravelTime, readTravelTimes, toldTravelTimes, outsideTravelTimes, fitTravelTimes, minutesOf, keepDepartureTime, withPlanDeparture } from "./travel-times";
-import { composeReply, type PlaceOnDay } from "./edit-reply";
+import { composeReply, withoutFixedPlanClaims, type PlaceOnDay } from "./edit-reply";
 import { maxTripDays } from "./structural";
 import { offeredAgain } from "./ideas-rule";
 import { askForNames, gluedNames, renamesOf, withNames } from "@/lib/ai/one-script-names";
@@ -87,6 +87,8 @@ const FILL_START_MS = 36_000;
 const THINKING_BUDGET = 1024;
 /** Later than this, a reply that needs correcting stands: the route has 60 s. */
 const CORRECTION_DEADLINE_MS = 25_000;
+/** The shortest a route may make a trip: two places, a day each. */
+const SHORTEST_ROUTE = 2;
 
 export interface AssistResult {
   reply: string;
@@ -808,9 +810,17 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // A trip through several cities told a new route: read by a question of its
   // own (route-reading.ts), asked beside the edit. A route either reads is
   // offered as a whole, for the page to plan anew, and no day moves for it.
+  // Asked for more days ("add a week in X") or fewer ("one night less in Lisbon"), the route may make the trip longer
+  // or shorter, for a traveller who may change its days: the page plans it ending later or earlier, rather than the
+  // edits making a longer trip in parts that lose the later city, or the route moving the night to another city.
+  const mayChangeLength = input.canAddDays !== false;
+  const routeSpan = {
+    longest: mayChangeLength && asksForMoreDays(input.message, input.days.length) ? maxTripDays(input.days) : input.days.length,
+    shortest: mayChangeLength && asksForFewerDays(input.message) ? SHORTEST_ROUTE : input.days.length,
+  };
   const routeRead =
     canOfferRoute(input) && input.days.some((d) => d.city)
-      ? askForRoute({ message: input.message, days: input.days, startDate: input.startDate, locale: input.locale })
+      ? askForRoute({ message: input.message, days: input.days, startDate: input.startDate, locale: input.locale, span: routeSpan })
       : null;
   const prompt = buildPrompt(input);
   let outcome = readOutcome(input, await ask(prompt), cur);
@@ -819,7 +829,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const route = told.route.length > 0 ? told.route : outcome.route;
   if (route.length > 0) {
     return {
-      reply: routeOfferReply(input.locale, route, planRoute(input.days)),
+      reply: routeOfferReply(input.locale, route, planRoute(input.days), input.days.length),
       edits: [],
       route,
       meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
@@ -1121,6 +1131,15 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days));
   // A list that still came back short says what's missing, whatever the reply claims.
   const listMissing = daysLeft.length === 0 ? missingFromList(input, edits) : [];
+
+  // A day's summary that gives a fixed plan the rule kept another time ("before your 19:00 flight") is the card's
+  // claim too: it goes, as the reply's does.
+  if (lockedDays.length > 0) {
+    edits = edits.map((e) => {
+      const kept = lockedDays.filter((d) => d.dayNumber === e.day_number);
+      return kept.length > 0 && e.summary ? { ...e, summary: withoutFixedPlanClaims(e.summary, kept, input.destination) } : e;
+    });
+  }
 
   const currency = currencyRequested(input.message) ?? undefined;
   // The count from the dates, when the reply gives another or a cut was turned down.

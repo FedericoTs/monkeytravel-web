@@ -19,6 +19,7 @@
     "discard": "Mantieni originale",
     "planElsewhere": "Pianifica {place} per queste date",
     "planRoute": "Pianifica {route} per queste date",
+    "planRouteDays": "Pianifica {route}: {days} giorni",
     "applied": "Applicato",
     "updatedDay": "Giorno {number} aggiornato",
     "updatedDays": "Giorni {days} aggiornati",
@@ -441,6 +442,8 @@
       },
       "lodgingHint": "Pernottamento: quella giornata terminerà vicino a questo luogo.",
       "allDayHint": "Non verrà pianificato nient'altro in questo giorno.",
+      "time": "Ora (facoltativa)",
+      "checkInTime": "Ora del check-in (facoltativa)",
       "add": "Aggiungi impegno fisso",
       "remove": "Rimuovi",
       "limit": "Massimo {max} impegni fissi",
@@ -743,6 +746,7 @@
     "moveToAnotherDay": "Sposta in un altro giorno…",
     "moveSheetTitle": "In quale giorno?",
     "currentDay": "Giorno attuale",
+    "moveSheetClosed": "Chiuso",
     "emptyDay": "Ancora niente in programma",
     "activityCount": "{count, plural, one {# attività} other {# attività}}",
     "movedToDay": "Spostata al giorno {day}",
@@ -889,10 +893,10 @@
   "seasonalContext": {
     "seasonLabel": "Stagione {season}",
     "seasons": {
-      "spring": "Primavera",
-      "summer": "Estate",
-      "autumn": "Autunno",
-      "winter": "Inverno"
+      "spring": "primaverile",
+      "summer": "estiva",
+      "autumn": "autunnale",
+      "winter": "invernale"
     },
     "crowd": {
       "peak": "Alta stagione",
@@ -920,6 +924,33 @@
       "warmPleasant": "Caldo e piacevole",
       "mild": "Temperature miti",
       "cool": "Tempo fresco previsto"
+    },
+    "holidays": {
+      "newYearsDay": "Capodanno",
+      "threeKingsDay": "Epifania",
+      "valentinesDay": "San Valentino",
+      "stPatricksDay": "Festa di San Patrizio",
+      "kingsDay": "Festa del Re (Paesi Bassi)",
+      "songkran": "Songkran (Capodanno thailandese)",
+      "cincoDeMayo": "Cinco de Mayo",
+      "laborDay": "Festa dei lavoratori",
+      "summerSolstice": "Solstizio d'estate",
+      "midsummer": "Festa di mezza estate",
+      "saoJoao": "São João (Portogallo)",
+      "independenceDay": "Giorno dell'Indipendenza",
+      "bastilleDay": "Presa della Bastiglia",
+      "ferragosto": "Ferragosto",
+      "halloween": "Halloween",
+      "republicDayPortugal": "Festa della Repubblica (Portogallo)",
+      "spanishNationalDay": "Festa nazionale spagnola",
+      "dayOfTheDead": "Giorno dei Morti",
+      "guyFawkesNight": "Notte di Guy Fawkes",
+      "allSaintsDay": "Ognissanti",
+      "singlesDay": "Festa dei single",
+      "bonfireNight": "Notte dei falò",
+      "christmas": "Natale",
+      "newYearsEve": "San Silvestro",
+      "boxingDay": "Santo Stefano (Boxing Day)"
     }
   },
   "unavailable": {

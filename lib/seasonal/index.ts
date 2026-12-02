@@ -136,6 +136,8 @@ export function getSeasonalVibeSuggestions(
 interface HolidayEntry {
   /** Display label (no "(US)" or "(Mexico)" suffix — we infer that from context). */
   name: string;
+  /** Its words in each language: trips.seasonalContext.holidays.<key>. */
+  key: string;
   /**
    * ISO-3166-1 alpha-2 country codes where this holiday is widely observed.
    * Omit (undefined) for genuinely global holidays.
@@ -151,59 +153,67 @@ interface HolidayEntry {
 
 export const HOLIDAYS_BY_MONTH: Record<number, HolidayEntry[]> = {
   1: [
-    { name: "New Year's Day", dayOfMonth: 1 },
-    { name: "Three Kings Day", dayOfMonth: 6, countries: ["ES", "IT", "MX", "AR", "PT"] },
+    { name: "New Year's Day", key: "newYearsDay", dayOfMonth: 1 },
+    { name: "Three Kings Day", key: "threeKingsDay", dayOfMonth: 6, countries: ["ES", "IT", "MX", "AR", "PT"] },
   ],
   2: [
-    { name: "Valentine's Day", dayOfMonth: 14 },
+    { name: "Valentine's Day", key: "valentinesDay", dayOfMonth: 14 },
   ],
   3: [
-    { name: "St. Patrick's Day", dayOfMonth: 17, countries: ["IE", "US", "GB", "CA", "AU"] },
+    { name: "St. Patrick's Day", key: "stPatricksDay", dayOfMonth: 17, countries: ["IE", "US", "GB", "CA", "AU"] },
   ],
   4: [
-    { name: "King's Day (Netherlands)", dayOfMonth: 27, countries: ["NL"] },
-    { name: "Songkran (Thai New Year)", dayOfMonth: 13, countries: ["TH", "LA", "KH"] },
+    { name: "King's Day (Netherlands)", key: "kingsDay", dayOfMonth: 27, countries: ["NL"] },
+    { name: "Songkran (Thai New Year)", key: "songkran", dayOfMonth: 13, countries: ["TH", "LA", "KH"] },
   ],
   5: [
-    { name: "Cinco de Mayo", dayOfMonth: 5, countries: ["MX", "US"] },
-    { name: "Labor Day", dayOfMonth: 1 }, // Many countries, May 1
+    { name: "Cinco de Mayo", key: "cincoDeMayo", dayOfMonth: 5, countries: ["MX", "US"] },
+    { name: "Labor Day", key: "laborDay", dayOfMonth: 1 }, // Many countries, May 1
   ],
   6: [
-    { name: "Summer Solstice", dayOfMonth: 21 },
-    { name: "Midsummer", dayOfMonth: 24, countries: ["SE", "FI", "NO", "DK", "IS", "LV", "EE"] },
-    { name: "São João (Portugal)", dayOfMonth: 24, countries: ["PT"] },
+    { name: "Summer Solstice", key: "summerSolstice", dayOfMonth: 21 },
+    { name: "Midsummer", key: "midsummer", dayOfMonth: 24, countries: ["SE", "FI", "NO", "DK", "IS", "LV", "EE"] },
+    { name: "São João (Portugal)", key: "saoJoao", dayOfMonth: 24, countries: ["PT"] },
   ],
   7: [
-    { name: "Independence Day", dayOfMonth: 4, countries: ["US"] },
-    { name: "Bastille Day", dayOfMonth: 14, countries: ["FR"] },
+    { name: "Independence Day", key: "independenceDay", dayOfMonth: 4, countries: ["US"] },
+    { name: "Bastille Day", key: "bastilleDay", dayOfMonth: 14, countries: ["FR"] },
   ],
   8: [
-    { name: "Ferragosto", dayOfMonth: 15, countries: ["IT"] },
+    { name: "Ferragosto", key: "ferragosto", dayOfMonth: 15, countries: ["IT"] },
   ],
   9: [],
   10: [
-    { name: "Halloween", dayOfMonth: 31, countries: ["US", "CA", "GB", "IE", "AU", "NZ"] },
-    { name: "Republic Day (Portugal)", dayOfMonth: 5, countries: ["PT"] },
-    { name: "Day of the Spanish Nation", dayOfMonth: 12, countries: ["ES"] },
+    { name: "Halloween", key: "halloween", dayOfMonth: 31, countries: ["US", "CA", "GB", "IE", "AU", "NZ"] },
+    { name: "Republic Day (Portugal)", key: "republicDayPortugal", dayOfMonth: 5, countries: ["PT"] },
+    { name: "Day of the Spanish Nation", key: "spanishNationalDay", dayOfMonth: 12, countries: ["ES"] },
   ],
   11: [
-    { name: "Day of the Dead", dayOfMonth: 2, countries: ["MX"] },
-    { name: "Guy Fawkes Night", dayOfMonth: 5, countries: ["GB"] },
+    { name: "Day of the Dead", key: "dayOfTheDead", dayOfMonth: 2, countries: ["MX"] },
+    { name: "Guy Fawkes Night", key: "guyFawkesNight", dayOfMonth: 5, countries: ["GB"] },
     // Widely observed in Catholic countries + Latin America (Nov 1).
     {
       name: "All Saints' Day",
+      key: "allSaintsDay",
       dayOfMonth: 1,
       countries: ["ES", "PT", "IT", "FR", "PL", "AT", "BE", "DE", "MX", "BR", "AR", "CL", "CO", "PE", "GR", "HR", "HU"],
     },
-    { name: "Singles' Day", dayOfMonth: 11, countries: ["CN"] },
-    { name: "Bonfire Night", dayOfMonth: 5, countries: ["GB"] }, // alt name for Guy Fawkes
+    { name: "Singles' Day", key: "singlesDay", dayOfMonth: 11, countries: ["CN"] },
+    { name: "Bonfire Night", key: "bonfireNight", dayOfMonth: 5, countries: ["GB"] }, // alt name for Guy Fawkes
   ],
   12: [
-    { name: "Christmas", dayOfMonth: 25 }, // Widely celebrated
-    { name: "New Year's Eve", dayOfMonth: 31 },
-    { name: "Boxing Day", dayOfMonth: 26, countries: ["GB", "CA", "AU", "NZ", "IE"] },
+    { name: "Christmas", key: "christmas", dayOfMonth: 25 }, // Widely celebrated
+    { name: "New Year's Eve", key: "newYearsEve", dayOfMonth: 31 },
+    { name: "Boxing Day", key: "boxingDay", dayOfMonth: 26, countries: ["GB", "CA", "AU", "NZ", "IE"] },
   ],
 };
+
+const KEY_BY_NAME = new Map(Object.values(HOLIDAYS_BY_MONTH).flat().map((entry) => [entry.name, entry.key]));
+
+/** The key a holiday's words have in each language (trips.seasonalContext.holidays), from its name on the list. */
+export function holidayKey(name: string): string | undefined {
+  return KEY_BY_NAME.get(name);
+}
 
 /**
  * Best-effort destination → ISO-3166-1 alpha-2 country code.

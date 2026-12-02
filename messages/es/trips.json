@@ -19,6 +19,7 @@
     "discard": "Mantener original",
     "planElsewhere": "Planificar {place} para estas fechas",
     "planRoute": "Planificar {route} para estas fechas",
+    "planRouteDays": "Planificar {route}: {days} días",
     "applied": "Aplicado",
     "updatedDay": "Día {number} actualizado",
     "updatedDays": "Días {days} actualizados",
@@ -441,6 +442,8 @@
       },
       "lodgingHint": "Alojamiento: ese día terminará cerca de este lugar.",
       "allDayHint": "No se planificará nada más ese día.",
+      "time": "Hora (opcional)",
+      "checkInTime": "Hora del check-in (opcional)",
       "add": "Añadir plan fijo",
       "remove": "Eliminar",
       "limit": "Máximo {max} planes fijos",
@@ -743,6 +746,7 @@
     "moveToAnotherDay": "Mover a otro día…",
     "moveSheetTitle": "¿A qué día lo movemos?",
     "currentDay": "Día actual",
+    "moveSheetClosed": "Cerrado",
     "emptyDay": "Nada planeado todavía",
     "activityCount": "{count, plural, one {# actividad} other {# actividades}}",
     "movedToDay": "Movido al día {day}",
@@ -889,10 +893,10 @@
   "seasonalContext": {
     "seasonLabel": "Temporada de {season}",
     "seasons": {
-      "spring": "Primavera",
-      "summer": "Verano",
-      "autumn": "Otoño",
-      "winter": "Invierno"
+      "spring": "primavera",
+      "summer": "verano",
+      "autumn": "otoño",
+      "winter": "invierno"
     },
     "crowd": {
       "peak": "Temporada alta",
@@ -920,6 +924,33 @@
       "warmPleasant": "Cálido y agradable",
       "mild": "Temperaturas suaves",
       "cool": "Tiempo fresco previsto"
+    },
+    "holidays": {
+      "newYearsDay": "Año Nuevo",
+      "threeKingsDay": "Día de Reyes",
+      "valentinesDay": "San Valentín",
+      "stPatricksDay": "Día de San Patricio",
+      "kingsDay": "Día del Rey (Países Bajos)",
+      "songkran": "Songkran (Año Nuevo tailandés)",
+      "cincoDeMayo": "Cinco de Mayo",
+      "laborDay": "Día del Trabajo",
+      "summerSolstice": "Solsticio de verano",
+      "midsummer": "Fiesta de mediados de verano",
+      "saoJoao": "São João (Portugal)",
+      "independenceDay": "Día de la Independencia",
+      "bastilleDay": "Día de la Bastilla",
+      "ferragosto": "Ferragosto",
+      "halloween": "Halloween",
+      "republicDayPortugal": "Día de la República (Portugal)",
+      "spanishNationalDay": "Fiesta Nacional de España",
+      "dayOfTheDead": "Día de Muertos",
+      "guyFawkesNight": "Noche de Guy Fawkes",
+      "allSaintsDay": "Todos los Santos",
+      "singlesDay": "Día del Soltero",
+      "bonfireNight": "Noche de las hogueras",
+      "christmas": "Navidad",
+      "newYearsEve": "Nochevieja",
+      "boxingDay": "Boxing Day (San Esteban)"
     }
   },
   "unavailable": {

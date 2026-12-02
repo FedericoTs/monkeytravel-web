@@ -25,11 +25,24 @@ function labels(obj: unknown, path = ""): Array<[string, string]> {
   return Object.entries(obj).flatMap(([key, value]) => labels(value, path ? `${path}.${key}` : key));
 }
 
+// Holidays are proper names, written as each language writes them: "Día de San Patricio", "São João (Portugal)".
+const PROPER_NAMES = "seasonalContext.holidays.";
+
 describe("planner labels in sentence case", () => {
   it.each(["it", "es", "pt"])("%s", (locale) => {
     const messages = JSON.parse(readFileSync(`messages/${locale}/trips.json`, "utf8"));
-    const offenders = labels(messages).filter(([, value]) => titleCased(value) && value.length <= 60);
+    const offenders = labels(messages).filter(([path, value]) => !path.startsWith(PROPER_NAMES) && titleCased(value) && value.length <= 60);
     expect(offenders).toEqual([]);
+  });
+
+  // The season card's heading is put together from two keys ("Temporada de {season}" and "Invierno"), so the
+  // label check above never saw "Temporada de Invierno" or "Stagione Primavera".
+  it.each(["it", "es", "pt"])("%s season headings, put together, in sentence case", (locale) => {
+    const card = JSON.parse(readFileSync(`messages/${locale}/trips.json`, "utf8")).seasonalContext;
+    for (const name of Object.values(card.seasons) as string[]) {
+      const heading = card.seasonLabel.replace("{season}", name);
+      expect(titleCased(heading), heading).toBe(false);
+    }
   });
 
   it("catches an English-style label and lets real exceptions through", () => {

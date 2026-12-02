@@ -412,6 +412,31 @@ describe("how long the trip is", () => {
     },
   );
 
+  // A week is a length too: "cut a week" was a shorter trip nobody asked for, so the trip kept every day.
+  it.each([
+    "cut a week",
+    "remove the last week",
+    "we leave a week earlier",
+    "one week less",
+    "make it 2 weeks",
+    "we don't need the second week",
+    "quita una semana",
+    "una semana menos",
+    "togli una settimana",
+    "una settimana in meno",
+    "tira uma semana",
+    "uma semana a menos",
+  ])("hears a shorter trip asked for in weeks: %s", (text) => {
+    expect(asksForFewerDays(text)).toBe(true);
+  });
+
+  it.each(["add a museum next week", "the week before Christmas", "llegamos la semana antes de Navidad", "we took a week off work for this"])(
+    "hears no shorter trip in: %s",
+    (text) => {
+      expect(asksForFewerDays(text)).toBe(false);
+    },
+  );
+
   it("knows when the count is in question", () => {
     for (const m of ["Also kind if confused isn't 28 nov to 6 dec 8 days instead of 9 days?", "Still 9 days?", "Count", "No in this chat here, count, it's 8", "how many nights is it", "quanti giorni sono?", "¿cuántos días son?"]) {
       expect(talksAboutDayCount(m), m).toBe(true);
@@ -461,8 +486,54 @@ describe("asksForMoreDays", () => {
     "add another day",
     "add a day after Rome",
     "aggiungi un altro giorno a Firenze",
+    "un día más en Sevilla",
+    "dos noches más",
+    "um dia a mais no Porto",
   ])("hears a request for more days: %s", (text) => {
     expect(asksForMoreDays(text)).toBe(true);
+  });
+
+  // "Add a week in X" was heard as a lengthening nobody asked for: the trip kept its days and lost a city instead.
+  it.each([
+    "Add a week in Seville",
+    "one more week please",
+    "can we extend the trip by two weeks",
+    "add 2 weeks in Thailand",
+    "make it 3 weeks",
+    "agrega una semana en Granada",
+    "una semana más en Granada",
+    "aggiungi una settimana a Napoli",
+    "una settimana in più",
+    "mais uma semana no Rio",
+    "uma semana a mais em Lisboa",
+  ])("hears a request for more weeks: %s", (text) => {
+    expect(asksForMoreDays(text)).toBe(true);
+  });
+
+  it.each([
+    "we arrive next week",
+    "every week a market opens there",
+    "the week before Christmas",
+    "add a museum this week",
+    "agrega una cena la primera semana",
+    "aggiungi un museo la prossima settimana",
+    "adicione um jantar na próxima semana",
+    "son dos semanas más o menos",
+  ])("hears no more weeks in: %s", (text) => {
+    expect(asksForMoreDays(text)).toBe(false);
+  });
+
+  // A night of the trip, said the way the language says it: "la última noche", "l'ultima notte".
+  it.each([
+    "añade una cena la última noche",
+    "aggiungi una cena l'ultima notte",
+    "aggiungi una cena la seconda notte",
+    "aggiungi un aperitivo questa settimana",
+    "adicione um jantar na primeira noite",
+    "agrega una cena esta noche",
+    "haz los días más tranquilos",
+  ])("hears a night or week of the trip, or calmer days, not more days, in: %s", (text) => {
+    expect(asksForMoreDays(text)).toBe(false);
   });
 
   it.each(["add hakone", "include Cascais and Óbidos", "agrega otra excursión de un día", "add a day trip to Sintra"])(

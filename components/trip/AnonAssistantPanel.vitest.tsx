@@ -41,13 +41,14 @@ function renderPanel(props: {
   onUndoEdits?: (id: string) => boolean;
   onPlanElsewhere?: (place: string) => void;
   onPlanRoute?: (route: unknown) => void;
+  days?: ItineraryDay[];
 }) {
   const onApplyEdits = vi.fn(props.onApplyEdits ?? (() => "edit-1"));
   const { unmount } = render(
     <AnonAssistantPanel
       destination="Lisbon, Portugal"
       tripTitle="Lisbon"
-      days={days}
+      days={props.days ?? days}
       onApplyEdits={onApplyEdits}
       onUndoEdits={props.onUndoEdits}
       onPlanElsewhere={props.onPlanElsewhere}
@@ -260,25 +261,49 @@ describe("a new route for the whole trip", () => {
     { name: "Lisboa", country: "Portugal", days: 3 },
   ];
   const offer = { data: { reply: "Your new route: Lisboa (7 days) → Porto (4 days) → Lisboa (3 days).", edits: [], route } };
+  // A trip as long as the route: the route keeps its dates.
+  const fortnight = Array.from({ length: 14 }, (_, i) => ({ day_number: i + 1, theme: `Day ${i + 1}`, activities: [{ name: `Place ${i + 1}` }] })) as unknown as ItineraryDay[];
 
   it("offers it as one button that plans it, changing nothing yet", async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify(offer), { status: 200 }));
     const onPlanRoute = vi.fn();
-    const { onApplyEdits } = renderPanel({ onUndoEdits: () => true, onPlanRoute });
+    const { onApplyEdits } = renderPanel({ onUndoEdits: () => true, onPlanRoute, days: fortnight });
     await ask("the last 3 days back in Lisbon");
     const button = await screen.findByRole("button", { name: "assistant.planRoute" });
     fireEvent.click(button);
     expect(onPlanRoute).toHaveBeenCalledWith(route);
     expect(onApplyEdits).not.toHaveBeenCalled();
-    expect(capture).toHaveBeenCalledWith("anon_assistant_plan_route", { destination: "Lisbon, Portugal", route: "Lisboa → Porto → Lisboa", stops: 3 });
+    // With the days it plans, so a longer route taken can be told from one for the same dates.
+    expect(capture).toHaveBeenCalledWith("anon_assistant_plan_route", {
+      destination: "Lisbon, Portugal",
+      route: "Lisboa → Porto → Lisboa",
+      stops: 3,
+      days: route.reduce((sum, s) => sum + s.days, 0),
+    });
   });
 
   it("shows the answer without the button on a page that can't plan a route", async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify(offer), { status: 200 }));
-    renderPanel({ onUndoEdits: () => true });
+    renderPanel({ onUndoEdits: () => true, days: fortnight });
     await ask("the last 3 days back in Lisbon");
     await screen.findByText("Your new route: Lisboa (7 days) → Porto (4 days) → Lisboa (3 days).");
     expect(screen.queryByRole("button", { name: "assistant.planRoute" })).toBeNull();
+  });
+
+  // "Add a week in X": the route is longer than the trip, so the button can't say "for these dates".
+  it("says on the button how many days a route of another length plans", async () => {
+    const longer = [
+      { name: "Lisboa", country: "Portugal", days: 7 },
+      { name: "Évora", country: "Portugal", days: 7 },
+      { name: "Porto", country: "Portugal", days: 7 },
+    ];
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ data: { reply: "That's 21 days.", edits: [], route: longer } }), { status: 200 }));
+    const onPlanRoute = vi.fn();
+    renderPanel({ onUndoEdits: () => true, onPlanRoute, days: fortnight });
+    await ask("add a week in Évora");
+    fireEvent.click(await screen.findByRole("button", { name: "assistant.planRouteDays" }));
+    expect(screen.queryByRole("button", { name: "assistant.planRoute" })).toBeNull();
+    expect(onPlanRoute).toHaveBeenCalledWith(longer);
   });
 });
 
@@ -287,13 +312,15 @@ describe("the copy exists in every language", () => {
     const messages = (await import(`../../messages/${locale}/trips.json`)).default as {
       assistant: Record<string, string>;
     };
-    for (const key of ["updatedDay", "updatedDays", "undo", "undoGone", "note", "planElsewhere", "planRoute"]) {
+    for (const key of ["updatedDay", "updatedDays", "undo", "undoGone", "note", "planElsewhere", "planRoute", "planRouteDays"]) {
       expect(messages.assistant[key]?.trim(), `${locale} ${key}`).toBeTruthy();
     }
     expect(messages.assistant.updatedDay).toContain("{number}");
     expect(messages.assistant.updatedDays).toContain("{days}");
     expect(messages.assistant.planElsewhere).toContain("{place}");
     expect(messages.assistant.planRoute).toContain("{route}");
+    expect(messages.assistant.planRouteDays).toContain("{route}");
+    expect(messages.assistant.planRouteDays).toContain("{days}");
   });
 });
 
