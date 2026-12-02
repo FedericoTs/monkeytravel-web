@@ -35,6 +35,27 @@ describe("a listed place's closing note", () => {
     expect(it.container.textContent).toBe("Chiuso mar 15 dic · Orari ufficiali");
   });
 
+  // The note names a problem: where the stop can be moved, it offers the way, without opening the card around it.
+  it("offers to move the stop to an open day where it can be moved, without opening the card", () => {
+    const onCard = vi.fn();
+    const onMove = vi.fn();
+    render(
+      <NextIntlClientProvider locale="en" messages={{ common: enCommon }}>
+        <div onClick={onCard}>
+          <ClosingNote activity={{ closing: { dates: ["2026-12-15"], source: SOURCE } }} onMove={onMove} />
+        </div>
+      </NextIntlClientProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Move to an open day" }));
+    expect(onMove).toHaveBeenCalledTimes(1);
+    expect(onCard).not.toHaveBeenCalled();
+  });
+
+  it("offers no move where the stop can't be moved", () => {
+    show({ dates: ["2026-12-15"], source: SOURCE });
+    expect(screen.queryByRole("button", { name: "Move to an open day" })).toBeNull();
+  });
+
   it("opens the official page without opening the card around it", () => {
     const onCard = vi.fn();
     show({ dates: ["2026-12-15", "2026-12-25"], source: SOURCE }, "en", onCard);
