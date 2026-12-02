@@ -440,6 +440,8 @@
       },
       "lodgingHint": "Overnight: that day's plan will end near this place.",
       "allDayHint": "Nothing else will be planned on this day.",
+      "time": "At (optional)",
+      "checkInTime": "Check-in time (optional)",
       "add": "Add fixed plan",
       "remove": "Remove",
       "limit": "Maximum {max} fixed plans",

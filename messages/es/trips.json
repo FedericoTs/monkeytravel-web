@@ -440,6 +440,8 @@
       },
       "lodgingHint": "Alojamiento: ese día terminará cerca de este lugar.",
       "allDayHint": "No se planificará nada más ese día.",
+      "time": "Hora (opcional)",
+      "checkInTime": "Hora del check-in (opcional)",
       "add": "Añadir plan fijo",
       "remove": "Eliminar",
       "limit": "Máximo {max} planes fijos",

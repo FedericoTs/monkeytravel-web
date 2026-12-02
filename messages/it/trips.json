@@ -440,6 +440,8 @@
       },
       "lodgingHint": "Pernottamento: quella giornata terminerà vicino a questo luogo.",
       "allDayHint": "Non verrà pianificato nient'altro in questo giorno.",
+      "time": "Ora (facoltativa)",
+      "checkInTime": "Ora del check-in (facoltativa)",
       "add": "Aggiungi impegno fisso",
       "remove": "Rimuovi",
       "limit": "Massimo {max} impegni fissi",
