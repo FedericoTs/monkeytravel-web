@@ -808,9 +808,12 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // A trip through several cities told a new route: read by a question of its
   // own (route-reading.ts), asked beside the edit. A route either reads is
   // offered as a whole, for the page to plan anew, and no day moves for it.
+  // Asked for more days ("add a week in X"), the route may make the trip longer, for a traveller who may add days:
+  // the page plans it ending later, rather than the edits making a longer trip in parts that lose the later city.
+  const longest = input.canAddDays !== false && asksForMoreDays(input.message, input.days.length) ? maxTripDays(input.days) : input.days.length;
   const routeRead =
     canOfferRoute(input) && input.days.some((d) => d.city)
-      ? askForRoute({ message: input.message, days: input.days, startDate: input.startDate, locale: input.locale })
+      ? askForRoute({ message: input.message, days: input.days, startDate: input.startDate, locale: input.locale, longest })
       : null;
   const prompt = buildPrompt(input);
   let outcome = readOutcome(input, await ask(prompt), cur);
@@ -819,7 +822,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const route = told.route.length > 0 ? told.route : outcome.route;
   if (route.length > 0) {
     return {
-      reply: routeOfferReply(input.locale, route, planRoute(input.days)),
+      reply: routeOfferReply(input.locale, route, planRoute(input.days), input.days.length),
       edits: [],
       route,
       meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },

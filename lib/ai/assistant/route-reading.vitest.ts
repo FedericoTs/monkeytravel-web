@@ -161,6 +161,58 @@ describe("askForRoute", () => {
   });
 });
 
+/**
+ * "Add a week in X" on a trip through several cities: the route as it was read had to keep the trip's days, so it
+ * took them from another city ("Busan 6 days, Seoul 2") or was no route, and the reply's own edits, made in parts,
+ * lost the later city. Asked for more days, the question lets the trip grow, and the offer says it ends later.
+ */
+describe("a longer trip asked for", () => {
+  const longer = each(["Lisboa, Portugal", 7], ["Évora, Portugal", 7], ["Porto, Portugal", 7]);
+
+  it("asks for every day of the longer trip, up to the longest it may be, only with room to grow", () => {
+    const q = routeQuestion("add a week in Évora", trip, "2027-03-10", "en", 21);
+    expect(q).toContain("write one entry for every day of the longer trip (at most 21)");
+    expect(q).toContain("the days after them moved along");
+    expect(routeQuestion("add a week in Évora", trip, "2027-03-10", "en")).not.toContain("longer trip");
+    expect(routeQuestion("add a week in Évora", trip, "2027-03-10", "en", 14)).not.toContain("longer trip");
+  });
+
+  it("makes stops of a longer answer within the longest, and never of a shorter one", () => {
+    expect(stopsOfDays(longer, 14, 21)?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 7], ["Évora", 7], ["Porto", 7]]);
+    expect(stopsOfDays([...longer, "Porto, Portugal"], 14, 21)).toBeNull();
+    expect(stopsOfDays(longer, 14)).toBeNull();
+    expect(stopsOfDays(each(["Lisboa, Portugal", 13]), 14, 21)).toBeNull();
+  });
+
+  it("offers the longer route a message asks for, and none without room to grow", async () => {
+    generateContent.mockResolvedValueOnce(answer(longer));
+    const out = await askForRoute({ message: "add a week in Évora between Lisbon and Porto", days: trip, startDate: "2027-03-10", longest: 21 });
+    expect(out.route.map((s) => [s.name, s.days])).toEqual([["Lisboa", 7], ["Évora", 7], ["Porto", 7]]);
+    expect(generateContent.mock.calls[0][0]).toContain("(at most 21)");
+    generateContent.mockResolvedValueOnce(answer(longer));
+    expect((await askForRoute({ message: "add a week in Évora between Lisbon and Porto", days: trip, startDate: "2027-03-10" })).route).toEqual([]);
+  });
+
+  it("says how long the trip becomes and how much later it ends, in the planner's language", () => {
+    const now = [{ name: "Lisboa", days: 7 }, { name: "Porto", days: 7 }];
+    const next = [
+      { name: "Lisboa", country: "Portugal", days: 7 },
+      { name: "Évora", country: "Portugal", days: 7 },
+      { name: "Porto", country: "Portugal", days: 7 },
+    ];
+    expect(routeOfferReply("en", next, now, 14)).toBe(
+      "Your route now: Lisboa (7 days) → Porto (7 days). New route: Lisboa (7 days) → Évora (7 days) → Porto (7 days). That's 21 days, so the trip ends 7 days later. Tap the button below and I'll plan the whole trip that way.",
+    );
+    expect(routeOfferReply("es", next, now, 14)).toContain("Son 21 días, así que el viaje termina 7 días más tarde.");
+    expect(routeOfferReply("it", next, now, 14)).toContain("Sono 21 giorni, quindi il viaggio finisce 7 giorni più tardi.");
+    expect(routeOfferReply("pt", next, now, 14)).toContain("São 21 dias, então a viagem termina 7 dias depois.");
+    expect(routeOfferReply("en", [{ ...next[0], days: 8 }, next[2]], now, 14)).toContain("That's 15 days, so the trip ends 1 day later.");
+    // The same length keeps the same dates, and so does an offer that doesn't know the trip's length.
+    expect(routeOfferReply("en", [{ ...next[0], days: 8 }, { ...next[2], days: 6 }], now, 14)).toContain("for the same dates");
+    expect(routeOfferReply("en", next, now)).toContain("for the same dates");
+  });
+});
+
 describe("routeOfferReply", () => {
   const route = [
     { name: "Lisboa", country: "Portugal", days: 7 },

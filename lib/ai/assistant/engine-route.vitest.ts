@@ -109,6 +109,29 @@ describe("assistTrip on a route told anew", () => {
     expect(generateContent.mock.calls.some(([req]) => isRouteQuestion(req))).toBe(false);
   });
 
+  // "Add a week in X": the route could only keep the trip's days, so the edits made the trip longer in parts and
+  // lost the later city. Asked for more days, the route may grow, and the offer says the trip ends later.
+  it("offers a longer route when the traveller asks for more days, and says it ends later", async () => {
+    const longer = each(["Lisboa, Portugal", 7], ["Évora, Portugal", 7], ["Porto, Portugal", 7]);
+    generateContent.mockImplementation(replies(longer));
+    const out = await assistTrip({ ...input, message: "add a week in Évora between Lisbon and Porto", canPlanRoute: true });
+    expect(out.route?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 7], ["Évora", 7], ["Porto", 7]]);
+    expect(out.edits).toEqual([]);
+    expect(out.reply).toContain("That's 21 days, so the trip ends 7 days later.");
+    const asked = generateContent.mock.calls.map(([req]) => req).find(isRouteQuestion) as string;
+    expect(asked).toContain("(at most 21)");
+  });
+
+  it("lets the route grow only when more days are asked for, and only for a traveller who may add them", async () => {
+    const longer = each(["Lisboa, Portugal", 7], ["Évora, Portugal", 7], ["Porto, Portugal", 7]);
+    generateContent.mockImplementation(replies(longer));
+    expect((await assistTrip({ ...input, message: "we sleep in Évora between Lisbon and Porto", canPlanRoute: true })).route).toBeUndefined();
+    expect((await assistTrip({ ...input, message: "add a week in Évora", canPlanRoute: true, canAddDays: false })).route).toBeUndefined();
+    const asked = generateContent.mock.calls.map(([req]) => req).filter(isRouteQuestion) as string[];
+    expect(asked.length).toBe(2);
+    expect(asked.some((q) => q.includes("longer trip"))).toBe(false);
+  });
+
   it("asks no route question on a trip with a fixed plan, which a plan made anew couldn't keep", async () => {
     generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 7], ["Porto, Portugal", 4], ["Lisboa, Portugal", 3])));
     const fixed = twoCities.map((d, i) =>

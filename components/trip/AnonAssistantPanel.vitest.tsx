@@ -270,7 +270,13 @@ describe("a new route for the whole trip", () => {
     fireEvent.click(button);
     expect(onPlanRoute).toHaveBeenCalledWith(route);
     expect(onApplyEdits).not.toHaveBeenCalled();
-    expect(capture).toHaveBeenCalledWith("anon_assistant_plan_route", { destination: "Lisbon, Portugal", route: "Lisboa → Porto → Lisboa", stops: 3 });
+    // With the days it plans, so a longer route taken can be told from one for the same dates.
+    expect(capture).toHaveBeenCalledWith("anon_assistant_plan_route", {
+      destination: "Lisbon, Portugal",
+      route: "Lisboa → Porto → Lisboa",
+      stops: 3,
+      days: route.reduce((sum, s) => sum + s.days, 0),
+    });
   });
 
   it("shows the answer without the button on a page that can't plan a route", async () => {

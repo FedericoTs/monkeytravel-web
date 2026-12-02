@@ -1,11 +1,22 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { leftOutUnnamed, planRoute, readRoute, routeLabel, routeRows } from "./route";
+import { leftOutUnnamed, planRoute, readRoute, routeEndDate, routeLabel, routeRows } from "./route";
 
 const stop = (name: string, days: number, country = "Portugal") => ({ name, country, days });
 
 describe("readRoute: a route the page can plan", () => {
   const current = [{ name: "Lisboa", days: 7 }, { name: "Porto", days: 7 }];
+
+  // Asked for more days ("add a week in Évora"), the trip may grow up to `longest`, never shrink.
+  it("takes a longer route up to the longest the trip may be, when it may grow", () => {
+    const longer = [stop("Lisboa", 7), stop("Évora", 7), stop("Porto", 7)];
+    expect(readRoute(longer, 14, current, 21)).toEqual(longer);
+    expect(readRoute(longer, 14, current)).toEqual([]);
+    expect(readRoute([stop("Lisboa", 8), stop("Évora", 7), stop("Porto", 7)], 14, current, 21)).toEqual([]);
+    expect(readRoute([stop("Lisboa", 6), stop("Porto", 7)], 14, current, 21)).toEqual([]);
+    // The same length still reads, as a route for the same dates.
+    expect(readRoute([stop("Lisboa", 4), stop("Porto", 10)], 14, current, 21)).toEqual([stop("Lisboa", 4), stop("Porto", 10)]);
+  });
 
   it("takes a return to the first city, the days adding up to the trip's", () => {
     expect(readRoute([stop("Lisboa", 4), stop("Porto", 4), stop("Lisboa", 6)], 14, current)).toEqual([
@@ -45,6 +56,15 @@ describe("readRoute: a route the page can plan", () => {
     expect(readRoute([stop("Lisboa <script>", 7), stop("Porto", 7)], 14, current)).toEqual([]);
     expect(readRoute("Lisboa, Porto", 14, current)).toEqual([]);
     expect(readRoute([null, stop("Porto", 14)], 14, current)).toEqual([]);
+  });
+});
+
+describe("the last day of a trip along a route", () => {
+  it("is as many days from the start as the route has", () => {
+    expect(routeEndDate("2027-03-10", [stop("Lisboa", 7), stop("Évora", 7), stop("Porto", 7)])).toBe("2027-03-30");
+    expect(routeEndDate("2026-12-28", [stop("Lisboa", 3), stop("Porto", 2)])).toBe("2027-01-01");
+    expect(routeEndDate("2027-03-10", [])).toBeNull();
+    expect(routeEndDate("not a date", [stop("Lisboa", 3), stop("Porto", 2)])).toBeNull();
   });
 });
 

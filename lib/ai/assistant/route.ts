@@ -1,4 +1,5 @@
 import { MAX_CITIES } from "@/lib/ai/multi-city-core";
+import { addIsoDays } from "@/lib/dates/iso-date";
 import {
   DESTINATION_ALLOWLIST,
   DESTINATION_MAX_LENGTH,
@@ -76,9 +77,10 @@ export function leftOutUnnamed(current: Array<{ name: string }>, route: Array<{ 
  * stops the destination field would accept, one after another in different
  * places, each 1 to ROUTE_STOP_NIGHTS_MAX days, the days adding up to the trip's
  * `length`, and not the plan's own route (`current`): the same places with the same days. Days moved from one of
- * its places to another ("back to Edinburgh a day earlier") are a new route.
+ * its places to another ("back to Edinburgh a day earlier") are a new route. Asked for more days ("add a week in
+ * X"), the trip may grow up to `longest` days: the page plans it ending later.
  */
-export function readRoute(raw: unknown, length: number, current: Array<{ name: string; days: number }>): RouteStop[] {
+export function readRoute(raw: unknown, length: number, current: Array<{ name: string; days: number }>, longest = length): RouteStop[] {
   if (!Array.isArray(raw) || raw.length < 2 || raw.length > MAX_CITIES) return [];
   const text = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
   const stops: RouteStop[] = [];
@@ -92,7 +94,19 @@ export function readRoute(raw: unknown, length: number, current: Array<{ name: s
     if (stops.length > 0 && isSameDestination(stops[stops.length - 1].name, stop.name)) return [];
     stops.push(stop);
   }
-  if (stops.reduce((sum, s) => sum + s.days, 0) !== length) return [];
+  const total = routeDays(stops);
+  if (total < length || total > Math.max(length, longest)) return [];
   const same = current.length === stops.length && stops.every((s, i) => isSameDestination(s.name, current[i].name) && s.days === current[i].days);
   return same ? [] : stops;
+}
+
+/** How many days a trip along the route has. */
+export function routeDays(stops: Array<{ days: number }>): number {
+  return stops.reduce((sum, s) => sum + s.days, 0);
+}
+
+/** The last day of a trip planned along `stops` from `startDate`: as many days as the route has. Null with no route or no real date. */
+export function routeEndDate(startDate: string, stops: RouteStop[]): string | null {
+  const days = routeDays(stops);
+  return days > 0 ? addIsoDays(startDate, days - 1) : null;
 }
