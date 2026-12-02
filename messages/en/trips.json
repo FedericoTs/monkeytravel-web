@@ -19,6 +19,7 @@
     "discard": "Keep original",
     "planElsewhere": "Plan {place} for these dates",
     "planRoute": "Plan {route} for these dates",
+    "planRouteDays": "Plan {route}: {days} days",
     "applied": "Applied",
     "updatedDay": "Day {number} updated",
     "updatedDays": "Days {days} updated",

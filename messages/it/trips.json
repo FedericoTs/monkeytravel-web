@@ -19,6 +19,7 @@
     "discard": "Mantieni originale",
     "planElsewhere": "Pianifica {place} per queste date",
     "planRoute": "Pianifica {route} per queste date",
+    "planRouteDays": "Pianifica {route}: {days} giorni",
     "applied": "Applicato",
     "updatedDay": "Giorno {number} aggiornato",
     "updatedDays": "Giorni {days} aggiornati",
