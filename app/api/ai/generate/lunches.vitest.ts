@@ -115,8 +115,19 @@ describe("the JSON route", () => {
     expect((await ask({})).status).toBe(200);
     expect(lunchQuestions[0]).toContain("2027-04-05: lunch at 12:00, after Kinkaku-ji");
     lunchQuestions.length = 0;
-    expect((await ask({ arrival: "morning" })).status).toBe(200);
+    const arriving = await ask({ arrival: "morning" });
+    expect(arriving.status).toBe(200);
     expect(lunchQuestions.join("\n")).not.toContain("after Kinkaku-ji");
+    // Free from 11:00 after a morning arrival: the plan's 09:00 visit waits for them, and the log says so.
+    const body = await arriving.json();
+    const firstDay = (body.data?.itinerary ?? body.itinerary ?? body.data).days[0].activities as Array<{ start_time: string; name: string }>;
+    expect(firstDay.map((a) => `${a.start_time} ${a.name}`)).toEqual(["11:00 Kinkaku-ji", "19:00 Gion Karyo"]);
+    expect(logged.filter((row) => row.status === 200).at(-1)?.metadata?.travel_days).toEqual({
+      arrival: "morning",
+      early: 1,
+      late: 0,
+      held: { moved: 1, shortened: 0, left: 0 },
+    });
   });
 
   it("gives a full day without lunch one, after the visit before it, and says so in the log", async () => {
