@@ -77,6 +77,7 @@ type World = {
   displayName?: string | null; // the viewer's public.users.display_name
   preferences?: unknown; // the viewer's public.users.preferences
   tripMeta?: Record<string, unknown>;
+  itinerary?: unknown[];
   endDate?: string;
   refusing?: "trips" | "trip_collaborators" | "users"; // a table whose reads the database refuses
 };
@@ -84,6 +85,7 @@ let world: World;
 let lastByline: string | undefined;
 let lastPlacesToEatDue: boolean | undefined;
 let lastMapOpen: boolean | undefined;
+let lastItinerary: Array<{ activities: object[] }> | undefined;
 let lastExploreBar: unknown;
 // Held open to see what the page sends while the auth server is still answering.
 let authAnswered: Promise<void>;
@@ -96,7 +98,7 @@ const trip = () => ({
   title: "Lisbon Trip",
   start_date: "2026-10-01",
   end_date: world.endDate ?? "2026-10-03",
-  itinerary: [],
+  itinerary: world.itinerary ?? [],
   trip_meta: world.tripMeta ?? {},
   share_token: world.shareToken,
   public_slug: world.publicSlug === undefined ? SLUG : world.publicSlug,
@@ -187,8 +189,15 @@ async function visit(locale = "en", search: Record<string, string | string[]> = 
   const { default: TripDetailPage } = await import("./page");
   try {
     const el = (await TripDetailPage({ params: Promise.resolve({ id: TRIP, locale }), searchParams: Promise.resolve(search) })) as {
-      props: { userRole: string; ownerDisplayName?: string; mapOpenAtFirst?: boolean; engagementSlot?: unknown; trip: { placesToEatDue?: boolean } };
+      props: {
+        userRole: string;
+        ownerDisplayName?: string;
+        mapOpenAtFirst?: boolean;
+        engagementSlot?: unknown;
+        trip: { placesToEatDue?: boolean; itinerary?: Array<{ activities: object[] }> };
+      };
     };
+    lastItinerary = el.props.trip.itinerary;
     lastExploreBar = el.props.engagementSlot;
     lastByline = el.props.ownerDisplayName;
     lastPlacesToEatDue = el.props.trip.placesToEatDue;
@@ -285,6 +294,24 @@ describe("a read the database refused", () => {
     world.collaborators = { "mate-1": "editor" };
     world.refusing = "trip_collaborators";
     await expect(visit()).rejects.toMatchObject({ code: "57014" });
+  });
+});
+
+// A trip saved before the list of closing days held its places said nothing of them on the day they are shut.
+describe("the closures on the trip", () => {
+  it("are said from the list as it is now, on a trip saved without them", async () => {
+    world.user = OWNER;
+    world.tripMeta = { destination: "Paris" };
+    // Monday 14 and Tuesday 15 December 2026: the Louvre shuts on Tuesdays.
+    world.itinerary = [
+      { day_number: 1, date: "2026-12-14", activities: [{ id: "a1", name: "Louvre Museum", type: "museum" }] },
+      { day_number: 2, date: "2026-12-15", activities: [] },
+    ];
+    await visit();
+    expect(lastItinerary?.[0].activities[0]).toHaveProperty("closing", {
+      dates: ["2026-12-15"],
+      source: "https://www.louvre.fr/en/visit/hours-admission",
+    });
   });
 });
 

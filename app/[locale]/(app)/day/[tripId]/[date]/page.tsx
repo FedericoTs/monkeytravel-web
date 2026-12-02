@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { siblingDayKey, tripDayDate, tripDayNumber, verifyDayLink } from "@/lib/trips/day-link";
 import type { Activity } from "@/types";
 import { isNoRow } from "@/lib/supabase/no-row";
+import { withCurrentClosingNotes } from "@/lib/ai/known-closings";
+import { getTripDestination } from "@/lib/trips/destination";
 
 /**
  * One day of a trip, read-only and without sign-in, opened from the in-trip
@@ -55,7 +57,7 @@ interface TripDay {
 async function loadTripDay(tripId: string, date: string): Promise<TripDay | null> {
   const { data, error } = await createAdminClient()
     .from("trips")
-    .select("title, start_date, end_date, itinerary, budget")
+    .select("title, start_date, end_date, itinerary, budget, trip_meta")
     .eq("id", tripId.toLowerCase())
     .is("deleted_at", null)
     .maybeSingle();
@@ -64,12 +66,24 @@ async function loadTripDay(tripId: string, date: string): Promise<TripDay | null
 
   const dayNumber = tripDayNumber(data.start_date, data.end_date, date);
   if (dayNumber === null) return null;
-  const days: unknown[] = Array.isArray(data.itinerary) ? data.itinerary : [];
-  const day = days.find(
-    (d): d is Record<string, unknown> =>
-      !!d && typeof d === "object" && Number((d as Record<string, unknown>).day_number) === dayNumber,
+  const stored: unknown[] = Array.isArray(data.itinerary) ? data.itinerary : [];
+  // Each day with the stops it can show, and the closures the trip's dates meet, from the list as it is now, not as
+  // it was when the trip was saved.
+  const days = withCurrentClosingNotes(
+    stored
+      .filter((d): d is Record<string, unknown> => !!d && typeof d === "object")
+      .map((d) => ({
+        day_number: d.day_number,
+        title: d.title,
+        date: typeof d.date === "string" ? d.date : undefined,
+        city: typeof d.city === "string" ? d.city : undefined,
+        activities: (Array.isArray(d.activities) ? (d.activities as unknown[]) : []).filter(
+          (a): a is Activity => !!a && typeof a === "object" && typeof (a as { name?: unknown }).name === "string",
+        ),
+      })),
+    getTripDestination(data),
   );
-  const activities = Array.isArray(day?.activities) ? (day.activities as unknown[]) : [];
+  const day = days.find((d) => Number(d.day_number) === dayNumber);
   const currency = (data.budget as { currency?: unknown } | null)?.currency;
   return {
     destination: (data.title ?? "").replace(/\s+Trip\s*$/i, "").trim(),
@@ -77,9 +91,7 @@ async function loadTripDay(tripId: string, date: string): Promise<TripDay | null
     startDate: String(data.start_date).slice(0, 10),
     totalDays: tripDayNumber(data.start_date, data.end_date, (data.end_date ?? data.start_date).slice(0, 10)) ?? dayNumber,
     title: typeof day?.title === "string" ? day.title.trim() : "",
-    activities: activities.filter(
-      (a): a is Activity => !!a && typeof a === "object" && typeof (a as { name?: unknown }).name === "string",
-    ),
+    activities: day?.activities ?? [],
     currency: typeof currency === "string" ? currency : undefined,
   };
 }
