@@ -46,7 +46,7 @@ import SeasonalContextCard from "@/components/trip/SeasonalContextCard";
 import type { PlacePrediction } from "@/components/ui/DestinationAutocomplete";
 import { isTripSentence, looksLikeRequest, matchesPlace, pencilledDates, readTripSentence } from "@/lib/wizard/trip-sentence";
 import { fetchReading, fillOf } from "@/lib/wizard/request-reading";
-import { routeRows, type RouteStop } from "@/lib/ai/assistant/route";
+import { routeEndDate, routeRows, type RouteStop } from "@/lib/ai/assistant/route";
 import AnchorEditor from "@/components/trip/AnchorEditor";
 import StayField from "@/components/wizard/StayField";
 import { stayFarFrom } from "@/lib/trips/stay";
@@ -1429,11 +1429,14 @@ export default function NewTripPage({
   };
 
   // The assistant offered a new route for the whole trip and the traveller
-  // took it: planned anew along it, for the same dates and style. The plan on
-  // screen stays in the session tray.
+  // took it: planned anew along it, for the same dates and style, or ending
+  // later when they asked for more days. The plan on screen stays in the
+  // session tray.
   const handlePlanRoute = (route: RouteStop[]) => {
     setMultiCityMode(true);
     setCityRows(routeRows(route));
+    const end = startDate ? routeEndDate(startDate, route) : null;
+    if (end && end !== endDate) setEndDate(end);
     generateWhenSetRef.current = true;
   };
 

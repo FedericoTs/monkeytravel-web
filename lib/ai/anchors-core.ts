@@ -80,7 +80,15 @@ export function inclusiveDaySpan(startISO: string, endISO: string): number {
  */
 export function effectiveSlot(anchor: TripAnchor): AnchorSlot {
   if (anchor.type === "lodging") return "evening";
+  // A time the traveller gave says the part of the day, whatever slot came with it.
+  if (anchor.start_time) return slotOfTime(anchor.start_time);
   return anchor.time_slot ?? "all_day";
+}
+
+/** The part of the day a clock time (HH:MM) falls in. */
+function slotOfTime(hhmm: string): TimeSlot {
+  const hours = Number(hhmm.slice(0, 2));
+  return hours < 12 ? "morning" : hours < 17 ? "afternoon" : "evening";
 }
 
 /** Sort order for anchors within a day: all-day first, then by daypart. */
@@ -426,7 +434,7 @@ export function buildSegmentBrief(seg: TripSegment, totalDays: number, planned: 
     );
     for (const { d, a } of commitments) {
       const slot = effectiveSlot(a);
-      const when = a.start_time ? `${slot} ${a.start_time}` : slot;
+      const when = a.start_time ? `${slotOfTime(a.start_time)} ${a.start_time}` : slot;
       lines.push(
         `- ${d.date} (${when}): ${a.title}` +
           `${a.location ? ` — ${a.location}` : ""}` +
@@ -469,7 +477,8 @@ const ANCHOR_ACTIVITY_TYPE: Record<TripAnchor["type"], string> = {
 /** Materialize an anchor as a locked, zero-cost activity. */
 export function anchorToActivity(anchor: TripAnchor, currency: string): Activity {
   const slot = effectiveSlot(anchor);
-  const timeSlot: TimeSlot = slot === "all_day" ? "morning" : slot;
+  // A stay checked in at 15:00 sits among that afternoon's stops, not after dinner.
+  const timeSlot: TimeSlot = anchor.start_time ? slotOfTime(anchor.start_time) : slot === "all_day" ? "morning" : slot;
   const isLodging = anchor.type === "lodging";
   return {
     id: `anchor-${anchor.id}`,

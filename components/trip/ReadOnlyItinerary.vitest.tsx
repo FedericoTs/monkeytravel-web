@@ -70,6 +70,16 @@ describe("ReadOnlyItinerary", () => {
     expect(screen.getByText("Title 2")).toBeTruthy();
   });
 
+  // A phone reads the day as its stops and, at the day's end, how far it all is: not a travel card between every two.
+  it("leaves the travel between each pair of stops to wider screens, keeping the stops apart on a phone", () => {
+    show();
+    const wrapper = screen.getByTestId("connector").parentElement!;
+    expect(wrapper.className.split(" ")).toEqual(expect.arrayContaining(["hidden", "sm:block"]));
+    const list = screen.getAllByTestId("card")[0].closest(".grid")!;
+    expect(list.className.split(" ")).toEqual(expect.arrayContaining(["gap-3", "sm:gap-0"]));
+    expect(screen.getByTestId("summary-1")).toBeTruthy();
+  });
+
   it("offers a day with at least two stops its route in Google Maps", () => {
     show();
     const links = screen.getAllByRole("link", { name: "day.route" });

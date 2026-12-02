@@ -19,6 +19,7 @@
     "discard": "Manter original",
     "planElsewhere": "Planejar {place} para estas datas",
     "planRoute": "Planejar {route} para estas datas",
+    "planRouteDays": "Planejar {route}: {days} dias",
     "applied": "Aplicado",
     "updatedDay": "Dia {number} atualizado",
     "updatedDays": "Dias {days} atualizados",
@@ -438,6 +439,8 @@
       },
       "lodgingHint": "Hospedagem: esse dia terminará perto deste lugar.",
       "allDayHint": "Nada mais será planejado nesse dia.",
+      "time": "Horário (opcional)",
+      "checkInTime": "Horário do check-in (opcional)",
       "add": "Adicionar plano fixo",
       "remove": "Remover",
       "limit": "Máximo de {max} planos fixos",
@@ -740,6 +743,7 @@
     "moveToAnotherDay": "Mover para outro dia…",
     "moveSheetTitle": "Para qual dia?",
     "currentDay": "Dia atual",
+    "moveSheetClosed": "Fechado",
     "emptyDay": "Nada planejado ainda",
     "activityCount": "{count, plural, one {# atividade} other {# atividades}}",
     "movedToDay": "Movida para o dia {day}",
@@ -886,10 +890,10 @@
   "seasonalContext": {
     "seasonLabel": "Estação de {season}",
     "seasons": {
-      "spring": "Primavera",
-      "summer": "Verão",
-      "autumn": "Outono",
-      "winter": "Inverno"
+      "spring": "primavera",
+      "summer": "verão",
+      "autumn": "outono",
+      "winter": "inverno"
     },
     "crowd": {
       "peak": "Alta temporada",
@@ -917,6 +921,33 @@
       "warmPleasant": "Quente e agradável",
       "mild": "Temperaturas amenas",
       "cool": "Clima fresco previsto"
+    },
+    "holidays": {
+      "newYearsDay": "Ano-Novo",
+      "threeKingsDay": "Dia de Reis",
+      "valentinesDay": "Dia de São Valentim",
+      "stPatricksDay": "Dia de São Patrício",
+      "kingsDay": "Dia do Rei (Países Baixos)",
+      "songkran": "Songkran (Ano-Novo tailandês)",
+      "cincoDeMayo": "Cinco de Mayo",
+      "laborDay": "Dia do Trabalhador",
+      "summerSolstice": "Solstício de verão",
+      "midsummer": "Festa do meio do verão",
+      "saoJoao": "São João (Portugal)",
+      "independenceDay": "Dia da Independência",
+      "bastilleDay": "Queda da Bastilha",
+      "ferragosto": "Ferragosto",
+      "halloween": "Halloween",
+      "republicDayPortugal": "Implantação da República (Portugal)",
+      "spanishNationalDay": "Dia Nacional da Espanha",
+      "dayOfTheDead": "Dia dos Mortos",
+      "guyFawkesNight": "Noite de Guy Fawkes",
+      "allSaintsDay": "Dia de Todos os Santos",
+      "singlesDay": "Dia dos Solteiros",
+      "bonfireNight": "Noite das Fogueiras",
+      "christmas": "Natal",
+      "newYearsEve": "Réveillon",
+      "boxingDay": "Boxing Day"
     }
   },
   "unavailable": {

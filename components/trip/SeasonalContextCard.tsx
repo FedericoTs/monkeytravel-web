@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale as useNextIntlLocale } from "next-intl";
 import { sentryException } from "@/lib/observability/sentry";
 import { SeasonalContext } from "@/types";
-import { buildSeasonalContext, SEASON_EMOJI } from "@/lib/seasonal";
+import { buildSeasonalContext, holidayKey, SEASON_EMOJI } from "@/lib/seasonal";
 import { useLocale, formatTemperatureRange } from "@/lib/locale";
 import { isPlausibleTripRange } from "@/lib/dates/iso-date";
 import { formatDateRange } from "@/lib/datetime";
@@ -279,14 +279,18 @@ export default function SeasonalContextCard({
             <div>
               <div className="text-sm font-medium text-slate-900">{t("holidaysAndEvents")}</div>
               <div className="flex flex-wrap gap-1 mt-1">
-                {seasonalContext.holidays.map((holiday) => (
-                  <span
-                    key={holiday}
-                    className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100"
-                  >
-                    {holiday}
-                  </span>
-                ))}
+                {seasonalContext.holidays.map((holiday) => {
+                  // The list names its holidays in English; the page says them in its own language.
+                  const key = holidayKey(holiday);
+                  return (
+                    <span
+                      key={holiday}
+                      className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100"
+                    >
+                      {key ? t(`holidays.${key}`) : holiday}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           </div>

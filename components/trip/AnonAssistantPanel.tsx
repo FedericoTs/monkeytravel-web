@@ -21,7 +21,7 @@ import { capture } from "@/lib/posthog/events";
 import { useLocale as useLocalePrefs } from "@/lib/locale";
 import { displayCurrencyFor } from "@/lib/ai/assistant/plan-costs";
 import { placeLabel, type TripPlace } from "@/lib/ai/assistant/elsewhere";
-import { routeLabel, type RouteStop } from "@/lib/ai/assistant/route";
+import { routeDays, routeLabel, type RouteStop } from "@/lib/ai/assistant/route";
 import { isModelOutageResponse } from "@/lib/ai/model-outage";
 import type { Activity, ItineraryDay } from "@/types";
 import type { TripFacts } from "@/lib/ai/assistant/trip-facts";
@@ -436,18 +436,21 @@ export default function AnonAssistantPanel({
                 </div>
               )}
 
-              {/* A new route for the whole trip: the button plans it anew, for the same dates. */}
+              {/* A new route for the whole trip: the button plans it anew, for the same dates or, asked for more days, ending later. */}
               {m.route && m.route.length > 0 && onPlanRoute && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => {
-                      capture("anon_assistant_plan_route", { destination, route: routeLabel(m.route!), stops: m.route!.length });
+                      capture("anon_assistant_plan_route", { destination, route: routeLabel(m.route!), stops: m.route!.length, days: routeDays(m.route!) });
                       onPlanRoute(m.route!);
                     }}
                     className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
                   >
-                    {t("assistant.planRoute", { route: routeLabel(m.route) })}
+                    {/* A route of another length than the trip ("add a week in X") plans other dates: its days, not "for these dates". */}
+                    {routeDays(m.route) === days.length
+                      ? t("assistant.planRoute", { route: routeLabel(m.route) })
+                      : t("assistant.planRouteDays", { route: routeLabel(m.route), days: routeDays(m.route) })}
                   </button>
                 </div>
               )}

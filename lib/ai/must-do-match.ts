@@ -5,7 +5,8 @@
  */
 import { nameTokens, sameWord } from "@/lib/ai/assistant/saved-activities";
 
-// What kind of thing a must-do is, not which one: "Ichiran ramen" is Ichiran, "Lake Como" is Como.
+// What kind of thing a must-do is, not which one: "Ichiran ramen" is Ichiran, "Lake Como" is Como. In the four
+// languages, written as nameTokens leaves them (no accents), plurals not made by an "s" or "es" spelled out.
 const KINDS = new Set(
   (
     "temple palace park market museum tower bridge beach castle church cathedral garden village street square lake " +
@@ -13,16 +14,28 @@ const KINDS = new Set(
     "district center centre old town city quarter shopping shop store mall ramen sushi pizza restaurant cafe coffee bar " +
     "pub bakery hike hiking trek trekking ride boat cruise show concert mercado mercato marche museo museu musee playa " +
     "praia spiaggia plage iglesia chiesa igreja eglise catedral cattedrale parque parco jardin giardino castillo castello " +
-    "castelo chateau plaza piazza praca calle rua puente ponte pont torre lago lac monte isla isola ilha"
+    "castelo chateau plaza piazza praca calle rua puente ponte pont torre lago lac monte isla isola ilha " +
+    "spa bath thermal terme termas onsen hammam tapas pintxos bocadillo gelato gelateria gelaterie pasticceria " +
+    "pasticcerie pastelaria pasteleria panaderia padaria sorveteria heladeria dessert sweets doces dulces dolci pastry " +
+    "pastries churros churreria mercatino mercatini mercadillo feira fiera flea citta cidade ciudad"
   ).split(" ")
 );
-// Words of a wish rather than of a name: "eat good food", "take cute pics".
+// Words of a wish rather than of a name: "eat good food", "take cute pics", and a note beside a name ("if possible").
+// In the four languages, as nameTokens leaves them; none is a word a place is known by.
 const NOT_A_NAME = new Set(
   (
     "eat eating good best great nice food foods take cute pics pictures photos photo learn local culture cultural group " +
     "activities activity nature relax relaxing fun nightlife night kids kid family romantic views view sunset sunrise " +
     "sightseeing history historic art arts see try things places place experience experiences authentic traditional " +
-    "hidden gems drinks drink party adventure outdoor outdoors day days some lots more many from for into"
+    "hidden gems drinks drink party adventure outdoor outdoors day days some lots more many from for into " +
+    "famous typical iconic popular cheap without much must optional maybe possible possibly permitting weather booked " +
+    "book booking tickets ticket there morning afternoon evening half full wild wildlife christmas lights " +
+    "conhecer provar comer fazer passear descobrir gastar melhores melhor principais famosos famosas tipicos tipicas " +
+    "iconicos iconicas barato baratos barata baratas lugares lugar coisas sem muito muitos pouco locais luzes " +
+    "conocer probar hacer pasear descubrir mejores mejor principales cosas sin mucho muchos poco los las una uno unos " +
+    "unas luces navidad conoscere mangiare assaggiare provare vedere fare scoprire spendere migliori migliore principali " +
+    "famosi famose tipici tipiche tipico tipica iconici iconiche economico economici luoghi luogo cose senza molto molti " +
+    "pochi luci luminarie natale nei dei per"
   ).split(" ")
 );
 const isKind = (word: string) =>
@@ -39,6 +52,15 @@ function tellingWords(mustDo: string): string[] {
   return nameTokens(mustDo).filter((word) => !isKind(word) && !notAName(word));
 }
 
+/**
+ * A must-do's names: one typed with another name in brackets is either ("Hagia Sophia (Ayasofya)"), as the plan may
+ * write one or the other. A note in brackets ("if possible") names nothing, having no telling words.
+ */
+function namesOf(mustDo: string): string[] {
+  const inner = [...mustDo.matchAll(/\(([^)]*)\)/g)].map((match) => match[1]);
+  return [mustDo.replace(/\([^)]*\)/g, " "), ...inner].map((name) => name.trim()).filter((name) => tellingWords(name).length > 0);
+}
+
 /** Whether one of these names has every one of the words, a letter off allowed. */
 export function held(words: string[], names: string[][]): boolean {
   return names.some((name) => words.every((word) => name.some((n) => sameWord(word, n))));
@@ -51,9 +73,7 @@ export function held(words: string[], names: string[][]): boolean {
  * ("museums") names none.
  */
 export function askedByName(mustDos: string[] | undefined): (stop: { name?: string }) => boolean {
-  const asked = items(mustDos ?? [])
-    .filter((mustDo) => tellingWords(mustDo).length > 0)
-    .map((mustDo) => nameTokens(mustDo));
+  const asked = items(mustDos ?? []).flatMap((mustDo) => namesOf(mustDo).map((name) => nameTokens(name)));
   return (stop) => asked.some((words) => held(words, [nameTokens(stop.name ?? "")]));
 }
 
@@ -66,8 +86,8 @@ export function askedByName(mustDos: string[] | undefined): (stop: { name?: stri
 export function missingMustDos(mustDos: string[], days: Array<{ activities?: Array<{ name?: string } | null> }>): string[] {
   const names = days.flatMap((d) => d.activities ?? []).map((a) => nameTokens(a?.name ?? ""));
   return items(mustDos).filter((mustDo) => {
-    const words = tellingWords(mustDo);
-    return words.length > 0 && !held(words, names);
+    const alternatives = namesOf(mustDo);
+    return alternatives.length > 0 && !alternatives.some((name) => held(tellingWords(name), names));
   });
 }
 
@@ -78,5 +98,5 @@ export function missingMustDos(mustDos: string[], days: Array<{ activities?: Arr
  */
 export function mustDosStillToPlan(mustDos: string[], days: Array<{ activities?: Array<{ name?: string } | null> }>): string[] {
   const missing = missingMustDos(mustDos, days);
-  return items(mustDos).filter((mustDo) => tellingWords(mustDo).length === 0 || missing.includes(mustDo));
+  return items(mustDos).filter((mustDo) => namesOf(mustDo).length === 0 || missing.includes(mustDo));
 }

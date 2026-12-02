@@ -31,6 +31,22 @@ describe("MoveToDaySheet", () => {
     expect(screen.getByTestId("move-to-day-3").textContent).toContain("Oct");
   });
 
+  it("marks the days the place is shut, so an open one is picked", () => {
+    render(
+      <MoveToDaySheet
+        isOpen
+        onClose={() => {}}
+        activityName="Louvre"
+        days={days}
+        currentDayNumber={1}
+        onPick={() => {}}
+        closedOn={["2026-10-03"]}
+      />,
+    );
+    expect(screen.getByTestId("move-to-day-3").textContent).toContain("editActivity.moveSheetClosed");
+    expect(screen.getByTestId("move-to-day-2").textContent).not.toContain("editActivity.moveSheetClosed");
+  });
+
   it("disables the current day and marks it", () => {
     render(
       <MoveToDaySheet isOpen onClose={() => {}} activityName="Louvre" days={days} currentDayNumber={2} onPick={() => {}} />,
