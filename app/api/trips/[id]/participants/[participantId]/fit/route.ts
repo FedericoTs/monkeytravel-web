@@ -20,7 +20,7 @@ import { errors, apiError, apiSuccess } from "@/lib/api/response-wrapper";
 import type { RouteContext } from "@/lib/api/route-context";
 import { isUuid } from "@/lib/utils/uuid";
 import { readPicks } from "@/lib/participants/shared";
-import { askForMustDos, missingMustDos, withMustDos } from "@/lib/ai/must-dos";
+import { askedByName, askForMustDos, missingMustDos, withMustDos } from "@/lib/ai/must-dos";
 import { DEFAULT_LANGUAGE, tripLocale } from "@/lib/ai/language";
 import { getTripDestination } from "@/lib/trips/destination";
 import { casUpdateItinerary } from "@/lib/trips/itinerary-cas";
@@ -34,6 +34,16 @@ import type { ItineraryDay } from "@/types";
 type Ctx = RouteContext<{ id: string; participantId: string }>;
 
 const ENDPOINT = "/api/trips/participants/fit";
+
+/**
+ * The stops a pick never takes the place of: one the owner asked for by name (trip_meta.must_dos), and one fitted in
+ * before as someone's pick.
+ */
+function keptFor(meta: unknown): (stop: { name?: string }) => boolean {
+  const list = meta && typeof meta === "object" ? (meta as { must_dos?: unknown }).must_dos : undefined;
+  const named = askedByName(Array.isArray(list) ? list.filter((m): m is string => typeof m === "string") : []);
+  return (stop) => typeof (stop as { picked_by?: unknown }).picked_by === "string" || named(stop);
+}
 
 /** The days with each stop that isn't one of `before`'s marked as `name`'s pick (none without a name). */
 function markedAsPicks(days: ItineraryDay[], before: ItineraryDay[], name: string | null): ItineraryDay[] {
@@ -164,7 +174,7 @@ async function fit(_request: NextRequest, context: Ctx, geminiCost: GeminiCostMe
       from: { itinerary: days, itinerary_version: Number(trip.itinerary_version ?? 0) },
       change: (row) => {
         const current = (Array.isArray(row.itinerary) ? row.itinerary : []) as ItineraryDay[];
-        const placed = withMustDos(current, missing, answer);
+        const placed = withMustDos(current, missing, answer, keptFor(trip.trip_meta));
         if (placed.added.length === 0) return null;
         written = { previous: current, added: placed.added };
         return { itinerary: ensureActivityIds(markedAsPicks(placed.days, current, name)) };

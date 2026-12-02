@@ -27,6 +27,7 @@ const s = vi.hoisted(() => ({
   counted: [] as string[],
   events: [] as Array<{ event: string; props: Record<string, unknown> }>,
   limited: false,
+  ownerMustDos: [] as string[],
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -57,7 +58,16 @@ vi.mock("@/lib/supabase/admin", () => ({
 vi.mock("@/lib/api/auth", () => ({
   verifyTripOwnership: async (_db: unknown, id: string) =>
     s.owner
-      ? { trip: { id, user_id: "owner-1", title: "Barcelona", trip_meta: { destination: "Barcelona, Spain", locale: "en" }, itinerary: STORED, itinerary_version: 7 } }
+      ? {
+          trip: {
+            id,
+            user_id: "owner-1",
+            title: "Barcelona",
+            trip_meta: { destination: "Barcelona, Spain", locale: "en", must_dos: s.ownerMustDos },
+            itinerary: STORED,
+            itinerary_version: 7,
+          },
+        }
       : { trip: null, errorResponse: new Response(JSON.stringify({ error: "Trip not found" }), { status: 404 }) },
 }));
 vi.mock("@/lib/ai/must-dos", async (importOriginal) => {
@@ -148,6 +158,7 @@ beforeEach(() => {
   s.counted = [];
   s.events = [];
   s.limited = false;
+  s.ownerMustDos = [];
   for (const level of ["log", "warn", "error"] as const) vi.spyOn(console, level).mockImplementation(() => {});
 });
 
@@ -190,6 +201,30 @@ describe("fitting in someone's must-dos", () => {
     expect(s.row!.itinerary_version).toBe(7);
     expect(s.counted).toEqual([]);
     expect(s.placed).toHaveLength(1);
+  });
+
+  // A pick that takes a whole day clears that day's other stops in its hours: never a stop the owner asked for by
+  // name, nor one fitted in before for someone else.
+  it("never takes out a stop the owner named, or someone's pick, to make room", async () => {
+    const dayTrip = {
+      must_do: 1,
+      day_number: 2,
+      whole_day: true,
+      activity: { name: "Cliffside Monastery day trip", type: "activity", start_time: "08:30", duration_minutes: 480, description: "", location: "", coordinates: { lat: 41.5934, lng: 1.8375 } },
+    };
+    s.guest!.picks = ["Cliffside Monastery day trip"];
+    s.answer = { added: [dayTrip], left_out: [] };
+    s.ownerMustDos = ["Hillside Botanical Garden"];
+    const named = await payload(await fit());
+    expect(named).toMatchObject({ added: [], notFitted: ["Cliffside Monastery day trip"] });
+    expect(stops().map((a) => a.name)).toContain("Hillside Botanical Garden");
+
+    s.ownerMustDos = [];
+    s.row = { itinerary: structuredClone(STORED), itinerary_version: 7 };
+    (s.row.itinerary[1] as ItineraryDay).activities[0] = { ...STORED[1].activities[0], picked_by: "Ana" } as ItineraryDay["activities"][number];
+    const picked = await payload(await fit());
+    expect(picked).toMatchObject({ added: [], notFitted: ["Cliffside Monastery day trip"] });
+    expect(stops().map((a) => a.name)).toContain("Hillside Botanical Garden");
   });
 
   it("writes nothing when no place was found, and says which", async () => {
