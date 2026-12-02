@@ -82,8 +82,9 @@ async function probe(url) {
       signal: ctrl.signal,
       headers: { "user-agent": UA },
     });
-    // Plenty of government and tourism sites refuse HEAD but serve GET.
-    if (res.status === 405 || res.status === 403 || res.status === 501) {
+    // Plenty of government and tourism sites refuse HEAD but serve GET, and some (Google's help pages) answer
+    // HEAD with 404 for a page GET serves: only GET's answer says a page is gone.
+    if (res.status === 405 || res.status === 403 || res.status === 501 || res.status === 404) {
       res = await fetch(url, {
         method: "GET",
         redirect: "follow",
