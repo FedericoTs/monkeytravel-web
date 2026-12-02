@@ -590,6 +590,17 @@ describe("correctionFor", () => {
     expect(correctionFor({ message, days, canAddDays: false }, refused)).toBeNull();
   });
 
+  // Through several cities, the new days go after the last day: no part can move a later city's days along.
+  it("asks for a longer trip's new days after the last day on a trip through several cities", () => {
+    const message = "add 2 more days in Hue";
+    const claimed = { reply: "I've added two extra days in Hue.", edits: [edit(3, ["C", "New"])] };
+    const route = days.map((d, i) => ({ ...d, city: i < 3 ? "Hue" : "Hoi An" }));
+    const asked = correctionFor({ message, days: route }, claimed) ?? "";
+    expect(asked).toContain("new days go after the last day, each city's days staying where they are");
+    expect(asked).not.toContain("move the later days along");
+    expect(correctionFor({ message, days }, claimed)).toContain("new days in the middle of the trip move the later days along");
+  });
+
   it("asks again around a fixed plan the reply moved or took out", () => {
     const fixed = [day(1, ["A"]), { day_number: 2, activities: [act("B"), act("Wedding", "15:00", { locked: true })] } as unknown as ItineraryDay];
     const moved = { reply: "Here's Day 2, with the wedding later.", edits: [edit(2, ["B", "Wedding"])], lockedDays: [{ dayNumber: 2, names: ["Wedding"] }] };
