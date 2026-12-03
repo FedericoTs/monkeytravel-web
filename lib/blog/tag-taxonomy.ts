@@ -146,6 +146,7 @@ export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   "q3-2026-travel-planning-report":        { c: ["travel-data", "trip-planning", "group-travel"] },
   "travel-planning-trends-2026":           { c: ["travel-data", "trip-planning", "ai-trip-planner"] },
   "wanderlog-alternative-2026":            { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
+  "roadtrippers-alternative":              { c: ["comparison", "review", "trip-planning", "multi-city-trip", "travel-technology"] },
   "ai-trip-planners-without-signup-2026":  { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
   "layla-vs-mindtrip-2026":                { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
   "layla-vs-wonderplan-vs-lonely-planet": { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
