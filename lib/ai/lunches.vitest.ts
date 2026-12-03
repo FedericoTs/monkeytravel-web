@@ -9,6 +9,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
 }));
 
 import { askForLunches, daysWithoutLunch, lunchesLeftTogether, lunchQuestion, withLunches, type LunchAnswer } from "@/lib/ai/lunches";
+import type { Activity } from "@/types";
 
 type Stop = {
   name: string;
@@ -17,7 +18,7 @@ type Stop = {
   duration_minutes: number;
   coordinates?: { lat: number; lng: number };
   locked?: boolean;
-  transport_mode?: string;
+  transport_mode?: Activity["transport_mode"];
 };
 const at = (lat: number, lng: number) => ({ lat, lng });
 const stop = (start_time: string, name: string, type: string, duration_minutes = 90, coordinates = at(21.25, -86.74)): Stop => ({
