@@ -221,11 +221,10 @@ import { shouldAutoSave } from "@/lib/trips/autoSaveGate";
 import { useSameTripCheck } from "@/hooks/useSameTripCheck";
 import SameTripPrompt from "@/components/wizard/SameTripPrompt";
 import ResultActionBars from "@/components/wizard/ResultActionBars";
-import { SaveBenefitsCard } from "@/components/wizard/SaveBenefitsCard";
 import ResultItinerary from "@/components/wizard/ResultItinerary";
 import { assignArm, type Assignment } from "@/lib/experiments/assign";
 import { createExposureReporter } from "@/lib/experiments/exposure";
-import { PHONE_PLAN_ROWS, PLAN_ENGINE, SAVE_BOX_BENEFITS, STEP2_DEFAULT } from "@/lib/experiments/registry";
+import { PHONE_PLAN_ROWS, PLAN_ENGINE, STEP2_DEFAULT } from "@/lib/experiments/registry";
 import { placeKind, step2Default } from "@/lib/wizard/step2-default";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
 import WizardFooter from "@/components/wizard/WizardFooter";
@@ -390,23 +389,6 @@ export default function NewTripPage({
       now: Date.now(),
       random: Math.random,
       pin: process.env.NEXT_PUBLIC_EXP_STEP2_DEFAULT,
-    });
-  });
-  // What the box says to someone keeping a plan (save_box_benefits): the two ways in, or what an account gives.
-  const [saveBoxTest] = useState<Assignment<(typeof SAVE_BOX_BENEFITS.arms)[number]>>(() => {
-    if (typeof window === "undefined") return { arm: "words", counted: false };
-    let store: Storage | null = null;
-    try {
-      store = window.localStorage;
-    } catch {
-      store = null;
-    }
-    return assignArm(SAVE_BOX_BENEFITS, {
-      asked: searchParams?.get("exp_save_box_benefits"),
-      store,
-      now: Date.now(),
-      random: Math.random,
-      pin: process.env.NEXT_PUBLIC_EXP_SAVE_BOX_BENEFITS,
     });
   });
   // How a phone reads the plan (phone_plan_rows): a tall card for every stop, or the days as short rows.
@@ -980,7 +962,6 @@ export default function NewTripPage({
     setAuthPromptLocation(location);
     setAuthPromptReason("save");
     setShowAuthModal(true);
-    reportExposure(SAVE_BOX_BENEFITS, saveBoxTest);
   };
   // -- Pending anonymous share ----------------------------------------------
   // A plan this browser shared while signed out, and the claim that makes it
@@ -1047,11 +1028,6 @@ export default function NewTripPage({
 
   // ── Unsaved-state derivation + nudge/exit instrumentation ────────────────
   const hasResult = Boolean(generatedItinerary);
-  // The save test's arms first differ on the plan a signed-out planner sees (the benefits arm says what keeping it
-  // gives, at its end): counted from there, once.
-  useEffect(() => {
-    if (hasResult && isAuthenticated === false) reportExposure(SAVE_BOX_BENEFITS, saveBoxTest);
-  }, [hasResult, isAuthenticated, saveBoxTest]);
   // The phone plan's arms first differ when a plan is on a phone's screen: counted from there, once.
   useEffect(() => {
     if (hasResult && phoneRowsOffered) reportExposure(PHONE_PLAN_ROWS, phonePlanTest);
@@ -1847,7 +1823,6 @@ export default function NewTripPage({
           location={authPromptLocation}
           reason={authPromptReason}
           redirectPath={limitRedirectPath}
-          saveBenefits={saveBoxTest.arm === "benefits"}
         />
 
         {/* Hero with Cover Image */}
@@ -1944,10 +1919,6 @@ export default function NewTripPage({
               phoneRows={phoneRows}
               afterFirstDay={phoneRows ? <div>{assistantPanel}</div> : undefined}
             />
-
-          {saveBoxTest.arm === "benefits" && isAuthenticated === false && isUnsaved && !savedTripId && (
-            <SaveBenefitsCard onSave={handleSaveTrip} saving={loading || claimingSharedPlan} />
-          )}
 
           <AiDisclaimer title={t("wizard.result.aiVerifiedTitle")} className="mt-10">
             {phoneRows ? t("wizard.result.aiVerifiedBodyRows") : t("wizard.result.aiVerifiedBody")}
@@ -2048,7 +2019,6 @@ export default function NewTripPage({
         location={authPromptLocation}
         reason={authPromptReason}
         redirectPath={limitRedirectPath}
-        saveBenefits={saveBoxTest.arm === "benefits"}
       />
 
       {/* Header */}
