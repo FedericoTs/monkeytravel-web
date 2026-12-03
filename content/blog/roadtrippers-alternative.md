@@ -105,7 +105,7 @@ What it doesn't do: find stops along the drive itself (roadside attractions, fue
 - **A group planning together, with bookings in one place:** Wanderlog.
 - **The days planned where you stop:** MonkeyTravel, next to one of the others for the drive.
 
-For AI planners more widely, see our [2027 comparison of AI trip planners](/blog/best-ai-trip-planners-2027-compared).
+For AI planners more widely, see our [2027 comparison of AI planners](/blog/best-ai-trip-planners-2027-compared).
 
 ## Frequently asked questions
 
@@ -129,7 +129,7 @@ For the route, Google My Maps; for places and a group, Wanderlog's free plan; fo
 
 ### Can I plan a road trip without an account?
 
-Yes. MonkeyTravel makes a plan without one (an account keeps it), and Furkot starts without signing up, with guest trips kept in your browser. Google My Maps needs a Google account, and on Roadtrippers' plans page the free plan's button is **Sign up**. Our guide to [AI trip planners without signup](/blog/ai-trip-planners-without-signup-2026) covers more tools.
+Yes. MonkeyTravel makes a plan without one (an account keeps it), and Furkot starts without signing up, with guest trips kept in your browser. Google My Maps needs a Google account, and on Roadtrippers' plans page the free plan's button is **Sign up**. Our guide to [AI planners without signup](/blog/ai-trip-planners-without-signup-2026) covers more tools.
 
 ## Sources
 
@@ -155,5 +155,5 @@ All sources are the companies' own pages, app store listings and THOR's investor
 - [Furkot Help: Furkot Pass terms, no automatic renewal (official)](https://help.furkot.com/getting-started/pass-terms.html)
 - [Furkot Help: using Furkot without signing up (official)](https://help.furkot.com/getting-started/signup.html)
 - [Wanderlog: free and Pro plans (official)](https://wanderlog.com/pro)
-- [Wanderlog: road trip planner (official)](https://wanderlog.com/road-trip-planner)
+- [Wanderlog: road trips page (official)](https://wanderlog.com/road-trip-planner)
 - [Apple App Store (US): Wanderlog Pro prices (official)](https://apps.apple.com/us/app/wanderlog-travel-planner/id1476732439)
