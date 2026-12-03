@@ -13,13 +13,14 @@ import LandingComparison from '@/components/landing/LandingComparison';
 import LandingFinalCta from '@/components/landing/LandingFinalCta';
 import LandingStructuredData from '@/components/landing/LandingStructuredData';
 import { landingMetadata } from '@/lib/seo/landing-metadata';
+import { PLANNER_PAGE_LINKS } from '@/lib/seo/planner-pages';
 
 /**
  * Content freshness signal. Bump ONLY when this page's copy actually
  * changes — never automate it. A date that moves on every build tells Google
  * the whole site churns and teaches it to discount lastmod everywhere.
  */
-const CONTENT_UPDATED = '2026-11-13';
+const CONTENT_UPDATED = '2026-12-03';
 const PAGE_PATH = '/family-trip-planner';
 
 export const generateMetadata = landingMetadata('familyTripPlanner', PAGE_PATH, 'MonkeyTravel — Family Trip Planner');
@@ -139,7 +140,7 @@ export default async function FamilyTripPlannerPage({
       <Navbar />
 
       <main className="min-h-screen">
-        <LandingHero namespace="familyTripPlanner" />
+        <LandingHero namespace="familyTripPlanner" ctaHref={PLANNER_PAGE_LINKS["/family-trip-planner"]} />
 
         <LandingWhatIs namespace="familyTripPlanner" />
 
@@ -161,7 +162,7 @@ export default async function FamilyTripPlannerPage({
           locale={locale}
         />
 
-        <LandingFinalCta namespace="familyTripPlanner" />
+        <LandingFinalCta namespace="familyTripPlanner" ctaHref={PLANNER_PAGE_LINKS["/family-trip-planner"]} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 text-center">
           <LastUpdated date={CONTENT_UPDATED} />
         </div>

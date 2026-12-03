@@ -1,0 +1,61 @@
+/** @vitest-environment node */
+/**
+ * A planner page opens the planner set up for the trip it is about: someone who searched for a family trip planner
+ * starts with Family chosen under "Who's coming?" (and the children's ages under it), not a blank planner that asks
+ * again. The pages are asserted against their source: rendering one is a whole server page for two links.
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { PLANNER_PAGE_LINKS } from "./planner-pages";
+import { isChosenTripIntent } from "@/lib/wizard/answers";
+
+const read = (...parts: string[]) => readFileSync(join(process.cwd(), ...parts), "utf8").replace(/\r/g, "");
+const pageSource = (path: string) => read("app", "[locale]", path.slice(1), "page.tsx");
+const linkOf = (path: keyof typeof PLANNER_PAGE_LINKS) => new URL(PLANNER_PAGE_LINKS[path], "https://monkeytravel.app");
+
+describe("a planner page's buttons", () => {
+  it.each([
+    ["/family-trip-planner", "family"],
+    ["/solo-trip-planner", "solo"],
+    ["/group-trip-planner", "group"],
+  ] as const)("on %s open the planner with %s chosen under Who's coming?", (path, who) => {
+    const link = linkOf(path);
+    expect(link.pathname).toBe("/trips/new");
+    expect(link.searchParams.get("who")).toBe(who);
+    expect(isChosenTripIntent(link.searchParams.get("who"))).toBe(true);
+  });
+
+  it("on the budget page open it on the budget level, named as a planner page's link", () => {
+    const link = linkOf("/budget-trip-planner");
+    expect(link.pathname).toBe("/trips/new");
+    expect(link.searchParams.get("budget")).toBe("budget");
+    expect(link.searchParams.get("from")).toBe("planner");
+  });
+
+  it.each(Object.keys(PLANNER_PAGE_LINKS))("on %s both go there, the one at the top and the one at the end", (path) => {
+    const src = pageSource(path);
+    expect(src).toMatch(new RegExp(`<LandingHero [^>]*ctaHref=\\{PLANNER_PAGE_LINKS\\["${path}"\\]\\}`));
+    expect(src).toMatch(new RegExp(`<LandingFinalCta [^>]*ctaHref=\\{PLANNER_PAGE_LINKS\\["${path}"\\]\\}`));
+  });
+
+  it("reach a planner that keeps who's coming from its link", () => {
+    const wizard = read("app", "[locale]", "(app)", "trips", "new", "NewTripWizard.tsx");
+    expect(wizard).toContain('const who = searchParams?.get("who");\n    return isChosenTripIntent(who) ? who : "unspecified";');
+  });
+});
+
+describe("the family page", () => {
+  it.each(["en", "es", "it", "pt"])("in %s says the children's ages are asked under Who's coming?, not typed in step 2", (locale) => {
+    const page = JSON.parse(read("messages", locale, "familyTripPlanner.json"));
+    const wizard = JSON.parse(read("messages", locale, "trips.json")).wizard.step1;
+    const whereAgesAre = [
+      page.howItWorks.steps.step1.description,
+      page.faq.items.whatAges.answer,
+      page.features.items.ageAppropriate.description,
+    ];
+    for (const line of whereAgesAre) expect(line).toContain(wizard.whosComing);
+    // The old way in: step 2's Customize, where the ages were typed by hand.
+    for (const line of whereAgesAre) expect(line).not.toMatch(/Customize|Personaliza|Personalizza|Personalize/);
+  });
+});

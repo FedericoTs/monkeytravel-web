@@ -17,10 +17,10 @@ describe("the link's prefill event", () => {
     expect(SRC).not.toContain('posthog?.capture("wizard_prefilled_from_article"');
   });
 
-  it("names a host's link as where it came from, beside the other links that fill the planner", () => {
+  it("names a host's link and a planner page's as where they came from, beside the other links that fill the planner", () => {
     const sources = /const prefillSource = [^;]+;/.exec(SRC)?.[0] ?? "";
-    for (const from of ["trip", "check", "match", "place", "host"]) expect(sources, from).toContain(`from === "${from}"`);
-    expect(sources).toContain('? from : "article"');
+    for (const from of ["trip", "check", "match", "place", "host", "planner"]) expect(sources, from).toContain(`from === "${from}"`);
+    expect(sources).toMatch(/\?\s*from\s*:\s*"article"/);
   });
 });
 
