@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Itinerario por Japón con IA: planificador de viaje gratis",
+    "description": "Planifica Japón con IA: una ruta por Tokio, Kioto y Osaka con el tren entre ciudades, y monumentos comprobados para los días en que cierran. Gratis, en un minuto."
+  },
+  "breadcrumbs": {
+    "home": "Inicio",
+    "japanTripPlanner": "Planificador de viaje a Japón"
+  },
+  "hero": {
+    "badge": "Hecho para Japón — 100% Gratis",
+    "title": "El Planificador de Viaje a Japón con IA, Comprobado para Tus Fechas",
+    "subtitle": "Elige tus fechas. En un minuto tienes Japón día a día: una ruta por Tokio, Kioto y Osaka o adonde vayas, el tren entre ciudades y los monumentos comprobados para los días en que cierran.",
+    "cta": "Planifica Mi Viaje a Japón — Gratis",
+    "secondaryCta": "Mira Cómo Funciona",
+    "trustSignals": {
+      "free": "Gratis para siempre",
+      "noCard": "Sin tarjeta de crédito",
+      "instant": "Resultados al instante"
+    }
+  },
+  "whatIs": {
+    "heading": "¿Qué es un planificador de viaje a Japón?",
+    "definition": "Un planificador de viaje a Japón convierte tus fechas en días que funcionan: qué ciudades, en qué orden, cuánto tardan los trenes y qué ver cuando de verdad está abierto.",
+    "distinguish": "La trampa de Japón es el calendario. Muchos museos y jardines cierran los lunes, abren cuando el lunes es festivo nacional y cierran el día siguiente, y alrededor de Año Nuevo muchas cosas cierran varios días. Un plan que no lo sabe te lleva a una puerta cerrada.",
+    "product": "El planificador se abre con Japón ya elegido como destino. Desde 5 días te propone una ruta por las bases que usan la mayoría de los viajeros, como Tokio, Kioto y Osaka, con el tren entre cada ciudad. Para los monumentos más planificados de Tokio, Kioto, Osaka y Nara guardamos sus días de cierre según sus páginas oficiales, lunes festivos y Año Nuevo incluidos, y el plan mueve lo que puede a un día en que abren.",
+    "example": "El Museo Nacional de Tokio un lunes es una puerta cerrada. Un lunes festivo está abierto, y el martes siguiente no.",
+    "honest": "Es IA. Revisa cada parada, reserva lo que se agota (el Museo Ghibli, teamLab) y confirma los horarios antes de ir."
+  },
+  "features": {
+    "title": "Todo lo que Necesita un Viaje a Japón, Planificado en un Minuto",
+    "subtitle": "Elige tus fechas y luego cambia lo que no te encaje. Sin costes y sin registro para ver tu plan.",
+    "items": {
+      "route": {
+        "title": "Una Ruta por Japón",
+        "description": "Desde 5 días el planificador te propone una ruta por las ciudades que usan la mayoría de los viajeros, como Tokio, Kioto y Osaka, con el tren entre cada una y cuánto tarda."
+      },
+      "closedDays": {
+        "title": "Días de Cierre, Comprobados para Tus Fechas",
+        "description": "Cierres de los lunes, el día después de un lunes festivo, la pausa de Año Nuevo: los monumentos más planificados se comprueban con sus páginas oficiales para tus fechas."
+      },
+      "newYear": {
+        "title": "Planificado Alrededor de Año Nuevo",
+        "description": "Alrededor de Año Nuevo muchos lugares cierran varios días, cada uno en sus fechas (los Jardines del Este del Palacio Imperial, Shinjuku Gyoen y el Palacio Imperial de Kioto, entre ellos). Un viaje de invierno se planifica teniéndolo en cuenta."
+      },
+      "transit": {
+        "title": "En Metro y Tren",
+        "description": "En tu viaje guardado, el camino entre paradas en Tokio, Kioto, Osaka y las otras grandes ciudades de Japón es a pie para tramos cortos y en transporte público para los más largos."
+      },
+      "food": {
+        "title": "Dónde Comer, Cerca de Cada Día",
+        "description": "Comida y cena cerca de por donde va cada día, a tu presupuesto, y halal, vegetariana u otras dietas si lo dices."
+      },
+      "changeByChat": {
+        "title": "Cambia lo que Quieras Chateando",
+        "description": "Pide una excursión a Nara, menos templos, un ritmo más lento o más comida, y el asistente cambia los días por ti."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Planifica Japón en 3 Simples Pasos",
+    "steps": {
+      "step1": {
+        "title": "Elige Tus Fechas",
+        "description": "El planificador se abre con Japón ya elegido como destino. Elige tus fechas: desde 5 días te propone una ruta por varias ciudades, que puedes aceptar o cambiar. En el paso siguiente, añade lo que no te puedes perder."
+      },
+      "step2": {
+        "title": "Japón, Día a Día",
+        "description": "En un minuto ves todos los días: lugares reales con el tiempo entre ellos, el tren entre ciudades, dónde comer y los monumentos comprobados para los días en que cierran."
+      },
+      "step3": {
+        "title": "Hazlo Tuyo",
+        "description": "Cambia lo que no te encaje, pide cambios al asistente y luego guarda el viaje o compártelo con quien venga."
+      }
+    }
+  },
+  "comparison": {
+    "title": "¿Por Qué MonkeyTravel vs. Planificarlo Tú?",
+    "subtitle": "Japón premia la planificación y castiga las suposiciones. Deja que se compruebe el calendario por ti.",
+    "otherHeader": "Planificarlo tú",
+    "items": {
+      "closedDays": {
+        "label": "Días de cierre",
+        "monkey": "Comprobados con páginas oficiales para tus fechas",
+        "manual": "Encontrar la puerta cerrada un lunes"
+      },
+      "holidays": {
+        "label": "Festivos",
+        "monkey": "Lunes festivos y Año Nuevo tenidos en cuenta",
+        "manual": "El calendario de cada museo, uno por uno"
+      },
+      "route": {
+        "label": "La ruta",
+        "monkey": "Propuesta desde 5 días, con los trenes entre ciudades",
+        "manual": "Decidir el orden de las ciudades"
+      },
+      "food": {
+        "label": "Dónde comer",
+        "monkey": "Cerca de cada día, a tu presupuesto",
+        "manual": "Buscar después de un día largo"
+      },
+      "changes": {
+        "label": "Cambios",
+        "monkey": "Pídelos en una frase",
+        "manual": "Rehacer todo el plan"
+      }
+    }
+  },
+  "faq": {
+    "title": "Preguntas Frecuentes",
+    "items": {
+      "isFree": {
+        "question": "¿El planificador de viaje a Japón es gratis?",
+        "answer": "Sí. Planificar, cambiar y compartir tu viaje a Japón no cuesta nada, y no hay que poner ninguna tarjeta."
+      },
+      "booking": {
+        "question": "¿Reserva trenes, hoteles o entradas?",
+        "answer": "No. MonkeyTravel planifica tus días y la reserva la haces tú. Las paradas que necesitan entrada anticipada van marcadas y cada parada tiene un enlace para buscarla: reserva lo que se agota, como el Museo Ghibli, en cuanto tengas las fechas."
+      },
+      "route": {
+        "question": "¿Cuántos días necesito para una ruta por varias ciudades?",
+        "answer": "Desde 5 días el planificador te propone una ruta; con menos, planifica un solo lugar. Un viaje por varios destinos puede durar hasta 21 días, y uno a un solo destino hasta 14."
+      },
+      "closedDays": {
+        "question": "¿Cómo sabe qué está cerrado?",
+        "answer": "Para los monumentos más planificados de Tokio, Kioto, Osaka y Nara guardamos sus días de cierre según sus páginas oficiales, lunes festivos y cierres de Año Nuevo incluidos, y el plan pregunta por los demás para tus fechas. Los horarios cambian: confírmalos antes de ir."
+      },
+      "dayTrips": {
+        "question": "¿Puede planificar excursiones de un día, como Nara o Nikko?",
+        "answer": "Sí. Ponlas como algo que no te puedes perder o pídele al asistente una excursión, y ese día lleva la ida y la vuelta."
+      },
+      "destinations": {
+        "question": "¿Qué lugares de Japón puede planificar?",
+        "answer": "Cualquiera: Tokio, Kioto, Osaka, Hiroshima, Hokkaido, Okinawa o un pueblo fuera de la ruta habitual."
+      }
+    }
+  },
+  "cta": {
+    "title": "¿Listo para Planificar Japón?",
+    "subtitle": "Una ruta, los trenes y los días de cierre, planificados en un minuto. Gratis, sin compromisos.",
+    "button": "Planifica Mi Viaje a Japón — Gratis"
+  }
+}
