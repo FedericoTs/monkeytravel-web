@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EXPERIMENTS, experimentByKey, STEP2_DEFAULT, STORY_WAY_IN } from "./registry";
 
@@ -24,6 +26,17 @@ describe("the experiments", () => {
       const review = Date.parse(`${experiment.reviewBy}T23:59:59Z`);
       expect(experiment.starts).toBeLessThan(review);
       expect(Date.now(), `${experiment.key} was due to be read and decided by ${experiment.reviewBy}`).toBeLessThanOrEqual(review);
+    }
+  });
+
+  // The browser tests see today's screens: a draw left on would show them a random arm (a Save button that is
+  // sometimes another button). Each draw's own wiring test checked this for itself; this holds every one to it.
+  it("are each switched off in both browser workflows", () => {
+    for (const file of ["e2e-public.yml", "e2e-signed-in.yml"]) {
+      const workflow = readFileSync(join(__dirname, "../../.github/workflows", file), "utf8");
+      for (const experiment of EXPERIMENTS) {
+        expect(workflow, `${experiment.key} in ${file}`).toContain(`NEXT_PUBLIC_EXP_${experiment.key.toUpperCase()}: "off"`);
+      }
     }
   });
 

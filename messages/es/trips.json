@@ -98,6 +98,7 @@
       "gone": "El enlace de ese plan ha caducado. Los planes se conservan 30 días desde la última vez que se abrieron.",
       "emailAction": "Envíame este plan por correo",
       "emailPill": "Enviar por correo",
+      "emailMain": "Plan por correo",
       "emailOffer": "¿Aún no quieres crear una cuenta? Podemos enviarte por correo el enlace a este plan.",
       "emailNote": "No necesitas cuenta. Solo te enviaremos este correo.",
       "emailLabel": "Tu correo",
