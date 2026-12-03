@@ -59,6 +59,15 @@ describe("a planner page's buttons", () => {
   });
 });
 
+describe("every planner page", () => {
+  // They are built ahead (static), and the build's own check and the middleware's page hashes both read this list:
+  // a page missing from it fails only a full build, which the local checks don't run.
+  it.each(PLANNER_PAGES.map(({ path }) => path))("%s is on the list of pages built ahead", (path) => {
+    const listed: string[] = JSON.parse(read("lib", "security", "static-routes.json"));
+    expect(listed).toContain(`/[locale]${path}`);
+  });
+});
+
 describe("the honeymoon page", () => {
   it("is in the sitemap's list and out of the footer, which a new page joins in a change of its own", () => {
     expect(PLANNER_PAGES.map(({ path }) => path)).toContain("/honeymoon-planner");
