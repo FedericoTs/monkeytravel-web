@@ -10,7 +10,7 @@ import { casUpdateItinerary, type ItineraryRow } from "./itinerary-cas";
 
 type Row = ItineraryRow & { user_id: string };
 
-function fakeDb(start: Row, opts: { bumpBetween?: number; refuse?: boolean } = {}) {
+function fakeDb(start: Row, opts: { bumpBetween?: number; refuse?: boolean; gone?: boolean } = {}) {
   let row = { ...start };
   let bumpsLeft = opts.bumpBetween ?? 0;
   const log: Array<{ kind: "write" | "read"; filters: Array<[string, unknown]> }> = [];
@@ -47,7 +47,7 @@ function fakeDb(start: Row, opts: { bumpBetween?: number; refuse?: boolean } = {
           },
           maybeSingle: async () => {
             log.push({ kind: "read", filters });
-            return { data: { ...row }, error: null };
+            return { data: opts.gone ? null : { ...row }, error: null };
           },
         };
         return q;
@@ -67,7 +67,7 @@ describe("casUpdateItinerary", () => {
     const { db, log } = fakeDb(start);
     const out = await casUpdateItinerary(db, { tripId: "t1", from: start, change: (row) => mark(row, "mine") });
     expect(out).toMatchObject({ status: "written", fromVersion: 7, itineraryVersion: 8 });
-    expect(log[0].filters).toContainEqual(["itinerary_version", 7]);
+    expect(log.find((entry) => entry.kind === "write")?.filters).toContainEqual(["itinerary_version", 7]);
   });
 
   it("recomputes on the fresh copy after someone else wrote", async () => {
@@ -91,7 +91,35 @@ describe("casUpdateItinerary", () => {
     const { db, log } = fakeDb(start);
     const out = await casUpdateItinerary(db, { tripId: "t1", from: start, change: () => null });
     expect(out).toEqual({ status: "skipped" });
-    expect(log).toHaveLength(0);
+    expect(log.filter((entry) => entry.kind === "write")).toHaveLength(0);
+  });
+
+  it("makes a change to trip_meta on the latest one, so what was written to it meanwhile stays", async () => {
+    // The caller read the row before a slow wait; the owner chose a car since.
+    const { db, current } = fakeDb({ ...start, trip_meta: { destination: "Paris", getting_around: "car" } });
+    const stale: Row = { ...start, trip_meta: { destination: "Paris" } };
+    const out = await casUpdateItinerary(db, {
+      tripId: "t1",
+      from: stale,
+      change: (row) => ({ ...mark(row, "photos"), extra: { trip_meta: { ...(row.trip_meta as object), photos_enriched_at: "now" } } }),
+    });
+    expect(out).toMatchObject({ status: "written" });
+    expect(current().trip_meta).toEqual({ destination: "Paris", getting_around: "car", photos_enriched_at: "now" });
+  });
+
+  it("reads trip_meta only for a caller that hands it over", async () => {
+    const { db, log } = fakeDb(start);
+    const { trip_meta: _left, ...withoutMeta } = start;
+    void _left;
+    await casUpdateItinerary(db, { tripId: "t1", from: withoutMeta, change: (row) => mark(row, "x") });
+    expect(log.map((entry) => entry.kind)).toEqual(["write"]);
+  });
+
+  it("writes nothing when the trip is gone before the change", async () => {
+    const { db, log } = fakeDb(start, { gone: true });
+    const out = await casUpdateItinerary(db, { tripId: "t1", from: start, change: (row) => mark(row, "x") });
+    expect(out).toEqual({ status: "missing" });
+    expect(log.filter((entry) => entry.kind === "write")).toHaveLength(0);
   });
 
   it("reports busy after three misses in a row", async () => {
@@ -104,9 +132,10 @@ describe("casUpdateItinerary", () => {
     expect(await casUpdateItinerary(db, { tripId: "t1", from: start, change: (r) => mark(r, "x") })).toEqual({ status: "missing" });
   });
 
-  it("scopes both the write and the re-read to the owner when asked", async () => {
+  it("scopes the write and every read to the owner when asked", async () => {
     const { db, log } = fakeDb(start, { bumpBetween: 1 });
     await casUpdateItinerary(db, { tripId: "t1", ownerId: "u1", from: start, change: (r) => mark(r, "x") });
+    expect(log.map((entry) => entry.kind)).toEqual(["read", "write", "read", "write"]);
     for (const entry of log) expect(entry.filters).toContainEqual(["user_id", "u1"]);
   });
 });
