@@ -19,6 +19,8 @@ import { SHORTEST_STOP_MINUTES } from "./edit-validation";
 import { allowanceRule, type AssistantAllowance } from "./allowance";
 import { IDEAS_RULE, turnedDown } from "./ideas-rule";
 import { tripFactsLines, type TripFacts } from "./trip-facts";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
+import { placeOfDay } from "@/lib/trips/destination";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -219,6 +221,23 @@ function buildHistory(history: AssistTurn[] | undefined, message: string): strin
   return `${said}\nConversation so far (oldest first):\n${lines.join("\n")}\n${downNote}The itinerary above is the plan as it is now. A change from earlier in the conversation that isn't in it was only offered, skipped or undone: if they ask for it, make it.\n`;
 }
 
+/**
+ * How the page draws the way between stops, as the traveller sees it: on the trip page (ownLead), a longer hop goes by
+ * public transport on a day in a city visitors get around that way (lib/trip/transit-cities.ts, as the page works it
+ * out); the planner's screen draws every longer hop as a ride. Asked for "local transport, no private transfer", the
+ * reply can then say what the page already shows.
+ */
+export function legsLine(input: Pick<AssistInput, "days" | "destination" | "ownLead">): string {
+  const transit = new Set(input.ownLead ? transitDaysOf(input.days, input.destination) : []);
+  const places = [
+    ...new Set(input.days.filter((d) => transit.has(d.day_number)).map((d) => placeOfDay(d, input.destination).split(",")[0].trim())),
+  ];
+  if (places.length === 0) {
+    return "The page shows walking between stops under about 1 km apart and a ride for longer hops, whatever they do on the day.";
+  }
+  return `The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport in ${places.join(", ")}, and as a drive elsewhere and for longer hops, whatever they do on the day.`;
+}
+
 export function buildPrompt(input: AssistInput): string {
   const language = LANGUAGE_NAMES[isSupportedLanguage(input.locale) ? input.locale : DEFAULT_LANGUAGE];
   const cur = planCurrency(input.days);
@@ -247,7 +266,7 @@ Traveller's new message: "${input.message}"
 First work out what the traveller actually wants, the way a good travel agent would:
 - A statement about their trip asks you to fit the plan to it: "we have a car", "my hotel is near X", "we land at 11:00 on day 1", "my wife is vegetarian", "I'm travelling with my 70-year-old mother". Change every day it affects.
 - A limit on distance or time ("close to the wineries", "walkable", "no more than 20 minutes from the hotel") holds for the whole plan, not just the stop it mentions. Check every stop it touches on your first answer, and move the stay or the stops until they fit. Say in "reply" which stop still can't.
-- How they get from one stop to the next (walking instead of driving, a bus, a tram, a car) is not in the plan, which holds only the stops: no edit can change it, so asking for it, or telling you how they get around ("we don't have a car", "trains and buses only"), is a QUESTION, never a change, even with "instead". Answer it, and never say you'll keep, remember or note it. Write no day for it: no walking stop, no new times. The page shows walking between stops under about 1 km apart and a ride for longer hops, whatever they do on the day. Give the walking time of the hops they mean (about 12 minutes a km), say which are worth a tram, bus or taxi, and offer to move stops closer together so more of each day is on foot.
+- How they get from one stop to the next (walking instead of driving, a bus, a tram, a car) is not in the plan, which holds only the stops: no edit can change it, so asking for it, or telling you how they get around ("we don't have a car", "trains and buses only"), is a QUESTION, never a change, even with "instead". Answer it, and never say you'll keep, remember or note it. Write no day for it: no walking stop, no new times. ${legsLine(input)} Give the walking time of the hops they mean (about 12 minutes a km), say which are worth a tram, bus or taxi, and offer to move stops closer together so more of each day is on foot.
 - What they told you about their trip, in this message or earlier in the conversation, still holds unless they changed it: when they arrive and leave, who is travelling, a car, a diet, where they stay. Every day you edit or add must fit it. Their earlier requests were already answered: don't make them again unless asked.
 - ${IDEAS_RULE}
 - The trip's length above is counted from its dates and is always right. Never agree to another count, however sure they are: people often count the nights, or leave out the day they arrive. Say kindly how it's counted, day by day with the dates if they ask. Insisting on a count isn't asking to change it: add or remove days only when they ask for that.
