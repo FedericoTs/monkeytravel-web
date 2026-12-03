@@ -1,7 +1,7 @@
 /** @vitest-environment node */
 import { describe, it, expect } from "vitest";
 import type { ItineraryDay } from "@/types";
-import { buildPrompt } from "./edit-prompt";
+import { buildPrompt, legsLine } from "./edit-prompt";
 import { tripFactsLines } from "./trip-facts";
 import { composeReply } from "./edit-reply";
 import type { DayEdit } from "./edit-validation";
@@ -977,6 +977,26 @@ describe("buildPrompt", () => {
     );
     expect(prompt).toContain("The page shows walking between stops under about 1 km apart and a ride for longer hops");
     expect(prompt).toContain("offer to move stops closer together so more of each day is on foot");
+  });
+
+  // The trip page draws a longer hop by public transport on a day in a transit city (lib/trip/transit-cities.ts):
+  // asked for "local transport, no private transfer", the reply can say what the page already shows.
+  it("tells the model which cities' legs the trip page shows by public transport, and keeps the planner's words", () => {
+    const route = [
+      { ...day(1, ["A"]), city: "Zurich" },
+      { ...day(2, ["B"]), city: "Hallstatt" },
+      { ...day(3, ["C"]), city: "Munich" },
+    ] as ItineraryDay[];
+    expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich", ownLead: true })).toBe(
+      "The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport in Zurich, Munich, and as a drive elsewhere and for longer hops, whatever they do on the day.",
+    );
+    const planner = "The page shows walking between stops under about 1 km apart and a ride for longer hops, whatever they do on the day.";
+    // The planner's screen still draws a ride.
+    expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich" })).toBe(planner);
+    // Nowhere a visitor gets around by public transport.
+    expect(legsLine({ days: [day(1, ["A"])], destination: "Ubud, Indonesia", ownLead: true })).toBe(planner);
+    const onTripPage = buildPrompt({ message: "no private transfer, plan by local transport", destination: "Paris, France", tripTitle: "Paris", days: [day(1, ["A"]), day(2, ["B"])], locale: "en", ownLead: true });
+    expect(onTripPage).toContain("shows by public transport in Paris, and as a drive elsewhere");
   });
 
   it("asks the model to read what the traveller means before acting", () => {
