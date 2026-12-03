@@ -16,6 +16,20 @@ export const PLANNER_PAGES = [
 ] as const;
 
 /**
+ * Where a planner page's buttons go: the planner set up for the trip the page is about, so someone who searched for
+ * a family trip planner starts with Family chosen under "Who's coming?" (and the children's ages under it) instead
+ * of answering again what they searched for. The planner keeps only answers it offers (isChosenTripIntent, and the
+ * three budget levels in its page.tsx), so a wrong value here opens a blank planner, never a broken one. `from`
+ * names the link in the planner's prefill event, which only a trip shape (here the budget) sends.
+ */
+export const PLANNER_PAGE_LINKS = {
+  "/family-trip-planner": "/trips/new?who=family",
+  "/solo-trip-planner": "/trips/new?who=solo",
+  "/group-trip-planner": "/trips/new?who=group",
+  "/budget-trip-planner": "/trips/new?budget=budget&from=planner",
+} as const;
+
+/**
  * The footer's list, on every page. The home page comes first under its own words: "Free AI Trip Planner" is its
  * title. The free-planner and itinerary pages stay out of the footer: they ask for the home page's own searches,
  * and a link from every page under those words tells Google another page is the site's answer to them. They stay in
