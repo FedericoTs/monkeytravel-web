@@ -80,6 +80,15 @@ describe("a correction the engine made", () => {
     assistTrip.mockResolvedValue({ reply: "Done.", edits: [], meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
     const out = await proposeTripEdits({ message: "add a coffee", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
     expect(out).not.toHaveProperty("corrected");
+    expect(out).not.toHaveProperty("mealRepeats");
+  });
+});
+
+describe("restaurants a change put on two days", () => {
+  it("come back with the proposal, for the message the thread keeps", async () => {
+    assistTrip.mockResolvedValue({ reply: "Done.", edits: [], mealRepeats: { found: 2, replaced: 1 }, meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
+    const out = await proposeTripEdits({ message: "lunch every day", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
+    expect(out?.mealRepeats).toEqual({ found: 2, replaced: 1 });
   });
 });
 

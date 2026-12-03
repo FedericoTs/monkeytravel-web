@@ -75,6 +75,9 @@ import { maxTripDays } from "./structural";
 import { offeredAgain } from "./ideas-rule";
 import { askForNames, gluedNames, renamesOf, withNames } from "@/lib/ai/one-script-names";
 import { resolveAiLanguage } from "@/lib/ai/language";
+import { askForReplacements } from "@/lib/ai/repeated-meals";
+import { placesToEat } from "@/lib/ai/dinners";
+import { changeRepeats, withChangeReplacements, type ChangeRepeat, type MealRepeats } from "./change-repeats";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY || "");
 /** A change about more days asks for the rest at once, if it can start by now… */
@@ -105,6 +108,8 @@ export interface AssistResult {
   meta: { model: string; costUsd: number; generationTimeMs: number };
   /** The rule the first answer broke and which answer stood, when it got one more try. */
   corrected?: Corrected;
+  /** Restaurants the change put on two days, and how many got another (change-repeats.ts); only when it found some. */
+  mealRepeats?: MealRepeats;
 }
 
 type Outcome = ReturnType<typeof validateEdits> & {
@@ -1125,6 +1130,29 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     tripLength = firstMissing - 1 > current ? firstMissing - 1 : undefined;
     lengthRefused = tripLength === undefined;
   }
+  // A restaurant the change put on two days gets another on the later one,
+  // near the stop before it (change-repeats.ts), asked once while there's time.
+  // A regroup has its own rule (withoutRepeats).
+  const mealsWanted = regroup ? [] : changeRepeats(input.days, edits, { destination: input.destination, said: askedNow(input), later: daysLeft });
+  let mealsDone: ChangeRepeat[] = [];
+  if (mealsWanted.length > 0 && Date.now() - startedAt < FILL_START_MS) {
+    try {
+      const other = await within(
+        askForReplacements(mealsWanted, {
+          budgetTier: input.facts?.budgetTier,
+          diets: input.facts?.dietary,
+          language: resolveAiLanguage(input.locale),
+          taken: placesToEat(withEdits(input.days, edits)),
+          asked: askedNow(input),
+        }),
+        MORE_DAYS_DEADLINE_MS - (Date.now() - startedAt),
+      );
+      costUsd += other.costUsd;
+      ({ edits, done: mealsDone } = withChangeReplacements(input.days, edits, mealsWanted, other.answer));
+    } catch (err) {
+      console.warn("assistant-anon: asking for other restaurants than the repeated ones failed:", err instanceof Error ? err.message : err);
+    }
+  }
   // A changed day that still plans past a time the traveller gave, after the
   // correction, is held to it here, and the reply says what moved, was cut or
   // came out. The plan's own way home is only its guess at when they leave: a
@@ -1176,7 +1204,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     cityKept: leftInTheirCity,
     // Asked to regroup, they expect places to move.
     cityMoved: regroup ? [] : movedToTheirCity(input.days, edits, misplaced),
-    notRepeated,
+    notRepeated: [...notRepeated, ...mealsDone.map((m): PlaceOnDay => ({ name: m.name, day: m.keptOn }))],
     listedHeld: listedElsewhere(input, edits),
     // Only the ones the change still holds, at the shortest.
     shortest: [...new Set(shortest)].filter((name) =>
@@ -1193,6 +1221,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     currency,
     ...(outcome.elsewhere.length > 0 ? { elsewhere: outcome.elsewhere } : {}),
     ...(corrected ? { corrected } : {}),
+    ...(mealsWanted.length > 0 ? { mealRepeats: { found: mealsWanted.length, replaced: mealsDone.length } } : {}),
     meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
   };
 }
