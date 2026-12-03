@@ -10,6 +10,7 @@ import {
   claimsLongerTrip,
   claimsToRemember,
   daysLeftNote,
+  handsOverOnSavedTrip,
   honestReply,
   isConfirmation,
   lengthUnchangedNote,
@@ -530,6 +531,55 @@ describe("the trip assistant's reply, made honest", () => {
     const honest = { summary: "Day 2 is quieter: two museums and a long lunch.", cards: [] };
     expect(await honestReply(honest as never, turn(undefined))).toEqual({ guarded: false, pendingNote: undefined });
     expect(honest.summary).toBe("Day 2 is quieter: two museums and a long lunch.");
+  });
+
+  it("replaces a change said to be ready to save when nothing came with it", async () => {
+    const reply = {
+      summary: "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!",
+      cards: [],
+    };
+    expect((await honestReply(reply as never, turn(undefined))).guarded).toBe(true);
+    expect(reply.summary).toBe(nothingChangedReply("en"));
+    // With the change attached, the same words are true and stay.
+    const ready = { summary: "Your new Day 3 is ready to save.", cards: [] };
+    expect((await honestReply(ready as never, turn(draft, "Your new Day 3 is ready to save."))).guarded).toBe(false);
+    expect(ready.summary).toBe("Your new Day 3 is ready to save.");
+  });
+});
+
+// On the saved trip's page the trip is already saved, so "ready to save" can only hand a change over. The planner
+// may say "your trip is ready to save" of a new plan, so this is read on the trip page only.
+describe("handsOverOnSavedTrip", () => {
+  it.each([
+    // The kind of reply that went out on the trip page with nothing attached.
+    "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!",
+    "Your new Day 3 is ready to save.",
+    "The changes are ready to apply.",
+    "All done, and ready for you to save!",
+    "Your changes are all set.",
+    "Tu nuevo día 3 está listo para guardar.",
+    "Los cambios están listos para aplicar.",
+    "Il tuo nuovo giorno 3 è pronto da salvare.",
+    "Le modifiche sono pronte da applicare.",
+    "O seu novo dia 3 está pronto para salvar.",
+    "As mudanças estão prontas para aplicar.",
+  ])("counts as a change handed over: %s", (text) => {
+    expect(handsOverOnSavedTrip(text)).toBe(true);
+  });
+
+  it.each([
+    "Your trip is saved: it opens on any device.",
+    "You're all set for an early start on Day 2: the castle opens at 9:00.",
+    "Your plan is all set for the castle on Day 1.",
+    "Trains already link every city, and the walks between stops are short.",
+    "Il treno per Monaco parte alle 9:00 dalla stazione centrale.",
+    "",
+  ])("leaves an answer alone: %s", (text) => {
+    expect(handsOverOnSavedTrip(text)).toBe(false);
+  });
+
+  it("is not read in the planner, where a new plan is ready to save", () => {
+    expect(announcesProposal("Your trip is ready to save: tap Save trip to keep it.")).toBe(false);
   });
 });
 
