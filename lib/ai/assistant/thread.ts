@@ -5,6 +5,7 @@ import { logReadError } from "@/lib/supabase/log-read-error";
 import { logWriteError } from "@/lib/supabase/log-write-error";
 import type { AssistantCard, StructuredAssistantResponse } from "@/types";
 import type { Corrected } from "./engine";
+import type { MealRepeats } from "./change-repeats";
 
 /** One message of a trip-assistant thread, as ai_conversations keeps it. */
 export interface AssistantMessage {
@@ -21,6 +22,11 @@ export interface AssistantMessage {
    * which rule, and which answer stood. Kept so the rate can be read back.
    */
   corrected?: Corrected;
+  /**
+   * Restaurants the change put on two days, and how many got another
+   * (change-repeats.ts). Kept so the rate can be read back.
+   */
+  mealRepeats?: MealRepeats;
   /**
    * That the change waits for the Apply button. Beside the reply, not in it:
    * the chat shows it only while the change waits (AIAssistantEnhanced).
@@ -66,7 +72,7 @@ export function userMessage(content: string): AssistantMessage {
  */
 export function assistantMessage(
   reply: StructuredAssistantResponse,
-  { guarded, pendingNote, corrected }: { guarded: boolean; pendingNote?: string; corrected?: Corrected }
+  { guarded, pendingNote, corrected, mealRepeats }: { guarded: boolean; pendingNote?: string; corrected?: Corrected; mealRepeats?: MealRepeats }
 ): AssistantMessage {
   return {
     role: "assistant",
@@ -86,6 +92,7 @@ export function assistantMessage(
       : undefined,
     ...(guarded ? { guarded: true } : {}),
     ...(corrected ? { corrected } : {}),
+    ...(mealRepeats ? { mealRepeats } : {}),
     ...(pendingNote ? { pendingNote } : {}),
     timestamp: new Date().toISOString(),
   };

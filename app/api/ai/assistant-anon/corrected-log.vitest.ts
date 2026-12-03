@@ -72,5 +72,17 @@ describe("the log row of a corrected answer", () => {
     assistTrip.mockResolvedValue({ reply: "Done.", edits: [{ day_number: 1, summary: "", activities: [{ name: "Gelato at Giolitti" }] }], meta });
     await ask();
     expect(rows[0]?.edit).not.toHaveProperty("corrected");
+    expect(rows[0]?.edit).not.toHaveProperty("meal_repeats");
+  });
+
+  it("counts the restaurants the change put on two days, and how many got another", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      edits: [{ day_number: 3, summary: "", activities: [{ name: "Taberna da Rua das Flores" }] }],
+      mealRepeats: { found: 1, replaced: 1 },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({ days: [3], meal_repeats: { found: 1, replaced: 1 } });
   });
 });

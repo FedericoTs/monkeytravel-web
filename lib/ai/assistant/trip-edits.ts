@@ -13,6 +13,7 @@ import type { AssistTurn } from "./edit-prompt";
 import type { DayEdit } from "./edit-validation";
 import type { AssistantAllowance } from "./allowance";
 import { assistTrip, type Corrected } from "./engine";
+import type { MealRepeats } from "./change-repeats";
 import { lengthUnchangedNote, ownerAddsDaysReply, waitingKeptNote } from "@/lib/ai/assistant/honesty";
 import type { DisplayCurrency } from "@/lib/ai/assistant/plan-costs";
 import { addDaysISO, computeExtendedEndDate } from "@/lib/ai/assistant/structural";
@@ -191,6 +192,8 @@ export interface TripEditProposal {
   meta: { model: string; costUsd: number; generationTimeMs: number };
   /** The rule the engine's first answer broke, and which answer stood (engine.ts). */
   corrected?: Corrected;
+  /** Restaurants the change put on two days, and how many got another (change-repeats.ts). */
+  mealRepeats?: MealRepeats;
 }
 
 /** Ask the engine. */
@@ -284,6 +287,7 @@ export async function proposeTripEdits(input: {
     ...(waitingKept ? { waitingKept: true as const } : {}),
     ...(result.currency ? { currency: result.currency } : {}),
     ...(result.corrected ? { corrected: result.corrected } : {}),
+    ...(result.mealRepeats ? { mealRepeats: result.mealRepeats } : {}),
     meta: result.meta,
   };
 }
