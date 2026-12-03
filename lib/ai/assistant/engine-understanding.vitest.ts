@@ -1,7 +1,11 @@
 /** @vitest-environment node */
 import { describe, it, expect } from "vitest";
 import type { ItineraryDay } from "@/types";
-import { buildPrompt, legsLine } from "./edit-prompt";
+import enTrips from "@/messages/en/trips.json";
+import esTrips from "@/messages/es/trips.json";
+import itTrips from "@/messages/it/trips.json";
+import ptTrips from "@/messages/pt/trips.json";
+import { buildPrompt, GETTING_AROUND_WORDS, legsLine } from "./edit-prompt";
 import { tripFactsLines } from "./trip-facts";
 import { composeReply } from "./edit-reply";
 import type { DayEdit } from "./edit-validation";
@@ -987,16 +991,51 @@ describe("buildPrompt", () => {
       { ...day(2, ["B"]), city: "Hallstatt" },
       { ...day(3, ["C"]), city: "Munich" },
     ] as ItineraryDay[];
+    const toggle =
+      ' Asked to get around another way, name the page\'s "Getting around" switch above the days: "Public transport" or "Car", for the whole trip; only the trip\'s owner can change it (you can\'t).';
     expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich", ownLead: true })).toBe(
-      "The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport in Zurich, Munich, and as a drive elsewhere and for longer hops, whatever they do on the day.",
+      `The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport in Zurich, Munich, and as a drive elsewhere and for longer hops, whatever they do on the day.${toggle}`,
     );
     const planner = "The page shows walking between stops under about 1 km apart and a ride for longer hops, whatever they do on the day.";
-    // The planner's screen still draws a ride.
+    // The planner's screen still draws a ride, and has no switch.
     expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich" })).toBe(planner);
-    // Nowhere a visitor gets around by public transport.
-    expect(legsLine({ days: [day(1, ["A"])], destination: "Ubud, Indonesia", ownLead: true })).toBe(planner);
+    expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich", facts: { gettingAround: "car" } })).toBe(planner);
+    // Nowhere a visitor gets around by public transport: the trip page draws drives.
+    expect(legsLine({ days: [day(1, ["A"])], destination: "Ubud, Indonesia", ownLead: true })).toBe(
+      `The page shows walking between stops under about 1 km apart and a drive for longer hops, whatever they do on the day.${toggle}`,
+    );
     const onTripPage = buildPrompt({ message: "no private transfer, plan by local transport", destination: "Paris, France", tripTitle: "Paris", days: [day(1, ["A"]), day(2, ["B"])], locale: "en", ownLead: true });
     expect(onTripPage).toContain("shows by public transport in Paris, and as a drive elsewhere");
+    expect(onTripPage).toContain(toggle);
+  });
+
+  // The owner's "Getting around" switch on the trip page draws every day's longer hops one way.
+  it("tells the model the way the owner's switch is set, and the other way it offers", () => {
+    const paris = [day(1, ["A"]), day(2, ["B"])];
+    expect(legsLine({ days: paris, destination: "Paris, France", ownLead: true, facts: { gettingAround: "car" } })).toBe(
+      'The page shows walking between stops under about 1 km apart and a drive for longer hops, whatever they do on the day, because the page\'s "Getting around" switch above the days is set to "Car". Asked to get around another way, name that switch: "Public transport" shows hops up to about 15 km by public transport, for the whole trip; only the trip\'s owner can change it (you can\'t).',
+    );
+    expect(legsLine({ days: [day(1, ["A"])], destination: "Ubud, Indonesia", ownLead: true, facts: { gettingAround: "transit" } })).toBe(
+      'The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport, and a longer one as a drive, whatever they do on the day, because the page\'s "Getting around" switch above the days is set to "Public transport". Asked to get around another way, name that switch: "Car" shows every longer hop as a drive, for the whole trip; only the trip\'s owner can change it (you can\'t).',
+    );
+    const withCar = buildPrompt({ message: "can we use the metro instead?", destination: "Paris, France", tripTitle: "Paris", days: paris, locale: "en", ownLead: true, facts: { gettingAround: "car" } });
+    expect(withCar).toContain('is set to "Car"');
+    expect(withCar).not.toContain("shows by public transport in Paris");
+  });
+
+  it("names the switch in the trip's language, and in English for a language the page doesn't have", () => {
+    const paris = [day(1, ["A"])];
+    expect(legsLine({ days: paris, destination: "Parigi, Francia", ownLead: true, locale: "it", facts: { gettingAround: "car" } })).toContain(
+      'because the page\'s "Come ti sposti" switch above the days is set to "Auto". Asked to get around another way, name that switch: "Mezzi pubblici" shows',
+    );
+    expect(legsLine({ days: paris, destination: "Paris, France", ownLead: true, locale: "de" })).toContain('"Getting around" switch above the days: "Public transport" or "Car"');
+  });
+
+  it("keeps the switch's words as the page's own, in every language", () => {
+    for (const [locale, page] of Object.entries({ en: enTrips, es: esTrips, it: itTrips, pt: ptTrips })) {
+      const { label, transit, car } = page.detail.gettingAround;
+      expect(GETTING_AROUND_WORDS[locale]).toEqual({ label, transit, car });
+    }
   });
 
   it("asks the model to read what the traveller means before acting", () => {

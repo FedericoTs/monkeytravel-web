@@ -35,6 +35,7 @@ import {
   wizardFallbackReply,
   wizardNothingChangedReply,
   wizardNothingKeptReply,
+  gettingAroundReply,
   claimsToRemember,
   withoutDanglingLead,
   elsewhereNote,
@@ -158,6 +159,8 @@ export function composeReply(p: {
   shortest?: string[];
   /** The reply says the plan fits their budget with no figure but theirs (honesty.ts unshownBudgetClaim). */
   budgetUnshown?: boolean;
+  /** On the trip page, they asked how they get between stops (getting-around.ts), which its switch sets. */
+  aboutGettingAround?: boolean;
 }): string {
   const prepared = p.edits.length > 0 || p.tripLength !== undefined;
   // Notes join the reply, in its language: a Spanish message about a plan
@@ -196,9 +199,10 @@ export function composeReply(p: {
     // Nothing prepared, so nothing may be claimed or handed over
     // (lib/ai/assistant/honesty).
     // On the saved trip's page (ownLead), "ready to save" can only mean a change.
-    if (p.lengthRefused || claimsItineraryChange(p.reply) || announcesProposal(p.reply) || (p.ownLead === true && handsOverOnSavedTrip(p.reply))) {
-      return wizardNothingChangedReply(locale);
-    }
+    const claimsChange = claimsItineraryChange(p.reply) || announcesProposal(p.reply) || (p.ownLead === true && handsOverOnSavedTrip(p.reply));
+    // "I've switched you to public transport" or "noted, no car": the page's switch is what does that.
+    if (p.aboutGettingAround && !p.lengthRefused && (claimsChange || claimsToRemember(p.reply))) return gettingAroundReply(locale);
+    if (p.lengthRefused || claimsChange) return wizardNothingChangedReply(locale);
     // "I've noted that your trip starts from Toronto" kept nothing: only the last few messages come back.
     if (claimsToRemember(p.reply)) return wizardNothingKeptReply(locale);
     // "We're keeping it well under your budget", worked out from nothing: say

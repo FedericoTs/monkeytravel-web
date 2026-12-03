@@ -69,6 +69,7 @@ import {
 import { alsoInTheirCity, daysOfCity, keepDayCities, placesAway, withoutPlacesAway, type PlacesAway } from "./city-days";
 import { keepRides } from "./rides";
 import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
+import { asksAboutGettingAround } from "./getting-around";
 import { dropLeftoverMeals } from "./leftover-meals";
 import { type TravelTime, readTravelTimes, toldTravelTimes, outsideTravelTimes, fitTravelTimes, minutesOf, keepDepartureTime, withPlanDeparture } from "./travel-times";
 import { composeReply, withoutFixedPlanClaims, type PlaceOnDay } from "./edit-reply";
@@ -1219,6 +1220,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ),
     ...(capped ? { tripCap: { max: maxTripDays(input.days), days: current } } : {}),
     budgetUnshown: unshownBudgetClaim(reply, theirWords(input)),
+    // The trip page has the "Getting around" switch; the planner's screen has none.
+    aboutGettingAround: input.ownLead === true && asksAboutGettingAround(input.message),
   });
 
   return {

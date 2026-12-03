@@ -19,7 +19,7 @@ import {
   type ChosenTripIntent,
   type Departure,
 } from "@/lib/wizard/answers";
-import { isBudgetTier, TRIP_PACES, type BudgetTier, type TripPace } from "@/types";
+import { isBudgetTier, TRIP_PACES, type BudgetTier, type GettingAround, type TripPace } from "@/types";
 
 export interface TripFacts {
   tripIntent?: ChosenTripIntent;
@@ -31,9 +31,12 @@ export interface TripFacts {
   /** When they arrive on the first day and leave on the last, as the planner asks them. */
   arrival?: Arrival;
   departure?: Departure;
+  /** How the owner gets between stops, set with the trip page's switch: the page draws the legs that way. */
+  gettingAround?: GettingAround;
 }
 
 const isPace = (value: unknown): value is TripPace => (TRIP_PACES as readonly unknown[]).includes(value);
+const isGettingAround = (value: unknown): value is GettingAround => value === "transit" || value === "car";
 
 /**
  * What a page says the trip is (the planner's assistant sends its answers), keeping only what each fact may be.
@@ -41,7 +44,7 @@ const isPace = (value: unknown): value is TripPace => (TRIP_PACES as readonly un
  */
 export function readTripFacts(raw: unknown): TripFacts {
   if (!raw || typeof raw !== "object") return {};
-  const { tripIntent, childrenAges, pace, budgetTier, dietary, arrival, departure } = raw as Record<string, unknown>;
+  const { tripIntent, childrenAges, pace, budgetTier, dietary, arrival, departure, gettingAround } = raw as Record<string, unknown>;
   const ages = tripIntent === "family" ? childAgeBands(childrenAges) : [];
   const diets = dietsFrom(dietary);
   return {
@@ -52,6 +55,7 @@ export function readTripFacts(raw: unknown): TripFacts {
     ...(diets.length > 0 ? { dietary: diets } : {}),
     ...(isArrival(arrival) ? { arrival } : {}),
     ...(isDeparture(departure) ? { departure } : {}),
+    ...(isGettingAround(gettingAround) ? { gettingAround } : {}),
   };
 }
 
@@ -67,6 +71,7 @@ export function tripFactsFromMeta(meta: unknown, budget: unknown): TripFacts {
     dietary: m.dietary,
     arrival: m.arrival,
     departure: m.departure,
+    gettingAround: m.getting_around,
   });
 }
 

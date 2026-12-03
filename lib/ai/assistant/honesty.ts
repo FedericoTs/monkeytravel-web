@@ -293,6 +293,14 @@ export function wizardNothingKeptReply(language: string | undefined): string {
   return note(language, "wizardNothingKept");
 }
 
+/**
+ * The trip page's reply to an ask about how they get between stops (getting-around.ts) whose answer claimed a change
+ * or a memory: the plan doesn't hold it; the page's "Getting around" switch does, and its owner can turn it.
+ */
+export function gettingAroundReply(language: string | undefined): string {
+  return note(language, "gettingAround");
+}
+
 /** Places offered for the whole trip, under a reply that claimed the trip already moved. */
 export function elsewhereNote(language: string | undefined): string {
   return note(language, "elsewhereNote");
