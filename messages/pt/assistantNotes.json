@@ -44,5 +44,6 @@
   "routeOfferFrom": "Seu roteiro agora: {now}. Novo roteiro: {route}. Toque no botão abaixo e eu planejo a viagem inteira assim, nas mesmas datas.",
   "routeOffer": "Seu novo roteiro: {route}. Toque no botão abaixo e eu planejo a viagem inteira assim, nas mesmas datas.",
   "routeOfferLonger": "Seu roteiro agora: {now}. Novo roteiro: {route}. São {days} dias, então a viagem termina {later, plural, =1 {# dia} other {# dias}} depois. Toque no botão abaixo e eu planejo a viagem inteira assim.",
-  "routeOfferShorter": "Seu roteiro agora: {now}. Novo roteiro: {route}. São {days} dias, então a viagem termina {earlier, plural, =1 {# dia} other {# dias}} antes. Toque no botão abaixo e eu planejo a viagem inteira assim."
+  "routeOfferShorter": "Seu roteiro agora: {now}. Novo roteiro: {route}. São {days} dias, então a viagem termina {earlier, plural, =1 {# dia} other {# dias}} antes. Toque no botão abaixo e eu planejo a viagem inteira assim.",
+  "gettingAround": "Como você se locomove entre as paradas não faz parte do plano, então não consigo mudar isso daqui. A página da viagem mostra isso em \"Como você se locomove\", acima dos dias: \"Transporte público\" ou \"Carro\", para a viagem toda, e o proprietário da viagem pode mudar ali. Também posso aproximar as paradas para você fazer mais de cada dia a pé."
 }
