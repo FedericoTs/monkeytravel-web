@@ -65,10 +65,18 @@ describe("changeRepeats", () => {
     ]);
   });
 
-  it("compares a city's days only, and leaves a second meal on the same day", () => {
-    const chain = (s: string) => stop("Honorato", s, "restaurant", pin(38.72, -9.14));
-    const route = [day(1, [castle], { city: "Lisbon" }), day(2, [stop("Ribeira", "10:00", "attraction", pin(41.1405, -8.6131))], { city: "Porto" })];
-    expect(changeRepeats(route, [edit(1, [castle, chain("19:30")]), edit(2, [stop("Ribeira", "10:00", "attraction", pin(41.1405, -8.6131)), chain("19:30")])], opts)).toEqual([]);
+  // A chain with a table in each city of a route is the same name twice to the traveller who asked for places to eat
+  // (a live every-day ask put one Lisbon chef's restaurant in Porto on day 8 and in Lisbon on day 14).
+  it("finds a chain in another city of the route, looking near that city's stop", () => {
+    const ribeira = stop("Ribeira", "10:00", "attraction", pin(41.1405, -8.6131));
+    const chain = (s: string, at: { lat: number; lng: number }) => stop("Cantinho do Avillez", s, "restaurant", at);
+    const route = [day(1, [castle], { city: "Lisbon" }), day(2, [ribeira], { city: "Porto" })];
+    const edits = [edit(1, [castle, chain("19:30", pin(38.7107, -9.1424))]), edit(2, [ribeira, chain("20:00", pin(41.1424, -8.6118))])];
+    expect(found(changeRepeats(route, edits, opts))).toEqual(["Cantinho do Avillez on 2 (stays on 1), near Ribeira at 20:00 on 2027-05-02"]);
+    expect(changeRepeats(route, edits, opts)[0]).toMatchObject({ city: "Porto", at: { lat: 41.1405, lng: -8.6131 } });
+  });
+
+  it("leaves a second meal on the same day", () => {
     expect(changeRepeats(plan, [edit(1, [castle, ramiro("13:00"), ramiro("19:30")])], opts)).toEqual([]);
   });
 
