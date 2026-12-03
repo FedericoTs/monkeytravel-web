@@ -143,6 +143,17 @@ describe("assistTrip records the correction it made", () => {
     generateContent.mockResolvedValueOnce(edited(1, ["Day 1 thing", "Gelato at Giolitti"]));
     expect((await run(onDay1)).corrected).toBeUndefined();
   });
+
+  // A first answer that stood took something out: the logs name it, so whether that was fair can be read.
+  it("names what the first answer took out when the rule is about keeping it, whichever answer stood", async () => {
+    const swapped = edited(1, ["Gelato at Giolitti"]);
+    generateContent.mockResolvedValueOnce(swapped).mockResolvedValueOnce(swapped);
+    expect((await run(onDay1)).corrected).toEqual({ rule: "only_add", answer: "first", takenOut: ["Day 1 thing"] });
+    generateContent.mockResolvedValueOnce(swapped).mockResolvedValueOnce(edited(1, ["Day 1 thing", "Gelato at Giolitti"]));
+    expect((await run(onDay1)).corrected).toEqual({ rule: "only_add", answer: "second", takenOut: ["Day 1 thing"] });
+    generateContent.mockResolvedValueOnce(swapped).mockRejectedValueOnce(overloaded());
+    expect((await run(onDay1)).corrected).toEqual({ rule: "only_add", answer: "none", takenOut: ["Day 1 thing"] });
+  });
 });
 
 // The reply says the change is made while "edits" is empty.

@@ -1120,6 +1120,22 @@ describe("the rule a correction names", () => {
   it("is null when the reply broke no rule", () => {
     expect(correctionWithRule({ message: "what time does the Space Needle open?", days }, { reply: "At 10:00.", edits: [] })).toBeNull();
   });
+
+  it("names what the first answer took out, when the rule is about keeping it", () => {
+    expect(correctionWithRule(told, wrong)?.takenOut).toEqual(["Dinner at WildFin American Grill"]);
+    const full = [day(1, ["A1", "A2"]), day(2, ["B1", "B2"])];
+    const swapped = { reply: "Day 2 is the restaurants.", edits: [edit(2, ["Madalosso", "Bar do Alemão"])] };
+    expect(correctionWithRule({ message: "add these restaurants, don't remove anything", days: full }, swapped)).toMatchObject({
+      rule: "kept_everything",
+      takenOut: ["B1", "B2"],
+    });
+    expect(correctionWithRule({ message: "add a gelato stop on day 2", days: full }, { reply: "Done.", edits: [edit(2, ["B1", "Gelato"])] })).toMatchObject({
+      rule: "only_add",
+      takenOut: ["B2"],
+    });
+    // A rule about something else names nothing.
+    expect(correctionWithRule({ message: "add a gelato stop on day 1", days: full }, { reply: "Done.", edits: [edit(2, ["B1", "B2", "Gelato"])] })?.takenOut).toBeUndefined();
+  });
 });
 
 describe("a place they don't like", () => {
