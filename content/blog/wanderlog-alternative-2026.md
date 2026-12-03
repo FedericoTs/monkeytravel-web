@@ -94,7 +94,7 @@ Where Wanderlog still wins: booking import, years of mobile polish, and a deeper
 - **Use Wanderlog** if you love hand-building trips, want booking import and top-tier mobile, and don't mind $39.99/year for unlimited AI.
 - **Use [MonkeyTravel](/)** if you want the AI to build the first draft free with no message cap, or you plan in a group that votes.
 
-Many travelers use both: MonkeyTravel to generate the itinerary in seconds, then a hands-on tool to refine and import bookings. For the wider landscape, see our [best AI trip planners compared](/blog/best-ai-trip-planners-2026-compared).
+Many travelers use both: MonkeyTravel to generate the itinerary in seconds, then a hands-on tool to refine and import bookings. For the wider landscape, see our [best AI trip planners compared](/blog/best-ai-trip-planners-2026-compared). Planning a road trip? Our [Roadtrippers alternative guide](/blog/roadtrippers-alternative) compares the tools for the drive.
 
 **Want the AI to plan it for you, free?** [Start with MonkeyTravel](/trips/new) — full day-by-day itinerary, no signup, no paywall.
 
