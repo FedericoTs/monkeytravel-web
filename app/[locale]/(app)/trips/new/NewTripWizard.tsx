@@ -290,7 +290,9 @@ function seasonalPopular(month: number, limit = 6): SeasonalPopular[] {
 // coords filled in by autocomplete on confirm.
 /** Where a link that fills in the trip's shape came from. */
 const prefillSource = (from: string | null | undefined) =>
-  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" ? from : "article";
+  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" || from === "planner"
+    ? from
+    : "article";
 
 function capitalizeFreeText(param: string | null | undefined): string {
   const trimmed = (param ?? "").trim().slice(0, 120);
