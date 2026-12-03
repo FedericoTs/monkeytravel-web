@@ -26,6 +26,7 @@ import {
   travelTimesFitNotes,
   notAppliedLead,
   claimsItineraryChange,
+  handsOverOnSavedTrip,
   lengthUnchangedNote,
   lockedDayReply,
   missingAnswerReply,
@@ -194,7 +195,8 @@ export function composeReply(p: {
   if (!prepared) {
     // Nothing prepared, so nothing may be claimed or handed over
     // (lib/ai/assistant/honesty).
-    if (p.lengthRefused || claimsItineraryChange(p.reply) || announcesProposal(p.reply)) {
+    // On the saved trip's page (ownLead), "ready to save" can only mean a change.
+    if (p.lengthRefused || claimsItineraryChange(p.reply) || announcesProposal(p.reply) || (p.ownLead === true && handsOverOnSavedTrip(p.reply))) {
       return wizardNothingChangedReply(locale);
     }
     // "I've noted that your trip starts from Toronto" kept nothing: only the last few messages come back.

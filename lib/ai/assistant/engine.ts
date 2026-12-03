@@ -26,6 +26,7 @@ import {
   asksToTakeOut,
   claimsItineraryChange,
   claimsLongerTrip,
+  handsOverOnSavedTrip,
   isConfirmation,
   statedDayCounts,
   offersChange,
@@ -531,7 +532,7 @@ const theirWords = (input: Pick<AssistInput, "message" | "history">): string =>
 
 /** What a reply got wrong that one more try may fix, and the rule it broke, or null. Pure; unit-tested. */
 export function correctionWithRule(
-  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> & Partial<Pick<AssistInput, "destination">>,
+  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> & Partial<Pick<AssistInput, "destination" | "ownLead">>,
   o: Pick<Outcome, "reply" | "edits" | "tripLength"> &
     Partial<Pick<Outcome, "travelTimes" | "elsewhere" | "lengthRefused" | "moreDays" | "lockedDays" | "overCap" | "wantsMore">>,
   /** Hold the reply to a list of places they asked to add (on by default). */
@@ -549,7 +550,8 @@ export function correctionWithRule(
       : `Trips can be at most ${max} days, and this one has ${current}: "trip_length" can be ${max} at most. Say so in "reply" in a few words.`);
   }
   const prepared = o.edits.length > 0 || o.tripLength !== undefined;
-  if (!prepared && announcesProposal(o.reply)) {
+  // On the saved trip's page (ownLead), "ready to save" hands a change over too.
+  if (!prepared && (announcesProposal(o.reply) || (input.ownLead === true && handsOverOnSavedTrip(o.reply)))) {
     return said("proposal_without_edits", `Your "reply" hands over a change, but "edits" is empty. Put that change in "edits" now, or say plainly in "reply" that you couldn't make it.`);
   }
   const last = input.history?.at(-1);
