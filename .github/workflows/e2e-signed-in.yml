@@ -112,6 +112,7 @@ jobs:
             tests/e2e/offline-trip.spec.ts \
             tests/e2e/users-rls-lockdown.spec.ts \
             tests/e2e/places-checked.spec.ts \
+            tests/e2e/getting-around.spec.ts \
             tests/e2e/participants.spec.ts \
             tests/e2e/invite-acceptance-rls.spec.ts \
             tests/e2e/today.spec.ts \

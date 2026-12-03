@@ -982,3 +982,12 @@ export async function captureAnonShareSent(event: AnonShareEvent & { channel: "n
 export async function captureDayPlanSent(event: { trip_id: string; day: number; channel: "native" | "whatsapp" | "copy" }) {
   return capture("day_plan_sent", event);
 }
+
+/**
+ * The owner chose how they get between stops on the trip page, and it saved: `way` is the choice, `was` how the page
+ * drew the legs before it ("mixed" when that differed by day). Which way people turn the page's own guess tells
+ * whether the guess is right.
+ */
+export async function captureGettingAroundSet(event: { trip_id: string; way: "transit" | "car"; was: "transit" | "car" | "mixed" }) {
+  return capture("getting_around_set", event);
+}

@@ -737,7 +737,13 @@
     "crewCtaButton": "Mandalo a chi viene",
     "crewCtaDismiss": "Nascondi",
     "editWithAi": "Modifica con IA",
-    "more": "Altro"
+    "more": "Altro",
+    "gettingAround": {
+      "label": "Come ti sposti",
+      "transit": "Mezzi pubblici",
+      "car": "Auto",
+      "saveFailed": "Non è stato possibile salvare come ti sposti. Riprova."
+    }
   },
   "editActivity": {
     "moveToDay": "Sposta al giorno",
