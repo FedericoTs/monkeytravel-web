@@ -6,9 +6,10 @@
  * what the traveller asked, so a kosher supper stays kosher.
  *
  * Only restaurants: a church, a market, a café or the hotel's breakfast every day is how people travel. Only a visit
- * the change put on its day (one the day had stays), never one the traveller named, never a fixed plan; its twin only
- * in the same city, and not on a day the change still has to come to (a move may take it off there). An answer that
- * isn't a real place near that stop, or one the plan already holds, is left out: the repeat stays.
+ * the change put on its day (one the day had stays), never one the traveller named, never a fixed plan, and never a
+ * twin on a day the change still has to come to (a move may take it off there). A chain's table in another city of
+ * the route counts: to someone who asked for places to eat, it is the same name twice. An answer that isn't a real
+ * place near that stop, or one the plan already holds, is left out: the repeat stays.
  */
 import type { Activity, ItineraryDay } from "@/types";
 import { isLockedActivity } from "@/lib/ai/anchors-core";
@@ -71,8 +72,8 @@ const at = (stop: Activity) => {
 const namedBy = (said: string[], name: Named) => said.length > 0 && held(name.own.length > 0 ? name.own : name.words, [said]);
 
 /**
- * Each visit the change put on a day to a restaurant another day of the same city holds, in day and time order: the
- * visits a day had stay, then the first of the change's own. `said`: what the traveller asked; `later`: the days of the
+ * Each visit the change put on a day to a restaurant another day holds, in day and time order: the visits a day had
+ * stay, then the first of the change's own. `said`: what the traveller asked; `later`: the days of the
  * change still to come. Pure.
  */
 export function changeRepeats(
@@ -102,7 +103,7 @@ export function changeRepeats(
   const stays: Visit[] = [];
   const wanted: ChangeRepeat[] = [];
   for (const v of [...visits.filter((x) => x.old), ...visits.filter((x) => !x.old)]) {
-    const twin = v.old ? undefined : stays.find((s) => s.day !== v.day && s.city === v.city && sameRestaurant(v.named, s.named));
+    const twin = v.old ? undefined : stays.find((s) => s.day !== v.day && sameRestaurant(v.named, s.named));
     const anchor = twin && !namedBy(said, v.named) ? anchorOf(v.stops, v.index) : undefined;
     if (!twin || !anchor?.name || !anchor.coordinates) {
       stays.push(v);
