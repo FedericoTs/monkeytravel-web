@@ -512,16 +512,20 @@ export type CorrectionRule =
 export interface Correction {
   rule: CorrectionRule;
   text: string;
+  /** What the first answer took out that the rule asks to keep (only_add, kept_everything, disliked_place). */
+  takenOut?: string[];
 }
 
 /**
  * The correction assistTrip made, kept so the logs can count them: the rule the
- * first answer broke, and which answer stood ("none": no second try, for lack of
- * time or because it failed).
+ * first answer broke, which answer stood ("none": no second try, for lack of
+ * time or because it failed), and what the first answer took out when the rule
+ * is about keeping it, so a first answer that stood can be read.
  */
 export interface Corrected {
   rule: CorrectionRule;
   answer: "first" | "second" | "none";
+  takenOut?: string[];
 }
 
 const said = (rule: CorrectionRule, text: string): Correction => ({ rule, text });
@@ -643,10 +647,10 @@ export function correctionWithRule(
   const dropped = takenOut(input.days, o.edits);
   const told = [input.message, ...(input.history ?? []).slice(-4).filter((t) => t.role === "user").map((t) => t.text)].join("\n");
   if (dropped.length > 0 && !asksToRemove(input.message) && keepsEverything(told)) {
-    return said("kept_everything", `They asked you to keep everything already planned. Keep ${dropped.join(" and ")} and add alongside: a day can hold more activities, so move times rather than take anything out.`);
+    return { ...said("kept_everything", `They asked you to keep everything already planned. Keep ${dropped.join(" and ")} and add alongside: a day can hold more activities, so move times rather than take anything out.`), takenOut: dropped };
   }
   if (asksToAdd(input.message) && !asksToRemove(input.message) && dropped.length > 0 && dropped.length <= 2) {
-    return said("only_add", `They asked only to add. Keep ${dropped.join(" and ")} and add the new activity alongside, moving times if needed. Take something out only if the day truly can't fit it, and then say which in "reply".`);
+    return { ...said("only_add", `They asked only to add. Keep ${dropped.join(" and ")} and add the new activity alongside, moving times if needed. Take something out only if the day truly can't fit it, and then say which in "reply".`), takenOut: dropped };
   }
   // A place they said they don't like stayed while others went: "I dont like
   // the food at Farm 12" came back with the day's dinner swapped instead.
@@ -655,7 +659,7 @@ export function correctionWithRule(
     const went = (n: string) => dropped.some((d) => d === n || samePlace(d, n));
     const wrong = dropped.filter((d) => !named.some((n) => d === n || samePlace(d, n)));
     if (named.length > 0 && !named.some(went) && wrong.length > 0) {
-      return said("disliked_place", `They asked about ${named.join(" and ")}: change that, as they asked, and keep ${wrong.join(" and ")} as it was.`);
+      return { ...said("disliked_place", `They asked about ${named.join(" and ")}: change that, as they asked, and keep ${wrong.join(" and ")} as it was.`), takenOut: wrong };
     }
   }
   // A list of places to add came back short, with no other days to come.
@@ -847,7 +851,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     };
   }
   const correction = correctionWithRule(input, outcome);
-  let corrected: Corrected | undefined = correction ? { rule: correction.rule, answer: "none" } : undefined;
+  const takenOutFirst = correction?.takenOut ? { takenOut: correction.takenOut } : {};
+  let corrected: Corrected | undefined = correction ? { rule: correction.rule, answer: "none", ...takenOutFirst } : undefined;
   if (correction && Date.now() - startedAt < CORRECTION_DEADLINE_MS) {
     try {
       const retried = readOutcome(input, await ask(`${prompt}\n\nCORRECTION: ${correction.text}`, 1), cur);
@@ -860,7 +865,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
         !correctionFor(input, fixed, { list: false });
       const better = !correctionFor(input, fixed) || betterThanNothing(input, outcome, retried) || moreOfList;
       if (better) outcome = retried;
-      corrected = { rule: correction.rule, answer: better ? "second" : "first" };
+      corrected = { rule: correction.rule, answer: better ? "second" : "first", ...takenOutFirst };
     } catch (err) {
       console.warn("assistant-anon: correction failed, keeping the first reply:", err instanceof Error ? err.message : err);
     }
