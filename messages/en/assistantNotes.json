@@ -44,5 +44,6 @@
   "routeOfferFrom": "Your route now: {now}. New route: {route}. Tap the button below and I'll plan the whole trip that way, for the same dates.",
   "routeOffer": "Your new route: {route}. Tap the button below and I'll plan the whole trip that way, for the same dates.",
   "routeOfferLonger": "Your route now: {now}. New route: {route}. That's {days} days, so the trip ends {later, plural, =1 {# day} other {# days}} later. Tap the button below and I'll plan the whole trip that way.",
-  "routeOfferShorter": "Your route now: {now}. New route: {route}. That's {days} days, so the trip ends {earlier, plural, =1 {# day} other {# days}} earlier. Tap the button below and I'll plan the whole trip that way."
+  "routeOfferShorter": "Your route now: {now}. New route: {route}. That's {days} days, so the trip ends {earlier, plural, =1 {# day} other {# days}} earlier. Tap the button below and I'll plan the whole trip that way.",
+  "gettingAround": "How you get between stops isn't part of the plan, so I can't change it from here. The trip page shows it with \"Getting around\" above the days: \"Public transport\" or \"Car\", for the whole trip, and the trip owner can switch it there. I can also move stops closer together so more of each day is on foot."
 }

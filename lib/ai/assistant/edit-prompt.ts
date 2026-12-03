@@ -222,20 +222,47 @@ function buildHistory(history: AssistTurn[] | undefined, message: string): strin
 }
 
 /**
- * How the page draws the way between stops, as the traveller sees it: on the trip page (ownLead), a longer hop goes by
- * public transport on a day in a city visitors get around that way (lib/trip/transit-cities.ts, as the page works it
- * out); the planner's screen draws every longer hop as a ride. Asked for "local transport, no private transfer", the
- * reply can then say what the page already shows.
+ * The trip page's switch for how the legs between stops show (components/trip/GettingAroundToggle.tsx), in the
+ * page's own words in each language (messages/<locale>/trips.json detail.gettingAround), so a reply names it as the
+ * traveller sees it.
  */
-export function legsLine(input: Pick<AssistInput, "days" | "destination" | "ownLead">): string {
-  const transit = new Set(input.ownLead ? transitDaysOf(input.days, input.destination) : []);
+export const GETTING_AROUND_WORDS: Record<string, { label: string; transit: string; car: string }> = {
+  en: { label: "Getting around", transit: "Public transport", car: "Car" },
+  es: { label: "Cómo te mueves", transit: "Transporte público", car: "Coche" },
+  it: { label: "Come ti sposti", transit: "Mezzi pubblici", car: "Auto" },
+  pt: { label: "Como você se locomove", transit: "Transporte público", car: "Carro" },
+};
+
+const WALK = "The page shows walking between stops under about 1 km apart";
+
+/**
+ * How the page draws the way between stops, as the traveller sees it. The planner's screen draws every longer hop
+ * as a ride. The trip page (ownLead) follows the owner's "Getting around" switch: public transport for hops up to
+ * about 15 km, or a drive; with the switch untouched, public transport on a day in a city visitors get around that
+ * way (lib/trip/transit-cities.ts, as the page works it out). Asked for "local transport, no private transfer", the
+ * reply can say what the page shows and where the switch is, which only the owner can turn.
+ */
+export function legsLine(input: Pick<AssistInput, "days" | "destination" | "ownLead" | "facts" | "locale">): string {
+  if (!input.ownLead) return `${WALK} and a ride for longer hops, whatever they do on the day.`;
+  const words = GETTING_AROUND_WORDS[input.locale ?? "en"] ?? GETTING_AROUND_WORDS.en;
+  const toggle = `the page's "${words.label}" switch above the days`;
+  const onlyOwner = "only the trip's owner can change it (you can't)";
+  const choice = input.facts?.gettingAround;
+  if (choice === "car") {
+    return `${WALK} and a drive for longer hops, whatever they do on the day, because ${toggle} is set to "${words.car}". Asked to get around another way, name that switch: "${words.transit}" shows hops up to about 15 km by public transport, for the whole trip; ${onlyOwner}.`;
+  }
+  if (choice === "transit") {
+    return `${WALK}; a longer hop, up to about 15 km, shows by public transport, and a longer one as a drive, whatever they do on the day, because ${toggle} is set to "${words.transit}". Asked to get around another way, name that switch: "${words.car}" shows every longer hop as a drive, for the whole trip; ${onlyOwner}.`;
+  }
+  const transit = new Set(transitDaysOf(input.days, input.destination));
   const places = [
     ...new Set(input.days.filter((d) => transit.has(d.day_number)).map((d) => placeOfDay(d, input.destination).split(",")[0].trim())),
   ];
-  if (places.length === 0) {
-    return "The page shows walking between stops under about 1 km apart and a ride for longer hops, whatever they do on the day.";
-  }
-  return `The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport in ${places.join(", ")}, and as a drive elsewhere and for longer hops, whatever they do on the day.`;
+  const shown =
+    places.length === 0
+      ? `${WALK} and a drive for longer hops, whatever they do on the day.`
+      : `${WALK}; a longer hop, up to about 15 km, shows by public transport in ${places.join(", ")}, and as a drive elsewhere and for longer hops, whatever they do on the day.`;
+  return `${shown} Asked to get around another way, name ${toggle}: "${words.transit}" or "${words.car}", for the whole trip; ${onlyOwner}.`;
 }
 
 export function buildPrompt(input: AssistInput): string {
