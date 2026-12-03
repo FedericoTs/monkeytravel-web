@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { EXPERIMENTS, PLAN_EMAIL_FIRST, SAVE_BOX_BENEFITS, experimentByKey } from "@/lib/experiments/registry";
+import { EXPERIMENTS, PLAN_EMAIL_FIRST, experimentByKey } from "@/lib/experiments/registry";
 
 const SRC = readFileSync(join(__dirname, "NewTripWizard.tsx"), "utf8").replace(/\r/g, "");
 const COUNTED = "if (hasResult && isAuthenticated === false && keptPlan) reportExposure(PLAN_EMAIL_FIRST, emailFirstTest);";
@@ -39,7 +39,9 @@ describe("the plan-email draw in the planner", () => {
   });
 
   it("never runs beside another draw on the plan's save step", () => {
-    const sameStep = EXPERIMENTS.filter((experiment) => experiment === SAVE_BOX_BENEFITS);
+    // The draws on the plan's Save step, by key: save_box_benefits ended when this one began.
+    const sameStep = EXPERIMENTS.filter((experiment) => ["save_box_benefits"].includes(experiment.key));
+    expect(sameStep).toEqual([]);
     for (const other of sameStep) {
       expect(Date.parse(`${other.reviewBy}T23:59:59Z`), `${other.key} still runs when ${PLAN_EMAIL_FIRST.key} starts`).toBeLessThan(PLAN_EMAIL_FIRST.starts);
     }

@@ -37,7 +37,6 @@ jobs:
       NEXT_PUBLIC_TRIP_NOTIFICATIONS_ENABLED: "true"
       # Nor a random arm of the experiments (lib/experiments/registry.ts): a test that wants one asks with its link.
       NEXT_PUBLIC_EXP_STEP2_DEFAULT: "off"
-      NEXT_PUBLIC_EXP_SAVE_BOX_BENEFITS: "off"
       NEXT_PUBLIC_EXP_PHONE_PLAN_ROWS: "off"
       NEXT_PUBLIC_EXP_STORY_WAY_IN: "off"
       NEXT_PUBLIC_EXP_PLAN_ENGINE: "off"
