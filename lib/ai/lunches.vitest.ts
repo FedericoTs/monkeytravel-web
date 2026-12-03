@@ -17,6 +17,7 @@ type Stop = {
   duration_minutes: number;
   coordinates?: { lat: number; lng: number };
   locked?: boolean;
+  transport_mode?: string;
 };
 const at = (lat: number, lng: number) => ({ lat, lng });
 const stop = (start_time: string, name: string, type: string, duration_minutes = 90, coordinates = at(21.25, -86.74)): Stop => ({
@@ -169,6 +170,81 @@ describe("the full days without lunch", () => {
     expect(daysWithoutLunch(withArrival([arrivalDay()[0], arrivalDay()[3]]), "Cancun")).toEqual([]);
     const fed = withArrival([...arrivalDay(), stop("12:45", "El Camello Jr.", "restaurant", 60, at(20.2085, -87.4652))]);
     expect(daysWithoutLunch(fed, "Cancun")).toEqual([]);
+  });
+
+  // Read in real plans: "Bus to Kraljevo" gets in at 12:00, "Kraljevo Railway Station" follows at 12:30 as a stop of
+  // its own, and the day counted two rides and had no lunch.
+  it("count the stop where a ride gets in as part of it: lunch follows that stop, on arriving", () => {
+    const station = withArrival([
+      { ...stop("08:30", "Bus to Tulum", "transport", 210), coordinates: undefined },
+      { ...stop("12:30", "Tulum ADO bus station", "transport", 30), coordinates: undefined },
+      stop("13:15", "Tulum Ruins", "landmark", 120, TULUM_RUINS),
+      stop("15:45", "Gran Cenote", "nature", 90, at(20.2465, -87.4642)),
+      stop("19:30", "Hartwood", "restaurant", 90, at(20.1534, -87.4651)),
+    ]);
+    const wanted = daysWithoutLunch(station, "Cancun");
+    expect(wanted).toEqual([
+      { after: "Tulum ADO bus station", near: "Tulum Ruins", at: TULUM_RUINS, date: "2027-03-11", city: "Cancun", time: "13:15" },
+    ]);
+    // Lunch a short walk after the station; the ruins after lunch, cut to end a short walk before the cenote.
+    const out = withLunches(station, wanted, { lunches: [aluxes] });
+    expect(names(out.days[1])).toEqual([
+      "08:30 Bus to Tulum",
+      "12:30 Tulum ADO bus station",
+      "13:20 Taqueria Los Aluxes",
+      "14:25 Tulum Ruins",
+      "15:45 Gran Cenote",
+      "19:30 Hartwood",
+    ]);
+    // A stop of the ride kind long after it, or a ride of its own way of travelling, is another ride: the day goes
+    // somewhere again, and is left alone.
+    const later = withArrival([...arrivalDay(), { ...stop("17:00", "Tulum ADO bus station", "transport", 30), coordinates: undefined }]);
+    expect(daysWithoutLunch(later, "Cancun")).toEqual([]);
+    const [bus, ...rest] = arrivalDay();
+    const connecting = withArrival([
+      { ...bus, duration_minutes: 150 },
+      { ...stop("11:15", "Colectivo to Tulum", "transport", 30), coordinates: undefined, transport_mode: "bus" },
+      ...rest,
+    ]);
+    expect(daysWithoutLunch(connecting, "Cancun")).toEqual([]);
+  });
+
+  // Read in real plans: "Flight to Perugia" gets in at 13:00, the gallery follows at 14:15 and the square at 16:15; a
+  // lunch on arriving pushed the square to 16:40, past the afternoon, and the day kept none.
+  it("cut the first place visited on arriving, rather than push a sight out of the afternoon", () => {
+    const tight = withArrival([
+      { ...stop("08:30", "Bus to Tulum", "transport", 270), coordinates: undefined },
+      stop("14:15", "Tulum Ruins", "landmark", 105, TULUM_RUINS),
+      stop("16:15", "Playa Paraiso", "beach", 45, at(20.1976, -87.4417)),
+      stop("19:45", "Hartwood", "restaurant", 90, at(20.1534, -87.4651)),
+    ]);
+    const wanted = daysWithoutLunch(tight, "Cancun");
+    expect(wanted).toEqual([
+      { after: "Bus to Tulum", near: "Tulum Ruins", at: TULUM_RUINS, date: "2027-03-11", city: "Cancun", time: "13:30" },
+    ]);
+    const out = withLunches(tight, wanted, { lunches: [aluxes] });
+    expect(outcome(out)).toEqual({ added: 1, left: {} });
+    // The ruins start after lunch and end a short walk before the beach, which keeps its time.
+    expect(names(out.days[1])).toEqual([
+      "08:30 Bus to Tulum",
+      "13:30 Taqueria Los Aluxes",
+      "14:35 Tulum Ruins",
+      "16:15 Playa Paraiso",
+      "19:45 Hartwood",
+    ]);
+    expect(out.days[1].activities[2]).toMatchObject({ name: "Tulum Ruins", duration_minutes: 80 });
+  });
+
+  it("never cut it under an hour or half its length: the day then stays as it was", () => {
+    // In at 12:30, lunch at 13:00 to 13:45: the ruins could keep five minutes before the cenote.
+    const short = withArrival([
+      { ...stop("08:30", "Bus to Tulum", "transport", 240), coordinates: undefined },
+      stop("13:00", "Tulum Ruins", "landmark", 75, TULUM_RUINS),
+      stop("14:30", "Gran Cenote", "nature", 90, at(20.2465, -87.4642)),
+      stop("16:30", "Playa Paraiso", "beach", 60, at(20.1976, -87.4417)),
+      stop("19:30", "Hartwood", "restaurant", 90, at(20.1534, -87.4651)),
+    ]);
+    expect(daysWithoutLunch(short, "Cancun")).toEqual([]);
   });
 
   it("leave an early ride's day to its visits: lunch follows one of them, not the ride", () => {
