@@ -29,6 +29,24 @@ describe("estimateTravelTime", () => {
     expect(estimateTravelTime(ORIGIN, north(3000), "WALKING").mode).toBe("WALKING");
   });
 
+  // In a city visitors get around by metro, tram or bus, a hop of more than a walk goes by it, not by car.
+  it("takes public transport in a transit city: the walk to the stop and the wait, then the ride", () => {
+    const leg = estimateTravelTime(ORIGIN, north(3100), "AUTO", { transit: true });
+    expect(leg).toMatchObject({ mode: "TRANSIT", distanceMeters: 4185, distanceText: "4.2 km", isEstimate: true });
+    // 10 minutes to and from the stops and waiting, then 4,185 m at 22 km/h (11.4 min).
+    expect(leg.durationSeconds).toBe(1285);
+    expect(leg.durationText).toBe("21 min");
+  });
+
+  it("still walks a short hop, and drives a hop out of town or one asked to be driven", () => {
+    expect(estimateTravelTime(ORIGIN, north(500), "AUTO", { transit: true }).mode).toBe("WALKING");
+    expect(estimateTravelTime(ORIGIN, north(14_900), "AUTO", { transit: true }).mode).toBe("TRANSIT");
+    expect(estimateTravelTime(ORIGIN, north(15_100), "AUTO", { transit: true }).mode).toBe("DRIVING");
+    expect(estimateTravelTime(ORIGIN, north(3100), "DRIVING", { transit: true }).mode).toBe("DRIVING");
+    // Outside a transit city, the hop is a drive as before.
+    expect(estimateTravelTime(ORIGIN, north(3100)).mode).toBe("DRIVING");
+  });
+
   it("states long durations in hours", () => {
     expect(estimateTravelTime(ORIGIN, north(50000)).durationText).toMatch(/^\d+ h( \d+ min)?$/);
   });
