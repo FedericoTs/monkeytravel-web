@@ -297,10 +297,26 @@ describe("an unsubscribe made in Resend", () => {
     expect(json).toEqual({ recorded: "marketing_opt_out", ok: true });
   });
 
-  it("counts a deleted contact as one", async () => {
+  it("counts a deleted contact as one when it had unsubscribed: the audience sync removes opted-out contacts", async () => {
     withAccount({});
-    await deliver({ type: "contact.deleted", data: { email: "a@example.com" } });
+    await deliver({ type: "contact.deleted", data: { email: "a@example.com", unsubscribed: true } });
     expect(settingsWritten()).toHaveLength(1);
+  });
+
+  // The audience sync deletes contacts still subscribed to make room under the plan's contact limit, and erasing an
+  // account deletes its contact: neither is the person asking for fewer emails.
+  it("leaves a contact deleted while still subscribed alone: its trip emails stay as the person set them", async () => {
+    withAccount({});
+    const { json } = await deliver({ type: "contact.deleted", data: { email: "a@example.com", unsubscribed: false } });
+    expect(settingsWritten()).toEqual([]);
+    expect(json).toEqual({ ok: true, ignored: "contact.deleted" });
+    // An erased account's contact: nothing to change, and nothing reported as a failure.
+    database();
+    expect((await deliver({ type: "contact.deleted", data: { email: "a@example.com", unsubscribed: false } })).json).toEqual({
+      ok: true,
+      ignored: "contact.deleted",
+    });
+    expect((await deliver({ type: "contact.deleted", data: { email: "a@example.com" } })).json).toEqual({ ok: true, ignored: "contact.deleted" });
   });
 
   it("ignores a contact update that isn't an unsubscribe, and one with no address", async () => {
@@ -314,8 +330,9 @@ describe("an unsubscribe made in Resend", () => {
   });
 
   it("says what went wrong when the address has no account, or the write fails", async () => {
+    const optedOut = { type: "contact.deleted", data: { email: "a@example.com", unsubscribed: true } };
     database();
-    expect((await deliver({ type: "contact.deleted", data: { email: "a@example.com" } })).json).toMatchObject({
+    expect((await deliver(optedOut)).json).toMatchObject({
       ok: false,
       reason: "no matching user",
     });
@@ -325,13 +342,13 @@ describe("an unsubscribe made in Resend", () => {
         ? { data: null, error: { message: "write failed" } }
         : { data: { id: "user-1", notification_settings: {} }, error: null }
     );
-    expect((await deliver({ type: "contact.deleted", data: { email: "a@example.com" } })).json).toMatchObject({
+    expect((await deliver(optedOut)).json).toMatchObject({
       ok: false,
       reason: "write failed",
     });
 
     database(() => ({ data: null, error: { message: "read failed" } }));
-    expect((await deliver({ type: "contact.deleted", data: { email: "a@example.com" } })).json).toMatchObject({
+    expect((await deliver(optedOut)).json).toMatchObject({
       ok: false,
       reason: "read failed",
     });
