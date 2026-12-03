@@ -200,6 +200,16 @@ describe("the full days without lunch", () => {
     // somewhere again, and is left alone.
     const later = withArrival([...arrivalDay(), { ...stop("17:00", "Tulum ADO bus station", "transport", 30), coordinates: undefined }]);
     expect(daysWithoutLunch(later, "Cancun")).toEqual([]);
+    // An hour after the ride is too long for its station; three quarters of an hour isn't.
+    const hourLater = withArrival([
+      { ...stop("08:30", "Bus to Tulum", "transport", 210), coordinates: undefined },
+      { ...stop("13:00", "Tulum ADO bus station", "transport", 30), coordinates: undefined },
+      stop("13:45", "Tulum Ruins", "landmark", 120, TULUM_RUINS),
+      stop("19:30", "Hartwood", "restaurant", 90, at(20.1534, -87.4651)),
+    ]);
+    expect(daysWithoutLunch(hourLater, "Cancun")).toEqual([]);
+    hourLater[1].activities[1] = { ...hourLater[1].activities[1], start_time: "12:45" };
+    expect(daysWithoutLunch(hourLater, "Cancun")[0]).toMatchObject({ after: "Tulum ADO bus station", near: "Tulum Ruins" });
     const [bus, ...rest] = arrivalDay();
     const connecting = withArrival([
       { ...bus, duration_minutes: 150 },
