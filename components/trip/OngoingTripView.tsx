@@ -18,6 +18,7 @@ import DaySlider from "@/components/ui/DaySlider";
 import { JourneyRibbon } from "@/components/trips/JourneyRibbon";
 import { buildJourneyStops } from "@/lib/ai/transfer-legs";
 import { segmentBetween, useTravelDistances } from "@/hooks/useTravelDistances";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { daysBetweenLocal, parseLocalDate } from "@/lib/utils/date-local";
 import { hapticSuccess, hapticLight, hapticError } from "@/lib/native/haptics";
 
@@ -110,9 +111,12 @@ export default function OngoingTripView({
   } = useActivityTimeline(tripId);
 
   // Travel distances for connectors
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way.
+  const transitDays = useMemo(() => transitDaysOf(displayItinerary, destination), [displayItinerary, destination]);
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     cachedTravelData: cachedTravelDistances,
     cachedHash: cachedTravelHash,
+    transitDays,
   });
 
   // Handle activity completion

@@ -54,12 +54,17 @@ interface UseTravelDistancesOptions {
   cachedTravelData?: CachedDayTravelData[];
   /** Hash of itinerary when cached data was calculated */
   cachedHash?: string;
+  /**
+   * The days whose legs of more than a walk go by public transport (lib/trip/transit-cities.ts transitDaysOf);
+   * other days drive them. Left out, every such leg is a drive, as on the planner's screen.
+   */
+  transitDays?: number[];
 }
 
 // Haversine estimates (lib/utils/travel-estimation), worked out in the
 // browser with no API call; "~" marks them as approximate.
-function estimateTravelTime(origin: Coordinates, destination: Coordinates) {
-  const { mode, distanceMeters, durationSeconds, distanceText, durationText } = estimateLeg(origin, destination);
+function estimateTravelTime(origin: Coordinates, destination: Coordinates, transit: boolean) {
+  const { mode, distanceMeters, durationSeconds, distanceText, durationText } = estimateLeg(origin, destination, "AUTO", { transit });
   return { mode, distanceMeters, durationSeconds, distanceText: `~${distanceText}`, durationText: `~${durationText}` };
 }
 
@@ -93,7 +98,12 @@ export function useTravelDistances(
   itinerary: ItineraryDay[] | undefined,
   options?: UseTravelDistancesOptions
 ): UseTravelDistancesResult {
-  const { tripId, cachedTravelData, cachedHash } = options || {};
+  const { tripId, cachedTravelData, cachedHash, transitDays } = options || {};
+  // Which days go by public transport is part of what the cache was worked out for: legs cached as drives before the
+  // days had it are worked out again.
+  const transitList = transitDays ? transitDays.join(",") : null;
+  const transitKey = transitList === null ? "" : `|transit:${transitList}`;
+  const transitSet = useMemo(() => new Set(transitList ? transitList.split(",").map(Number) : []), [transitList]);
 
   const [travelData, setTravelData] = useState<Map<number, DayTravelData>>(
     new Map()
@@ -107,7 +117,7 @@ export function useTravelDistances(
   const hasUsedCacheRef = useRef(false);
 
   // Stable hash of itinerary to detect real changes
-  const itineraryHash = useMemo(() => getItineraryHash(itinerary), [itinerary]);
+  const itineraryHash = useMemo(() => `${getItineraryHash(itinerary)}${transitKey}`, [itinerary, transitKey]);
 
   // Check if we can use cached data (hash matches current itinerary)
   const canUseCache = useMemo(() => {
@@ -158,7 +168,7 @@ export function useTravelDistances(
 
           if (isRealPoint(fromCoords) && isRealPoint(toCoords)) {
             // Calculate travel estimate locally - NO API CALL!
-            const estimate = estimateTravelTime(fromCoords, toCoords);
+            const estimate = estimateTravelTime(fromCoords, toCoords, transitSet.has(day.day_number));
 
             const segment: TravelSegment = {
               fromActivityId: fromId,
@@ -230,7 +240,7 @@ export function useTravelDistances(
       setIsLoading(false);
       isCalculatingRef.current = false;
     }
-  }, [itinerary, itineraryHash, tripId]);
+  }, [itinerary, itineraryHash, tripId, transitSet]);
 
   // Load from cache if available, otherwise calculate locally
   useEffect(() => {

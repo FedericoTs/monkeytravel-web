@@ -7,6 +7,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import type { ItineraryDay, TripMeta, CachedDayTravelData } from "@/types";
 import { getTripDestination } from "@/lib/trips/destination";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
 import { likeThisDays, planOwnHref, reportPlanOwnClicked, type PlanOwnSurface } from "@/lib/trips/plan-own";
 import BackpackerHostelCta from "@/components/trip/BackpackerHostelCta";
@@ -230,9 +231,12 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // For shared trips, we use cached data from trip_meta if available (no tripId to save new calculations)
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way.
+  const transitDays = useMemo(() => transitDaysOf(displayItinerary, destination), [displayItinerary, destination]);
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
   const nights = tripNights(trip.startDate, trip.endDate);

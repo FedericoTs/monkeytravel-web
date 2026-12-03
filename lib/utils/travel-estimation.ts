@@ -21,7 +21,7 @@ import { formatDuration } from "@/lib/datetime/duration";
 export type { Coordinates };
 
 export interface TravelEstimate {
-  mode: "WALKING" | "DRIVING";
+  mode: "WALKING" | "DRIVING" | "TRANSIT";
   distanceMeters: number;
   durationSeconds: number;
   distanceText: string;
@@ -74,14 +74,25 @@ export function formatMetricDistance(meters: number): string {
 }
 
 
+/** A hop longer than this, in a city, is a trip out of town: a taxi or a train, so it stays a drive. */
+export const TRANSIT_MAX_METERS = 15_000;
+/** Getting to the stop or station, waiting, and the walk at the other end. */
+const TRANSIT_ACCESS_MINUTES = 10;
+/** The metro, tram or bus between those, its stops included. */
+const TRANSIT_KMH = 22;
+
 /**
  * Estimate travel time between two coordinates
  * Returns realistic estimates without requiring an API call
+ *
+ * `transit`: in a city a visitor gets around by public transport (lib/trip/transit-cities.ts), a hop of more than a
+ * walk and up to TRANSIT_MAX_METERS goes by it instead of by car.
  */
 export function estimateTravelTime(
   origin: Coordinates,
   destination: Coordinates,
-  preferredMode?: "WALKING" | "DRIVING" | "AUTO"
+  preferredMode?: "WALKING" | "DRIVING" | "AUTO",
+  options: { transit?: boolean } = {}
 ): TravelEstimate {
   // Calculate straight-line distance
   const straightLineDistance = calculateHaversineDistance(origin, destination);
@@ -91,6 +102,19 @@ export function estimateTravelTime(
     preferredMode && preferredMode !== "AUTO"
       ? preferredMode
       : determineOptimalMode(origin, destination);
+
+  if (options.transit && (!preferredMode || preferredMode === "AUTO") && mode === "DRIVING" && straightLineDistance <= TRANSIT_MAX_METERS) {
+    const rideDistance = estimateRoadDistance(straightLineDistance);
+    const minutes = TRANSIT_ACCESS_MINUTES + (rideDistance / 1000 / TRANSIT_KMH) * 60;
+    return {
+      mode: "TRANSIT",
+      distanceMeters: rideDistance,
+      durationSeconds: Math.round(minutes * 60),
+      distanceText: formatMetricDistance(rideDistance),
+      durationText: formatDuration(minutes),
+      isEstimate: true,
+    };
+  }
 
   // Estimate actual travel distance
   const travelDistance = mode === "WALKING"
