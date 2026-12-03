@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { ItineraryDay } from "@/types";
-import { isTransitCity, movesByRoad, transitDaysOf } from "./transit-cities";
+import { isTransitCity, movesByRoad, transitDaysOf, wayShown } from "./transit-cities";
 
 const day = (n: number, city?: string, rides: Array<"train" | "bus" | "flight" | "ferry" | "ground"> = []) =>
   ({
@@ -57,5 +57,32 @@ describe("transitDaysOf", () => {
     expect(transitDaysOf([day(1, "Lisbon"), day(2, "Porto", ["ground"])], "Lisbon & Porto")).toEqual([]);
     expect(transitDaysOf(undefined, "Paris, France")).toEqual([]);
     expect(transitDaysOf([], "Paris, France")).toEqual([]);
+  });
+
+  it("takes the owner's car over a transit city, and none with no choice made", () => {
+    expect(transitDaysOf([day(1), day(2)], "Paris, France", "car")).toEqual([]);
+    const route = [day(1, "Zurich"), day(2, "Munich", ["train"]), day(3, "Hallstatt", ["train"])];
+    expect(transitDaysOf(route, "Zurich, Munich & Hallstatt", "car")).toEqual([]);
+    expect(transitDaysOf([day(1), day(2)], "Paris, France", null)).toEqual([1, 2]);
+    expect(transitDaysOf([day(1), day(2)], "Paris, France", undefined)).toEqual([1, 2]);
+  });
+
+  it("takes the owner's public transport everywhere: a place off the list, a road trip", () => {
+    expect(transitDaysOf([day(1), day(2)], "Ubud, Indonesia", "transit")).toEqual([1, 2]);
+    expect(transitDaysOf([day(1, "Lisbon"), day(2, "Porto", ["ground"])], "Lisbon & Porto", "transit")).toEqual([1, 2]);
+    expect(transitDaysOf([], "Ubud, Indonesia", "transit")).toEqual([]);
+  });
+});
+
+describe("wayShown", () => {
+  it("is public transport when every day goes by it, the car when none does", () => {
+    expect(wayShown([day(1), day(2)], [1, 2])).toBe("transit");
+    expect(wayShown([day(1), day(2)], [])).toBe("car");
+  });
+
+  it("is neither when the days differ, or with no days", () => {
+    expect(wayShown([day(1, "Zurich"), day(2, "Hallstatt", ["train"]), day(3, "Vienna", ["train"])], [1, 3])).toBeNull();
+    expect(wayShown([], [])).toBeNull();
+    expect(wayShown(undefined, [])).toBeNull();
   });
 });

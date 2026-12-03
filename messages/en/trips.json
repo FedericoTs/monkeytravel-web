@@ -737,7 +737,13 @@
     "crewCtaButton": "Send it to the people coming",
     "crewCtaDismiss": "Dismiss",
     "editWithAi": "Edit with AI",
-    "more": "More"
+    "more": "More",
+    "gettingAround": {
+      "label": "Getting around",
+      "transit": "Public transport",
+      "car": "Car",
+      "saveFailed": "Couldn't save how you get around. Try again."
+    }
   },
   "editActivity": {
     "moveToDay": "Move to day",

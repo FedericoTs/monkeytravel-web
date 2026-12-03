@@ -1,4 +1,4 @@
-import type { ItineraryDay } from "@/types";
+import type { GettingAround, ItineraryDay } from "@/types";
 import { placeOfDay } from "@/lib/trips/destination";
 
 /**
@@ -64,9 +64,22 @@ export function movesByRoad(days: ItineraryDay[]): boolean {
 /**
  * The days whose legs between stops of more than a walk go by public transport: days in a city on the list, of a
  * trip that doesn't move by road. A day of a trip through several cities is in its own city; a one-city trip's days
- * are in the trip's destination.
+ * are in the trip's destination. The owner's choice on the trip page (`choice`) wins: every day by public transport,
+ * or none.
  */
-export function transitDaysOf(days: ItineraryDay[] | undefined, tripDestination: string): number[] {
-  if (!days?.length || movesByRoad(days)) return [];
+export function transitDaysOf(days: ItineraryDay[] | undefined, tripDestination: string, choice?: GettingAround | null): number[] {
+  if (!days?.length || choice === "car") return [];
+  if (choice === "transit") return days.map((d) => d.day_number);
+  if (movesByRoad(days)) return [];
   return days.filter((d) => isTransitCity(placeOfDay(d, tripDestination))).map((d) => d.day_number);
+}
+
+/**
+ * How the page draws the legs across the whole trip, for the switch that changes it: by public transport every day,
+ * as drives every day, or null when it differs by day (a trip through cities visitors get around differently).
+ */
+export function wayShown(days: ItineraryDay[] | undefined, transitDays: number[]): GettingAround | null {
+  if (!days?.length) return null;
+  if (!transitDays.length) return "car";
+  return days.every((d) => transitDays.includes(d.day_number)) ? "transit" : null;
 }

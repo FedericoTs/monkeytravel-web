@@ -737,7 +737,13 @@
     "crewCtaButton": "Envíaselo a quienes vienen",
     "crewCtaDismiss": "Descartar",
     "editWithAi": "Editar con IA",
-    "more": "Más"
+    "more": "Más",
+    "gettingAround": {
+      "label": "Cómo te mueves",
+      "transit": "Transporte público",
+      "car": "Coche",
+      "saveFailed": "No se pudo guardar cómo te mueves. Inténtalo de nuevo."
+    }
   },
   "editActivity": {
     "moveToDay": "Mover al día",

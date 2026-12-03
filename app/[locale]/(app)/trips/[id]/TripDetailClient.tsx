@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { CrewShareNudge, CrewVotesSummary, useCrewVotes, useSendAskDismissed } from "@/components/trip/CrewVotes";
 import { leadsWithSendAsk } from "@/lib/trips/crew-share";
-import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType } from "@/types";
+import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType, GettingAround } from "@/types";
 import { ROLE_PERMISSIONS } from "@/types";
 import { getTripDestination, placeOfDay } from "@/lib/trips/destination";
-import { transitDaysOf } from "@/lib/trip/transit-cities";
+import { transitDaysOf, wayShown } from "@/lib/trip/transit-cities";
+import { GettingAroundToggle } from "@/components/trip/GettingAroundToggle";
 import { shownTripStatus } from "@/lib/trips/status";
 import { localTodayISO, toLocalISODate } from "@/lib/utils/date-local";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
@@ -52,8 +53,7 @@ import RegenerateDayDialog, { type DayRegenerationPrompt } from "@/components/tr
 // Affiliate booking surfaces stay hidden behind a default-off env gate; they
 // are not the current focus. NEXT_PUBLIC_BOOKINGS_ENABLED=true shows them.
 const BOOKINGS_ENABLED = process.env.NEXT_PUBLIC_BOOKINGS_ENABLED === "true";
-import {
-} from "@/lib/posthog/events";
+import { captureGettingAroundSet } from "@/lib/posthog/events";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
 import MobileBottomNav from "@/components/ui/MobileBottomNav";
 import DaySlider from "@/components/ui/DaySlider";
@@ -853,8 +853,36 @@ export default function TripDetailClient({
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // Cached results from trip_meta are used if available and hash matches
-  // Legs of more than a walk go by public transport on days in a city visitors get around that way.
-  const transitDays = useMemo(() => transitDaysOf(displayItinerary, destination), [displayItinerary, destination]);
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const [gettingAround, setGettingAround] = useState<GettingAround | undefined>(trip.meta?.getting_around);
+  const [savingGettingAround, setSavingGettingAround] = useState(false);
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
+  const shownWay = wayShown(displayItinerary, transitDays);
+  // Saved first, then drawn: the legs' cache is written after the change, so it lands beside the saved choice.
+  const chooseGettingAround = useCallback(
+    async (way: GettingAround) => {
+      setSavingGettingAround(true);
+      try {
+        const res = await fetch(`/api/trips/${trip.id}/getting-around`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ getting_around: way }),
+        });
+        if (!res.ok) throw new Error(`Getting around not saved (${res.status})`);
+        void captureGettingAroundSet({ trip_id: trip.id, way, was: shownWay ?? "mixed" });
+        setGettingAround(way);
+      } catch {
+        addToast(t("detail.gettingAround.saveFailed"), "error");
+      } finally {
+        setSavingGettingAround(false);
+      }
+    },
+    [trip.id, shownWay, addToast, t]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     // tripId turns on persisting the cache, which /travel-cache allows only
     // for the owner. Distances are computed locally either way; a
@@ -1115,6 +1143,7 @@ export default function TripDetailClient({
               budget={trip.budget}
               cachedTravelDistances={trip.cachedTravelDistances}
               cachedTravelHash={trip.cachedTravelHash}
+              gettingAround={gettingAround}
             />
           </>
         ))}
@@ -1303,6 +1332,15 @@ export default function TripDetailClient({
         />
 
         <PlacesCheckedNote note={placesJustChecked ?? placesToEatNote(trip.meta)} className="mb-4" />
+
+        {isOwner && displayItinerary.length > 0 && (
+          <GettingAroundToggle
+            value={shownWay}
+            onChange={chooseGettingAround}
+            saving={savingGettingAround}
+            className="mb-4"
+          />
+        )}
 
         <TripDayList
           days={displayItinerary}
