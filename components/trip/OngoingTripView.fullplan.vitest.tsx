@@ -24,8 +24,13 @@ vi.mock("@/hooks/useNow", () => ({ useNow: () => new Date(2027, 4, 11, 12) }));
 vi.mock("@/hooks/useActivityTimeline", () => ({
   useActivityTimeline: () => ({ completeActivity: vi.fn(), skipActivity: vi.fn(), getActivityStatus: () => "upcoming" }),
 }));
+// The days the legs between stops go by public transport, as the view asked for them.
+const legs = vi.hoisted(() => ({ transitDays: undefined as number[] | undefined }));
 vi.mock("@/hooks/useTravelDistances", () => ({
-  useTravelDistances: () => ({ travelData: new Map(), isLoading: false }),
+  useTravelDistances: (_days: unknown, options?: { transitDays?: number[] }) => {
+    legs.transitDays = options?.transitDays;
+    return { travelData: new Map(), isLoading: false };
+  },
   segmentBetween: () => undefined,
 }));
 vi.mock("@/lib/analytics", () => ({ trackActivityCompleted: vi.fn() }));
@@ -75,5 +80,14 @@ describe("the full plan of a trip under way", () => {
     fireEvent.click(screen.getByText("all days"));
     expect(screen.getByTestId("selected").textContent).toBe("null");
     expect(shown()).toEqual([1, 2, 3]);
+  });
+});
+
+describe("the legs between stops of a trip under way", () => {
+  it("go by public transport in a city visitors get around that way, and as drives when the owner has a car", () => {
+    expect(legs.transitDays).toEqual([1, 2, 3]);
+    cleanup();
+    render(<OngoingTripView tripId="trip-1" destination="Porto" startDate="2027-05-10" endDate="2027-05-12" itinerary={itinerary} gettingAround="car" />);
+    expect(legs.transitDays).toEqual([]);
   });
 });

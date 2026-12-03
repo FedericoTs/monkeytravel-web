@@ -231,8 +231,13 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // For shared trips, we use cached data from trip_meta if available (no tripId to save new calculations)
-  // Legs of more than a walk go by public transport on days in a city visitors get around that way.
-  const transitDays = useMemo(() => transitDaysOf(displayItinerary, destination), [displayItinerary, destination]);
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const gettingAround = trip.meta?.getting_around;
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
