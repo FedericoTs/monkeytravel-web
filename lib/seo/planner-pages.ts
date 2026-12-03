@@ -14,6 +14,7 @@ export const PLANNER_PAGES = [
   { path: "/backpacker", label: "backpacker" },
   { path: "/ai-itinerary-generator", label: "itinerary" },
   { path: "/honeymoon-planner", label: "honeymoon" },
+  { path: "/japan-trip-planner", label: "japan" },
 ] as const;
 
 /**
@@ -30,6 +31,8 @@ export const PLANNER_PAGE_LINKS = {
   "/budget-trip-planner": "/trips/new?budget=budget&from=planner",
   // A honeymoon is offered to a couple only (lib/wizard/answers.ts occasionsFor), so the link says both.
   "/honeymoon-planner": "/trips/new?who=couple&occasion=honeymoon",
+  // A country typed (not picked from the suggestions) gets the route offer from five days (lib/wizard/route-offer.ts).
+  "/japan-trip-planner": "/trips/new?destination=Japan&from=planner",
 } as const;
 
 /**
@@ -38,7 +41,7 @@ export const PLANNER_PAGE_LINKS = {
  * joins the footer in a change of its own: a link added to every page of the site is read apart from the page
  * itself. All of them stay in the sitemap and in the articles that name them.
  */
-export const NOT_IN_FOOTER: ReadonlySet<string> = new Set(["/free-ai-trip-planner", "/ai-itinerary-generator", "/honeymoon-planner"]);
+export const NOT_IN_FOOTER: ReadonlySet<string> = new Set(["/free-ai-trip-planner", "/ai-itinerary-generator", "/honeymoon-planner", "/japan-trip-planner"]);
 
 /** The footer's list, on every page. The home page comes first under its own words: "Free AI Trip Planner" is its title. */
 export const FOOTER_PLANNERS: ReadonlyArray<{ path: string; label: (typeof PLANNER_PAGES)[number]["label"] }> = [

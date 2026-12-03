@@ -101,6 +101,16 @@ describe("distribution is no longer degenerate", () => {
     }
   });
 
+  it("sends a reader of a Japan post first to the Japan trip planner, named in every language", () => {
+    for (const slug of ["japan-golden-route-itinerary", "first-trip-to-japan-what-you-need-to-know", "tokyo-4-day-itinerary", "japan-cherry-blossom-season-guide"]) {
+      expect(landingPagesForPost(slug, 3)[0], slug).toEqual({ path: "/japan-trip-planner", labelKey: "japanTripPlanner" });
+    }
+    for (const locale of LOCALES) {
+      const blog = JSON.parse(readFileSync(join(process.cwd(), "messages", locale, "blog.json"), "utf8"));
+      expect(blog.detail.relatedToolsLabels.japanTripPlanner, locale).toBeTruthy();
+    }
+  });
+
   it("sends a host's reader first to the page that makes their guests' link, named in every language", () => {
     expect(landingPagesForPost("local-recommendations-for-guests", 3)[0]).toEqual({ path: "/for-hosts", labelKey: "forHosts" });
     for (const locale of LOCALES) {

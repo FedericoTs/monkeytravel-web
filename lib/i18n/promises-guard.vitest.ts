@@ -23,6 +23,7 @@ const PAGES = [
   "groupTripPlanner",
   "honeymoonPlanner",
   "hosts",
+  "japanTripPlanner",
   "landing",
   "multiCityTripPlanner",
   "soloTripPlanner",
