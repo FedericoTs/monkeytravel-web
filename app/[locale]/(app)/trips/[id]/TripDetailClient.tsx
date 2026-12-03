@@ -8,6 +8,7 @@ import { leadsWithSendAsk } from "@/lib/trips/crew-share";
 import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType } from "@/types";
 import { ROLE_PERMISSIONS } from "@/types";
 import { getTripDestination, placeOfDay } from "@/lib/trips/destination";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { shownTripStatus } from "@/lib/trips/status";
 import { localTodayISO, toLocalISODate } from "@/lib/utils/date-local";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
@@ -852,6 +853,8 @@ export default function TripDetailClient({
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // Cached results from trip_meta are used if available and hash matches
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way.
+  const transitDays = useMemo(() => transitDaysOf(displayItinerary, destination), [displayItinerary, destination]);
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     // tripId turns on persisting the cache, which /travel-cache allows only
     // for the owner. Distances are computed locally either way; a
@@ -859,6 +862,7 @@ export default function TripDetailClient({
     tripId: isOwner ? trip.id : undefined,
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
 
