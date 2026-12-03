@@ -83,7 +83,7 @@ export const PLAN_ENGINE = {
 export const PLAN_EMAIL_FIRST = {
   key: "plan_email_first",
   arms: ["save", "email"],
-  starts: Date.UTC(2026, 11, 4, 0, 0),
+  starts: Date.UTC(2026, 11, 3, 0, 0),
   reviewBy: "2026-12-21",
 } as const satisfies Experiment;
 
