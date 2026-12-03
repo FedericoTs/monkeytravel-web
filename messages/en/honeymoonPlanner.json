@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Honeymoon Planner — A Free AI Itinerary for the Two of You",
+    "description": "Plan your honeymoon with AI: unhurried days with no early starts, a sunset at a fine view and one dinner to remember, booked ahead. Free, in a minute."
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "honeymoonPlanner": "Honeymoon Planner"
+  },
+  "hero": {
+    "badge": "Made for Honeymoons — 100% Free",
+    "title": "The Free AI Honeymoon Planner for the Two of You",
+    "subtitle": "Tell us where and when. Get your honeymoon day by day in about a minute: no early starts, time for just the two of you, a sunset at a fine view and one dinner to remember, booked ahead.",
+    "cta": "Plan Our Honeymoon — Free",
+    "secondaryCta": "See How It Works",
+    "trustSignals": {
+      "free": "Free forever",
+      "noCard": "No credit card",
+      "instant": "Instant results"
+    }
+  },
+  "whatIs": {
+    "heading": "What is a honeymoon planner?",
+    "definition": "A honeymoon planner turns a place and your dates into days you'll enjoy together, after months of organizing a wedding for everyone else.",
+    "distinguish": "Finding sights is the easy part. The hard part is leaving room: slow mornings, a long lunch, and one evening that feels like the point of the trip instead of something squeezed in between two museums.",
+    "product": "The planner opens with Couple chosen under Who's coming? and Honeymoon under A special trip?. Your days then start late and leave time for the two of you (a garden, a long lunch, a spa or a boat), with a sunset at a fine viewpoint and, near the end of the trip, a dinner at a celebrated table or one with a view, marked to book ahead.",
+    "example": "A late breakfast, a quiet garden, a lunch that takes two hours and a viewpoint at sunset is a honeymoon day. Five sights before dinner is a sightseeing tour.",
+    "honest": "It's AI, and it doesn't know the two of you. Look over each stop, book what matters early, and swap anything that isn't you."
+  },
+  "features": {
+    "title": "Everything a Honeymoon Needs, and Nothing It Doesn't",
+    "subtitle": "Tell it where and when, then change whatever isn't you. No fees, no sign-up to see your plan.",
+    "items": {
+      "unhurried": {
+        "title": "No Early Starts",
+        "description": "With Honeymoon chosen under A special trip?, the days start late and leave room for the two of you: a garden, a long lunch, a spa or a boat."
+      },
+      "sunset": {
+        "title": "A Sunset at a Fine View",
+        "description": "The plan is told when the sun sets where you'll be on your dates, so the viewpoint it picks for the sunset comes at sunset, not at noon."
+      },
+      "specialDinner": {
+        "title": "One Dinner to Remember",
+        "description": "Near the end of the trip, an evening at a celebrated table or one with a view, marked to book ahead. Book it as soon as your dates are set."
+      },
+      "checkedDates": {
+        "title": "Checked for Your Dates",
+        "description": "The plan looks up which of its places are shut on the days of your trip and moves what it can to a day they're open, then says what it checked. Hours change, so check before you go."
+      },
+      "route": {
+        "title": "One Place or a Route",
+        "description": "Type a country or a region, like Italy, Greece or Japan, and the planner offers a route through it, with the ride between each city."
+      },
+      "changeByChat": {
+        "title": "Change Anything by Chatting",
+        "description": "Ask for a cooking class, a beach day, fewer museums or a later start, and the assistant changes the days for you."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Plan Your Honeymoon in 3 Simple Steps",
+    "steps": {
+      "step1": {
+        "title": "Choose the Place and Dates",
+        "description": "Type where you're going and pick your dates. The planner opens with Couple chosen under Who's coming? and Honeymoon under A special trip?. In the next step, add anything you must see, do or eat, and when you land and leave."
+      },
+      "step2": {
+        "title": "Get Your Honeymoon, Day by Day",
+        "description": "In about a minute you see every day: real places with the time between them, where to eat, the sunset and the special dinner."
+      },
+      "step3": {
+        "title": "Make It Yours",
+        "description": "Swap what isn't you, ask the assistant for changes, then save the trip or send the plan to your partner."
+      }
+    }
+  },
+  "comparison": {
+    "title": "Why MonkeyTravel vs. Planning It Yourself?",
+    "subtitle": "You've just planned a wedding. Let the honeymoon plan itself, then make it yours.",
+    "otherHeader": "Planning it yourself",
+    "items": {
+      "pace": {
+        "label": "Pace",
+        "monkey": "Unhurried days with no early starts",
+        "manual": "Lists of sights you squeeze in yourself"
+      },
+      "sunset": {
+        "label": "Sunset",
+        "monkey": "A viewpoint at sunset on your dates",
+        "manual": "Looking up sunset times city by city"
+      },
+      "dinner": {
+        "label": "The big dinner",
+        "monkey": "One evening chosen and marked to book ahead",
+        "manual": "Remembering to book before it's full"
+      },
+      "closures": {
+        "label": "Closed days",
+        "monkey": "Looked up for your dates",
+        "manual": "Finding out at the door"
+      },
+      "changes": {
+        "label": "Changes",
+        "monkey": "Ask in a sentence",
+        "manual": "Rework the whole plan"
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "items": {
+      "isFree": {
+        "question": "Is the honeymoon planner free?",
+        "answer": "Yes. Planning, changing and sharing your honeymoon costs nothing, and there's no credit card to enter."
+      },
+      "booking": {
+        "question": "Does it book our hotel, flights or restaurants?",
+        "answer": "No. MonkeyTravel plans your days and you book. Every stop has a link to look it up, and the special dinner is marked to book ahead: book it as soon as your dates are set, since the best tables go early."
+      },
+      "route": {
+        "question": "Can we plan a honeymoon through several places?",
+        "answer": "Yes. Type a country or a region, like Italy, Greece or Japan, and the planner offers a route through it, with the ride between each city. A trip through several places can run up to 21 days, and one place up to 14."
+      },
+      "specialEvening": {
+        "question": "Which evening gets the special dinner?",
+        "answer": "One near the end of the trip: on a trip of three days or more, the evening before you leave. If you'd rather have it another night, ask the assistant to move it."
+      },
+      "otherOccasions": {
+        "question": "Can we plan an anniversary or a birthday trip too?",
+        "answer": "Yes. Under A special trip?, choose Anniversary or Birthday and pick the day it falls on. An anniversary gets a sunset at a fine view, then dinner at a celebrated table that evening; a birthday gets a celebration dinner and the one thing they'd love most that day, both booked ahead."
+      },
+      "destinations": {
+        "question": "Which honeymoon destinations can it plan?",
+        "answer": "Any place in the world, from Bali, Santorini and the Amalfi Coast to Tokyo, Paris or Cape Town."
+      }
+    }
+  },
+  "cta": {
+    "title": "Ready to Plan Your Honeymoon?",
+    "subtitle": "Unhurried days for the two of you, planned in about a minute. Free, no strings attached.",
+    "button": "Plan Our Honeymoon — Free"
+  }
+}

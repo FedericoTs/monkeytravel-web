@@ -248,7 +248,7 @@ import { useMultiCityRoute } from "@/hooks/useMultiCityRoute";
 import { useRouteOffer } from "@/hooks/useRouteOffer";
 import { routeOfferAsk, routePlace, stepOneMaxDays } from "@/lib/wizard/route-offer";
 import RouteOffer from "@/components/wizard/RouteOffer";
-import { isChosenTripIntent } from "@/lib/wizard/answers";
+import { isChosenTripIntent, linkedOccasion } from "@/lib/wizard/answers";
 
 // Upper bound for the wizard start date (see lib/dates/iso-date.ts).
 const MAX_TRIP_START_DATE = maxTripStartDate();
@@ -502,8 +502,10 @@ export default function NewTripPage({
   const [departure, setDeparture] = useState<Departure | null>(null);
   // A family's children's ages, asked under "Who's coming?" (TripOptions).
   const [childrenAges, setChildrenAges] = useState<ChildAgeBand[]>([]);
-  // A special trip and its day, asked under "Who's coming?" too (TripOptions).
-  const [occasion, setOccasion] = useState<Occasion | null>(null);
+  // A special trip and its day, asked under "Who's coming?" too (TripOptions). A link can pick one with who's coming.
+  const [occasion, setOccasion] = useState<Occasion | null>(() =>
+    linkedOccasion(searchParams?.get("who"), searchParams?.get("occasion"))
+  );
   const [occasionDate, setOccasionDate] = useState<string | null>(null);
 
   // Auth state comes from the single AuthProvider, not a local getUser()

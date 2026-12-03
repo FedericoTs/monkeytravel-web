@@ -13,6 +13,7 @@ export const PLANNER_PAGES = [
   { path: "/multi-city-trip-planner", label: "multiCity" },
   { path: "/backpacker", label: "backpacker" },
   { path: "/ai-itinerary-generator", label: "itinerary" },
+  { path: "/honeymoon-planner", label: "honeymoon" },
 ] as const;
 
 /**
@@ -27,15 +28,20 @@ export const PLANNER_PAGE_LINKS = {
   "/solo-trip-planner": "/trips/new?who=solo",
   "/group-trip-planner": "/trips/new?who=group",
   "/budget-trip-planner": "/trips/new?budget=budget&from=planner",
+  // A honeymoon is offered to a couple only (lib/wizard/answers.ts occasionsFor), so the link says both.
+  "/honeymoon-planner": "/trips/new?who=couple&occasion=honeymoon",
 } as const;
 
 /**
- * The footer's list, on every page. The home page comes first under its own words: "Free AI Trip Planner" is its
- * title. The free-planner and itinerary pages stay out of the footer: they ask for the home page's own searches,
- * and a link from every page under those words tells Google another page is the site's answer to them. They stay in
- * the sitemap and in the articles that name them.
+ * Planner pages the footer leaves out. The free-planner and itinerary pages ask for the home page's own searches,
+ * and a link from every page under those words tells Google another page is the site's answer to them. A new page
+ * joins the footer in a change of its own: a link added to every page of the site is read apart from the page
+ * itself. All of them stay in the sitemap and in the articles that name them.
  */
+export const NOT_IN_FOOTER: ReadonlySet<string> = new Set(["/free-ai-trip-planner", "/ai-itinerary-generator", "/honeymoon-planner"]);
+
+/** The footer's list, on every page. The home page comes first under its own words: "Free AI Trip Planner" is its title. */
 export const FOOTER_PLANNERS: ReadonlyArray<{ path: string; label: (typeof PLANNER_PAGES)[number]["label"] }> = [
   { path: "/", label: "freeAi" },
-  ...PLANNER_PAGES.filter(({ path }) => path !== "/free-ai-trip-planner" && path !== "/ai-itinerary-generator"),
+  ...PLANNER_PAGES.filter(({ path }) => !NOT_IN_FOOTER.has(path)),
 ];

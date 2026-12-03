@@ -35,7 +35,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   }
 
   // Load all translation namespaces
-  const [common, auth, trips, landing, profile, consent, destinations, blog, freeTripPlanner, groupTripPlanner, aiItineraryGenerator, weekendTripPlanner, familyTripPlanner, budgetTripPlanner, soloTripPlanner, contact, tools, backpacker, multiCityTripPlanner, passport, match, hosts] = await Promise.all([
+  const [common, auth, trips, landing, profile, consent, destinations, blog, freeTripPlanner, groupTripPlanner, aiItineraryGenerator, weekendTripPlanner, familyTripPlanner, budgetTripPlanner, soloTripPlanner, contact, tools, backpacker, multiCityTripPlanner, passport, match, hosts, honeymoonPlanner] = await Promise.all([
     import(`./messages/${locale}/common.json`),
     import(`./messages/${locale}/auth.json`),
     import(`./messages/${locale}/trips.json`),
@@ -58,6 +58,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`./messages/${locale}/passport.json`),
     import(`./messages/${locale}/match.json`),
     import(`./messages/${locale}/hosts.json`),
+    import(`./messages/${locale}/honeymoonPlanner.json`),
   ]);
 
   return {
@@ -85,6 +86,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       passport: passport.default,
       match: match.default,
       hosts: hosts.default,
+      honeymoonPlanner: honeymoonPlanner.default,
     },
   };
 });
