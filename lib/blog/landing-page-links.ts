@@ -57,6 +57,8 @@ const CONCEPT_TO_LANDING: Record<string, LandingPageLink> = {
   "solo-travel": { path: "/solo-trip-planner", labelKey: "soloTripPlanner" },
   "weekend-trip": { path: "/weekend-trip-planner", labelKey: "weekendTripPlanner" },
   "multi-city-trip": { path: "/multi-city-trip-planner", labelKey: "multiCityTripPlanner" },
+  // Honeymoons, anniversaries and getaways for two: the planner page that opens set up for a couple's honeymoon.
+  "romantic-travel": { path: "/honeymoon-planner", labelKey: "honeymoonPlanner" },
   "travel-documents": { path: "/tools/visa-checker", labelKey: "visaChecker" },
   "travel-checklist": { path: "/tools/packing-list", labelKey: "packingList" },
   "itinerary": { path: "/ai-itinerary-generator", labelKey: "aiItineraryGenerator" },

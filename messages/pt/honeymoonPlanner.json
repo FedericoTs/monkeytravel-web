@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Roteiro de lua de mel com IA: planeje grátis a dois",
+    "description": "Planeje sua lua de mel com IA: dias sem pressa e sem acordar cedo, um pôr do sol num belo mirante e um jantar para lembrar, reservado com antecedência. Grátis."
+  },
+  "breadcrumbs": {
+    "home": "Início",
+    "honeymoonPlanner": "Roteiro de lua de mel"
+  },
+  "hero": {
+    "badge": "Feito para Lua de Mel — 100% Grátis",
+    "title": "O Planejador de Lua de Mel com IA, Grátis e a Dois",
+    "subtitle": "Diga para onde e quando. Em um minuto você tem a lua de mel dia a dia: sem acordar cedo, com tempo só para vocês dois, um pôr do sol num belo mirante e um jantar para lembrar, reservado com antecedência.",
+    "cta": "Planejar Nossa Lua de Mel — Grátis",
+    "secondaryCta": "Veja Como Funciona",
+    "trustSignals": {
+      "free": "Grátis para sempre",
+      "noCard": "Sem cartão de crédito",
+      "instant": "Resultados na hora"
+    }
+  },
+  "whatIs": {
+    "heading": "Como planejar o roteiro da lua de mel?",
+    "definition": "Planejar a lua de mel é transformar um destino e as datas de vocês em dias para aproveitar juntos, depois de meses organizando um casamento para todo mundo.",
+    "distinguish": "Achar o que ver é a parte fácil. A difícil é deixar espaço: manhãs tranquilas, um almoço longo e uma noite que seja o centro da viagem, não algo espremido entre dois museus.",
+    "product": "O planejador abre com Casal escolhido em Quem vai? e Lua de mel em Uma viagem especial?. Os dias começam tarde e deixam tempo para vocês dois (um jardim, um almoço longo, um spa ou um passeio de barco), com um pôr do sol num belo mirante e, perto do fim da viagem, um jantar num restaurante famoso ou com vista, marcado para reservar com antecedência.",
+    "example": "Um café da manhã tarde, um jardim tranquilo, um almoço de duas horas e um mirante no pôr do sol é um dia de lua de mel. Cinco atrações antes do jantar é um passeio turístico.",
+    "honest": "É IA e não conhece vocês. Confira cada parada, reserve cedo o que importa e troque o que não tiver a cara de vocês."
+  },
+  "features": {
+    "title": "Tudo que uma Lua de Mel Precisa, e Nada que Sobre",
+    "subtitle": "Diga para onde e quando, depois mude o que não combinar com vocês. Sem custo e sem cadastro para ver o plano.",
+    "items": {
+      "unhurried": {
+        "title": "Sem Acordar Cedo",
+        "description": "Com Lua de mel escolhida em Uma viagem especial?, os dias começam tarde e deixam espaço para vocês dois: um jardim, um almoço longo, um spa ou um passeio de barco."
+      },
+      "sunset": {
+        "title": "Um Pôr do Sol num Belo Mirante",
+        "description": "O plano sabe a que horas o sol se põe onde vocês estarão nas suas datas, então o mirante que ele escolhe para o pôr do sol vem no pôr do sol, não ao meio-dia."
+      },
+      "specialDinner": {
+        "title": "Um Jantar para Lembrar",
+        "description": "Perto do fim da viagem, uma noite num restaurante famoso ou com vista, marcada para reservar com antecedência. Reserve assim que tiver as datas."
+      },
+      "checkedDates": {
+        "title": "Conferido para as Suas Datas",
+        "description": "O plano verifica quais lugares fecham nos dias da sua viagem, move o que pode para um dia em que estão abertos e diz o que conferiu. Os horários mudam: confira antes de ir."
+      },
+      "route": {
+        "title": "Um Destino ou um Roteiro",
+        "description": "Digite um país ou uma região, como Itália, Grécia ou Japão, e o planejador sugere um roteiro, com o trajeto entre cada cidade."
+      },
+      "changeByChat": {
+        "title": "Mude Tudo Conversando",
+        "description": "Peça uma aula de culinária, um dia de praia, menos museus ou começar mais tarde, e o assistente muda os dias para você."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Planeje Sua Lua de Mel em 3 Passos Simples",
+    "steps": {
+      "step1": {
+        "title": "Escolha o Destino e as Datas",
+        "description": "Digite para onde vocês vão e escolha as datas. O planejador abre com Casal escolhido em Quem vai? e Lua de mel em Uma viagem especial?. No passo seguinte, adicione o que vocês não podem perder e quando chegam e vão embora."
+      },
+      "step2": {
+        "title": "Sua Lua de Mel, Dia a Dia",
+        "description": "Em um minuto você vê todos os dias: lugares reais com o tempo entre eles, onde comer, o pôr do sol e o jantar especial."
+      },
+      "step3": {
+        "title": "Deixe com a Cara de Vocês",
+        "description": "Troque o que não combinar, peça mudanças ao assistente e depois salve a viagem ou mande o plano para o seu par."
+      }
+    }
+  },
+  "comparison": {
+    "title": "Por Que a MonkeyTravel vs. Planejar Sozinho?",
+    "subtitle": "Vocês acabaram de organizar um casamento. Deixe a lua de mel se planejar sozinha e depois deixe-a com a cara de vocês.",
+    "otherHeader": "Planejar sozinho",
+    "items": {
+      "pace": {
+        "label": "Ritmo",
+        "monkey": "Dias sem pressa e sem acordar cedo",
+        "manual": "Listas de atrações para encaixar sozinho"
+      },
+      "sunset": {
+        "label": "Pôr do sol",
+        "monkey": "Um mirante no pôr do sol nas suas datas",
+        "manual": "Pesquisar a hora do pôr do sol cidade por cidade"
+      },
+      "dinner": {
+        "label": "O grande jantar",
+        "monkey": "Uma noite escolhida e marcada para reservar",
+        "manual": "Lembrar de reservar antes que lote"
+      },
+      "closures": {
+        "label": "Dias fechados",
+        "monkey": "Conferidos para as suas datas",
+        "manual": "Descobrir na porta"
+      },
+      "changes": {
+        "label": "Mudanças",
+        "monkey": "Peça numa frase",
+        "manual": "Refazer o plano inteiro"
+      }
+    }
+  },
+  "faq": {
+    "title": "Perguntas Frequentes",
+    "items": {
+      "isFree": {
+        "question": "O planejador de lua de mel é grátis?",
+        "answer": "Sim. Planejar, mudar e compartilhar a lua de mel de vocês não custa nada, e não precisa de cartão de crédito."
+      },
+      "booking": {
+        "question": "Ele reserva hotel, voos ou restaurantes?",
+        "answer": "Não. A MonkeyTravel planeja os dias de vocês e quem reserva é você. Cada parada tem um link para pesquisá-la, e o jantar especial vem marcado para reservar com antecedência: reserve assim que tiver as datas, porque as melhores mesas acabam cedo."
+      },
+      "route": {
+        "question": "Dá para planejar uma lua de mel por vários destinos?",
+        "answer": "Sim. Digite um país ou uma região, como Itália, Grécia ou Japão, e o planejador sugere um roteiro, com o trajeto entre cada cidade. Uma viagem por vários destinos pode ter até 21 dias, e uma num só destino até 14."
+      },
+      "specialEvening": {
+        "question": "Em que noite é o jantar especial?",
+        "answer": "Numa perto do fim da viagem: numa viagem de três dias ou mais, na véspera da volta. Se preferirem outra noite, peçam ao assistente para mudar."
+      },
+      "otherOccasions": {
+        "question": "Dá para planejar também um aniversário de casamento ou de alguém?",
+        "answer": "Sim. Em Uma viagem especial?, escolha Aniversário do casal ou Aniversário e o dia em que cai. O aniversário do casal ganha naquela noite um pôr do sol num belo mirante e depois jantar num restaurante famoso; o aniversário, um jantar de comemoração e o que a pessoa mais gostaria de fazer naquele dia, ambos reservados com antecedência."
+      },
+      "destinations": {
+        "question": "Quais destinos de lua de mel ele planeja?",
+        "answer": "Qualquer lugar do mundo, de Bali, Santorini e a Costa Amalfitana a Tóquio, Paris ou Cidade do Cabo."
+      }
+    }
+  },
+  "cta": {
+    "title": "Prontos para Planejar a Lua de Mel?",
+    "subtitle": "Dias sem pressa para vocês dois, planejados em um minuto. Grátis, sem compromisso.",
+    "button": "Planejar Nossa Lua de Mel — Grátis"
+  }
+}

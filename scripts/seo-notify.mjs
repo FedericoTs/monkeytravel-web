@@ -116,6 +116,7 @@ const MESSAGE_PAGES = {
   "familyTripPlanner.json": only("/family-trip-planner"),
   "freeTripPlanner.json": only("/free-ai-trip-planner"),
   "groupTripPlanner.json": only("/group-trip-planner"),
+  "honeymoonPlanner.json": only("/honeymoon-planner"),
   "multiCityTripPlanner.json": only("/multi-city-trip-planner"),
   "soloTripPlanner.json": only("/solo-trip-planner"),
   "weekendTripPlanner.json": only("/weekend-trip-planner"),

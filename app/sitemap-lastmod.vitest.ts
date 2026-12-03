@@ -44,6 +44,7 @@ const COVERAGE: Record<string, string[]> = {
     "app/[locale]/weekend-trip-planner",
     "app/[locale]/multi-city-trip-planner",
     "app/[locale]/ai-itinerary-generator",
+    "app/[locale]/honeymoon-planner",
     "components/landing",
     // The pages' copy, as messages/en/landing.json is the homepage's.
     "messages/en/freeTripPlanner.json",
@@ -55,6 +56,7 @@ const COVERAGE: Record<string, string[]> = {
     "messages/en/weekendTripPlanner.json",
     "messages/en/multiCityTripPlanner.json",
     "messages/en/aiItineraryGenerator.json",
+    "messages/en/honeymoonPlanner.json",
   ],
   LASTMOD_TOOLS: ["app/[locale]/tools", "app/[locale]/where-should-i-go", "messages/en/match.json"],
   LASTMOD_EXPLORE: ["app/[locale]/(app)/explore"],
