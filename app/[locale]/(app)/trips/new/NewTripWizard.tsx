@@ -224,7 +224,7 @@ import ResultActionBars from "@/components/wizard/ResultActionBars";
 import ResultItinerary from "@/components/wizard/ResultItinerary";
 import { assignArm, type Assignment } from "@/lib/experiments/assign";
 import { createExposureReporter } from "@/lib/experiments/exposure";
-import { PHONE_PLAN_ROWS, PLAN_ENGINE, STEP2_DEFAULT } from "@/lib/experiments/registry";
+import { PHONE_PLAN_ROWS, PLAN_EMAIL_FIRST, PLAN_ENGINE, STEP2_DEFAULT } from "@/lib/experiments/registry";
 import { placeKind, step2Default } from "@/lib/wizard/step2-default";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
 import WizardFooter from "@/components/wizard/WizardFooter";
@@ -389,6 +389,23 @@ export default function NewTripPage({
       now: Date.now(),
       random: Math.random,
       pin: process.env.NEXT_PUBLIC_EXP_STEP2_DEFAULT,
+    });
+  });
+  // What a signed-out planner's main button does with a plan kept by link (plan_email_first): Save, or email it.
+  const [emailFirstTest] = useState<Assignment<(typeof PLAN_EMAIL_FIRST.arms)[number]>>(() => {
+    if (typeof window === "undefined") return { arm: "save", counted: false };
+    let store: Storage | null = null;
+    try {
+      store = window.localStorage;
+    } catch {
+      store = null;
+    }
+    return assignArm(PLAN_EMAIL_FIRST, {
+      asked: searchParams?.get("exp_plan_email_first"),
+      store,
+      now: Date.now(),
+      random: Math.random,
+      pin: process.env.NEXT_PUBLIC_EXP_PLAN_EMAIL_FIRST,
     });
   });
   // How a phone reads the plan (phone_plan_rows): a tall card for every stop, or the days as short rows.
@@ -1095,6 +1112,11 @@ export default function NewTripPage({
     // The assistant's edits: making the same trip again then keeps this plan.
     changedByPlanner: hasEdits,
   });
+  // The plan-email test's arms first differ when a signed-out planner's plan can be emailed (it has its link):
+  // counted from there, once. After keptPlan, which it reads.
+  useEffect(() => {
+    if (hasResult && isAuthenticated === false && keptPlan) reportExposure(PLAN_EMAIL_FIRST, emailFirstTest);
+  }, [hasResult, isAuthenticated, keptPlan, emailFirstTest]);
   // Free photos found for the plan's places after it was shown.
   usePlanPhotos({ plan: generatedItinerary, destination, onPlan: setGeneratedItinerary });
   // A kept plan opened from step 1's list or its link (hooks/useKeptPlanOpening.ts).
@@ -1879,6 +1901,7 @@ export default function NewTripPage({
           keptPlan={keptPlan}
           offerPlanEmail={saveBoxClosed}
           planReminder={reminderKind(startDate, utcToday(), flexibleDates)}
+          emailFirst={emailFirstTest.arm === "email"}
           saving={loading || claimingSharedPlan}
           onSave={handleSaveTrip}
           onStartOver={() => setShowStartOverModal(true)}
