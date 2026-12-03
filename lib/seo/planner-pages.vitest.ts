@@ -9,6 +9,8 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { FOOTER_PLANNERS, NOT_IN_FOOTER, PLANNER_PAGES, PLANNER_PAGE_LINKS } from "./planner-pages";
 import { isChosenTripIntent, linkedOccasion } from "@/lib/wizard/answers";
+import { ROUTE_OFFER_MIN_DAYS, routeOfferAsk } from "@/lib/wizard/route-offer";
+import { MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI } from "@/lib/trips/request-limits";
 
 const read = (...parts: string[]) => readFileSync(join(process.cwd(), ...parts), "utf8").replace(/\r/g, "");
 const pageSource = (path: string) => read("app", "[locale]", path.slice(1), "page.tsx");
@@ -33,6 +35,17 @@ describe("a planner page's buttons", () => {
     expect(link.searchParams.get("occasion")).toBe("honeymoon");
     // The planner keeps the special trip only when who's coming is offered it.
     expect(linkedOccasion(link.searchParams.get("who"), link.searchParams.get("occasion"))).toBe("honeymoon");
+  });
+
+  it("on the Japan page open it with Japan as the destination, typed so it is offered a route", () => {
+    const link = linkOf("/japan-trip-planner");
+    expect(link.pathname).toBe("/trips/new");
+    expect(link.searchParams.get("destination")).toBe("Japan");
+    expect(link.searchParams.get("from")).toBe("planner");
+    // A destination from the link is typed text, not a picked suggestion: from five days it gets the route offer.
+    const state = { enabled: true, multiCityMode: false, destination: "Japan", destinationProblem: null, picked: false };
+    expect(routeOfferAsk({ ...state, startDate: "2027-04-01", endDate: "2027-04-05" })).toEqual({ place: "Japan", days: 5 });
+    expect(routeOfferAsk({ ...state, startDate: "2027-04-01", endDate: "2027-04-04" })).toBeNull();
   });
 
   it("on the budget page open it on the budget level, named as a planner page's link", () => {
@@ -88,6 +101,30 @@ describe("the honeymoon page", () => {
     // The other two special trips, by the names the planner gives them.
     expect(page.faq.items.otherOccasions.answer).toContain(step1.occasion.anniversary);
     expect(page.faq.items.otherOccasions.answer).toContain(step1.occasion.birthday);
+  });
+});
+
+describe("the Japan page", () => {
+  it.each(["en", "es", "it", "pt"])("in %s gives the route's start and the trips' lengths the planner keeps to", (locale) => {
+    const page = JSON.parse(read("messages", locale, "japanTripPlanner.json"));
+    // "From 5 days": the route offer's own threshold, in every place the page says it.
+    const fromDays = [page.whatIs.product, page.features.items.route.description, page.howItWorks.steps.step1.description, page.faq.items.route.answer];
+    for (const line of fromDays) expect(line).toContain(String(ROUTE_OFFER_MIN_DAYS));
+    expect(page.faq.items.route.answer).toContain(String(MAX_TRIP_DAYS_MULTI));
+    expect(page.faq.items.route.answer).toContain(String(MAX_TRIP_DAYS));
+  });
+
+  it("is in the sitemap's list and out of the footer, like the honeymoon page", () => {
+    expect(PLANNER_PAGES.map(({ path }) => path)).toContain("/japan-trip-planner");
+    expect(FOOTER_PLANNERS.map(({ path }) => path)).not.toContain("/japan-trip-planner");
+  });
+});
+
+describe("the honeymoon page's lengths", () => {
+  it.each(["en", "es", "it", "pt"])("in %s are the ones the planner keeps to", (locale) => {
+    const page = JSON.parse(read("messages", locale, "honeymoonPlanner.json"));
+    expect(page.faq.items.route.answer).toContain(String(MAX_TRIP_DAYS_MULTI));
+    expect(page.faq.items.route.answer).toContain(String(MAX_TRIP_DAYS));
   });
 });
 
