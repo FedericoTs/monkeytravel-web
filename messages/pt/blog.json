@@ -89,7 +89,8 @@
       "packingList": "Gerador de Lista de Bagagem",
       "visaChecker": "Verificador de Exigências de Visto",
       "multiCityTripPlanner": "Planejador de Viagens Multicidade",
-      "forHosts": "Link grátis com um roteiro para seus hóspedes"
+      "forHosts": "Link grátis com um roteiro para seus hóspedes",
+      "honeymoonPlanner": "Roteiro de lua de mel"
     },
     "destinationPicks": {
       "heading": "Pronto para planejar? Comece por um destes",

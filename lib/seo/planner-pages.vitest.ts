@@ -7,8 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { PLANNER_PAGE_LINKS } from "./planner-pages";
-import { isChosenTripIntent } from "@/lib/wizard/answers";
+import { FOOTER_PLANNERS, NOT_IN_FOOTER, PLANNER_PAGES, PLANNER_PAGE_LINKS } from "./planner-pages";
+import { isChosenTripIntent, linkedOccasion } from "@/lib/wizard/answers";
 
 const read = (...parts: string[]) => readFileSync(join(process.cwd(), ...parts), "utf8").replace(/\r/g, "");
 const pageSource = (path: string) => read("app", "[locale]", path.slice(1), "page.tsx");
@@ -24,6 +24,15 @@ describe("a planner page's buttons", () => {
     expect(link.pathname).toBe("/trips/new");
     expect(link.searchParams.get("who")).toBe(who);
     expect(isChosenTripIntent(link.searchParams.get("who"))).toBe(true);
+  });
+
+  it("on the honeymoon page open it with Couple chosen and Honeymoon as the special trip", () => {
+    const link = linkOf("/honeymoon-planner");
+    expect(link.pathname).toBe("/trips/new");
+    expect(link.searchParams.get("who")).toBe("couple");
+    expect(link.searchParams.get("occasion")).toBe("honeymoon");
+    // The planner keeps the special trip only when who's coming is offered it.
+    expect(linkedOccasion(link.searchParams.get("who"), link.searchParams.get("occasion"))).toBe("honeymoon");
   });
 
   it("on the budget page open it on the budget level, named as a planner page's link", () => {
@@ -42,6 +51,34 @@ describe("a planner page's buttons", () => {
   it("reach a planner that keeps who's coming from its link", () => {
     const wizard = read("app", "[locale]", "(app)", "trips", "new", "NewTripWizard.tsx");
     expect(wizard).toContain('const who = searchParams?.get("who");\n    return isChosenTripIntent(who) ? who : "unspecified";');
+  });
+
+  it("reach a planner that keeps the special trip from its link", () => {
+    const wizard = read("app", "[locale]", "(app)", "trips", "new", "NewTripWizard.tsx");
+    expect(wizard).toContain('useState<Occasion | null>(() =>\n    linkedOccasion(searchParams?.get("who"), searchParams?.get("occasion"))\n  );');
+  });
+});
+
+describe("the honeymoon page", () => {
+  it("is in the sitemap's list and out of the footer, which a new page joins in a change of its own", () => {
+    expect(PLANNER_PAGES.map(({ path }) => path)).toContain("/honeymoon-planner");
+    expect(FOOTER_PLANNERS.map(({ path }) => path)).not.toContain("/honeymoon-planner");
+    expect(NOT_IN_FOOTER.has("/honeymoon-planner")).toBe(true);
+  });
+
+  it.each(["en", "es", "it", "pt"])("in %s names the planner's own answers for a couple's honeymoon", (locale) => {
+    const page = JSON.parse(read("messages", locale, "honeymoonPlanner.json"));
+    const step1 = JSON.parse(read("messages", locale, "trips.json")).wizard.step1;
+    const whereItIsChosen = [page.whatIs.product, page.howItWorks.steps.step1.description];
+    for (const line of whereItIsChosen) {
+      expect(line).toContain(step1.whosComing);
+      expect(line).toContain(step1.couple);
+      expect(line).toContain(step1.occasion.label);
+      expect(line).toContain(step1.occasion.honeymoon);
+    }
+    // The other two special trips, by the names the planner gives them.
+    expect(page.faq.items.otherOccasions.answer).toContain(step1.occasion.anniversary);
+    expect(page.faq.items.otherOccasions.answer).toContain(step1.occasion.birthday);
   });
 });
 

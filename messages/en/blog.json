@@ -89,7 +89,8 @@
       "packingList": "Packing List Generator",
       "visaChecker": "Visa Requirements Checker",
       "multiCityTripPlanner": "Multi-City Trip Planner",
-      "forHosts": "Free plan link for your guests"
+      "forHosts": "Free plan link for your guests",
+      "honeymoonPlanner": "Honeymoon Planner"
     },
     "destinationPicks": {
       "heading": "Ready to plan? Start with one of these",

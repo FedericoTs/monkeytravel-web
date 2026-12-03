@@ -91,6 +91,16 @@ describe("distribution is no longer degenerate", () => {
     expect(total.get("/multi-city-trip-planner") ?? 0).toBeGreaterThan(0);
   });
 
+  it("sends a reader of a honeymoon or a getaway for two first to the honeymoon planner, named in every language", () => {
+    for (const slug of ["honeymoon-planning-guide", "best-honeymoon-destinations-2026", "valentines-day-getaways"]) {
+      expect(landingPagesForPost(slug, 3)[0], slug).toEqual({ path: "/honeymoon-planner", labelKey: "honeymoonPlanner" });
+    }
+    for (const locale of LOCALES) {
+      const blog = JSON.parse(readFileSync(join(process.cwd(), "messages", locale, "blog.json"), "utf8"));
+      expect(blog.detail.relatedToolsLabels.honeymoonPlanner, locale).toBeTruthy();
+    }
+  });
+
   it("sends a host's reader first to the page that makes their guests' link, named in every language", () => {
     expect(landingPagesForPost("local-recommendations-for-guests", 3)[0]).toEqual({ path: "/for-hosts", labelKey: "forHosts" });
     for (const locale of LOCALES) {
