@@ -782,6 +782,26 @@ describe("correctionFor", () => {
     expect(correctionFor({ message: "add a beer spa on day 2", days }, { reply: "Here's the proposal.", edits: [edit(2, ["B", "Beer spa"])] })).toBeNull();
   });
 
+  // The saved trip's page: a yes got "…your plan is all set and ready to save!" with no change. On that page "ready
+  // to save" can only hand a change over; in the planner a new plan is.
+  it("on the saved trip's page, asks for the change a reply says is ready to save", () => {
+    const ready = { reply: "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!", edits: [] };
+    const asked = { message: "Please update it, and send me a PDF too", days };
+    expect(correctionWithRule({ ...asked, ownLead: true }, ready)?.rule).toBe("proposal_without_edits");
+    expect(correctionFor({ ...asked, ownLead: true }, { reply: "Los cambios están listos para aplicar.", edits: [] })).toContain('"edits" is empty');
+    // The planner: a new plan is ready to save.
+    expect(correctionWithRule(asked, { reply: "Your trip is ready to save: tap Save trip to keep it.", edits: [] })).toBeNull();
+    // With the change attached, it is.
+    expect(correctionWithRule({ ...asked, ownLead: true }, { ...ready, edits: [edit(2, ["B", "Train to Munich"])] })).toBeNull();
+  });
+
+  it("on the saved trip's page, says nothing was changed when the reply still hands nothing over", () => {
+    const base = { edits: [], lockedDays: [], locale: "en", destination: "Lisbon", currentDays: 3 };
+    const reply = "Your Lisbon and public transport plan is all set and ready to save!";
+    expect(composeReply({ ...base, reply, ownLead: true } as never)).not.toContain("ready to save");
+    expect(composeReply({ ...base, reply: "Your trip is ready to save: tap Save trip to keep it." } as never)).toContain("ready to save");
+  });
+
   it("makes the change a short yes agrees to, and only when one was offered", () => {
     const after = (text: string) => [{ role: "assistant" as const, text }];
     const offered = after("Certo, posso rimuovere la cena al Restaurace Mlejnice dal Giorno 2.");

@@ -184,6 +184,23 @@ export function announcesProposal(text: string | null | undefined): boolean {
   return PROPOSAL_PATTERNS.some((re) => re.test(text));
 }
 
+// On the saved trip's page the trip is already saved, so "ready to save" can only hand a change over: "…your plan
+// is all set and ready to save!" went out there with nothing attached. The planner may say "your trip is ready to
+// save" of a new plan, which is true, so only the trip page reads these.
+const SAVED_TRIP_HANDOVER: RegExp[] = [
+  new RegExp(`${start}ready\\s+(?:for\\s+you\\s+)?to\\s+(?:save|apply)${end}`, "iu"),
+  new RegExp(`${start}(?:changes?|updates?|edits?)\\s+(?:is|are)\\s+(?:now\\s+)?all\\s+set${end}`, "iu"),
+  new RegExp(`${start}list[oa]s?\\s+para\\s+(?:guardar|aplicar)${end}`, "iu"),
+  new RegExp(`${start}pront[oaie]\\s+(?:da|a|per)\\s+(?:salvare|applicare)${end}`, "iu"),
+  new RegExp(`${start}pront[oa]s?\\s+para\\s+(?:salvar|aplicar|guardar)${end}`, "iu"),
+];
+
+/** On the saved trip's page: does this reply say a change is ready to save? */
+export function handsOverOnSavedTrip(text: string | null | undefined): boolean {
+  if (!text) return false;
+  return SAVED_TRIP_HANDOVER.some((re) => re.test(text));
+}
+
 // Offering a change: "posso rimuovere la cena…", "I can add nightclubs on
 // nights 2, 4 and 6", "vuoi che aggiunga…?".
 const OFFER_PATTERNS: RegExp[] = [
@@ -788,10 +805,11 @@ export async function honestReply(
   let guarded = false;
   let pendingNote: string | undefined;
   // "Here's the proposal" is true of a prepared change, so it counts only
-  // when there is none.
+  // when there is none. This is the trip page, where "ready to save" can only
+  // mean a change.
   const claimedChange =
     claimsItineraryChange(reply.summary) ||
-    (!action && announcesProposal(reply.summary));
+    (!action && (announcesProposal(reply.summary) || handsOverOnSavedTrip(reply.summary)));
   if (claimedChange || claimsToRemember(reply.summary)) {
     console.warn(
       `[AI Assistant] honesty guard replaced a ${claimedChange ? "change" : "memory"} claim (${action ? "change pending" : "nothing prepared"}): "${String(reply.summary).slice(0, 120)}"`
