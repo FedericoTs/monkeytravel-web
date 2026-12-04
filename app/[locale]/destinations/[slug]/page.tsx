@@ -7,6 +7,7 @@ import { routing } from "@/lib/i18n/routing";
 import type { Locale } from "@/lib/destinations/types";
 import { getDestinationBySlug, getAllSlugs, getRelatedDestinations, getDestinationsByTag, getPrevNextDestinations } from "@/lib/destinations/data";
 import { getBlogPostsForDestination } from "@/lib/cross-links";
+import { countryPlannerPage } from "@/lib/seo/country-planner-pages";
 import {
   generateTouristDestinationSchema,
   generateBreadcrumbSchema,
@@ -164,6 +165,8 @@ export default async function DestinationDetailPage({ params }: PageProps) {
 
   const relatedDestinations = getRelatedDestinations(slug, 6);
   const relatedBlogSlugs = getBlogPostsForDestination(slug, 3);
+  // A city of a country with its own planner page links to it, for a trip through several of its cities.
+  const countryPlannerHref = countryPlannerPage(destination.countryCode);
   const { prev: prevDest, next: nextDest } = getPrevNextDestinations(slug, loc);
 
   // Live community trips for this destination, from the CDN's copy of the feed.
@@ -342,6 +345,11 @@ export default async function DestinationDetailPage({ params }: PageProps) {
             countryName={countryName}
             locale={loc}
             t={t}
+            countryPlanner={
+              countryPlannerHref
+                ? { href: countryPlannerHref, label: t("cta.countryPlanner", { country: countryName }) }
+                : undefined
+            }
           />
         </section>
 
