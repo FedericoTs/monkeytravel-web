@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Activity, ItineraryDay } from "@/types";
-import { buildWayBack, dayWithWayBack } from "@/lib/ai/transfer-legs";
-import { flightLegs, isAhead, planTimes, tripParty, tripStays } from "./trip-cards";
+import { buildTransferActivity, buildWayBack, dayWithWayBack } from "@/lib/ai/transfer-legs";
+import { flightLegs, isAhead, planTimes, rideLegs, tripParty, tripStays } from "./trip-cards";
 
 const stop = (start_time: string, duration_minutes = 60, extra: Partial<Activity> = {}) =>
   ({ name: "Museum", type: "museum", time_slot: "morning", start_time, duration_minutes, description: "", location: "", ...extra }) as Activity;
@@ -122,6 +122,75 @@ describe("flightLegs", () => {
   it("has nothing to fly without a dated day", () => {
     expect(flightLegs([], "Lisbon")).toEqual([]);
     expect(flightLegs([day("soon")], "Lisbon")).toEqual([]);
+  });
+});
+
+describe("rideLegs", () => {
+  const ride = (name: string, location: string, transport_mode: Activity["transport_mode"], minutes: number, at = "08:30") =>
+    stop(at, minutes, { type: "transport", name, transport_mode, location });
+  /** ROUTE with Porto's first day as given. */
+  const arrivingWith = (activities: Activity[]) => [...ROUTE.slice(0, 3), day("2026-12-23", activities, "Porto"), ...ROUTE.slice(4)];
+
+  it("rides from each of a route's cities to the next, on the next one's first day", () => {
+    const three = [...ROUTE.slice(0, 5), ...["25", "26", "27"].map((d) => day(`2026-12-${d}`, undefined, "Coimbra"))];
+    expect(rideLegs(three, "Portugal")).toEqual([
+      { from: "Lisbon", to: "Porto", date: "2026-12-23" },
+      { from: "Porto", to: "Coimbra", date: "2026-12-25" },
+    ]);
+    expect(rideLegs(WEEK, "Lisbon")).toEqual([]);
+    expect(rideLegs([], "Lisbon")).toEqual([]);
+  });
+
+  it("takes how the planner estimated each ride from the ride in the plan", () => {
+    expect(rideLegs(arrivingWith([ride("Train to Porto", "Lisbon", "train", 180), stop("13:00")]), "Portugal")).toEqual([
+      { from: "Lisbon", to: "Porto", date: "2026-12-23", mode: "train", minutes: 180 },
+    ]);
+    expect(rideLegs(arrivingWith([ride("Train to Porto", "Lisbon", "train", 0)]), "Portugal")).toEqual([
+      { from: "Lisbon", to: "Porto", date: "2026-12-23", mode: "train" },
+    ]);
+  });
+
+  it("takes no other stop for a ride's estimate", () => {
+    const others = [
+      ride("Train to Sintra", "Lisbon", "train", 40),
+      stop("12:00", 60, { type: "cafe", name: "Taste of Porto", location: "Lisbon" }),
+      ride("Train to Porto", "Coimbra", "train", 60),
+    ];
+    for (const other of others) {
+      expect(rideLegs(arrivingWith([other, stop("13:00")]), "Portugal")).toEqual([{ from: "Lisbon", to: "Porto", date: "2026-12-23" }]);
+    }
+  });
+
+  it("ends with the way back to the first city when the plan does", () => {
+    const leaving = day("2026-12-27", [stop("10:00"), ride("Flight to Lisbon", "Porto", "flight", 75, "18:30")], "Porto");
+    expect(rideLegs([...ROUTE.slice(0, 7), leaving], "Portugal")).toEqual([
+      { from: "Lisbon", to: "Porto", date: "2026-12-23" },
+      { from: "Porto", to: "Lisbon", date: "2026-12-27", mode: "flight", minutes: 75 },
+    ]);
+  });
+
+  it("rides a route back to where it began, with no way back besides", () => {
+    const back = [...ROUTE.slice(0, 6), ...["26", "27"].map((d) => day(`2026-12-${d}`, undefined, "Lisbon"))];
+    expect(rideLegs(back, "Portugal").map((leg) => `${leg.from} ${leg.to} ${leg.date}`)).toEqual(["Lisbon Porto 2026-12-23", "Porto Lisbon 2026-12-26"]);
+  });
+
+  it("reads the planner's own rides, in each language it writes", () => {
+    const seen = (lat: number, lng: number) => [stop("10:00", 60, { coordinates: { lat, lng } })];
+    const madrid = ["20", "21", "22"].map((d) => day(`2026-12-${d}`, seen(40.4168, -3.7038), "Madrid"));
+    const barcelona = ["23", "24", "25", "26", "27"].map((d) => day(`2026-12-${d}`, seen(41.3874, 2.1686), "Barcelona"));
+    for (const language of ["en", "es", "it", "pt"]) {
+      const hop = { currency: "EUR", language };
+      const there = buildTransferActivity({ ...hop, fromCity: "Madrid", toCity: "Barcelona", fromDays: madrid, toDays: barcelona });
+      const back = buildWayBack({ ...hop, fromCity: "Barcelona", toCity: "Madrid", fromDays: barcelona, toDays: madrid });
+      if (!back) throw new Error("no way back between Barcelona and Madrid");
+      const arriving = { ...barcelona[0], activities: [there, ...barcelona[0].activities] };
+      const leaving = { ...barcelona[4], activities: dayWithWayBack(back, barcelona[4].activities) };
+      const placed = leaving.activities.find((stop) => stop.name === back.name);
+      expect(rideLegs([...madrid, arriving, ...barcelona.slice(1, 4), leaving], "Spain")).toEqual([
+        { from: "Madrid", to: "Barcelona", date: "2026-12-23", mode: there.transport_mode, minutes: there.duration_minutes },
+        { from: "Barcelona", to: "Madrid", date: "2026-12-27", mode: placed?.transport_mode, minutes: placed?.duration_minutes },
+      ]);
+    }
   });
 });
 

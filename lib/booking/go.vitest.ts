@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GO_PARTNERS, GO_PATH, PARTNER_KIND, goHref, goLinkFrom, partnerUrl, type GoLink } from "./go";
-import { airbnbUrl, bookingUrl, googleFlightsUrl } from "./partner-urls";
+import { airbnbUrl, bookingUrl, googleFlightsUrl, googleMapsTransitUrl } from "./partner-urls";
 
 const TRIP = "4f1c2b9e-8a7d-4c3b-9e2f-1a2b3c4d5e6f";
 const FULL: GoLink = {
@@ -26,6 +26,23 @@ describe("goHref and goLinkFrom", () => {
     expect(read(href)).toEqual(FULL);
     const home: GoLink = { partner: "google_flights", place: "Porto", from: true, start: "2026-12-27", surface: "plan" };
     expect(read(goHref(home))).toEqual(home);
+    const ride: GoLink = { partner: "google_maps", place: "Lisbon", to: "Porto", start: "2026-12-23", surface: "trip", tripId: TRIP };
+    expect(read(goHref(ride))).toEqual(ride);
+    const hop: GoLink = { partner: "google_flights", place: "Lisbon", to: "Faro", start: "2026-12-23", party: { adults: 2, kids: [] }, language: "pt" };
+    expect(read(goHref(hop))).toEqual(hop);
+  });
+
+  it("read where a ride between two cities goes, which Google Maps needs", () => {
+    const RIDE = { p: "google_maps", place: "Lisbon", to: "Porto", start: "2026-12-23" };
+    expect(query(RIDE)).toEqual({ partner: "google_maps", place: "Lisbon", to: "Porto", start: "2026-12-23" });
+    expect(query({ ...RIDE, to: "" })).toBeNull();
+    expect(query({ ...RIDE, to: " lisbon " })).toBeNull();
+    expect(query({ ...RIDE, to: "x".repeat(81) })).toBeNull();
+    // A flight between two cities names both: it is no way home.
+    expect(query({ ...RIDE, p: "google_flights", from: "1" })).toEqual({ partner: "google_flights", place: "Lisbon", to: "Porto", start: "2026-12-23" });
+    // A stay has nowhere to go.
+    expect(query({ ...RIDE, p: "booking" })).toEqual({ partner: "booking", place: "Lisbon", start: "2026-12-23" });
+    expect(query({ ...RIDE, p: "airbnb" })).toEqual({ partner: "airbnb", place: "Lisbon", start: "2026-12-23" });
   });
 
   it("carry no address: the href names the partner and the trip's facts", () => {
@@ -85,6 +102,10 @@ describe("partnerUrl", () => {
     expect(partnerUrl({ partner: "airbnb", place: "Lisbon", start: "2026-12-20", end: "2026-12-27", party })).toBe(
       airbnbUrl({ place: "Lisbon", checkin: "2026-12-20", checkout: "2026-12-27", party }),
     );
+    expect(partnerUrl({ partner: "google_maps", place: "Lisbon", to: "Porto", start: "2026-12-23", party })).toBe(googleMapsTransitUrl("Lisbon", "Porto"));
+    expect(partnerUrl({ partner: "google_flights", place: "Lisbon", to: "Faro", start: "2026-12-23", end: "2026-12-30", party, language: "it" })).toBe(
+      googleFlightsUrl({ place: "Faro", origin: "Lisbon", date: "2026-12-23", party, language: "it" }),
+    );
   });
 
   it("books a stay without an end for one night", () => {
@@ -93,17 +114,20 @@ describe("partnerUrl", () => {
   });
 
   it("only ever sends someone to the partner's own site, whatever the place says", () => {
-    const HOSTS = { google_flights: "www.google.com", booking: "www.booking.com", airbnb: "www.airbnb.com" };
+    const HOSTS = { google_flights: "www.google.com", booking: "www.booking.com", airbnb: "www.airbnb.com", google_maps: "www.google.com" };
+    const HOSTILE = ["//evil.example", "https://evil.example/x", "@evil.example", "../../evil", "a?b#c"];
     for (const partner of GO_PARTNERS) {
-      for (const place of ["//evil.example", "https://evil.example/x", "@evil.example", "../../evil", "a?b#c"]) {
-        const link = query({ p: partner, place, start: "2026-12-20", end: "2026-12-22" });
-        expect(link).not.toBeNull();
-        expect(new URL(partnerUrl(link!)).host).toBe(HOSTS[partner]);
+      for (const place of HOSTILE) {
+        for (const [from, to] of [[place, "Porto"], ["Porto", place]]) {
+          const link = query({ p: partner, place: from, to, start: "2026-12-20", end: "2026-12-22" });
+          expect(link).not.toBeNull();
+          expect(new URL(partnerUrl(link!)).host).toBe(HOSTS[partner]);
+        }
       }
     }
   });
 
   it("knows what each partner books", () => {
-    expect(PARTNER_KIND).toEqual({ google_flights: "flight", booking: "stay", airbnb: "stay" });
+    expect(PARTNER_KIND).toEqual({ google_flights: "flight", booking: "stay", airbnb: "stay", google_maps: "ride" });
   });
 });

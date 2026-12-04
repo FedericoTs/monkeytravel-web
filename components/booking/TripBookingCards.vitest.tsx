@@ -23,6 +23,16 @@ const ROUTE = [
   ...["20", "21", "22"].map((d) => day(`2026-12-${d}`, "Lisbon")),
   ...["23", "24", "25", "26", "27"].map((d) => day(`2026-12-${d}`, "Porto")),
 ];
+/** A ride the planner estimated (lib/ai/transfer-legs.ts). */
+const ride = (name: string, location: string, transport_mode: Activity["transport_mode"], duration_minutes: number, start_time = "08:30") =>
+  ({ ...stop(start_time, duration_minutes), type: "transport", name, transport_mode, location }) as Activity;
+/** ROUTE with the planner's train to Porto, and its way back to Lisbon by plane. */
+const RIDDEN = [
+  ...ROUTE.slice(0, 3),
+  day("2026-12-23", "Porto", [ride("Train to Porto", "Lisbon", "train", 180), stop("13:00")]),
+  ...ROUTE.slice(4, 7),
+  day("2026-12-27", "Porto", [stop("10:00"), ride("Flight to Lisbon", "Porto", "flight", 105, "18:30")]),
+];
 
 const errors: string[] = [];
 function show(props: Partial<Parameters<typeof TripBookingCards>[0]> = {}, locale: Locale = "en") {
@@ -101,6 +111,52 @@ describe("TripBookingCards", () => {
     );
   });
 
+  it("shows each ride between the route's cities, with the plan's estimate and its trains and buses", () => {
+    show({ days: RIDDEN, destination: "Portugal", tripId: undefined, surface: "plan" });
+    const rides = screen.getByRole("article", { name: "Between cities" });
+    expect(within(rides).getByText("From Lisbon to Porto")).toBeTruthy();
+    expect(within(rides).getByText("Wed, Dec 23 · Train, about 3 h")).toBeTruthy();
+    expect(within(rides).getByText("Sun, Dec 27 · Flight, about 1 h 45 min")).toBeTruthy();
+    const base = { language: "en" as const, surface: "plan" as const };
+    const there = within(rides).getByRole("link", { name: "Trains and buses from Lisbon to Porto on Google Maps, in a new tab" });
+    expect(there.textContent).toBe("Trains and buses↗");
+    expect(there.getAttribute("href")).toBe(goHref({ ...base, partner: "google_maps", place: "Lisbon", to: "Porto", start: "2026-12-23" }));
+    // The way back flies: its flights first, then the trains and buses.
+    expect(within(rides).getAllByRole("link").slice(1).map((link) => [link.getAttribute("aria-label"), link.getAttribute("href")])).toEqual([
+      [
+        "Search flights from Porto to Lisbon on Google Flights, in a new tab",
+        goHref({ ...base, partner: "google_flights", place: "Porto", to: "Lisbon", start: "2026-12-27" }),
+      ],
+      ["Trains and buses from Porto to Lisbon on Google Maps, in a new tab", goHref({ ...base, partner: "google_maps", place: "Porto", to: "Lisbon", start: "2026-12-27" })],
+    ]);
+    expect(within(rides).getByText("Times are the plan's estimate: check them before you go.")).toBeTruthy();
+  });
+
+  it("lists a route's rides without an estimate when the plan holds none, and no rides for one place", () => {
+    show({ days: ROUTE, destination: "Portugal", tripId: undefined, surface: "plan" });
+    const rides = screen.getByRole("article", { name: "Between cities" });
+    expect(within(rides).getByText("Wed, Dec 23")).toBeTruthy();
+    expect(within(rides).getAllByRole("link")).toHaveLength(1);
+    cleanup();
+    show(FAMILY);
+    expect(screen.queryByRole("article", { name: "Between cities" })).toBeNull();
+  });
+
+  it("still shows the rides when the traveller holds their flights and beds", () => {
+    const theirs = (name: string, type: string) => ({ ...stop("09:00"), name, type, locked: true, anchor_id: name }) as Activity;
+    const held = RIDDEN.map((d, i) => ({ ...d, activities: [...d.activities, theirs("Hotel", "lodging"), ...(i === 0 ? [theirs("Flight to Lisbon", "transport")] : [])] }));
+    show({ days: held, destination: "Portugal", tripId: undefined, surface: "plan" });
+    expect(screen.queryByRole("article", { name: "Flights" })).toBeNull();
+    expect(screen.queryByRole("article", { name: "Where to stay" })).toBeNull();
+    expect(within(screen.getByRole("article", { name: "Between cities" })).getAllByRole("link")).toHaveLength(3);
+  });
+
+  it.each(["es", "it", "pt"] as const)("says the rides in %s", (locale) => {
+    const { container } = show({ days: RIDDEN, destination: "Portugal", tripId: undefined, surface: "plan" }, locale);
+    expect(errors).toEqual([]);
+    expect(container.textContent).not.toMatch(/bookingCards\./);
+  });
+
   it("says nothing about who is coming when it wasn't said", () => {
     show({ tripIntent: "group" });
     expect(screen.queryByText(/adult/)).toBeNull();
@@ -126,14 +182,25 @@ describe("TripBookingCards", () => {
     expect(screen.getByText("7 notti")).toBeTruthy();
     // Each card says who it is for.
     expect(screen.getAllByText("2 adulti · 1 bambino · 1 neonato")).toHaveLength(2);
+    cleanup();
+    show({ days: RIDDEN, destination: "Portogallo" }, "it");
+    expect(screen.getByText("mer 23 dic · Treno, circa 3 h")).toBeTruthy();
   });
 });
 
 describe("the cards' words", () => {
   const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+  /** Every message under its dotted key. */
+  const flat = (words: object, at = ""): Record<string, string> =>
+    Object.fromEntries(
+      Object.entries(words).flatMap(([key, value]) =>
+        typeof value === "string" ? [[`${at}${key}`, value]] : Object.entries(flat(value as object, `${at}${key}.`)),
+      ),
+    );
   it.each(["es", "it", "pt"] as const)("%s says everything English says, with the same blanks", (locale) => {
-    const en = enTrips.bookingCards as Record<string, string>;
-    const other = TRIPS[locale].bookingCards as Record<string, string>;
+    const en = flat(enTrips.bookingCards);
+    const other = flat(TRIPS[locale].bookingCards);
+    expect(Object.keys(en)).toContain("mode.ground");
     expect(Object.keys(other).sort()).toEqual(Object.keys(en).sort());
     for (const key of Object.keys(en)) expect(placeholders(other[key]), key).toEqual(placeholders(en[key]));
   });

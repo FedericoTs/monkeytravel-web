@@ -5,7 +5,7 @@
  * lib/booking/partner-urls.ts only), so the multi-city and anchored merges can use it.
  */
 import type { BookingLink, GeneratedItinerary, TripCreationParams } from "@/types";
-import { airbnbUrl, bookingUrl, googleFlightsUrl } from "@/lib/booking/partner-urls";
+import { airbnbUrl, bookingUrl, googleFlightsUrl, googleMapsTransitUrl } from "@/lib/booking/partner-urls";
 
 type TripDates = Pick<TripCreationParams, "destination" | "startDate" | "endDate">;
 
@@ -48,12 +48,7 @@ export function rideLinks(from: string, to: string): BookingLink[] {
   const a = from.trim();
   const b = to.trim();
   if (!a || !b || a.toLowerCase() === b.toLowerCase()) return [];
-  const maps = new URL("https://www.google.com/maps/dir/");
-  maps.searchParams.set("api", "1");
-  maps.searchParams.set("origin", a);
-  maps.searchParams.set("destination", b);
-  maps.searchParams.set("travelmode", "transit");
-  return [{ provider: "Google Maps", url: maps.toString(), label: `Trains and buses from ${a} to ${b}`, city: `${a} → ${b}` }];
+  return [{ provider: "Google Maps", url: googleMapsTransitUrl(a, b), label: `Trains and buses from ${a} to ${b}`, city: `${a} → ${b}` }];
 }
 
 /** The links to book flights, stays and tours for a trip in one place. */

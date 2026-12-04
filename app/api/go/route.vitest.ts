@@ -60,6 +60,15 @@ describe("GET /api/go", () => {
     ]);
   });
 
+  it("counts a ride between two cities with where it goes", async () => {
+    const ride: GoLink = { partner: "google_maps", place: "Lisbon", to: "Porto", start: "2026-12-23", surface: "trip", tripId: TRIP };
+    const res = await open(goHref(ride));
+    expect(res.headers.get("location")).toBe(partnerUrl(ride));
+    expect(logged.map((row) => row.metadata)).toEqual([
+      { partner: "google_maps", kind: "ride", place: "Lisbon", surface: "trip", leg: "between", to: "Porto", navigate: true },
+    ]);
+  });
+
   it("sends a link it can't read to the home page, uncounted", async () => {
     const res = await open("/api/go?p=elsewhere&place=Lisbon&start=2026-12-20");
     expect(res.status).toBe(302);
