@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "title": "Italy Trip Planner — A Free AI Itinerary, Checked for Your Dates",
+    "description": "Plan Italy with AI: a route through Rome, Florence and Venice with the train between cities, and museums checked for the days they're closed. Free, in a minute."
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "italyTripPlanner": "Italy Trip Planner"
+  },
+  "hero": {
+    "badge": "Made for Italy — 100% Free",
+    "title": "The Free AI Italy Trip Planner, Checked for Your Dates",
+    "subtitle": "Pick your dates. Get Italy day by day in about a minute: a route through Rome, Florence and Venice or wherever you're going, the train between cities, and museums checked for the days they're closed.",
+    "cta": "Plan My Italy Trip — Free",
+    "secondaryCta": "See How It Works",
+    "trustSignals": {
+      "free": "Free forever",
+      "noCard": "No credit card",
+      "instant": "Instant results"
+    }
+  },
+  "whatIs": {
+    "heading": "What is an Italy trip planner?",
+    "definition": "An Italy trip planner turns your dates into days that work: which cities, in what order, how long the trains take, and what to see when it's actually open.",
+    "distinguish": "Italy's catch is the calendar. Many of its state museums close on Mondays, the Uffizi and the Accademia with Michelangelo's David among them, the Vatican Museums close on Sundays except the last one of the month, and most of them close on Christmas Day and New Year's Day. A plan that doesn't know sends you to a closed door.",
+    "product": "The planner opens with Italy typed in. From 5 days it offers a route through the bases most travellers use, like Rome, Florence and Venice, with the train between each city. For the most-planned sights in Rome, Florence, Venice and Milan, we keep their closed days from their official pages, the Vatican's holidays included, and the plan moves what it can to a day they're open.",
+    "example": "The Uffizi on a Monday is a closed door. So are the Vatican Museums on a Sunday, except on the last Sunday of the month.",
+    "honest": "It's AI. Look over each stop, book what sells out (the Last Supper in Milan, the Borghese Gallery, the Vatican Museums), and check opening times before you go."
+  },
+  "features": {
+    "title": "Everything an Italy Trip Needs, Planned in a Minute",
+    "subtitle": "Pick your dates, then change whatever isn't you. No fees, no sign-up to see your plan.",
+    "items": {
+      "route": {
+        "title": "A Route Through Italy",
+        "description": "From 5 days the planner offers a route through the cities most travellers use, like Rome, Florence and Venice, with the train between each one and how long it takes."
+      },
+      "closedDays": {
+        "title": "Closed Days, Checked for Your Dates",
+        "description": "Monday closures, Christmas and New Year: the most-planned sights of Rome, Florence, Venice and Milan are checked against their official pages for your dates."
+      },
+      "vatican": {
+        "title": "The Vatican's Own Calendar",
+        "description": "The Vatican Museums and the Sistine Chapel close on Sundays, except the last Sunday of the month, and on the Vatican's own holidays, like 8 December and Easter Monday. A Rome trip is planned around them."
+      },
+      "transit": {
+        "title": "On Foot or by Public Transport",
+        "description": "On your saved trip, the way between stops in Rome, Milan, Florence, Venice, Naples and Italy's other big cities is on foot for short hops and by public transport for longer ones."
+      },
+      "food": {
+        "title": "Where to Eat, Near Each Day",
+        "description": "Lunch and dinner near where each day goes, at your budget, and halal, vegetarian or other diets if you say so."
+      },
+      "changeByChat": {
+        "title": "Change Anything by Chatting",
+        "description": "Ask for a day trip to Pompeii, fewer museums, a slower pace or the car instead of the train, and the assistant changes the days for you."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Plan Italy in 3 Simple Steps",
+    "steps": {
+      "step1": {
+        "title": "Pick Your Dates",
+        "description": "The planner opens with Italy typed in. Pick your dates: from 5 days it offers a route through several cities, which you can take or change. In the next step, add anything you must see, do or eat."
+      },
+      "step2": {
+        "title": "Get Italy, Day by Day",
+        "description": "In about a minute you see every day: real places with the time between them, the train between cities, where to eat, and museums checked for the days they're closed."
+      },
+      "step3": {
+        "title": "Make It Yours",
+        "description": "Swap what isn't you, ask the assistant for changes, then save the trip or share it with whoever's coming."
+      }
+    }
+  },
+  "comparison": {
+    "title": "Why MonkeyTravel vs. Planning It Yourself?",
+    "subtitle": "Italy rewards planning and punishes guessing. Let the calendar be checked for you.",
+    "otherHeader": "Planning it yourself",
+    "items": {
+      "closedDays": {
+        "label": "Closed days",
+        "monkey": "Checked against official pages for your dates",
+        "manual": "Finding the door shut on a Monday"
+      },
+      "holidays": {
+        "label": "Sundays and holidays",
+        "monkey": "The Vatican's Sundays and holidays planned around",
+        "manual": "Each museum's calendar, one by one"
+      },
+      "route": {
+        "label": "The route",
+        "monkey": "Offered from 5 days, with the trains between cities",
+        "manual": "Working out the order of the cities"
+      },
+      "food": {
+        "label": "Places to eat",
+        "monkey": "Near each day, at your budget",
+        "manual": "Searching after a long day"
+      },
+      "changes": {
+        "label": "Changes",
+        "monkey": "Ask in a sentence",
+        "manual": "Rework the whole plan"
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "items": {
+      "isFree": {
+        "question": "Is the Italy trip planner free?",
+        "answer": "Yes. Planning, changing and sharing your Italy trip costs nothing, and there's no credit card to enter."
+      },
+      "booking": {
+        "question": "Does it book trains, hotels or tickets?",
+        "answer": "No. MonkeyTravel plans your days and you book. Stops that need a ticket ahead are marked, and every stop has a link to look it up: book places that sell out, like the Last Supper and the Borghese Gallery, as soon as your dates are set."
+      },
+      "route": {
+        "question": "How many days do I need for a route through several cities?",
+        "answer": "From 5 days the planner offers a route; under that it plans one place. A trip through several places can run up to 21 days, and one place up to 14."
+      },
+      "closedDays": {
+        "question": "How does it know what's closed?",
+        "answer": "For the most-planned sights in Rome, Florence, Venice and Milan, we keep their closed days from their official pages, the Vatican's holidays included, and the plan asks about the rest for your dates. Hours change, so check before you go."
+      },
+      "byCar": {
+        "question": "Can I do Italy by car?",
+        "answer": "Yes. Once your plan is ready, tell the assistant “we're going by car for the whole trip”, and each ride between cities becomes a drive. A hop with no road, like the ferry to Sardinia, keeps its ride."
+      },
+      "dayTrips": {
+        "question": "Can it plan day trips, like Pompeii or Pisa?",
+        "answer": "Yes. Name them as a must-do or ask the assistant for a day trip, and that day gets the way there and back."
+      },
+      "destinations": {
+        "question": "Which places in Italy can it plan?",
+        "answer": "Anywhere: Rome, Florence, Venice, the Amalfi Coast, Sicily, the Dolomites or a village off the usual route."
+      }
+    }
+  },
+  "cta": {
+    "title": "Ready to Plan Italy?",
+    "subtitle": "A route, the trains and the closed days, planned in about a minute. Free, no strings attached.",
+    "button": "Plan My Italy Trip — Free"
+  }
+}
