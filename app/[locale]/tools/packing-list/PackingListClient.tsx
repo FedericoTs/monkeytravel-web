@@ -11,6 +11,8 @@ import {
 } from "@/lib/affiliates/amazon";
 import { Spinner } from "@/components/ui/Spinner";
 import { isModelOutageResponse } from "@/lib/ai/model-outage";
+import { formatDateRange } from "@/lib/datetime";
+import { packingListText, type PackingListExport } from "@/lib/export/packing-list";
 
 interface PackingItem {
   name: string;
@@ -105,10 +107,7 @@ export default function PackingListClient({ locale }: Props) {
   const [result, setResult] = useState<PackingListResult | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
 
-  // Email gate (only after a list is generated)
-  const [email, setEmail] = useState("");
-  const [emailSending, setEmailSending] = useState(false);
-  const [emailStatus, setEmailStatus] = useState<"idle" | "ok" | "err">("idle");
+  const [pdfState, setPdfState] = useState<"idle" | "making" | "failed">("idle");
 
   const canSubmit =
     !!destination.trim() &&
@@ -172,61 +171,63 @@ export default function PackingListClient({ locale }: Props) {
     }
   };
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setEmailSending(true);
-    setEmailStatus("idle");
+  // Best-effort: nothing is sent when PostHog isn't loaded.
+  const track = (event: string, props: Record<string, unknown>) => {
+    if (typeof window === "undefined") return;
+    (window as unknown as { posthog?: { capture: (e: string, p: Record<string, unknown>) => void } }).posthog?.capture(event, props);
+  };
+
+  // The list as it leaves the page, the same in the PDF and in the share.
+  const exportable = (): PackingListExport | null => {
+    if (!result) return null;
+    const page = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}`;
+    return {
+      place: destination.trim(),
+      title: t("resultTitle", { destination: destination.trim() }),
+      titleWithoutPlace: t("pdfTitleWithoutPlace"),
+      dates: formatDateRange(startDate, endDate, locale),
+      note: result.contextNote ? { label: t("contextNoteLabel"), text: result.contextNote } : undefined,
+      categories: result.categories.map((cat) => ({
+        label: cat.label || t(`categories.${cat.id}`),
+        items: cat.items,
+      })),
+      essentialLabel: t("essentialBadge"),
+      footer: t("makeYourOwn", { url: page }),
+    };
+  };
+
+  // Made here in the browser and saved at once: no address asked, nothing to wait for.
+  const handleDownload = async () => {
+    const list = exportable();
+    if (!list) return;
+    setPdfState("making");
     try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          source: "packing_list_tool",
-          metadata: { destination, startDate, endDate, travelStyle },
-        }),
-      });
-      if (res.ok) {
-        setEmailStatus("ok");
-        // PostHog event (best-effort)
-        if (typeof window !== "undefined") {
-          const ph = (window as unknown as { posthog?: { capture: (e: string, p: Record<string, unknown>) => void } }).posthog;
-          ph?.capture("tools_packing_list_email_capture", {
-            destination,
-            style: travelStyle,
-          });
-        }
-      } else {
-        setEmailStatus("err");
-      }
+      const { packingListPdf, packingListFileName } = await import("@/lib/export/packing-list-pdf");
+      packingListPdf(list).save(packingListFileName(t("pdfFileStem"), list.place));
+      setPdfState("idle");
+      track("tools_packing_list_pdf", { destination: list.place, style: travelStyle });
     } catch {
-      setEmailStatus("err");
-    } finally {
-      setEmailSending(false);
+      setPdfState("failed");
     }
   };
 
-  const shareUrl = useMemo(() => {
-    if (typeof window === "undefined") return "";
-    return window.location.href;
-  }, []);
-
+  // The list itself goes out, as text: the page's address alone opens an empty form.
   const handleShare = async () => {
-    if (typeof navigator === "undefined") return;
+    const list = exportable();
+    if (!list || typeof navigator === "undefined") return;
+    const text = packingListText(list);
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: t("resultTitle", { destination }),
-          url: shareUrl,
-        });
+        await navigator.share({ title: list.title, text });
+        track("tools_packing_list_share", { how: "share" });
       } catch {
         // user cancelled — fine
       }
       return;
     }
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(text);
+      track("tools_packing_list_share", { how: "copy" });
       alert(t("shareCopied"));
     } catch {
       // ignore
@@ -527,41 +528,30 @@ export default function PackingListClient({ locale }: Props) {
             ))}
           </div>
 
-          {/* Email gate */}
+          {/* The list leaves the page: a PDF made here, or the list as text through the share sheet. */}
           <div className="rounded-2xl bg-gradient-to-br from-[var(--primary)]/5 to-[var(--accent)]/10 border border-[var(--primary)]/20 p-6 sm:p-8">
-            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 mb-2">
-              📧 {t("downloadCta")}
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 mb-3">
+              {t("keepTitle")}
             </h3>
-            {emailStatus === "ok" ? (
-              <p className="text-green-700 text-sm font-medium">
-                ✓ {t("emailSuccess")}
-              </p>
-            ) : (
-              <form
-                onSubmit={handleEmailSubmit}
-                className="flex flex-col sm:flex-row gap-2 mt-3"
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={handleDownload}
+                disabled={pdfState === "making"}
+                className="bg-slate-900 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-slate-800 transition-colors disabled:opacity-50"
               >
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  aria-label={t("emailPlaceholder")}
-                  placeholder={t("emailPlaceholder")}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-base focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 outline-none"
-                  disabled={emailSending}
-                />
-                <button
-                  type="submit"
-                  disabled={emailSending || !email.trim()}
-                  className="bg-[var(--primary)] text-white px-5 py-2.5 rounded-xl font-medium hover:bg-[var(--primary)]/90 transition-colors disabled:opacity-50"
-                >
-                  {emailSending ? "..." : t("emailSubmit")}
-                </button>
-              </form>
-            )}
-            {emailStatus === "err" && (
-              <p className="text-rose-700 text-sm mt-2">{t("emailError")}</p>
+                {pdfState === "making" ? t("pdfMaking") : t("pdfDownload")}
+              </button>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="bg-white border border-slate-300 text-slate-900 px-5 py-2.5 rounded-xl font-medium hover:bg-slate-50 transition-colors"
+              >
+                {t("shareCta")}
+              </button>
+            </div>
+            {pdfState === "failed" && (
+              <p className="text-rose-700 text-sm mt-2">{t("pdfFailed")}</p>
             )}
           </div>
 
