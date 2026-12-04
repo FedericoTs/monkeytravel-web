@@ -15,6 +15,7 @@ export const PLANNER_PAGES = [
   { path: "/ai-itinerary-generator", label: "itinerary" },
   { path: "/honeymoon-planner", label: "honeymoon" },
   { path: "/japan-trip-planner", label: "japan" },
+  { path: "/italy-trip-planner", label: "italy" },
 ] as const;
 
 /**
@@ -33,6 +34,7 @@ export const PLANNER_PAGE_LINKS = {
   "/honeymoon-planner": "/trips/new?who=couple&occasion=honeymoon",
   // A country typed (not picked from the suggestions) gets the route offer from five days (lib/wizard/route-offer.ts).
   "/japan-trip-planner": "/trips/new?destination=Japan&from=planner",
+  "/italy-trip-planner": "/trips/new?destination=Italy&from=planner",
 } as const;
 
 /**
@@ -41,6 +43,7 @@ export const PLANNER_PAGE_LINKS = {
  */
 const LINK_PLACE_NAMES: Partial<Record<keyof typeof PLANNER_PAGE_LINKS, Record<string, string>>> = {
   "/japan-trip-planner": { en: "Japan", es: "Japón", it: "Giappone", pt: "Japão" },
+  "/italy-trip-planner": { en: "Italy", es: "Italia", it: "Italia", pt: "Itália" },
 };
 
 /** A planner page's button link for the page's language: the link itself, with a country page's place in that language. */
@@ -59,7 +62,7 @@ export function plannerPageLink(path: keyof typeof PLANNER_PAGE_LINKS, locale: s
  * joins the footer in a change of its own: a link added to every page of the site is read apart from the page
  * itself. All of them stay in the sitemap and in the articles that name them.
  */
-export const NOT_IN_FOOTER: ReadonlySet<string> = new Set(["/free-ai-trip-planner", "/ai-itinerary-generator", "/honeymoon-planner", "/japan-trip-planner"]);
+export const NOT_IN_FOOTER: ReadonlySet<string> = new Set(["/free-ai-trip-planner", "/ai-itinerary-generator", "/honeymoon-planner", "/japan-trip-planner", "/italy-trip-planner"]);
 
 /** The footer's list, on every page. The home page comes first under its own words: "Free AI Trip Planner" is its title. */
 export const FOOTER_PLANNERS: ReadonlyArray<{ path: string; label: (typeof PLANNER_PAGES)[number]["label"] }> = [

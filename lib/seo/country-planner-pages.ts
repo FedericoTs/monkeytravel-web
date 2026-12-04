@@ -4,6 +4,7 @@
  */
 export const COUNTRY_PLANNER_PAGES: Readonly<Record<string, string>> = {
   JP: "/japan-trip-planner",
+  IT: "/italy-trip-planner",
 };
 
 /** The planner page of a destination's country, or null when the country has none. */

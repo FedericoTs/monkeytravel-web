@@ -15,8 +15,12 @@ describe("a city's country planner page", () => {
     expect(countryPlannerPage("jp")).toBe("/japan-trip-planner");
   });
 
+  it("is Italy's for a city in Italy", () => {
+    expect(countryPlannerPage("IT")).toBe("/italy-trip-planner");
+  });
+
   it("is none for a country without a page, or a city without a country", () => {
-    for (const code of ["FR", "IT", "TH", "", undefined]) expect(countryPlannerPage(code), String(code)).toBeNull();
+    for (const code of ["FR", "TH", "ES", "", undefined]) expect(countryPlannerPage(code), String(code)).toBeNull();
   });
 
   it("is what a city page hands its plan section, from the city's own country code", () => {

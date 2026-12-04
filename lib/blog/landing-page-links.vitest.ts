@@ -111,6 +111,21 @@ describe("distribution is no longer degenerate", () => {
     }
   });
 
+  it("sends a reader of an Italy post to the Italy trip planner, first unless the post is about a budget", () => {
+    for (const slug of ["5-day-italy-itinerary", "itinerario-puglia-5-giorni", "alta-e-bassa-stagione-2026"]) {
+      expect(landingPagesForPost(slug, 3)[0], slug).toEqual({ path: "/italy-trip-planner", labelKey: "italyTripPlanner" });
+    }
+    // A budget post keeps the budget page first: that is what it's about.
+    expect(landingPagesForPost("how-to-plan-trip-to-italy-on-a-budget", 3).slice(0, 2)).toEqual([
+      { path: "/budget-trip-planner", labelKey: "budgetTripPlanner" },
+      { path: "/italy-trip-planner", labelKey: "italyTripPlanner" },
+    ]);
+    for (const locale of LOCALES) {
+      const blog = JSON.parse(readFileSync(join(process.cwd(), "messages", locale, "blog.json"), "utf8"));
+      expect(blog.detail.relatedToolsLabels.italyTripPlanner, locale).toBeTruthy();
+    }
+  });
+
   it("sends a host's reader first to the page that makes their guests' link, named in every language", () => {
     expect(landingPagesForPost("local-recommendations-for-guests", 3)[0]).toEqual({ path: "/for-hosts", labelKey: "forHosts" });
     for (const locale of LOCALES) {
