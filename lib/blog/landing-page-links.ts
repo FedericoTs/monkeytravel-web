@@ -61,6 +61,8 @@ const CONCEPT_TO_LANDING: Record<string, LandingPageLink> = {
   "romantic-travel": { path: "/honeymoon-planner", labelKey: "honeymoonPlanner" },
   // Japan's posts: the planner page that opens with Japan chosen, which offers a route from five days.
   "japan": { path: "/japan-trip-planner", labelKey: "japanTripPlanner" },
+  // Italy's posts: the planner page that opens with Italy chosen, which offers a route from five days.
+  "italy": { path: "/italy-trip-planner", labelKey: "italyTripPlanner" },
   "travel-documents": { path: "/tools/visa-checker", labelKey: "visaChecker" },
   "travel-checklist": { path: "/tools/packing-list", labelKey: "packingList" },
   "itinerary": { path: "/ai-itinerary-generator", labelKey: "aiItineraryGenerator" },

@@ -16,10 +16,11 @@ const PILLAR_PATHS = [
   "/free-ai-trip-planner",
   "/honeymoon-planner",
   "/japan-trip-planner",
+  "/italy-trip-planner",
 ] as const;
 
 /** Catches "trips.wizard.X" / "common.Y.Z" / "honeymoonPlanner.faq.X" raw-key leaks. */
-const RAW_KEY_RE = /\b(trips|tools|common|destinations|blog|honeymoonPlanner|japanTripPlanner)\.[a-z][\w.]*\b/i;
+const RAW_KEY_RE = /\b(trips|tools|common|destinations|blog|honeymoonPlanner|japanTripPlanner|italyTripPlanner)\.[a-z][\w.]*\b/i;
 
 test.describe("pillar landing pages @prod", () => {
   for (const path of PILLAR_PATHS) {

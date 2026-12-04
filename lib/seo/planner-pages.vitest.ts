@@ -11,6 +11,9 @@ import { FOOTER_PLANNERS, NOT_IN_FOOTER, PLANNER_PAGES, PLANNER_PAGE_LINKS, plan
 import { isChosenTripIntent, linkedOccasion } from "@/lib/wizard/answers";
 import { ROUTE_OFFER_MIN_DAYS, routeOfferAsk } from "@/lib/wizard/route-offer";
 import { MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI } from "@/lib/trips/request-limits";
+import { asksToDriveTheRoute } from "@/lib/ai/assistant/drive-rides";
+import { knownClosingFor, saidShut } from "@/lib/ai/known-closings";
+import type { ItineraryDay } from "@/types";
 
 const read = (...parts: string[]) => readFileSync(join(process.cwd(), ...parts), "utf8").replace(/\r/g, "");
 const pageSource = (path: string) => read("app", "[locale]", path.slice(1), "page.tsx");
@@ -46,6 +49,16 @@ describe("a planner page's buttons", () => {
     const state = { enabled: true, multiCityMode: false, destination: "Japan", destinationProblem: null, picked: false };
     expect(routeOfferAsk({ ...state, startDate: "2027-04-01", endDate: "2027-04-05" })).toEqual({ place: "Japan", days: 5 });
     expect(routeOfferAsk({ ...state, startDate: "2027-04-01", endDate: "2027-04-04" })).toBeNull();
+  });
+
+  it("on the Italy page open it with Italy as the destination, typed so it is offered a route", () => {
+    const link = linkOf("/italy-trip-planner");
+    expect(link.pathname).toBe("/trips/new");
+    expect(link.searchParams.get("destination")).toBe("Italy");
+    expect(link.searchParams.get("from")).toBe("planner");
+    const state = { enabled: true, multiCityMode: false, destination: "Italy", destinationProblem: null, picked: false };
+    expect(routeOfferAsk({ ...state, startDate: "2027-05-10", endDate: "2027-05-14" })).toEqual({ place: "Italy", days: 5 });
+    expect(routeOfferAsk({ ...state, startDate: "2027-05-10", endDate: "2027-05-13" })).toBeNull();
   });
 
   it("on the budget page open it on the budget level, named as a planner page's link", () => {
@@ -119,10 +132,23 @@ describe("a page's link in the page's own language", () => {
     expect(link.searchParams.get("from")).toBe("planner");
   });
 
+  it.each([
+    ["en", "Italy"],
+    ["es", "Italia"],
+    ["it", "Italia"],
+    ["pt", "Itália"],
+  ])("on the %s Italy page names the country as %s", (locale, name) => {
+    const link = new URL(plannerPageLink("/italy-trip-planner", locale), "https://monkeytravel.app");
+    expect(link.pathname).toBe("/trips/new");
+    expect(link.searchParams.get("destination")).toBe(name);
+    expect(link.searchParams.get("from")).toBe("planner");
+  });
+
   it("falls back to the English name in a language it doesn't know, and leaves every other page's link as it is", () => {
     expect(new URL(plannerPageLink("/japan-trip-planner", "de"), "https://monkeytravel.app").searchParams.get("destination")).toBe("Japan");
+    expect(new URL(plannerPageLink("/italy-trip-planner", "de"), "https://monkeytravel.app").searchParams.get("destination")).toBe("Italy");
     for (const path of Object.keys(PLANNER_PAGE_LINKS) as (keyof typeof PLANNER_PAGE_LINKS)[]) {
-      if (path === "/japan-trip-planner") continue;
+      if (path === "/japan-trip-planner" || path === "/italy-trip-planner") continue;
       for (const locale of ["en", "es", "it", "pt"]) expect(plannerPageLink(path, locale), `${path} ${locale}`).toBe(PLANNER_PAGE_LINKS[path]);
     }
   });
@@ -147,6 +173,65 @@ describe("the Japan page", () => {
   it("is in the sitemap's list and out of the footer, like the honeymoon page", () => {
     expect(PLANNER_PAGES.map(({ path }) => path)).toContain("/japan-trip-planner");
     expect(FOOTER_PLANNERS.map(({ path }) => path)).not.toContain("/japan-trip-planner");
+  });
+});
+
+describe("the Italy page", () => {
+  const page = (locale: string) => JSON.parse(read("messages", locale, "italyTripPlanner.json"));
+
+  it("is the one whose two buttons use the link in the page's language", () => {
+    const src = pageSource("/italy-trip-planner");
+    expect(src).toMatch(/<LandingHero [^>]*ctaHref=\{plannerPageLink\("\/italy-trip-planner", locale\)\}/);
+    expect(src).toMatch(/<LandingFinalCta [^>]*ctaHref=\{plannerPageLink\("\/italy-trip-planner", locale\)\}/);
+  });
+
+  it.each(["en", "es", "it", "pt"])("in %s gives the route's start and the trips' lengths the planner keeps to", (locale) => {
+    const p = page(locale);
+    const fromDays = [p.whatIs.product, p.features.items.route.description, p.howItWorks.steps.step1.description, p.faq.items.route.answer];
+    for (const line of fromDays) expect(line).toContain(String(ROUTE_OFFER_MIN_DAYS));
+    expect(p.faq.items.route.answer).toContain(String(MAX_TRIP_DAYS_MULTI));
+    expect(p.faq.items.route.answer).toContain(String(MAX_TRIP_DAYS));
+  });
+
+  it.each(["en", "es", "it", "pt"])("in %s quotes a car ask the assistant turns into drives for the whole route", (locale) => {
+    const answer: string = page(locale).faq.items.byCar.answer;
+    const quoted = /“([^”]+)”/.exec(answer)?.[1];
+    expect(quoted, answer).toBeTruthy();
+    const route = [{ city: "Rome" }, { city: "Florence" }, { city: "Venice" }] as unknown as ItineraryDay[];
+    expect(asksToDriveTheRoute(quoted!, route)).toBe(true);
+  });
+
+  // What the page says is shut is what the list of checked places says (lib/ai/known-closings.ts): if a place's own
+  // page changes and the list with it, this fails until the page's words follow.
+  it.each([
+    ["Uffizi Gallery", "Florence, Italy"],
+    ["Galleria dell'Accademia", "Florence, Italy"],
+    ["Borghese Gallery", "Rome, Italy"],
+    ["The Last Supper", "Milan, Italy"],
+  ])("names %s as shut on Mondays, as the list does", (name, destination) => {
+    const entry = knownClosingFor(name, destination);
+    expect(entry, name).toBeDefined();
+    expect(saidShut(entry!, "2027-01-11")).toBe(true); // a Monday
+    expect(saidShut(entry!, "2027-01-12")).toBe(false); // the Tuesday after
+  });
+
+  it("names the Vatican Museums as shut on Sundays but the last of the month, and on 8 December, as the list does", () => {
+    const entry = knownClosingFor("Vatican Museums", "Rome, Italy");
+    expect(entry).toBeDefined();
+    expect(saidShut(entry!, "2027-01-10")).toBe(true); // a Sunday
+    expect(saidShut(entry!, "2027-01-31")).toBe(false); // the month's last Sunday
+    expect(saidShut(entry!, "2026-12-08")).toBe(true);
+    for (const locale of ["en", "es", "it", "pt"]) {
+      const p = page(locale);
+      for (const line of [p.whatIs.distinguish, p.features.items.vatican.description, p.whatIs.example]) {
+        expect(line, `${locale}: ${line}`).toMatch(/Vatican|Vaticano/);
+      }
+    }
+  });
+
+  it("is in the sitemap's list and out of the footer, like the Japan page", () => {
+    expect(PLANNER_PAGES.map(({ path }) => path)).toContain("/italy-trip-planner");
+    expect(FOOTER_PLANNERS.map(({ path }) => path)).not.toContain("/italy-trip-planner");
   });
 });
 
