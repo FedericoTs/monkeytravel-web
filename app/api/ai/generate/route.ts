@@ -330,8 +330,11 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       taken: placesToEat(itinerary.days),
     };
     // A full day below its pace with three hours free gets a place near the stop before them (lib/ai/long-gaps.ts),
-    // asked with the others and put in once the day's dinner has its hour.
-    const gapsWanted = longGaps(itinerary.days, params.destination, params.pace);
+    // asked with the others and put in once the day's dinner has its hour; found on the days with their dinners to come.
+    const gapsWanted = longGaps(itinerary.days, params.destination, params.pace, {
+      dinners: dinnersWanted,
+      early: eatsEarly(params),
+    });
     const [dinnersAsked, repeatsAsked, sightsAsked, gapsAsked] = await Promise.all([
       askForDinners(dinnersWanted, mealOptions),
       askForReplacements(mealsWanted, mealOptions),
