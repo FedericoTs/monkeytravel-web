@@ -964,6 +964,7 @@
     "planTrip": "Planifica tu propio viaje"
   },
   "bookingCards": {
+    "chip": "Reserva tu viaje",
     "flights": "Vuelos",
     "stays": "Dónde dormir",
     "out": "Ida",

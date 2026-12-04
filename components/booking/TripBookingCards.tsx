@@ -15,7 +15,7 @@ import { goHref, type GoLink, type GoPartner, type GoSurface } from "@/lib/booki
 import type { Party, UiLanguage } from "@/lib/booking/partner-urls";
 import {
   flightLegs,
-  isAhead,
+  hasBookingCards,
   planTimes,
   rideLegs,
   tripParty,
@@ -127,18 +127,18 @@ interface CardsProps {
   surface: GoSurface;
   /** The saved trip, when the cards are on one. */
   tripId?: string;
+  /** The section's classes; by default, the space below it in a page. */
   className?: string;
 }
 
-export default function TripBookingCards({ days, destination, tripIntent, childrenAges, surface, tripId, className = "" }: CardsProps) {
+export default function TripBookingCards({ days, destination, tripIntent, childrenAges, surface, tripId, className = "mb-8" }: CardsProps) {
   const t = useTranslations("trips") as unknown as T;
   const locale = useLocale();
   const titleId = useId();
-  if (!isAhead(days, new Date().toISOString().slice(0, 10))) return null;
+  if (!hasBookingCards(days, destination, new Date().toISOString().slice(0, 10))) return null;
   const flights = flightLegs(days, destination);
   const stays = tripStays(days, destination);
   const rides = rideLegs(days, destination);
-  if (!flights.length && !stays.length && !rides.length) return null;
 
   const party = tripParty(tripIntent, childrenAges);
   const base = {
@@ -150,7 +150,7 @@ export default function TripBookingCards({ days, destination, tripIntent, childr
   const people = party ? partyLine(party, t) : null;
 
   return (
-    <section aria-labelledby={titleId} className={`mb-8 ${className}`}>
+    <section aria-labelledby={titleId} className={className}>
       <h3 id={titleId} className="mb-4 text-lg font-semibold text-[var(--foreground)]">
         {t("wizard.result.bookYourTravel")}
       </h3>

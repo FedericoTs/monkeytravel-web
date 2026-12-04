@@ -964,6 +964,7 @@
     "planTrip": "Pianifica il tuo viaggio"
   },
   "bookingCards": {
+    "chip": "Prenota il viaggio",
     "flights": "Voli",
     "stays": "Dove dormire",
     "out": "Andata",
