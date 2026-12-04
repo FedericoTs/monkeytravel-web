@@ -51,8 +51,8 @@ export type GeminiPurpose =
   | "route-plan"
   | "route-reading";
 
+// 2.5 Flash is not here: Google answers it with 3.5 Flash-Lite, which refuses the thinking budget a 2.5 name is sent.
 export type GeminiModelId =
-  | "gemini-2.5-flash"
   | "gemini-2.5-flash-lite"
   | "gemini-3.8-flash"
   | "gemini-3.6-flash"
@@ -99,7 +99,6 @@ const PURPOSE_TO_MODEL: Record<GeminiPurpose, GeminiModelId> = {
 };
 
 const ALLOWED_OVERRIDES = new Set<string>([
-  "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
   "gemini-3.8-flash",
   "gemini-3.6-flash",
@@ -135,7 +134,6 @@ export function getModelForPurpose(purpose: GeminiPurpose): GeminiModelId {
 const SIBLING_MODEL: Record<GeminiModelId, GeminiModelId> = {
   "gemini-3.5-flash-lite": "gemini-2.5-flash-lite",
   "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
-  "gemini-2.5-flash": "gemini-2.5-flash-lite",
   "gemini-3.8-flash": "gemini-3.6-flash",
   "gemini-3.6-flash": "gemini-3.8-flash",
   "gemini-3.1-flash-lite": "gemini-3.5-flash-lite",
