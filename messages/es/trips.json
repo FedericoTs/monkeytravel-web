@@ -962,5 +962,24 @@
     "body": "Puede que se haya eliminado o que todavía no se haya compartido con esta cuenta. Si alguien te envió el enlace, pídele que te invite con el botón Compartir del viaje.",
     "myTrips": "Mis viajes",
     "planTrip": "Planifica tu propio viaje"
+  },
+  "bookingCards": {
+    "flights": "Vuelos",
+    "stays": "Dónde dormir",
+    "out": "Ida",
+    "back": "Vuelta",
+    "to": "A {city}",
+    "homeFrom": "Vuelta desde {city}",
+    "nights": "{count, plural, one {# noche} other {# noches}}",
+    "adults": "{count, plural, one {# adulto} other {# adultos}}",
+    "children": "{count, plural, one {# niño} other {# niños}}",
+    "babies": "{count, plural, one {# bebé} other {# bebés}}",
+    "planTimes": "Tu primer día empieza a las {start} y el último termina a las {end}.",
+    "planStarts": "Tu primer día empieza a las {start}.",
+    "planEnds": "Tu último día termina a las {end}.",
+    "flightAria": "Buscar vuelos a {city} en {partner}, en una pestaña nueva",
+    "flightHomeAria": "Buscar vuelos de vuelta desde {city} en {partner}, en una pestaña nueva",
+    "stayAria": "Buscar alojamiento en {city} en {partner}, en una pestaña nueva",
+    "note": "Cada botón abre la búsqueda de esa web con tus fechas."
   }
 }

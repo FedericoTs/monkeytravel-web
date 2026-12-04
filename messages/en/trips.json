@@ -962,5 +962,24 @@
     "body": "It may have been deleted, or it hasn’t been shared with this account yet. If someone sent you the link, ask them to invite you with the Share button on the trip.",
     "myTrips": "My Trips",
     "planTrip": "Plan your own trip"
+  },
+  "bookingCards": {
+    "flights": "Flights",
+    "stays": "Where to stay",
+    "out": "Out",
+    "back": "Back",
+    "to": "To {city}",
+    "homeFrom": "Home from {city}",
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "adults": "{count, plural, one {# adult} other {# adults}}",
+    "children": "{count, plural, one {# child} other {# children}}",
+    "babies": "{count, plural, one {# baby} other {# babies}}",
+    "planTimes": "Your first day starts at {start} and your last day ends at {end}.",
+    "planStarts": "Your first day starts at {start}.",
+    "planEnds": "Your last day ends at {end}.",
+    "flightAria": "Search flights to {city} on {partner}, in a new tab",
+    "flightHomeAria": "Search flights home from {city} on {partner}, in a new tab",
+    "stayAria": "Search stays in {city} on {partner}, in a new tab",
+    "note": "Each button opens that site's own search for your dates."
   }
 }

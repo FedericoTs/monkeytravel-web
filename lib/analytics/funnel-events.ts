@@ -40,6 +40,8 @@ export const FUNNEL_EVENT_TYPES = [
   "host_link_opened",
   "host_plan_started",
   "host_stats_opened",
+  // A trip card's flight or stay search opened (app/api/go).
+  "booking_link_opened",
 ] as const;
 
 export type FunnelEventType = (typeof FUNNEL_EVENT_TYPES)[number];
