@@ -13,6 +13,8 @@ export interface FakeQuery {
   /** What `.limit()` and `.order()` asked for. */
   limitTo?: number;
   orderBy?: string[];
+  /** What `.or()` was given, when it was called. */
+  or?: string;
   /** How the query was awaited: a single row, or the whole list. */
   end: "single" | "maybeSingle" | "list";
 }
@@ -48,7 +50,7 @@ export function fakeSupabase(answer: FakeAnswer = () => ({ data: null, error: nu
       gte: (c: string, v: unknown) => (q.filters.push(["gte", c, v]), chain),
       like: (c: string, v: unknown) => (q.filters.push(["like", c, v]), chain),
       ilike: (c: string, v: unknown) => (q.filters.push(["ilike", c, v]), chain),
-      or: () => chain,
+      or: (filter: string) => ((q.or = filter), chain),
       order: (c: string) => ((q.orderBy = [...(q.orderBy ?? []), c]), chain),
       limit: (n: number) => ((q.limitTo = n), chain),
       single: async () => done("single"),

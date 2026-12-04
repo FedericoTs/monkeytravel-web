@@ -17,29 +17,40 @@ const PLACES = [
   { id: "5", name: "Venice", country: "Italy", city: "Venice", latitude: 45.4, longitude: 12.3, rating: 5 },
   { id: "6", name: "Mexico City", country: "Mexico", city: "Mexico City", latitude: 19.4, longitude: -99.1, rating: 4 },
   { id: "7", name: "Valencia", country: "Spain", city: "Valencia", latitude: 39.5, longitude: -0.4, rating: 4 },
+  { id: "8", name: "Florence", country: "Italy", city: "Florence", latitude: 43.8, longitude: 11.3, rating: 5 },
+  { id: "9", name: "Naples", country: "Italy", city: "Naples", latitude: 40.9, longitude: 14.3, rating: 4 },
+  { id: "10", name: "Beijing", country: "China", city: "Beijing", latitude: 39.9, longitude: 116.4, rating: 4 },
+  { id: "11", name: "London", country: "United Kingdom", city: "London", latitude: 51.5, longitude: -0.1, rating: 5 },
+  { id: "12", name: "Edinburgh", country: "United Kingdom", city: "Edinburgh", latitude: 55.9, longitude: -3.2, rating: 4 },
 ];
 
 const s = vi.hoisted(() => ({
   geo: [] as Array<Record<string, unknown>>,
-  term: "",
+  // What the city table answers for a name of its own, when a test sets one.
+  geoFor: {} as Record<string, Array<Record<string, unknown>>>,
   listError: null as unknown,
   geocoder: [] as Array<Record<string, unknown>>,
   geocoderCalls: 0,
 }));
 
+// The curated query as the real one reads it: each "column.ilike.%term%" in its or() is a column holding the term.
+const holds = (place: (typeof PLACES)[number], or: string) =>
+  or.split(",").some((condition) => {
+    const [, column, term] = condition.match(/^(\w+)\.ilike\.%(.*)%$/) ?? [];
+    return column !== undefined && String(place[column as keyof typeof place] ?? "").toLowerCase().includes(term.toLowerCase());
+  });
+
 const client = fakeSupabase((q: FakeQuery) => {
-  if (q.table === "search_geo_cities") return { data: s.geo, error: null };
+  if (q.table === "search_geo_cities") return { data: s.geoFor[(q.value as { q: string }).q] ?? s.geo, error: null };
   if (q.table !== "destinations") return { data: null, error: null };
   if (q.limitTo === undefined) return { data: s.listError ? null : PLACES, error: s.listError };
-  const term = s.term.toLowerCase();
-  return { data: PLACES.filter((p) => p.name.toLowerCase().includes(term) || p.country.toLowerCase().includes(term)), error: null };
+  return { data: PLACES.filter((p) => holds(p, q.or ?? "")), error: null };
 });
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => client.client }));
 
 const { POST } = await import("./route");
 
 const search = async (input: string) => {
-  s.term = input;
   const res = await POST(
     new NextRequest("https://monkeytravel.app/api/destinations/search", {
       method: "POST",
@@ -55,6 +66,7 @@ const GEO_PARMA = { id: 78, name: "Parma", country_code: "IT", latitude: 44.8, l
 
 beforeEach(() => {
   s.geo = [];
+  s.geoFor = {};
   s.listError = null;
   s.geocoder = [];
   s.geocoderCalls = 0;
@@ -181,6 +193,86 @@ describe("a place found only by another of its names", () => {
   it("reads the plain-letters name too: \"lodz\" is Łódź's own name", async () => {
     s.geo = [city(51, "Łódź", "PL", 672185, "Lodz"), city(52, "Zgierz", "PL", 56000)];
     expect((await search("lodz")).found).toEqual(["Łódź, Poland"]);
+  });
+});
+
+// People type a place in their own language: "Florencia" is Spanish for Florence, "Mosca" Italian for Moscow, and the
+// alias list names the place meant. The first row went to a town of that very name instead (Florencia in Colombia),
+// and Enter takes the first row.
+describe("a name the alias list knows", () => {
+  const city = (id: number, name: string, country_code: string, population: number) => ({ id, name, country_code, latitude: 0, longitude: 0, population });
+  const looked = () => client.log.filter((q) => q.table === "search_geo_cities").map((q) => (q.value as { q: string }).q);
+
+  it("puts the place it names first, ahead of a city of some size with the very name typed", async () => {
+    s.geo = [city(61, "Florencia", "CO", 168346)];
+    expect((await search("Florencia")).found).toEqual(["Florence, Italy", "Florencia, Colombia"]);
+    expect(looked()).toEqual(["florencia"]);
+  });
+
+  it("puts the place it names first when the city table found it by another of its names", async () => {
+    s.geo = [city(62, "Génova", "CO", 8000), city(63, "Genoa", "IT", 580223)];
+    expect((await search("Genova")).found).toEqual(["Genoa, Italy", "Génova, Colombia"]);
+  });
+
+  it("reads the name with or without its accents", async () => {
+    s.geo = [city(64, "Pekin", "US", 32000)];
+    expect((await search("Pekin")).found).toEqual(["Beijing, China", "Pekin, United States"]);
+    expect((await search("Pekín")).found).toEqual(["Beijing, China", "Pekin, United States"]);
+    s.geo = [city(65, "Napoles", "PH", 3000)];
+    expect((await search("napoles")).found).toEqual(["Naples, Italy", "Napoles, Philippines"]);
+    // Moscú, typed plain: nothing curated, nothing found by the letters, so only the place it names answers.
+    s.geo = [];
+    s.geoFor.moscow = [city(67, "Moscow", "RU", 10381222)];
+    expect((await search("Moscu")).found).toEqual(["Moscow, Russia"]);
+  });
+
+  it("looks up a place it names that neither search found, by that place's own name, and reads no whole list", async () => {
+    s.geo = [city(66, "Moscardó", "ES", 26000)];
+    s.geoFor.moscow = [city(67, "Moscow", "RU", 10381222), city(68, "Moscow", "US", 25000)];
+    expect((await search("Mosca")).found).toEqual(["Moscow, Russia", "Moscardó, Spain"]);
+    expect(looked()).toEqual(["mosca", "moscow"]);
+    expect(client.log.filter((q) => q.table === "destinations" && q.limitTo === undefined)).toEqual([]);
+  });
+
+  it("leaves out a curated place that only holds the letters of one it names: France isn't Venice", async () => {
+    s.geo = [city(69, "Franceville", "GA", 110568)];
+    s.geoFor.nice = [city(11, "Nice", "FR", 342669), city(70, "Niceville", "US", 15000)];
+    s.geoFor.lyon = [city(71, "Lyon", "FR", 522969)];
+    expect((await search("France")).found).toEqual(["Paris, France", "Nice, France", "Lyon, France", "Franceville, GA"]);
+    expect(looked()).toEqual(["france", "nice", "lyon"]);
+  });
+
+  it("looks up no country it names, and nothing when the rest was found, and keeps that country's curated places", async () => {
+    expect((await search("UK")).found).toEqual(["London, United Kingdom", "Edinburgh, United Kingdom"]);
+    expect(looked()).toEqual(["uk"]);
+  });
+
+  it("orders the places it names as it names them", async () => {
+    expect((await search("Italy")).found).toEqual(["Florence, Italy", "Venice, Italy"]);
+    expect(looked()).toEqual(["italy", "rome", "milan"]);
+  });
+
+  it("takes a city whose name goes on (Washington, D.C.), not one that only starts with the letters (Niceville)", async () => {
+    s.geoFor.washington = [city(81, "Washington, D.C.", "US", 689545)];
+    expect((await search("DC")).found).toEqual(["Washington, D.C., United States"]);
+    s.geoFor.nice = [city(70, "Niceville", "US", 15000)];
+    s.geoFor.lyon = [city(71, "Lyon", "FR", 522969)];
+    expect((await search("France")).found).toEqual(["Paris, France", "Lyon, France"]);
+  });
+
+  it("lists a city once when two of the names it gives find it", async () => {
+    s.geoFor["new york city"] = [city(25, "New York City", "US", 8804190)];
+    s.geoFor["new york"] = [city(25, "New York City", "US", 8804190)];
+    expect((await search("NY")).found).toEqual(["New York City, United States"]);
+  });
+
+  it("answers no more places than were asked for", async () => {
+    s.geo = Array.from({ length: 8 }, (_, i) => city(90 + i, `Franceville ${i + 1}`, "GA", 1000));
+    s.geoFor.nice = [city(11, "Nice", "FR", 342669)];
+    s.geoFor.lyon = [city(71, "Lyon", "FR", 522969)];
+    const { found } = await search("France");
+    expect(found).toHaveLength(8);
+    expect(found.slice(0, 3)).toEqual(["Paris, France", "Nice, France", "Lyon, France"]);
   });
 });
 
