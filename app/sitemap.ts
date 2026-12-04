@@ -29,7 +29,7 @@ const defaultLocale = "en";
 // content moves.
 const LASTMOD_HOMEPAGE = "2026-11-26";
 const LASTMOD_LANDING = "2026-12-04";
-const LASTMOD_TOOLS = "2026-11-21";
+const LASTMOD_TOOLS = "2026-12-04";
 const LASTMOD_EXPLORE = "2026-10-28";
 const LASTMOD_DESTINATIONS = "2026-12-04";
 const LASTMOD_LEGAL = "2026-11-26";
