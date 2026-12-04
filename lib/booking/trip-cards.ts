@@ -28,6 +28,18 @@ export interface StayLeg {
   nights: number;
 }
 
+/** A ride between two of a route's cities. */
+export interface RideLeg {
+  from: string;
+  to: string;
+  /** The next city's first day; for the way back, the trip's last. */
+  date: string;
+  /** How the planner estimated it, when the plan holds its ride. */
+  mode?: NonNullable<Activity["transport_mode"]>;
+  /** Its estimated length, with the mode. */
+  minutes?: number;
+}
+
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FLIGHT_WORDS = /\b(flight|fly|flying|volo|vuelo|voo)\b/i;
@@ -60,19 +72,21 @@ const cityOf = (day: ItineraryDay, destination: string) => day.city?.trim() || d
 const sameCity = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /**
- * Whether a route's last day ends with the way back to its first city, which
- * the planner adds when the route ends far from where it began, as the flight
- * home often leaves from there (lib/ai/transfer-legs.ts buildWayBack): a ride it
- * estimated, leaving from the last city, its name ending with the first ("Train
- * to Lisbon", "Treno per Lisbona"; not "Train to Venice" on a trip from Nice).
+ * The ride the planner estimated on a day from one city to another
+ * (lib/ai/transfer-legs.ts): leaving from the first, its name ending with the
+ * second ("Train to Lisbon", "Treno per Lisbona"; not "Train to Venice" on the
+ * way to Nice). It writes one on each city's first morning, from the city
+ * before, and when a route ends far from where it began, the way back to the
+ * first city at the end of the last day, as the flight home often leaves from
+ * there (buildWayBack).
  */
-function endsWithWayBack(last: ItineraryDay, lastCity: string, firstCity: string): boolean {
-  const toFirst = ` ${firstCity.toLowerCase()}`;
-  return (last.activities ?? []).some(
+function rideOn(day: ItineraryDay, from: string, to: string): Activity | undefined {
+  const named = ` ${to.toLowerCase()}`;
+  return (day.activities ?? []).find(
     (activity) =>
       Boolean(activity.transport_mode) &&
-      sameCity((activity.location ?? "").trim(), lastCity) &&
-      (activity.name ?? "").trim().toLowerCase().endsWith(toFirst),
+      sameCity((activity.location ?? "").trim(), from) &&
+      (activity.name ?? "").trim().toLowerCase().endsWith(named),
   );
 }
 
@@ -88,13 +102,46 @@ export function flightLegs(days: ItineraryDay[], destination: string): FlightLeg
   if (!first || !last) return [];
   const from = cityOf(first, destination);
   const to = cityOf(last, destination);
-  if (sameCity(from, to) || endsWithWayBack(last, to, from)) {
+  if (sameCity(from, to) || rideOn(last, to, from)) {
     return holdsFlight(first) || holdsFlight(last) ? [] : [{ kind: "round", city: from, date: first.date, back: last.date }];
   }
   return [
     ...(holdsFlight(first) ? [] : [{ kind: "there" as const, city: from, date: first.date }]),
     ...(holdsFlight(last) ? [] : [{ kind: "home" as const, city: to, date: last.date }]),
   ];
+}
+
+/** A leg with the planner's estimate of its ride, if the plan holds one. */
+function rideLeg(from: string, to: string, day: ItineraryDay): RideLeg {
+  const ride = rideOn(day, from, to);
+  const minutes = Number(ride?.duration_minutes);
+  return {
+    from,
+    to,
+    date: day.date,
+    ...(ride?.transport_mode ? { mode: ride.transport_mode } : {}),
+    ...(ride?.transport_mode && Number.isFinite(minutes) && minutes > 0 ? { minutes } : {}),
+  };
+}
+
+/**
+ * The rides between a route's cities: from each city to the next, on the next
+ * one's first day, and the way back to the first city when the plan ends with
+ * it. None on a trip to one place.
+ */
+export function rideLegs(days: ItineraryDay[], destination: string): RideLeg[] {
+  const dated = datedDays(days);
+  const legs = dated.flatMap((day, i) => {
+    const from = i > 0 ? cityOf(dated[i - 1], destination) : "";
+    const to = cityOf(day, destination);
+    return i > 0 && !sameCity(from, to) ? [rideLeg(from, to, day)] : [];
+  });
+  const first = dated[0];
+  const last = dated[dated.length - 1];
+  if (!first || !last) return legs;
+  const home = cityOf(first, destination);
+  const end = cityOf(last, destination);
+  return !sameCity(home, end) && rideOn(last, end, home) ? [...legs, rideLeg(end, home, last)] : legs;
 }
 
 /**

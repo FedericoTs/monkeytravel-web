@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { airbnbUrl, bookingUrl, googleFlightsUrl, partyCounts, type Party } from "./partner-urls";
+import { airbnbUrl, bookingUrl, googleFlightsUrl, googleMapsTransitUrl, partyCounts, type Party } from "./partner-urls";
 
 const q = (url: string) => new URL(url).searchParams.get("q");
 const FAMILY: Party = { adults: 2, kids: ["under3", "3to6", "7to12", "teen"] };
@@ -38,6 +38,20 @@ describe("googleFlightsUrl", () => {
   it("opens in the app's language, English being Google's own", () => {
     const hl = (language: "en" | "es" | "it" | "pt") => new URL(googleFlightsUrl({ place: "Lisbon", date: "2026-12-20", language })).searchParams.get("hl");
     expect([hl("en"), hl("es"), hl("it"), hl("pt")]).toEqual([null, "es", "it", "pt-BR"]);
+  });
+
+  it("flies one way between two of a route's cities, naming both", () => {
+    expect(q(googleFlightsUrl({ place: "Faro", origin: "Lisbon", date: "2026-12-23", back: "2026-12-30", party: { adults: 2, kids: [] } }))).toBe(
+      "One way flights from Lisbon to Faro on 2026-12-23 for 2 adults",
+    );
+  });
+});
+
+describe("googleMapsTransitUrl", () => {
+  it("opens the trains and buses from one city to the next, as the plan's links always did", () => {
+    expect(googleMapsTransitUrl("Florence", "São Paulo")).toBe(
+      "https://www.google.com/maps/dir/?api=1&origin=Florence&destination=S%C3%A3o+Paulo&travelmode=transit",
+    );
   });
 });
 

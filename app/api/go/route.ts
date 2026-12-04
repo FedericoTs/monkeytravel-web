@@ -36,7 +36,7 @@ function countClick(request: NextRequest, link: GoLink): void {
       kind: PARTNER_KIND[link.partner],
       place: link.place,
       ...(link.surface ? { surface: link.surface } : {}),
-      ...(link.from ? { leg: "home" } : {}),
+      ...(link.to ? { leg: "between", to: link.to } : link.from ? { leg: "home" } : {}),
       navigate: request.headers.get("sec-fetch-mode") === "navigate",
     },
   });
