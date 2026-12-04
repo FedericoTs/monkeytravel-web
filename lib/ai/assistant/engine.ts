@@ -70,6 +70,7 @@ import { alsoInTheirCity, daysOfCity, keepDayCities, placesAway, withoutPlacesAw
 import { keepRides } from "./rides";
 import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
 import { asksAboutGettingAround } from "./getting-around";
+import { tellsChildrenComing } from "./children-coming";
 import { dropLeftoverMeals } from "./leftover-meals";
 import { type TravelTime, readTravelTimes, toldTravelTimes, outsideTravelTimes, fitTravelTimes, minutesOf, keepDepartureTime, withPlanDeparture } from "./travel-times";
 import { composeReply, withoutFixedPlanClaims, type PlaceOnDay } from "./edit-reply";
@@ -506,6 +507,7 @@ export type CorrectionRule =
   | "list_missing"
   | "twin_place"
   | "claimed_change"
+  | "children_coming"
   | "budget_unshown"
   | "turned_down";
 
@@ -673,6 +675,11 @@ export function correctionWithRule(
   const twin = regroup ? undefined : twinsOf(input.days, o.edits, o.moreDays ?? [])[0];
   if (twin) {
     return said("twin_place", `${twin.name} is already on Day ${twin.from}. To have it on Day ${twin.to}, move it: also return Day ${twin.from} without it. Otherwise leave it where it is and say so in "reply".`);
+  }
+  // "Two adults and two kids, please plan for them" answered "I'll keep that in mind", with nothing changed: children
+  // coming is a change to make in the days, not a detail to keep.
+  if (!prepared && tellsChildrenComing(input.message)) {
+    return said("children_coming", `They told you children are coming. Fit the plan to them now, in "edits": on each day that needs it, swap what doesn't suit children for a nearby place that does, keep the days at an easy pace with a break and an early dinner, and say in "reply" what changed. Keep what already suits them.`);
   }
   // Said to be made, with nothing sent: "I've added…" and an empty "edits". A
   // currency request is the page's to answer, with no edits.
@@ -1222,6 +1229,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     budgetUnshown: unshownBudgetClaim(reply, theirWords(input)),
     // The trip page has the "Getting around" switch; the planner's screen has none.
     aboutGettingAround: input.ownLead === true && asksAboutGettingAround(input.message),
+    // The planner's first step asks who's coming; the trip page has no such step.
+    childrenComing: input.ownLead !== true && tellsChildrenComing(input.message),
   });
 
   return {

@@ -3,6 +3,7 @@
   "preparedChange": "I've prepared this change.",
   "wizardNothingChanged": "I haven't changed your plan: I couldn't make that change. Try asking for it day by day, like \"make day 3 more relaxed\".",
   "wizardNothingKept": "I can't keep details like that here, and I only remember the last few messages. To fit the plan to it, tell me what should change, like \"we land at 14:00 on day 1\".",
+  "wizardChildren": "To plan the whole trip for children, press \"Start Over\" and choose \"Family\" under \"Who's coming?\", with their ages: every day is then planned at their pace. Or ask me for one change at a time, like \"swap the museum on day 2 for something kids enjoy\".",
   "tripDatesOffer": "(Your trip's dates are still {current}: to change them to {range}, tap the button below.)",
   "uncoveredDays": "(This change covers Day {covered} only. Ask me for Day {uncovered} if you want that changed too.)",
   "notAppliedLead": "Not applied yet: tap \"Apply change\" below to update your plan.",

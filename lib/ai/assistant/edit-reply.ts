@@ -35,6 +35,7 @@ import {
   wizardFallbackReply,
   wizardNothingChangedReply,
   wizardNothingKeptReply,
+  wizardChildrenReply,
   gettingAroundReply,
   claimsToRemember,
   withoutDanglingLead,
@@ -161,6 +162,8 @@ export function composeReply(p: {
   budgetUnshown?: boolean;
   /** On the trip page, they asked how they get between stops (getting-around.ts), which its switch sets. */
   aboutGettingAround?: boolean;
+  /** In the planner, the message told who's coming with children in it (children-coming.ts). */
+  childrenComing?: boolean;
 }): string {
   const prepared = p.edits.length > 0 || p.tripLength !== undefined;
   // Notes join the reply, in its language: a Spanish message about a plan
@@ -202,6 +205,8 @@ export function composeReply(p: {
     const claimsChange = claimsItineraryChange(p.reply) || announcesProposal(p.reply) || (p.ownLead === true && handsOverOnSavedTrip(p.reply));
     // "I've switched you to public transport" or "noted, no car": the page's switch is what does that.
     if (p.aboutGettingAround && !p.lengthRefused && (claimsChange || claimsToRemember(p.reply))) return gettingAroundReply(locale);
+    // Told children are coming, with nothing changed: the planner's "Who's coming?" plans for them.
+    if (p.childrenComing && !p.lengthRefused && (claimsChange || claimsToRemember(p.reply))) return wizardChildrenReply(locale);
     if (p.lengthRefused || claimsChange) return wizardNothingChangedReply(locale);
     // "I've noted that your trip starts from Toronto" kept nothing: only the last few messages come back.
     if (claimsToRemember(p.reply)) return wizardNothingKeptReply(locale);
