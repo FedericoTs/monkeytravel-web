@@ -144,12 +144,12 @@
       "longTripNudge": "{days} dias de viagem? Viagens tão longas funcionam melhor com várias paradas — toque para dividir o roteiro em cidades."
     },
     "routeOffer": {
-      "title": "Sua rota por {place}, {days} dias",
+      "title": "Sua rota: {place}, {days} dias",
       "stop": "{city} · {nights, plural, one {# noite} other {# noites}}",
       "continues": "Ao continuar, esta rota é planejada.",
       "take": "Mudar a rota",
-      "keep": "Planejar {place} como um só lugar",
-      "keepFor": "Planejar {place} como um só lugar, {days} dias"
+      "keep": "Planejar um só lugar: {place}",
+      "keepFor": "Planejar um só lugar: {place}, {days} dias"
     },
     "datePicker": {
       "checkInLabel": "Check-in",
