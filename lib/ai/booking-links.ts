@@ -1,11 +1,11 @@
 /**
  * Search links to book a trip's flights, stays and tours, and to see the way
  * between a route's cities, built by the server. Plain search pages of each
- * site: no partner code rides along. Pure (types and a date helper only), so
- * the multi-city and anchored merges can use it.
+ * site: no partner code rides along. Pure (types and the partner pages of
+ * lib/booking/partner-urls.ts only), so the multi-city and anchored merges can use it.
  */
 import type { BookingLink, GeneratedItinerary, TripCreationParams } from "@/types";
-import { addIsoDays } from "@/lib/dates/iso-date";
+import { airbnbUrl, bookingUrl, googleFlightsUrl } from "@/lib/booking/partner-urls";
 
 type TripDates = Pick<TripCreationParams, "destination" | "startDate" | "endDate">;
 
@@ -14,18 +14,16 @@ type TripDates = Pick<TripCreationParams, "destination" | "startDate" | "endDate
  * dates, from wherever the traveller is. Without a return date it is one way.
  */
 export function flightLink(destination: string, start: string, end?: string): BookingLink {
-  const q = end ? `Flights to ${destination} on ${start} through ${end}` : `One way flights to ${destination} on ${start}`;
-  return { provider: "Google Flights", url: `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`, label: "Search on Google Flights" };
+  return { provider: "Google Flights", url: googleFlightsUrl({ place: destination, date: start, back: end }), label: "Search on Google Flights" };
 }
 
 /** Booking.com and Airbnb searches for a stay of at least one night. */
 export function hotelLinks(place: string, checkin: string, checkout: string, city?: string): BookingLink[] {
-  const encoded = encodeURIComponent(place);
-  const out = checkout > checkin ? checkout : (addIsoDays(checkin, 1) ?? checkout);
+  const search = { place, checkin, checkout };
   const where = city ? { city } : {};
   return [
-    { provider: "Booking.com", url: `https://www.booking.com/searchresults.html?ss=${encoded}&checkin=${checkin}&checkout=${out}`, label: "Find hotels on Booking.com", ...where },
-    { provider: "Airbnb", url: `https://www.airbnb.com/s/${encoded}/homes?checkin=${checkin}&checkout=${out}`, label: "Browse Airbnb stays", ...where },
+    { provider: "Booking.com", url: bookingUrl(search), label: "Find hotels on Booking.com", ...where },
+    { provider: "Airbnb", url: airbnbUrl(search), label: "Browse Airbnb stays", ...where },
   ];
 }
 
