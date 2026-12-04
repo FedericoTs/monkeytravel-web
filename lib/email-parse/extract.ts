@@ -216,8 +216,8 @@ export async function extractBooking(emailBody: string): Promise<ParseResult> {
   const model = genAI.getGenerativeModel({
     // email-parser → routed via model-router (gemini-2.5-flash-lite): with
     // the responseSchema contract enforcing the shape, flash-lite is enough
-    // and ~3x cheaper than flash. If extraction quality regresses, flip
-    // GEMINI_MODEL_OVERRIDE=gemini-2.5-flash as a hot fix.
+    // and cheaper than the plans' model. If extraction quality regresses,
+    // route email-parser to gemini-3.5-flash-lite there.
     model: getModelForPurpose("email-parser"),
     generationConfig: {
       temperature: 0.1, // Low — we want deterministic field extraction.
