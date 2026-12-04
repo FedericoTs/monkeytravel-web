@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { FOOTER_PLANNERS, NOT_IN_FOOTER, PLANNER_PAGES, PLANNER_PAGE_LINKS } from "./planner-pages";
+import { FOOTER_PLANNERS, NOT_IN_FOOTER, PLANNER_PAGES, PLANNER_PAGE_LINKS, plannerPageLink } from "./planner-pages";
 import { isChosenTripIntent, linkedOccasion } from "@/lib/wizard/answers";
 import { ROUTE_OFFER_MIN_DAYS, routeOfferAsk } from "@/lib/wizard/route-offer";
 import { MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI } from "@/lib/trips/request-limits";
@@ -57,8 +57,10 @@ describe("a planner page's buttons", () => {
 
   it.each(Object.keys(PLANNER_PAGE_LINKS))("on %s both go there, the one at the top and the one at the end", (path) => {
     const src = pageSource(path);
-    expect(src).toMatch(new RegExp(`<LandingHero [^>]*ctaHref=\\{PLANNER_PAGE_LINKS\\["${path}"\\]\\}`));
-    expect(src).toMatch(new RegExp(`<LandingFinalCta [^>]*ctaHref=\\{PLANNER_PAGE_LINKS\\["${path}"\\]\\}`));
+    // The link itself, or the same link with the place named in the page's language (plannerPageLink).
+    const href = `(?:PLANNER_PAGE_LINKS\\["${path}"\\]|plannerPageLink\\("${path}", locale\\))`;
+    expect(src).toMatch(new RegExp(`<LandingHero [^>]*ctaHref=\\{${href}\\}`));
+    expect(src).toMatch(new RegExp(`<LandingFinalCta [^>]*ctaHref=\\{${href}\\}`));
   });
 
   it("reach a planner that keeps who's coming from its link", () => {
@@ -101,6 +103,34 @@ describe("the honeymoon page", () => {
     // The other two special trips, by the names the planner gives them.
     expect(page.faq.items.otherOccasions.answer).toContain(step1.occasion.anniversary);
     expect(page.faq.items.otherOccasions.answer).toContain(step1.occasion.birthday);
+  });
+});
+
+describe("a page's link in the page's own language", () => {
+  it.each([
+    ["en", "Japan"],
+    ["es", "Japón"],
+    ["it", "Giappone"],
+    ["pt", "Japão"],
+  ])("on the %s Japan page names the country as %s, so the planner greets them in their language", (locale, name) => {
+    const link = new URL(plannerPageLink("/japan-trip-planner", locale), "https://monkeytravel.app");
+    expect(link.pathname).toBe("/trips/new");
+    expect(link.searchParams.get("destination")).toBe(name);
+    expect(link.searchParams.get("from")).toBe("planner");
+  });
+
+  it("falls back to the English name in a language it doesn't know, and leaves every other page's link as it is", () => {
+    expect(new URL(plannerPageLink("/japan-trip-planner", "de"), "https://monkeytravel.app").searchParams.get("destination")).toBe("Japan");
+    for (const path of Object.keys(PLANNER_PAGE_LINKS) as (keyof typeof PLANNER_PAGE_LINKS)[]) {
+      if (path === "/japan-trip-planner") continue;
+      for (const locale of ["en", "es", "it", "pt"]) expect(plannerPageLink(path, locale), `${path} ${locale}`).toBe(PLANNER_PAGE_LINKS[path]);
+    }
+  });
+
+  it("is the one the Japan page's two buttons use", () => {
+    const src = pageSource("/japan-trip-planner");
+    expect(src).toMatch(/<LandingHero [^>]*ctaHref=\{plannerPageLink\("\/japan-trip-planner", locale\)\}/);
+    expect(src).toMatch(/<LandingFinalCta [^>]*ctaHref=\{plannerPageLink\("\/japan-trip-planner", locale\)\}/);
   });
 });
 
