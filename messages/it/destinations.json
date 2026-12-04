@@ -187,7 +187,8 @@
     "generateItinerary": "Genera il Mio Itinerario di {city}",
     "freeIn30Seconds": "Itinerario gratuito con AI in 30 secondi",
     "viewAllDestinations": "Vedi Tutte le Destinazioni",
-    "planTrip": "Pianifica Viaggio"
+    "planTrip": "Pianifica Viaggio",
+    "countryPlanner": "{country} in più città? Pianifica un itinerario"
   },
   "card": {
     "days": "{days} giorni"
