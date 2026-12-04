@@ -81,11 +81,13 @@
     "essentialBadge": "Essential",
     "checkAll": "Check all",
     "uncheckAll": "Uncheck all",
-    "downloadCta": "Email me the printable PDF",
-    "emailPlaceholder": "you@email.com",
-    "emailSubmit": "Send me the PDF",
-    "emailSuccess": "Done! Check your inbox.",
-    "emailError": "Couldn't send. Try again?",
+    "keepTitle": "Take this list with you",
+    "pdfDownload": "Download the PDF",
+    "pdfMaking": "Making the PDF…",
+    "pdfFailed": "Couldn't make the PDF. Try again?",
+    "pdfFileStem": "packing-list",
+    "pdfTitleWithoutPlace": "Your packing list",
+    "makeYourOwn": "Make your own list: {url}",
     "planTripCta": "Now plan the full trip →",
     "categories": {
       "documents": "Documents",
@@ -97,7 +99,7 @@
       "misc": "Other"
     },
     "shareCta": "Share this list",
-    "shareCopied": "Link copied!",
+    "shareCopied": "List copied. Paste it anywhere.",
     "buyOnAmazon": "Buy on Amazon",
     "buyOnAmazonAria": "Search {item} on Amazon (affiliate link)",
     "contextNoteLabel": "AI suggestion — double-check anything weather-related"
