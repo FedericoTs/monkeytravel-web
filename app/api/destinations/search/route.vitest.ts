@@ -22,6 +22,12 @@ const PLACES = [
   { id: "10", name: "Beijing", country: "China", city: "Beijing", latitude: 39.9, longitude: 116.4, rating: 4 },
   { id: "11", name: "London", country: "United Kingdom", city: "London", latitude: 51.5, longitude: -0.1, rating: 5 },
   { id: "12", name: "Edinburgh", country: "United Kingdom", city: "Edinburgh", latitude: 55.9, longitude: -3.2, rating: 4 },
+  { id: "13", name: "Berlin", country: "Germany", city: "Berlin", latitude: 52.5, longitude: 13.4, rating: 5 },
+  { id: "14", name: "Hamburg", country: "Germany", city: "Hamburg", latitude: 53.6, longitude: 10, rating: 4 },
+  { id: "15", name: "Athens", country: "Greece", city: "Athens", latitude: 38, longitude: 23.7, rating: 4 },
+  { id: "16", name: "Honolulu", country: "United States", city: "Honolulu", latitude: 21.3, longitude: -157.9, rating: 5 },
+  { id: "17", name: "Los Angeles", country: "United States", city: "Los Angeles", latitude: 34.1, longitude: -118.2, rating: 4 },
+  { id: "18", name: "Amsterdam", country: "Netherlands", city: "Amsterdam", latitude: 52.4, longitude: 4.9, rating: 5 },
 ];
 
 const s = vi.hoisted(() => ({
@@ -273,6 +279,77 @@ describe("a name the alias list knows", () => {
     const { found } = await search("France");
     expect(found).toHaveLength(8);
     expect(found.slice(0, 3)).toEqual(["Paris, France", "Nice, France", "Lyon, France"]);
+  });
+});
+
+// The site speaks Spanish, Italian and Portuguese, and the curated list keeps countries in English: "Alemania" found
+// nothing, "Tailandia" a town in Brazil, "Grecia" a town in Costa Rica. A country's name in any of those languages
+// finds what its English name finds.
+describe("a country named in one of the site's languages", () => {
+  const city = (id: number, name: string, country_code: string, population: number) => ({ id, name, country_code, latitude: 0, longitude: 0, population });
+
+  it("finds the country's curated places, ahead of a town with that name", async () => {
+    s.geo = [city(101, "Alemania", "PH", 9000)];
+    expect((await search("Alemania")).found).toEqual(["Berlin, Germany", "Hamburg, Germany", "Alemania, Philippines"]);
+    s.geo = [];
+    expect((await search("Alemanha")).found).toEqual(["Berlin, Germany", "Hamburg, Germany"]);
+    expect((await search("Germania")).found).toEqual(["Berlin, Germany", "Hamburg, Germany"]);
+    expect((await search("Reino Unido")).found).toEqual(["London, United Kingdom", "Edinburgh, United Kingdom"]);
+  });
+
+  it("finds what the country's English name finds when the alias list names its places", async () => {
+    s.geoFor["chiang mai"] = [city(102, "Chiang Mai", "TH", 200952)];
+    const thailand = ["Bangkok, Thailand", "Phuket, Thailand", "Chiang Mai, Thailand"];
+    expect((await search("Thailand")).found).toEqual(thailand);
+    s.geo = [GEO_TAILANDIA];
+    expect((await search("Tailandia")).found).toEqual([...thailand, "Tailândia, Brazil"]);
+    expect((await search("Tailândia")).found).toEqual([...thailand, "Tailândia, Brazil"]);
+  });
+
+  it("puts the country's places ahead of a city of some size named like it, in English too", async () => {
+    s.geo = [city(103, "Greece", "US", 96095)];
+    expect((await search("Greece")).found).toEqual(["Athens, Greece", "Greece, United States"]);
+    s.geo = [city(104, "Grecia", "CR", 15000)];
+    expect((await search("Grecia")).found).toEqual(["Athens, Greece", "Grecia, Costa Rica"]);
+  });
+
+  it("puts the places an alias names ahead of the rest of the country it names", async () => {
+    // "usa" names the United States first, then New York City and Los Angeles.
+    s.geoFor["new york city"] = [city(25, "New York City", "US", 8804190)];
+    expect((await search("USA")).found).toEqual(["New York City, United States", "Los Angeles, United States", "Honolulu, United States"]);
+  });
+
+  it("gives Scotland its own places, not the United Kingdom's first", async () => {
+    s.geoFor.glasgow = [city(105, "Glasgow", "GB", 591620)];
+    expect((await search("Scotland")).found).toEqual(["Edinburgh, United Kingdom", "Glasgow, United Kingdom"]);
+    expect((await search("Escocia")).found).toEqual(["Edinburgh, United Kingdom", "Glasgow, United Kingdom"]);
+  });
+
+  it("finds a country written the way people write it, beyond the region names", async () => {
+    expect((await search("Holanda")).found).toEqual(["Amsterdam, Netherlands"]);
+    expect((await search("Olanda")).found).toEqual(["Amsterdam, Netherlands"]);
+    const unitedStates = ["Honolulu, United States", "Los Angeles, United States"];
+    expect((await search("Estados Unidos")).found).toEqual(unitedStates);
+    for (const name of ["EEUU", "EE.UU.", "EE. UU.", "EUA"]) expect((await search(name)).found).toEqual(unitedStates);
+  });
+
+  it("leaves a name that isn't a country as it was", async () => {
+    expect((await search("Bangko")).found).toEqual(["Bangkok, Thailand"]);
+  });
+});
+
+// Typed in the planner in another language and found nothing at all.
+describe("a city named in another language the city table doesn't know", () => {
+  const city = (id: number, name: string, country_code: string, population: number) => ({ id, name, country_code, latitude: 0, longitude: 0, population });
+
+  it("finds the city", async () => {
+    s.geoFor["new york city"] = [city(25, "New York City", "US", 8804190)];
+    for (const name of ["Nueva York", "Nova York", "Nova Iorque", "Nuova York"]) {
+      expect((await search(name)).found).toEqual(["New York City, United States"]);
+    }
+    s.geo = [city(106, "Ginebra", "CO", 20000)];
+    s.geoFor.geneva = [city(107, "Geneva", "CH", 183981)];
+    expect((await search("Ginebra")).found).toEqual(["Geneva, Switzerland", "Ginebra, Colombia"]);
   });
 });
 

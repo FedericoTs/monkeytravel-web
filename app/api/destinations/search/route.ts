@@ -19,6 +19,7 @@ import { flagEmoji } from "@/lib/utils/flag-emoji";
 import { closeMatches } from "@/lib/destinations/close-matches";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { resolvePhotonLang } from "@/lib/places/photon";
+import { countryCode } from "@/lib/ai/destination-key";
 
 // Country name to ISO code mapping
 const countryToCode: Record<string, string> = {
@@ -198,6 +199,35 @@ const DESTINATION_ALIASES: Record<string, string[]> = {
   "lisboa": ["Lisbon"],
   "varsovia": ["Warsaw"],
   "estocolmo": ["Stockholm"],
+
+  // Names typed in the planner that the city table doesn't know, or knows as a town first.
+  "nueva york": ["New York City"],
+  "nova york": ["New York City"],
+  "nova iorque": ["New York City"],
+  "nuova york": ["New York City"],
+  "ginebra": ["Geneva"],
+
+  // Countries as people write them that the region names don't include.
+  "holanda": ["Netherlands"],
+  "olanda": ["Netherlands"],
+  "eeuu": ["United States"],
+  "ee.uu.": ["United States"],
+  "ee. uu.": ["United States"],
+  "eua": ["United States"],
+
+  // Nations of the United Kingdom: their own places, not the kingdom's (London first).
+  "scotland": ["Edinburgh", "Glasgow"],
+  "escocia": ["Edinburgh", "Glasgow"],
+  "scozia": ["Edinburgh", "Glasgow"],
+  "escócia": ["Edinburgh", "Glasgow"],
+  "wales": ["Cardiff"],
+  "gales": ["Cardiff"],
+  "galles": ["Cardiff"],
+  "país de gales": ["Cardiff"],
+  "northern ireland": ["Belfast"],
+  "irlanda del norte": ["Belfast"],
+  "irlanda del nord": ["Belfast"],
+  "irlanda do norte": ["Belfast"],
 };
 
 // The alias list read the way the city table reads names, so "pekin" finds "pekín" and "napoles" "nápoles". Names that
@@ -206,9 +236,21 @@ const ALIASES_BY_FOLDED_NAME: Record<string, string[]> = Object.fromEntries(
   Object.entries(DESTINATION_ALIASES).map(([name, places]) => [normalizeForGeo(name), places])
 );
 
-/** The places an alias names, in its order and as the city table reads them; none when it isn't one. */
+/**
+ * What a name typed names: an alias's places, or for a country's name in one of the site's languages ("Alemania",
+ * "Giappone") what its English name names, the places the alias list gives it or the country itself. None otherwise.
+ */
+function namedPlaces(input: string): string[] {
+  const own = ALIASES_BY_FOLDED_NAME[normalizeForGeo(input)];
+  if (own) return own;
+  const country = codeToCountryName[countryCode(input) ?? ""];
+  if (!country) return [];
+  return ALIASES_BY_FOLDED_NAME[normalizeForGeo(country)] ?? [country];
+}
+
+/** The places a name typed names, in its order and as the city table reads them; none when it names none. */
 function aliasedPlaces(input: string): string[] {
-  return (ALIASES_BY_FOLDED_NAME[normalizeForGeo(input)] ?? []).map(normalizeForGeo);
+  return namedPlaces(input).map(normalizeForGeo);
 }
 
 /** Whether a name is a place an alias names: that name, or that name and more ("Washington DC", "Washington, D.C."). */
@@ -225,9 +267,9 @@ const COUNTRY_NAMES = new Set(Object.keys(countryToCode).map(normalizeForGeo));
  */
 function expandSearchWithAliases(input: string): string[] {
   const normalized = input.toLowerCase().trim();
-  const aliases = ALIASES_BY_FOLDED_NAME[normalizeForGeo(normalized)];
+  const aliases = namedPlaces(normalized);
 
-  if (aliases) {
+  if (aliases.length > 0) {
     // Return ONLY the resolved city names — NOT the raw alias term.
     // Keeping the raw term caused false country matches: "roma" (→ Rome)
     // also matched country.ilike.%roma% → "Romania", so Bucharest surfaced
@@ -503,7 +545,12 @@ export async function POST(request: NextRequest) {
           predictions.push(found);
         }
       }
-      const first = new Set(aliased.flatMap((place) => predictions.filter((p) => isNamed(p.mainText, place))));
+      // The places it names by their names, then the rest of a country it names: "usa" is New York City and Los Angeles,
+      // then the United States' other places; "Grecia" Greece's places, then Greece in New York.
+      const first = new Set([
+        ...aliased.filter((place) => !COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => isNamed(p.mainText, place))),
+        ...aliased.filter((place) => COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => normalizeForGeo(p.secondaryText) === place)),
+      ]);
       predictions.splice(0, predictions.length, ...first, ...predictions.filter((p) => !first.has(p)));
       if (predictions.length > limit) predictions.length = limit;
     }
