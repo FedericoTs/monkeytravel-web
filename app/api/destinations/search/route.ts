@@ -200,12 +200,32 @@ const DESTINATION_ALIASES: Record<string, string[]> = {
   "estocolmo": ["Stockholm"],
 };
 
+// The alias list read the way the city table reads names, so "pekin" finds "pekín" and "napoles" "nápoles". Names that
+// fold to the same letters name the same place ("genova", "génova").
+const ALIASES_BY_FOLDED_NAME: Record<string, string[]> = Object.fromEntries(
+  Object.entries(DESTINATION_ALIASES).map(([name, places]) => [normalizeForGeo(name), places])
+);
+
+/** The places an alias names, in its order and as the city table reads them; none when it isn't one. */
+function aliasedPlaces(input: string): string[] {
+  return (ALIASES_BY_FOLDED_NAME[normalizeForGeo(input)] ?? []).map(normalizeForGeo);
+}
+
+/** Whether a name is a place an alias names: that name, or that name and more ("Washington DC", "Washington, D.C."). */
+function isNamed(name: string, place: string): boolean {
+  const folded = normalizeForGeo(name);
+  return folded === place || (folded.startsWith(place) && /^[\s,.(-]/.test(folded.slice(place.length)));
+}
+
+// Country names an alias can give ("uk" names the United Kingdom): no place to look up by name.
+const COUNTRY_NAMES = new Set(Object.keys(countryToCode).map(normalizeForGeo));
+
 /**
  * Expand search term with aliases
  */
 function expandSearchWithAliases(input: string): string[] {
   const normalized = input.toLowerCase().trim();
-  const aliases = DESTINATION_ALIASES[normalized];
+  const aliases = ALIASES_BY_FOLDED_NAME[normalizeForGeo(normalized)];
 
   if (aliases) {
     // Return ONLY the resolved city names — NOT the raw alias term.
@@ -236,6 +256,16 @@ export interface LocalDestinationPrediction {
 
 type CuratedPlace = { id: string; name: string; country: string; latitude: number | null; longitude: number | null };
 
+type GeoCity = {
+  id: number;
+  name: string;
+  ascii_name?: string | null;
+  country_code: string;
+  latitude: number | null;
+  longitude: number | null;
+  population?: number | null;
+};
+
 /**
  * The smallest city from the city table that goes first for having the very name typed. Towns named like a country
  * or a region people type ("Mexico", "Holland", "Cornwall") are smaller than this.
@@ -264,6 +294,40 @@ function toPrediction(dest: CuratedPlace): LocalDestinationPrediction {
         : undefined,
     source: "local" as const,
   };
+}
+
+function geoPrediction(g: GeoCity): LocalDestinationPrediction {
+  const countryName = codeToCountryName[g.country_code] || g.country_code;
+  return {
+    placeId: `geo_${g.id}`,
+    mainText: g.name,
+    secondaryText: countryName,
+    fullText: `${g.name}, ${countryName}`,
+    countryCode: g.country_code,
+    flag: flagEmoji(g.country_code),
+    types: ["(cities)"],
+    coordinates:
+      g.latitude != null && g.longitude != null
+        ? { latitude: g.latitude, longitude: g.longitude }
+        : undefined,
+    source: "local" as const,
+  };
+}
+
+/** The biggest city the city table has by a place's own name, or null. */
+async function cityNamed(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  place: string
+): Promise<LocalDestinationPrediction | null> {
+  try {
+    const { data, error } = await supabase.rpc("search_geo_cities", { q: place, lim: 3 });
+    if (error || !Array.isArray(data)) return null;
+    const city = (data as GeoCity[]).find((g) => isNamed(g.name, place));
+    return city ? geoPrediction(city) : null;
+  } catch (e) {
+    console.warn("[Destinations Search] geo_cities lookup failed:", e instanceof Error ? e.message : e);
+    return null;
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -302,8 +366,16 @@ export async function POST(request: NextRequest) {
       return errors.internal("Failed to search destinations", "Destinations Search");
     }
 
+    // The places an alias names ("florencia" is Florence), as the city table reads them.
+    const aliased = aliasedPlaces(searchTerm);
+    // An alias names what was meant: a curated place found only because its name holds the letters of one it names
+    // ("France" names Nice, and Venice holds "nice") is left out.
+    const curatedRows = aliased.length
+      ? (destinations || []).filter((d) => aliased.some((place) => isNamed(d.name, place) || normalizeForGeo(d.country) === place))
+      : destinations || [];
+
     // Transform to PlacePrediction format
-    const predictions: LocalDestinationPrediction[] = (destinations || []).map(toPrediction);
+    const predictions: LocalDestinationPrediction[] = curatedRows.map(toPrediction);
 
     // Sort by relevance: exact name matches first, then starts-with, then contains
     predictions.sort((a, b) => {
@@ -357,38 +429,17 @@ export async function POST(request: NextRequest) {
             console.warn("[Destinations Search] geo_cities RPC error:", geoErr.message);
           } else if (Array.isArray(geo)) {
             const seen = new Set(predictions.map(placeKey));
-            for (const g of geo as Array<{
-              id: number;
-              name: string;
-              ascii_name?: string | null;
-              country_code: string;
-              latitude: number | null;
-              longitude: number | null;
-              population?: number | null;
-            }>) {
+            for (const g of geo as GeoCity[]) {
               if (predictions.length >= limit) break;
-              const countryName = codeToCountryName[g.country_code] || g.country_code;
-              const key = `${g.name.toLowerCase()}|${countryName.toLowerCase()}`;
+              const place = geoPrediction(g);
+              const key = placeKey(place);
               if (seen.has(key)) continue;
               seen.add(key);
-              cityPopulation.set(`geo_${g.id}`, g.population ?? 0);
+              cityPopulation.set(place.placeId, g.population ?? 0);
               const own = [g.name, g.ascii_name ?? ""].map(normalizeForGeo);
-              if (!own.some((n) => n.includes(nq))) byOtherName.add(`geo_${g.id}`);
+              if (!own.some((n) => n.includes(nq))) byOtherName.add(place.placeId);
               else if ((g.population ?? 0) >= EXACT_NAME_MIN_POPULATION && own.some((n) => n.startsWith(nq))) placeTyped = true;
-              predictions.push({
-                placeId: `geo_${g.id}`,
-                mainText: g.name,
-                secondaryText: countryName,
-                fullText: `${g.name}, ${countryName}`,
-                countryCode: g.country_code,
-                flag: flagEmoji(g.country_code),
-                types: ["(cities)"],
-                coordinates:
-                  g.latitude != null && g.longitude != null
-                    ? { latitude: g.latitude, longitude: g.longitude }
-                    : undefined,
-                source: "local" as const,
-              });
+              predictions.push(place);
             }
           }
         } catch (e) {
@@ -425,7 +476,7 @@ export async function POST(request: NextRequest) {
     // similar letters.
     const nothingCurated = !destinations?.length;
     const namedExactly = predictions.some((p) => normalizeForGeo(p.mainText) === normalizeForGeo(searchTerm));
-    if (nothingCurated && !namedExactly && searchTerm.length >= 5) {
+    if (aliased.length === 0 && nothingCurated && !namedExactly && searchTerm.length >= 5) {
       const { data: curated } = logReadError(
         "destinations search: curated list",
         await supabase
@@ -438,6 +489,23 @@ export async function POST(request: NextRequest) {
       const others = predictions.filter((p) => !kept.has(placeKey(p)));
       predictions.splice(0, predictions.length, ...close, ...others);
       predictions.length = Math.min(predictions.length, limit);
+    }
+
+    // A place an alias names goes first, in the alias's order: "Florencia" is Florence before Florencia in Colombia, and
+    // "Genova" Genoa before Génova there. One that neither search found is looked up by its own name: "Mosca" found
+    // towns that start with it before Moscow, and nothing curated is called Nice or Lyon.
+    if (aliased.length > 0) {
+      const missing = aliased.filter((place) => !COUNTRY_NAMES.has(place) && !predictions.some((p) => isNamed(p.mainText, place)));
+      const seen = new Set(predictions.map(placeKey));
+      for (const found of await Promise.all(missing.map((place) => cityNamed(supabase, place)))) {
+        if (found && !seen.has(placeKey(found))) {
+          seen.add(placeKey(found));
+          predictions.push(found);
+        }
+      }
+      const first = new Set(aliased.flatMap((place) => predictions.filter((p) => isNamed(p.mainText, place))));
+      predictions.splice(0, predictions.length, ...first, ...predictions.filter((p) => !first.has(p)));
+      if (predictions.length > limit) predictions.length = limit;
     }
 
     // FALLBACK PATH — when both the curated DB and geo_cities have nothing,
