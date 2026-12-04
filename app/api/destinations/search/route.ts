@@ -228,6 +228,71 @@ const DESTINATION_ALIASES: Record<string, string[]> = {
   "irlanda del norte": ["Belfast"],
   "irlanda del nord": ["Belfast"],
   "irlanda do norte": ["Belfast"],
+
+  // Countries with no curated place: the places a trip there is planned for, each looked up in that country by its own
+  // name. Armenia names Yerevan alone, so Armenia in Colombia, a destination itself, comes right after it.
+  "albania": ["Tirana", "Sarandë", "Berat"],
+  "algeria": ["Algiers", "Oran", "Constantine"],
+  "andorra": ["Andorra la Vella"],
+  "angola": ["Luanda"],
+  "armenia": ["Yerevan"],
+  "azerbaijan": ["Baku", "Ganja"],
+  "bahamas": ["Nassau", "Freeport"],
+  "bahrain": ["Manama"],
+  "bangladesh": ["Dhaka", "Chattogram", "Sylhet"],
+  "barbados": ["Bridgetown"],
+  "belarus": ["Minsk", "Brest", "Hrodna"],
+  "belize": ["Belize City", "San Ignacio"],
+  "benin": ["Cotonou", "Porto-Novo", "Ouidah"],
+  "bhutan": ["Thimphu", "Paro", "Punākha"],
+  "bosnia and herzegovina": ["Sarajevo", "Mostar", "Banja Luka"],
+  "bosnia": ["Sarajevo", "Mostar", "Banja Luka"],
+  "botswana": ["Maun", "Kasane", "Gaborone"],
+  "brunei": ["Bandar Seri Begawan"],
+  "cameroon": ["Douala", "Yaoundé"],
+  "cape verde": ["Praia", "Mindelo"],
+  "cyprus": ["Paphos", "Limassol", "Larnaca"],
+  "dominican republic": ["Punta Cana", "Santo Domingo", "Puerto Plata"],
+  "el salvador": ["San Salvador", "Santa Ana"],
+  "ethiopia": ["Addis Ababa", "Lalibela", "Gonder"],
+  "ghana": ["Accra", "Kumasi", "Cape Coast"],
+  "guatemala": ["Antigua Guatemala", "Guatemala City", "Flores"],
+  "haiti": ["Port-au-Prince", "Cap-Haïtien"],
+  "honduras": ["San Pedro Sula", "Tegucigalpa", "La Ceiba"],
+  "iran": ["Tehran", "Isfahan", "Shiraz"],
+  "iraq": ["Baghdad", "Erbil"],
+  "jamaica": ["Montego Bay", "Negril", "Ocho Rios", "Kingston"],
+  "kazakhstan": ["Almaty", "Astana"],
+  "kuwait": ["Kuwait City"],
+  "kyrgyzstan": ["Bishkek", "Karakol", "Osh"],
+  "lebanon": ["Beirut", "Byblos", "Tripoli"],
+  "maldives": ["Male"],
+  "malta": ["Valletta", "Sliema"],
+  "moldova": ["Chisinau"],
+  "mongolia": ["Ulan Bator"],
+  "montenegro": ["Kotor", "Budva", "Podgorica"],
+  "myanmar": ["Yangon", "Mandalay"],
+  "namibia": ["Windhoek", "Swakopmund", "Walvis Bay"],
+  "nicaragua": ["Granada", "León", "Managua"],
+  "nigeria": ["Lagos", "Abuja"],
+  "north korea": ["Pyongyang"],
+  "pakistan": ["Lahore", "Islamabad", "Karachi"],
+  "paraguay": ["Asunción", "Encarnación"],
+  "russia": ["Moscow", "Saint Petersburg", "Kazan"],
+  "rwanda": ["Kigali", "Musanze", "Gisenyi"],
+  "saudi arabia": ["Riyadh", "Jeddah"],
+  "senegal": ["Dakar", "Saint-Louis"],
+  "slovakia": ["Bratislava", "Košice"],
+  "syria": ["Damascus", "Aleppo"],
+  "tajikistan": ["Dushanbe"],
+  "tunisia": ["Tunis", "Sousse", "Hammamet"],
+  "turkmenistan": ["Ashgabat"],
+  "uganda": ["Kampala", "Entebbe", "Jinja"],
+  "ukraine": ["Kyiv", "Lviv", "Odesa"],
+  "uzbekistan": ["Samarkand", "Bukhara", "Tashkent"],
+  "venezuela": ["Caracas", "Mérida"],
+  "yemen": ["Sanaa", "Aden"],
+  "zambia": ["Livingstone", "Lusaka"],
 };
 
 // The alias list read the way the city table reads names, so "pekin" finds "pekín" and "napoles" "nápoles". Names that
@@ -356,15 +421,21 @@ function geoPrediction(g: GeoCity): LocalDestinationPrediction {
   };
 }
 
-/** The biggest city the city table has by a place's own name, or null. */
+/**
+ * The biggest city the city table has by a place's own name ("Washington, D.C."), or null. Given a country, the one in
+ * that country named just that ("Santo Domingo", not "Santo Domingo Este" there): a bigger namesake elsewhere can come
+ * first (Kingston in Jamaica is fifth), so more rows are read.
+ */
 async function cityNamed(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  place: string
+  place: string,
+  country: string | null
 ): Promise<LocalDestinationPrediction | null> {
   try {
-    const { data, error } = await supabase.rpc("search_geo_cities", { q: place, lim: 3 });
+    const { data, error } = await supabase.rpc("search_geo_cities", { q: place, lim: country ? 12 : 3 });
     if (error || !Array.isArray(data)) return null;
-    const city = (data as GeoCity[]).find((g) => isNamed(g.name, place));
+    const rows = (data as GeoCity[]).filter((g) => !country || g.country_code === country);
+    const city = (country && rows.find((g) => normalizeForGeo(g.name) === place)) || rows.find((g) => isNamed(g.name, place));
     return city ? geoPrediction(city) : null;
   } catch (e) {
     console.warn("[Destinations Search] geo_cities lookup failed:", e instanceof Error ? e.message : e);
@@ -410,10 +481,16 @@ export async function POST(request: NextRequest) {
 
     // The places an alias names ("florencia" is Florence), as the city table reads them.
     const aliased = aliasedPlaces(searchTerm);
+    // The country typed, if one was ("Chipre" is Cyprus): the places named for it are its own, so "Nicaragua" is Granada
+    // there, not the curated Granada in Spain.
+    const countryTyped = countryCode(searchTerm);
+    const inCountryTyped = (code: string | null) => !countryTyped || code === countryTyped;
     // An alias names what was meant: a curated place found only because its name holds the letters of one it names
     // ("France" names Nice, and Venice holds "nice") is left out.
     const curatedRows = aliased.length
-      ? (destinations || []).filter((d) => aliased.some((place) => isNamed(d.name, place) || normalizeForGeo(d.country) === place))
+      ? (destinations || []).filter((d) =>
+          aliased.some((place) => (isNamed(d.name, place) && inCountryTyped(getCountryCode(d.country))) || normalizeForGeo(d.country) === place)
+        )
       : destinations || [];
 
     // Transform to PlacePrediction format
@@ -537,9 +614,10 @@ export async function POST(request: NextRequest) {
     // "Genova" Genoa before Génova there. One that neither search found is looked up by its own name: "Mosca" found
     // towns that start with it before Moscow, and nothing curated is called Nice or Lyon.
     if (aliased.length > 0) {
-      const missing = aliased.filter((place) => !COUNTRY_NAMES.has(place) && !predictions.some((p) => isNamed(p.mainText, place)));
+      const namedHere = (p: LocalDestinationPrediction, place: string) => isNamed(p.mainText, place) && inCountryTyped(p.countryCode);
+      const missing = aliased.filter((place) => !COUNTRY_NAMES.has(place) && !predictions.some((p) => namedHere(p, place)));
       const seen = new Set(predictions.map(placeKey));
-      for (const found of await Promise.all(missing.map((place) => cityNamed(supabase, place)))) {
+      for (const found of await Promise.all(missing.map((place) => cityNamed(supabase, place, countryTyped)))) {
         if (found && !seen.has(placeKey(found))) {
           seen.add(placeKey(found));
           predictions.push(found);
@@ -548,10 +626,13 @@ export async function POST(request: NextRequest) {
       // The places it names by their names, then the rest of a country it names: "usa" is New York City and Los Angeles,
       // then the United States' other places; "Grecia" Greece's places, then Greece in New York.
       const first = new Set([
-        ...aliased.filter((place) => !COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => isNamed(p.mainText, place))),
+        ...aliased.filter((place) => !COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => namedHere(p, place))),
         ...aliased.filter((place) => COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => normalizeForGeo(p.secondaryText) === place)),
       ]);
-      predictions.splice(0, predictions.length, ...first, ...predictions.filter((p) => !first.has(p)));
+      // What it names was found, so a place found only by another of its names is left out, as beside a place typed by
+      // its own name: "Malta" would list towns in Scotland after Valletta.
+      const rest = predictions.filter((p) => !first.has(p) && !(first.size > 0 && byOtherName.has(p.placeId)));
+      predictions.splice(0, predictions.length, ...first, ...rest);
       if (predictions.length > limit) predictions.length = limit;
     }
 
