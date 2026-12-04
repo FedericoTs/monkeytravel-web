@@ -36,6 +36,24 @@ export const PLANNER_PAGE_LINKS = {
 } as const;
 
 /**
+ * A country page's place, named in each page language: the planner greets them with the place as the link gives it
+ * ("Pianifichiamo Giappone", not "Japan" on an Italian page). Languages not listed get the English name.
+ */
+const LINK_PLACE_NAMES: Partial<Record<keyof typeof PLANNER_PAGE_LINKS, Record<string, string>>> = {
+  "/japan-trip-planner": { en: "Japan", es: "Japón", it: "Giappone", pt: "Japão" },
+};
+
+/** A planner page's button link for the page's language: the link itself, with a country page's place in that language. */
+export function plannerPageLink(path: keyof typeof PLANNER_PAGE_LINKS, locale: string): string {
+  const link = PLANNER_PAGE_LINKS[path];
+  const names = LINK_PLACE_NAMES[path];
+  if (!names) return link;
+  const url = new URL(link, "https://monkeytravel.app");
+  url.searchParams.set("destination", names[locale] ?? names.en);
+  return `${url.pathname}${url.search}`;
+}
+
+/**
  * Planner pages the footer leaves out. The free-planner and itinerary pages ask for the home page's own searches,
  * and a link from every page under those words tells Google another page is the site's answer to them. A new page
  * joins the footer in a change of its own: a link added to every page of the site is read apart from the page
