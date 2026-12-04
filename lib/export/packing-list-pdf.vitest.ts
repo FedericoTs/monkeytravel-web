@@ -23,6 +23,15 @@ const list = (over: Partial<PackingListExport> = {}): PackingListExport => ({
 // Each page's drawing, in page order: the text sits in it as "(line) Tj".
 const pages = (doc: jsPDF): string[] => [...doc.output().matchAll(/stream\r?\n([\s\S]*?)endstream/g)].map((m) => m[1]);
 const pageOf = (doc: jsPDF, line: string): number => pages(doc).findIndex((page) => page.includes(`(${line})`));
+// Every line's baseline, page by page, in points up from the page's foot: jsPDF writes "<leading> TL",
+// "x y Td" and "(line) Tj" for a block's first line, then "T* (line) Tj" one leading lower for each next one.
+const baselines = (doc: jsPDF) =>
+  pages(doc).map((page) =>
+    [...page.matchAll(/([\d.]+) TL[\s\S]*?[\d.]+ ([\d.]+) Td([\s\S]*?)ET/g)].flatMap(([, leading, y, ops]) =>
+      [...ops.matchAll(/\((.*?)\) Tj/g)].map(([, text], i) => ({ text, y: Number(y) - i * Number(leading) })),
+    ),
+  );
+const MM = 1 / 0.3528;
 
 describe("pdfSafe", () => {
   it("keeps the accents of the page's languages", () => {
@@ -164,6 +173,19 @@ describe("packingListPdf", () => {
       const items = Array.from({ length: count }, (_, i) => ({ name: `Cosa ${i + 1}`, note: `Nota ${i + 1}` }));
       const doc = packingListPdf(list({ categories: [{ label: "Altro", items }] }));
       for (let i = 1; i <= count; i++) expect(pageOf(doc, `Nota ${i}`), `item ${i} of ${count}`).toBe(pageOf(doc, `Cosa ${i}`));
+    }
+  });
+
+  it("keeps every item, long notes and all, clear of the line at the foot of the page", () => {
+    for (let count = 15; count <= 40; count++) {
+      const long = "una nota che va avanti per tre righe intere. ".repeat(6);
+      const items = Array.from({ length: count }, (_, i) => ({ name: `Cosa ${i + 1}`, note: `Nota ${i + 1}: ${long}` }));
+      for (const lines of baselines(packingListPdf(list({ categories: [{ label: "Altro", items }] })))) {
+        const foot = lines.find((line) => line.text.startsWith("Crea la tua lista"));
+        expect(foot, `${count} items: a page without its foot line`).toBeDefined();
+        for (const line of lines.filter((l) => l !== foot && !/^\d+\/\d+$/.test(l.text)))
+          expect(line.y - foot!.y, `${count} items: "${line.text.slice(0, 24)}"`).toBeGreaterThan(8 * MM);
+      }
     }
   });
 });
