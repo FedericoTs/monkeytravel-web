@@ -294,6 +294,14 @@ export function wizardNothingKeptReply(language: string | undefined): string {
 }
 
 /**
+ * The planner assistant's reply when it was told children are coming and still changed nothing: the planner's own
+ * "Who's coming?" choice plans the days for them, or one change at a time here.
+ */
+export function wizardChildrenReply(language: string | undefined): string {
+  return note(language, "wizardChildren");
+}
+
+/**
  * The trip page's reply to an ask about how they get between stops (getting-around.ts) whose answer claimed a change
  * or a memory: the plan doesn't hold it; the page's "Getting around" switch does, and its owner can turn it.
  */
