@@ -171,6 +171,11 @@ const SPEEDS: Record<KnownHop["mode"], [number, number]> = {
   car: [8, 110],
   ferry: [5, 80],
 };
+/**
+ * Where trains aren't the usual way between nearby cities, a train can be a hill line that winds for hours over a
+ * short straight line (Kandy to Ella: about six and a half hours for 66 km), so it is taken down to this.
+ */
+const SLOWEST_HILL_TRAIN = 5;
 /** No flight between places closer than this. */
 const SHORTEST_FLIGHT_KM = 100;
 /**
@@ -194,7 +199,8 @@ function fromAnswer(hop: KnownHop | undefined, from: LatLng | null, to: LatLng |
   if (km !== undefined) {
     const speed = km / (hop.minutes / 60);
     const [slowest, fastest] = SPEEDS[hop.mode];
-    if (speed < slowest || speed > fastest) return null;
+    const hillLine = hop.mode === "train" && !(inRailRegion(from!) && inRailRegion(to!));
+    if (speed < (hillLine ? SLOWEST_HILL_TRAIN : slowest) || speed > fastest) return null;
     if (hop.mode === "train" && !railJoins(from!, to!)) return null;
     if (hop.mode === "flight" && km < SHORTEST_FLIGHT_KM) return null;
     // A drive stays as answered: a road trip keeps its road.
