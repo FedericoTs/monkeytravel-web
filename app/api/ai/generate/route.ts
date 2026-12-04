@@ -35,6 +35,7 @@ import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
+import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
@@ -348,6 +349,10 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     itinerary = { ...itinerary, days: atHour.days };
     const gaps = withGapsFilled(itinerary.days, gapsWanted, gapsAsked.answer);
     itinerary = { ...itinerary, days: gaps.days };
+    // A stop the plan put in for the sunset, at the sunset of its own day and pin (lib/ai/sun-stops.ts), once the
+    // day's other stops have their places.
+    const sunStops = atTheSunset(itinerary.days, params.destination);
+    itinerary = { ...itinerary, days: sunStops.days };
 
     // Assign activity images server-side (prevents a client race), cached
     // plans included: ZERO Google here. Every activity still gets an image — a
@@ -462,6 +467,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
         // Full days below their pace with three hours free, and how many got a place.
         ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
+        // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
+        ...sunStopsLog(sunStops),
         // Stops on a day they're shut before and after the closing step, as the stream logs them.
         ...(closing && closing.asked > 0
           ? {
