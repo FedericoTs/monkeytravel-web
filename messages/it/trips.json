@@ -909,7 +909,7 @@
       "low": "Bassa stagione"
     },
     "expectedWeather": "Meteo previsto",
-    "liveData": "Dati in tempo reale",
+    "pastYearData": "Dati del {year}",
     "rainyDays": "~{count, plural, one {# giorno di pioggia previsto} other {# giorni di pioggia previsti}}",
     "holidaysAndEvents": "Festività ed eventi",
     "weatherFallback": {

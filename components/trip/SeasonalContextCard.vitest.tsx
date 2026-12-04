@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,7 +6,9 @@ import { WEATHER_WORDS } from "@/lib/weather/conditions";
 import { HOLIDAYS_BY_MONTH } from "@/lib/seasonal";
 
 vi.mock("next-intl", () => ({
-  useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
+  // The key, and the values it was given when there are any.
+  useTranslations: (namespace: string) => (key: string, values?: Record<string, unknown>) =>
+    values ? `${namespace}.${key} ${JSON.stringify(values)}` : `${namespace}.${key}`,
   useLocale: () => "en",
 }));
 vi.mock("@/lib/locale", () => ({
@@ -110,5 +112,54 @@ describe("the weather's words", () => {
     const { container } = card();
     expect(container.textContent).toContain("trips.seasonalContext.weatherFallback.");
     expect(container.textContent).not.toContain("weatherWords");
+  });
+});
+
+/**
+ * The weather the card shows is what the trip's dates were like in a past year (the endpoint reads an archive), not a
+ * forecast: the card says which year, and never calls it live.
+ */
+describe("the weather's year", () => {
+  const lisbon = { latitude: 38.7223, longitude: -9.1393 };
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-04T12:00:00Z"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          weather: { temperature: { min: 7, max: 15, avg: 11 }, precipitation: { totalMm: 40, rainyDays: 3 }, conditions: WEATHER_WORDS.mild, humidity: 80, icon: "*" },
+        }),
+      ),
+    );
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const shown = async (startDate: string, endDate: string) => {
+    const { container } = render(<SeasonalContextCard destination="Lisbon, Portugal" startDate={startDate} endDate={endDate} coordinates={lisbon} />);
+    await screen.findByText("trips.seasonalContext.weatherWords.mild", {}, { timeout: 3000 });
+    return container.textContent ?? "";
+  };
+
+  it("names the year the dates' weather was recorded in, and never says live", async () => {
+    const text = await shown("2026-12-25", "2026-12-27");
+    expect(text).toContain('trips.seasonalContext.pastYearData {"year":"2025"}');
+    expect(text).not.toContain("liveData");
+  });
+
+  it("goes back two years for a trip more than a year ahead, as the archive does", async () => {
+    expect(await shown("2027-12-20", "2027-12-23")).toContain('trips.seasonalContext.pastYearData {"year":"2025"}');
+  });
+
+  it("names both years for dates across New Year", async () => {
+    expect(await shown("2026-12-30", "2027-01-02")).toContain('trips.seasonalContext.pastYearData {"year":"2025–26"}');
+  });
+
+  it.each(["en", "es", "it", "pt"])("has words in %s that carry the year, and none that say live", (locale) => {
+    const words = JSON.parse(readFileSync(join(process.cwd(), "messages", locale, "trips.json"), "utf8")).seasonalContext;
+    expect(words.pastYearData).toContain("{year}");
+    expect(words.pastYearData).not.toMatch(/live|vivo|tempo reale/i);
+    expect(words.liveData).toBeUndefined();
   });
 });
