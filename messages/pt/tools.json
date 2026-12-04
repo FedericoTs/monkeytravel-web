@@ -150,5 +150,73 @@
     "loadingResult": "Verificando...",
     "noResultTitle": "Ainda não temos dados para essa combinação",
     "noResultSubtitle": "Tente outro passaporte ou destino, ou consulte o site oficial da embaixada."
+  },
+  "packingGuide": {
+    "howTitle": "Como funciona o gerador de lista de bagagem",
+    "steps": {
+      "where": {
+        "title": "Diga para onde e quando você vai",
+        "body": "Digite o destino e escolha as datas. A lista segue o clima que costuma fazer lá nessa época do ano, então uma semana de praia em Bali e um fim de semana de inverno em Oslo geram listas bem diferentes."
+      },
+      "trip": {
+        "title": "Escolha o tipo de viagem e o que você vai fazer",
+        "body": "Cidade, praia, aventura, trabalho, bem-estar ou mista, mais tudo o que você tiver em mente, de trilhas e esqui a alta gastronomia ou viajar com crianças. Cada escolha acrescenta o que for preciso."
+      },
+      "pack": {
+        "title": "Arrume a mala com a sua lista",
+        "body": "Tudo vem agrupado em documentos, roupas, higiene pessoal, eletrônicos, equipamentos de atividades, saúde e outros, com o essencial marcado e uma nota curta sobre o clima de costume e as tomadas do lugar. Marque os itens enquanto arruma a mala e depois baixe o PDF para imprimir ou compartilhe a lista com quem vai viajar com você."
+      }
+    },
+    "climatesTitle": "Bagagem para climas diferentes",
+    "climatesIntro": "O clima do destino muda a lista mais do que qualquer outra coisa. O que cada um pede:",
+    "climates": {
+      "hot": {
+        "title": "Calor e umidade",
+        "body": "Roupas leves e respiráveis de linho, algodão ou tecido de secagem rápida, chapéu, protetor solar de fator alto e repelente. Você vai trocar de roupa mais vezes do que em casa, então leve mais camisetas do que dias ou programe uma lavagem."
+      },
+      "cold": {
+        "title": "Frio",
+        "body": "Camadas aquecem mais do que um casaco pesado: uma camada térmica, uma camada intermediária quente e uma jaqueta corta-vento e impermeável, além de gorro, luvas, meias grossas e protetor labial."
+      },
+      "rain": {
+        "title": "Temporada de chuvas",
+        "body": "Uma capa de chuva dobrável, calçados que secam de um dia para o outro e uma bolsa estanque ou saquinho com zíper para o celular e os documentos. O guarda-chuva ajuda na cidade, não num litoral com vento."
+      },
+      "dry": {
+        "title": "Deserto e altitude",
+        "body": "Sol forte de dia e noites frias: protetor solar, óculos de sol, uma camada quente para a noite, hidratante para o ar seco e uma garrafa que você possa encher de novo."
+      },
+      "mixed": {
+        "title": "Vários climas na mesma viagem",
+        "body": "Arrume a mala para a parada mais fria e para a mais quente, com camadas que sirvam nas duas. Cada lista é para um destino, então faça uma para cada parada e leve só uma vez o que se repete."
+      }
+    },
+    "faqTitle": "Perguntas sobre o gerador de lista de bagagem",
+    "faq": {
+      "free": {
+        "q": "É grátis?",
+        "a": "Sim, e você não precisa de conta. Se fizer muitas listas em uma hora, ele pede que você se cadastre, o que também é grátis."
+      },
+      "forecast": {
+        "q": "Ele usa a previsão do tempo?",
+        "a": "Não. Ele se baseia no clima que costuma fazer no seu destino nessas datas, então confira a previsão alguns dias antes de viajar."
+      },
+      "plugs": {
+        "q": "De qual adaptador de tomada eu preciso?",
+        "a": "A nota no topo da sua lista costuma indicar o tipo de tomada e a voltagem do destino. Confira com os seus carregadores antes de comprar um adaptador."
+      },
+      "stops": {
+        "q": "Posso fazer uma só lista para uma viagem com várias paradas?",
+        "a": "Cada lista é para um destino. Para uma viagem com várias paradas, faça uma para cada uma, ou uma para a parada mais fria e outra para a mais quente."
+      },
+      "save": {
+        "q": "Posso salvar a minha lista?",
+        "a": "A página não salva a lista, então antes de sair use “Baixar o PDF” para imprimir ou ter no celular, ou “Compartilhar esta lista” para enviar como texto."
+      },
+      "plan": {
+        "q": "Ele também planeja o resto da viagem?",
+        "a": "Sim. Abaixo da lista, “Agora planeje a viagem completa” abre o planejador com o seu destino já preenchido e planeja a sua viagem dia a dia, de graça."
+      }
+    }
   }
 }
