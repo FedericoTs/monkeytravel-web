@@ -1945,6 +1945,7 @@ export default function NewTripPage({
               onAskAssistant={askAssistant}
               phoneRows={phoneRows}
               afterFirstDay={phoneRows ? <div>{assistantPanel}</div> : undefined}
+              party={{ tripIntent: isChosenTripIntent(tripIntent) ? tripIntent : undefined, childrenAges }}
             />
 
           <AiDisclaimer title={t("wizard.result.aiVerifiedTitle")} className="mt-10">

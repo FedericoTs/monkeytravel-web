@@ -42,6 +42,8 @@ import { dayTimeline } from "@/lib/proposals/timeline";
 import DestinationHero from "@/components/DestinationHero";
 import ShareButton from "@/components/trip/ShareButton";
 import { BookingPanel, EnhancedBookingPanel, PostConfirmationBanner } from "@/components/booking";
+import TripBookingCards from "@/components/booking/TripBookingCards";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
 import { useFlag } from "@/lib/posthog/hooks";
 import { FLAG_ENHANCED_BOOKING } from "@/lib/posthog/flags";
 import TripEditControls from "@/components/trip/TripEditControls";
@@ -1317,6 +1319,17 @@ export default function TripDetailClient({
               className="mb-8"
             />
           ))}
+
+        {BOOKING_CARDS_ON.trip && (
+          <TripBookingCards
+            days={displayItinerary}
+            destination={destination}
+            tripIntent={trip.meta?.trip_intent}
+            childrenAges={trip.meta?.children_ages}
+            surface="trip"
+            tripId={trip.id}
+          />
+        )}
 
         {todayView}
 

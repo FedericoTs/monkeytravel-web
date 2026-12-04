@@ -962,5 +962,24 @@
     "body": "Potrebbe essere stato eliminato, oppure non è ancora stato condiviso con questo account. Se qualcuno ti ha mandato il link, chiedigli di invitarti con il pulsante Condividi del viaggio.",
     "myTrips": "I miei viaggi",
     "planTrip": "Pianifica il tuo viaggio"
+  },
+  "bookingCards": {
+    "flights": "Voli",
+    "stays": "Dove dormire",
+    "out": "Andata",
+    "back": "Ritorno",
+    "to": "Per {city}",
+    "homeFrom": "Ritorno da {city}",
+    "nights": "{count, plural, one {# notte} other {# notti}}",
+    "adults": "{count, plural, one {# adulto} other {# adulti}}",
+    "children": "{count, plural, one {# bambino} other {# bambini}}",
+    "babies": "{count, plural, one {# neonato} other {# neonati}}",
+    "planTimes": "Il primo giorno inizia alle {start} e l'ultimo finisce alle {end}.",
+    "planStarts": "Il primo giorno inizia alle {start}.",
+    "planEnds": "L'ultimo giorno finisce alle {end}.",
+    "flightAria": "Cerca voli per {city} su {partner}, in una nuova scheda",
+    "flightHomeAria": "Cerca voli di ritorno da {city} su {partner}, in una nuova scheda",
+    "stayAria": "Cerca dove dormire a {city} su {partner}, in una nuova scheda",
+    "note": "Ogni pulsante apre la ricerca di quel sito con le tue date."
   }
 }
