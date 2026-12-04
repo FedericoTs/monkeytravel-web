@@ -1,9 +1,10 @@
 /**
  * What a trip's booking cards say, read from the plan itself: the flights there
  * and home, each city's nights, who is coming, and when the first day starts
- * and the last one ends. A flight or a stay already in the plan (a booking the
- * traveller added) gets no search. Pure, so the plan screen and a saved trip
- * show the same cards.
+ * and the last one ends. A flight or a stay the traveller fixed in the plan (one
+ * of their own plans, lib/ai/anchors-core.ts) gets no search; what the planner
+ * wrote itself is no booking. Pure, so the plan screen and a saved trip show the
+ * same cards.
  */
 import type { Activity, ItineraryDay } from "@/types";
 import type { ChildAgeBand, ChosenTripIntent } from "@/lib/wizard/answers";
@@ -31,12 +32,17 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FLIGHT_WORDS = /\b(flight|fly|flying|volo|vuelo|voo)\b/i;
 
-/** A flight the plan already holds: a flying transfer, or a booking added as a stop. */
-function isFlight(activity: Activity): boolean {
-  return activity.transport_mode === "flight" || (activity.type === "transport" && FLIGHT_WORDS.test(activity.name ?? ""));
+/**
+ * A flight the traveller holds: one of their own plans, a ride named for a
+ * flight. A "Flight to Lisbon" the planner wrote, or a ride it estimated (the
+ * only stops with a transport_mode), is not booked.
+ */
+function isOwnFlight(activity: Activity): boolean {
+  return Boolean(activity.locked || activity.anchor_id) && activity.type === "transport" && FLIGHT_WORDS.test(activity.name ?? "");
 }
 
-const holdsFlight = (day: ItineraryDay | undefined) => Boolean(day?.activities?.some(isFlight));
+const holdsFlight = (day: ItineraryDay | undefined) => Boolean(day?.activities?.some(isOwnFlight));
+/** A stay the traveller fixed: only their own plans are of type lodging; the planner writes accommodation. */
 const holdsStay = (day: ItineraryDay) => Boolean(day.activities?.some((activity) => activity.type === "lodging"));
 
 /** The plan's dated days, in order. */
@@ -54,9 +60,26 @@ const cityOf = (day: ItineraryDay, destination: string) => day.city?.trim() || d
 const sameCity = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /**
- * The flights: a round trip when the trip ends where it began, else the flight
- * to the first city and the flight home from the last. None for a flight the
- * plan already holds.
+ * Whether a route's last day ends with the way back to its first city, which
+ * the planner adds when the route ends far from where it began, as the flight
+ * home often leaves from there (lib/ai/transfer-legs.ts buildWayBack): a ride it
+ * estimated, leaving from the last city, its name ending with the first ("Train
+ * to Lisbon", "Treno per Lisbona"; not "Train to Venice" on a trip from Nice).
+ */
+function endsWithWayBack(last: ItineraryDay, lastCity: string, firstCity: string): boolean {
+  const toFirst = ` ${firstCity.toLowerCase()}`;
+  return (last.activities ?? []).some(
+    (activity) =>
+      Boolean(activity.transport_mode) &&
+      sameCity((activity.location ?? "").trim(), lastCity) &&
+      (activity.name ?? "").trim().toLowerCase().endsWith(toFirst),
+  );
+}
+
+/**
+ * The flights: a round trip when the trip ends where it began, or when the
+ * plan takes them back there at the end; else the flight to the first city and
+ * the flight home from the last. None for a flight the traveller holds.
  */
 export function flightLegs(days: ItineraryDay[], destination: string): FlightLeg[] {
   const dated = datedDays(days);
@@ -65,7 +88,7 @@ export function flightLegs(days: ItineraryDay[], destination: string): FlightLeg
   if (!first || !last) return [];
   const from = cityOf(first, destination);
   const to = cityOf(last, destination);
-  if (sameCity(from, to)) {
+  if (sameCity(from, to) || endsWithWayBack(last, to, from)) {
     return holdsFlight(first) || holdsFlight(last) ? [] : [{ kind: "round", city: from, date: first.date, back: last.date }];
   }
   return [
