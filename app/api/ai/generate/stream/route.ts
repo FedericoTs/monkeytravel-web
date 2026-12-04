@@ -46,6 +46,7 @@ import { withDayTripRides } from "@/lib/ai/day-trips";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
+import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
@@ -507,6 +508,10 @@ export async function POST(request: NextRequest) {
         leaving: !!params.departure && params.departure.date === params.endDate,
       });
       finalItinerary = { ...finalItinerary, days: dayTrips.days };
+      // 5c. A stop the plan put in for the sunset, at the sunset of its own day and pin (lib/ai/sun-stops.ts), once
+      //     the day's other stops have their places.
+      const sunStops = atTheSunset(finalItinerary.days, params.destination);
+      finalItinerary = { ...finalItinerary, days: sunStops.days };
       if (!cacheHit) {
         try {
           // Zero Google at generation: Wikimedia photos and type-relevant stock
@@ -663,6 +668,8 @@ export async function POST(request: NextRequest) {
                 ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
                 // Day trips far from the base with no ride, and how many got a way there and back.
                 ...(dayTrips.found > 0 ? { day_trips: { found: dayTrips.found, added: dayTrips.added } } : {}),
+                // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
+                ...sunStopsLog(sunStops),
                 ...(generationId ? { generation_id: generationId } : {}),
               },
             });
