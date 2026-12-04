@@ -980,6 +980,20 @@
     "flightAria": "Buscar voos para {city} no {partner}, em uma nova aba",
     "flightHomeAria": "Buscar voos de volta de {city} no {partner}, em uma nova aba",
     "stayAria": "Buscar hospedagem em {city} no {partner}, em uma nova aba",
-    "note": "Cada botão abre a busca do próprio site com as suas datas."
+    "note": "Cada botão abre a busca do próprio site com as suas datas.",
+    "rides": "Entre cidades",
+    "fromTo": "De {from} para {to}",
+    "mode": {
+      "train": "Trem",
+      "flight": "Voo",
+      "bus": "Ônibus",
+      "ferry": "Barco",
+      "ground": "Traslado"
+    },
+    "about": "{mode}, cerca de {time}",
+    "trainsAndBuses": "Trens e ônibus",
+    "rideAria": "Trens e ônibus de {from} para {to} no {partner}, em uma nova aba",
+    "flightBetweenAria": "Buscar voos de {from} para {to} no {partner}, em uma nova aba",
+    "ridesNote": "Os tempos são uma estimativa do plano: confira antes de sair."
   }
 }

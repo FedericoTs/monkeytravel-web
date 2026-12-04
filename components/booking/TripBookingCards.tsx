@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * The trip's flights and stays as two cards, after the plan: where to fly and
- * on which days, where to sleep each night, who is coming, and when the plan's
- * first day starts and last day ends, with each partner's search filled in.
- * Every button goes through /api/go, which counts it (lib/booking/go.ts).
+ * The trip's flights, stays and rides between cities as cards, after the plan:
+ * where to fly and on which days, where to sleep each night, how to get from
+ * one city to the next, who is coming, and when the plan's first day starts
+ * and last day ends, with each partner's search filled in. Every button goes
+ * through /api/go, which counts it (lib/booking/go.ts).
  */
 import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -12,9 +13,24 @@ import type { ItineraryDay } from "@/types";
 import type { ChildAgeBand, ChosenTripIntent } from "@/lib/wizard/answers";
 import { goHref, type GoLink, type GoPartner, type GoSurface } from "@/lib/booking/go";
 import type { Party, UiLanguage } from "@/lib/booking/partner-urls";
-import { flightLegs, isAhead, planTimes, tripParty, tripStays, type FlightLeg, type StayLeg } from "@/lib/booking/trip-cards";
+import {
+  flightLegs,
+  isAhead,
+  planTimes,
+  rideLegs,
+  tripParty,
+  tripStays,
+  type FlightLeg,
+  type RideLeg,
+  type StayLeg,
+} from "@/lib/booking/trip-cards";
 
-const PARTNER_NAME: Record<GoPartner, string> = { google_flights: "Google Flights", booking: "Booking.com", airbnb: "Airbnb" };
+const PARTNER_NAME: Record<GoPartner, string> = {
+  google_flights: "Google Flights",
+  booking: "Booking.com",
+  airbnb: "Airbnb",
+  google_maps: "Google Maps",
+};
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
@@ -43,7 +59,22 @@ function timesLine({ starts, ends }: { starts?: string; ends?: string }, t: T): 
   return null;
 }
 
-function PartnerButton({ link, label, solid }: { link: GoLink; label: string; solid: boolean }) {
+/** "3 h 30 min", "45 min". */
+function rideTime(minutes: number): string {
+  const total = Math.round(minutes);
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  return hours && rest ? `${hours} h ${rest} min` : hours ? `${hours} h` : `${rest} min`;
+}
+
+/** How the plan estimated a ride: "Train, about 3 h". */
+function rideEstimate(ride: RideLeg, t: T): string | null {
+  if (!ride.mode) return null;
+  const mode = t(`bookingCards.mode.${ride.mode}`);
+  return ride.minutes ? t("bookingCards.about", { mode, time: rideTime(ride.minutes) }) : mode;
+}
+
+function PartnerButton({ link, label, solid, text }: { link: GoLink; label: string; solid: boolean; text?: string }) {
   return (
     <a
       href={goHref(link)}
@@ -56,7 +87,7 @@ function PartnerButton({ link, label, solid }: { link: GoLink; label: string; so
           : "border border-[var(--navy)] text-[var(--navy)] hover:bg-[var(--background-warm)]"
       }`}
     >
-      {PARTNER_NAME[link.partner]}
+      {text ?? PARTNER_NAME[link.partner]}
       <span aria-hidden="true">↗</span>
     </a>
   );
@@ -66,6 +97,14 @@ function PlaneIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
       <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+    </svg>
+  );
+}
+
+function TrainIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+      <path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
     </svg>
   );
 }
@@ -98,7 +137,8 @@ export default function TripBookingCards({ days, destination, tripIntent, childr
   if (!isAhead(days, new Date().toISOString().slice(0, 10))) return null;
   const flights = flightLegs(days, destination);
   const stays = tripStays(days, destination);
-  if (!flights.length && !stays.length) return null;
+  const rides = rideLegs(days, destination);
+  if (!flights.length && !stays.length && !rides.length) return null;
 
   const party = tripParty(tripIntent, childrenAges);
   const base = {
@@ -115,8 +155,14 @@ export default function TripBookingCards({ days, destination, tripIntent, childr
         {t("wizard.result.bookYourTravel")}
       </h3>
       <div className="grid items-start gap-4 md:grid-cols-2">
-        {flights.length > 0 && (
-          <FlightCard legs={flights} base={base} people={people} times={timesLine(planTimes(days), t)} t={t} locale={locale} />
+        {/* Getting there and between the cities stack beside the stays; a phone shows the stays second. */}
+        {(flights.length > 0 || rides.length > 0) && (
+          <div className="contents md:flex md:flex-col md:gap-4">
+            {flights.length > 0 && (
+              <FlightCard legs={flights} base={base} people={people} times={timesLine(planTimes(days), t)} t={t} locale={locale} />
+            )}
+            {rides.length > 0 && <RideCard rides={rides} base={base} t={t} locale={locale} />}
+          </div>
         )}
         {stays.length > 0 && <StayCard stays={stays} base={base} people={people} t={t} locale={locale} />}
       </div>
@@ -132,7 +178,7 @@ function FlightCard({ legs, base, people, times, t, locale }: { legs: FlightLeg[
   const round = legs.length === 1 && legs[0].kind === "round" ? legs[0] : null;
   const titleId = useId();
   return (
-    <article aria-labelledby={titleId} className="relative rounded-3xl border border-slate-200 bg-[var(--background-alt)]">
+    <article aria-labelledby={titleId} className="relative order-1 rounded-3xl border border-slate-200 bg-[var(--background-alt)]">
       <div className="p-5">
         <h4 id={titleId} className="flex items-center gap-2 text-sm font-semibold text-[var(--foreground-muted)]">
           <span className="text-[var(--primary)]">
@@ -200,7 +246,7 @@ function FlightCard({ legs, base, people, times, t, locale }: { legs: FlightLeg[
 function StayCard({ stays, base, people, t, locale }: { stays: StayLeg[]; base: Base; people: string | null; t: T; locale: string }) {
   const titleId = useId();
   return (
-    <article aria-labelledby={titleId} className="rounded-3xl border border-slate-200 bg-[var(--background-alt)] p-5">
+    <article aria-labelledby={titleId} className="order-2 rounded-3xl border border-slate-200 bg-[var(--background-alt)] p-5">
       <h4 id={titleId} className="flex items-center gap-2 text-sm font-semibold text-[var(--foreground-muted)]">
         <span className="text-[var(--primary)]">
           <BedIcon />
@@ -227,6 +273,61 @@ function StayCard({ stays, base, people, t, locale }: { stays: StayLeg[]; base: 
         })}
       </ul>
       {people && <p className="mt-4 text-sm font-medium text-[var(--foreground)]">{people}</p>}
+    </article>
+  );
+}
+
+/**
+ * The rides between the route's cities: each hop's day and the plan's estimate,
+ * with the trains and buses on Google Maps, and the flights when the plan flies it.
+ */
+function RideCard({ rides, base, t, locale }: { rides: RideLeg[]; base: Base; t: T; locale: string }) {
+  const titleId = useId();
+  return (
+    <article aria-labelledby={titleId} className="order-3 rounded-3xl border border-slate-200 bg-[var(--background-alt)] p-5">
+      <h4 id={titleId} className="flex items-center gap-2 text-sm font-semibold text-[var(--foreground-muted)]">
+        <span className="text-[var(--primary)]">
+          <TrainIcon />
+        </span>
+        {t("bookingCards.rides")}
+      </h4>
+      <ul className="mt-3 divide-y divide-slate-200">
+        {rides.map((ride) => {
+          const from = shortName(ride.from);
+          const to = shortName(ride.to);
+          const link = { ...base, place: ride.from, to: ride.to, start: ride.date };
+          const flies = ride.mode === "flight";
+          return (
+            <li key={`${ride.from}-${ride.to}-${ride.date}`} className="py-4 first:pt-0 last:pb-0">
+              <p className="font-semibold text-[var(--foreground)]">
+                <span aria-hidden="true">
+                  {from} → {to}
+                </span>
+                <span className="sr-only">{t("bookingCards.fromTo", { from, to })}</span>
+              </p>
+              <p className="text-sm text-[var(--foreground-muted)]">
+                {[dayLabel(ride.date, locale), rideEstimate(ride, t)].filter(Boolean).join(" · ")}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {flies && (
+                  <PartnerButton
+                    link={{ ...link, partner: "google_flights" }}
+                    label={t("bookingCards.flightBetweenAria", { from, to, partner: PARTNER_NAME.google_flights })}
+                    solid
+                  />
+                )}
+                <PartnerButton
+                  link={{ ...link, partner: "google_maps" }}
+                  label={t("bookingCards.rideAria", { from, to, partner: PARTNER_NAME.google_maps })}
+                  text={t("bookingCards.trainsAndBuses")}
+                  solid={!flies}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-4 text-sm text-[var(--foreground-muted)]">{t("bookingCards.ridesNote")}</p>
     </article>
   );
 }

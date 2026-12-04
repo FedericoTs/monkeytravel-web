@@ -41,6 +41,8 @@ export interface FlightSearch {
   /** The city flown to; with `from`, the city flown from (a route's way home). */
   place: string;
   from?: boolean;
+  /** Where a flight between two of a route's cities leaves from. */
+  origin?: string;
   date: string;
   /** The day back: a round trip. */
   back?: string;
@@ -51,17 +53,29 @@ export interface FlightSearch {
 /**
  * A Google Flights search, which reads a sentence and starts from wherever the
  * traveller is. A way home names only where it leaves from: the traveller's
- * home is theirs to type.
+ * home is theirs to type. A flight between two cities of the route names both.
  */
 export function googleFlightsUrl(search: FlightSearch): string {
   const people = search.party ? forWhom(search.party) : "";
-  const q = search.from
+  const q = search.origin
+    ? `One way flights from ${search.origin} to ${search.place} on ${search.date}${people}`
+    : search.from
     ? `One way flights from ${search.place} on ${search.date}${people}`
     : search.back
       ? `Flights to ${search.place} on ${search.date} through ${search.back}${people}`
       : `One way flights to ${search.place} on ${search.date}${people}`;
   const hl = search.language && search.language !== "en" ? `&hl=${search.language === "pt" ? "pt-BR" : search.language}` : "";
   return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}${hl}`;
+}
+
+/** Google Maps' public transport from one city to another: the trains and buses between them. */
+export function googleMapsTransitUrl(from: string, to: string): string {
+  const maps = new URL("https://www.google.com/maps/dir/");
+  maps.searchParams.set("api", "1");
+  maps.searchParams.set("origin", from);
+  maps.searchParams.set("destination", to);
+  maps.searchParams.set("travelmode", "transit");
+  return maps.toString();
 }
 
 export interface StaySearch {

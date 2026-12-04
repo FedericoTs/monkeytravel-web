@@ -8,13 +8,18 @@
 import { CHILD_AGE_BANDS, type ChildAgeBand } from "@/lib/wizard/answers";
 import { routing } from "@/lib/i18n/routing-config";
 import { isUuid } from "@/lib/utils/uuid";
-import { airbnbUrl, bookingUrl, googleFlightsUrl, type Party, type UiLanguage } from "./partner-urls";
+import { airbnbUrl, bookingUrl, googleFlightsUrl, googleMapsTransitUrl, type Party, type UiLanguage } from "./partner-urls";
 
-export const GO_PARTNERS = ["google_flights", "booking", "airbnb"] as const;
+export const GO_PARTNERS = ["google_flights", "booking", "airbnb", "google_maps"] as const;
 export type GoPartner = (typeof GO_PARTNERS)[number];
 
-/** What each partner books. */
-export const PARTNER_KIND: Record<GoPartner, "flight" | "stay"> = { google_flights: "flight", booking: "stay", airbnb: "stay" };
+/** What each partner books, or shows: Google Maps, the trains and buses between two cities. */
+export const PARTNER_KIND: Record<GoPartner, "flight" | "stay" | "ride"> = {
+  google_flights: "flight",
+  booking: "stay",
+  airbnb: "stay",
+  google_maps: "ride",
+};
 
 /** Where a card was: the plan just made, a saved trip, or a trip a friend shared. */
 export const GO_SURFACES = ["plan", "trip", "shared"] as const;
@@ -22,10 +27,12 @@ export type GoSurface = (typeof GO_SURFACES)[number];
 
 export interface GoLink {
   partner: GoPartner;
-  /** The city flown to (or from, with `from`), or the stay's city. */
+  /** The city flown to (or from, with `from` or `to`), the stay's city, or where a ride leaves from. */
   place: string;
   /** A flight home from a route's last city. */
   from?: boolean;
+  /** Where a ride between two of a route's cities goes, by land or by air; Google Maps needs one. */
+  to?: string;
   /** The flight's day, or the stay's first night. */
   start: string;
   /** The flight back, or the stay's checkout. */
@@ -42,7 +49,8 @@ export const GO_PATH = "/api/go";
 /** The card's href for a link. */
 export function goHref(link: GoLink): string {
   const q = new URLSearchParams({ p: link.partner, place: link.place });
-  if (link.from) q.set("from", "1");
+  if (link.to) q.set("to", link.to);
+  else if (link.from) q.set("from", "1");
   q.set("start", link.start);
   if (link.end) q.set("end", link.end);
   if (link.party) {
@@ -81,14 +89,18 @@ function partyOf(adults: string | null, kids: string | null): Party | undefined 
 }
 
 /**
- * The link a request names: null without a known partner, a place and a day.
- * Anything else it can't read is left off rather than refused.
+ * The link a request names: null without a known partner, a place and a day,
+ * or for Google Maps without another city to go to. Anything else it can't
+ * read is left off rather than refused.
  */
 export function goLinkFrom(q: URLSearchParams): GoLink | null {
   const partner = q.get("p");
   const place = placeOf(q.get("place"));
   const start = dayOf(q.get("start"));
   if (!oneOf(GO_PARTNERS, partner) || !place || !start) return null;
+  const going = placeOf(q.get("to"));
+  const to = going && going.toLowerCase() !== place.toLowerCase() && partner !== "booking" && partner !== "airbnb" ? going : undefined;
+  if (partner === "google_maps" && !to) return null;
   const end = dayOf(q.get("end"));
   const party = partyOf(q.get("adults"), q.get("kids"));
   const language = q.get("lang");
@@ -97,7 +109,7 @@ export function goLinkFrom(q: URLSearchParams): GoLink | null {
   return {
     partner,
     place,
-    ...(q.get("from") === "1" ? { from: true } : {}),
+    ...(to ? { to } : q.get("from") === "1" ? { from: true } : {}),
     start,
     ...(end && end >= start ? { end } : {}),
     ...(party ? { party } : {}),
@@ -115,7 +127,11 @@ export function partnerUrl(link: GoLink): string {
   const { place, start, end, party, language } = link;
   switch (link.partner) {
     case "google_flights":
-      return googleFlightsUrl({ place, from: link.from, date: start, back: link.from ? undefined : end, party, language });
+      return link.to
+        ? googleFlightsUrl({ place: link.to, origin: place, date: start, party, language })
+        : googleFlightsUrl({ place, from: link.from, date: start, back: link.from ? undefined : end, party, language });
+    case "google_maps":
+      return googleMapsTransitUrl(place, link.to ?? place);
     case "booking":
       return bookingUrl({ place, checkin: start, checkout: end ?? start, party, language });
     case "airbnb":
