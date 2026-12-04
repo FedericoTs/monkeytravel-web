@@ -909,7 +909,7 @@
       "low": "Low Season"
     },
     "expectedWeather": "Expected Weather",
-    "liveData": "Live Data",
+    "pastYearData": "{year} data",
     "rainyDays": "~{count, plural, one {# rainy day} other {# rainy days}} expected",
     "holidaysAndEvents": "Holidays & Events",
     "weatherFallback": {
