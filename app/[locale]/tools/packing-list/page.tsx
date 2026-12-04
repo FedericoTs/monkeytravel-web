@@ -4,6 +4,7 @@ import { Link } from "@/lib/i18n/routing";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import PackingListClient from "./PackingListClient";
+import PackingListGuide, { guideWords } from "./PackingListGuide";
 import {
   generateBreadcrumbSchema,
   jsonLdScriptProps,
@@ -78,6 +79,7 @@ export default async function PackingListPage({
   // finds no namespace and throws MISSING_MESSAGE on every SSR render.
   const tBreadcrumbs = await getTranslations("common.breadcrumbs");
   const tA11y = await getTranslations("common.a11y");
+  const tGuide = await getTranslations("tools.packingGuide");
 
   const localePrefix = locale === "en" ? "" : `/${locale}`;
   const breadcrumbSchema = generateBreadcrumbSchema([
@@ -113,6 +115,7 @@ export default async function PackingListPage({
         <p className="text-lg text-slate-600 mb-8">{t("subtitle")}</p>
 
         <PackingListClient locale={locale} />
+        <PackingListGuide words={guideWords(tGuide)} />
       </main>
       <Footer />
     </div>

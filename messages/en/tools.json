@@ -152,5 +152,73 @@
     "loadingResult": "Checking...",
     "noResultTitle": "We don't have data for that pair yet",
     "noResultSubtitle": "Try a different passport or destination, or check the official embassy site."
+  },
+  "packingGuide": {
+    "howTitle": "How the packing list generator works",
+    "steps": {
+      "where": {
+        "title": "Tell it where and when",
+        "body": "Type your destination and pick your dates. The list follows the weather that's usual there at that time of year, so a beach week in Bali and a winter weekend in Oslo get very different lists."
+      },
+      "trip": {
+        "title": "Pick the kind of trip and what you'll do",
+        "body": "City, beach, adventure, business, wellness or mixed, plus anything you have planned, from hiking and skiing to fine dining or travelling with kids. Each choice adds what it needs."
+      },
+      "pack": {
+        "title": "Pack from your list",
+        "body": "Everything comes grouped into documents, clothing, toiletries, electronics, activity gear, health and other, with the essentials marked and a short note on the usual weather and the local plugs. Tick things off as you pack, then download the PDF to print or share the list with whoever you're travelling with."
+      }
+    },
+    "climatesTitle": "Packing for different climates",
+    "climatesIntro": "The climate at your destination changes the list more than anything else. What each one asks for:",
+    "climates": {
+      "hot": {
+        "title": "Hot and humid",
+        "body": "Loose, breathable clothes in linen, cotton or quick-dry fabric, a hat, high-SPF sunscreen and insect repellent. You'll change more often than at home, so bring more tops than days or plan a wash."
+      },
+      "cold": {
+        "title": "Cold",
+        "body": "Layers beat one heavy coat: a thermal base layer, a warm mid layer and a windproof, waterproof shell, plus a hat, gloves, warm socks and lip balm."
+      },
+      "rain": {
+        "title": "Rainy season",
+        "body": "A packable rain jacket, shoes that dry overnight and a dry bag or zip pouch for your phone and documents. An umbrella helps in town, not on a windy coast."
+      },
+      "dry": {
+        "title": "Desert and high altitude",
+        "body": "Strong sun by day and cold nights: sunscreen, sunglasses, a warm layer for the evening, moisturizer for the dry air and a water bottle you can refill."
+      },
+      "mixed": {
+        "title": "Several climates on one trip",
+        "body": "Pack for the coldest and the warmest stop with layers that work in both. Each list is for one destination, so make one for each stop and pack what they share only once."
+      }
+    },
+    "faqTitle": "Questions about the packing list generator",
+    "faq": {
+      "free": {
+        "q": "Is it free?",
+        "a": "Yes, and you don't need an account. If you make a lot of lists in one hour, it asks you to sign up, which is free too."
+      },
+      "forecast": {
+        "q": "Does it use the weather forecast?",
+        "a": "No. It goes by what the weather is usually like at your destination on those dates, so check the forecast a few days before you leave."
+      },
+      "plugs": {
+        "q": "Which plug adapter do I need?",
+        "a": "The note at the top of your list usually names the plug type and voltage at your destination. Check it against your chargers before you buy an adapter."
+      },
+      "stops": {
+        "q": "Can I make one list for a trip with several stops?",
+        "a": "Each list is for one destination. For a trip with several stops, make a list for each, or one for the coldest stop and one for the warmest."
+      },
+      "save": {
+        "q": "Can I keep my list?",
+        "a": "The page doesn't keep it, so before you leave use “Download the PDF” to print it or keep it on your phone, or “Share this list” to send it as text."
+      },
+      "plan": {
+        "q": "Can it plan the rest of the trip?",
+        "a": "Yes. Under your list, “Now plan the full trip” opens the trip planner with your destination filled in, and it plans your trip day by day, for free."
+      }
+    }
   }
 }
