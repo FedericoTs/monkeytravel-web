@@ -15,6 +15,8 @@ interface DestinationCTAProps {
   countryName?: string;
   locale: Locale;
   t: (key: string, values?: Record<string, string | number>) => string;
+  /** The country's own planner page, for a trip through several of its cities (lib/seo/country-planner-pages.ts). */
+  countryPlanner?: { href: string; label: string };
 }
 
 export default function DestinationCTA({
@@ -23,6 +25,7 @@ export default function DestinationCTA({
   cityName,
   countryName,
   t,
+  countryPlanner,
 }: DestinationCTAProps) {
   const prefilledDestination = countryName
     ? `${cityName}, ${countryName}`
@@ -65,6 +68,18 @@ export default function DestinationCTA({
                 />
               </svg>
             </Link>
+            {countryPlanner && (
+              <p className="mt-6">
+                <Link
+                  href={countryPlanner.href}
+                  className="inline-flex min-h-[44px] items-center text-white/90 underline underline-offset-4 hover:text-white"
+                  data-ph-capture-attribute-destination-slug={slug}
+                  data-ph-capture-attribute-cta-type="country_planner"
+                >
+                  {countryPlanner.label}
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       </div>
