@@ -973,7 +973,7 @@ export default function TripDetailClient({
   // A chip, not a block above the days: the cards are taller than a phone's screen.
   if (BOOKING_CARDS_ON.trip && hasBookingCards(displayItinerary, destination, new Date().toISOString().slice(0, 10))) {
     stripItems.push({
-      id: "book",
+      id: "travel",
       label: t("bookingCards.chip"),
       content: (
         <TripBookingCards

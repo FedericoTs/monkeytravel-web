@@ -19,7 +19,7 @@ describe("the saved trip page's booking cards", () => {
   it("open from a chip behind the trip page's switch, for this trip's days, place and people", () => {
     expect(SRC).toContain(`if (BOOKING_CARDS_ON.trip && hasBookingCards(displayItinerary, destination, new Date().toISOString().slice(0, 10))) {
     stripItems.push({
-      id: "book",
+      id: "travel",
       label: t("bookingCards.chip"),
       content: (
         <TripBookingCards
@@ -36,8 +36,9 @@ describe("the saved trip page's booking cards", () => {
   }`);
   });
 
+  // Its own name: "book" was the list of the stops to book, which stays gone (plan-first.vitest.ts).
   it("put the chip after confirming the trip and before getting ready", () => {
-    const chip = SRC.indexOf(`id: "book"`);
+    const chip = SRC.indexOf(`id: "travel"`);
     expect(chip).toBeGreaterThan(SRC.indexOf(`id: "confirm"`));
     expect(chip).toBeLessThan(SRC.indexOf(`id: "ready"`));
   });
