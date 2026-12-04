@@ -3,6 +3,7 @@
   "preparedChange": "Ho preparato questa modifica.",
   "wizardNothingChanged": "Non ho modificato il tuo piano: non sono riuscito a fare questa modifica. Prova a chiedermela giorno per giorno, per esempio \"rendi il giorno 3 più rilassato\".",
   "wizardNothingKept": "Qui non posso conservare dati come questo, e ricordo solo gli ultimi messaggi. Per adattare il piano, dimmi cosa deve cambiare, per esempio \"arriviamo alle 14:00 il giorno 1\".",
+  "wizardChildren": "Per pianificare tutto il viaggio con i bambini, premi \"Ricomincia\" e scegli \"Famiglia\" in \"Chi viene?\", con le loro età: ogni giornata viene pianificata al loro ritmo. Oppure chiedimi un cambiamento alla volta, per esempio \"sostituisci il museo del giorno 2 con qualcosa per bambini\".",
   "tripDatesOffer": "(Le date del viaggio restano {current}: per cambiarle in {range}, tocca il pulsante qui sotto.)",
   "uncoveredDays": "(Questa modifica riguarda solo il giorno {covered}. Chiedimi il giorno {uncovered} se vuoi cambiare anche quello.)",
   "notAppliedLead": "Non ancora applicato: tocca \"Applica modifica\" qui sotto per aggiornare il tuo piano.",
