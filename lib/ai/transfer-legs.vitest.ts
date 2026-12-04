@@ -491,6 +491,24 @@ describe("the way travellers make a hop, as answered", () => {
     expect(leg(KYOTO, OSAKA, "Osaka", { mode: "flight", minutes: 15 })).toEqual(leg(KYOTO, OSAKA, "Osaka"));
   });
 
+  // A hill line winds for hours over a short straight line: the card said 100 minutes from Kandy to Ella, a train of
+  // about six and a half hours, because the answer was slower than trains are where they are the usual fast way.
+  it("takes a slow hill train where trains aren't the usual fast way between towns, and not where they are", () => {
+    const KANDY = { lat: 7.2906, lng: 80.6337 };
+    const ELLA = { lat: 6.8667, lng: 81.0466 };
+    expect(leg(KANDY, ELLA, "Ella", { mode: "train", minutes: 390 })).toMatchObject({
+      transport_mode: "train",
+      name: "Train to Ella",
+      duration_minutes: 420,
+    });
+    // Slower still is no train.
+    expect(leg(KANDY, ELLA, "Ella", { mode: "train", minutes: 1000 })).toEqual(leg(KANDY, ELLA, "Ella"));
+    // Between Brussels and Paris a ride that slow can't be right.
+    expect(leg(BRUSSELS, PARIS, "Paris", { mode: "train", minutes: 1100 })).toEqual(leg(BRUSSELS, PARIS, "Paris"));
+    // A slow bus or drive is checked as before.
+    expect(leg(KANDY, ELLA, "Ella", { mode: "bus", minutes: 600 })).toEqual(leg(KANDY, ELLA, "Ella"));
+  });
+
   it("takes the answer as it is when neither city has a pin to check it by, if it is a ride of ten minutes to a day", () => {
     const unpinned = (known?: Known) => buildTransferActivity({ fromCity: "Lima", toCity: "Cusco", fromDays: [], toDays: [], currency: "USD", known });
     expect(unpinned({ mode: "flight", minutes: 80 })).toMatchObject({ transport_mode: "flight", name: "Flight to Cusco", duration_minutes: 230, estimated_cost: { amount: 40 } });
