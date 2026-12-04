@@ -3,11 +3,13 @@
  * on a day with fewer sights than the trip's pace asks for (lib/trip/pace.ts). The planner's own chips call that dead
  * time (lib/trip/refine-suggestions.ts). The longest such gap of each day gets one real place near the stop before it,
  * from one short question for all of them, asked beside the dinner question so the plan isn't slower, and put in once
- * the day's dinner has its hour. An offer that isn't a real place near that stop, one the plan already holds, or a
- * listed place shut that day or closed before the visit ends (lib/ai/known-closings.ts) is passed over; with none left,
- * the gap stays. A day with a ride between cities, or a new city's first day, keeps its free hours: they are the
- * arrival's. A long trip to one place is left as it was written: the plan_engine draw compares the two ways those are
- * written (lib/ai/plan-engine.ts), and one of them fills its own free time.
+ * the day's dinner has its hour. So the gaps are looked for on the days as they will be then: a day still without
+ * dinner with the one it is getting, and the plan's own dinners at the local hour. An offer that isn't a real place
+ * near that stop, one the plan already holds, or a listed place shut that day or closed before the visit ends
+ * (lib/ai/known-closings.ts) is passed over; with none left, the gap stays. A day with a ride between cities, or a new
+ * city's first day, keeps its free hours: they are the arrival's. A long trip to one place is left as it was written:
+ * the plan_engine draw compares the two ways those are written (lib/ai/plan-engine.ts), and one of them fills its own
+ * free time.
  */
 import tzlookup from "tz-lookup";
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
@@ -15,6 +17,8 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
+import { dinnerStart, type DinnerWanted } from "@/lib/ai/dinners";
+import { atLocalDinnerHour } from "@/lib/ai/meal-hours";
 import { activityOf } from "@/lib/ai/must-dos";
 import { samePlace } from "@/lib/ai/repeated-sights";
 import { nameTokens, ownWords } from "@/lib/ai/assistant/saved-activities";
@@ -89,11 +93,37 @@ function sunsetAt(date: string, at: { lat: number; lng: number }): string | unde
   }
 }
 
+/** The dinners asked for beside the gaps (lib/ai/dinners.ts daysWithoutDinner), and whether the family eats early. */
+export interface DinnersToCome {
+  dinners: DinnerWanted[];
+  early: boolean;
+}
+
+/**
+ * The days as they will be when their gaps are filled: a day still without dinner has the one it is getting, at the
+ * time the dinner step gives it, and the plan's own dinners are at the local hour (lib/ai/meal-hours.ts). Looked for on
+ * the days as the model wrote them, a day that ended at lunch had no gap, then got dinner and five empty hours. The
+ * dinner to come has a time only: no name, so nothing is looked for after it, and the plan's days are left as they were.
+ */
+function asFilled(days: Day[], { dinners, early }: DinnersToCome): Day[] {
+  const fed = days.map((day) => {
+    const want = dinners.find((w) => w.date === day.date && (day.activities ?? []).some((s) => s.name === w.after));
+    const after = want ? (day.activities ?? []).find((s) => s.name === want.after) : undefined;
+    const starts = minutesOf(after?.start_time);
+    if (!want || !after || starts === null) return day;
+    const dinner: Stop = { type: "restaurant", start_time: clock(dinnerStart(want.hours.from, starts + (after.duration_minutes || 60))), duration_minutes: 90 };
+    return { ...day, activities: [...(day.activities ?? []), dinner] };
+  });
+  return atLocalDinnerHour(fed, early).days;
+}
+
 /**
  * Each full day's longest gap of three hours or more that begins between 11:00 and 19:00, on a day with fewer sights
- * than the pace asks for, after a stop with a length and a pin. None on a long trip to one place.
+ * than the pace asks for, after a stop with a length and a pin. None on a long trip to one place. With the dinners to
+ * come, on the days as they will be once those are in (asFilled).
  */
-export function longGaps(days: Day[], destination: string, pace: unknown): LongGap[] {
+export function longGaps(plan: Day[], destination: string, pace: unknown, coming?: DinnersToCome): LongGap[] {
+  const days = coming ? asFilled(plan, coming) : plan;
   const several = new Set(days.map(cityOf).filter(Boolean)).size > 1 || / & /.test(destination);
   if (!several && days.length >= PARTS_FROM_DAYS) return [];
   const target = PACE_BUDGETS[normalizePace(pace)].targetActivities;

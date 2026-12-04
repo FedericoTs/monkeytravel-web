@@ -427,8 +427,11 @@ export async function POST(request: NextRequest) {
       const sightsWanted = repeatedSights(finalItinerary.days, params.destination, askedByName(params.mustDos));
       const sightsAsked = askForSights(sightsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
       //     A full day below its pace with three hours free gets a place near the stop before them, asked for
-      //     meanwhile too (lib/ai/long-gaps.ts).
-      const gapsWanted = longGaps(finalItinerary.days, params.destination, params.pace);
+      //     meanwhile too (lib/ai/long-gaps.ts), found on the days with their dinners to come.
+      const gapsWanted = longGaps(finalItinerary.days, params.destination, params.pace, {
+        dinners: dinnersWanted,
+        early: eatsEarly(params),
+      });
       const gapsAsked = askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
       //     A full day left without lunch gets one after a visit of it,
       //     asked for meanwhile too (lib/ai/lunches.ts).

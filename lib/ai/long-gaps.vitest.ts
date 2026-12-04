@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { DinnerWanted } from "./dinners";
 import { gapQuestion, longGaps, withGapsFilled, type GapAnswer, type LongGap } from "./long-gaps";
 
 /**
@@ -122,6 +125,88 @@ describe("longGaps", () => {
     expect(longGaps(through, "Tokyo & Kyoto", "moderate").map((g) => g.date)).toEqual(["2026-12-08", "2026-12-09", "2026-12-11"]);
     // A route written as one name (" & ") is several places too, whatever the days call their city.
     expect(longGaps(long, "Tokyo & Kyoto", "moderate")).toHaveLength(4);
+  });
+});
+
+describe("longGaps with the dinners still to come", () => {
+  /**
+   * The gaps are asked for beside the dinners, so the plan isn't slower: they are looked for on the days as they will
+   * be once the dinners are in. A day that ends at lunch has no gap as the model wrote it, then gets dinner at its hour
+   * and five empty hours; the plan's own dinner at 19:30 in Spain moves to 20:30 and opens a gap of its own.
+   */
+  /** A Tuesday that ends at three: the dinner step gives it dinner later (lib/ai/dinners.ts). */
+  const endsAtThree = () =>
+    day(2, [
+      stop("09:30", "Senso-ji", "temple", 35.7148, 139.7967),
+      stop("12:00", "Asakusa Imahan", "restaurant", 35.7128, 139.7949, 60),
+      stop("13:30", "Ueno Park", "park", 35.7148, 139.7745),
+    ]);
+  const dinnerAfter = (after: string, date: string, from: number): DinnerWanted => ({
+    after,
+    at: { lat: 35.7148, lng: 139.7745 },
+    date,
+    city: "Tokyo, Japan",
+    hours: { from, by: 21 * 60 },
+  });
+  // Madrid, three days: on the middle one the palace ends at 17:00 and the plan's own dinner is at 19:30.
+  const madrid = () => [
+    day(1, [stop("16:00", "Retiro Park", "park", 40.4153, -3.6844), stop("20:30", "Sobrino de Botín", "restaurant", 40.4141, -3.7079)]),
+    day(2, [
+      stop("10:00", "Museo del Prado", "museum", 40.4138, -3.6921, 150),
+      stop("13:00", "Mercado de San Miguel", "restaurant", 40.4154, -3.7088, 60),
+      stop("14:30", "Royal Palace of Madrid", "landmark", 40.418, -3.7143, 150),
+      stop("19:30", "Casa Lucio", "restaurant", 40.4119, -3.7093),
+    ]),
+    day(3, [stop("10:00", "Museo Reina Sofía", "museum", 40.4086, -3.6943), stop("13:30", "Lhardy", "restaurant", 40.4167, -3.7019, 60)]),
+  ];
+
+  it("finds the free hours of a day that ends at lunch, up to the dinner still to come at its hour", () => {
+    const days = [arrival, endsAtThree(), wednesday(), leaving];
+    // As written the day ends at 15:00 with nothing after it: no gap.
+    expect(longGaps(days, "Tokyo, Japan", "moderate")).toEqual([]);
+    const [gap, ...rest] = longGaps(days, "Tokyo, Japan", "moderate", {
+      dinners: [dinnerAfter("Ueno Park", "2026-12-08", 18 * 60 + 30)],
+      early: false,
+    });
+    expect(rest).toEqual([]);
+    expect(gap).toMatchObject<Partial<LongGap>>({ after: "Ueno Park", date: "2026-12-08", from: "15:00", to: "18:30" });
+  });
+
+  it("leaves the days as they were: the dinner to come is only looked at", () => {
+    const days = [arrival, endsAtThree(), wednesday(), leaving];
+    const before = JSON.stringify(days);
+    longGaps(days, "Tokyo, Japan", "moderate", { dinners: [dinnerAfter("Ueno Park", "2026-12-08", 18 * 60 + 30)], early: false });
+    expect(JSON.stringify(days)).toBe(before);
+  });
+
+  it("leaves a day no dinner is coming to, one whose dinner comes for another day, and one whose dinner is near", () => {
+    const days = [arrival, endsAtThree(), wednesday(), leaving];
+    expect(longGaps(days, "Tokyo, Japan", "moderate", { dinners: [], early: false })).toEqual([]);
+    // Asked for the Wednesday: the Tuesday's last stop has the same name, not the same date.
+    expect(longGaps(days, "Tokyo, Japan", "moderate", { dinners: [dinnerAfter("Ueno Park", "2026-12-09", 18 * 60 + 30)], early: false })).toEqual(
+      []
+    );
+    // From 15:00 to dinner at 17:30 is two and a half hours: not a gap.
+    expect(longGaps(days, "Tokyo, Japan", "moderate", { dinners: [dinnerAfter("Ueno Park", "2026-12-08", 17 * 60 + 30)], early: false })).toEqual(
+      []
+    );
+  });
+
+  it("sees the plan's own dinner where it will be, at the local hour: 19:30 in Madrid is 20:30", () => {
+    // 17:00 to 19:30 is under three hours.
+    expect(longGaps(madrid(), "Madrid, Spain", "moderate")).toEqual([]);
+    const [gap] = longGaps(madrid(), "Madrid, Spain", "moderate", { dinners: [], early: false });
+    expect(gap).toMatchObject<Partial<LongGap>>({ after: "Royal Palace of Madrid", date: "2026-12-08", from: "17:00", to: "20:30" });
+    // A family that eats early keeps its 19:30 dinner (lib/ai/meal-hours.ts): no gap.
+    expect(longGaps(madrid(), "Madrid, Spain", "moderate", { dinners: [], early: true })).toEqual([]);
+  });
+
+  it("is looked for that way by both plan routes", () => {
+    for (const file of ["app/api/ai/generate/route.ts", "app/api/ai/generate/stream/route.ts"]) {
+      const calls = readFileSync(join(process.cwd(), file), "utf8").match(/longGaps\([^;]*;/g) ?? [];
+      expect(calls.length, file).toBe(1);
+      expect(calls[0], file).toMatch(/dinners: dinnersWanted,\s*early: eatsEarly\(params\)/);
+    }
   });
 });
 
