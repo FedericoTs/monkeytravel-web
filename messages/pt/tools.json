@@ -81,11 +81,13 @@
     "essentialBadge": "Essencial",
     "checkAll": "Marcar tudo",
     "uncheckAll": "Desmarcar tudo",
-    "downloadCta": "Envie o PDF para impressão por e-mail",
-    "emailPlaceholder": "voce@email.com",
-    "emailSubmit": "Enviar o PDF",
-    "emailSuccess": "Pronto! Confira sua caixa de entrada.",
-    "emailError": "Não foi possível enviar. Tentar de novo?",
+    "keepTitle": "Leve esta lista com você",
+    "pdfDownload": "Baixar o PDF",
+    "pdfMaking": "Gerando o PDF…",
+    "pdfFailed": "Não foi possível gerar o PDF. Tentar de novo?",
+    "pdfFileStem": "lista-de-bagagem",
+    "pdfTitleWithoutPlace": "Sua lista de bagagem",
+    "makeYourOwn": "Crie sua própria lista: {url}",
     "planTripCta": "Agora planeje a viagem completa →",
     "categories": {
       "documents": "Documentos",
@@ -97,7 +99,7 @@
       "misc": "Outros"
     },
     "shareCta": "Compartilhar esta lista",
-    "shareCopied": "Link copiado!",
+    "shareCopied": "Lista copiada. Cole onde quiser.",
     "buyOnAmazon": "Comprar na Amazon",
     "buyOnAmazonAria": "Buscar {item} na Amazon (link de afiliado)",
     "contextNoteLabel": "Sugestão de IA — confira o que depender do clima"

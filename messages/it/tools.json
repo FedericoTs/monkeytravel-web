@@ -81,11 +81,13 @@
     "essentialBadge": "Essenziale",
     "checkAll": "Seleziona tutto",
     "uncheckAll": "Deseleziona tutto",
-    "downloadCta": "Inviami il PDF stampabile",
-    "emailPlaceholder": "tua@email.com",
-    "emailSubmit": "Inviami il PDF",
-    "emailSuccess": "Fatto! Controlla la tua casella.",
-    "emailError": "Invio fallito. Riprovi?",
+    "keepTitle": "Porta con te questa lista",
+    "pdfDownload": "Scarica il PDF",
+    "pdfMaking": "Sto creando il PDF…",
+    "pdfFailed": "Non è stato possibile creare il PDF. Riprovi?",
+    "pdfFileStem": "lista-bagaglio",
+    "pdfTitleWithoutPlace": "La tua lista bagaglio",
+    "makeYourOwn": "Crea la tua lista: {url}",
     "planTripCta": "Ora pianifica il viaggio completo →",
     "categories": {
       "documents": "Documenti",
@@ -97,7 +99,7 @@
       "misc": "Altro"
     },
     "shareCta": "Condividi questa lista",
-    "shareCopied": "Link copiato!",
+    "shareCopied": "Lista copiata. Incollala dove vuoi.",
     "buyOnAmazon": "Compra su Amazon",
     "buyOnAmazonAria": "Cerca {item} su Amazon (link affiliato)",
     "contextNoteLabel": "Suggerimento IA: verifica quanto riguarda il meteo"

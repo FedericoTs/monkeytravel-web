@@ -81,11 +81,13 @@
     "essentialBadge": "Esencial",
     "checkAll": "Marcar todo",
     "uncheckAll": "Desmarcar todo",
-    "downloadCta": "Envíame el PDF imprimible",
-    "emailPlaceholder": "tu@email.com",
-    "emailSubmit": "Enviarme el PDF",
-    "emailSuccess": "¡Listo! Revisa tu bandeja.",
-    "emailError": "Falló el envío. ¿Reintentas?",
+    "keepTitle": "Llévate esta lista",
+    "pdfDownload": "Descargar el PDF",
+    "pdfMaking": "Creando el PDF…",
+    "pdfFailed": "No se pudo crear el PDF. ¿Reintentas?",
+    "pdfFileStem": "lista-de-equipaje",
+    "pdfTitleWithoutPlace": "Tu lista de equipaje",
+    "makeYourOwn": "Crea tu propia lista: {url}",
     "planTripCta": "Ahora planifica el viaje completo →",
     "categories": {
       "documents": "Documentos",
@@ -97,7 +99,7 @@
       "misc": "Otros"
     },
     "shareCta": "Comparte esta lista",
-    "shareCopied": "¡Enlace copiado!",
+    "shareCopied": "Lista copiada. Pégala donde quieras.",
     "buyOnAmazon": "Comprar en Amazon",
     "buyOnAmazonAria": "Buscar {item} en Amazon (enlace de afiliado)",
     "contextNoteLabel": "Sugerencia de IA: verifica lo relacionado con el tiempo"
