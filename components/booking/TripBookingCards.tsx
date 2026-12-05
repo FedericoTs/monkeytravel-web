@@ -186,26 +186,66 @@ export default function TripBookingCards({ days, destination, tripIntent, childr
 
 type Base = Pick<GoLink, "party" | "language" | "surface" | "tripId">;
 
-/** The airports near a city, nearest first: each code, its name, and how far it is from the plan's stops there. */
-function NearAirports({ near, t, locale }: { near?: NearAirport[]; t: T; locale: string }) {
+/**
+ * The airports near a city, nearest first: each code, its name, and how far it is from the plan's stops there.
+ * A large one is a flight search of its own; a smaller field is only named, as a search may not know its code.
+ */
+function NearAirports({
+  near,
+  searchOf,
+  t,
+  locale,
+}: {
+  near?: NearAirport[];
+  /** The flight search to or from one of them, and its name for a screen reader. */
+  searchOf: (airport: NearAirport) => { link: GoLink; label: string };
+  t: T;
+  locale: string;
+}) {
   const labelId = useId();
   if (!near?.length) return null;
   const km = new Intl.NumberFormat(locale === "pt" ? "pt-BR" : locale);
+  const row = (airport: NearAirport) => (
+    <>
+      <span className="w-9 shrink-0 font-bold tracking-wide text-[var(--foreground)]">{airport.code}</span>
+      <span title={airport.name} className="min-w-0 truncate text-[var(--foreground-muted)]">
+        {airport.name}
+      </span>
+      <span className="ml-auto shrink-0 tabular-nums text-[var(--foreground-muted)]">{km.format(airport.km)} km</span>
+    </>
+  );
   return (
     <div className="mt-3">
       <p id={labelId} className="text-xs text-[var(--foreground-muted)]">
         {t("bookingCards.airports")}
       </p>
       <ul aria-labelledby={labelId} className="mt-1 space-y-0.5 text-sm">
-        {near.map((airport) => (
-          <li key={airport.code} className="flex items-baseline gap-2">
-            <span className="w-9 shrink-0 font-bold tracking-wide text-[var(--foreground)]">{airport.code}</span>
-            <span title={airport.name} className="min-w-0 truncate text-[var(--foreground-muted)]">
-              {airport.name}
-            </span>
-            <span className="ml-auto shrink-0 tabular-nums text-[var(--foreground-muted)]">{km.format(airport.km)} km</span>
-          </li>
-        ))}
+        {near.map((airport) => {
+          if (!airport.large) {
+            return (
+              <li key={airport.code} className="flex items-baseline gap-2">
+                {row(airport)}
+              </li>
+            );
+          }
+          const { link, label } = searchOf(airport);
+          return (
+            <li key={airport.code}>
+              <a
+                href={goHref(link)}
+                target="_blank"
+                rel="nofollow noopener"
+                aria-label={label}
+                className="-mx-2 flex items-baseline gap-2 rounded-lg px-2 py-0.5 transition-colors hover:bg-[var(--background-warm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] pointer-coarse:min-h-[44px] pointer-coarse:items-center"
+              >
+                {row(airport)}
+                <span aria-hidden="true" className="shrink-0 text-[var(--navy)]">
+                  ↗
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -231,6 +271,21 @@ function FlightCard({
 }) {
   const round = legs.length === 1 && legs[0].kind === "round" ? legs[0] : null;
   const near = (city: string) => airports?.[airportKey(city)];
+  /** A leg's search on Google Flights: to its city, or with an airport's code to that airport (from it, home). */
+  const flightLink = (leg: FlightLeg, airport?: string): GoLink => ({
+    ...base,
+    partner: "google_flights",
+    place: leg.city,
+    ...(airport ? { airport } : {}),
+    start: leg.date,
+    ...(leg.kind === "home" ? { from: true } : leg.kind === "round" ? { end: leg.back } : {}),
+  });
+  const flightLabel = (leg: FlightLeg, place: string) =>
+    t(leg.kind === "home" ? "bookingCards.flightHomeAria" : "bookingCards.flightAria", { city: place, partner: PARTNER_NAME.google_flights });
+  const searchesOf = (leg: FlightLeg) => (airport: NearAirport) => ({
+    link: flightLink(leg, airport.code),
+    label: flightLabel(leg, `${airport.name} (${airport.code})`),
+  });
   const titleId = useId();
   return (
     <article aria-labelledby={titleId} className="relative order-1 rounded-3xl border border-slate-200 bg-[var(--background-alt)]">
@@ -254,7 +309,7 @@ function FlightCard({
                 <dd className="font-semibold text-[var(--foreground)]">{dayLabel(round.back ?? round.date, locale)}</dd>
               </div>
             </dl>
-            <NearAirports near={near(round.city)} t={t} locale={locale} />
+            <NearAirports near={near(round.city)} searchOf={searchesOf(round)} t={t} locale={locale} />
           </div>
         ) : (
           <ul className="mt-3 space-y-4">
@@ -267,13 +322,9 @@ function FlightCard({
                     </p>
                     <p className="text-sm text-[var(--foreground-muted)]">{dayLabel(leg.date, locale)}</p>
                   </div>
-                  <PartnerButton
-                    link={{ ...base, partner: "google_flights", place: leg.city, start: leg.date, ...(leg.kind === "home" ? { from: true } : {}) }}
-                    label={t(leg.kind === "home" ? "bookingCards.flightHomeAria" : "bookingCards.flightAria", { city: shortName(leg.city), partner: PARTNER_NAME.google_flights })}
-                    solid
-                  />
+                  <PartnerButton link={flightLink(leg)} label={flightLabel(leg, shortName(leg.city))} solid />
                 </div>
-                <NearAirports near={near(leg.city)} t={t} locale={locale} />
+                <NearAirports near={near(leg.city)} searchOf={searchesOf(leg)} t={t} locale={locale} />
               </li>
             ))}
           </ul>
@@ -289,11 +340,7 @@ function FlightCard({
         {times && <p>{times}</p>}
         {round && (
           <div className="pt-3">
-            <PartnerButton
-              link={{ ...base, partner: "google_flights", place: round.city, start: round.date, end: round.back }}
-              label={t("bookingCards.flightAria", { city: shortName(round.city), partner: PARTNER_NAME.google_flights })}
-              solid
-            />
+            <PartnerButton link={flightLink(round)} label={flightLabel(round, shortName(round.city))} solid />
           </div>
         )}
       </div>

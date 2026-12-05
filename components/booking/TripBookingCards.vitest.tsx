@@ -196,13 +196,16 @@ describe("TripBookingCards", () => {
 });
 
 describe("the airports on the flight card", () => {
-  const LIS = { code: "LIS", name: "Lisbon Humberto Delgado", km: 8 };
-  const OPO = { code: "OPO", name: "Francisco de Sá Carneiro", km: 13 };
-  /** The rows of a list of airports, as read: code, name, distance. */
-  const rows = (list: HTMLElement) => within(list).getAllByRole("listitem").map((item) => [...item.children].map((part) => part.textContent));
+  const LIS = { code: "LIS", name: "Lisbon Humberto Delgado", km: 8, large: true };
+  const OPO = { code: "OPO", name: "Francisco de Sá Carneiro", km: 13, large: true };
+  /** The rows of a list of airports, as read: code, name, distance (a large one's row is its search). */
+  const rows = (list: HTMLElement) =>
+    within(list)
+      .getAllByRole("listitem")
+      .map((item) => [...(item.querySelector("a") ?? item).children].slice(0, 3).map((part) => part.textContent));
 
   it("names the airports near a round trip's city, nearest first, with how far each is", () => {
-    show({ ...FAMILY, airports: { "lisbon, portugal": [LIS, { code: "XYZ", name: "Further", km: 95 }] } });
+    show({ ...FAMILY, airports: { "lisbon, portugal": [LIS, { code: "XYZ", name: "Further", km: 95, large: true }] } });
     const flights = screen.getByRole("article", { name: "Flights" });
     const list = within(flights).getByRole("list", { name: "Airports near your stops" });
     expect(rows(list)).toEqual([
@@ -238,8 +241,52 @@ describe("the airports on the flight card", () => {
     cleanup();
     show(FAMILY);
     expect(screen.queryByText("Airports near your stops")).toBeNull();
-    // The searches don't change: the airports are for reading.
+    // With no airports, the searches are the city's own.
     expect(screen.getAllByRole("link")).toHaveLength(3);
+  });
+
+  it("makes each large airport a search of its own: there and back to it, for the party, counted", () => {
+    show({ ...FAMILY, airports: { "lisbon, portugal": [LIS, { code: "XYZ", name: "Further", km: 95, large: true }] } });
+    const list = screen.getByRole("list", { name: "Airports near your stops" });
+    const lis = within(list).getByRole("link", { name: "Search flights to Lisbon Humberto Delgado (LIS) on Google Flights, in a new tab" });
+    const trip = { partner: "google_flights" as const, place: "Lisbon, Portugal", start: "2026-12-20", end: "2026-12-27", party: PARTY, language: "en" as const, surface: "trip" as const, tripId: TRIP };
+    expect(lis.getAttribute("href")).toBe(goHref({ ...trip, airport: "LIS" }));
+    expect(within(list).getByRole("link", { name: /\(XYZ\)/ }).getAttribute("href")).toBe(goHref({ ...trip, airport: "XYZ" }));
+    for (const link of within(list).getAllByRole("link")) {
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("nofollow noopener");
+    }
+    // The arrow says it opens elsewhere, to the eye only.
+    expect(lis.lastElementChild?.textContent?.trim()).toBe("↗");
+    expect(lis.lastElementChild?.getAttribute("aria-hidden")).toBe("true");
+    // The city's own search stays as it was.
+    expect(screen.getByRole("link", { name: "Search flights to Lisbon on Google Flights, in a new tab" }).getAttribute("href")).toBe(goHref(trip));
+  });
+
+  it("searches a route's airports for their own leg: to one there, home from one", () => {
+    show({ days: ROUTE, destination: "Portugal", tripId: undefined, surface: "plan", airports: { lisbon: [LIS], porto: [OPO] } });
+    const flights = screen.getByRole("article", { name: "Flights" });
+    const base = { partner: "google_flights" as const, language: "en" as const, surface: "plan" as const };
+    expect(within(flights).getByRole("link", { name: "Search flights to Lisbon Humberto Delgado (LIS) on Google Flights, in a new tab" }).getAttribute("href")).toBe(
+      goHref({ ...base, place: "Lisbon", airport: "LIS", start: "2026-12-20" }),
+    );
+    expect(
+      within(flights).getByRole("link", { name: "Search flights home from Francisco de Sá Carneiro (OPO) on Google Flights, in a new tab" }).getAttribute("href"),
+    ).toBe(goHref({ ...base, place: "Porto", from: true, airport: "OPO", start: "2026-12-27" }));
+    // Each city's own button still searches the city.
+    expect(within(flights).getByRole("link", { name: "Search flights to Lisbon on Google Flights, in a new tab" }).getAttribute("href")).toBe(
+      goHref({ ...base, place: "Lisbon", start: "2026-12-20" }),
+    );
+    expect(within(flights).getByRole("link", { name: "Search flights home from Porto on Google Flights, in a new tab" }).getAttribute("href")).toBe(
+      goHref({ ...base, place: "Porto", from: true, start: "2026-12-27" }),
+    );
+  });
+
+  it("names a smaller field without a search: a flight search may not know its code", () => {
+    show({ ...FAMILY, airports: { "lisbon, portugal": [{ code: "CAT", name: "Cascais", km: 30, large: false }] } });
+    const list = screen.getByRole("list", { name: "Airports near your stops" });
+    expect(rows(list)).toEqual([["CAT", "Cascais", "30 km"]]);
+    expect(within(list).queryAllByRole("link")).toHaveLength(0);
   });
 
   it.each([

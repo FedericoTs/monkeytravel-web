@@ -33,6 +33,8 @@ export interface GoLink {
   from?: boolean;
   /** Where a ride between two of a route's cities goes, by land or by air; Google Maps needs one. */
   to?: string;
+  /** One airport near the city, by its code: the flight to it, or home from it, rather than to the city's own. */
+  airport?: string;
   /** The flight's day, or the stay's first night. */
   start: string;
   /** The flight back, or the stay's checkout. */
@@ -51,6 +53,7 @@ export function goHref(link: GoLink): string {
   const q = new URLSearchParams({ p: link.partner, place: link.place });
   if (link.to) q.set("to", link.to);
   else if (link.from) q.set("from", "1");
+  if (link.airport) q.set("code", link.airport);
   q.set("start", link.start);
   if (link.end) q.set("end", link.end);
   if (link.party) {
@@ -101,6 +104,9 @@ export function goLinkFrom(q: URLSearchParams): GoLink | null {
   const going = placeOf(q.get("to"));
   const to = going && going.toLowerCase() !== place.toLowerCase() && partner !== "booking" && partner !== "airbnb" ? going : undefined;
   if (partner === "google_maps" && !to) return null;
+  // An airport's code, three capitals: a flight there or home, not between two cities.
+  const code = q.get("code");
+  const airport = partner === "google_flights" && !to && code && /^[A-Z]{3}$/.test(code) ? code : undefined;
   const end = dayOf(q.get("end"));
   const party = partyOf(q.get("adults"), q.get("kids"));
   const language = q.get("lang");
@@ -110,6 +116,7 @@ export function goLinkFrom(q: URLSearchParams): GoLink | null {
     partner,
     place,
     ...(to ? { to } : q.get("from") === "1" ? { from: true } : {}),
+    ...(airport ? { airport } : {}),
     start,
     ...(end && end >= start ? { end } : {}),
     ...(party ? { party } : {}),
@@ -129,7 +136,7 @@ export function partnerUrl(link: GoLink): string {
     case "google_flights":
       return link.to
         ? googleFlightsUrl({ place: link.to, origin: place, date: start, party, language })
-        : googleFlightsUrl({ place, from: link.from, date: start, back: link.from ? undefined : end, party, language });
+        : googleFlightsUrl({ place: link.airport ?? place, from: link.from, date: start, back: link.from ? undefined : end, party, language });
     case "google_maps":
       return googleMapsTransitUrl(place, link.to ?? place);
     case "booking":

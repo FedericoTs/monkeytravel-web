@@ -85,6 +85,23 @@ describe("goHref and goLinkFrom", () => {
     expect(query({ ...BASE, end: "2026-12-20" })?.end).toBe("2026-12-20");
     expect(query({ ...BASE, trip: TRIP.toUpperCase() })?.tripId).toBe(TRIP);
   });
+
+  it("read back an airport's code on a flight there, a round trip or the flight home", () => {
+    const round: GoLink = { partner: "google_flights", place: "Florence", airport: "PSA", start: "2027-01-10", end: "2027-01-15", party: { adults: 2, kids: [] }, surface: "trip", tripId: TRIP };
+    expect(read(goHref(round))).toEqual(round);
+    const home: GoLink = { partner: "google_flights", place: "Porto", from: true, airport: "OPO", start: "2027-01-15", surface: "shared" };
+    expect(read(goHref(home))).toEqual(home);
+  });
+
+  it("keep an airport's code only as three capitals, on a flight to or from a city", () => {
+    const FLIGHT = { p: "google_flights", place: "Florence", start: "2027-01-10" };
+    expect(query({ ...FLIGHT, code: "BLQ" })?.airport).toBe("BLQ");
+    for (const code of ["psa", "PS", "PSAA", "P5A", "PSA ", "", "//x"]) expect(query({ ...FLIGHT, code })?.airport).toBeUndefined();
+    // A flight between two of a route's cities names both cities; a stay or a ride has no airport.
+    expect(query({ ...FLIGHT, to: "Rome", code: "FCO" })).toEqual({ partner: "google_flights", place: "Florence", to: "Rome", start: "2027-01-10" });
+    for (const p of ["booking", "airbnb"]) expect(query({ ...FLIGHT, p, code: "PSA" })?.airport).toBeUndefined();
+    expect(query({ ...FLIGHT, p: "google_maps", to: "Rome", code: "PSA" })?.airport).toBeUndefined();
+  });
 });
 
 describe("partnerUrl", () => {
@@ -106,6 +123,19 @@ describe("partnerUrl", () => {
     expect(partnerUrl({ partner: "google_flights", place: "Lisbon", to: "Faro", start: "2026-12-23", end: "2026-12-30", party, language: "it" })).toBe(
       googleFlightsUrl({ place: "Faro", origin: "Lisbon", date: "2026-12-23", party, language: "it" }),
     );
+  });
+
+  it("searches an airport by its code in place of the city, there and back or home from it", () => {
+    const party = { adults: 2, kids: [] };
+    expect(partnerUrl({ partner: "google_flights", place: "Florence", airport: "PSA", start: "2027-01-10", end: "2027-01-15", party, language: "it" })).toBe(
+      googleFlightsUrl({ place: "PSA", date: "2027-01-10", back: "2027-01-15", party, language: "it" }),
+    );
+    expect(partnerUrl({ partner: "google_flights", place: "Porto", from: true, airport: "OPO", start: "2027-01-15" })).toBe(
+      googleFlightsUrl({ place: "OPO", from: true, date: "2027-01-15" }),
+    );
+    // The sentence Google Flights reads, checked in Chrome: it fills in "Pisa PSA" from the code.
+    const q = new URL(partnerUrl({ partner: "google_flights", place: "Florence", airport: "PSA", start: "2027-01-10", end: "2027-01-15", party })).searchParams.get("q");
+    expect(q).toBe("Flights to PSA on 2027-01-10 through 2027-01-15 for 2 adults");
   });
 
   it("books a stay without an end for one night", () => {
