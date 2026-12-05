@@ -7,11 +7,39 @@ const section = (heading: string) =>
   `<h3>Second question?</h3><p>Second answer.</p><p>More of it.</p><hr><h3>After the rule?</h3><p>Not a question of the section.</p>`;
 
 describe("a post's questions section", () => {
-  it("reads each question with its first paragraph, tags removed, up to the rule", () => {
+  it("reads each question with its whole answer, tags removed, up to the rule", () => {
     expect(extractFAQs(section("Frequently Asked Questions"))).toEqual([
       { question: "First question?", answer: "First answer." },
-      { question: "Second question?", answer: "Second answer." },
+      { question: "Second question?", answer: "Second answer. More of it." },
     ]);
+  });
+
+  it("an h3 that names a topic instead of asking is not a question, and its text stays out of the answers", () => {
+    const html =
+      `<h2>Practical Tips &amp; FAQ</h2>\n<h3>Money</h3>\n<p>Carry some cash.</p>\n` +
+      `<h3>Is three days enough?</h3>\n<p>Honestly, no.</p>\n<p>But it shows you the highlights.</p>\n` +
+      `<h3>Tipping</h3>\n<ul>\n<li>Restaurants: 10%</li>\n</ul>\n`;
+    expect(extractFAQs(html)).toEqual([
+      { question: "Is three days enough?", answer: "Honestly, no. But it shows you the highlights." },
+    ]);
+  });
+
+  it("reads a list in an answer as its items, separated by semicolons", () => {
+    const html =
+      `<h2>FAQ</h2>\n<h3>What do the mosques ask of visitors?</h3>\n<p>Both ask for:</p>\n` +
+      `<ul>\n<li>Covered shoulders and knees</li>\n<li>A headscarf for women</li>\n</ul>\n<h3>Is it free?</h3>\n<p>Yes.</p>\n`;
+    expect(extractFAQs(html)).toEqual([
+      {
+        question: "What do the mosques ask of visitors?",
+        answer: "Both ask for: Covered shoulders and knees; A headscarf for women",
+      },
+      { question: "Is it free?", answer: "Yes." },
+    ]);
+  });
+
+  it("an answer ends where the next section's heading starts", () => {
+    const html = `<h2>FAQ</h2><h3>Is it far?</h3><p>No.</p><h2>Sources</h2><p>A list of links.</p>`;
+    expect(extractFAQs(html)).toEqual([{ question: "Is it far?", answer: "No." }]);
   });
 
   it.each([
