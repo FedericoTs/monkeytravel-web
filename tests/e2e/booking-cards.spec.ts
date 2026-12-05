@@ -1,10 +1,10 @@
 /**
  * The booking cards on a saved trip and on the page its share link opens, against the real pages, routes and
  * database. The owner opens them from the trip's "Book your trip" chip: the flight to the first city and home from
- * the last, each city's nights, and the train between them, for the people the trip is for. The page a share link
- * opens shows them after the days, with no party filled in. A button opens /api/go, which counts the search
- * (funnel_events booking_link_opened, from a tagged probe session outside production) and forwards to the
- * partner's search for those days.
+ * the last, each with the airports near its city's stops, each city's nights, and the train between them, for the
+ * people the trip is for. The page a share link opens shows them after the days, with no party filled in. A button
+ * opens /api/go, which counts the search (funnel_events booking_link_opened, from a tagged probe session outside
+ * production) and forwards to the partner's search for those days.
  *
  * Every test gets a trip of its own, removed afterwards. Needs the fixture owner's session and service credentials:
  *   KEY_FLOWS_AUTH_STATE=.auth/owner.json KEY_FLOWS_TRIP_ID=<manifest tripId> \
@@ -43,11 +43,14 @@ const stop = (id: string, name: string, location: string, start_time: string, ex
   ...extra,
 });
 
-/** Two nights in Lisbon, the train to Porto on the third day, a night in Porto. */
+/** A stop's pin, as the planner stores it. */
+const pin = (lat: number, lng: number) => ({ coordinates: { lat, lng } });
+
+/** Two nights in Lisbon, the train to Porto on the third day, a night in Porto, each stop pinned where it is. */
 function route() {
   return [
-    { day_number: 1, date: iso(30), city: "Lisbon", theme: "Belém", activities: [stop("bc-1", "Belém Tower", "Lisbon", "10:00")] },
-    { day_number: 2, date: iso(31), city: "Lisbon", theme: "Alfama", activities: [stop("bc-2", "Alfama walk", "Lisbon", "10:00")] },
+    { day_number: 1, date: iso(30), city: "Lisbon", theme: "Belém", activities: [stop("bc-1", "Belém Tower", "Lisbon", "10:00", pin(38.6916, -9.216))] },
+    { day_number: 2, date: iso(31), city: "Lisbon", theme: "Alfama", activities: [stop("bc-2", "Alfama walk", "Lisbon", "10:00", pin(38.7114, -9.13))] },
     {
       day_number: 3,
       date: iso(32),
@@ -55,10 +58,10 @@ function route() {
       theme: "On to Porto",
       activities: [
         stop("bc-3", "Train to Porto", "Lisbon", "09:00", { type: "transport", transport_mode: "train", duration_minutes: 180 }),
-        stop("bc-4", "Ribeira walk", "Porto", "14:00"),
+        stop("bc-4", "Ribeira walk", "Porto", "14:00", pin(41.1406, -8.611)),
       ],
     },
-    { day_number: 4, date: iso(33), city: "Porto", theme: "Books", activities: [stop("bc-5", "Livraria Lello", "Porto", "10:00")] },
+    { day_number: 4, date: iso(33), city: "Porto", theme: "Books", activities: [stop("bc-5", "Livraria Lello", "Porto", "10:00", pin(41.1469, -8.615))] },
   ];
 }
 
@@ -141,6 +144,11 @@ test.describe("the booking cards", () => {
     const flightThere = cards.getByRole("link", { name: "Search flights to Lisbon on Google Flights, in a new tab" });
     await expect(flightThere).toBeVisible();
     await expect(cards.getByRole("link", { name: "Search flights home from Porto on Google Flights, in a new tab" })).toBeVisible();
+    // The airports near each end's stops, found on the server: Lisbon's under the flight there, Porto's under the flight home.
+    const airports = cards.getByRole("list", { name: "Airports near your stops" });
+    await expect(airports).toHaveCount(2);
+    await expect(airports.nth(0)).toContainText("LIS");
+    await expect(airports.nth(1)).toContainText("OPO");
     await expect(cards.getByText("2 nights")).toBeVisible();
     await expect(cards.getByText("1 night", { exact: true })).toBeVisible();
     await expect(cards.getByText("Train, about 3 h")).toBeVisible();
@@ -210,6 +218,12 @@ test.describe("the booking cards", () => {
       await expect(lastStop).toBeVisible();
       const below = (await cards.boundingBox())!.y > (await lastStop.boundingBox())!.y;
       expect(below, "the cards come after the days").toBe(true);
+
+      // The airports near each end's stops, found on the server: Lisbon's under the flight there, Porto's under the flight home.
+      const airports = cards.getByRole("list", { name: "Airports near your stops" });
+      await expect(airports).toHaveCount(2);
+      await expect(airports.nth(0)).toContainText("LIS");
+      await expect(airports.nth(1)).toContainText("OPO");
 
       // Each person on the link books for themselves.
       await expect(cards.getByText(/\d+ adults?/)).toHaveCount(0);
