@@ -51,7 +51,7 @@ describe("the saved trip page's booking cards", () => {
 
 describe("where the booking cards are on", () => {
   // Switching a surface on is a change to this line and to lib/booking/cards-on.ts together.
-  it("is nowhere yet", () => {
-    expect(BOOKING_CARDS_ON).toEqual({ plan: false, trip: false, shared: false });
+  it("is the saved trip and the page its share link opens, not yet the plan screen", () => {
+    expect(BOOKING_CARDS_ON).toEqual({ plan: false, trip: true, shared: true });
   });
 });
