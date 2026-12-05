@@ -123,6 +123,7 @@ jobs:
             tests/e2e/collab-bug-fixes.spec.ts \
             tests/e2e/regenerate-day.spec.ts \
             tests/e2e/share-window.spec.ts \
+            tests/e2e/booking-cards.spec.ts \
             tests/e2e/email-invites.spec.ts \
             tests/e2e/silent-write-failures.spec.ts \
             tests/e2e/trip-assistant.spec.ts \
