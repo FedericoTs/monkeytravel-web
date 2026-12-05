@@ -981,7 +981,7 @@
     "flightAria": "Search flights to {city} on {partner}, in a new tab",
     "flightHomeAria": "Search flights home from {city} on {partner}, in a new tab",
     "stayAria": "Search stays in {city} on {partner}, in a new tab",
-    "note": "Each button opens that site's own search for your dates.",
+    "note": "Each button opens that site's own search, filled in for your trip.",
     "rides": "Between cities",
     "fromTo": "From {from} to {to}",
     "mode": {
@@ -995,6 +995,6 @@
     "trainsAndBuses": "Trains and buses",
     "rideAria": "Trains and buses from {from} to {to} on {partner}, in a new tab",
     "flightBetweenAria": "Search flights from {from} to {to} on {partner}, in a new tab",
-    "ridesNote": "Times are the plan's estimate: check them before you go."
+    "ridesNote": "Times are the plan's estimate. Google Maps shows today's departures: pick your day there."
   }
 }
