@@ -149,6 +149,24 @@ test.describe("the booking cards", () => {
     await expect(airports).toHaveCount(2);
     await expect(airports.nth(0)).toContainText("LIS");
     await expect(airports.nth(1)).toContainText("OPO");
+    // Each is a search of its own through the counting route: to Lisbon's airport, and home from Porto's.
+    const toLis = airports.nth(0).getByRole("link", { name: /\(LIS\) on Google Flights, in a new tab$/ });
+    expect(Object.fromEntries(new URL((await toLis.getAttribute("href")) ?? "", baseURL).searchParams)).toMatchObject({
+      p: "google_flights",
+      place: "Lisbon",
+      code: "LIS",
+      start: iso(30),
+      on: "trip",
+      trip: tripId,
+    });
+    const homeFromOpo = airports.nth(1).getByRole("link", { name: /^Search flights home from .*\(OPO\) on Google Flights/ });
+    expect(Object.fromEntries(new URL((await homeFromOpo.getAttribute("href")) ?? "", baseURL).searchParams)).toMatchObject({
+      p: "google_flights",
+      place: "Porto",
+      from: "1",
+      code: "OPO",
+      start: iso(33),
+    });
     await expect(cards.getByText("2 nights")).toBeVisible();
     await expect(cards.getByText("1 night", { exact: true })).toBeVisible();
     await expect(cards.getByText("Train, about 3 h")).toBeVisible();
