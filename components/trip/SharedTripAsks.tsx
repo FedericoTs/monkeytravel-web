@@ -62,7 +62,7 @@ export function SharedTripTopAsk({
             href={planOwnHref}
             onClick={() => onPlanOwn("public_top")}
             data-testid="public-plan-like-this"
-            className="inline-flex min-h-[40px] items-center rounded-xl bg-[var(--primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--primary-dark)]"
+            className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center rounded-xl bg-[var(--primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--primary-dark)]"
           >
             {t("share.planLikeThis.short")}
           </Link>
@@ -93,10 +93,17 @@ export function SharedTripTopAsk({
 }
 
 /**
- * Both fixed bars sit on top of the mobile nav (--mt-nav-h, 0px at desktop): at
- * bottom-0 the nav covered the owner's sign-up link. With participants on, "Plan
- * your own trip" sits in flow at the very bottom only. The owner-claim strip and
- * the flag-off bar are fixed bars.
+ * A fixed bar at the page's bottom. It sits on top of the mobile nav
+ * (--mt-nav-h, 0px at desktop and where the page shows no nav): at bottom-0 the
+ * nav covered the owner's sign-up link. With no nav under it, it is the last
+ * thing on the screen and keeps clear of a phone's home indicator itself.
+ */
+const BOTTOM_BAR =
+  "fixed bottom-[var(--mt-nav-h,0px)] left-0 right-0 z-40 px-4 pt-4 pb-[max(1rem,calc(env(safe-area-inset-bottom)_-_var(--mt-nav-h,0px)))] bg-gradient-to-t from-white via-white to-white/80 border-t border-slate-100";
+
+/**
+ * With participants on, "Plan your own trip" sits in flow at the very bottom
+ * only. The owner-claim strip and the flag-off bar are fixed bars.
  */
 export function SharedTripEndAsk({
   participantsEnabled,
@@ -130,7 +137,7 @@ export function SharedTripEndAsk({
       <div
         ref={bottomBarRef}
         data-testid="trip-bottom-bar"
-        className="fixed bottom-[var(--mt-nav-h,0px)] left-0 right-0 z-40 p-4 bg-gradient-to-t from-white via-white to-white/80 border-t border-slate-100"
+        className={BOTTOM_BAR}
       >
         <div className="max-w-2xl mx-auto">
           <div
@@ -193,7 +200,7 @@ export function SharedTripEndAsk({
     <div
       ref={bottomBarRef}
       data-testid="trip-bottom-bar"
-      className="fixed bottom-[var(--mt-nav-h,0px)] left-0 right-0 z-40 p-4 bg-gradient-to-t from-white via-white to-white/80 border-t border-slate-100"
+      className={BOTTOM_BAR}
     >
       <div className="max-w-2xl mx-auto">
         <div className="flex flex-col sm:flex-row gap-3">

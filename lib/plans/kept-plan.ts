@@ -13,7 +13,7 @@ import { isIsoDate } from "@/lib/trips/anonymous-share";
 import { MAX_TRIP_DAYS_MULTI, MUST_DOS_MAX, MUST_DO_MAX_LENGTH, VIBES_MAX } from "@/lib/trips/request-limits";
 import { dietsFrom, type Diet } from "@/lib/trips/diet";
 import { readStay } from "@/lib/trips/stay";
-import { isArrival, isChosenTripIntent, isDeparture, type Arrival, type ChosenTripIntent, type Departure } from "@/lib/wizard/answers";
+import { familyAges, isArrival, isChosenTripIntent, isDeparture, tripOccasion, type Arrival, type ChildAgeBand, type ChosenTripIntent, type Departure, type Occasion } from "@/lib/wizard/answers";
 
 
 export interface KeptPlan {
@@ -29,6 +29,11 @@ export interface KeptPlan {
   /** When they arrive on the first day and leave on the last, when they said. */
   arrival?: Arrival;
   departure?: Departure;
+  /** A family's children's ages, when they said. */
+  childrenAges?: ChildAgeBand[];
+  /** A special trip offered to who's coming, and the day of an anniversary or a birthday when they picked one. */
+  occasion?: Occasion;
+  occasionDate?: string;
   flexibleDates?: boolean;
   mustDos?: string[];
   dietary?: Diet[];
@@ -100,7 +105,16 @@ function withSafeLinks(itinerary: Record<string, unknown>): Record<string, unkno
   return {
     ...itinerary,
     days,
-    ...(isRecord(links) ? { booking_links: { flights: safeList(links.flights), hotels: safeList(links.hotels) } } : {}),
+    ...(isRecord(links)
+      ? {
+          booking_links: {
+            flights: safeList(links.flights),
+            hotels: safeList(links.hotels),
+            ...(Array.isArray(links.tours) ? { tours: safeList(links.tours) } : {}),
+            ...(Array.isArray(links.rides) ? { rides: safeList(links.rides) } : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -127,6 +141,8 @@ export function parseKeptPlan(input: unknown): KeptPlan | null {
   const mustDos = strings(input.mustDos, MUST_DOS_MAX, MUST_DO_MAX_LENGTH);
   const dietary = dietsFrom(input.dietary);
   const stay = readStay(input.stay);
+  const childrenAges = familyAges(input.tripIntent, input.childrenAges);
+  const occasion = tripOccasion(input.tripIntent, input.occasion, input.occasionDate);
   return {
     destination,
     startDate,
@@ -139,6 +155,8 @@ export function parseKeptPlan(input: unknown): KeptPlan | null {
     ...(isChosenTripIntent(input.tripIntent) ? { tripIntent: input.tripIntent } : {}),
     ...(isArrival(input.arrival) ? { arrival: input.arrival } : {}),
     ...(isDeparture(input.departure) ? { departure: input.departure } : {}),
+    ...(childrenAges.length > 0 ? { childrenAges } : {}),
+    ...(occasion ?? {}),
     ...(input.flexibleDates === true ? { flexibleDates: true } : {}),
     ...(mustDos?.length ? { mustDos } : {}),
     ...(dietary.length ? { dietary } : {}),

@@ -24,6 +24,7 @@ import { buildAuthCallbackUrl, splitLocalePrefix } from "@/lib/auth/callback-url
 import { returnsToPage } from "@/lib/auth/first-login";
 import { safeGet, safeSet } from "@/lib/safe-storage";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { EmailCodeSignIn } from "@/components/auth/EmailCodeSignIn";
 import { AuthField, AuthPage, AuthPageLoading, AuthStatusIcon, AuthSubmitButton } from "@/components/auth/AuthPage";
 
 function SignupForm() {
@@ -32,6 +33,9 @@ function SignupForm() {
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<AuthError | null>(null);
   const [success, setSuccess] = useState(false);
+  // The address already had an account; then, whether its sign-in code was emailed.
+  const [existing, setExisting] = useState(false);
+  const [existingCodeSent, setExistingCodeSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendError, setResendError] = useState<string | null>(null);
@@ -133,6 +137,14 @@ function SignupForm() {
 
     if (signUpError) {
       setError(humanizeAuthError(signUpError.message));
+      setLoading(false);
+      return;
+    }
+
+    // An address that already has an account: Supabase answers with a stand-in user that has no identities and
+    // sends nothing. "Check your email" was a dead end there, and the stand-in got a profile and a sign-up count.
+    if (data.user && data.user.identities?.length === 0) {
+      setExisting(true);
       setLoading(false);
       return;
     }
@@ -318,6 +330,40 @@ function SignupForm() {
       setResending(false);
     }
   };
+
+  if (existing) {
+    // Back to the page they were on the way to, else their trips: by the emailed link or the typed code alike.
+    const landing = hasDestination ? redirectUrl : "/trips";
+    return (
+      <AuthPage centered>
+        <h1 className="text-2xl font-bold text-slate-900 mb-2">{t("existingTitle")}</h1>
+        {!existingCodeSent && (
+          <p className="text-slate-600 mb-6">
+            {t.rich("existingMessage", {
+              email,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
+          </p>
+        )}
+        <EmailCodeSignIn
+          email={email}
+          redirect={landing}
+          onSentChange={setExistingCodeSent}
+          onSignedIn={() => {
+            // This router adds the page's language itself.
+            router.push(splitLocalePrefix(landing).rest);
+            router.refresh();
+          }}
+        />
+        <Link
+          href={hasDestination ? `/auth/login?redirect=${encodeURIComponent(redirectUrl)}` : "/auth/login"}
+          className="inline-block mt-4 font-medium text-[var(--foreground)] underline decoration-[var(--primary)] underline-offset-2 hover:decoration-2"
+        >
+          {t("existingLogin")}
+        </Link>
+      </AuthPage>
+    );
+  }
 
   if (success) {
     return (

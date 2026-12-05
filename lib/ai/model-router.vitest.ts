@@ -13,10 +13,9 @@ afterEach(() => {
 });
 
 describe("thinkingConfigFor", () => {
-  it("turns thinking off on 2.5 Flash and Flash-Lite", () => {
-    expect(thinkingConfigFor("gemini-2.5-flash")).toEqual({ thinkingBudget: 0 });
+  it("turns thinking off on 2.5 Flash-Lite", () => {
     expect(thinkingConfigFor("gemini-2.5-flash-lite")).toEqual({ thinkingBudget: 0 });
-    expect(thinkingConfigFor("gemini-2.5-flash", 1024)).toEqual({ thinkingBudget: 1024 });
+    expect(thinkingConfigFor("gemini-2.5-flash-lite", 1024)).toEqual({ thinkingBudget: 1024 });
   });
 
   it("gives later models their lowest level, and low when some thinking is wanted", () => {
@@ -44,9 +43,17 @@ describe("GEMINI_MODEL_OVERRIDE", () => {
     expect(getModelForPurpose("trip-generation")).toBe("gemini-3.5-flash-lite");
   });
 
-  it("rolls back to 2.5 Flash, while it exists", () => {
+  // Google answers 2.5 Flash with 3.5 Flash-Lite now, which refuses the thinking budget a 2.5 name is sent: pinned
+  // as the override, every plan would fail.
+  it("ignores 2.5 Flash, which Google retired", () => {
     process.env.GEMINI_MODEL_OVERRIDE = "gemini-2.5-flash";
-    expect(getModelForPurpose("trip-generation")).toBe("gemini-2.5-flash");
+    expect(getModelForPurpose("trip-generation")).toBe("gemini-3.5-flash-lite");
+    expect(getModelForPurpose("route-reading")).toBe("gemini-3.6-flash");
+  });
+
+  it("still pins the cheapest model, for a run that should cost nothing", () => {
+    process.env.GEMINI_MODEL_OVERRIDE = "gemini-2.5-flash-lite";
+    expect(getModelForPurpose("trip-generation")).toBe("gemini-2.5-flash-lite");
   });
 });
 
@@ -66,8 +73,7 @@ describe("the models in use", () => {
     "dinners",
     "transfers",
   ];
-  // Both have no shutdown date. 3.1 Flash-Lite has one, and 2.5 Flash redirects
-  // to 3.5 Flash-Lite with thinking settings it refuses.
+  // Both have no shutdown date. 3.1 Flash-Lite has one.
   const lasting = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
 
   it("keeps every purpose, and its fallback, on a model with no shutdown date", () => {
@@ -78,10 +84,14 @@ describe("the models in use", () => {
     }
   });
 
+  // The lite model reads a place asked for on a day as a night there, and a route is offered for a stop.
+  it("reads a route told to the assistant on the model that tells a stop from a night", () => {
+    expect(getModelForPurpose("route-reading")).toBe("gemini-3.6-flash");
+  });
+
   it("keeps a sibling a different model, which also falls back to a lasting one", () => {
-    const models: GeminiModelId[] = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const models: GeminiModelId[] = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"];
     for (const model of models) expect(getSiblingModel(model)).not.toBe(model);
     expect(getSiblingModel("gemini-3.1-flash-lite")).toBe("gemini-3.5-flash-lite");
-    expect(getSiblingModel("gemini-2.5-flash")).toBe("gemini-2.5-flash-lite");
   });
 });

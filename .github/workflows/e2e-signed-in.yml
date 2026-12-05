@@ -2,6 +2,8 @@
 # conflict, trip status, expenses, crew, Today) against a production build of
 # the PR and a local Supabase stack with production's schema (supabase/ci).
 # Test accounts and trips live only in that stack, and no paid API is called.
+# Specs that check the database's own rules run here too: they need that
+# stack's policies, not an account.
 # The tests run in two halves side by side, each on its own runner with its
 # own stack, and the `e2e` check is green only when both are.
 name: E2E signed in
@@ -42,8 +44,14 @@ jobs:
       NEXT_PUBLIC_MAP_ROUTES_ENABLED: "true"
       NEXT_PUBLIC_MULTI_CITY_ENABLED: "true"
       NEXT_PUBLIC_TRIP_NOTIFICATIONS_ENABLED: "true"
-      # No random result screen in tests: a test that wants the sky asks for it with a link.
-      NEXT_PUBLIC_RESULT_SKY: "off"
+      # Nor a random arm of the experiments (lib/experiments/registry.ts): a test that wants one asks with its link.
+      NEXT_PUBLIC_EXP_STEP2_DEFAULT: "off"
+      NEXT_PUBLIC_EXP_PHONE_PLAN_ROWS: "off"
+      NEXT_PUBLIC_EXP_STORY_WAY_IN: "off"
+      NEXT_PUBLIC_EXP_PLAN_ENGINE: "off"
+      NEXT_PUBLIC_EXP_PLAN_EMAIL_FIRST: "off"
+      # The fixture account that is the admin here (scripts/e2e-fixtures.mts); the others are not.
+      ADMIN_EMAILS: mt-e2e+test-voter@test.local
     steps:
       - uses: actions/checkout@v7
       - name: Supabase CLI
@@ -99,21 +107,29 @@ jobs:
           npx playwright test --project=chromium --workers=1 --shard=${{ matrix.half }}/2 --reporter=list,html,json \
             tests/e2e/waiting-room.spec.ts \
             tests/e2e/key-flows.spec.ts \
+            tests/e2e/trips-share-token-lockdown.spec.ts \
             tests/e2e/move-between-days.spec.ts \
             tests/e2e/offline-trip.spec.ts \
+            tests/e2e/users-rls-lockdown.spec.ts \
             tests/e2e/places-checked.spec.ts \
+            tests/e2e/getting-around.spec.ts \
             tests/e2e/participants.spec.ts \
+            tests/e2e/invite-acceptance-rls.spec.ts \
             tests/e2e/today.spec.ts \
             tests/e2e/crew-consensus-writes.spec.ts \
+            tests/e2e/notification-preferences.spec.ts \
             tests/e2e/itinerary-conflict.spec.ts \
             tests/e2e/regenerate-activity.spec.ts \
+            tests/e2e/collab-bug-fixes.spec.ts \
             tests/e2e/regenerate-day.spec.ts \
             tests/e2e/share-window.spec.ts \
+            tests/e2e/email-invites.spec.ts \
             tests/e2e/silent-write-failures.spec.ts \
             tests/e2e/trip-assistant.spec.ts \
+            tests/e2e/anonymous-voting.spec.ts \
             tests/e2e/trip-editing.spec.ts \
             tests/e2e/trip-menu.spec.ts \
-            tests/e2e/book-ahead.spec.ts \
+            tests/e2e/share-prompt.spec.ts \
             tests/e2e/trip-status.spec.ts \
             tests/e2e/what-you-need.spec.ts \
             tests/e2e/wizard-signed-in-save.spec.ts
@@ -121,6 +137,7 @@ jobs:
           BASE_URL: http://localhost:3000
           KEY_FLOWS_AUTH_STATE: .auth/owner.json
           KEY_FLOWS_MATE_STATE: .auth/mate.json
+          KEY_FLOWS_ADMIN_STATE: .auth/voter.json
           # Signup and password reset mail goes to the local stack's Mailpit,
           # not to production's email quota.
           KEY_FLOWS_ALLOW_SIGNUP: "1"

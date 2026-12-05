@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { CrewShareNudge, CrewVotesSummary, useCrewVotes, useSendAskDismissed } from "@/components/trip/CrewVotes";
 import { leadsWithSendAsk } from "@/lib/trips/crew-share";
-import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType } from "@/types";
+import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType, GettingAround } from "@/types";
 import { ROLE_PERMISSIONS } from "@/types";
 import { getTripDestination, placeOfDay } from "@/lib/trips/destination";
+import { transitDaysOf, wayShown } from "@/lib/trip/transit-cities";
+import { GettingAroundToggle } from "@/components/trip/GettingAroundToggle";
 import { shownTripStatus } from "@/lib/trips/status";
 import { localTodayISO, toLocalISODate } from "@/lib/utils/date-local";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
@@ -40,6 +42,9 @@ import { dayTimeline } from "@/lib/proposals/timeline";
 import DestinationHero from "@/components/DestinationHero";
 import ShareButton from "@/components/trip/ShareButton";
 import { BookingPanel, EnhancedBookingPanel, PostConfirmationBanner } from "@/components/booking";
+import TripBookingCards from "@/components/booking/TripBookingCards";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import { hasBookingCards } from "@/lib/booking/trip-cards";
 import { useFlag } from "@/lib/posthog/hooks";
 import { FLAG_ENHANCED_BOOKING } from "@/lib/posthog/flags";
 import TripEditControls from "@/components/trip/TripEditControls";
@@ -51,8 +56,7 @@ import RegenerateDayDialog, { type DayRegenerationPrompt } from "@/components/tr
 // Affiliate booking surfaces stay hidden behind a default-off env gate; they
 // are not the current focus. NEXT_PUBLIC_BOOKINGS_ENABLED=true shows them.
 const BOOKINGS_ENABLED = process.env.NEXT_PUBLIC_BOOKINGS_ENABLED === "true";
-import {
-} from "@/lib/posthog/events";
+import { captureGettingAroundSet } from "@/lib/posthog/events";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
 import MobileBottomNav from "@/components/ui/MobileBottomNav";
 import DaySlider from "@/components/ui/DaySlider";
@@ -66,9 +70,7 @@ import {
   PreTripChecklist,
 } from "@/components/timeline";
 import { useChecklist } from "@/hooks/useChecklist";
-import BookAheadList from "@/components/trip/BookAheadList";
 import TripStrip, { type TripStripItem } from "@/components/trip/TripStrip";
-import { bookAheadStops, readBookedIds } from "@/lib/trips/book-ahead";
 import { useToast } from "@/components/ui/Toast";
 import { trackTripViewed } from "@/lib/analytics";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
@@ -246,7 +248,6 @@ export default function TripDetailClient({
   // The counts the strip's chips show, told by their cards.
   const [goingCount, setGoingCount] = useState<number | null>(null);
   const [picksWaiting, setPicksWaiting] = useState(0);
-  const [bookedCount, setBookedCount] = useState<number | null>(null);
   // The hero's cover: the stored one, else one the hero looks up, which the
   // owner's visit stores on the trip.
   const { coverImageUrl, handleCoverImageFetched } = useTripCover({
@@ -855,6 +856,36 @@ export default function TripDetailClient({
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // Cached results from trip_meta are used if available and hash matches
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const [gettingAround, setGettingAround] = useState<GettingAround | undefined>(trip.meta?.getting_around);
+  const [savingGettingAround, setSavingGettingAround] = useState(false);
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
+  const shownWay = wayShown(displayItinerary, transitDays);
+  // Saved first, then drawn: the legs' cache is written after the change, so it lands beside the saved choice.
+  const chooseGettingAround = useCallback(
+    async (way: GettingAround) => {
+      setSavingGettingAround(true);
+      try {
+        const res = await fetch(`/api/trips/${trip.id}/getting-around`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ getting_around: way }),
+        });
+        if (!res.ok) throw new Error(`Getting around not saved (${res.status})`);
+        void captureGettingAroundSet({ trip_id: trip.id, way, was: shownWay ?? "mixed" });
+        setGettingAround(way);
+      } catch {
+        addToast(t("detail.gettingAround.saveFailed"), "error");
+      } finally {
+        setSavingGettingAround(false);
+      }
+    },
+    [trip.id, shownWay, addToast, t]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     // tripId turns on persisting the cache, which /travel-cache allows only
     // for the owner. Distances are computed locally either way; a
@@ -862,6 +893,7 @@ export default function TripDetailClient({
     tripId: isOwner ? trip.id : undefined,
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
 
@@ -870,7 +902,6 @@ export default function TripDetailClient({
   // What sits beside the plan, as the chips of the row under the header
   // (TripStrip). Each card tells its chip the count it shows.
   const stripItems: TripStripItem[] = [];
-  const stopsToBook = bookAheadStops(editedItinerary).length;
   // First in the row, where it is seen; as a chip, its late arrival moves only
   // the other chips, never the plan.
   if (!isActiveTripPhase && advisory && !advisoryCoversCountry) {
@@ -938,6 +969,25 @@ export default function TripDetailClient({
       ),
     });
   }
+  // The flights, beds and rides between cities still to book, before the trip.
+  // A chip, not a block above the days: the cards are taller than a phone's screen.
+  if (BOOKING_CARDS_ON.trip && hasBookingCards(displayItinerary, destination, new Date().toISOString().slice(0, 10))) {
+    stripItems.push({
+      id: "travel",
+      label: t("bookingCards.chip"),
+      content: (
+        <TripBookingCards
+          days={displayItinerary}
+          destination={destination}
+          tripIntent={trip.meta?.trip_intent}
+          childrenAges={trip.meta?.children_ages}
+          surface="trip"
+          tripId={trip.id}
+          className=""
+        />
+      ),
+    });
+  }
   if (isPreTripPhase) {
     const ticked = checklist.items.filter((i) => i.is_checked).length;
     stripItems.push({
@@ -977,23 +1027,6 @@ export default function TripDetailClient({
           )}
         </div>
       ),
-    });
-  }
-  // The stops the plan says need a booking, with a Booked tick.
-  if (isPreTripPhase && isOwner && stopsToBook > 0) {
-    stripItems.push({
-      id: "book",
-      label: tCommon("bookAhead.title"),
-      detail: bookedCount === null ? null : tCommon("bookAhead.progress", { booked: bookedCount, total: stopsToBook }),
-      content: (
-        <BookAheadList
-          tripId={trip.id}
-          itinerary={editedItinerary}
-          initialBooked={readBookedIds(trip.meta)}
-          onProgress={setBookedCount}
-        />
-      ),
-      keepMounted: true,
     });
   }
   // The owner's /explore counts and the publish switch, rendered by the server
@@ -1044,6 +1077,7 @@ export default function TripDetailClient({
           dateRange={dateRange}
           onEditDates={ambientEdit ? () => setShowChangeDates(true) : undefined}
           editDatesLabel={t("wizard.changeDates.button")}
+          editDatesText={t("wizard.changeDates.button")}
           budget={planTotal ? { total: planTotal.total, currency: planTotal.currency } : undefined}
           budgetNote={tCommon("tripTotal.perPerson")}
           budgetHint={tCommon("tripTotal.hint")}
@@ -1131,6 +1165,7 @@ export default function TripDetailClient({
               budget={trip.budget}
               cachedTravelDistances={trip.cachedTravelDistances}
               cachedTravelHash={trip.cachedTravelHash}
+              gettingAround={gettingAround}
             />
           </>
         ))}
@@ -1319,6 +1354,15 @@ export default function TripDetailClient({
         />
 
         <PlacesCheckedNote note={placesJustChecked ?? placesToEatNote(trip.meta)} className="mb-4" />
+
+        {isOwner && displayItinerary.length > 0 && (
+          <GettingAroundToggle
+            value={shownWay}
+            onChange={chooseGettingAround}
+            saving={savingGettingAround}
+            className="mb-4"
+          />
+        )}
 
         <TripDayList
           days={displayItinerary}

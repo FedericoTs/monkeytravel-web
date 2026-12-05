@@ -35,7 +35,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   }
 
   // Load all translation namespaces
-  const [common, auth, trips, landing, profile, consent, destinations, blog, freeTripPlanner, groupTripPlanner, aiItineraryGenerator, weekendTripPlanner, familyTripPlanner, budgetTripPlanner, soloTripPlanner, contact, tools, backpacker, multiCityTripPlanner, passport, match] = await Promise.all([
+  const [common, auth, trips, landing, profile, consent, destinations, blog, freeTripPlanner, groupTripPlanner, aiItineraryGenerator, weekendTripPlanner, familyTripPlanner, budgetTripPlanner, soloTripPlanner, contact, tools, backpacker, multiCityTripPlanner, passport, match, hosts, honeymoonPlanner, japanTripPlanner, italyTripPlanner] = await Promise.all([
     import(`./messages/${locale}/common.json`),
     import(`./messages/${locale}/auth.json`),
     import(`./messages/${locale}/trips.json`),
@@ -57,6 +57,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`./messages/${locale}/multiCityTripPlanner.json`),
     import(`./messages/${locale}/passport.json`),
     import(`./messages/${locale}/match.json`),
+    import(`./messages/${locale}/hosts.json`),
+    import(`./messages/${locale}/honeymoonPlanner.json`),
+    import(`./messages/${locale}/japanTripPlanner.json`),
+    import(`./messages/${locale}/italyTripPlanner.json`),
   ]);
 
   return {
@@ -83,6 +87,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
       multiCityTripPlanner: multiCityTripPlanner.default,
       passport: passport.default,
       match: match.default,
+      hosts: hosts.default,
+      honeymoonPlanner: honeymoonPlanner.default,
+      japanTripPlanner: japanTripPlanner.default,
+      italyTripPlanner: italyTripPlanner.default,
     },
   };
 });

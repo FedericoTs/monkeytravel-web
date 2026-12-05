@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "title": "Un piano per i tuoi ospiti, in un link",
+    "description": "Per chi ospita: dai a ogni ospite un piano gratuito giorno per giorno costruito intorno alla tua struttura, con i posti che consigli. Un link, nessun account."
+  },
+  "hero": {
+    "title": "Dai a ogni ospite un piano costruito intorno alla tua struttura",
+    "subtitle": "Scrivi la tua struttura e i posti che consigli sempre. Ottieni un link per il tuo messaggio di benvenuto: ogni ospite lo apre, sceglie le date e riceve un piano giorno per giorno con dentro i tuoi posti. Gratis, senza account né per te né per loro."
+  },
+  "builder": {
+    "title": "Crea il tuo link",
+    "place": "Nome della tua struttura",
+    "placePlaceholder": "Casa Lucia",
+    "area": "Quartiere o via",
+    "areaHint": "Così il piano sa dove dormono i tuoi ospiti e si costruisce intorno a quel posto.",
+    "areaPlaceholder": "Trastevere",
+    "city": "Città o paese",
+    "cityPlaceholder": "Roma, Italia",
+    "optional": "(facoltativo)",
+    "pinLabel": "La tua struttura sulla mappa",
+    "pinHint": "Scrivi via e numero civico, o il nome della tua struttura, e sceglila dall'elenco: così il piano sa esattamente dove dormono i tuoi ospiti.",
+    "pinPlaceholder": "Via della Lungaretta 12",
+    "pinned": "Sulla mappa: {place}",
+    "removePin": "Rimuovi",
+    "pinNone": "Nessun risultato. Prova solo con il nome della via, oppure lascia vuoto: basta il quartiere qui sopra.",
+    "pinCredit": "Luoghi © collaboratori di OpenStreetMap",
+    "tips": "I posti che consigli sempre",
+    "tipsHint": "Uno per casella, fino a cinque: un ristorante, un belvedere, un mercato. Il piano di ogni ospite li mantiene.",
+    "tipLabel": "Posto {n}",
+    "tipExample1": "Da Enzo al 29",
+    "tipExample2": "Villa Farnesina",
+    "tipExample3": "Mercato di Testaccio",
+    "addTip": "+ Aggiungi un altro posto",
+    "needed": "Scrivi la tua struttura e la sua città per ottenere il link.",
+    "notPlain": "Niente link, email o numeri di telefono: solo nomi.",
+    "linkLabel": "Il tuo link",
+    "copyLink": "Copia link",
+    "copied": "Copiato",
+    "preview": "Guarda cosa vedranno i tuoi ospiti",
+    "messageLabel": "Un messaggio da incollare",
+    "message": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}, con i posti che consiglio sempre: {link}",
+    "messageNoTips": "Ciao! Per aiutarti a organizzare le tue giornate a {city}, ecco un pianificatore gratuito giorno per giorno costruito intorno a {place}: {link}",
+    "copyMessage": "Copia messaggio",
+    "statsLabel": "Il tuo link privato alle statistiche",
+    "statsHint": "Tienilo per te: mostra quanti ospiti hanno aperto il tuo link e iniziato un piano negli ultimi 30 giorni, e niente su chi sono.",
+    "copyStats": "Copia il link alle statistiche",
+    "shareWhatsApp": "Invia su WhatsApp",
+    "shareEmail": "Invia per email",
+    "cardLabel": "Un biglietto per il tuo welcome book",
+    "cardHint": "Stampalo per il frigo o il welcome book, oppure salva il codice per la tua guida. Funziona anche dove un sito di prenotazione toglie i link dai messaggi.",
+    "cardTitle": "Organizza le tue giornate a {city}",
+    "cardBody": "Inquadra qui con la fotocamera del telefono: un piano gratuito giorno per giorno per le tue date, costruito intorno a {place}.",
+    "printCard": "Stampa il biglietto",
+    "printPoster": "Stampa poster A4",
+    "downloadCode": "Scarica il codice QR",
+    "codeAlt": "Codice QR che apre il link con il piano per i tuoi ospiti"
+  },
+  "gets": {
+    "title": "Cosa riceve ogni ospite",
+    "dates": {
+      "title": "Un piano per le sue date",
+      "body": "Giorno per giorno, con orari, pasti e il tragitto tra una tappa e l'altra, per le date che sceglie."
+    },
+    "near": {
+      "title": "Pianificato intorno a dove dormono",
+      "body": "Indica il quartiere o la via: il pianificatore sa dove alloggiano i tuoi ospiti e organizza le loro giornate intorno a quel posto."
+    },
+    "picks": {
+      "title": "I tuoi posti, nel piano",
+      "body": "I posti che consigli restano nel piano di ogni ospite. L'ospite può comunque toglierne qualcuno."
+    },
+    "checked": {
+      "title": "Le attrazioni famose, in un giorno in cui sono aperte",
+      "body": "Per le attrazioni più note, il piano viene controllato con i loro giorni di chiusura ufficiali."
+    }
+  },
+  "faq": {
+    "title": "Le domande di chi ospita",
+    "free": {
+      "q": "È gratis?",
+      "a": "Sì, per te e per i tuoi ospiti. Non c'è niente da pagare e nessun account da aprire per vedere un piano."
+    },
+    "account": {
+      "q": "I miei ospiti hanno bisogno di un account?",
+      "a": "No. Aprono il tuo link, scelgono le date e vedono il piano completo. Accedere serve solo per salvarlo in un account."
+    },
+    "languages": {
+      "q": "In quali lingue funziona?",
+      "a": "In inglese, spagnolo, italiano e portoghese. Il tuo link si apre nella lingua del telefono dell'ospite, e il piano viene scritto in quella lingua."
+    },
+    "change": {
+      "q": "Posso cambiare i miei posti più avanti?",
+      "a": "Sì. Il link contiene ciò che hai scritto, quindi creane uno nuovo qui e invia quello. Quello vecchio continua a funzionare com'era."
+    },
+    "print": {
+      "q": "Posso stamparlo?",
+      "a": "Sì. Sotto il tuo link c'è un biglietto con un codice QR da stampare per il frigo o il welcome book, un poster A4 per la reception, oppure il codice come immagine per la tua guida."
+    },
+    "stats": {
+      "q": "Posso vedere se i miei ospiti lo usano?",
+      "a": "Sì. Insieme al tuo link ricevi un link privato alle statistiche: quanti ospiti hanno aperto il tuo link e quanti hanno iniziato un piano negli ultimi 30 giorni. Niente su chi sono, e solo tu puoi aprirlo."
+    },
+    "data": {
+      "q": "Cosa conservate di ciò che scrivo?",
+      "a": "Nessun account e nessun profilo per chi ospita: la tua struttura e i tuoi posti viaggiano dentro il link. Contiamo quante volte un link viene aperto, con il nome della tua struttura, e il piano creato da un ospite contiene i tuoi posti."
+    }
+  },
+  "guest": {
+    "metaTitle": "{place}: organizza il tuo soggiorno a {city}",
+    "metaDescription": "Un piano gratuito giorno per giorno per il tuo soggiorno a {city}, costruito intorno a {place}.",
+    "title": "Organizza le tue giornate a {city}",
+    "lead": "{place} ha preparato questo per i suoi ospiti: un piano gratuito giorno per giorno costruito intorno a dove alloggi.",
+    "tipsTitle": "{place} consiglia",
+    "tipsNote": "Scritti da chi ti ospita. Entrano nel tuo piano come posti da mantenere, e puoi toglierne quanti vuoi.",
+    "cta": "Organizza il mio soggiorno",
+    "ctaNote": "Gratis, senza account per vedere il piano. Le date le scegli nella schermata successiva.",
+    "hostToo": "Hai una struttura?",
+    "hostTooLink": "Crea gratis un link come questo per i tuoi ospiti",
+    "missingTitle": "A questo link mancano i dettagli",
+    "missingBody": "Chiedi a chi ti ospita di inviartelo di nuovo, oppure inizia un piano per conto tuo.",
+    "missingCta": "Inizia un piano"
+  },
+  "guide": {
+    "lead": "Devi scegliere cosa consigliare?",
+    "link": "Come dare agli ospiti consigli che usano davvero, con un esempio di welcome book"
+  },
+  "stats": {
+    "metaTitle": "Le statistiche del tuo link",
+    "title": "Come va il tuo link",
+    "period": "Gli ultimi 30 giorni",
+    "opened": "Ospiti che hanno aperto il tuo link",
+    "started": "Ospiti che hanno iniziato un piano",
+    "note": "Ogni ospite conta una volta, quando il suo telefono o computer apre il tuo link; niente su chi sia. I link creati prima che ci fossero le statistiche non vengono contati.",
+    "unavailable": "Ora non è possibile leggere i numeri. Riprova tra un minuto.",
+    "missingTitle": "Questo link alle statistiche è incompleto",
+    "missingBody": "Apri il link privato alle statistiche esattamente come te l'ha dato la pagina per host, oppure crea di nuovo il tuo link per averne uno nuovo.",
+    "again": "Crea un link per i tuoi ospiti"
+  }
+}

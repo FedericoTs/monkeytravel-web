@@ -174,7 +174,7 @@ Con la Semana Santa en marzo, abril empieza en temporada media; la presión se c
 **Sevilla.** El miércoles 14 de abril, el miércoles de Feria, es una de las dos fiestas locales de Sevilla en 2027, publicadas por la Junta de Andalucía en el BOJA del 29 de octubre de 2026. Con el formato de lunes a domingo que Sevilla recuperó en 2025, eso sitúa la Feria de Abril del 13 al 18 de abril, con el alumbrado en la noche del lunes 12 de abril, cuando las luces se encienden a medianoche (compruébalo antes de reservar), y tardes de unos 23 °C.
 **La contrapartida:** la mayoría de las casetas son privadas, y los precios de la semana de Feria están muy por encima de los de un abril normal.
 
-**Tailandia.** Songkran convierte el país en una batalla de agua del martes 13 al jueves 15 de abril, del foso de Chiang Mai a Silom Road en Bangkok, mientras las islas del golfo viven su tramo más seco.
+**Tailandia.** [Songkran](/blog/songkran-thailand) convierte el país en una batalla de agua del martes 13 al jueves 15 de abril, del foso de Chiang Mai a Silom Road en Bangkok, mientras las islas del golfo viven su tramo más seco.
 **La contrapartida:** es el mes más caluroso, con máximas cercanas a 35 °C en Bangkok, y los autobuses y trenes se llenan con los tailandeses que vuelven a casa.
 
 **Fechas clave de 2027:**

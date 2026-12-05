@@ -98,6 +98,18 @@ describe("voting", () => {
     expect(haptics.hapticMedium).toHaveBeenCalledTimes(1);
   });
 
+  it("says so when a name is put on a vote already cast, and only when there is a name", async () => {
+    const { posted } = serve(() => answer("a1", 1, 0, "up"));
+    const { result } = open();
+    await settle();
+    await act(() => result.current.handleVote({ activityId: "a1", voteType: "up", displayName: "Ana", naming: true }));
+    expect(posted[0]).toMatchObject({ vote_type: "up", display_name: "Ana", naming: true });
+    await act(() => result.current.handleVote({ activityId: "a1", voteType: "up", naming: true }));
+    expect(posted[1]).not.toHaveProperty("naming");
+    await act(() => result.current.handleVote({ activityId: "a1", voteType: "up", displayName: "Ana" }));
+    expect(posted[2]).not.toHaveProperty("naming");
+  });
+
   it("sends no name it wasn't given", async () => {
     const { posted } = serve(() => answer("a1", 1, 0, "up"));
     const { result } = open();

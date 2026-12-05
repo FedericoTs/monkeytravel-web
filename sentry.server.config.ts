@@ -7,6 +7,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { SENTRY_DATA_COLLECTION } from "@/lib/observability/sentry-data-collection";
+import { scrubSentryEvent } from "@/lib/observability/sentry-scrub";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -55,6 +56,9 @@ Sentry.init({
       delete event.request.headers["cookie"];
       delete event.request.headers["x-api-key"];
     }
+    // A shared trip's, an invite's or a day link's address, with its key
+    // replaced (lib/observability/sentry-scrub.ts).
+    scrubSentryEvent(event);
 
     // Scope ECONNREFUSED / ETIMEDOUT suppression to the /api/health probe only.
     // Anywhere else (Supabase, Resend, Amadeus, Google Places, Gemini, etc.)
@@ -80,6 +84,11 @@ Sentry.init({
     }
 
     return event;
+  },
+
+  // A sampled request's address and its spans' too.
+  beforeSendTransaction(event) {
+    return scrubSentryEvent(event);
   },
 
   // Ignore certain server-side errors

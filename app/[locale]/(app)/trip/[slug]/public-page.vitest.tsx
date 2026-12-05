@@ -154,6 +154,29 @@ describe("the public trip page's reads", () => {
   });
 });
 
+// A trip published before the list of closing days held its places said nothing of them on the day they are shut.
+describe("the closures on the trip", () => {
+  it("are said from the list as it is now", async () => {
+    // Monday 14 and Tuesday 15 December 2026: the Louvre shuts on Tuesdays.
+    row = {
+      ...ROW,
+      start_date: "2026-12-14",
+      end_date: "2026-12-15",
+      trip_meta: { destination: "Paris", locale: "en", timezone: "Europe/Paris" },
+      itinerary: [
+        { day_number: 1, date: "2026-12-14", theme: "Louvre", activities: [{ id: "a1", name: "Louvre Museum", type: "museum", start_time: "10:00" }] },
+        { day_number: 2, date: "2026-12-15", theme: "Marais", activities: [] },
+      ],
+    };
+    const view = findView(await PublicTripPage({ params }));
+    const shown = view?.trip as { itinerary: Array<{ activities: object[] }> };
+    expect(shown.itinerary[0].activities[0]).toHaveProperty("closing", {
+      dates: ["2026-12-15"],
+      source: "https://www.louvre.fr/en/visit/hours-admission",
+    });
+  });
+});
+
 describe("the public trip page holds no share token", () => {
   it("reads only public-safe trip columns", async () => {
     await PublicTripPage({ params });

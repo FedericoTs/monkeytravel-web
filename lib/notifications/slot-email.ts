@@ -7,7 +7,8 @@ import { getTranslations } from "next-intl/server";
 import { dispatchEmail, type EmailTemplate } from "@/lib/email/send";
 import type { TripReminderSlot } from "@/lib/email/templates/TripReminder";
 import { TERMINAL_FOLLOWUP_SLOTS, type TripFollowupSlot } from "@/lib/email/templates/TripFollowup";
-import { buildContextBlocks, FORECAST_SLOTS, type ContextBlock } from "@/lib/email/trip-context";
+import { buildContextBlocks, FORECAST_SLOTS, shutStopItems, type ContextBlock, type ContextItem } from "@/lib/email/trip-context";
+import { getTripDestination } from "@/lib/trips/destination";
 import {
   getTripForecast,
   forecastMessage,
@@ -252,10 +253,20 @@ export async function sendSlotEmail(
   // Every failure path returns null and the block is simply omitted.
   let forecastLine: string | undefined;
   let weatherLabel: string | undefined;
+  // The stops planned on a day their official page says they're shut, from
+  // the trip's own days: their dates, written here, are this trip's too.
+  let shutStops: ContextItem[] = [];
+  let closedLabel: string | undefined;
 
   let contextBlocks: ContextBlock[] = [];
   try {
     const ctxT = await getTranslations({ locale, namespace: CONTEXT_NS });
+    closedLabel = ctxT("closedThatDay");
+    shutStops = shutStopItems(
+      trip.itinerary,
+      getTripDestination({ title: trip.title, trip_meta: { destination: trip.trip_destination ?? undefined } }),
+      (date) => formatDayMonth(date, locale)
+    );
 
     // Only two slots render a weather block, so only those two pay for the
     // lookup. Gated on the exported set rather than a local list, so it cannot
@@ -291,6 +302,7 @@ export async function sendSlotEmail(
         packingSuggestions: trip.packing_suggestions,
         day1: trip.day1,
         itinerary: trip.itinerary,
+        shutStops,
       },
       {
         weather: weatherLabel ?? ctxT("weather"),
@@ -300,6 +312,7 @@ export async function sendSlotEmail(
         today: ctxT("today"),
         tomorrow: ctxT("tomorrow"),
         yourHighlights: ctxT("yourHighlights"),
+        closedThatDay: closedLabel,
       }
     );
     // A label that fell back to its key path would render as
@@ -322,6 +335,8 @@ export async function sendSlotEmail(
     });
     contextBlocks = [];
   }
+  // How many stops shut on their day the email named, kept with its log row so their effect can be read.
+  const closedShown = contextBlocks.find((b) => b.label === closedLabel)?.items?.length ?? 0;
 
   const unresolved = assertTranslated({
     heading,
@@ -402,6 +417,7 @@ export async function sendSlotEmail(
       scheduled_notification_id: row.id,
       slot,
       trip_id: row.trip_id,
+      ...(closedShown > 0 ? { closed_stops: closedShown } : {}),
     },
     // Last-line gate, run on the rendered output before anything leaves.
     // Shared with scripts/audit-queued-emails.mts so the pre-deploy audit and
@@ -427,6 +443,7 @@ export async function sendSlotEmail(
           ownStrings: [
             ...ownEnrichmentStrings(trip),
             ...(forecastLine ? [forecastLine] : []),
+            ...shutStops.flatMap((item) => (item.meta ? [item.meta] : [])),
           ],
         })
       );

@@ -113,6 +113,8 @@ export interface InsideHours<T> {
   shortened: number;
   /** The visits still outside their hours, as "name (date time)": what a miss was. */
   left: string[];
+  /** The same visits, by place name and date: what a later step may move to another day. */
+  stuck: Array<{ name: string; date: string }>;
 }
 
 /** The days with each visit to a place of known hours kept inside them where the day allows it. */
@@ -122,14 +124,16 @@ export function keepInsideHours<T extends Day>(days: T[], destination: string, h
   let moved = 0;
   let shortened = 0;
   const left: string[] = [];
+  const stuck: Array<{ name: string; date: string }> = [];
   const out = days.map((day) => {
     const date = day.date;
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !day.activities?.length) return day;
     // A multi-city trip's day names its own city: a "Pantheon" in Paris isn't Rome's.
     const place = day.city || destination;
-    // A meal is never the place it is named after ("Armando al Pantheon" is a restaurant), and a booked commitment
-    // or a stop named for its hour keeps its time.
-    const checkedHere = (stop: Stop) => !stop.locked && !isMealStop(stop) && !TIED_TO_HOUR.test(stop.name ?? "");
+    // A meal is never the place it is named after ("Armando al Pantheon" is a restaurant), and a booked commitment, a
+    // dated event (New Year's Eve at a tower that shuts at ten) or a stop named for its hour keeps its time.
+    const checkedHere = (stop: Stop) =>
+      !stop.locked && stop.type !== "event" && !isMealStop(stop) && !TIED_TO_HOUR.test(stop.name ?? "");
     for (const stop of day.activities) {
       const hours = checkedHere(stop) ? hoursFor(stop.name, place, date) : null;
       const start = minutesOf(stop.start_time);
@@ -174,8 +178,9 @@ export function keepInsideHours<T extends Day>(days: T[], destination: string, h
         continue;
       }
       left.push(`${stop.name} (${date} ${stop.start_time})`);
+      if (stop.name) stuck.push({ name: stop.name, date });
     }
     return stops.every((stop, k) => stop === day.activities?.[k]) ? day : { ...day, activities: stops };
   });
-  return { days: out, checked, outside, moved, shortened, left };
+  return { days: out, checked, outside, moved, shortened, left, stuck };
 }

@@ -13,7 +13,39 @@ import {
   captureAnonShareSent,
 } from "@/lib/posthog/events";
 import { canShareNatively, openWhatsApp } from "@/lib/share/channels";
+import { sharedDays } from "@/lib/share/plan-days";
 import { Spinner } from "@/components/ui/Spinner";
+import { StoryWayIn } from "@/components/story/StoryWayIn";
+import { assignArm, type Assignment } from "@/lib/experiments/assign";
+import { createExposureReporter } from "@/lib/experiments/exposure";
+import { STORY_WAY_IN } from "@/lib/experiments/registry";
+import { onPostHogReady } from "@/lib/posthog/client";
+
+const reportExposure = createExposureReporter({ post: (url, init) => fetch(url, init), onPostHog: onPostHogReady });
+
+/** story_way_in's arm for this browser: drawn once and kept, or a link's choice (?exp_story_way_in=), or the switch. */
+function drawStoryWayIn(): Assignment<(typeof STORY_WAY_IN.arms)[number]> {
+  if (typeof window === "undefined") return { arm: "none", counted: false };
+  let store: Storage | null = null;
+  try {
+    store = window.localStorage;
+  } catch {
+    store = null;
+  }
+  let asked: string | null = null;
+  try {
+    asked = new URLSearchParams(window.location.search).get(`exp_${STORY_WAY_IN.key}`);
+  } catch {
+    asked = null;
+  }
+  return assignArm(STORY_WAY_IN, {
+    asked,
+    store,
+    now: Date.now(),
+    random: Math.random,
+    pin: process.env.NEXT_PUBLIC_EXP_STORY_WAY_IN,
+  });
+}
 
 /**
  * Share control for a trip generated while signed OUT.
@@ -104,6 +136,8 @@ export default function AnonymousShareButton({
   const crew = mode === "crew";
   const t = useTranslations("trips");
   const tButtons = useTranslations("common.buttons");
+  // Whether the panel also offers the trip's story, for friends who aren't coming (story_way_in).
+  const [storyTest] = useState(drawStoryWayIn);
   const [state, setState] = useState<"idle" | "creating" | "ready" | "error">("idle");
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -152,6 +186,13 @@ export default function AnonymousShareButton({
   const effectiveState = state === "creating" ? "creating" : effectiveUrl ? "ready" : state;
 
   const shareToken = shareTokenFromUrl(rawUrl);
+
+  // story_way_in is counted where its arms first differ: the link's controls on screen (a bar's panel open, or in
+  // the button's place). A share sent straight from the phone's sheet shows no controls, so it isn't counted.
+  const controlsShown = effectiveState === "ready" && Boolean(effectiveUrl) && (!panel || open);
+  useEffect(() => {
+    if (controlsShown && shareToken) reportExposure(STORY_WAY_IN, storyTest);
+  }, [controlsShown, shareToken, storyTest]);
 
   // Read the tally on mount and again whenever the planner comes back.
   // Coming back IS the signal: they leave for a messaging app to send the
@@ -205,11 +246,24 @@ export default function AnonymousShareButton({
   };
 
   // The words that go with the link, so a chat says what it is and that no
-  // account is needed to vote, instead of arriving as a bare URL.
-  const messageFor = (url: string) =>
-    crew
-      ? t("wizard.result.shareCrewMessage", { destination: trip.destination, url })
-      : t("wizard.result.shareAnonMessage", { destination: trip.destination, url });
+  // account is needed to vote, instead of arriving as a bare URL: where each
+  // day goes, when the plan names its places.
+  const messageFor = (url: string) => {
+    const shared = sharedDays(Array.isArray(trip.itinerary) ? trip.itinerary : []);
+    const days = [
+      ...shared.days.map(({ n, city, places }) =>
+        city
+          ? t("wizard.result.shareDayInCity", { n, city, places: places.join(", ") })
+          : t("wizard.result.shareDay", { n, places: places.join(", ") })
+      ),
+      ...(shared.more > 0 ? [t("wizard.result.shareMoreDays", { count: shared.more })] : []),
+    ].join("\n");
+    const values = { destination: trip.destination, url, days };
+    if (shared.days.length === 0) {
+      return crew ? t("wizard.result.shareCrewMessage", values) : t("wizard.result.shareAnonMessage", values);
+    }
+    return crew ? t("wizard.result.shareCrewMessageDays", values) : t("wizard.result.shareAnonMessageDays", values);
+  };
 
   /** "refused" when the phone wouldn't open its sheet (the tap that started it went stale): a fresh tap will. */
   async function sendNatively(url: string): Promise<"sent" | "closed" | "refused"> {
@@ -309,7 +363,7 @@ export default function AnonymousShareButton({
           <button
             type="button"
             onClick={() => sendOnWhatsApp(effectiveUrl)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
           >
             {t("wizard.result.shareSendWhatsapp")}
           </button>
@@ -317,7 +371,7 @@ export default function AnonymousShareButton({
             <button
               type="button"
               onClick={() => void sendNatively(effectiveUrl).then((went) => went === "sent" && closePanel())}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="inline-flex min-h-[40px] pointer-coarse:min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               {t("wizard.result.shareSendNative")}
             </button>
@@ -358,6 +412,15 @@ export default function AnonymousShareButton({
               {t("wizard.result.shareAnonKeepCta")}
             </button>
           </div>
+        )}
+        {/* Last, under the ask to keep the plan: the trip's story, for friends who aren't coming. */}
+        {storyTest.arm === "story" && shareToken && (
+          <StoryWayIn
+            token={shareToken}
+            from="planner"
+            newTab
+            className="mt-1 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+          />
         )}
       </>
     );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closuresFor, isClosedPlace, LONG_CLOSURES, longClosuresLine, withoutLongClosures } from "./long-closures";
+import { closedOn, closuresFor, isClosedPlace, LONG_CLOSURES, longClosuresLine, withoutLongClosures } from "./long-closures";
 import { buildUserPrompt } from "./trip-prompt";
 import type { TripCreationParams } from "@/types";
 
@@ -80,6 +80,22 @@ describe("which stops are the place", () => {
   });
 });
 
+describe("on a given day", () => {
+  it("is shut on a date inside the closure, in its city, and open outside either", () => {
+    expect(closedOn("Centre Pompidou", "Paris, France", "2026-12-10")).toBe(true);
+    expect(closedOn("Centre Pompidou", "Paris, France", "2031-03-01")).toBe(false);
+    expect(closedOn("Centre Pompidou", "Málaga, Spain", "2026-12-10")).toBe(false);
+    expect(closedOn("Musée d'Orsay", "Paris, France", "2026-12-10")).toBe(false);
+    expect(closedOn(undefined, "Paris, France", "2026-12-10")).toBe(false);
+  });
+
+  it("is shut from its first day to the day before it opens again", () => {
+    const works = LONG_CLOSURES.find((c) => c.label.startsWith("Centre Pompidou"))!;
+    expect(closedOn("Centre Pompidou", "Paris, France", works.from)).toBe(true);
+    expect(closedOn("Centre Pompidou", "Paris, France", works.until)).toBe(false);
+  });
+});
+
 describe("telling the planner", () => {
   const params = (over: Partial<TripCreationParams> = {}): TripCreationParams =>
     ({ ...paris, budgetTier: "balanced", pace: "moderate", vibes: ["cultural"], interests: [], ...over }) as TripCreationParams;
@@ -89,7 +105,7 @@ describe("telling the planner", () => {
     expect(buildUserPrompt(params())).toContain(
       "- Closed for the whole trip, never plan a visit: Centre Pompidou (closed for renovation until 2030).\n"
     );
-    expect(buildUserPrompt(params({ destination: "Lisbon, Portugal" }))).not.toContain("Closed for the whole trip");
+    expect(buildUserPrompt(params({ destination: "Porto, Portugal" }))).not.toContain("Closed for the whole trip");
   });
 
   it("and the place travellers kept is not offered again", () => {
@@ -119,6 +135,17 @@ describe("taking it out of a plan", () => {
     expect(itinerary.days[0].activities.map((a) => a.name)).toEqual(["Louvre Museum", "Le Georges"]);
     expect(itinerary.days[1]).toBe(before.days[1]);
     expect(itinerary.destination).toBe(before.destination);
+  });
+
+  it("leaves a fixed plan at the place: it is the traveller's own", () => {
+    const fixed = { name: "Centre Pompidou, the library entrance", locked: true };
+    const before = { days: [{ day_number: 1, activities: [{ name: "Centre Pompidou" }, fixed, { name: "Le Georges" }] }] };
+    const { itinerary, removed } = withoutLongClosures(before, paris);
+    expect(removed).toBe(1);
+    expect(itinerary.days[0].activities).toEqual([fixed, { name: "Le Georges" }]);
+    // A plan whose only stop there is fixed is the same plan.
+    const only = { days: [{ day_number: 1, activities: [fixed] }] };
+    expect(withoutLongClosures(only, paris)).toEqual({ itinerary: only, removed: 0 });
   });
 
   it("is the same plan for a trip nothing covers", () => {
@@ -200,5 +227,38 @@ describe("Bangkok's Vimanmek Mansion and Ananta Samakhom Throne Hall, shut since
     const { itinerary, removed } = withoutLongClosures(plan, bangkok);
     expect(removed).toBe(2);
     expect(itinerary.days[0].activities.map((a) => a.name)).toEqual(["Wat Benchamabophit"]);
+  });
+});
+
+describe("Lisbon's Azulejo Museum, shut for works since November 2025 with no date to reopen", () => {
+  const lisbon = { destination: "Lisbon, Portugal", startDate: "2026-12-21", endDate: "2026-12-25" };
+
+  it("is kept out of a trip this winter, whatever the plan calls it", () => {
+    const shut = closuresFor(lisbon);
+    expect(shut.map((c) => c.label)).toEqual(["National Azulejo Museum (closed for refurbishment, no reopening date yet)"]);
+    for (const name of ["National Azulejo Museum", "Museu Nacional do Azulejo", "National Tile Museum", "Museo Nacional del Azulejo", "Museo Nazionale dell'Azulejo"]) {
+      expect(isClosedPlace(name, shut), name).toBe(true);
+    }
+    expect(closuresFor({ ...lisbon, destination: "Lisboa, Portugal" })).toHaveLength(1);
+    expect(closedOn("National Azulejo Museum", "Lisbon", "2026-12-22")).toBe(true);
+  });
+
+  it("not a workshop that paints azulejos, nor on a trip to another Portuguese city", () => {
+    expect(isClosedPlace("Azulejo painting workshop", closuresFor(lisbon))).toBe(false);
+    expect(closuresFor({ ...lisbon, destination: "Porto, Portugal" })).toEqual([]);
+  });
+
+  it("is left to a trip that runs past the winter, when it may be open again", () => {
+    expect(closuresFor({ ...lisbon, startDate: "2027-03-30", endDate: "2027-04-02" })).toEqual([]);
+    expect(closuresFor({ ...lisbon, startDate: "2027-05-10", endDate: "2027-05-14" })).toEqual([]);
+    expect(closedOn("National Azulejo Museum", "Lisbon", "2027-04-01")).toBe(false);
+  });
+
+  it("is taken out of a Lisbon plan, and the rest of the day stays", () => {
+    const plan = { days: [{ activities: [{ name: "National Azulejo Museum" }, { name: "Cervejaria Ramiro" }] }, { activities: [{ name: "São Jorge Castle" }] }] };
+    const { itinerary, removed } = withoutLongClosures(plan, lisbon);
+    expect(removed).toBe(1);
+    expect(itinerary.days[0].activities.map((a) => a.name)).toEqual(["Cervejaria Ramiro"]);
+    expect(itinerary.days[1]).toBe(plan.days[1]);
   });
 });

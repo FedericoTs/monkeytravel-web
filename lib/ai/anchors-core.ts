@@ -80,7 +80,15 @@ export function inclusiveDaySpan(startISO: string, endISO: string): number {
  */
 export function effectiveSlot(anchor: TripAnchor): AnchorSlot {
   if (anchor.type === "lodging") return "evening";
+  // A time the traveller gave says the part of the day, whatever slot came with it.
+  if (anchor.start_time) return slotOfTime(anchor.start_time);
   return anchor.time_slot ?? "all_day";
+}
+
+/** The part of the day a clock time (HH:MM) falls in. */
+function slotOfTime(hhmm: string): TimeSlot {
+  const hours = Number(hhmm.slice(0, 2));
+  return hours < 12 ? "morning" : hours < 17 ? "afternoon" : "evening";
 }
 
 /** Sort order for anchors within a day: all-day first, then by daypart. */
@@ -378,12 +386,32 @@ function resolveMustEnd(
 // PROMPT BRIEF (deterministic — unit-tested here, injected by lib/ai/anchored)
 // ============================================================================
 
+/** Not places a trip can name twice: the ride between two of them, the place they stay. */
+const NOT_PLACES = new Set(["transport", "accommodation"]);
+
+/**
+ * The places the segments written so far hold, once each and in the trip's
+ * order, for the next segment to plan others (buildSegmentBrief). Every
+ * segment is the same destination on other days, and one written without
+ * them comes back with the same sights, restaurants and cafés.
+ */
+export function placesPlanned(written: GeneratedItinerary[]): string[] {
+  return dedupeStrings(
+    written
+      .flatMap((segment) => segment.days ?? [])
+      .flatMap((day) => day.activities ?? [])
+      .filter((stop) => !NOT_PLACES.has(stop.type))
+      .map((stop) => stop.name ?? "")
+  );
+}
+
 /**
  * The per-segment constraint brief appended to the generation prompt.
  * English on purpose: it is model-facing instruction text, not user copy
  * (the itinerary language is controlled separately by options.language).
+ * `planned` is what the trip's other days already hold (placesPlanned).
  */
-export function buildSegmentBrief(seg: TripSegment, totalDays: number): string {
+export function buildSegmentBrief(seg: TripSegment, totalDays: number, planned: string[] = []): string {
   const first = seg.days[0];
   const last = seg.days[seg.days.length - 1];
   const lines: string[] = [];
@@ -406,7 +434,7 @@ export function buildSegmentBrief(seg: TripSegment, totalDays: number): string {
     );
     for (const { d, a } of commitments) {
       const slot = effectiveSlot(a);
-      const when = a.start_time ? `${slot} ${a.start_time}` : slot;
+      const when = a.start_time ? `${slotOfTime(a.start_time)} ${a.start_time}` : slot;
       lines.push(
         `- ${d.date} (${when}): ${a.title}` +
           `${a.location ? ` — ${a.location}` : ""}` +
@@ -418,6 +446,11 @@ export function buildSegmentBrief(seg: TripSegment, totalDays: number): string {
     if (d.kind === "partial" && d.freeSlots.length > 0 && d.freeSlots.length < 3) {
       lines.push(`On ${d.date} only plan the ${d.freeSlots.join(" and ")} slot(s).`);
     }
+  }
+  if (planned.length > 0) {
+    lines.push(
+      `The trip's other days are planned already and have these places: ${planned.join("; ")}. Plan other sights, restaurants and cafés for this stretch: none of these again, under any name.`
+    );
   }
   return lines.join("\n");
 }
@@ -444,7 +477,8 @@ const ANCHOR_ACTIVITY_TYPE: Record<TripAnchor["type"], string> = {
 /** Materialize an anchor as a locked, zero-cost activity. */
 export function anchorToActivity(anchor: TripAnchor, currency: string): Activity {
   const slot = effectiveSlot(anchor);
-  const timeSlot: TimeSlot = slot === "all_day" ? "morning" : slot;
+  // A stay checked in at 15:00 sits among that afternoon's stops, not after dinner.
+  const timeSlot: TimeSlot = anchor.start_time ? slotOfTime(anchor.start_time) : slot === "all_day" ? "morning" : slot;
   const isLodging = anchor.type === "lodging";
   return {
     id: `anchor-${anchor.id}`,

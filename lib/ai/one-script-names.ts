@@ -11,6 +11,7 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
+import { isLockedActivity } from "@/lib/ai/anchors-core";
 
 // The writing systems of the places planned, other than Latin: Greek, Cyrillic, Armenian, Hebrew, Arabic, the
 // scripts of India and Sri Lanka, Thai and Lao, Myanmar, Georgian, Khmer, Hangul, kana and CJK ideographs.
@@ -26,11 +27,11 @@ export function gluedName(name: string): boolean {
   return GLUED.test(name);
 }
 
-type Named = { name?: unknown } | null | undefined;
+type Named = { name?: unknown; locked?: boolean } | null | undefined;
 
-/** The names on these days with a word like that, each once. */
+/** The names on these days with a word like that, each once. A fixed plan's name is the traveller's own words. */
 export function gluedNames(days: Array<{ activities?: Named[] }>): string[] {
-  const names = days.flatMap((d) => (d.activities ?? []).map((a) => a?.name));
+  const names = days.flatMap((d) => (d.activities ?? []).filter((a) => !isLockedActivity(a)).map((a) => a?.name));
   return [...new Set(names.filter((n): n is string => typeof n === "string" && gluedName(n)))];
 }
 
@@ -117,18 +118,19 @@ export function renamesOf(glued: string[], answer: NamesAnswer): Map<string, str
   return renames;
 }
 
-/** These days with every renamed activity under its usual name. */
-export function withNames<D extends { activities: A[] }, A extends { name: string }>(days: D[], renames: Map<string, string>): D[] {
+/** These days with every renamed activity under its usual name, a fixed plan left as the traveller wrote it. */
+export function withNames<D extends { activities: A[] }, A extends { name: string; locked?: boolean }>(days: D[], renames: Map<string, string>): D[] {
   if (renames.size === 0) return days;
+  const renamed = (a: A) => renames.has(a.name) && !isLockedActivity(a);
   return days.map((day) =>
-    day.activities.some((a) => renames.has(a.name))
-      ? { ...day, activities: day.activities.map((a) => (renames.has(a.name) ? { ...a, name: renames.get(a.name) as string } : a)) }
+    day.activities.some(renamed)
+      ? { ...day, activities: day.activities.map((a) => (renamed(a) ? { ...a, name: renames.get(a.name) as string } : a)) }
       : day
   );
 }
 
 /** A plan with its glued names under their usual names, and how many were glued and renamed. */
-export async function keepNamesInOneScript<T extends { days: D[] }, D extends { activities: A[] }, A extends { name: string }>(
+export async function keepNamesInOneScript<T extends { days: D[] }, D extends { activities: A[] }, A extends { name: string; locked?: boolean }>(
   itinerary: T,
   destination: string,
   language: SupportedLanguage,

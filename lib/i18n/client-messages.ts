@@ -13,6 +13,7 @@ export const MARKETING_CLIENT_NAMESPACES = [
   "common.bottomNav",
   "common.language",
   "common.maintenance",
+  "common.keptPlan",
   "common.pageShare",
   "common.curatedEscapes",
   "common.errorPage",

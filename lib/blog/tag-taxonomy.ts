@@ -94,6 +94,7 @@ export const CONCEPTS: Record<string, Record<Locale, string>> = {
   "week-long-trip":     { en: "week-long trip",       it: "viaggio di una settimana", es: "viaje de una semana",      pt: "viagem de uma semana" },
   "multi-city-trip":    { en: "multi-city trip",      it: "viaggio multi-città",      es: "viaje multiciudad",        pt: "viagem multicidade" },
   "trip-planning":      { en: "trip planning",        it: "pianificazione viaggi",    es: "planificación de viajes",  pt: "planejamento de viagem" },
+  "hosting":            { en: "for hosts",            it: "per host",                 es: "para anfitriones",         pt: "para anfitriões" },
 };
 
 /**
@@ -132,8 +133,10 @@ export const DESTINATION_NAMES: Record<string, Record<Locale, string>> = {
 export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   // --- AI Travel ---
   "ai-trip-planner-accuracy-2026":         { c: ["ai-trip-planner", "travel-data", "travel-technology", "trip-planning"] },
+  "ai-trip-plans-closed-days-study":       { c: ["itinerary", "ai-trip-planner", "travel-data", "travel-technology"] },
   "ai-trip-planner-vs-travel-agent":       { c: ["ai-trip-planner", "comparison", "travel-technology", "trip-planning"] },
   "best-ai-trip-planners-2026-compared":   { c: ["ai-trip-planner", "comparison", "review", "travel-technology"] },
+  "best-ai-trip-planners-2027-compared":   { c: ["ai-trip-planner", "comparison", "review", "travel-technology"] },
   "can-you-trust-ai-travel-itinerary":     { c: ["ai-trip-planner", "travel-technology", "trip-planning", "itinerary"] },
   "how-ai-is-changing-travel-planning":    { c: ["ai-trip-planner", "travel-technology", "trip-planning"] },
   "how-to-plan-a-trip-with-ai":            { c: ["ai-trip-planner", "trip-planning", "first-time-travel"] },
@@ -143,6 +146,7 @@ export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   "q3-2026-travel-planning-report":        { c: ["travel-data", "trip-planning", "group-travel"] },
   "travel-planning-trends-2026":           { c: ["travel-data", "trip-planning", "ai-trip-planner"] },
   "wanderlog-alternative-2026":            { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
+  "roadtrippers-alternative":              { c: ["comparison", "review", "trip-planning", "multi-city-trip", "travel-technology"] },
   "ai-trip-planners-without-signup-2026":  { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
   "layla-vs-mindtrip-2026":                { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
   "layla-vs-wonderplan-vs-lonely-planet": { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
@@ -267,6 +271,8 @@ export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   "plan-group-trip-by-voting":             { c: ["group-travel", "itinerary", "trip-planning"] },
   "sustainable-travel-guide-2026":         { c: ["sustainable-travel", "trip-planning", "best-destinations"] },
   "travel-moods-2026":                     { c: ["travel-data", "trip-planning"] },
+  "local-recommendations-for-guests":      { c: ["hosting", "trip-planning"] },
+  "qr-codes-for-guests":                   { c: ["hosting", "trip-planning"] },
 };
 
 export function tagsFor(slug: string, locale: Locale): string[] {

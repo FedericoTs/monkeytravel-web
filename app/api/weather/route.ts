@@ -20,6 +20,7 @@ import { apiGateway, CircuitOpenError } from "@/lib/api-gateway";
 import { createAdminClient } from "@/lib/supabase/admin";
 import crypto from "crypto";
 import { getHistoricalDateRange } from "@/lib/weather/historical-range";
+import { WEATHER_WORDS, weatherWordsFor } from "@/lib/weather/conditions";
 import { isPlausibleTripRange } from "@/lib/dates/iso-date";
 import { errors, apiSuccess } from "@/lib/api/response-wrapper";
 import { logWriteError } from "@/lib/supabase/log-write-error";
@@ -306,27 +307,13 @@ export async function GET(request: NextRequest) {
     const mostCommonCode = Object.entries(weatherCodeCounts).sort(
       ([, a], [, b]) => b - a
     )[0];
-    const { condition, icon } = getWeatherCondition(
+    const { icon } = getWeatherCondition(
       mostCommonCode ? parseInt(mostCommonCode[0]) : 0
     );
 
-    // Build condition description
-    let conditionDescription = condition;
-    if (rainyDays > data.daily.time.length * 0.5) {
-      conditionDescription = "Frequent rain expected";
-    } else if (rainyDays > data.daily.time.length * 0.3) {
-      conditionDescription = "Occasional rain possible";
-    } else if (avgTemp > 30) {
-      conditionDescription = "Hot and mostly dry";
-    } else if (avgTemp < 5) {
-      conditionDescription = "Cold, possible snow";
-    } else if (avgTemp > 20) {
-      conditionDescription = "Warm and pleasant";
-    } else if (avgTemp > 10) {
-      conditionDescription = "Mild temperatures";
-    } else {
-      conditionDescription = "Cool weather expected";
-    }
+    // The same English words for every language: the answer is kept for everyone who asks about
+    // these days here, and the page that shows it says them in its own language.
+    const conditionDescription = WEATHER_WORDS[weatherWordsFor({ rainyDays, days: data.daily.time.length, avgTemp })];
 
     // Calculate average humidity from real data, fallback to 60%
     const humidityValues = (data.daily.relative_humidity_2m_mean || []).filter(

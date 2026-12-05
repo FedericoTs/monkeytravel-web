@@ -18,12 +18,22 @@ describe("what every plan is asked for", () => {
     expect(spec).not.toMatch(/count among the day's activities/i);
   });
 
+  it("has dinner at the local hour, later in Spain and southern Europe, earlier for young children", () => {
+    expect(spec).toContain("Dinner is at the local hour, at a place that serves it then: from about 20:30 in Spain, and from about 19:30 in Italy, France, Portugal and Greece (young children: earlier, at a place open then)");
+  });
+
   it("describes each stop with why it is worth it", () => {
     expect(spec).toMatch(/"description": "What to do here and why it is worth it, in about 25 words"/);
   });
 
   it("places every sight on a day and at a time it is open", () => {
     expect(spec).toMatch(/Place every sight, museum, church and market on a day and at a time it is open/);
+  });
+
+  it("keeps the places to eat to the budget, never a starred table on a budget or balanced trip nobody asked for", () => {
+    expect(spec).toContain(
+      "13. Places to eat fit the request's budget tier: on a budget trip, places where locals eat (most meals about $10-30 a person); on a balanced trip, mid-priced restaurants (most meals about $20-50 a person). On a budget or balanced trip never a Michelin-starred, tasting-menu or fine-dining restaurant, unless the request asks for one or gives a special evening"
+    );
   });
 });
 

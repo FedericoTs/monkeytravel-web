@@ -118,6 +118,7 @@ export function TravelConnector({
         <div className="flex items-center gap-1.5 text-xs">
           <div className="w-0.5 h-2 bg-gray-200 rounded-full" />
           <div
+            data-leg-mode={mode}
             className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${modeConfig.bgColor}`}
           >
             <Icon className={`w-3 h-3 ${modeConfig.color}`} />
@@ -146,6 +147,7 @@ export function TravelConnector({
 
         {/* Travel info pill */}
         <div
+          data-leg-mode={mode}
           className={`
             flex items-center gap-2 px-3 py-1.5 rounded-full
             ${modeConfig.bgColor} border ${modeConfig.borderColor}

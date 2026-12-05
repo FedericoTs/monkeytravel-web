@@ -174,7 +174,7 @@ Con la Pasqua a marzo, aprile si apre in media stagione; la pressione si concent
 **Siviglia.** Mercoledì 14 aprile, il mercoledì di Feria, è una delle due feste locali di Siviglia nel 2027, pubblicate dalla Junta de Andalucía nel BOJA del 29 ottobre 2026. Con il formato da lunedì a domenica che Siviglia ha ripristinato nel 2025, la Feria de Abril cade quindi dal 13 al 18 aprile e si apre con l'alumbrado nella notte di lunedì 12 aprile, quando le luci si accendono a mezzanotte (verifica prima di prenotare), con pomeriggi intorno ai 23 °C.
 **Il compromesso:** quasi tutte le casetas sono private, e i prezzi nella settimana della Feria sono molto più alti di un aprile normale.
 
-**Thailandia.** Da martedì 13 a giovedì 15 aprile il Songkran trasforma il Paese in una battaglia d'acqua, dal fossato di Chiang Mai a Silom Road a Bangkok, mentre le isole del Golfo sono nel loro periodo più secco.
+**Thailandia.** Da martedì 13 a giovedì 15 aprile il [Songkran](/blog/songkran-thailand) trasforma il Paese in una battaglia d'acqua, dal fossato di Chiang Mai a Silom Road a Bangkok, mentre le isole del Golfo sono nel loro periodo più secco.
 **Il compromesso:** è il mese più caldo, con massime vicine ai 35 °C a Bangkok, e autobus e treni si riempiono perché i thailandesi tornano a casa.
 
 **Date chiave del 2027:**

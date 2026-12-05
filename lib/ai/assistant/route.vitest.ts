@@ -1,11 +1,33 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { planRoute, readRoute, routeLabel, routeRows } from "./route";
+import { leftOutUnnamed, planRoute, readRoute, routeEndDate, routeLabel, routeRows } from "./route";
 
 const stop = (name: string, days: number, country = "Portugal") => ({ name, country, days });
 
 describe("readRoute: a route the page can plan", () => {
   const current = [{ name: "Lisboa", days: 7 }, { name: "Porto", days: 7 }];
+
+  // Asked for more days ("add a week in Évora"), the trip may grow up to `longest`, never shrink.
+  it("takes a longer route up to the longest the trip may be, when it may grow", () => {
+    const longer = [stop("Lisboa", 7), stop("Évora", 7), stop("Porto", 7)];
+    expect(readRoute(longer, 14, current, { longest: 21 })).toEqual(longer);
+    expect(readRoute(longer, 14, current)).toEqual([]);
+    expect(readRoute([stop("Lisboa", 8), stop("Évora", 7), stop("Porto", 7)], 14, current, { longest: 21 })).toEqual([]);
+    expect(readRoute([stop("Lisboa", 6), stop("Porto", 7)], 14, current, { longest: 21 })).toEqual([]);
+    // The same length still reads, as a route for the same dates.
+    expect(readRoute([stop("Lisboa", 4), stop("Porto", 10)], 14, current, { longest: 21 })).toEqual([stop("Lisboa", 4), stop("Porto", 10)]);
+  });
+
+  // Asked for fewer days ("one night less in Lisbon"), the trip may shrink down to `shortest`, never grow.
+  it("takes a shorter route down to the shortest the trip may be, when it may shrink", () => {
+    const shorter = [stop("Lisboa", 6), stop("Porto", 7)];
+    expect(readRoute(shorter, 14, current, { shortest: 2 })).toEqual(shorter);
+    expect(readRoute(shorter, 14, current)).toEqual([]);
+    expect(readRoute(shorter, 14, current, { shortest: 14 })).toEqual([]);
+    expect(readRoute([stop("Lisboa", 6), stop("Porto", 7)], 14, current, { shortest: 13 })).toEqual(shorter);
+    expect(readRoute([stop("Lisboa", 5), stop("Porto", 7)], 14, current, { shortest: 13 })).toEqual([]);
+    expect(readRoute([stop("Lisboa", 8), stop("Porto", 7)], 14, current, { shortest: 2 })).toEqual([]);
+  });
 
   it("takes a return to the first city, the days adding up to the trip's", () => {
     expect(readRoute([stop("Lisboa", 4), stop("Porto", 4), stop("Lisboa", 6)], 14, current)).toEqual([
@@ -48,6 +70,15 @@ describe("readRoute: a route the page can plan", () => {
   });
 });
 
+describe("the last day of a trip along a route", () => {
+  it("is as many days from the start as the route has", () => {
+    expect(routeEndDate("2027-03-10", [stop("Lisboa", 7), stop("Évora", 7), stop("Porto", 7)])).toBe("2027-03-30");
+    expect(routeEndDate("2026-12-28", [stop("Lisboa", 3), stop("Porto", 2)])).toBe("2027-01-01");
+    expect(routeEndDate("2027-03-10", [])).toBeNull();
+    expect(routeEndDate("not a date", [stop("Lisboa", 3), stop("Porto", 2)])).toBeNull();
+  });
+});
+
 describe("a route's other forms", () => {
   const route = [stop("Lisboa", 4), stop("Porto", 4), stop("Lisboa", 6)];
 
@@ -69,5 +100,38 @@ describe("a route's other forms", () => {
     // A day with no city counts in the stay before it.
     expect(planRoute([{ city: "Porto" }, {}, { city: "Lisboa" }])).toEqual([{ name: "Porto", days: 2 }, { name: "Lisboa", days: 1 }]);
     expect(planRoute([{}, {}])).toEqual([]);
+  });
+});
+
+// "Put Pisa as a stop on day 2" on Florence and Bologna was read as Florence, then Pisa: Bologna was gone, and the
+// traveller had never mentioned it.
+describe("leftOutUnnamed: a city a new route drops that the traveller never named", () => {
+  const now = [{ name: "Florence" }, { name: "Bologna" }];
+  const toPisa = [{ name: "Florence" }, { name: "Pisa" }];
+
+  it("finds the city the message says nothing about", () => {
+    expect(leftOutUnnamed(now, toPisa, "Aggiungi una tappa a Pisa il giorno 2")).toEqual(["Bologna"]);
+    expect(leftOutUnnamed(now, [{ name: "Peccioli" }, { name: "Bologna" }], "Il giorno 2 prima Peccioli, poi Pisa e alla fine Bologna")).toEqual(["Florence"]);
+  });
+
+  it("finds none when the message names what it drops, whatever the case or the accents", () => {
+    expect(leftOutUnnamed(now, toPisa, "Il giorno 2 dormiamo a Pisa invece che a BOLOGNA")).toEqual([]);
+    expect(leftOutUnnamed([{ name: "Málaga" }, { name: "Sevilla" }], [{ name: "Sevilla" }, { name: "Cádiz" }], "skip malaga, add Cadiz")).toEqual([]);
+    expect(leftOutUnnamed([{ name: "San Sebastián" }, { name: "Bilbao" }], [{ name: "Bilbao" }, { name: "Vitoria" }], "no San Sebastian, Vitoria after Bilbao")).toEqual([]);
+  });
+
+  it("finds none when every city is still on the route, in any order or twice", () => {
+    expect(leftOutUnnamed(now, [{ name: "bologna" }, { name: "Florence, Italia" }], "the other way round")).toEqual([]);
+    expect(leftOutUnnamed([{ name: "Lisboa" }, { name: "Porto" }, { name: "Lisboa" }], [{ name: "Lisboa" }, { name: "Porto" }], "no going back")).toEqual([]);
+  });
+
+  it("reads a name only as whole words", () => {
+    // "Bari" is not named by "Barista", nor "Nice" by "nicer".
+    expect(leftOutUnnamed([{ name: "Bari" }, { name: "Lecce" }], [{ name: "Lecce" }, { name: "Matera" }], "a barista course in Matera")).toEqual(["Bari"]);
+    expect(leftOutUnnamed([{ name: "Nice" }, { name: "Lyon" }], [{ name: "Lyon" }, { name: "Paris" }], "somewhere nicer: Paris")).toEqual(["Nice"]);
+  });
+
+  it("names a city left out twice once", () => {
+    expect(leftOutUnnamed([{ name: "Lisboa" }, { name: "Porto" }, { name: "Lisboa" }], [{ name: "Porto" }, { name: "Faro" }], "Faro at the end")).toEqual(["Lisboa"]);
   });
 });

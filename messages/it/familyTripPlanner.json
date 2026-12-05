@@ -37,7 +37,7 @@
       },
       "ageAppropriate": {
         "title": "Suggerimenti Adatti all'Età",
-        "description": "Viaggiare con i neonati è diverso dal viaggiare con gli adolescenti. Al passo 2, apri Personalizza e aggiungi l'età dei tuoi figli in Requisiti Speciali, e il piano ne tiene conto."
+        "description": "Viaggiare con i neonati è diverso dal viaggiare con gli adolescenti. Scegli Famiglia in Chi viene? e indica l'età dei bambini, e ogni giornata è pensata per loro."
       },
       "familyBudget": {
         "title": "Gestione del Budget Familiare",
@@ -62,7 +62,7 @@
     "steps": {
       "step1": {
         "title": "Inserisci i Dettagli della Famiglia",
-        "description": "Dicci la tua destinazione e le date di viaggio, e scegli Famiglia in Chi viene?. Aggiungi in Requisiti Speciali le età dei bambini e cosa piace alla tua famiglia. Amanti della spiaggia? Appassionati di storia? Fan dei parchi a tema? Basta dirlo."
+        "description": "Dicci la tua destinazione e le date di viaggio. Il pianificatore si apre con Famiglia già scelta in Chi viene?: indica lì sotto l'età dei bambini, e aggiungi in Requisiti Speciali cosa piace alla tua famiglia. Amanti della spiaggia? Appassionati di storia? Fan dei parchi a tema? Basta dirlo."
       },
       "step2": {
         "title": "L'AI Crea il Vostro Itinerario Familiare",
@@ -111,7 +111,7 @@
     "items": {
       "whatAges": {
         "question": "Per quali età funziona il pianificatore di viaggi per famiglie?",
-        "answer": "Qualsiasi età. Al passo 2, apri Personalizza e aggiungi l'età di ogni bambino in Requisiti Speciali, e l'AI ne tiene conto, dalle passeggiate adatte al passeggino alle attività avventurose per adolescenti. Non conosce i tuoi figli, quindi controlla il piano."
+        "answer": "Qualsiasi età. In Chi viene?, scegli Famiglia e indica l'età dei bambini (sotto i 3, da 3 a 6, da 7 a 12, adolescenti; anche più di una), e ogni giornata è pensata per loro, dalle passeggiate adatte al passeggino alle attività avventurose per adolescenti. Non conosce i tuoi figli, quindi controlla il piano."
       },
       "isFree": {
         "question": "Il pianificatore di viaggi per famiglie è gratis?",

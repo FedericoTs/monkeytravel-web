@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import type { ItineraryDay } from "@/types";
 import { buildPrompt } from "./edit-prompt";
-import { composeReply } from "./edit-reply";
+import { composeReply, withoutFixedPlanClaims } from "./edit-reply";
 import { SHORTEST_STOP_MINUTES, plainText, validateEdits } from "./edit-validation";
 import { asksForFreeDay } from "./message-asks";
 
@@ -162,7 +162,7 @@ describe("validateEdits", () => {
     it("puts back a fixed plan the reply took out, at its time, and names it", () => {
       const out = onDay(2, [at("Tile museum", "10:00"), at("Sunset cruise", "18:00")]);
       expect(shown(out)).toEqual([["Tile museum 10:00", "Flight to Lisbon 15:00", "Sunset cruise 18:00"]]);
-      expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"] }]);
+      expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"], times: ["15:00"] }]);
       // A day they want free keeps it too.
       expect(shown(onDay(2, [], true))).toEqual([["Flight to Lisbon 15:00"]]);
     });
@@ -170,13 +170,13 @@ describe("validateEdits", () => {
     it("keeps a fixed plan at its time when the reply moves it", () => {
       const out = onDay(2, [at("Flight to Lisbon", "09:00"), at("Tile museum", "10:00"), at("Fado dinner", "21:00")]);
       expect(shown(out)).toEqual([["Tile museum 10:00", "Flight to Lisbon 15:00", "Fado dinner 21:00"]]);
-      expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"] }]);
+      expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"], times: ["15:00"] }]);
     });
 
     it("drops a copy of a fixed plan on another day, and a second copy on its own", () => {
       const out = onDay(3, [at("Beach", "10:00"), at("Flight to Lisbon", "15:00")]);
       expect(shown(out)).toEqual([["Beach 10:00"]]);
-      expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"] }]);
+      expect(out.lockedDays).toEqual([{ dayNumber: 2, names: ["Flight to Lisbon"], times: ["15:00"] }]);
       expect(shown(onDay(2, [at("Flight to Lisbon", "15:00"), at("Flight to Lisbon", "15:00")]))).toEqual([["Flight to Lisbon 15:00"]]);
     });
 
@@ -248,6 +248,65 @@ describe("composeReply", () => {
     // With the change prepared, the same words are true.
     const [d2] = validateEdits(trip(), { edits: [edit(2)], tripLength: null }, "EUR").edits;
     expect(composeReply({ ...base, reply: "Here's the proposal for Day 2.", edits: [d2] })).toBe("Here's the proposal for Day 2.");
+  });
+
+  // A family asked three times for their check-in at 15:00; each reply said "Ho aggiornato l'orario del check-in in
+  // hotel alle 15:00" while the fixed plan stayed at 21:00, and the note after it said so. The claim goes.
+  describe("a fixed plan the rule kept, beside other changes", () => {
+    const [d2] = validateEdits(trip(), { edits: [edit(2)], tripLength: null }, "EUR").edits;
+    const kept = [{ dayNumber: 2, names: ["Flight to Lisbon"] }];
+
+    it("drops the reply's sentence that says it moved, and keeps the rest", () => {
+      const text = composeReply({
+        ...base,
+        reply: "Here's your updated Day 2 with your flight moved to 19:00. I've also added a pastry stop in the morning.",
+        edits: [d2],
+        lockedDays: kept,
+      });
+      expect(text).not.toContain("19:00");
+      expect(text).toContain("I've also added a pastry stop in the morning.");
+      expect(text).toContain("(The fixed plan on Day 2 stays as you set it: Flight to Lisbon.)");
+    });
+
+    it("drops it in the traveller's language too", () => {
+      const text = composeReply({
+        ...base,
+        locale: "it",
+        reply: "Ho aggiornato l'orario del check-in in hotel alle 15:00. Ho tolto i ristoranti del giorno 2.",
+        edits: [d2],
+        lockedDays: [{ dayNumber: 2, names: ["CHECK-IN HOTEL"] }],
+      });
+      expect(text).not.toContain("15:00");
+      expect(text).toContain("Ho tolto i ristoranti del giorno 2.");
+      expect(text).toContain("(L'impegno fisso del giorno 2 resta come l'hai impostato: CHECK-IN HOTEL.)");
+    });
+
+    it("keeps a sentence that names the plan without saying it changed, or that moves something else", () => {
+      const before = "Here is a new Day 2 with the Serralves museum in the morning, before your 15:00 flight to Lisbon.";
+      expect(composeReply({ ...base, reply: before, edits: [d2], lockedDays: kept })).toContain(before);
+      const other = "I've moved the museum visit to 10:00 so the morning in Lisbon is calmer.";
+      expect(composeReply({ ...base, reply: other, edits: [d2], lockedDays: kept })).toContain(other);
+      const noTime = "I've updated Day 2 around your flight.";
+      expect(composeReply({ ...base, reply: noTime, edits: [d2], lockedDays: kept })).toContain(noTime);
+    });
+
+    // A replay's reply: "a relaxed afternoon before your 19:00 flight" for a flight kept at 15:00.
+    it("drops a sentence that gives the plan a time it doesn't keep, with no word of a change", () => {
+      const keptAt = [{ dayNumber: 2, names: ["Flight to Lisbon"], times: ["15:00"] }];
+      const wrong = "Bolhão Market, then a relaxed afternoon before your 19:00 flight to Lisbon.";
+      expect(composeReply({ ...base, reply: `${wrong} Enjoy Porto!`, edits: [d2], lockedDays: keptAt })).not.toContain("19:00");
+      const right = "Bolhão Market, then lunch before your 15:00 flight to Lisbon.";
+      expect(composeReply({ ...base, reply: right, edits: [d2], lockedDays: keptAt })).toContain(right);
+      expect(withoutFixedPlanClaims("Il check-in è alle 15.00, poi cena.", [{ names: ["CHECK-IN HOTEL"], times: ["21:00"] }])).toBe("");
+      expect(withoutFixedPlanClaims("Check-in at 9 pm, then dinner.", [{ names: ["CHECK-IN HOTEL"], times: ["21:00"] }])).toBe("Check-in at 9 pm, then dinner.");
+    });
+
+    it("says what each day now does when the claim was all the reply said", () => {
+      const text = composeReply({ ...base, reply: "I've moved your flight to 19:00.", edits: [d2], lockedDays: kept });
+      expect(text).not.toContain("19:00");
+      expect(text).toContain("(The fixed plan on Day 2 stays as you set it: Flight to Lisbon.)");
+      expect(text.replace("(The fixed plan on Day 2 stays as you set it: Flight to Lisbon.)", "").trim().length).toBeGreaterThan(0);
+    });
   });
 
   it("names the stops set to the shortest a stop can be, in the reply's language", () => {
@@ -599,6 +658,20 @@ describe("buildPrompt", () => {
     expect(ask(true)).not.toContain("isn't the owner");
   });
 
+  // "Add 2 more days in Busan" on Busan then Seoul came back as Busan days 5-6 over Seoul's, with Seoul's last days on
+  // no day: a longer trip comes in parts, and no part can move a later city's days along. On a trip through several
+  // cities, new days go after the last day.
+  it("puts new days after the last day on a trip through several cities, and says where they went", () => {
+    const route = trip().map((d, i) => ({ ...d, city: i < 2 ? "Busan" : "Seoul" }));
+    const longer = buildPrompt({ message: "add 2 more days in Busan", destination: "Busan & Seoul", tripTitle: "Korea", days: route, locale: "en", canAddDays: true });
+    expect(longer).toContain("each city's days stay where they are: new days go after the last day");
+    expect(longer).toContain(`say in "reply" where the new days went`);
+    expect(longer).not.toContain("New days in the middle of the trip move the later days along");
+    // One place: new days can still go anywhere, the later days moving along.
+    const one = buildPrompt({ message: "add 2 more days", destination: "Lisbon", tripTitle: "Lisbon", days: trip(), locale: "en", canAddDays: true });
+    expect(one).toContain("New days in the middle of the trip move the later days along");
+  });
+
   // A late arrival said early on still shapes Day 1 several messages later.
   it("keeps what the traveller said before the last six turns, in their words only", () => {
     const history = [
@@ -654,7 +727,7 @@ describe("questions about money", () => {
     const base = { lockedDays: [], lengthRefused: false, locale: "it", currentDays: 2, edits: [] };
     const costs = { currency: "USD", perDay: [], total: 150, shown: { currency: "EUR", perDay: [], total: 135 } };
     const text = composeReply({ ...base, reply: "Mi scuso ancora per l'inconveniente! Ecco il calcolo completo del costo totale stimato per il tuo viaggio.", costs });
-    expect(text).toBe("Le attività del tuo piano costano in tutto circa 135 EUR. Hotel e voli non sono nel piano, quindi aggiungili a parte.");
+    expect(text).toBe("Le attività del tuo piano costano circa 135 EUR a persona. Hotel e voli non sono nel piano, quindi aggiungili a parte.");
   });
 
   it("keeps an answer that gives its figures", () => {
@@ -704,7 +777,7 @@ describe("composeReply: what a change said and didn't do", () => {
   it("gives the figures a change's reply announced, from the plan as changed", () => {
     const costsAfter = { currency: "EUR", perDay: [], total: 640 };
     const text = composeReply({ ...base, reply: "Here's how the revised costs look for your trip:", edits: [d2], costsAfter });
-    expect(text).toBe("The activities in your plan come to about 640 EUR. Hotels and flights aren't in the plan, so add those on top.");
+    expect(text).toBe("The activities in your plan come to about 640 EUR per person. Hotels and flights aren't in the plan, so add those on top.");
   });
 
   it("lists what each day now does when a change's reply ends on a colon", () => {

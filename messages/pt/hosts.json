@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "title": "Um roteiro para os seus hóspedes, em um link",
+    "description": "Para anfitriões: dê a cada hóspede um roteiro grátis dia a dia pensado em torno da sua hospedagem, com os lugares que você recomenda. Um link, sem conta."
+  },
+  "hero": {
+    "title": "Dê a cada hóspede um roteiro pensado em torno da sua hospedagem",
+    "subtitle": "Escreva a sua hospedagem e os lugares que você sempre recomenda. Você recebe um link para a sua mensagem de boas-vindas: cada hóspede abre, escolhe as datas e recebe um roteiro dia a dia com os seus lugares. Grátis, sem conta para você nem para eles."
+  },
+  "builder": {
+    "title": "Crie o seu link",
+    "place": "Nome da sua hospedagem",
+    "placePlaceholder": "Casa Lucia",
+    "area": "Bairro ou rua",
+    "areaHint": "Assim o roteiro sabe onde os seus hóspedes dormem e é pensado em torno desse lugar.",
+    "areaPlaceholder": "Trastevere",
+    "city": "Cidade",
+    "cityPlaceholder": "Roma, Itália",
+    "optional": "(opcional)",
+    "pinLabel": "O seu alojamento no mapa",
+    "pinHint": "Escreva a rua e o número, ou o nome do seu alojamento, e escolha-o da lista: assim o roteiro sabe exatamente onde os seus hóspedes dormem.",
+    "pinPlaceholder": "Via della Lungaretta 12",
+    "pinned": "No mapa: {place}",
+    "removePin": "Remover",
+    "pinNone": "Nada encontrado. Tente só o nome da rua, ou deixe em branco: o bairro acima já chega.",
+    "pinCredit": "Lugares © colaboradores do OpenStreetMap",
+    "tips": "Os lugares que você sempre recomenda",
+    "tipsHint": "Um por campo, até cinco: um restaurante, um mirante, um mercado. O roteiro de cada hóspede mantém todos.",
+    "tipLabel": "Lugar {n}",
+    "tipExample1": "Da Enzo al 29",
+    "tipExample2": "Villa Farnesina",
+    "tipExample3": "Mercato di Testaccio",
+    "addTip": "+ Adicionar outro lugar",
+    "needed": "Escreva a sua hospedagem e a cidade para receber o seu link.",
+    "notPlain": "Sem links, e-mails ou telefones: só nomes.",
+    "linkLabel": "O seu link",
+    "copyLink": "Copiar link",
+    "copied": "Copiado",
+    "preview": "Veja o que os seus hóspedes vão ver",
+    "messageLabel": "Uma mensagem para colar",
+    "message": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}, com os lugares que eu sempre recomendo: {link}",
+    "messageNoTips": "Olá! Para ajudar você a organizar os seus dias em {city}, aqui está um planejador grátis dia a dia pensado em torno de {place}: {link}",
+    "copyMessage": "Copiar mensagem",
+    "statsLabel": "Seu link privado de estatísticas",
+    "statsHint": "Guarde só para você: mostra quantos hóspedes abriram seu link e começaram um roteiro nos últimos 30 dias, e nada sobre quem são.",
+    "copyStats": "Copiar link de estatísticas",
+    "shareWhatsApp": "Enviar pelo WhatsApp",
+    "shareEmail": "Enviar por e-mail",
+    "cardLabel": "Um cartão para o seu manual do hóspede",
+    "cardHint": "Imprima para a geladeira ou o manual do hóspede, ou salve o código para usar no seu próprio guia. Funciona mesmo quando um site de reservas tira os links das mensagens.",
+    "cardTitle": "Planeje os seus dias em {city}",
+    "cardBody": "Aponte a câmera do celular aqui e receba um roteiro grátis dia a dia para as suas datas, pensado em torno de {place}.",
+    "printCard": "Imprimir cartão",
+    "printPoster": "Imprimir cartaz A4",
+    "downloadCode": "Baixar código QR",
+    "codeAlt": "Código QR que abre o link com o roteiro para os seus hóspedes"
+  },
+  "gets": {
+    "title": "O que cada hóspede recebe",
+    "dates": {
+      "title": "Um roteiro para as próprias datas",
+      "body": "Dia a dia, com horários, refeições e o caminho entre as paradas, para as datas que o hóspede escolher."
+    },
+    "near": {
+      "title": "Planejado em torno de onde eles dormem",
+      "body": "Informe o seu bairro ou a sua rua: o planejador sabe onde os seus hóspedes estão hospedados e organiza os dias em torno desse lugar."
+    },
+    "picks": {
+      "title": "Os seus lugares, no roteiro",
+      "body": "Os lugares que você recomenda ficam no roteiro de cada hóspede. O hóspede ainda pode tirar algum."
+    },
+    "checked": {
+      "title": "Atrações famosas, em um dia em que abrem",
+      "body": "Para as atrações mais conhecidas, o roteiro é conferido com os dias de fechamento oficiais."
+    }
+  },
+  "faq": {
+    "title": "Perguntas de anfitriões",
+    "free": {
+      "q": "É grátis?",
+      "a": "Sim, para você e para os seus hóspedes. Não há nada a pagar nem conta para abrir para ver um roteiro."
+    },
+    "account": {
+      "q": "Os meus hóspedes precisam de conta?",
+      "a": "Não. Eles abrem o seu link, escolhem as datas e veem o roteiro completo. Entrar serve só para salvar o roteiro em uma conta."
+    },
+    "languages": {
+      "q": "Em quais idiomas funciona?",
+      "a": "Em inglês, espanhol, italiano e português. O seu link abre no idioma do celular do hóspede, e o roteiro é escrito nesse idioma."
+    },
+    "change": {
+      "q": "Posso mudar os meus lugares depois?",
+      "a": "Sim. O link contém o que você escreveu, então crie um novo aqui e envie esse. O antigo continua funcionando como estava."
+    },
+    "print": {
+      "q": "Posso imprimir?",
+      "a": "Sim. Abaixo do seu link há um cartão com um código QR para imprimir para a geladeira ou o manual do hóspede, um cartaz A4 para a recepção, ou o código como imagem para o seu próprio guia."
+    },
+    "stats": {
+      "q": "Posso ver se meus hóspedes usam?",
+      "a": "Sim. Junto com seu link você recebe um link privado de estatísticas: quantos hóspedes abriram seu link e quantos começaram um roteiro nos últimos 30 dias. Nada sobre quem são, e só você pode abri-lo."
+    },
+    "data": {
+      "q": "O que vocês armazenam do que eu escrevo?",
+      "a": "Nenhuma conta de anfitrião e nenhum perfil: a sua hospedagem e os seus lugares viajam dentro do link. Contamos quantas vezes um link é aberto, com o nome da sua hospedagem, e o roteiro que um hóspede cria contém os seus lugares."
+    }
+  },
+  "guest": {
+    "metaTitle": "{place}: planeje a sua estadia em {city}",
+    "metaDescription": "Um roteiro grátis dia a dia para a sua estadia em {city}, pensado em torno de {place}.",
+    "title": "Planeje os seus dias em {city}",
+    "lead": "{place} preparou isto para os hóspedes: um roteiro grátis dia a dia pensado em torno de onde você está hospedado.",
+    "tipsTitle": "{place} recomenda",
+    "tipsNote": "Escrito pelo seu anfitrião. Entram no seu roteiro como lugares para manter, e você pode tirar qualquer um.",
+    "cta": "Planejar a minha estadia",
+    "ctaNote": "Grátis, sem conta para ver o seu roteiro. Você escolhe as datas na próxima tela.",
+    "hostToo": "Tem uma hospedagem?",
+    "hostTooLink": "Crie grátis um link como este para os seus hóspedes",
+    "missingTitle": "Faltam os detalhes neste link",
+    "missingBody": "Peça ao seu anfitrião para enviar de novo, ou comece um roteiro por conta própria.",
+    "missingCta": "Começar um roteiro"
+  },
+  "guide": {
+    "lead": "Escolhendo o que recomendar?",
+    "link": "Como dar dicas que os hóspedes usam de verdade, com um modelo completo"
+  },
+  "stats": {
+    "metaTitle": "As estatísticas do seu link",
+    "title": "Como vai o seu link",
+    "period": "Os últimos 30 dias",
+    "opened": "Hóspedes que abriram seu link",
+    "started": "Hóspedes que começaram um roteiro",
+    "note": "Cada hóspede conta uma vez, quando o celular ou computador dele abre seu link; nada sobre quem é. Links criados antes de haver estatísticas não são contados.",
+    "unavailable": "Os números não podem ser lidos agora. Tente de novo em um minuto.",
+    "missingTitle": "Este link de estatísticas está incompleto",
+    "missingBody": "Abra o link privado de estatísticas exatamente como a página para anfitriões o deu a você, ou crie seu link de novo para receber um novo.",
+    "again": "Criar um link para seus hóspedes"
+  }
+}

@@ -10,6 +10,7 @@ import { KeptLinkPill } from "@/components/wizard/KeptLinkPill";
 import WizardSaveButton from "@/components/wizard/WizardSaveButton";
 import type { AutoSaveStatus } from "@/hooks/useAutoSaveTrip";
 import type { KeptState } from "@/hooks/useKeptPlan";
+import type { ReminderKind } from "@/lib/plans/plan-reminder-dates";
 import { useRouter } from "@/lib/i18n/routing";
 import type { GeneratedItinerary } from "@/types";
 
@@ -90,6 +91,8 @@ export default function ResultActionBars({
   isUnsaved,
   keptPlan,
   offerPlanEmail = false,
+  planReminder = null,
+  emailFirst = false,
   saving,
   onSave,
   onStartOver,
@@ -117,6 +120,13 @@ export default function ResultActionBars({
   keptPlan: KeptState | null;
   /** The save box closed with no sign-in: the plan's link by email is offered, once. */
   offerPlanEmail?: boolean;
+  /** The reminders the plan's email card may offer with it (reminderKind), or null. */
+  planReminder?: ReminderKind | null;
+  /**
+   * The plan-email draw's email arm: while the plan can be emailed, "Email me this plan" is the main button in both
+   * bars, and saving to an account is the quiet action where the email one is otherwise.
+   */
+  emailFirst?: boolean;
   /** A save is under way (the manual one, or a shared plan's claim). */
   saving: boolean;
   onSave: () => void;
@@ -145,9 +155,14 @@ export default function ResultActionBars({
   const unsavedPill =
     isUnsaved && !autoSaving && (keptPlan ? <KeptLinkPill token={keptPlan.token} /> : <NotSavedPill />);
   const canEmailPlan = Boolean(keptPlan) && isUnsaved && !savedTripId && !autoSaving;
+  // The email arm swaps the two, in today's words: emailing is the main button, Save the quiet action.
+  const emailMain = emailFirst && canEmailPlan;
+  const emailQuiet = canEmailPlan && !emailMain;
+  const quietSave = saving ? t("wizard.result.saving") : t("wizard.result.saveTrip");
   const [planEmail, setPlanEmail] = useState<"asked" | "closed" | null>(null);
   const showPlanEmail = canEmailPlan && (planEmail === "asked" || (offerPlanEmail && planEmail !== "closed"));
   const closePlanEmail = useCallback(() => setPlanEmail("closed"), []);
+  const askPlanEmail = useCallback(() => setPlanEmail("asked"), []);
 
   return (
     <>
@@ -241,17 +256,27 @@ export default function ResultActionBars({
               </span>
             )}
             {unsavedPill}
-            {canEmailPlan && (
+            {emailQuiet && (
               <button
                 type="button"
-                onClick={() => setPlanEmail("asked")}
+                onClick={askPlanEmail}
                 className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] xl:inline-flex"
               >
                 <MailIcon className="h-3.5 w-3.5" />
                 {t("wizard.kept.emailPill")}
               </button>
             )}
-            <WizardSaveButton placement="header" autoSave={autoSave} onSave={onSave} saving={saving} />
+            {emailMain && (
+              <button
+                type="button"
+                onClick={() => onSave()}
+                disabled={saving}
+                className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:opacity-50"
+              >
+                {quietSave}
+              </button>
+            )}
+            <WizardSaveButton placement="header" autoSave={autoSave} onSave={onSave} saving={saving} onEmail={emailMain ? askPlanEmail : undefined} />
 
             {/* Anonymous share: lets a signed-out planner send the trip
                 without an account. It mints an ownerless, read-only link and
@@ -292,7 +317,7 @@ export default function ResultActionBars({
                 })}
               </p>
             )}
-            {canEmailPlan && (
+            {emailQuiet && (
               <button
                 type="button"
                 onClick={() => {
@@ -303,6 +328,19 @@ export default function ResultActionBars({
               >
                 <MailIcon className="h-4 w-4" />
                 {t("wizard.kept.emailAction")}
+              </button>
+            )}
+            {emailMain && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onSave();
+                }}
+                disabled={saving}
+                className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-slate-300 font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              >
+                {quietSave}
               </button>
             )}
             <RegenerateButton
@@ -366,13 +404,19 @@ export default function ResultActionBars({
           {unsavedPill}
 
           {/* Save (full width) */}
-          <WizardSaveButton placement="bar" autoSave={autoSave} onSave={onSave} saving={saving} />
+          <WizardSaveButton placement="bar" autoSave={autoSave} onSave={onSave} saving={saving} onEmail={emailMain ? askPlanEmail : undefined} />
         </div>
       </div>
 
       {/* After the bars, so it paints over them where they meet on a short screen. */}
       {showPlanEmail && keptPlan && (
-        <EmailPlanCard key={keptPlan.token} token={keptPlan.token} offered={planEmail !== "asked"} onClose={closePlanEmail} />
+        <EmailPlanCard
+          key={keptPlan.token}
+          token={keptPlan.token}
+          offered={planEmail !== "asked"}
+          onClose={closePlanEmail}
+          remind={planReminder}
+        />
       )}
     </>
   );

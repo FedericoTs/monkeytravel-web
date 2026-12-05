@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { keepOffClosingDays, type Weekday } from "@/lib/ai/closing-days";
-import { KNOWN_CLOSINGS, hoursOn, knownClosingFor, shutBy, withClosingNotes, withKnownClosings, type KnownClosing } from "@/lib/ai/known-closings";
+import {
+  KNOWN_CLOSINGS,
+  hoursOn,
+  knownClosingFor,
+  saidShut,
+  shutBy,
+  withClosingNotes,
+  withCurrentClosingNotes,
+  withKnownClosings,
+  type KnownClosing,
+} from "@/lib/ai/known-closings";
 import { keepInsideHours } from "@/lib/ai/visit-hours";
 
 const entry = (name: string, destination: string) => {
@@ -42,6 +52,54 @@ describe("a Japanese museum's Mondays", () => {
     for (const date of ["2026-12-26", "2026-12-29", "2026-12-31"]) expect(shutBy(tnm, date)).toBe(true);
     expect(shutBy(tnm, "2026-12-25")).toBe(false);
     expect(shutBy(tnm, "2027-01-01")).toBe(false);
+  });
+});
+
+// Kraków over Christmas: a plan kept the castle on the 26th and the museums on the 25th. From the official pages.
+describe("Kraków over Christmas, and the London Eye", () => {
+  const krakow = "Kraków, Poland";
+
+  it("shuts Wawel Castle on 24, 25 and 26 December and New Year's Day, not its cathedral", () => {
+    const castle = entry("Wawel Royal Castle", krakow);
+    for (const date of ["2026-12-24", "2026-12-25", "2026-12-26", "2027-01-01"]) expect(shutBy(castle, date)).toBe(true);
+    for (const date of ["2026-12-27", "2026-12-31", "2027-01-02"]) expect(shutBy(castle, date)).toBe(false);
+    expect(knownClosingFor("Wawel Cathedral", krakow)).toBeUndefined();
+    // The castle and the cathedral in one stop: the cathedral keeps its own days, so the list doesn't decide it.
+    expect(knownClosingFor("Wawel Castle & Cathedral", krakow)).toBeUndefined();
+    expect(hoursOn(castle, "2026-12-28")).toEqual({ open: 10 * 60, close: 16 * 60, lastEntry: 15 * 60 });
+    expect(hoursOn(castle, "2026-12-29")).toEqual({ open: 9 * 60, close: 17 * 60, lastEntry: 16 * 60 });
+  });
+
+  it("shuts the Sukiennice gallery on Mondays, not the Cloth Hall's market", () => {
+    const gallery = entry("Gallery of 19th-Century Polish Art (Sukiennice)", krakow);
+    expect(shutBy(gallery, "2026-12-28")).toBe(true);
+    expect(shutBy(gallery, "2026-12-29")).toBe(false);
+    expect(knownClosingFor("Cloth Hall (Sukiennice)", krakow)).toBeUndefined();
+  });
+
+  it("shuts Kraków's Barbican for the winter, not London's", () => {
+    expect(shutBy(entry("The Barbican", krakow), "2027-01-15")).toBe(true);
+    expect(knownClosingFor("Barbican Centre", "London")).toBeUndefined();
+  });
+
+  it("shuts Schindler's Factory on the first Tuesday, at Christmas and on Epiphany", () => {
+    const factory = entry("Oskar Schindler's Enamel Factory", krakow);
+    for (const date of ["2026-12-01", "2027-02-02", "2026-12-24", "2026-12-25", "2027-01-06"]) expect(shutBy(factory, date)).toBe(true);
+    for (const date of ["2026-12-29", "2026-12-26", "2027-01-07"]) expect(shutBy(factory, date)).toBe(false);
+    expect(hoursOn(factory, "2026-12-31")).toEqual({ open: 10 * 60, close: 15 * 60 });
+  });
+
+  it("shuts the Rynek Underground on the second Monday, at Christmas and on Epiphany", () => {
+    const underground = entry("Rynek Underground Museum", krakow);
+    for (const date of ["2026-12-14", "2027-01-11", "2026-12-25", "2027-01-06"]) expect(shutBy(underground, date)).toBe(true);
+    for (const date of ["2026-12-21", "2026-12-07", "2026-12-26"]) expect(shutBy(underground, date)).toBe(false);
+    expect(hoursOn(underground, "2027-01-12")).toEqual({ open: 10 * 60, close: 15 * 60 });
+  });
+
+  it("shuts the London Eye on Christmas Day and through January", () => {
+    const eye = entry("The London Eye", "London, United Kingdom");
+    for (const date of ["2026-12-25", "2027-01-15"]) expect(shutBy(eye, date)).toBe(true);
+    for (const date of ["2026-12-26", "2026-12-31", "2027-02-01"]) expect(shutBy(eye, date)).toBe(false);
   });
 });
 
@@ -498,6 +556,48 @@ describe("closures said on the stop", () => {
   });
 });
 
+// A saved trip kept the notes it was made with: none when the list didn't hold its places yet, and dates it no longer
+// has once its dates or stops changed. Shown again, it says what the list says now.
+describe("closures on a saved trip shown again", () => {
+  const LOUVRE = "https://www.louvre.fr/en/visit/hours-admission";
+  const louvre = (closing?: { dates: string[]; source: string }) => ({
+    id: "a1",
+    name: "Louvre Museum",
+    type: "museum",
+    start_time: "10:00",
+    ...(closing ? { closing } : {}),
+  });
+  const on = (date: string, activities: object[] = []) => ({ date, activities });
+
+  it("notes a trip saved before the list held its places, keeping all the stop holds", () => {
+    // Monday 14 to Wednesday 16 December 2026: the Louvre shuts on Tuesdays.
+    const days = [on("2026-12-14", [louvre()]), on("2026-12-15"), on("2026-12-16")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toEqual({ ...louvre(), closing: { dates: ["2026-12-15"], source: LOUVRE } });
+  });
+
+  it("names the trip's dates as they are now, not the ones the note was written for", () => {
+    // The trip moved a week on: its note still named the Tuesday before.
+    const days = [on("2026-12-14", [louvre({ dates: ["2026-12-08"], source: LOUVRE })]), on("2026-12-15"), on("2026-12-16")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toHaveProperty("closing", { dates: ["2026-12-15"], source: LOUVRE });
+  });
+
+  it("drops the note once the trip has none of the place's closing days", () => {
+    // Wednesday 16 to Friday 18 December, with the note from the Tuesday it had.
+    const days = [on("2026-12-16", [louvre({ dates: ["2026-12-15"], source: LOUVRE })]), on("2026-12-17"), on("2026-12-18")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toEqual(louvre());
+  });
+
+  it("drops it past the window the list was checked for, where nothing is said", () => {
+    const days = [on("2027-06-15", [louvre({ dates: ["2026-12-15"], source: LOUVRE })]), on("2027-06-16")];
+    expect(withCurrentClosingNotes(days, "Paris")[0].activities[0]).toEqual(louvre());
+  });
+
+  it("gives the same days back when there is nothing to say or drop", () => {
+    const days = [on("2026-12-16", [louvre()]), on("2026-12-17"), on("2026-12-18")];
+    expect(withCurrentClosingNotes(days, "Paris")).toBe(days);
+  });
+});
+
 describe("more of the most-planned sights", () => {
   const shutOn = (name: string, city: string, dates: string[]) => dates.filter((date) => shutBy(entry(name, city), date));
   // Thursday 24 December 2026 to Wednesday 6 January 2027: Monday 28 and Tuesday 29 December among them.
@@ -592,6 +692,28 @@ describe("the most planned sights' official hours", () => {
     expect(at("Leeum", "Seoul", "2027-01-01")).toBeNull();
     expect(at("Leeum", "Seoul", "2027-01-26")).toEqual({ open: hm("10:00"), close: hm("18:00"), lastEntry: hm("17:30") });
     expect(at("Bukchon Hanok Village", "Seoul, South Korea", "2027-01-28")).toEqual({ open: hm("10:00"), close: hm("17:00") });
+  });
+
+  // Seen in three of three Seoul trips written from facts: Jongmyo Shrine on a Tuesday, the model calling it shut on
+  // Wednesdays or never. Its neighbours Deoksugung and Changgyeonggung shut on Mondays, from the same official page.
+  it("shut Jongmyo on Tuesdays, and Deoksugung and Changgyeonggung on Mondays", () => {
+    // Tuesday 26 January 2027; Monday 25 January; Thursday 15 July; Wednesday 10 February.
+    expect(at("Jongmyo Shrine", "Seoul", "2027-01-26")).toBeNull();
+    expect(at("종묘", "서울", "2027-01-26")).toBeNull();
+    expect(at("Jongmyo Shrine", "Seoul", "2027-01-25")).toEqual({ open: hm("09:00"), close: hm("17:30"), lastEntry: hm("16:30") });
+    expect(at("Jongmyo", "Seoul", "2027-07-15")).toEqual({ open: hm("09:00"), close: hm("18:30"), lastEntry: hm("17:30") });
+    expect(at("Jongmyo Royal Shrine", "Seúl", "2027-02-10")?.close).toBe(hm("18:00"));
+    expect(knownClosingFor("Jongmyo Plaza Park", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("Jongmyo Citizens Park", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("종묘광장공원", "서울")).toBeUndefined();
+    expect(at("Deoksugung Palace", "Seoul", "2027-01-25")).toBeNull();
+    expect(at("Deoksugung", "Seoul", "2027-01-26")).toEqual({ open: hm("09:00"), close: hm("21:00"), lastEntry: hm("20:00") });
+    expect(knownClosingFor("Deoksugung Stone Wall Road", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("Deoksugung Palace Stonewall Walkway", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("Deoksugung Doldam-gil", "Seoul")).toBeUndefined();
+    expect(knownClosingFor("덕수궁 돌담길", "서울")).toBeUndefined();
+    expect(at("Changgyeonggung Palace", "Seoul", "2027-01-25")).toBeNull();
+    expect(at("창경궁", "Seoul, South Korea", "2027-01-26")).toEqual({ open: hm("09:00"), close: hm("21:00"), lastEntry: hm("20:00") });
   });
 
   it("keep Bangkok's art centre shut on Mondays", () => {
@@ -718,5 +840,265 @@ describe("a second batch of official hours", () => {
     expect(knownClosingFor("Akrotiri Lighthouse", "Santorini")).toBeUndefined();
     expect(knownClosingFor("MoMA PS1", "New York")).toBeUndefined();
     expect(knownClosingFor("British Museum", "Paris")).toBeUndefined();
+  });
+});
+
+describe("a third batch of official hours", () => {
+  const hm = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  const at = (name: string, destination: string, date: string) => hoursOn(entry(name, destination), date);
+  const shut = (name: string, destination: string, date: string) => shutBy(entry(name, destination), date);
+
+  it("keep Florence's galleries shut on Mondays, and Boboli to its seasons and its first and last Mondays", () => {
+    // Tuesday 13 April 2027; Monday 12 April.
+    expect(at("Uffizi Gallery", "Florence, Italy", "2027-04-13")).toEqual({ open: hm("08:15"), close: hm("18:30"), lastEntry: hm("17:30") });
+    expect(at("Galleria degli Uffizi", "Firenze", "2027-04-12")).toBeNull();
+    expect(at("Uffizi", "Florence", "2026-12-25")).toBeNull();
+    // Its one Monday opening, 7 December 2026.
+    expect(at("Uffizi", "Florence", "2026-12-07")).not.toBeNull();
+    expect(at("Galleria dell'Accademia", "Florence", "2027-04-13")).toEqual({ open: hm("08:15"), close: hm("18:50"), lastEntry: hm("18:10") });
+    expect(at("Galería de la Academia", "Florencia", "2027-04-12")).toBeNull();
+    expect(at("Boboli Gardens", "Florence", "2027-01-12")).toEqual({ open: hm("08:15"), close: hm("16:30"), lastEntry: hm("15:30") });
+    expect(at("Giardino di Boboli", "Florence", "2027-07-13")?.close).toBe(hm("19:10"));
+    // Monday 1 February 2027 is the month's first, 22 February its last; 8 February neither.
+    expect(at("Boboli Gardens", "Florence", "2027-02-01")).toBeNull();
+    expect(at("Boboli Gardens", "Florence", "2027-02-22")).toBeNull();
+    expect(at("Boboli Gardens", "Florence", "2027-02-08")).not.toBeNull();
+    expect(at("Palazzo Pitti", "Florence", "2027-04-12")).toBeNull();
+    // A stop naming both keeps neither's: they shut on other days.
+    expect(knownClosingFor("Pitti Palace & Boboli Gardens", "Florence")).toBeUndefined();
+  });
+
+  it("keep Amsterdam's to their days: the Rijksmuseum every day, Van Gogh's seasons, Anne Frank's evenings", () => {
+    expect(at("Rijksmuseum", "Amsterdam", "2027-01-12")).toEqual({ open: hm("09:00"), close: hm("17:00") });
+    expect(at("Rijksmuseum", "Ámsterdam", "2026-12-25")).not.toBeNull();
+    expect(at("Van Gogh Museum", "Amsterdam", "2027-01-12")?.close).toBe(hm("17:00"));
+    expect(at("Museo Van Gogh", "Amsterdam", "2027-06-15")?.close).toBe(hm("18:00"));
+    expect(at("Anne Frank House", "Amsterdam", "2027-01-12")).toEqual({ open: hm("09:00"), close: hm("22:00") });
+    // Yom Kippur 2027.
+    expect(at("Casa de Ana Frank", "Amsterdam", "2027-10-11")).toBeNull();
+  });
+
+  it("shut Istanbul's palaces on their own weekdays, and keep the tower and the modern museum to their hours", () => {
+    // Tuesday 12 January 2027 shuts Topkapı, Monday 11 January Dolmabahçe and Istanbul Modern; Wednesday 13 neither.
+    expect(shut("Topkapı Palace Museum", "Istanbul", "2027-01-12")).toBe(true);
+    expect(shut("Palacio de Topkapi", "Estambul", "2027-01-13")).toBe(false);
+    expect(shut("Dolmabahçe Palace", "Istanbul", "2027-01-11")).toBe(true);
+    expect(shut("Dolmabahce Palace", "Istanbul, Turkey", "2027-01-12")).toBe(false);
+    // Only their ticket offices' hours are published: the list keeps no hours for them.
+    expect(at("Topkapi Palace", "Istanbul", "2027-01-13")).toBeNull();
+    expect(at("Istanbul Modern", "Istanbul", "2027-01-11")).toBeNull();
+    expect(at("Istanbul Modern", "Istanbul", "2027-01-15")).toEqual({ open: hm("10:00"), close: hm("20:00"), lastEntry: hm("19:30") });
+    expect(at("Istanbul Modern", "Istanbul", "2027-01-13")?.close).toBe(hm("18:00"));
+    expect(at("Galata Tower", "Istanbul", "2027-01-13")).toEqual({ open: hm("08:30"), close: hm("22:00") });
+  });
+
+  it("keep Venice's palace to its seasons and holidays, and the Guggenheim shut on Tuesdays", () => {
+    expect(at("Doge's Palace", "Venice", "2027-06-15")).toEqual({ open: hm("09:00"), close: hm("19:00"), lastEntry: hm("18:00") });
+    expect(at("Palazzo Ducale", "Venezia", "2027-01-12")?.close).toBe(hm("18:00"));
+    expect(at("Doge's Palace", "Venice", "2026-12-25")?.open).toBe(hm("10:00"));
+    expect(at("Peggy Guggenheim Collection", "Venice", "2027-01-12")).toBeNull();
+    expect(at("Peggy Guggenheim Collection", "Venice", "2027-01-13")).toEqual({ open: hm("10:00"), close: hm("18:00"), lastEntry: hm("17:00") });
+  });
+
+  it("keep the Last Supper shut on Mondays, Osaka's art museum to its holidays and changes, Gyeongju's museum to its days", () => {
+    expect(at("The Last Supper (Cenacolo Vinciano)", "Milan", "2027-01-11")).toBeNull();
+    expect(at("Cenacolo Vinciano", "Milano", "2027-01-12")).toEqual({ open: hm("08:15"), close: hm("19:00"), lastEntry: hm("18:45") });
+    // Monday 11 January 2027 is a national holiday: open, and shut the Tuesday after. Fridays run to eight.
+    expect(at("National Museum of Art, Osaka", "Osaka", "2027-01-11")).not.toBeNull();
+    expect(at("National Museum of Art, Osaka", "Osaka", "2027-01-12")).toBeNull();
+    expect(at("National Museum of Art, Osaka", "Osaka", "2027-01-15")).toEqual({ open: hm("10:00"), close: hm("20:00"), lastEntry: hm("19:30") });
+    // Shut while its exhibitions change.
+    expect(at("National Museum of Art, Osaka", "Osaka", "2026-11-20")).toBeNull();
+    expect(at("Gyeongju National Museum", "Gyeongju", "2027-04-10")?.close).toBe(hm("20:00"));
+    expect(at("Gyeongju National Museum", "Busan & Gyeongju", "2027-01-12")).toEqual({ open: hm("10:00"), close: hm("18:00"), lastEntry: hm("17:30") });
+    // Seollal 2027, and the halls' second Monday of December.
+    expect(at("Gyeongju National Museum", "Gyeongju", "2027-02-07")).toBeNull();
+    expect(at("Gyeongju National Museum", "Gyeongju", "2026-12-14")).toBeNull();
+  });
+
+  it("leave out the places that only share a name or a city", () => {
+    expect(knownClosingFor("Santa Maria delle Grazie", "Milan")).toBeUndefined();
+    expect(knownClosingFor("National Museum of Modern Art, Kyoto", "Kyoto & Osaka")).toBeUndefined();
+    expect(knownClosingFor("Uffizi", "Rome")).toBeUndefined();
+    expect(knownClosingFor("Guggenheim Museum Bilbao", "Bilbao")).toBeUndefined();
+  });
+});
+
+// Lisbon, and the day trips planned under its name: the closing question calls Sintra's palaces open on Christmas
+// Day, when they are shut. Each rule below is from the place's own page, or its keeper's.
+describe("Lisbon and Sintra", () => {
+  const lisbon = "Lisbon, Portugal";
+  const silent = { closings: new Map<string, Weekday[]>(), shutDates: new Map<string, string[]>() };
+
+  it("shut the national monuments and museums on Mondays and on their five days of the year", () => {
+    for (const name of ["Jerónimos Monastery", "Belém Tower (Torre de Belém)", "National Pantheon (Igreja de Santa Engrácia)", "Museu Nacional de Arte Antiga", "National Coach Museum"]) {
+      const place = entry(name, lisbon);
+      // Two Mondays, Christmas Day, New Year's Day, Easter Sunday, May Day and Lisbon's own day.
+      for (const date of ["2026-12-21", "2026-12-28", "2026-12-25", "2027-01-01", "2027-03-28", "2027-05-01", "2027-06-13"]) expect(shutBy(place, date), `${name} ${date}`).toBe(true);
+      for (const date of ["2026-12-22", "2026-12-23", "2026-12-26", "2026-12-30", "2027-01-02", "2027-03-27"]) expect(shutBy(place, date), `${name} ${date}`).toBe(false);
+    }
+    expect(hoursOn(entry("Jerónimos Monastery", lisbon), "2026-12-22")).toEqual({ open: 9 * 60 + 30, close: 17 * 60 + 30, lastEntry: 17 * 60 });
+    expect(hoursOn(entry("National Pantheon", lisbon), "2026-12-22")).toEqual({ open: 10 * 60, close: 17 * 60, lastEntry: 16 * 60 + 40 });
+    expect(hoursOn(entry("Panteão Nacional", "Lisboa"), "2027-06-15")).toEqual({ open: 10 * 60, close: 18 * 60, lastEntry: 17 * 60 + 40 });
+    // A last way in is held only where the place's page gives one.
+    expect(hoursOn(entry("Belém Tower", lisbon), "2026-12-22")).toEqual({ open: 9 * 60 + 30, close: 17 * 60 + 30 });
+    expect(hoursOn(entry("Museu Nacional de Arte Antiga", lisbon), "2026-12-22")).toEqual({ open: 10 * 60, close: 18 * 60 });
+    expect(hoursOn(entry("National Coach Museum", lisbon), "2026-12-22")).toEqual({ open: 10 * 60, close: 18 * 60, lastEntry: 17 * 60 + 30 });
+    expect(hoursOn(entry("National Azulejo Museum", lisbon), "2026-12-22")).toEqual({ open: 10 * 60, close: 18 * 60, lastEntry: 17 * 60 + 15 });
+    expect(hoursOn(entry("Jerónimos Monastery", lisbon), "2026-12-21")).toBeNull();
+  });
+
+  it("keep them off 24 and 31 December, which their keeper shuts with no page saying so, and name neither day in a note", () => {
+    for (const name of ["Jerónimos Monastery", "Belém Tower", "National Pantheon", "National Azulejo Museum", "Museu Nacional de Arte Antiga", "National Coach Museum"]) {
+      const place = entry(name, lisbon);
+      for (const date of ["2026-12-24", "2026-12-31"]) {
+        expect(shutBy(place, date), `${name} ${date}`).toBe(true);
+        expect(saidShut(place, date), `${name} ${date}`).toBe(false);
+        expect(hoursOn(place, date), `${name} ${date}`).toBeNull();
+      }
+      // What the page gives is said. The keeper's order is this winter's, not a standing rule.
+      expect(saidShut(place, "2026-12-25"), name).toBe(true);
+      expect(shutBy(place, "2027-12-24"), name).toBe(false);
+    }
+    // A place with another keeper holds to its own page on those days.
+    expect(shutBy(entry("Carmo Convent", lisbon), "2026-12-24")).toBe(false);
+    expect(shutBy(entry("Oceanário de Lisboa", lisbon), "2026-12-31")).toBe(false);
+    expect(saidShut(entry("São Jorge Castle", lisbon), "2026-12-24")).toBe(true);
+
+    const days = [
+      { date: "2026-12-23", activities: [{ name: "Time Out Market", type: "food" }] },
+      { date: "2026-12-24", activities: [{ name: "Jerónimos Monastery" }, { name: "Belém Tower" }] },
+      { date: "2026-12-25", activities: [{ name: "Oceanário de Lisboa" }] },
+    ];
+    const merged = withKnownClosings(silent, days, lisbon);
+    expect(merged.shutDates.get("jerónimos monastery")).toEqual(["2026-12-24", "2026-12-25"]);
+    expect(merged.shutDates.get("belém tower")).toEqual(["2026-12-24", "2026-12-25"]);
+    const noted = withClosingNotes(days, lisbon);
+    expect(noted[1].activities[0]).toMatchObject({
+      closing: { dates: ["2026-12-25"], source: "https://www.museusemonumentos.pt/pt/museus-e-monumentos/mosteiro-dos-jeronimos-e-capela-de-sao-jeronimo" },
+    });
+    expect(noted[2].activities[0]).not.toHaveProperty("closing");
+  });
+
+  it("shut the Gulbenkian and MAAT on Tuesdays, each on its own holidays, and close MAAT early on the two eves", () => {
+    const gulbenkian = entry("Museu Calouste Gulbenkian", lisbon);
+    for (const date of ["2026-12-22", "2026-12-24", "2026-12-25", "2027-01-01", "2027-03-28", "2027-05-01"]) expect(shutBy(gulbenkian, date), date).toBe(true);
+    for (const date of ["2026-12-21", "2026-12-23", "2026-12-26", "2026-12-31", "2027-06-13"]) expect(shutBy(gulbenkian, date), date).toBe(false);
+    // A Wednesday, then a Saturday: its one late day of the week.
+    expect(hoursOn(gulbenkian, "2026-12-23")).toEqual({ open: 10 * 60, close: 18 * 60, lastEntry: 17 * 60 + 30 });
+    expect(hoursOn(gulbenkian, "2026-12-26")).toEqual({ open: 10 * 60, close: 21 * 60, lastEntry: 20 * 60 + 30 });
+    const maat = entry("MAAT - Museum of Art, Architecture and Technology", lisbon);
+    for (const date of ["2026-12-22", "2026-12-25", "2027-01-01", "2027-05-01"]) expect(shutBy(maat, date), date).toBe(true);
+    for (const date of ["2026-12-21", "2026-12-24", "2026-12-31", "2027-03-28"]) expect(shutBy(maat, date), date).toBe(false);
+    expect(hoursOn(maat, "2026-12-24")).toEqual({ open: 10 * 60, close: 15 * 60 });
+    expect(hoursOn(maat, "2026-12-31")).toEqual({ open: 10 * 60, close: 15 * 60 });
+    expect(hoursOn(maat, "2026-12-23")).toEqual({ open: 10 * 60, close: 19 * 60 });
+  });
+
+  it("shut São Jorge Castle on its five days of the year and keep it to its seasons", () => {
+    const castle = entry("São Jorge Castle", lisbon);
+    for (const date of ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01", "2027-05-01"]) expect(shutBy(castle, date), date).toBe(true);
+    for (const date of ["2026-12-21", "2026-12-26", "2026-12-30", "2027-03-28", "2027-06-13"]) expect(shutBy(castle, date), date).toBe(false);
+    expect(hoursOn(castle, "2026-12-26")).toEqual({ open: 9 * 60, close: 18 * 60, lastEntry: 17 * 60 + 30 });
+    expect(hoursOn(castle, "2027-03-01")).toEqual({ open: 9 * 60, close: 21 * 60, lastEntry: 20 * 60 + 30 });
+    expect(entry("Castelo de São Jorge", "Lisboa")).toBe(castle);
+    expect(entry("Castillo de San Jorge", "Lisboa, Portugal")).toBe(castle);
+    expect(entry("Castello di San Giorgio", "Lisbona")).toBe(castle);
+  });
+
+  it("keep the Oceanário open every day, to its own hours at Christmas and New Year", () => {
+    const oceanario = entry("Oceanário de Lisboa", lisbon);
+    for (const date of ["2026-12-21", "2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"]) expect(shutBy(oceanario, date), date).toBe(false);
+    expect(hoursOn(oceanario, "2026-12-25")).toEqual({ open: 11 * 60, close: 20 * 60, lastEntry: 19 * 60 });
+    expect(hoursOn(oceanario, "2027-01-01")).toEqual({ open: 11 * 60, close: 20 * 60, lastEntry: 19 * 60 });
+    expect(hoursOn(oceanario, "2026-12-24")).toEqual({ open: 10 * 60, close: 19 * 60, lastEntry: 18 * 60 });
+    expect(hoursOn(oceanario, "2026-12-31")).toEqual({ open: 10 * 60, close: 19 * 60, lastEntry: 18 * 60 });
+    expect(hoursOn(oceanario, "2026-12-27")).toEqual({ open: 10 * 60, close: 20 * 60, lastEntry: 19 * 60 });
+  });
+
+  it("shut the Fado Museum on Mondays and the Carmo Convent on Sundays, each on its holidays", () => {
+    const fado = entry("Museu do Fado", lisbon);
+    for (const date of ["2026-12-21", "2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01", "2027-05-01"]) expect(shutBy(fado, date), date).toBe(true);
+    for (const date of ["2026-12-22", "2026-12-26", "2026-12-27", "2027-03-28"]) expect(shutBy(fado, date), date).toBe(false);
+    expect(hoursOn(fado, "2026-12-22")).toEqual({ open: 10 * 60, close: 18 * 60, lastEntry: 17 * 60 + 30 });
+    const carmo = entry("Carmo Convent", lisbon);
+    for (const date of ["2026-12-27", "2026-12-25", "2027-01-01", "2027-05-01"]) expect(shutBy(carmo, date), date).toBe(true);
+    for (const date of ["2026-12-21", "2026-12-24", "2026-12-26", "2026-12-31"]) expect(shutBy(carmo, date), date).toBe(false);
+    expect(hoursOn(carmo, "2026-12-28")).toEqual({ open: 10 * 60, close: 19 * 60, lastEntry: 18 * 60 + 40 });
+    expect(hoursOn(carmo, "2027-01-11")).toEqual({ open: 10 * 60, close: 18 * 60, lastEntry: 17 * 60 + 40 });
+    expect(hoursOn(carmo, "2027-06-01")).toEqual({ open: 10 * 60, close: 19 * 60, lastEntry: 18 * 60 + 40 });
+  });
+
+  it("shut Sintra's palaces and the Regaleira at Christmas and New Year, whatever the weekday, from Lisbon or from Sintra", () => {
+    for (const name of ["Pena Palace & Park", "Palácio Nacional da Pena", "Sintra National Palace", "Moorish Castle", "Quinta da Regaleira"]) {
+      for (const destination of [lisbon, "Sintra, Portugal"]) {
+        const place = entry(name, destination);
+        for (const date of ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"]) expect(shutBy(place, date), `${name} ${date}`).toBe(true);
+        for (const date of ["2026-12-21", "2026-12-23", "2026-12-26", "2026-12-30", "2027-01-02", "2027-03-28"]) expect(shutBy(place, date), `${name} ${date}`).toBe(false);
+      }
+    }
+    expect(hoursOn(entry("Pena Palace", lisbon), "2026-12-26")).toEqual({ open: 9 * 60 + 30, close: 18 * 60 + 30, lastEntry: 17 * 60 + 30 });
+    expect(hoursOn(entry("Sintra National Palace", lisbon), "2026-12-26")).toEqual({ open: 9 * 60 + 30, close: 18 * 60 + 30, lastEntry: 17 * 60 + 30 });
+    expect(hoursOn(entry("Moorish Castle", lisbon), "2026-12-26")).toEqual({ open: 9 * 60 + 30, close: 18 * 60, lastEntry: 17 * 60 + 30 });
+    expect(hoursOn(entry("Quinta da Regaleira", lisbon), "2026-12-26")).toEqual({ open: 10 * 60, close: 18 * 60 + 30, lastEntry: 17 * 60 + 30 });
+    expect(hoursOn(entry("Quinta da Regaleira", lisbon), "2027-06-01")).toEqual({ open: 9 * 60, close: 19 * 60 + 30, lastEntry: 17 * 60 + 30 });
+  });
+
+  it("decide a Christmas Day in Sintra by the list, when the answer says nothing is shut", () => {
+    const days = [
+      { date: "2026-12-23", activities: [{ name: "Time Out Market", type: "food" }, { name: "São Jorge Castle" }] },
+      { date: "2026-12-25", activities: [{ name: "Pena Palace & Park" }, { name: "Quinta da Regaleira" }, { name: "Tascantiga", type: "restaurant" }] },
+    ];
+    const merged = withKnownClosings(silent, days, lisbon);
+    expect(merged.shutDates.get("pena palace & park")).toEqual(["2026-12-25"]);
+    expect(merged.shutDates.get("quinta da regaleira")).toEqual(["2026-12-25"]);
+    expect(merged.shutDates.get("são jorge castle")).toEqual(["2026-12-25"]);
+    expect(merged.known).toBe(3);
+  });
+
+  it("know them by the names plans give them, in Lisbon and its day trips only", () => {
+    const azulejo = entry("National Azulejo Museum", lisbon);
+    expect(entry("Museu Nacional do Azulejo", "Lisboa")).toBe(azulejo);
+    expect(entry("National Tile Museum", lisbon)).toBe(azulejo);
+    expect(shutBy(azulejo, "2026-12-21")).toBe(true);
+    expect(knownClosingFor("Azulejo painting workshop", lisbon)).toBeUndefined();
+    expect(knownClosingFor("Gulbenkian Garden", lisbon)).toBeUndefined();
+    expect(knownClosingFor("Jardim Gulbenkian", "Lisboa")).toBeUndefined();
+    expect(entry("Torre de Belém", "Lisboa")).toBe(entry("Belém Tower", lisbon));
+    expect(entry("Mosteiro dos Jerónimos", "Lisboa")).toBe(entry("Jerónimos Monastery", lisbon));
+    expect(entry("Museu Nacional dos Coches", "Lisboa")).toBe(entry("National Coach Museum", lisbon));
+    expect(entry("Convento do Carmo", "Lisboa")).toBe(entry("Carmo Archaeological Museum", lisbon));
+    expect(entry("Castelo dos Mouros", "Sintra")).toBe(entry("Moorish Castle", lisbon));
+    for (const elsewhere of ["Porto, Portugal", "Madrid, Spain"]) {
+      expect(knownClosingFor("Jerónimos Monastery", elsewhere)).toBeUndefined();
+      expect(knownClosingFor("MAAT", elsewhere)).toBeUndefined();
+      expect(knownClosingFor("Quinta da Regaleira", elsewhere)).toBeUndefined();
+    }
+  });
+});
+
+describe("Casa Milà", () => {
+  const barcelona = "Barcelona, Spain";
+
+  it("is shut on Christmas Day and for the week of January its page lists, and open on the days around", () => {
+    const pedrera = entry("Casa Milà (La Pedrera)", barcelona);
+    for (const date of ["2026-12-25", "2027-01-11", "2027-01-14", "2027-01-17"]) expect(shutBy(pedrera, date), date).toBe(true);
+    for (const date of ["2026-12-24", "2026-12-26", "2027-01-01", "2027-01-10", "2027-01-18"]) expect(shutBy(pedrera, date), date).toBe(false);
+    expect(entry("La Pedrera", "Barcelona")).toBe(pedrera);
+    expect(entry("Casa Mila", barcelona)).toBe(pedrera);
+  });
+
+  it("keeps its winter days, its longer days after Christmas and its late start on New Year's Day", () => {
+    const pedrera = entry("Casa Milà", barcelona);
+    expect(hoursOn(pedrera, "2026-12-10")).toEqual({ open: 9 * 60, close: 18 * 60 + 30 });
+    expect(hoursOn(pedrera, "2026-12-28")).toEqual({ open: 9 * 60, close: 20 * 60 + 30 });
+    expect(hoursOn(pedrera, "2027-01-01")).toEqual({ open: 11 * 60, close: 20 * 60 + 30 });
+    expect(hoursOn(pedrera, "2027-03-10")).toEqual({ open: 9 * 60, close: 20 * 60 + 30 });
+    expect(hoursOn(pedrera, "2026-12-25")).toBeNull();
+  });
+
+  it("leaves its evening shows alone, and another city's house of the same name", () => {
+    expect(knownClosingFor("La Pedrera Night Experience", barcelona)).toBeUndefined();
+    expect(knownClosingFor("Casa Milà", "Madrid")).toBeUndefined();
   });
 });

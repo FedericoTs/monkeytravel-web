@@ -7,6 +7,7 @@
  * venue that is open) are never taken for it.
  */
 import type { TripCreationParams } from "@/types";
+import { isLockedActivity } from "@/lib/ai/anchors-core";
 
 export type LongClosure = {
   /** What a plan calls it. */
@@ -76,6 +77,16 @@ export const LONG_CLOSURES: LongClosure[] = [
     label: "Ananta Samakhom Throne Hall (closed inside since 2017; its outside is seen from the Royal Plaza)",
     source: "https://en.wikipedia.org/wiki/Ananta_Samakhom_Throne_Hall",
   },
+  {
+    // Shut for refurbishment since 1 November 2025. Its keeper's page says it is shut and gives no day it reopens:
+    // listed through the winter, the part that is likely, and to be read again before it runs out.
+    names: /^(?=.*\bazulejos?\b)(?=.*\bmuse[uo]m?\b)|\btile museum\b/i,
+    city: /\blisbon\b|\blisboa\b|\blisbona\b|\blisbonne\b/i,
+    from: "2025-11-01",
+    until: "2027-04-01",
+    label: "National Azulejo Museum (closed for refurbishment, no reopening date yet)",
+    source: "https://www.museusemonumentos.pt/pt/museus-e-monumentos/museu-nacional-do-azulejo",
+  },
 ];
 
 type Trip = Pick<TripCreationParams, "destination" | "startDate" | "endDate">;
@@ -91,14 +102,25 @@ export function isClosedPlace(name: string | undefined, closures: LongClosure[])
   return Boolean(name) && closures.some((c) => c.names.test(name!) && !c.notNames?.test(name!));
 }
 
+/** Whether a place by this name is shut on this date (YYYY-MM-DD), on a trip to this destination. */
+export function closedOn(name: string | undefined, destination: string, date: string): boolean {
+  return isClosedPlace(
+    name,
+    LONG_CLOSURES.filter((c) => c.city.test(destination) && date >= c.from && date < c.until)
+  );
+}
+
 /** The line that tells the planner, or "" when nothing on the list is shut on the trip. */
 export function longClosuresLine(trip: Trip): string {
   const closures = closuresFor(trip);
   return closures.length ? `Closed for the whole trip, never plan a visit: ${closures.map((c) => c.label).join("; ")}.` : "";
 }
 
-/** The plan without its stops that are a place shut for the whole trip, and how many went. */
-export function withoutLongClosures<T extends { days: Array<{ activities?: Array<{ name?: string }> }> }>(
+/**
+ * The plan without its stops that are a place shut for the whole trip, and how many went. A fixed plan there stays:
+ * it is the traveller's own.
+ */
+export function withoutLongClosures<T extends { days: Array<{ activities?: Array<{ name?: string; locked?: boolean }> }> }>(
   itinerary: T,
   trip: Trip
 ): { itinerary: T; removed: number } {
@@ -106,7 +128,7 @@ export function withoutLongClosures<T extends { days: Array<{ activities?: Array
   if (closures.length === 0) return { itinerary, removed: 0 };
   let removed = 0;
   const days = itinerary.days.map((day) => {
-    const kept = (day.activities ?? []).filter((stop) => !isClosedPlace(stop.name, closures));
+    const kept = (day.activities ?? []).filter((stop) => isLockedActivity(stop) || !isClosedPlace(stop.name, closures));
     removed += (day.activities ?? []).length - kept.length;
     return kept.length === (day.activities ?? []).length ? day : { ...day, activities: kept };
   });

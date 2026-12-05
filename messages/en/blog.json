@@ -74,6 +74,7 @@
     "inlineCtaButton": "Generate My Itinerary",
     "stickyCtaButton": "Plan This Trip Free →",
     "planPlace": "Plan this trip for {month}",
+    "planPlaceAnyTime": "Plan this trip",
     "exploreDestinations": "Explore These Destinations",
     "moreFromRegion": "More from {region}",
     "relatedTools": "Plan Your Trip with AI",
@@ -87,7 +88,11 @@
       "aiItineraryGenerator": "AI Itinerary Generator",
       "packingList": "Packing List Generator",
       "visaChecker": "Visa Requirements Checker",
-      "multiCityTripPlanner": "Multi-City Trip Planner"
+      "multiCityTripPlanner": "Multi-City Trip Planner",
+      "forHosts": "Free plan link for your guests",
+      "honeymoonPlanner": "Honeymoon Planner",
+      "japanTripPlanner": "Japan Trip Planner",
+      "italyTripPlanner": "Italy Trip Planner"
     },
     "destinationPicks": {
       "heading": "Ready to plan? Start with one of these",
@@ -326,6 +331,10 @@
     "best-ai-trip-planners-2026-compared": {
       "title": "Best AI for Travel Planning 2026: 8 AI Travel Planners Compared",
       "description": "We tested Mindtrip, Layla, Wonderplan, Gemini, ChatGPT and iPlan.ai on real trips. Which give you a day you can actually walk, and which just hand you a list."
+    },
+    "best-ai-trip-planners-2027-compared": {
+      "title": "Best AI Trip Planners 2027 Compared: Honest Reviews of 11 Tools",
+      "description": "We compared 11 AI trip planners in late 2026: prices, free limits, booking, groups, and which ones catch closed sights and wrong opening hours."
     },
     "first-trip-to-vietnam-2026": {
       "title": "First Trip to Vietnam: The Complete 10-Day Guide for 2026",
@@ -646,6 +655,22 @@
     "cherry-blossoms-beyond-japan": {
       "title": "Cherry Blossom 2027 Beyond Japan: Korea, DC and Spain",
       "description": "Cherry blossom 2027 outside Japan: Jinhae and Seoul, Washington DC (festival 20 March–11 April), Spain's Jerte Valley, Bonn, Vancouver and Taiwan."
+    },
+    "ai-trip-plans-closed-days-study": {
+      "title": "AI Trip Plans: 1 in 4 Puts a Sight on a Closed Day",
+      "description": "New data from real trip plans: 26% of AI first drafts put a listed sight on a day it is closed, and 28% had a visit outside opening hours."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Local recommendations for Airbnb guests, with an example",
+      "description": "Give Airbnb guests local tips they use: five picks near your place, sent where they read. Guidebook tools and prices, plus a written-out example page."
+    },
+    "qr-codes-for-guests": {
+      "title": "Airbnb QR code signs: wifi, house guide and things to do",
+      "description": "Which QR codes to put up for Airbnb guests and how to make each free: wifi, house guide, things to do. Plus codes that stop working, and review rules."
+    },
+    "roadtrippers-alternative": {
+      "title": "Roadtrippers Alternative (2027): Free Road Trip Planners",
+      "description": "Is Roadtrippers free? One saved trip with 3 stops; paid plans cost US$35.99 to 59.99 a year on 3 Dec 2026. Free alternatives, and the catch in each."
     }
   }
 }

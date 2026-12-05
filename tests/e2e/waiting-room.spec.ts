@@ -9,7 +9,6 @@
  */
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { inWaitingRoom } from "@/lib/trips/waiting-room";
 import { envVar } from "./env";
 
 const SUPA_URL = envVar("NEXT_PUBLIC_SUPABASE_URL");
@@ -68,16 +67,7 @@ test.describe("the Waiting Room", () => {
     try {
       await homeWith(45, 48);
 
-      // One account in ten sees nothing, as a holdout, and keeps its usual page.
-      // The fixture account's id is random, so the run says which it walked.
-      const shown = inWaitingRoom(original!.user_id as string);
-      console.log(`Waiting Room arm: ${shown ? "shown" : "holdout"}`);
-      if (!shown) {
-        await expect(page.getByText("E2E Fixture Trip").first()).toBeVisible();
-        await expect(room).toHaveCount(0);
-        return;
-      }
-
+      // Every account with a trip coming sees it.
       await expect(room).toContainText("E2E Fixture Trip");
       await expect(room).toContainText("45");
       await expect(room).toContainText("days to go");

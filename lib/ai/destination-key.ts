@@ -8,11 +8,14 @@
 // matches one built in SQL (supabase/migrations: known_places).
 const FOLD: Record<string, string> = { ł: "l", ø: "o", æ: "ae", œ: "oe", ß: "ss", đ: "d", ı: "i", þ: "th" };
 
+/** Lowercase, the letters NFD leaves whole in plain letters ("Sacré-Cœur" to "sacré-coeur", "Topkapı" to "topkapi"). */
+export function plainLetters(s: string): string {
+  return s.toLowerCase().replace(/[łøæœßđıþ]/g, (c) => FOLD[c]);
+}
+
 /** Lowercase, accents folded, spaces collapsed. */
 export function foldText(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[łøæœßđıþ]/g, (c) => FOLD[c])
+  return plainLetters(s)
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/\s+/g, " ")

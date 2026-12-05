@@ -74,6 +74,7 @@
     "inlineCtaButton": "Gerar Meu Roteiro",
     "stickyCtaButton": "Planejar Esta Viagem Grátis →",
     "planPlace": "Planeje esta viagem para {month}",
+    "planPlaceAnyTime": "Planeje esta viagem",
     "exploreDestinations": "Explore Estes Destinos",
     "moreFromRegion": "Mais de {region}",
     "relatedTools": "Planeje Sua Viagem com AI",
@@ -87,7 +88,11 @@
       "aiItineraryGenerator": "Gerador de Roteiros com AI",
       "packingList": "Gerador de Lista de Bagagem",
       "visaChecker": "Verificador de Exigências de Visto",
-      "multiCityTripPlanner": "Planejador de Viagens Multicidade"
+      "multiCityTripPlanner": "Planejador de Viagens Multicidade",
+      "forHosts": "Link grátis com um roteiro para seus hóspedes",
+      "honeymoonPlanner": "Roteiro de lua de mel",
+      "japanTripPlanner": "Roteiro Japão",
+      "italyTripPlanner": "Roteiro Itália"
     },
     "destinationPicks": {
       "heading": "Pronto para planejar? Comece por um destes",
@@ -326,6 +331,10 @@
     "best-ai-trip-planners-2026-compared": {
       "title": "Melhor IA para planejar viagens 2026: 8 ferramentas comparadas",
       "description": "Testamos Mindtrip, Layla, Wonderplan, Gemini, ChatGPT e iPlan.ai em viagens reais. Quais entregam um dia que dá para caminhar e quais só entregam uma lista."
+    },
+    "best-ai-trip-planners-2027-compared": {
+      "title": "Melhores planejadores de viagem com IA 2027: comparamos 11",
+      "description": "Comparamos 11 planejadores de viagem no fim de 2026: preços, limites grátis, reservas, grupos e quais pegam lugares fechados e horários errados."
     },
     "first-trip-to-vietnam-2026": {
       "title": "Primeira Viagem ao Vietnã: Guia de 10 Dias",
@@ -646,6 +655,22 @@
     "cherry-blossoms-beyond-japan": {
       "title": "Cerejeiras em flor 2027: Coreia, Washington e Espanha",
       "description": "Florada das cerejeiras 2027 fora do Japão: Jinhae e Seul, Washington (festival de 20 de março a 11 de abril), Valle del Jerte, Bonn, Vancouver e Taiwan."
+    },
+    "ai-trip-plans-closed-days-study": {
+      "title": "Roteiros com AI: 1 em 4 põe um lugar no dia de fechamento",
+      "description": "Dados de roteiros reais: 26% dos primeiros rascunhos de AI colocavam um lugar em um dia de fechamento e 28% tinham uma visita fora do horário."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Manual do hóspede: modelo com dicas locais para Airbnb",
+      "description": "Dicas locais para o manual do hóspede do Airbnb: cinco lugares perto, enviados onde o hóspede lê. Ferramentas, preços e um modelo de página pronto."
+    },
+    "qr-codes-for-guests": {
+      "title": "QR codes no Airbnb: wi-fi, manual do hóspede e o que fazer",
+      "description": "Quais QR codes colocar para hóspedes do Airbnb e como fazer cada um grátis: wi-fi, manual do hóspede, o que fazer. E mais: os que expiram e avaliações."
+    },
+    "roadtrippers-alternative": {
+      "title": "Alternativa ao Roadtrippers 2027: apps para viagem de carro",
+      "description": "O Roadtrippers é grátis? Uma viagem salva com 3 paradas; os pagos, de US$ 35,99 a 59,99 por ano (3 dez. 2026). Alternativas grátis e o porém de cada uma."
     }
   }
 }

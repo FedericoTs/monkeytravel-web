@@ -1,6 +1,7 @@
 /** @vitest-environment node */
 import { describe, expect, it, vi } from "vitest";
 import { buildDestinationPhotos, findPlace, isUsablePhoto, isUsableView, pickImages, plainArtist, searchQueries, travelSectionImages, type CommonsFile, commonsPhotoId, commonsPhotoUrl, servedPhotoUrls, destinationPhotoUrls } from "./wikimedia";
+import { readCredit } from "./wikimedia-credit";
 
 /**
  * Which Commons photos may become a destination's cover or gallery: a free
@@ -245,6 +246,34 @@ describe("pickImages", () => {
   it("is null with no usable photo", () => {
     expect(pickImages([file("Courthouse.jpg", { width: 1200, height: 1600 })], () => true)).toBeNull();
   });
+
+  it("takes no photo too small for the hero as the cover, wherever it comes in the list", () => {
+    const small = (name: string) => file(name, { width: 1100, height: 700 });
+    expect(pickImages([small("Skyline.jpg")], () => true)).toBeNull();
+    const picked = pickImages([small("Skyline.jpg"), file("Castle.jpg"), small("Harbour.jpg"), file("Bridge.jpg")], (f) => f.name === "Skyline.jpg");
+    expect(picked?.cover.name).toBe("Castle.jpg");
+    // A gallery tile is served 330 px wide: the smaller photos still make one.
+    expect(picked?.gallery.map((f) => f.name)).toEqual(["Skyline.jpg", "Harbour.jpg", "Bridge.jpg"]);
+  });
+
+  it("takes a photo exactly as wide as the hero needs, and none a pixel under", () => {
+    expect(pickImages([file("Exact.jpg", { width: 1280, height: 800 })], () => true)?.cover.name).toBe("Exact.jpg");
+    expect(pickImages([file("Under.jpg", { width: 1279, height: 800 })], () => true)).toBeNull();
+  });
+
+  it("fills the gallery with photos as wide as its tiles are served, landscape and free as the cover", () => {
+    const picked = pickImages(
+      [
+        file("Castle.jpg"),
+        file("Exact tile.jpg", { width: 330, height: 220 }),
+        file("Under tile.jpg", { width: 329, height: 200 }),
+        file("Tall.jpg", { width: 800, height: 1200 }),
+        file("Logo.jpg", { width: 800, height: 500, license: "All rights reserved" }),
+      ],
+      (f) => f.name === "Castle.jpg",
+    );
+    expect(picked?.gallery.map((f) => f.name)).toEqual(["Exact tile.jpg"]);
+  });
 });
 
 describe("the place a destination names, for a trip", () => {
@@ -317,6 +346,84 @@ describe("a destination's photos, for a trip", () => {
     const photos = await buildDestinationPhotos("Seoul", signal, { lat: 37.55, lng: 126.99, km: 12 });
     expect(photos?.cover).toContain("Seoul");
     expect(photos?.at).toEqual({ lat: 37.5667, lng: 126.9783 });
+  });
+
+  // Kuala Lumpur: its first Wikidata image is 564 px wide, its second a night skyline; the English article leads with a
+  // street junction, and its travel guide shows a mall.
+  const SMALL = "KL with Petronas Towers.jpg";
+  const sizes: Record<string, [number, number]> = { [SMALL]: [564, 361], "KL dawn small.jpg": [900, 600], "Flag of KL.jpg": [1200, 600] };
+  const asked: string[] = [];
+  const stubWikis = (o: { images: string[]; lead?: string; leads?: Record<string, string>; guide?: string[]; down?: string[] }) => {
+    asked.length = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const u = new URL(url);
+        const p = u.searchParams;
+        asked.push(u.hostname);
+        if (o.down?.includes(u.hostname)) return { ok: false, status: 503, headers: new Headers(), json: async () => ({}) };
+        const article = (image?: string) => ({ title: "Kuala Lumpur", index: 1, pageprops: { wikibase_item: "Q1865" }, coordinates: [{ lat: 3.1478, lon: 101.6953 }], ...(image ? { pageimage: image } : {}) });
+        // Wikidata answers with the sites asked for only.
+        const sites = (p.get("sitefilter") ?? "").split("|");
+        const sitelinks = Object.fromEntries(
+          [...(o.guide ? [["enwikivoyage", { title: "Kuala Lumpur" }]] : []), ...Object.keys(o.leads ?? {}).map((lang) => [`${lang}wiki`, { title: "Kuala Lumpur" }])].filter(
+            ([site]) => sites.includes(site as string),
+          ),
+        );
+        const json =
+          u.hostname === "en.wikipedia.org"
+            ? { query: { pages: [article(o.lead)] } }
+            : u.hostname === "www.wikidata.org"
+              ? { entities: { Q1865: { claims: { P18: o.images.map((value) => ({ mainsnak: { datavalue: { value } } })) }, sitelinks } } }
+              : u.hostname === "en.wikivoyage.org"
+                ? { parse: { wikitext: ["== See ==", ...(o.guide ?? []).map((n) => `[[File:${n}|thumb]]`)].join("\n") } }
+                : u.hostname.endsWith(".wikipedia.org")
+                  ? { query: { pages: [{ title: "Kuala Lumpur", ...(o.leads?.[u.hostname.split(".")[0]] ? { pageimage: o.leads[u.hostname.split(".")[0]] } : {}) }] } }
+                  : {
+                      query: {
+                        pages: (p.get("titles") ?? "").split("|").map((title) => {
+                          const [width, height] = sizes[title.replace(/^File:/, "")] ?? [4000, 2600];
+                          return { title, imageinfo: [{ width, height, mime: "image/jpeg", extmetadata: { LicenseShortName: { value: "CC BY-SA 4.0" }, Artist: { value: "A Photographer" } } }] };
+                        }),
+                      },
+                    };
+        return { ok: true, json: async () => json };
+      }),
+    );
+  };
+  const coverOf = async () => readCredit((await buildDestinationPhotos("Kuala Lumpur", signal))?.cover)?.file;
+
+  it("cover with any of the place's own Wikidata images before its article's lead or its travel guide's photos", async () => {
+    stubWikis({ images: [SMALL, "KL skyline at night.jpg"], lead: "Bukit Bintang junction.jpg", leads: { de: "KL at dawn.jpg" }, guide: ["Pavilion mall.jpg"] });
+    expect(await coverOf()).toBe("KL skyline at night.jpg");
+    // When one of them is large, no other language's article is asked.
+    expect(asked.filter((h) => h.endsWith(".wikipedia.org") && h !== "en.wikipedia.org")).toEqual([]);
+  });
+
+  it("try the lead photos of the place's articles in other languages only when none of its own is large", async () => {
+    stubWikis({ images: [SMALL], lead: "KL dawn small.jpg", leads: { de: "Flag of KL.jpg", fr: "KL at dawn.jpg" }, guide: ["Pavilion mall.jpg"] });
+    expect(await coverOf()).toBe("KL at dawn.jpg");
+    expect(asked).toEqual(expect.arrayContaining(["de.wikipedia.org", "fr.wikipedia.org"]));
+    // Two large ones: the German article's comes first, then the French, Spanish, Italian and Portuguese.
+    stubWikis({ images: [SMALL], leads: { pt: "KL pt.jpg", fr: "KL fr.jpg", de: "KL de.jpg" }, guide: ["Pavilion mall.jpg"] });
+    expect(await coverOf()).toBe("KL de.jpg");
+    expect(asked.filter((h) => h.endsWith(".wikipedia.org") && h !== "en.wikipedia.org")).toEqual(["de.wikipedia.org", "fr.wikipedia.org", "pt.wikipedia.org"]);
+    // Nothing large among them either: the travel guide's photo, as before.
+    stubWikis({ images: [SMALL], leads: { de: "Flag of KL.jpg" }, guide: ["Pavilion mall.jpg"] });
+    expect(await coverOf()).toBe("Pavilion mall.jpg");
+  });
+
+  it("pass over an article in another language that can't be read, and ask the next", async () => {
+    stubWikis({ images: [SMALL], leads: { de: "KL de.jpg", fr: "KL at dawn.jpg" }, guide: ["Pavilion mall.jpg"], down: ["de.wikipedia.org"] });
+    expect(await coverOf()).toBe("KL at dawn.jpg");
+  });
+
+  it("look each photo up once, though two articles or the travel guide lead with the same one", async () => {
+    stubWikis({ images: [SMALL], leads: { de: "KL at dawn.jpg", fr: "KL_at_dawn.jpg", es: "Pavilion mall.jpg" }, guide: ["Pavilion mall.jpg", "Petaling Street.jpg"] });
+    const photos = await buildDestinationPhotos("Kuala Lumpur", signal);
+    expect(readCredit(photos?.cover)?.file).toBe("KL at dawn.jpg");
+    // The small Wikidata image too small for the hero is still a tile.
+    expect(photos?.gallery.map((g) => readCredit(g)?.file)).toEqual([SMALL, "Pavilion mall.jpg", "Petaling Street.jpg"]);
   });
 
   it("may show a place past the stops' own spread, a region's middle for one of its towns", async () => {

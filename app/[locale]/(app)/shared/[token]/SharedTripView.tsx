@@ -2,11 +2,12 @@
 
 import { useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { Link } from "@/lib/i18n/routing";
+import { Link, useRouter } from "@/lib/i18n/routing";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import type { ItineraryDay, TripMeta, CachedDayTravelData } from "@/types";
 import { getTripDestination } from "@/lib/trips/destination";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
 import { likeThisDays, planOwnHref, reportPlanOwnClicked, type PlanOwnSurface } from "@/lib/trips/plan-own";
 import BackpackerHostelCta from "@/components/trip/BackpackerHostelCta";
@@ -30,6 +31,7 @@ import { AnonymousActivityVoteBar } from "@/components/trip/AnonymousActivityVot
 import { useSharedVotes } from "@/hooks/useSharedVotes";
 import { useOwnerClaim, useSharedTripVisit } from "@/hooks/useSharedTripVisit";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
+import { StoryWayIn } from "@/components/story/StoryWayIn";
 import { ensureActivityIds } from "@/lib/utils/activity-id";
 import { useCurrency } from "@/lib/locale";
 import { useTranslations } from "next-intl";
@@ -116,10 +118,20 @@ interface SharedTripViewProps {
   editorHref?: string;
   /** Server-computed live day-state. Refined on the client with the viewer tz. */
   liveState?: TripDayState;
+  /**
+   * The app's tab bar under the page. Not for someone signed out on a share
+   * link: Home, My trips and Profile hold nothing of theirs, and the page's own
+   * ways on ("Plan your own", the footer) stay.
+   */
+  tabBar?: boolean;
 }
 
-export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState }: SharedTripViewProps) {
+export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState, tabBar = true }: SharedTripViewProps) {
   const t = useTranslations('common');
+  const router = useRouter();
+  // The one Back: to the page they came from, or home when this page is where their visit began (a link opened
+  // from a chat has nothing behind it, and going back did nothing).
+  const goBack = () => (window.history.length > 1 ? window.history.back() : router.push("/"));
   // A live trip opens on Today, for every viewer.
   const fallbackDayState = useMemo<TripDayState>(
     () => liveState ?? computeTripDayState({ startDate: trip.startDate, endDate: trip.endDate, timeZone: null }),
@@ -219,9 +231,17 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // For shared trips, we use cached data from trip_meta if available (no tripId to save new calculations)
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const gettingAround = trip.meta?.getting_around;
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
   const nights = tripNights(trip.startDate, trip.endDate);
@@ -258,7 +278,7 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
           highlights={trip.meta?.highlights}
           tags={trip.tags}
           showBackButton={true}
-          onBack={() => window.history.back()}
+          onBack={goBack}
           coverImageUrl={coverImageUrl}
           disableApiCalls={true}
         >
@@ -293,6 +313,14 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
               {t("share.memberEdit.cta")}
             </Link>
           </div>
+        )}
+        {/* The one who made the link can also show the trip off: its story, which opens on a guess. */}
+        {shareToken && (isOwner || ownerPending) && (
+          <StoryWayIn
+            token={shareToken}
+            from="shared"
+            className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+          />
         )}
         <SharedTripTopAsk
           participantsEnabled={participantsEnabled}
@@ -355,22 +383,8 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
             <span aria-hidden>←</span> {t("today.backToToday")}
           </button>
         )}
-        {/* Controls Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-6">
-          {/* Left side - Back to home */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="flex items-center gap-1 sm:gap-2 text-slate-600 hover:text-slate-900 px-2 sm:px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              <span className="hidden sm:inline">{t('buttons.back')}</span>
-            </Link>
-          </div>
-
-          {/* Right side - Controls */}
+        {/* Controls Bar. The page's Back is the hero's: a second arrow here went somewhere else (home). */}
+        <div className="flex flex-wrap items-center justify-end gap-3 sm:gap-4 mb-6">
           <div className="flex items-center gap-2 sm:gap-3">
             <ViewModeToggle value={viewMode} onChange={setViewMode} labels={{ cards: t('trip.cards'), timeline: t('trip.timeline') }} />
             <MapToggle shown={showMap} onToggle={() => setShowMap(!showMap)} labels={{ show: t('trip.showMap'), hide: t('trip.hideMap') }} />
@@ -507,7 +521,7 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
       </footer>
 
       {/* Mobile Bottom Navigation */}
-      <MobileBottomNav activePage="shared-trip" />
+      {tabBar && <MobileBottomNav activePage="shared-trip" />}
     </div>
   );
 }

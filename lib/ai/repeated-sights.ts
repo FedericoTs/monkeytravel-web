@@ -13,6 +13,7 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
+import { isLockedActivity } from "@/lib/ai/anchors-core";
 import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
@@ -88,15 +89,19 @@ function wantedFor({ day, stops, i }: Visit, destination: string): SightRepeat[]
 }
 
 /**
- * Each visit to a sight the plan already visits on another day. Of one place's visits, the first they asked for by
- * name is kept, else the first; the others, on other days, are the repeats. The same day twice is that day's own
+ * Each visit to a sight the plan already visits on another day. Of one place's visits, a fixed plan is kept, else
+ * the first they asked for by name, else the first; the others, on other days, are the repeats. A fixed plan is
+ * never one: it is the traveller's own, and two at one place are both theirs. The same day twice is that day's own
  * matter and left as it is.
  */
 export function repeatedSights(days: Day[], destination: string, named: (stop: { name?: string }) => boolean = () => false): SightRepeat[] {
+  // What a visit has over another to the same place: a fixed plan, then one asked for by name.
+  const hold = (visit: Visit) => (isLockedActivity(visit.stops[visit.i]) ? 2 : named(visit.stops[visit.i]) ? 1 : 0);
   const visits: Visit[] = days.flatMap((day, d) => {
     const stops = [...(day.activities ?? [])].sort((a, b) => (minutesOf(a.start_time) ?? 24 * 60) - (minutesOf(b.start_time) ?? 24 * 60));
+    // A dated event at a place (New Year's Eve at its square) isn't a second visit to it.
     return stops.flatMap((stop, i) =>
-      stop.name && !NOT_A_SIGHT.has(stop.type ?? "") ? [{ day, d, stops, i, words: nameTokens(stop.name) }] : []
+      stop.name && !NOT_A_SIGHT.has(stop.type ?? "") && stop.type !== "event" ? [{ day, d, stops, i, words: nameTokens(stop.name) }] : []
     );
   });
   const kept: Visit[] = [];
@@ -106,10 +111,10 @@ export function repeatedSights(days: Day[], destination: string, named: (stop: {
     if (k < 0) {
       kept.push(visit);
     } else if (kept[k].d !== visit.d) {
-      if (named(visit.stops[visit.i]) && !named(kept[k].stops[kept[k].i])) {
+      if (hold(visit) > hold(kept[k])) {
         repeats.push(kept[k]);
         kept[k] = visit;
-      } else {
+      } else if (!isLockedActivity(visit.stops[visit.i])) {
         repeats.push(visit);
       }
     }
@@ -223,6 +228,8 @@ export function withSightReplacements<D extends Day>(days: D[], wanted: SightRep
     const index = at < 0 ? -1 : (out[at].activities ?? []).findIndex((s) => s.name === want.name && s.start_time === want.start_time);
     if (index < 0) continue;
     const repeat = out[at].activities![index];
+    // A fixed plan stays where the traveller put it, whatever was asked.
+    if (isLockedActivity(repeat)) continue;
     const planned = out.flatMap((d) => d.activities ?? []).map((s) => nameTokens(s.name ?? ""));
     const sight = (entry.places as unknown[])
       .slice(0, MAX_OFFERS)

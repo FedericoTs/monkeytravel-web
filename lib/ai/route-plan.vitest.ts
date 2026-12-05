@@ -60,4 +60,13 @@ describe("routeQuestion", () => {
   it("asks for no base longer than a trip through several cities may stay in one", () => {
     expect(routeQuestion("Vietnam", 21, 3, "en")).toContain("at least 2 days and at most 10 in each");
   });
+
+  // "europe" for 10 days was offered Rome & Florence; the traveller then asked for two other countries.
+  it("asks a continent or a region of several countries for a route through at least two of its countries", () => {
+    const q = routeQuestion("Europa", 10, 5, "es");
+    expect(q).toContain("When it is a continent or a region of several countries");
+    expect(q).toContain("through at least 2 of its countries");
+    // And a country, or a region inside one, keeps to it.
+    expect(q).toContain("Otherwise it is one country or a region inside one");
+  });
 });

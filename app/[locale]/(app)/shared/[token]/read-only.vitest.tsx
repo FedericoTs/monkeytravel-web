@@ -27,6 +27,10 @@ const state = vi.hoisted(() => ({
   tabBar: null as Record<string, unknown> | null,
   // The page's exchange rates, null until they load.
   rates: null as { base: string; rates: Record<string, number> } | null,
+  // Where the router was sent.
+  pushed: [] as string[],
+  // The days the legs between stops go by public transport, as the view asked for them.
+  transitDays: undefined as number[] | undefined,
 }));
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key, useLocale: () => "en" }));
@@ -39,6 +43,7 @@ vi.mock("next/dynamic", () => ({
   },
 }));
 vi.mock("@/lib/i18n/routing", () => ({
+  useRouter: () => ({ push: (href: string) => state.pushed.push(href) }),
   Link: ({ href, children, onClick }: { href: string; children: ReactNode; onClick?: () => void }) => (
     <a
       href={href}
@@ -71,7 +76,10 @@ vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: state
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ addToast: () => {} }) }));
 vi.mock("@/lib/native/haptics", () => ({ hapticMedium: () => {}, hapticError: () => {} }));
 vi.mock("@/hooks/useTravelDistances", () => ({
-  useTravelDistances: () => ({ travelData: new Map(), isLoading: false }),
+  useTravelDistances: (_days: unknown, options?: { transitDays?: number[] }) => {
+    state.transitDays = options?.transitDays;
+    return { travelData: new Map(), isLoading: false };
+  },
   segmentBetween: () => undefined,
 }));
 vi.mock("@/lib/locale", () => ({
@@ -163,12 +171,14 @@ function renderView({
   isOwner = false,
   state,
   shown = trip,
+  tabBar,
 }: {
   token?: string;
   live?: boolean;
   isOwner?: boolean;
   state?: TripDayState;
   shown?: typeof trip;
+  tabBar?: boolean;
 }) {
   return render(
     <SharedTripView
@@ -176,6 +186,7 @@ function renderView({
       dateRange="Oct 10 – 11"
       viewSource={token ? "shared" : "public"}
       isOwner={isOwner}
+      {...(tabBar === undefined ? {} : { tabBar })}
       liveState={state ?? day(live)}
       {...(token ? { shareToken: token } : { publicPage: { url: PUBLIC_URL } })}
     />,
@@ -186,6 +197,9 @@ beforeEach(() => {
   state.viewer = null;
   state.prefsSet = [];
   state.lazyProps = [];
+  state.tabBar = null;
+  state.hero = null;
+  state.pushed = [];
   fetched = [];
   funnel = [];
   vi.stubGlobal(
@@ -274,6 +288,21 @@ describe("the share link keeps the group's controls", { timeout: 20_000 }, () =>
   });
 });
 
+describe("the legs between stops", { timeout: 20_000 }, () => {
+  it("go by public transport in a city visitors get around that way, unless the owner drives", () => {
+    renderView({});
+    expect(state.transitDays).toEqual([1]);
+    cleanup();
+    renderView({ shown: { ...trip, meta: { destination: "Lisbon", getting_around: "car" } as typeof trip.meta } });
+    expect(state.transitDays).toEqual([]);
+  });
+
+  it("go by public transport where the owner takes it, off the list too", () => {
+    renderView({ shown: { ...trip, meta: { destination: "Ubud, Indonesia", getting_around: "transit" } as typeof trip.meta } });
+    expect(state.transitDays).toEqual([1]);
+  });
+});
+
 describe("the page's header", { timeout: 20_000 }, () => {
   // The hero (title, dates, badges) is a landmark a screen reader can jump to.
   it.each([["a share link", "tok-1"], ["the public page", undefined]])("holds the trip's hero on %s", (_page, token) => {
@@ -341,6 +370,34 @@ describe("the page's header", { timeout: 20_000 }, () => {
   it.each([["a share link", "tok-1"], ["the public page", undefined]])("lights no tab of the phone tab bar on %s", (_page, token) => {
     renderView({ token });
     expect(state.tabBar?.activePage).toBe("shared-trip");
+  });
+
+  // A friend who opens a share link signed out has no trips or profile here, and none of them pressed the bar.
+  it("leaves the phone tab bar out when the page says so, as for someone signed out on a share link", () => {
+    renderView({ token: "tok-1", tabBar: false });
+    expect(state.tabBar).toBeNull();
+  });
+
+  // Two arrows stood on the page: the hero's went back, and did nothing for a link opened from a chat; one in the
+  // controls row went home.
+  it("has one Back, the hero's: to the page before, or home when the visit began here", () => {
+    renderView({ token: "tok-1" });
+    expect(screen.queryByText("buttons.back")).toBeNull();
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const length = vi.spyOn(window.history, "length", "get");
+    const onBack = state.hero?.onBack as () => void;
+
+    length.mockReturnValue(1);
+    onBack();
+    expect(state.pushed).toEqual(["/"]);
+    expect(back).not.toHaveBeenCalled();
+
+    length.mockReturnValue(3);
+    onBack();
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(state.pushed).toEqual(["/"]);
+    back.mockRestore();
+    length.mockRestore();
   });
 
   it("shows no total for a plan that prices nothing", () => {

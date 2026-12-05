@@ -235,6 +235,7 @@ export async function POST(request: NextRequest) {
               ...(result.elsewhere ? { elsewhere: result.elsewhere.map(placeLabel) } : {}),
               ...(result.route ? { route: result.route.map((s) => `${placeLabel(s)}: ${s.days}`) } : {}),
               ...(result.corrected ? { corrected: result.corrected } : {}),
+              ...(result.mealRepeats ? { meal_repeats: result.mealRepeats } : {}),
               ...(body.autoApply && (result.edits.length > 0 || result.tripLength !== undefined) ? { auto_applied: true } : {}),
             }
           : undefined,

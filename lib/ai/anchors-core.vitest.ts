@@ -12,6 +12,7 @@ import {
   haversineKm,
   inclusiveDaySpan,
   mergeAnchoredItinerary,
+  placesPlanned,
   segmentTrip,
   validateAnchors,
   validateMergedItinerary,
@@ -151,6 +152,18 @@ describe("effectiveSlot", () => {
   it("non-lodging defaults to all_day", () => {
     expect(effectiveSlot(anchor({ id: "e", date: "2026-09-10", type: "event", title: "E" }))).toBe("all_day");
   });
+  // A plan the traveller gave a time takes the part of the day of that time: a timed flight isn't all day, nor is
+  // one told "evening" at 15:00. A night's stay stays an end of the day, whatever its check-in time.
+  it("a plan with a time takes that time's part of the day, a night's stay excepted", () => {
+    const at = (start_time: string, extra: Partial<TripAnchor> = {}) => effectiveSlot(anchor({ id: "t", date: "2026-09-10", type: "transport", title: "T", start_time, ...extra }));
+    expect(at("07:40")).toBe("morning");
+    expect(at("11:59")).toBe("morning");
+    expect(at("12:00")).toBe("afternoon");
+    expect(at("16:59")).toBe("afternoon");
+    expect(at("17:00")).toBe("evening");
+    expect(at("15:00", { time_slot: "evening" })).toBe("afternoon");
+    expect(effectiveSlot(anchor({ id: "l", date: "2026-09-10", type: "lodging", title: "L", start_time: "15:00" }))).toBe("evening");
+  });
 });
 
 describe("inclusiveDaySpan + haversineKm", () => {
@@ -282,6 +295,56 @@ describe("buildSegmentBrief", () => {
     // Lodging-only day: all three slots open, so no slot-restriction line.
     expect(brief).not.toContain("On 2026-09-11 only plan");
   });
+
+  it("says nothing of the trip's other days while none is planned", () => {
+    expect(buildSegmentBrief(layout.segments[0], layout.totalDays)).not.toContain("planned already");
+    expect(buildSegmentBrief(layout.segments[0], layout.totalDays, [])).toBe(buildSegmentBrief(layout.segments[0], layout.totalDays));
+  });
+
+  it("names the places the trip's other days hold, for this stretch to plan others", () => {
+    const brief = buildSegmentBrief(layout.segments[1], layout.totalDays, ["Piazza San Marco", "Caffè Florian", "Osteria alle Testiere"]);
+    expect(brief.split("\n").at(-1)).toBe(
+      "The trip's other days are planned already and have these places: Piazza San Marco; Caffè Florian; Osteria alle Testiere. Plan other sights, restaurants and cafés for this stretch: none of these again, under any name."
+    );
+    // The stretch's own lines are as they were.
+    expect(brief.split("\n").slice(0, -1).join("\n")).toBe(buildSegmentBrief(layout.segments[1], layout.totalDays));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// placesPlanned
+// ---------------------------------------------------------------------------
+
+describe("placesPlanned", () => {
+  const day = (n: number, activities: Activity[]): ItineraryDay => ({ day_number: n, date: `2026-09-0${n}`, activities });
+
+  it("names each place the stretches written so far hold, once, in the trip's order", () => {
+    const first = segResult([
+      day(1, [act({ time_slot: "morning", name: "Piazza San Marco" }), act({ time_slot: "afternoon", name: " Caffè Florian ", type: "cafe" })]),
+      day(2, [act({ time_slot: "morning", name: "Caffè Florian", type: "cafe" }), act({ time_slot: "evening", name: "Osteria alle Testiere", type: "restaurant" })]),
+    ]);
+    const second = segResult([day(1, [act({ time_slot: "morning", name: "Castello di Miramare" }), act({ time_slot: "afternoon", name: "Piazza San Marco" })])]);
+    expect(placesPlanned([first, second])).toEqual(["Piazza San Marco", "Caffè Florian", "Osteria alle Testiere", "Castello di Miramare"]);
+  });
+
+  it("leaves out rides, stays and stops without a name", () => {
+    const written = segResult([
+      day(1, [
+        act({ time_slot: "morning", name: "Train to Trieste", type: "transport" }),
+        act({ time_slot: "afternoon", name: "Molo Audace", type: "landmark" }),
+        act({ time_slot: "afternoon", name: "  " }),
+        act({ time_slot: "afternoon", name: undefined as unknown as string }),
+        act({ time_slot: "evening", name: "Hotel Savoia Excelsior", type: "accommodation" }),
+      ]),
+    ]);
+    expect(placesPlanned([written])).toEqual(["Molo Audace"]);
+  });
+
+  it("is empty before any stretch is written, and for one that came back without days or with an empty day", () => {
+    expect(placesPlanned([])).toEqual([]);
+    expect(placesPlanned([{ ...segResult([]), days: undefined as unknown as ItineraryDay[] }])).toEqual([]);
+    expect(placesPlanned([segResult([{ day_number: 1, date: "2026-09-01", activities: undefined as unknown as Activity[] }])])).toEqual([]);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -306,6 +369,20 @@ describe("anchorToActivity", () => {
     expect(a.time_slot).toBe("evening");
     expect(a.start_time).toBe("21:00");
     expect(a.type).toBe("lodging");
+  });
+
+  // "The check-in is at 15:00": the stay sits at its time on the day, among that afternoon's stops.
+  it("a night's stay with a check-in time sits at that time, in that part of the day", () => {
+    const a = anchorToActivity({ ...ITALY_ANCHORS[2], start_time: "15:00" }, "EUR");
+    expect(a.start_time).toBe("15:00");
+    expect(a.time_slot).toBe("afternoon");
+  });
+
+  it("tells the planner a timed plan's own part of the day", () => {
+    const layout = segmentTrip(TRIP_START, TRIP_END, ITALY_ANCHORS.map((a, i) => (i === 2 ? { ...a, start_time: "15:00" } : a)));
+    const briefs = layout.segments.map((s) => buildSegmentBrief(s, layout.totalDays)).join("\n");
+    expect(briefs).toContain(`(afternoon 15:00): ${ITALY_ANCHORS[2].title}`);
+    expect(briefs).not.toContain("(evening 15:00)");
   });
 
   it("buildLockedDay contains only the anchors", () => {

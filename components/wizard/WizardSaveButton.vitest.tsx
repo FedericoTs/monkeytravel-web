@@ -64,6 +64,21 @@ describe("WizardSaveButton", () => {
     expect(screen.getByRole("button").className).toContain("px-6");
     expect(screen.getByRole("button").className).not.toContain("flex-1");
   });
+
+  it("asks for the plan by email in Save's place, with Save's size and colour, when given the way to", () => {
+    const onSave = vi.fn();
+    const onEmail = vi.fn();
+    const { rerender } = render(<WizardSaveButton placement="bar" autoSave={null} onSave={onSave} saving={false} onEmail={onEmail} />);
+    const bar = screen.getByRole("button", { name: "wizard.kept.emailMain" });
+    expect(bar.className).toContain("flex-1");
+    expect(bar.className).toContain("bg-[var(--primary)]");
+    fireEvent.click(bar);
+    rerender(<WizardSaveButton placement="header" autoSave={null} onSave={onSave} saving={false} onEmail={onEmail} />);
+    expect(screen.getByRole("button", { name: "wizard.kept.emailMain" }).className).toContain("px-6");
+    expect(screen.queryByRole("button", { name: "wizard.result.saveTrip" })).toBeNull();
+    expect(onEmail).toHaveBeenCalledTimes(1);
+    expect(onSave).not.toHaveBeenCalled();
+  });
 });
 
 describe("WizardSaveButton's colour", () => {

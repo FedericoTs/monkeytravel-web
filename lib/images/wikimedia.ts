@@ -4,10 +4,12 @@ import { WIKIMEDIA_IMAGE_PATH, withCredit } from "@/lib/images/wikimedia-credit"
 
 /**
  * Destination photos from Wikimedia Commons, under free licences. The cover is
- * the place's Wikidata image, else its Wikipedia lead image; the gallery comes
- * from the See, Do and Understand sections of its Wikivoyage article. Nothing is
- * stored: a photo's URL names the Commons file, and the CDN keeps what
- * app/api/images/wikimedia/[file]/route.ts fetches from there.
+ * one of the place's own photos when one is large: its Wikidata images, then
+ * its English Wikipedia article's lead image, then, only when none of those is,
+ * the lead images of its articles in other languages; else a photo from the
+ * See, Do and Understand sections of its Wikivoyage article, where the gallery
+ * comes from. Nothing is stored: a photo's URL names the Commons file, and the
+ * CDN keeps what app/api/images/wikimedia/[file]/route.ts fetches from there.
  */
 
 export const COMMONS_USER_AGENT = "MonkeyTravel/1.0 (https://monkeytravel.app; support@monkeytravel.app)";
@@ -19,7 +21,11 @@ const COMMONS_API = "https://commons.wikimedia.org/w/api.php";
 /** Copies of older photos, for when Commons can't serve one. Nothing new goes here. */
 export const DESTINATION_IMAGES_BUCKET = "destination-images";
 const GALLERY_SIZE = 4;
+/** How wide a gallery photo is served: a smaller one is all a tile needs. */
+const TILE_WIDTH = 330;
 const MAX_CANDIDATES = 30;
+/** The other languages whose article on the place may lead with a large photo of it, in the order they're asked. */
+const OTHER_WIKIS = ["de", "fr", "es", "it", "pt"];
 
 const FREE_LICENSE = /^(cc0|public domain|pd\b|cc by(-sa)? \d(\.\d)?\b)/i;
 // Not a view of the place: maps, flags and emblems, or a transport hub.
@@ -210,15 +216,19 @@ export function searchQueries(destination: string): string[] {
   return [...new Set([whole, first].filter(Boolean))];
 }
 
-/** The cover (a Wikidata or lead image when usable) and up to four gallery photos. */
+/**
+ * The cover (the first of the place's own photos large enough for the hero, else the first other one) and up to four
+ * gallery photos, each as wide as a tile is served.
+ */
 export function pickImages(
   files: CommonsFile[],
   isCoverCandidate: (f: CommonsFile) => boolean,
 ): { cover: CommonsFile; gallery: CommonsFile[] } | null {
-  const usable = files.filter(isUsablePhoto);
+  // Called with the photo alone: filter's own second argument, the position in the list, would be read as the width.
+  const usable = files.filter((f) => isUsablePhoto(f));
   const cover = usable.find(isCoverCandidate) ?? usable[0];
   if (!cover) return null;
-  return { cover, gallery: usable.filter((f) => f !== cover).slice(0, GALLERY_SIZE) };
+  return { cover, gallery: files.filter((f) => f !== cover && isUsablePhoto(f, TILE_WIDTH)).slice(0, GALLERY_SIZE) };
 }
 
 // Wikimedia turns a request away for now (429) when it has had too many from
@@ -287,7 +297,8 @@ export async function findPlace(destination: string, signal: AbortSignal, near?:
 
 interface Entity {
   claims?: { P18?: { mainsnak?: { datavalue?: { value?: unknown } } }[] };
-  sitelinks?: { enwikivoyage?: { title?: string } };
+  /** The place's Wikivoyage article and its Wikipedia articles in OTHER_WIKIS, by site ("enwikivoyage", "dewiki"). */
+  sitelinks?: Record<string, { title?: string } | undefined>;
 }
 
 interface ImagePage {
@@ -332,28 +343,62 @@ export async function commonsFiles(names: string[], signal: AbortSignal): Promis
   });
 }
 
+/**
+ * The lead image of each of the place's articles in OTHER_WIKIS, in order, asked one wiki after another; a wiki that
+ * can't answer is passed over.
+ */
+async function otherLeads(sitelinks: Entity["sitelinks"], signal: AbortSignal): Promise<string[]> {
+  const leads: string[] = [];
+  for (const lang of OTHER_WIKIS) {
+    const title = sitelinks?.[`${lang}wiki`]?.title;
+    if (!title) continue;
+    try {
+      const d = (await wiki(
+        `https://${lang}.wikipedia.org/w/api.php`,
+        { action: "query", prop: "pageimages", piprop: "name", pilicense: "free", titles: title },
+        signal,
+      )) as { query?: { pages?: { pageimage?: string }[] } };
+      const name = d.query?.pages?.[0]?.pageimage;
+      if (name && !leads.some((n) => sameName(n, name))) leads.push(name);
+    } catch (err) {
+      if (signal.aborted) throw err;
+    }
+  }
+  return leads;
+}
+
 /** The destination's cover and gallery on Commons, or null when it has no usable photo. */
 export async function findDestinationPhotos(destination: string, signal: AbortSignal, near?: NearPoint) {
   const place = await findPlace(destination, signal, near);
   if (!place) return null;
+  const sitefilter = ["enwikivoyage", ...OTHER_WIKIS.map((lang) => `${lang}wiki`)].join("|");
   const entity = (
-    (await wiki(WIKIDATA_API, { action: "wbgetentities", ids: place.qid, props: "claims|sitelinks", sitefilter: "enwikivoyage" }, signal)) as {
+    (await wiki(WIKIDATA_API, { action: "wbgetentities", ids: place.qid, props: "claims|sitelinks", sitefilter }, signal)) as {
       entities?: Record<string, Entity>;
     }
   ).entities?.[place.qid];
-  const image = entity?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+  const images = (entity?.claims?.P18 ?? []).map((claim) => claim.mainsnak?.datavalue?.value).filter((v): v is string => typeof v === "string");
   const voyage = entity?.sitelinks?.enwikivoyage?.title;
   const wikitext = voyage
     ? ((await wiki(WIKIVOYAGE_API, { action: "parse", page: voyage, prop: "wikitext", redirects: 1 }, signal)) as { parse?: { wikitext?: string } }).parse
         ?.wikitext ?? ""
     : "";
-  const coverNames = [typeof image === "string" ? image : "", place.lead ?? ""].filter(Boolean);
+  // The place's own photos, the ones its editors chose to show it, cover it before a travel guide's.
+  const own = [...images, place.lead ?? ""].filter(Boolean);
+  const isOwn = (f: CommonsFile) => own.some((c) => sameName(c, f.name));
   const names: string[] = [];
-  for (const n of [...coverNames, ...travelSectionImages(wikitext)]) {
+  for (const n of [...own, ...travelSectionImages(wikitext)]) {
     if (!names.some((m) => sameName(m, n))) names.push(n);
   }
-  const files = await commonsFiles(names.slice(0, MAX_CANDIDATES), signal);
-  const picked = pickImages(files, (f) => coverNames.some((c) => sameName(c, f.name)));
+  let files = await commonsFiles(names.slice(0, MAX_CANDIDATES), signal);
+  if (!files.some((f) => isUsablePhoto(f) && isOwn(f))) {
+    const more = (await otherLeads(entity?.sitelinks, signal)).filter((n) => !names.some((m) => sameName(m, n)));
+    if (more.length > 0) {
+      own.push(...more);
+      files = [...files, ...(await commonsFiles(more, signal))];
+    }
+  }
+  const picked = pickImages(files, isOwn);
   return picked && { ...picked, at: place.at };
 }
 
@@ -377,7 +422,7 @@ export function servedPhotoUrls(f: CommonsFile, widths: number[]): string[] {
 /** The cover at its largest width, with a smaller copy for cards, and the gallery's thumbnails. */
 export function destinationPhotoUrls(cover: CommonsFile, gallery: CommonsFile[]): DestinationPhotos {
   const coverUrls = servedPhotoUrls(cover, cover.width >= 1920 ? [960, 1920] : [960, 1280]);
-  return { cover: coverUrls[coverUrls.length - 1], gallery: gallery.map((g) => servedPhotoUrls(g, [330])[0]) };
+  return { cover: coverUrls[coverUrls.length - 1], gallery: gallery.map((g) => servedPhotoUrls(g, [TILE_WIDTH])[0]) };
 }
 
 /** Finds the destination's photos; null when Commons has no usable one. */

@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, request as pwRequest } from "@playwright/test";
+import { serviceDb } from "./env";
 
 /**
  * Invite-acceptance flow — coverage for the trip_invites RLS lockdown.
@@ -13,7 +14,7 @@ import { test, expect } from "@playwright/test";
  * recipient_email match against the authenticated user's email
  * (RECIPIENT_MISMATCH, status 403).
  *
- * What this spec verifies (contract-level, no DB seeding required):
+ * What this spec verifies with no invite at all:
  *   1. /invite/[bogus-token] renders the invalid-invite shell, not a 500
  *      (the RPC collapses "not found", "revoked", "expired", and
  *       "exhausted" all to the same NOT_FOUND result — the page must
@@ -27,19 +28,19 @@ import { test, expect } from "@playwright/test";
  *   4. POST with a well-formed but bogus token returns 401 (auth gate
  *      fires before RPC lookup, so we don't leak token existence).
  *
- * What requires seeded fixtures (and is therefore SKIPPED unless the
- * env vars are present):
- *   - VALID_INVITE_TOKEN: a real, active, unexpired token to test the
- *     anon preview render + RECIPIENT_MISMATCH path. Provide when running
- *     a deeper sweep after manually creating one in dev/staging.
- *   - EXPIRED_INVITE_TOKEN: a real token whose expires_at < now() — the
- *     RPC will return no row, so the page should render the invalid
- *     state (NOT a dedicated "expired" panel — see migration comment).
+ * What it verifies with real invites: the owner of the fixture trip makes
+ * three through the app (a link, one sent to an email, one then aged past its
+ * expiry), and a second account stands in for the wrong recipient. Skipped
+ * without the fixtures' settings:
  *
- * This spec is intentionally contract-shaped (HTTP status assertions,
- * not pixel diffs) so it can run against prod (@prod) without seeding
- * users or burning quota.
+ *   KEY_FLOWS_AUTH_STATE   storageState for the fixture trip's owner
+ *   KEY_FLOWS_MATE_STATE   storageState for another account
+ *   KEY_FLOWS_TRIP_ID      the fixture trip
  */
+
+const AUTH_STATE = process.env.KEY_FLOWS_AUTH_STATE;
+const MATE_STATE = process.env.KEY_FLOWS_MATE_STATE;
+const TRIP_ID = process.env.KEY_FLOWS_TRIP_ID;
 
 // A token shaped to satisfy the format check (alphanumeric + `-_`, ≥8 chars)
 // but vanishingly unlikely to collide with a real invite row. We don't use
@@ -50,6 +51,9 @@ const BOGUS_TOKEN = "bogus_token_for_e2e_does_not_exist_zzzzzzzz";
 // A token that FAILS format validation (too short, < 8 chars). Used to
 // hit the pre-RPC branch and confirm we return 400, not 500 or 404.
 const MALFORMED_TOKEN = "short";
+
+// Nobody's address: the second account is not this recipient.
+const RECIPIENT_EMAIL = "invited-friend@example.com";
 
 test.describe("invite RLS lockdown — public surface @prod", () => {
   test("GET /api/invites/[bogus-token] returns 404 (not 500)", async ({
@@ -128,118 +132,139 @@ test.describe("invite RLS lockdown — public surface @prod", () => {
   });
 });
 
-test.describe("invite RLS lockdown — seeded fixtures (skipped without env)", () => {
-  // These tests only run when the caller provides real tokens against a
-  // staging DB. They cover the seeded paths that prove the SECURITY
-  // DEFINER + recipient_email enforcement work end-to-end. Without
-  // these env vars we skip — never fail — because the workflow doesn't
-  // assume a fixture-seeding helper is available yet.
-  // VALID_INVITE_TOKEN must be a plain link invite (no recipient_email): one
-  // sent to an email shows anyone else only the sign-in gate (see below).
+test.describe("invite RLS lockdown — real invites", () => {
   test.skip(
-    !process.env.VALID_INVITE_TOKEN,
-    "set VALID_INVITE_TOKEN to a real active link invite to run this suite"
+    !AUTH_STATE || !MATE_STATE || !TRIP_ID,
+    "set KEY_FLOWS_AUTH_STATE, KEY_FLOWS_MATE_STATE and KEY_FLOWS_TRIP_ID (see file header)"
   );
 
-  const VALID_TOKEN = process.env.VALID_INVITE_TOKEN || "";
+  /** The tokens of this run's invites: a plain link, one sent to an email, one past its expiry. */
+  const invites = { link: "", recipient: "", expired: "" };
 
-  test("GET /api/invites/[valid-token] as anon returns invite preview", async ({
-    request,
-  }) => {
-    const res = await request.get(`/api/invites/${VALID_TOKEN}`);
-    expect(res.status()).toBe(200);
-    const body = await res.json();
-    expect(body.success).toBe(true);
-    expect(body.invite).toBeDefined();
-    expect(body.invite.token).toBe(VALID_TOKEN);
-    expect(body.trip).toBeDefined();
-    expect(body.trip.title).toBeTruthy();
-    // The RPC is the only public read path now. If this 200s, the RPC is
-    // wired AND the table's row-level lockdown didn't accidentally block
-    // the function (SECURITY DEFINER bypasses RLS for its own SELECT).
+  test.beforeAll(async () => {
+    // Made by the trip's owner through the app, so each row is one the app writes.
+    const owner = await pwRequest.newContext({
+      storageState: AUTH_STATE,
+      baseURL: test.info().project.use.baseURL,
+    });
+    const create = async (data: Record<string, unknown>): Promise<string> => {
+      const res = await owner.post(`/api/trips/${TRIP_ID}/invites`, { data });
+      expect(res.status(), `invite creation failed: ${(await res.text()).slice(0, 160)}`).toBe(200);
+      return (await res.json()).invite.token as string;
+    };
+    try {
+      invites.link = await create({ role: "voter" });
+      invites.recipient = await create({ role: "voter", recipientEmail: RECIPIENT_EMAIL });
+      invites.expired = await create({ role: "voter" });
+    } finally {
+      await owner.dispose();
+    }
+
+    // The app only makes invites that expire later, so this one is aged here.
+    const db = await serviceDb();
+    const { data: aged, error } = await db
+      .from("trip_invites")
+      .update({ expires_at: new Date(Date.now() - 86_400_000).toISOString() })
+      .eq("token", invites.expired)
+      .select("token");
+    expect(error?.message ?? null).toBeNull();
+    expect(aged, "the invite to age was not found").toHaveLength(1);
   });
 
-  test("UI: /invite/[valid-token] renders preview without auth errors", async ({
-    page,
-  }) => {
-    const response = await page.goto(`/invite/${VALID_TOKEN}`);
-    expect(response?.status()).toBe(200);
-    // Should NOT show the invalid-invite error CTA. Instead, should show
-    // either the "Join Trip" button or the sign-in CTA — both are
-    // preview-page elements, not error-page elements.
-    await expect(
-      page.getByRole("link", { name: /create your own trip/i })
-    ).toHaveCount(0);
+  test.afterAll(async () => {
+    const tokens = Object.values(invites).filter(Boolean);
+    if (tokens.length === 0) return;
+    const db = await serviceDb();
+    const { error } = await db.from("trip_invites").delete().in("token", tokens);
+    expect(error?.message ?? null, "this run's invites are still on the fixture trip").toBeNull();
   });
 
-});
+  test.describe("a link invite", () => {
+    test("GET /api/invites/[valid-token] as anon returns invite preview", async ({
+      request,
+    }) => {
+      const res = await request.get(`/api/invites/${invites.link}`);
+      expect(res.status()).toBe(200);
+      const body = await res.json();
+      expect(body.success).toBe(true);
+      expect(body.invite).toBeDefined();
+      expect(body.invite.token).toBe(invites.link);
+      expect(body.trip).toBeDefined();
+      expect(body.trip.id).toBe(TRIP_ID);
+      expect(body.trip.title).toBeTruthy();
+      // The RPC is the only public read path now. If this 200s, the RPC is
+      // wired AND the table's row-level lockdown didn't accidentally block
+      // the function (SECURITY DEFINER bypasses RLS for its own SELECT).
+    });
 
-test.describe("invite RLS lockdown — invite sent to an email (skipped without env)", () => {
-  // RECIPIENT_INVITE_TOKEN: an invite with a recipient_email.
-  // MISMATCHED_AUTH_STATE: a storageState signed in with a different email.
-  test.skip(
-    !process.env.RECIPIENT_INVITE_TOKEN || !process.env.MISMATCHED_AUTH_STATE,
-    "set RECIPIENT_INVITE_TOKEN and MISMATCHED_AUTH_STATE to run this check"
-  );
-
-  const RECIPIENT_TOKEN = process.env.RECIPIENT_INVITE_TOKEN || "";
-
-  test("GET as anon withholds the preview (403 RECIPIENT_MISMATCH)", async ({ request }) => {
-    const res = await request.get(`/api/invites/${RECIPIENT_TOKEN}`);
-    expect(res.status()).toBe(403);
-    expect((await res.json()).code).toBe("RECIPIENT_MISMATCH");
-  });
-
-  test("UI: an anon recipient gets the sign-in gate, not the invalid-invite page", async ({ page }) => {
-    const response = await page.goto(`/invite/${RECIPIENT_TOKEN}`);
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("button", { name: /email me a sign-in link/i })).toBeVisible({
-      timeout: 15_000,
+    test("UI: /invite/[valid-token] renders preview without auth errors", async ({
+      page,
+    }) => {
+      const response = await page.goto(`/invite/${invites.link}`);
+      expect(response?.status()).toBe(200);
+      // The preview, with its way in: not the invalid-invite page and its
+      // "Create Your Own Trip" link.
+      await expect(page.getByRole("button", { name: /continue with google/i })).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(
+        page.getByRole("link", { name: /create your own trip/i })
+      ).toHaveCount(0);
     });
   });
 
-  test("POST /api/invites/[recipient-scoped-token] as mismatched user returns 403 RECIPIENT_MISMATCH", async ({
-    browser,
-  }) => {
-    const ctx = await browser.newContext({
-      storageState: process.env.MISMATCHED_AUTH_STATE,
+  test.describe("an invite sent to an email", () => {
+    test("GET as anon withholds the preview (403 RECIPIENT_MISMATCH)", async ({ request }) => {
+      const res = await request.get(`/api/invites/${invites.recipient}`);
+      expect(res.status()).toBe(403);
+      const body = await res.json();
+      expect(body.code).toBe("RECIPIENT_MISMATCH");
+      expect(body.trip, "the refusal carries the trip").toBeUndefined();
     });
-    const res = await ctx.request.post(`/api/invites/${RECIPIENT_TOKEN}`, {
-      data: {},
+
+    test("UI: an anon recipient gets the sign-in gate, not the invalid-invite page", async ({ page }) => {
+      const response = await page.goto(`/invite/${invites.recipient}`);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("button", { name: /email me a sign-in link/i })).toBeVisible({
+        timeout: 15_000,
+      });
     });
-    expect(res.status()).toBe(403);
-    const body = await res.json();
-    expect(body.code).toBe("RECIPIENT_MISMATCH");
-    await ctx.close();
-  });
-});
 
-test.describe("invite RLS lockdown — expired-token fixture (skipped without env)", () => {
-  test.skip(
-    !process.env.EXPIRED_INVITE_TOKEN,
-    "set EXPIRED_INVITE_TOKEN to a real expired token to run this check"
-  );
-
-  const EXPIRED_TOKEN = process.env.EXPIRED_INVITE_TOKEN || "";
-
-  test("GET /api/invites/[expired-token] returns 410 EXPIRED", async ({
-    request,
-  }) => {
-    // get_invite_by_token filters expired invites out, and the route then asks
-    // get_invite_status_by_token so the page can say "expired" rather than
-    // "not found" (lib/api/invite-validation.ts). Unknown tokens stay 404.
-    const res = await request.get(`/api/invites/${EXPIRED_TOKEN}`);
-    expect(res.status()).toBe(410);
-    expect((await res.json()).code).toBe("EXPIRED");
+    test("POST /api/invites/[recipient-scoped-token] as mismatched user returns 403 RECIPIENT_MISMATCH", async ({
+      browser,
+    }) => {
+      const ctx = await browser.newContext({ storageState: MATE_STATE });
+      const res = await ctx.request.post(`/api/invites/${invites.recipient}`, {
+        data: {},
+      });
+      expect(res.status()).toBe(403);
+      const body = await res.json();
+      expect(body.code).toBe("RECIPIENT_MISMATCH");
+      await ctx.close();
+    });
   });
 
-  test("UI: /invite/[expired-token] renders invalid-state page", async ({
-    page,
-  }) => {
-    const response = await page.goto(`/invite/${EXPIRED_TOKEN}`);
-    expect(response?.status()).toBe(200);
-    await expect(
-      page.getByRole("link", { name: /create your own trip/i })
-    ).toBeVisible({ timeout: 10_000 });
+  test.describe("an expired invite", () => {
+    test("GET /api/invites/[expired-token] returns 410 EXPIRED", async ({
+      request,
+    }) => {
+      // get_invite_by_token filters expired invites out, and the route then asks
+      // get_invite_status_by_token so the page can say "expired" rather than
+      // "not found" (lib/api/invite-validation.ts). Unknown tokens stay 404.
+      const res = await request.get(`/api/invites/${invites.expired}`);
+      expect(res.status()).toBe(410);
+      expect((await res.json()).code).toBe("EXPIRED");
+    });
+
+    test("UI: /invite/[expired-token] renders invalid-state page", async ({
+      page,
+    }) => {
+      const response = await page.goto(`/invite/${invites.expired}`);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", { name: /invite expired/i })).toBeVisible({ timeout: 10_000 });
+      await expect(
+        page.getByRole("link", { name: /create your own trip/i })
+      ).toBeVisible({ timeout: 10_000 });
+    });
   });
 });

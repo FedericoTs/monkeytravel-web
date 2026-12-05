@@ -13,7 +13,7 @@
 import type { Activity, GeneratedItinerary, ItineraryDay } from "@/types";
 import { arrivalDay, buildTransferActivity, buildWayBack, dayWithWayBack, type KnownHop } from "./transfer-legs";
 import { isDaytimeSight, keepsToTheDay, plannedMinutes, withStopAt } from "@/lib/trip/day-room";
-import { flightLink, hotelLinks } from "./booking-links";
+import { flightLink, hotelLinks, rideLinks, tourLinks } from "./booking-links";
 import { addIsoDays } from "@/lib/dates/iso-date";
 import { haversineKm } from "@/lib/map/geo";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
@@ -354,8 +354,8 @@ export function mergeCityItineraries(
     // P4 transport spine v1: an estimated inter-city transfer leg on each
     // leg-boundary morning ("otherwise it's just a list of activities"). See
     // lib/ai/transfer-legs.ts. The day's own plan makes room for it
-    // (arrivalDay), and a sight no gap after arriving holds goes to another
-    // day of the same city that has room (withStopAt) rather than out.
+    // (arrivalDay), and a sight no gap after arriving holds in the daytime goes
+    // to another day of the same city that has room (withStopAt) rather than out.
     if (insertTransfers && i > 0 && own.length > 0) {
       const transfer = buildTransferActivity({
         fromCity: legs[i - 1].city.trim(),
@@ -367,7 +367,8 @@ export function mergeCityItineraries(
         known: opts?.hops?.[i - 1],
       });
       if (transfer.estimated_cost?.currency === currency) transfersCost += transfer.estimated_cost.amount;
-      const arrival = arrivalDay(transfer, own[0].activities ?? []);
+      // The city's lunch is the meal on arriving, ahead of the sights the ride pushes on (lib/ai/transfer-legs.ts).
+      const arrival = arrivalDay(transfer, own[0].activities ?? [], { daytime: true, lunchOnArriving: true });
       own[0] = { ...own[0], activities: arrival.activities };
       own = withCarried(own, arrival.left);
     }
@@ -418,10 +419,13 @@ export function mergeCityItineraries(
       ),
     },
     // One way into the first city; a stay per city, to the morning the next
-    // one starts (the last one to the trip's last day).
+    // one starts (the last one to the trip's last day); tours in each city for
+    // the same days; and the way from each city to the next.
     booking_links: {
       flights: stays.length ? [flightLink(stays[0].city, stays[0].first)] : [],
       hotels: stays.flatMap((s, k) => hotelLinks(s.city, s.first, stays[k + 1]?.first ?? s.last, s.city)),
+      tours: stays.flatMap((s, k) => tourLinks(s.city, s.first, stays[k + 1]?.first ?? s.last, s.city)),
+      rides: stays.slice(1).flatMap((s, k) => rideLinks(stays[k].city, s.city)),
     },
   };
 }

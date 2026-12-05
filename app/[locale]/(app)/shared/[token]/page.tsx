@@ -18,6 +18,7 @@ import { computeTripDayState } from "@/lib/trip/live";
 import TripEngagementSection from "@/components/explore/TripEngagementSection";
 import { getTripDestination } from "@/lib/trips/destination";
 import { refreshTripItinerary } from "@/lib/places/refreshItineraryPhotos";
+import { withCurrentClosingNotes } from "@/lib/ai/known-closings";
 import {
   generateTripSchema,
   generateBreadcrumbSchema,
@@ -278,13 +279,15 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
       <SharedTripView
         viewSource="shared"
         isOwner={isOwner}
+        tabBar={viewerUserId !== null}
         editorHref={isMember ? `/trips/${trip.id}` : undefined}
         liveState={computeTripDayState({
           startDate: trip.start_date,
           endDate: trip.end_date,
           timeZone: tripMeta.timezone ?? null,
         })}
-        trip={sharedViewTrip(trip, itinerary)}
+        // The closures its dates meet, from the list as it is now, not as it was when the trip was saved.
+        trip={sharedViewTrip(trip, withCurrentClosingNotes(itinerary, getTripDestination(trip)))}
         shareToken={token}
         dateRange={formatDateRange(trip.start_date, trip.end_date, locale)}
         // The hero makes no Places calls here, so the persisted cover image is

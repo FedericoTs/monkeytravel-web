@@ -54,10 +54,17 @@ const stop = (start_time: string, name: string, type: string, lat = 35.0, lng = 
   location: "Kyoto",
   coordinates: { lat, lng },
 });
+// A test can leave the first day without its lunch.
+let firstDayLunch = true;
+const KINKAKUJI = { lat: 35.0394, lng: 135.7292 };
 const plan = () => ({
   destination: { name: "Kyoto", country: "Japan" },
   days: [
-    [stop("09:00", "Kinkaku-ji", "attraction"), stop("12:30", "Okonomiyaki Kiraku", "restaurant"), stop("19:00", "Gion Karyo", "restaurant")],
+    [
+      stop("09:00", "Kinkaku-ji", "attraction", KINKAKUJI.lat, KINKAKUJI.lng),
+      ...(firstDayLunch ? [stop("12:30", "Okonomiyaki Kiraku", "restaurant")] : []),
+      stop("19:00", "Gion Karyo", "restaurant"),
+    ],
     [
       stop("10:00", "Fushimi Inari", "attraction", 34.9671, 135.7727),
       stop("13:30", "Kiyomizu-dera", "attraction", 34.9949, 135.785),
@@ -76,6 +83,9 @@ vi.mock("@/lib/gemini", () => ({
 vi.mock("@/lib/ai/itinerary-text", () => ({ parseStreamedItinerary: (text: string) => JSON.parse(text) }));
 // The closing-day question finds nothing shut; the lunch question names a restaurant by Fushimi Inari.
 const lunchQuestions: string[] = [];
+// Where the lunch answered is: by the shrine, unless a test moves it.
+const BY_THE_SHRINE = { lat: 34.9677, lng: 135.7716 };
+let lunchAt = BY_THE_SHRINE;
 vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/gemini-call")>()),
   genAI: {
@@ -86,7 +96,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
         const answer = lunch
           ? {
               lunches: [
-                { n: 1, name: "Inari Sushi Koji", description: "Inari sushi by the shrine.", location: "Fushimi", coordinates: { lat: 34.9677, lng: 135.7716 }, cost_per_person_usd: 15 },
+                { n: 1, name: "Inari Sushi Koji", description: "Inari sushi by the shrine.", location: "Fushimi", coordinates: lunchAt, cost_per_person_usd: 15 },
               ],
             }
           : { places: [] };
@@ -98,12 +108,12 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
 
 const { POST } = await import("./route");
 
-const complete = async () => {
+const complete = async (extra: Record<string, unknown> = {}) => {
   const res = await POST(
     new NextRequest("http://localhost/api/ai/generate/stream", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ destination: "Kyoto, Japan", startDate: "2027-04-05", endDate: "2027-04-07", vibes: ["cultural"], budgetTier: "budget" }),
+      body: JSON.stringify({ destination: "Kyoto, Japan", startDate: "2027-04-05", endDate: "2027-04-07", vibes: ["cultural"], budgetTier: "budget", ...extra }),
     })
   );
   const events = (await res.text()).split("\n\n").filter(Boolean);
@@ -117,6 +127,8 @@ const complete = async () => {
 beforeEach(() => {
   logged.length = 0;
   lunchQuestions.length = 0;
+  lunchAt = BY_THE_SHRINE;
+  firstDayLunch = true;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -134,5 +146,35 @@ describe("a plan with a full day left without lunch", () => {
     expect(lunchQuestions[0]).toContain("None the plan already has: Okonomiyaki Kiraku; Gion Karyo; Pontocho Robin; Honke Owariya.");
     await vi.waitFor(() => expect(logged.find((row) => row.status === 200)).toBeTruthy());
     expect(logged.find((row) => row.status === 200)?.metadata?.lunches).toEqual({ missing: 1, added: 1 });
+  });
+
+  // A first day out from the morning to dinner, on a trip that gives no time for arriving, is a full day.
+  it("gives the first day its lunch too when the trip gives no arriving time, and leaves it when it does", async () => {
+    firstDayLunch = false;
+    lunchAt = { lat: 35.0381, lng: 135.7301 };
+    const days = await complete();
+    expect(days[0]).toEqual(["09:00 Kinkaku-ji", "12:00 Inari Sushi Koji", "19:00 Gion Karyo"]);
+    expect(lunchQuestions[0]).toContain("1. Kyoto, Japan, 2027-04-05: lunch at 12:00, after Kinkaku-ji");
+    lunchQuestions.length = 0;
+    const arriving = await complete({ arrival: "morning" });
+    // Arriving in the morning, they're free from 11:00: the plan's 09:00 visit waits for them (lib/ai/travel-days.ts).
+    expect(arriving[0]).toEqual(["11:00 Kinkaku-ji", "19:00 Gion Karyo"]);
+    expect(lunchQuestions.join("\n")).not.toContain("after Kinkaku-ji");
+    // The log keeps the model's own fit, and what holding the day changed.
+    await vi.waitFor(() => expect(logged.filter((row) => row.status === 200)).toHaveLength(2));
+    expect(logged.filter((row) => row.status === 200)[1].metadata?.travel_days).toEqual({
+      arrival: "morning",
+      early: 1,
+      late: 0,
+      held: { moved: 1, shortened: 0, left: 0 },
+    });
+  });
+
+  it("logs why the day is still without lunch: here the answer is in Osaka, far from the shrine", async () => {
+    lunchAt = { lat: 34.6687, lng: 135.5013 };
+    const days = await complete();
+    expect(days[1]).toEqual(["10:00 Fushimi Inari", "13:30 Kiyomizu-dera", "19:00 Pontocho Robin"]);
+    await vi.waitFor(() => expect(logged.find((row) => row.status === 200)).toBeTruthy());
+    expect(logged.find((row) => row.status === 200)?.metadata?.lunches).toEqual({ missing: 1, added: 0, left: { far: 1 } });
   });
 });
