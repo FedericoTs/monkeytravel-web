@@ -90,7 +90,8 @@ describe("TripBookingCards", () => {
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("nofollow noopener");
     }
-    expect(screen.getByText("Each button opens that site's own search for your dates.")).toBeTruthy();
+    // Maps carries the two cities but no day: "for your dates" was true of every button but the rides'.
+    expect(screen.getByText("Each button opens that site's own search, filled in for your trip.")).toBeTruthy();
   });
 
   it("flies a route there and home, and gives each city its nights", () => {
@@ -129,7 +130,7 @@ describe("TripBookingCards", () => {
       ],
       ["Trains and buses from Porto to Lisbon on Google Maps, in a new tab", goHref({ ...base, partner: "google_maps", place: "Porto", to: "Lisbon", start: "2026-12-27" })],
     ]);
-    expect(within(rides).getByText("Times are the plan's estimate: check them before you go.")).toBeTruthy();
+    expect(within(rides).getByText("Times are the plan's estimate. Google Maps shows today's departures: pick your day there.")).toBeTruthy();
   });
 
   it("lists a route's rides without an estimate when the plan holds none, and no rides for one place", () => {
