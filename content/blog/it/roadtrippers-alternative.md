@@ -105,7 +105,7 @@ Cosa non fa: trovare soste lungo il tragitto vero e proprio (attrazioni lungo la
 - **Un gruppo che pianifica insieme, con le prenotazioni in un unico posto:** Wanderlog.
 - **I giorni pianificati dove ti fermi:** MonkeyTravel, accanto a uno degli altri per la guida.
 
-Per i pianificatori con AI in generale, guarda il nostro [confronto 2027 tra pianificatori di viaggio con AI](/blog/best-ai-trip-planners-2027-compared).
+Per i pianificatori con AI in generale, guarda il nostro [confronto 2027 tra pianificatori di viaggio con AI](/blog/best-ai-trip-planners-2027-compared). La nostra guida alle [alternative a TripIt](/blog/tripit-alternative) confronta le app per tenere le prenotazioni in un unico posto, con gli avvisi sui voli.
 
 ## Domande frequenti
 
