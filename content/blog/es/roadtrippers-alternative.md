@@ -105,7 +105,7 @@ Lo que no hace: buscar paradas a lo largo del propio trayecto (atracciones junto
 - **Un grupo que planifica junto, con las reservas en un solo sitio:** Wanderlog.
 - **Los días planificados donde paras:** MonkeyTravel, junto a una de las otras para el trayecto.
 
-Para los planificadores con IA en general, mira nuestra [comparativa de planificadores de viajes con IA de 2027](/blog/best-ai-trip-planners-2027-compared). Nuestra guía de [alternativas a TripIt](/blog/tripit-alternative) compara las apps para tener las reservas en un solo sitio, con alertas de vuelos.
+Para los planificadores con IA en general, mira nuestra [comparativa de planificadores de viajes con IA de 2027](/blog/best-ai-trip-planners-2027-compared). Nuestra guía de [alternativas a TripIt](/blog/tripit-alternative) compara las apps para tener las reservas en un solo sitio, con alertas de vuelos. Para registrar la ruta mientras conduces y tener después un libro de viaje, mira nuestra guía de [alternativas a Polarsteps](/blog/polarsteps-alternatives).
 
 ## Preguntas frecuentes
 
