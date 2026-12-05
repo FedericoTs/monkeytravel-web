@@ -964,6 +964,7 @@
     "planTrip": "Plan your own trip"
   },
   "bookingCards": {
+    "chip": "Book your trip",
     "flights": "Flights",
     "stays": "Where to stay",
     "out": "Out",
