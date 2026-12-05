@@ -971,6 +971,7 @@
     "back": "Volta",
     "to": "Para {city}",
     "homeFrom": "Volta de {city}",
+    "airports": "Aeroportos perto das suas paradas",
     "nights": "{count, plural, one {# noite} other {# noites}}",
     "adults": "{count, plural, one {# adulto} other {# adultos}}",
     "children": "{count, plural, one {# criança} other {# crianças}}",

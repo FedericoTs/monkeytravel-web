@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Activity, ItineraryDay } from "@/types";
 import { buildTransferActivity, buildWayBack, dayWithWayBack } from "@/lib/ai/transfer-legs";
-import { flightLegs, hasBookingCards, isAhead, planTimes, rideLegs, tripParty, tripStays } from "./trip-cards";
+import { airportKey, daysIn, flightLegs, hasBookingCards, isAhead, planTimes, rideLegs, tripParty, tripStays } from "./trip-cards";
 
 const stop = (start_time: string, duration_minutes = 60, extra: Partial<Activity> = {}) =>
   ({ name: "Museum", type: "museum", time_slot: "morning", start_time, duration_minutes, description: "", location: "", ...extra }) as Activity;
@@ -274,6 +274,23 @@ describe("isAhead", () => {
     expect(isAhead(WEEK, "2026-12-20")).toBe(true);
     expect(isAhead(WEEK, "2026-12-21")).toBe(false);
     expect(isAhead([], "2026-12-01")).toBe(false);
+  });
+});
+
+describe("daysIn", () => {
+  it("is the dated days in a city, in date order, whatever case the plan writes it in", () => {
+    const shuffled = [ROUTE[5], day("", undefined, "Porto"), ROUTE[3], day("2026-12-28", undefined, "PORTO")];
+    expect(daysIn(shuffled, "Porto", "Portugal").map((d) => d.date)).toEqual(["2026-12-23", "2026-12-25", "2026-12-28"]);
+    expect(daysIn(ROUTE, "Lisbon", "Portugal")).toHaveLength(3);
+  });
+
+  it("counts a day that names no city as the trip's place", () => {
+    expect(daysIn(WEEK, "Lisbon, Portugal", "Lisbon, Portugal")).toHaveLength(8);
+    expect(daysIn(WEEK, "Lisbon", "Lisbon, Portugal")).toEqual([]);
+  });
+
+  it("is keyed for its airports by the city in lower case, without the spaces around it", () => {
+    expect(airportKey("  Lisbon, Portugal ")).toBe("lisbon, portugal");
   });
 });
 

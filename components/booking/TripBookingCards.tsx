@@ -2,10 +2,11 @@
 
 /**
  * The trip's flights, stays and rides between cities as cards, after the plan:
- * where to fly and on which days, where to sleep each night, how to get from
- * one city to the next, who is coming, and when the plan's first day starts
- * and last day ends, with each partner's search filled in. Every button goes
- * through /api/go, which counts it (lib/booking/go.ts).
+ * where to fly and on which days, the airports near each city flown to or home
+ * from, where to sleep each night, how to get from one city to the next, who is
+ * coming, and when the plan's first day starts and last day ends, with each
+ * partner's search filled in. Every button goes through /api/go, which counts
+ * it (lib/booking/go.ts).
  */
 import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -14,6 +15,7 @@ import type { ChildAgeBand, ChosenTripIntent } from "@/lib/wizard/answers";
 import { goHref, type GoLink, type GoPartner, type GoSurface } from "@/lib/booking/go";
 import type { Party, UiLanguage } from "@/lib/booking/partner-urls";
 import {
+  airportKey,
   flightLegs,
   hasBookingCards,
   planTimes,
@@ -21,6 +23,7 @@ import {
   tripParty,
   tripStays,
   type FlightLeg,
+  type NearAirport,
   type RideLeg,
   type StayLeg,
 } from "@/lib/booking/trip-cards";
@@ -127,11 +130,13 @@ interface CardsProps {
   surface: GoSurface;
   /** The saved trip, when the cards are on one. */
   tripId?: string;
+  /** The airports near the cities flown to and home from, by airportKey(city), as the page found them on the server (lib/booking/airports.ts). */
+  airports?: Record<string, NearAirport[]>;
   /** The section's classes; by default, the space below it in a page. */
   className?: string;
 }
 
-export default function TripBookingCards({ days, destination, tripIntent, childrenAges, surface, tripId, className = "mb-8" }: CardsProps) {
+export default function TripBookingCards({ days, destination, tripIntent, childrenAges, surface, tripId, airports, className = "mb-8" }: CardsProps) {
   const t = useTranslations("trips") as unknown as T;
   const locale = useLocale();
   const titleId = useId();
@@ -159,7 +164,15 @@ export default function TripBookingCards({ days, destination, tripIntent, childr
         {(flights.length > 0 || rides.length > 0) && (
           <div className="contents md:flex md:flex-col md:gap-4">
             {flights.length > 0 && (
-              <FlightCard legs={flights} base={base} people={people} times={timesLine(planTimes(days), t)} t={t} locale={locale} />
+              <FlightCard
+                legs={flights}
+                airports={airports}
+                base={base}
+                people={people}
+                times={timesLine(planTimes(days), t)}
+                t={t}
+                locale={locale}
+              />
             )}
             {rides.length > 0 && <RideCard rides={rides} base={base} t={t} locale={locale} />}
           </div>
@@ -173,9 +186,51 @@ export default function TripBookingCards({ days, destination, tripIntent, childr
 
 type Base = Pick<GoLink, "party" | "language" | "surface" | "tripId">;
 
+/** The airports near a city, nearest first: each code, its name, and how far it is from the plan's stops there. */
+function NearAirports({ near, t, locale }: { near?: NearAirport[]; t: T; locale: string }) {
+  const labelId = useId();
+  if (!near?.length) return null;
+  const km = new Intl.NumberFormat(locale === "pt" ? "pt-BR" : locale);
+  return (
+    <div className="mt-3">
+      <p id={labelId} className="text-xs text-[var(--foreground-muted)]">
+        {t("bookingCards.airports")}
+      </p>
+      <ul aria-labelledby={labelId} className="mt-1 space-y-0.5 text-sm">
+        {near.map((airport) => (
+          <li key={airport.code} className="flex items-baseline gap-2">
+            <span className="w-9 shrink-0 font-bold tracking-wide text-[var(--foreground)]">{airport.code}</span>
+            <span title={airport.name} className="min-w-0 truncate text-[var(--foreground-muted)]">
+              {airport.name}
+            </span>
+            <span className="ml-auto shrink-0 tabular-nums text-[var(--foreground-muted)]">{km.format(airport.km)} km</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** The flights, as a boarding pass: where and when above the tear, who and the search below it. */
-function FlightCard({ legs, base, people, times, t, locale }: { legs: FlightLeg[]; base: Base; people: string | null; times: string | null; t: T; locale: string }) {
+function FlightCard({
+  legs,
+  airports,
+  base,
+  people,
+  times,
+  t,
+  locale,
+}: {
+  legs: FlightLeg[];
+  airports?: Record<string, NearAirport[]>;
+  base: Base;
+  people: string | null;
+  times: string | null;
+  t: T;
+  locale: string;
+}) {
   const round = legs.length === 1 && legs[0].kind === "round" ? legs[0] : null;
+  const near = (city: string) => airports?.[airportKey(city)];
   const titleId = useId();
   return (
     <article aria-labelledby={titleId} className="relative order-1 rounded-3xl border border-slate-200 bg-[var(--background-alt)]">
@@ -199,22 +254,26 @@ function FlightCard({ legs, base, people, times, t, locale }: { legs: FlightLeg[
                 <dd className="font-semibold text-[var(--foreground)]">{dayLabel(round.back ?? round.date, locale)}</dd>
               </div>
             </dl>
+            <NearAirports near={near(round.city)} t={t} locale={locale} />
           </div>
         ) : (
           <ul className="mt-3 space-y-4">
             {legs.map((leg) => (
-              <li key={leg.kind} className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-[var(--foreground)]">
-                    {t(leg.kind === "home" ? "bookingCards.homeFrom" : "bookingCards.to", { city: shortName(leg.city) })}
-                  </p>
-                  <p className="text-sm text-[var(--foreground-muted)]">{dayLabel(leg.date, locale)}</p>
+              <li key={leg.kind}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-[var(--foreground)]">
+                      {t(leg.kind === "home" ? "bookingCards.homeFrom" : "bookingCards.to", { city: shortName(leg.city) })}
+                    </p>
+                    <p className="text-sm text-[var(--foreground-muted)]">{dayLabel(leg.date, locale)}</p>
+                  </div>
+                  <PartnerButton
+                    link={{ ...base, partner: "google_flights", place: leg.city, start: leg.date, ...(leg.kind === "home" ? { from: true } : {}) }}
+                    label={t(leg.kind === "home" ? "bookingCards.flightHomeAria" : "bookingCards.flightAria", { city: shortName(leg.city), partner: PARTNER_NAME.google_flights })}
+                    solid
+                  />
                 </div>
-                <PartnerButton
-                  link={{ ...base, partner: "google_flights", place: leg.city, start: leg.date, ...(leg.kind === "home" ? { from: true } : {}) }}
-                  label={t(leg.kind === "home" ? "bookingCards.flightHomeAria" : "bookingCards.flightAria", { city: shortName(leg.city), partner: PARTNER_NAME.google_flights })}
-                  solid
-                />
+                <NearAirports near={near(leg.city)} t={t} locale={locale} />
               </li>
             ))}
           </ul>

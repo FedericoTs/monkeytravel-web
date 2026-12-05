@@ -13,6 +13,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 const SRC = readFileSync(join(__dirname, "SharedTripView.tsx"), "utf8").replace(/\r\n/g, "\n");
+const PAGE = readFileSync(join(__dirname, "page.tsx"), "utf8").replace(/\r\n/g, "\n");
 
 describe("the shared trip page's booking cards", () => {
   it("show behind the shared page's switch and its link, for this trip's days and place, with no party", () => {
@@ -22,9 +23,16 @@ describe("the shared trip page's booking cards", () => {
             destination={destination}
             surface="shared"
             tripId={trip.id}
+            airports={airports}
             className="mt-12"
           />
         )}`);
+  });
+
+  it("name the airports the server found near the trip's cities, only behind the switch: the list stays on the server", () => {
+    expect(PAGE).toContain("airports={BOOKING_CARDS_ON.shared ? flightAirports(itinerary, destination) : undefined}");
+    expect(PAGE).toContain(`import { flightAirports } from "@/lib/booking/airports";`);
+    expect(SRC).not.toMatch(/@\/lib\/booking\/airports"/);
   });
 
   it("load apart from the page, which the public page shares and never shows them on", () => {

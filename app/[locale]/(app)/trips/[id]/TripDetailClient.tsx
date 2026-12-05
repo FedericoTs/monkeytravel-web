@@ -44,7 +44,7 @@ import ShareButton from "@/components/trip/ShareButton";
 import { BookingPanel, EnhancedBookingPanel, PostConfirmationBanner } from "@/components/booking";
 import TripBookingCards from "@/components/booking/TripBookingCards";
 import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
-import { hasBookingCards } from "@/lib/booking/trip-cards";
+import { hasBookingCards, type NearAirport } from "@/lib/booking/trip-cards";
 import { useFlag } from "@/lib/posthog/hooks";
 import { FLAG_ENHANCED_BOOKING } from "@/lib/posthog/flags";
 import TripEditControls from "@/components/trip/TripEditControls";
@@ -201,6 +201,8 @@ interface TripDetailClientProps {
   assistantSeen?: boolean;
   /** Server-read: the map starts open. On a phone it starts closed, leaving the first screen to the plan. */
   mapOpenAtFirst?: boolean;
+  /** Server-found: the airports near the cities the trip flies to and home from (lib/booking/airports.ts). */
+  airports?: Record<string, NearAirport[]>;
 }
 
 export default function TripDetailClient({
@@ -215,6 +217,7 @@ export default function TripDetailClient({
   liveState,
   assistantSeen = false,
   mapOpenAtFirst = true,
+  airports,
 }: TripDetailClientProps) {
   const t = useTranslations('trips');
   // A live trip opens on Today, for the owner too.
@@ -983,6 +986,7 @@ export default function TripDetailClient({
           childrenAges={trip.meta?.children_ages}
           surface="trip"
           tripId={trip.id}
+          airports={airports}
           className=""
         />
       ),

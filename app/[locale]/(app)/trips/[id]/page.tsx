@@ -20,6 +20,8 @@ import { TRIP_COLUMNS } from "@/lib/trips/columns";
 import { emailedInviteToken } from "@/lib/invites/emailed-invite";
 import { placesToEatCheckDue } from "@/lib/places/kept-trip";
 import { logReadError } from "@/lib/supabase/log-read-error";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import { flightAirports } from "@/lib/booking/airports";
 
 export async function generateMetadata({
   params,
@@ -204,6 +206,8 @@ export default async function TripDetailPage({
       collaboratorCount={totalVoters}
       assistantSeen={assistantSeen}
       mapOpenAtFirst={!onPhone}
+      // The airports near the cities its flights go to and home from, found here: the list stays on the server.
+      airports={BOOKING_CARDS_ON.trip ? flightAirports(itinerary, getTripDestination(trip)) : undefined}
       // Only when the bar draws something (its own conditions): the page makes a
       // chip of it, and a chip that opens on nothing is worse than none.
       engagementSlot={
