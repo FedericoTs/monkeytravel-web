@@ -971,6 +971,7 @@
     "back": "Back",
     "to": "To {city}",
     "homeFrom": "Home from {city}",
+    "airports": "Airports near your stops",
     "nights": "{count, plural, one {# night} other {# nights}}",
     "adults": "{count, plural, one {# adult} other {# adults}}",
     "children": "{count, plural, one {# child} other {# children}}",

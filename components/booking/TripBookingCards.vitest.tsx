@@ -195,6 +195,64 @@ describe("TripBookingCards", () => {
   });
 });
 
+describe("the airports on the flight card", () => {
+  const LIS = { code: "LIS", name: "Lisbon Humberto Delgado", km: 8 };
+  const OPO = { code: "OPO", name: "Francisco de Sá Carneiro", km: 13 };
+  /** The rows of a list of airports, as read: code, name, distance. */
+  const rows = (list: HTMLElement) => within(list).getAllByRole("listitem").map((item) => [...item.children].map((part) => part.textContent));
+
+  it("names the airports near a round trip's city, nearest first, with how far each is", () => {
+    show({ ...FAMILY, airports: { "lisbon, portugal": [LIS, { code: "XYZ", name: "Further", km: 95 }] } });
+    const flights = screen.getByRole("article", { name: "Flights" });
+    const list = within(flights).getByRole("list", { name: "Airports near your stops" });
+    expect(rows(list)).toEqual([
+      ["LIS", "Lisbon Humberto Delgado", "8 km"],
+      ["XYZ", "Further", "95 km"],
+    ]);
+    // A name too long for the card still reads whole on hover.
+    expect(within(list).getByText("Lisbon Humberto Delgado").getAttribute("title")).toBe("Lisbon Humberto Delgado");
+  });
+
+  it("names each leg's own airports on a route: there under the flight there, home under the flight home", () => {
+    show({ days: ROUTE, destination: "Portugal", tripId: undefined, surface: "plan", airports: { lisbon: [LIS], porto: [OPO] } });
+    const flights = screen.getByRole("article", { name: "Flights" });
+    const [there, home] = within(flights).getAllByRole("list", { name: "Airports near your stops" });
+    expect(rows(there)).toEqual([["LIS", "Lisbon Humberto Delgado", "8 km"]]);
+    expect(rows(home)).toEqual([["OPO", "Francisco de Sá Carneiro", "13 km"]]);
+    // Each list sits in its own leg, beside that leg's search.
+    expect(there.closest("li")?.textContent).toContain("To Lisbon");
+    expect(home.closest("li")?.textContent).toContain("Home from Porto");
+  });
+
+  it("finds a city's airports whatever case the plan writes it in", () => {
+    show({ days: ROUTE.map((d) => ({ ...d, city: d.city?.toUpperCase() })), destination: "Portugal", airports: { lisbon: [LIS] } });
+    expect(screen.getByRole("list", { name: "Airports near your stops" })).toBeTruthy();
+  });
+
+  it("names none for a city it has none for, and leaves the card as it was without any", () => {
+    show({ days: ROUTE, destination: "Portugal", airports: { porto: [OPO] } });
+    expect(screen.getAllByRole("list", { name: "Airports near your stops" })).toHaveLength(1);
+    cleanup();
+    show({ ...FAMILY, airports: { "lisbon, portugal": [] } });
+    expect(screen.queryByText("Airports near your stops")).toBeNull();
+    cleanup();
+    show(FAMILY);
+    expect(screen.queryByText("Airports near your stops")).toBeNull();
+    // The searches don't change: the airports are for reading.
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+  });
+
+  it.each([
+    ["it", "Aeroporti vicini alle tue tappe"],
+    ["es", "Aeropuertos cerca de tus paradas"],
+    ["pt", "Aeroportos perto das suas paradas"],
+  ] as const)("says it in %s", (locale, label) => {
+    show({ ...FAMILY, airports: { "lisbon, portugal": [LIS] } }, locale);
+    expect(errors).toEqual([]);
+    expect(screen.getByRole("list", { name: label })).toBeTruthy();
+  });
+});
+
 describe("the cards' words", () => {
   const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
   /** Every message under its dotted key. */

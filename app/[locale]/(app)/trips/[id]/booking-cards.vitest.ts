@@ -14,6 +14,7 @@ import { join } from "path";
 import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
 
 const SRC = readFileSync(join(__dirname, "TripDetailClient.tsx"), "utf8").replace(/\r\n/g, "\n");
+const PAGE = readFileSync(join(__dirname, "page.tsx"), "utf8").replace(/\r\n/g, "\n");
 
 describe("the saved trip page's booking cards", () => {
   it("open from a chip behind the trip page's switch, for this trip's days, place and people", () => {
@@ -29,11 +30,18 @@ describe("the saved trip page's booking cards", () => {
           childrenAges={trip.meta?.children_ages}
           surface="trip"
           tripId={trip.id}
+          airports={airports}
           className=""
         />
       ),
     });
   }`);
+  });
+
+  it("name the airports the server found near the trip's cities, only behind the switch: the list stays on the server", () => {
+    expect(PAGE).toContain("airports={BOOKING_CARDS_ON.trip ? flightAirports(itinerary, getTripDestination(trip)) : undefined}");
+    expect(PAGE).toContain(`import { flightAirports } from "@/lib/booking/airports";`);
+    expect(SRC).not.toMatch(/@\/lib\/booking\/airports"/);
   });
 
   // Its own name: "book" was the list of the stops to book, which stays gone (plan-first.vitest.ts).

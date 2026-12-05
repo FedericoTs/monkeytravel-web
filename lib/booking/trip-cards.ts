@@ -71,6 +71,25 @@ export function isAhead(days: ItineraryDay[], today: string): boolean {
 const cityOf = (day: ItineraryDay, destination: string) => day.city?.trim() || destination;
 const sameCity = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
+/** The plan's days in a city: the days that name it, or, for days that name none, the trip's place. */
+export function daysIn(days: ItineraryDay[], city: string, destination: string): ItineraryDay[] {
+  return datedDays(days).filter((day) => sameCity(cityOf(day, destination), city));
+}
+
+/**
+ * An airport near a city the trip flies to or home from (lib/booking/airports.ts):
+ * its code, its name, and how far it is from the middle of the plan's stops
+ * there, as the crow flies.
+ */
+export interface NearAirport {
+  code: string;
+  name: string;
+  km: number;
+}
+
+/** How a city's airports are found: by its name as the plan writes it, in any case. */
+export const airportKey = (city: string) => city.trim().toLowerCase();
+
 /**
  * The ride the planner estimated on a day from one city to another
  * (lib/ai/transfer-legs.ts): leaving from the first, its name ending with the
