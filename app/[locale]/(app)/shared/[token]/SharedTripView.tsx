@@ -20,6 +20,7 @@ import { dayBudgetLabel } from "@/lib/trip/day-budget";
 import { inPlanCurrency, planCosts } from "@/lib/ai/assistant/plan-costs";
 import ReadOnlyItinerary from "@/components/trip/ReadOnlyItinerary";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
 import { isLiveTripParticipantsEnabled } from "@/lib/participants/flag";
 import DestinationHero from "@/components/DestinationHero";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
@@ -54,6 +55,9 @@ const TripMap = dynamic(() => import("@/components/TripMap"), {
 // ExportMenu only matters once the user opens its dropdown — defer to keep its
 // PDF/iCal generation libs out of the initial /shared/[token] bundle.
 const ExportMenu = dynamic(() => import("@/components/trip/ExportMenu"), { ssr: false });
+
+// The booking cards show only on a share link: the public page, which shares this view, never loads them.
+const TripBookingCards = dynamic(() => import("@/components/booking/TripBookingCards"));
 
 /** The trip as the view shows it (see view-trip.ts for a stored row's). */
 export type SharedTrip = SharedTripViewProps["trip"];
@@ -463,6 +467,18 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
               : undefined
           }
         />
+
+        {/* The flights, beds and rides between cities still to book, for the people the link was sent to. Each
+            books for themselves: no party filled in. Not on the public page, a trip someone else is taking. */}
+        {BOOKING_CARDS_ON.shared && shareToken && (
+          <TripBookingCards
+            days={displayItinerary}
+            destination={destination}
+            surface="shared"
+            tripId={trip.id}
+            className="mt-12"
+          />
+        )}
 
         </>
         )}
