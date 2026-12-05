@@ -21,6 +21,7 @@ import { inPlanCurrency, planCosts } from "@/lib/ai/assistant/plan-costs";
 import ReadOnlyItinerary from "@/components/trip/ReadOnlyItinerary";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
 import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import type { NearAirport } from "@/lib/booking/trip-cards";
 import { isLiveTripParticipantsEnabled } from "@/lib/participants/flag";
 import DestinationHero from "@/components/DestinationHero";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
@@ -128,9 +129,11 @@ interface SharedTripViewProps {
    * ways on ("Plan your own", the footer) stay.
    */
   tabBar?: boolean;
+  /** Server-found, on a share link: the airports near the cities the trip flies to and home from (lib/booking/airports.ts). */
+  airports?: Record<string, NearAirport[]>;
 }
 
-export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState, tabBar = true }: SharedTripViewProps) {
+export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState, tabBar = true, airports }: SharedTripViewProps) {
   const t = useTranslations('common');
   const router = useRouter();
   // The one Back: to the page they came from, or home when this page is where their visit began (a link opened
@@ -476,6 +479,7 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
             destination={destination}
             surface="shared"
             tripId={trip.id}
+            airports={airports}
             className="mt-12"
           />
         )}
