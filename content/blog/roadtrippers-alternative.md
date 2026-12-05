@@ -105,7 +105,7 @@ What it doesn't do: find stops along the drive itself (roadside attractions, fue
 - **A group planning together, with bookings in one place:** Wanderlog.
 - **The days planned where you stop:** MonkeyTravel, next to one of the others for the drive.
 
-For AI planners more widely, see our [2027 comparison of AI planners](/blog/best-ai-trip-planners-2027-compared). Our [TripIt alternatives guide](/blog/tripit-alternative) compares the apps for keeping bookings in one place, with flight alerts.
+For AI planners more widely, see our [2027 comparison of AI planners](/blog/best-ai-trip-planners-2027-compared). Our [TripIt alternatives guide](/blog/tripit-alternative) compares the apps for keeping bookings in one place, with flight alerts. To record the route as you drive and get a travel book afterwards, see our [Polarsteps alternatives guide](/blog/polarsteps-alternatives).
 
 ## Frequently asked questions
 

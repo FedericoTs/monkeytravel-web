@@ -675,6 +675,10 @@
     "tripit-alternative": {
       "title": "Alternativa ao TripIt 2027: app grátis para organizar viagem",
       "description": "O TripIt é grátis? Sim; o Pro custa $49 por ano (em 5 dez. 2026). Alternativas grátis e pagas para reservas e alertas de voo, e o porém de cada uma."
+    },
+    "polarsteps-alternatives": {
+      "title": "Alternativa ao Polarsteps (2027): app para registrar viagem",
+      "description": "Polarsteps é grátis? Sim; o Plus custa € 29,99 por ano (5 dez. 2026). Apps para registrar, auto-hospedar, imprimir um livro ou planejar, e os poréns."
     }
   }
 }
