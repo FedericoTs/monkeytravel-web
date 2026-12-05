@@ -85,6 +85,8 @@ export interface NearAirport {
   code: string;
   name: string;
   km: number;
+  /** One of the large airports, which a flight search knows by its code; a smaller field it may not know. */
+  large: boolean;
 }
 
 /** How a city's airports are found: by its name as the plan writes it, in any case. */

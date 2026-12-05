@@ -60,6 +60,17 @@ describe("GET /api/go", () => {
     ]);
   });
 
+  it("counts a search of one of the city's airports with its code", async () => {
+    const pisa: GoLink = { partner: "google_flights", place: "Florence", airport: "PSA", start: "2027-01-10", end: "2027-01-15", surface: "shared", tripId: TRIP };
+    const res = await open(goHref(pisa));
+    expect(res.headers.get("location")).toBe(partnerUrl(pisa));
+    await open(goHref({ partner: "google_flights", place: "Porto", from: true, airport: "OPO", start: "2027-01-15", surface: "trip" }));
+    expect(logged.map((row) => row.metadata)).toEqual([
+      { partner: "google_flights", kind: "flight", place: "Florence", surface: "shared", airport: "PSA", navigate: true },
+      { partner: "google_flights", kind: "flight", place: "Porto", surface: "trip", leg: "home", airport: "OPO", navigate: true },
+    ]);
+  });
+
   it("counts a ride between two cities with where it goes", async () => {
     const ride: GoLink = { partner: "google_maps", place: "Lisbon", to: "Porto", start: "2026-12-23", surface: "trip", tripId: TRIP };
     const res = await open(goHref(ride));

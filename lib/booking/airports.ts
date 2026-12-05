@@ -38,7 +38,7 @@ export function airportsNear(point: { lat: number; lng: number }): NearAirport[]
   })).sort((a, b) => a.km - b.km);
   const large = byDistance.filter((airport) => airport.large && airport.km <= LARGE_KM).slice(0, MOST);
   const chosen = large.length ? large : byDistance.filter((airport) => airport.km <= FARTHEST_KM).slice(0, 1);
-  return chosen.map(({ code, name, km }) => ({ code, name, km: Math.max(1, Math.round(km)) }));
+  return chosen.map(({ code, name, km, large }) => ({ code, name, km: Math.max(1, Math.round(km)), large }));
 }
 
 /**

@@ -38,7 +38,15 @@ describe("the airport list", () => {
 
 describe("airportsNear", () => {
   it("names a city's airport with its distance from the point, as the crow flies", () => {
-    expect(airportsNear({ lat: 38.711, lng: -9.139 })).toEqual([{ code: "LIS", name: "Lisbon Humberto Delgado", km: 8 }]);
+    expect(airportsNear({ lat: 38.711, lng: -9.139 })).toEqual([{ code: "LIS", name: "Lisbon Humberto Delgado", km: 8, large: true }]);
+  });
+
+  it("says which airports are large: a smaller field is named, not searched", () => {
+    expect(airportsNear({ lat: 43.773, lng: 11.256 }).map((airport) => airport.large)).toEqual([true, true, true]);
+    // El Chaltén's nearest (El Calafate's) and the nearest out at sea (Cascais' field) are medium; Death Valley's, Las Vegas', is large.
+    expect(airportsNear({ lat: -49.331, lng: -72.886 })).toMatchObject([{ code: "FTE", large: false }]);
+    expect(airportsNear({ lat: 38.781, lng: -12.0 })).toMatchObject([{ code: "CAT", large: false }]);
+    expect(airportsNear({ lat: 36.46, lng: -116.87 })).toMatchObject([{ code: "LAS", large: true }]);
   });
 
   it("names up to three large airports within 100 km, nearest first", () => {
@@ -80,7 +88,7 @@ describe("airportsNear", () => {
 
   it("writes a distance of at least 1 km", () => {
     const [lis] = airportsNear({ lat: 38.781, lng: -9.136 });
-    expect(lis).toEqual({ code: "LIS", name: "Lisbon Humberto Delgado", km: 1 });
+    expect(lis).toEqual({ code: "LIS", name: "Lisbon Humberto Delgado", km: 1, large: true });
   });
 });
 
