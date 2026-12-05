@@ -169,6 +169,12 @@ describe("TripBookingCards", () => {
     expect(container.innerHTML).toBe("");
   });
 
+  it("keeps its space below in a page, and none in a card that spaces it already", () => {
+    expect(show(FAMILY).container.querySelector("section")?.className).toBe("mb-8");
+    cleanup();
+    expect(show({ ...FAMILY, className: "" }).container.querySelector("section")?.className).toBe("");
+  });
+
   it.each(["es", "it", "pt"] as const)("speaks %s, and opens the searches in it", (locale) => {
     const { container } = show(FAMILY, locale);
     expect(errors).toEqual([]);

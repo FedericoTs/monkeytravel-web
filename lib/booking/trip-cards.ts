@@ -145,6 +145,19 @@ export function rideLegs(days: ItineraryDay[], destination: string): RideLeg[] {
 }
 
 /**
+ * Whether the booking cards have anything to show on `today`: a trip not begun,
+ * with a flight, a bed or a ride between its cities still to book.
+ */
+export function hasBookingCards(days: ItineraryDay[], destination: string, today: string): boolean {
+  return (
+    isAhead(days, today) &&
+    (flightLegs(days, destination).length > 0 ||
+      tripStays(days, destination).length > 0 ||
+      rideLegs(days, destination).length > 0)
+  );
+}
+
+/**
  * The stays: days in a row in one city are one stay, from its first day to the
  * next city's first day, or to the trip's last day. None where the plan already
  * holds a place to sleep, nor for a city left the day it is reached.

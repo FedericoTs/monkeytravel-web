@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Activity, ItineraryDay } from "@/types";
 import { buildTransferActivity, buildWayBack, dayWithWayBack } from "@/lib/ai/transfer-legs";
-import { flightLegs, isAhead, planTimes, rideLegs, tripParty, tripStays } from "./trip-cards";
+import { flightLegs, hasBookingCards, isAhead, planTimes, rideLegs, tripParty, tripStays } from "./trip-cards";
 
 const stop = (start_time: string, duration_minutes = 60, extra: Partial<Activity> = {}) =>
   ({ name: "Museum", type: "museum", time_slot: "morning", start_time, duration_minutes, description: "", location: "", ...extra }) as Activity;
@@ -274,5 +274,40 @@ describe("isAhead", () => {
     expect(isAhead(WEEK, "2026-12-20")).toBe(true);
     expect(isAhead(WEEK, "2026-12-21")).toBe(false);
     expect(isAhead([], "2026-12-01")).toBe(false);
+  });
+});
+
+describe("hasBookingCards", () => {
+  // The traveller's own flight, and a bed the plan already sleeps in.
+  const own = (at: string, name: string) => stop(at, 120, { type: "transport", name, locked: true });
+  const hotel = stop("15:00", 30, { type: "lodging", name: "Check in at Hotel Avenida" });
+  const flown = (days: ItineraryDay[]) => [
+    { ...days[0], activities: [own("07:40", "Flight to Lisbon"), ...(days[0].activities ?? [])] },
+    ...days.slice(1, -1),
+    { ...days[days.length - 1], activities: [...(days[days.length - 1].activities ?? []), own("18:00", "Flight to Milan")] },
+  ];
+  const sleptOn = (days: ItineraryDay[], ...at: number[]) =>
+    days.map((d, i) => (at.includes(i) ? { ...d, activities: [hotel, ...(d.activities ?? [])] } : d));
+
+  it("is true for a trip not begun with something to book", () => {
+    expect(hasBookingCards(WEEK, "Lisbon", "2026-12-19")).toBe(true);
+    expect(hasBookingCards(ROUTE, "Portugal", "2026-12-20")).toBe(true);
+  });
+
+  it("is false once the trip has begun", () => {
+    expect(hasBookingCards(WEEK, "Lisbon", "2026-12-21")).toBe(false);
+    expect(hasBookingCards([], "Lisbon", "2026-12-01")).toBe(false);
+  });
+
+  it("is false when the plan holds the flights and the beds, with no ride between cities", () => {
+    expect(hasBookingCards(sleptOn(flown(WEEK), 0), "Lisbon", "2026-12-19")).toBe(false);
+  });
+
+  it("is true for any one card left: the flight, the bed, or the ride between two cities", () => {
+    expect(hasBookingCards(sleptOn(WEEK, 0), "Lisbon", "2026-12-19")).toBe(true);
+    expect(hasBookingCards(flown(WEEK), "Lisbon", "2026-12-19")).toBe(true);
+    const held = sleptOn(flown(ROUTE), 0, 3);
+    expect([flightLegs(held, "Portugal"), tripStays(held, "Portugal")]).toEqual([[], []]);
+    expect(hasBookingCards(held, "Portugal", "2026-12-19")).toBe(true);
   });
 });
