@@ -47,7 +47,7 @@ import type { Diet } from "@/lib/trips/diet";
 import SeasonalContextCard from "@/components/trip/SeasonalContextCard";
 import type { PlacePrediction } from "@/components/ui/DestinationAutocomplete";
 import { isTripSentence, looksLikeRequest, matchesPlace, pencilledDates, readTripSentence } from "@/lib/wizard/trip-sentence";
-import { linkTripDates, type LinkDates } from "@/lib/wizard/link-dates";
+import { linkDatesChosen, linkTripDates, type LinkDates } from "@/lib/wizard/link-dates";
 import { fetchReading, fillOf } from "@/lib/wizard/request-reading";
 import { routeEndDate, routeRows, type RouteStop } from "@/lib/ai/assistant/route";
 import AnchorEditor from "@/components/trip/AnchorEditor";
@@ -293,7 +293,8 @@ function seasonalPopular(month: number, limit = 6): SeasonalPopular[] {
 // coords filled in by autocomplete on confirm.
 /** Where a link that fills in the trip's shape came from. */
 const prefillSource = (from: string | null | undefined) =>
-  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" || from === "planner"
+  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" || from === "planner" ||
+  from === "bridge"
     ? from
     : "article";
 
@@ -768,7 +769,8 @@ export default function NewTripPage({
     // flexibleDates flag, so the UI openly shows the dates are a placeholder
     // rather than something the reader chose. A month's guide pencils them in
     // that month instead, as a typed "a week in March" does, and an event's
-    // guide on the event's own days, while they're still ahead.
+    // guide on the event's own days, while they're still ahead. A long-weekend
+    // page sends the days off the reader chose: those are the trip's own dates.
     //
     // Never in multi-city mode: there the end date is recomputed from the sum
     // of per-city nights, so a span set here would be overwritten anyway, and a
@@ -780,7 +782,7 @@ export default function NewTripPage({
       if (pencilled) {
         setStartDate(pencilled.start);
         setEndDate(pencilled.end);
-        setFlexibleDates(true);
+        setFlexibleDates(!linkDatesChosen(searchParams?.get("from"), dates, pencilled));
       }
     }
 

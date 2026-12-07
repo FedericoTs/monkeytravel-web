@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkDates, linkTripDates } from "./link-dates";
+import { linkDates, linkDatesChosen, linkTripDates } from "./link-dates";
 
 /**
  * A link can carry the trip's own dates (?start=YYYY-MM-DD&end=YYYY-MM-DD): an event's guide sends the days the event
@@ -74,5 +74,27 @@ describe("linkTripDates", () => {
 
   it("is null when the link names no time at all", () => {
     expect(linkTripDates({ dates: null, days: null, month: null }, "2026-12-07")).toBeNull();
+  });
+});
+
+describe("linkDatesChosen", () => {
+  const run = { start: "2027-06-02", end: "2027-06-06" };
+
+  it("takes a long-weekend page's days as the reader's own when the planner opens on them", () => {
+    expect(linkDatesChosen("bridge", run, { ...run })).toBe(true);
+  });
+
+  it("leaves an event's days, and any other link's, pencilled", () => {
+    for (const from of [null, undefined, "", "article", "planner", "trip", "Bridge"]) {
+      expect(linkDatesChosen(from, run, { ...run }), String(from)).toBe(false);
+    }
+  });
+
+  it("leaves them pencilled when the planner opened on other days", () => {
+    expect(linkDatesChosen("bridge", run, { start: "2027-06-03", end: "2027-06-06" })).toBe(false);
+    expect(linkDatesChosen("bridge", run, { start: "2027-06-02", end: "2027-06-05" })).toBe(false);
+    expect(linkDatesChosen("bridge", run, null)).toBe(false);
+    expect(linkDatesChosen("bridge", null, { ...run })).toBe(false);
+    expect(linkDatesChosen("bridge", null, null)).toBe(false);
   });
 });

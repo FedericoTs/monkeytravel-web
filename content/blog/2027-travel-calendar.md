@@ -398,7 +398,7 @@ National holidays move prices, because domestic travel spikes on long weekends. 
 | Mon 27 Dec | Christmas Day (substitute day) | UK |
 | Tue 28 Dec | Boxing Day (substitute day) | UK |
 
-**Best bridges:** in England, Wales and Northern Ireland, four days of leave on 30 March–2 April give ten days off over Easter (26 March–4 April). Across the UK, three days on 29–31 December give ten, from 25 December to Monday 3 January 2028, itself a bank holiday (eleven in Scotland, where Tuesday 4 January is also off).
+**Best bridges:** in England, Wales and Northern Ireland, four days of leave on 30 March–2 April give ten days off over Easter (26 March–4 April). Across the UK, three days on 29–31 December give ten, from 25 December to Monday 3 January 2028, itself a bank holiday (eleven in Scotland, where Tuesday 4 January is also off). For every break the bank holidays make, nation by nation, and the leave to book, see [bank holidays 2027](/bank-holidays-2027).
 
 ### United States
 
@@ -417,7 +417,7 @@ National holidays move prices, because domestic travel spikes on long weekends. 
 | Fri 24 Dec | Christmas Day (observed) |
 | Fri 31 Dec | New Year's Day 2028 (observed; in OPM's 2028 list) |
 
-When a holiday falls on a Saturday or Sunday, most federal employees get the Friday before or the Monday after, according to the Office of Personnel Management; private employers set their own rules. **Best bridges:** Fridays 12 and 26 November turn Veterans Day and Thanksgiving into four-day weekends, and four days of leave on 27–30 December join the Friday holidays of 24 and 31 December into ten days off, 24 December–2 January.
+When a holiday falls on a Saturday or Sunday, most federal employees get the Friday before or the Monday after, according to the Office of Personnel Management; private employers set their own rules. **Best bridges:** Fridays 12 and 26 November turn Veterans Day and Thanksgiving into four-day weekends, and four days of leave on 27–30 December join the Friday holidays of 24 and 31 December into ten days off, 24 December–2 January. For every long weekend and the best way to spend your PTO, see [long weekends 2027](/long-weekends-2027).
 
 ### Spain
 

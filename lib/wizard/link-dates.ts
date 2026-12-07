@@ -29,3 +29,16 @@ export function linkTripDates(
   if (link.dates && link.dates.start >= today) return link.dates;
   return link.days || link.month ? pencilledDates({ days: link.days, month: link.month }, today) : null;
 }
+
+/**
+ * Whether the planner takes the dates it opened on as the traveller's own, not pencilled in: a long-weekend page sends
+ * the days off the reader picked, so they're the trip's, as long as the planner opened on the link's own days. An
+ * event's guide sends the event's days, which the reader hasn't chosen: those stay pencilled.
+ */
+export function linkDatesChosen(
+  from: string | null | undefined,
+  link: LinkDates | null,
+  opened: LinkDates | null,
+): boolean {
+  return from === "bridge" && link !== null && opened !== null && opened.start === link.start && opened.end === link.end;
+}

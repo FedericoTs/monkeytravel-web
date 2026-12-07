@@ -7,6 +7,7 @@ import { competitorSlugs } from "@/lib/comparison/competitors";
 import { allPassportSlugs } from "@/lib/visa/passport-pages";
 import { SITE_URL } from "@/lib/seo/canonical";
 import { PLANNER_PAGES } from "@/lib/seo/planner-pages";
+import { LONG_WEEKEND_SLUGS, longWeekendsUrl } from "@/lib/long-weekends/pages";
 
 const locales = ["en", "es", "it", "pt"] as const;
 const defaultLocale = "en";
@@ -34,6 +35,7 @@ const LASTMOD_EXPLORE = "2026-10-28";
 const LASTMOD_DESTINATIONS = "2026-12-04";
 const LASTMOD_LEGAL = "2026-11-26";
 const LASTMOD_HOSTS = "2026-12-01";
+const LASTMOD_LONG_WEEKENDS = "2026-12-07";
 
 // The pt content only exists from LASTMOD_PT_CONTENT on. pt pages must NEVER
 // carry an en/es/it date that PRE-DATES that (Google discounts pre-creation
@@ -127,6 +129,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: LASTMOD_HOSTS,
     changeFrequency: "monthly",
     priority: 0.5,
+  }));
+
+  // The long-weekend pages are each written in one language, for one country: one address each, never one per locale.
+  const longWeekendPages: MetadataRoute.Sitemap = LONG_WEEKEND_SLUGS.map((slug) => ({
+    url: longWeekendsUrl(slug),
+    lastModified: LASTMOD_LONG_WEEKENDS,
+    changeFrequency: "monthly",
+    priority: PRIORITY_LANDING,
   }));
 
   // SEO landing pages (× 3 locales)
@@ -333,5 +343,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  return [...staticPages, ...contactPages, ...hostPages, ...landingPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
+  return [...staticPages, ...contactPages, ...hostPages, ...landingPages, ...longWeekendPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
 }
