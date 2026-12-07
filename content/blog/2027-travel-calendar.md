@@ -182,7 +182,7 @@ With Easter in March, April opens in shoulder season; the pressure sits in mid-m
 - 13–18 April: Seville's Feria, after the alumbrado on the night of Monday 12 April. Saturday 17 April: the Bloemencorso parade.
 - 22–25 April and 29 April–2 May: New Orleans Jazz Fest.
 - 26 April–1 May: Greek Holy Week. Tuesday 27 April: King's Day.
-- Thursday 29 April: Golden Week begins in Japan (to 5 May).
+- Thursday 29 April: [Golden Week](/blog/golden-week) begins in Japan (to 5 May).
 
 **Avoid in April:** Kenya and Tanzania in the long rains, north India's plains near 40°C (104°F) by the end of the month, and Japan from 29 April unless you booked long ago.
 

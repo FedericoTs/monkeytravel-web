@@ -182,7 +182,7 @@ Con la Pasqua a marzo, aprile si apre in media stagione; la pressione si concent
 - 13–18 aprile: Feria di Siviglia, dopo l'alumbrado nella notte di lunedì 12 aprile. Sabato 17 aprile: la sfilata del Bloemencorso.
 - 22–25 aprile e 29 aprile–2 maggio: New Orleans Jazz Fest.
 - 26 aprile–1° maggio: Settimana Santa greca. Martedì 27 aprile: Koningsdag.
-- Giovedì 29 aprile: inizia la Golden Week in Giappone (fino al 5 maggio).
+- Giovedì 29 aprile: inizia la [Golden Week](/blog/golden-week) in Giappone (fino al 5 maggio).
 
 **Da evitare ad aprile:** Kenya e Tanzania durante le grandi piogge, le pianure dell'India del nord, vicine ai 40 °C a fine mese, e il Giappone dal 29 aprile, a meno che tu non abbia prenotato da tempo.
 
