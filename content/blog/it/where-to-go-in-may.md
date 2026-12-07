@@ -4,7 +4,7 @@ slug: "where-to-go-in-may"
 description: "Maggio è l'ultimo mese di mezza stagione prima dei prezzi estivi: la Grecia dopo la Pasqua ortodossa del 2 maggio, il Giappone a Golden Week finita, i patios di Cordova, la stagione secca in Perù e Chelsea dal 18 al 22 maggio. Il valore sta nelle settimane tranquille tra un ponte e l'altro. Dodici mete con costi giornalieri reali e compromessi onesti."
 author: "Emanuela P."
 publishedAt: "2026-10-02"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["stagionale", "guida mensile ai viaggi", "viaggi di primavera", "mezza stagione", "migliori destinazioni"]
 image: "/images/blog/where-to-go-in-may.jpg"
@@ -40,6 +40,10 @@ Il problema del 2027 è il calendario. La Golden Week dura fino al 5 maggio, la 
 | Londra | Chelsea Flower Show, 18–22 maggio | $170–260 | Alto (settimana di Chelsea) |
 | Seychelles | Mare calmo tra gli alisei | $220–330 | Basso–medio |
 
+### Le mete più economiche di maggio 2027
+
+Con un budget di fascia media, quattro delle dodici mete costano meno a persona al giorno: Samarcanda e Bukhara, in Uzbekistan ($50–90), Cordova e l'Andalusia ($65–110), Istanbul e la Cappadocia ($75–125) e Cusco e Machu Picchu, in Perù ($75–130). Tre avvertenze: nei weekend dei patios gli hotel del centro di Cordova rincarano, il Kurban Bayramı (15–19 maggio) riempie pullman e hotel in Turchia, e la cifra del Perù non comprende il treno né il biglietto di Machu Picchu. Il volo è l'altra metà del conto: confronta le tariffe dal tuo aeroporto prima di scegliere.
+
 ## 1. Giappone — Le settimane tranquille dopo la Golden Week
 
 La Golden Week, uno dei periodi in cui si viaggia di più in Giappone, va da giovedì 29 aprile a mercoledì 5 maggio nel 2027 ([calendario ufficiale delle festività](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)). Il giorno in cui finisce, il Giappone si apre su una delle sue finestre migliori: aceri di un verde nuovo, giornate da 20–25 °C, poca umidità. L'[Aoi Matsuri](https://kyoto.travel/en/travel-inspiration/aoi-matsuri-festival/) di Kyoto cade sabato 15 maggio: 511 persone in abiti della corte Heian, 36 cavalli e due carrozze trainate da buoi, in partenza dal Palazzo Imperiale alle 10:30 (il giorno dopo se piove). Anche il Kanda Matsuri di Tokyo, celebrato per intero solo negli anni dispari, cade a metà maggio. Il nostro [itinerario sulla Golden Route](/blog/japan-golden-route-itinerary) collega le due città.
@@ -56,7 +60,7 @@ La Pasqua ortodossa è tardi nel 2027 — il [2 maggio](https://en.wikipedia.org
 
 ## 3. Cordova e Andalusia — Il mese dei patios
 
-Il Festival de los Patios, patrimonio UNESCO dal 2012, apre gratis decine di cortili privati pieni di fiori; nel 2026 si è tenuto dal 4 al 17 maggio, con 53 patios ([sito ufficiale](https://patios.cordoba.es/)). Le date del 2027 non erano ancora annunciate al momento della stesura; il festival occupa sempre la prima metà di maggio, prima della Feria di fine mese (22–30 maggio nel 2026). A ovest di Siviglia, la Pentecoste porta El Rocío, uno dei più grandi pellegrinaggi di Spagna: nelle prime ore del lunedì di Pentecoste, 17 maggio 2027, la Vergine esce dal suo santuario tra la folla ([date del Rocío](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio)).
+Il Festival de los Patios, patrimonio UNESCO dal 2012, apre gratis decine di cortili privati pieni di fiori; nel 2026 si è tenuto dal 4 al 17 maggio, con 53 patios ([sito ufficiale](https://patios.cordoba.es/)). Per il 2027 il Comune l'ha fissato dal 3 al 16 maggio, prima della Feria di fine mese, dal 22 al 29 maggio ([calendario 2027](https://www.eldebate.com/espana/la-voz-de-cordoba/actualidad/20261005/este-calendario-fiestas-populares-cordoba-2027_466194.html)). A ovest di Siviglia, la Pentecoste porta El Rocío, uno dei più grandi pellegrinaggi di Spagna: nelle prime ore del lunedì di Pentecoste, 17 maggio 2027, la Vergine esce dal suo santuario tra la folla ([date del Rocío](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio)).
 
 **Costi reali:** $65–110 al giorno — meno di Siviglia, anche se i weekend dei patios fanno salire gli hotel del centro.
 **Il compromesso:** i patios più famosi, nel quartiere di San Basilio, hanno lunghe code nel fine settimana, quindi vai presto. A fine maggio Cordova supera i 30 °C, ed El Rocío sono centinaia di migliaia di pellegrini, non uno spettacolo con le poltrone.
@@ -84,7 +88,7 @@ Per settimane prima del compleanno di Buddha — giovedì 13 maggio nel 2027 ([d
 
 ## 7. Praga — La Primavera di Praga
 
-Il grande festival musicale di Praga porta il nome della stagione e parte in una data fissa: dal 1952 si inaugura il 12 maggio, anniversario della morte di Bedřich Smetana, con il suo ciclo *Má vlast* ([storia del festival](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival)). Nel 2027 è un mercoledì, e i biglietti dell'82ª edizione vanno in vendita a inizio novembre 2026 ([Primavera di Praga](https://festival.cz/en/)). Intorno, la città è al suo meglio: fioriture sulla collina di Petřín, birrerie all'aperto riaperte a Letná e a Riegrovy sady, pomeriggi da 18–20 °C.
+Il grande festival musicale di Praga porta il nome della stagione e parte in una data fissa: dal 1952 si inaugura il 12 maggio, anniversario della morte di Bedřich Smetana, con il suo ciclo *Má vlast* ([storia del festival](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival)). Nel 2027 è un mercoledì, e i biglietti dell'82ª edizione sono in vendita dal 4 novembre 2026 ([Primavera di Praga](https://festival.cz/en/all-about-tickets/)). Intorno, la città è al suo meglio: fioriture sulla collina di Petřín, birrerie all'aperto riaperte a Letná e a Riegrovy sady, pomeriggi da 18–20 °C.
 
 **Costi reali:** $85–135 al giorno — non è più l'affare dell'Europa centrale, ma resta sotto Vienna o Monaco di Baviera.
 **Il compromesso:** Praga è affollata in ogni mese tranne il pieno inverno, e i ponti dell'Ascensione e di Pentecoste (6–9 e 15–17 maggio) portano weekend lunghi da Germania e Austria. Dormi a Vinohrady o a Karlín, e attraversa il Ponte Carlo prima delle 8 del mattino.
@@ -126,7 +130,7 @@ Le Seychelles hanno due stagioni di calma all'anno, e maggio chiude la prima. Tr
 
 ## Consigli pratici per viaggiare a maggio
 
-- **Pianifica attorno ai ponti.** Le festività qui sopra fanno salire i prezzi ovunque cadano, e la festa del Lavoro in Cina (di solito 1–5 maggio) aggiunge un'ondata di viaggi interni tutta sua. Gli spazi vuoti — più o meno 10–14 e 20–26 maggio — sono dove vivono i prezzi di mezza stagione.
+- **Pianifica attorno ai ponti.** Le festività qui sopra fanno salire i prezzi ovunque cadano, e la festa del Lavoro in Cina, fissata dall'1 al 5 maggio nel 2027 ([avviso del Consiglio di Stato](https://www.gov.cn/zhengce/content/202611/content_7085101.htm)), aggiunge un'ondata di viaggi interni tutta sua. Gli spazi vuoti — più o meno 10–14 e 20–26 maggio — sono dove vivono i prezzi di mezza stagione.
 - **Maggio è l'ultimo mese di mezza stagione nel Mediterraneo.** Il mare arriva solo a circa 19–20 °C, e i prezzi cominciano a salire nell'ultima settimana: vai tardi per fare il bagno, presto per risparmiare.
 - **La linea del monsone si sposta a fine mese.** Thailandia, la costa sud-occidentale dello Sri Lanka e la costa occidentale dell'India passano alla stagione delle piogge verso fine maggio, mentre Bali entra in quella secca: vedi la nostra [guida al monsone](/blog/monsoon-season-where-to-go-and-avoid).
 - **Prenota prima ciò che ha posti contati.** Permessi per il Cammino Inca, biglietti di Chelsea, treni della Golden Week e camere sulle isole greche nel weekend di Pasqua si esauriscono molto prima che i voli diventino cari.
@@ -144,7 +148,7 @@ Per un evento unico: l'Aoi Matsuri di Kyoto (15 maggio), le lanterne di Seul (13
 
 ### Quali sono le grandi festività di maggio 2027?
 
-La Golden Week va dal 29 aprile al 5 maggio, la Pasqua ortodossa è il 2 maggio e la festa del Lavoro in Cina copre di solito l'1–5 maggio. L'Ascensione è il 6 maggio e la Pentecoste il 16, con il lunedì di Pentecoste il 17 — che è anche la festa nazionale norvegese. Il Kurban Bayramı va dal 15 al 19 maggio in Turchia, e il 31 maggio è festivo nel Regno Unito e negli Stati Uniti.
+La Golden Week va dal 29 aprile al 5 maggio, la Pasqua ortodossa è il 2 maggio e la festa del Lavoro in Cina va dall'1 al 5 maggio. L'Ascensione è il 6 maggio e la Pentecoste il 16, con il lunedì di Pentecoste il 17 — che è anche la festa nazionale norvegese. Il Kurban Bayramı va dal 15 al 19 maggio in Turchia, e il 31 maggio è festivo nel Regno Unito e negli Stati Uniti.
 
 ### Dove fa caldo a maggio?
 
@@ -158,4 +162,4 @@ Le pianure dell'India del nord, dove 40 °C e oltre sono la norma; il Sud-est as
 
 *Come leggere i numeri: le temperature sono medie mensili tipiche di ogni meta, non previsioni — i singoli giorni variano molto. I budget giornalieri sono stime editoriali di fascia media a persona che coprono alloggio, cibo, trasporti locali e attività; sono una guida alla pianificazione, non dati rilevati, e cambiano con la stagione, l'anticipo della prenotazione e il cambio. Le date di festival e festività sono citate qui sotto e verificate per il 2027; quando un organizzatore non aveva ancora annunciato le date 2027, il testo lo dice e indica lo schema abituale.*
 
-*Fonti: [Festività giapponesi 2027](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Aoi Matsuri](https://kyoto.travel/en/travel-inspiration/aoi-matsuri-festival/), [Date della Pasqua](https://en.wikipedia.org/wiki/List_of_dates_for_Easter), [Patios di Cordova](https://patios.cordoba.es/), [Date del Rocío](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio), [Corpus Christi](https://en.wikipedia.org/wiki/Feast_of_Corpus_Christi), [Date del Kurban Bayramı](https://turkeytravelplanner.com/religion/kurban_bayrami_dates.html), [Festività coreane](https://publicholidays.co.kr/buddhas-birthday/), [Primavera di Praga](https://festival.cz/en/), [Storia della Primavera di Praga](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival), [Festività federali USA](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/), [Fioritura nell'Hardanger](https://hardangerfjord.com/en/blossoming-in-hardanger), [RHS Chelsea](https://www.rhs.org.uk/shows-events/rhs-chelsea-flower-show), [Festività del Regno Unito](https://www.gov.uk/bank-holidays).*
+*Fonti: [Festività giapponesi 2027](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Aoi Matsuri](https://kyoto.travel/en/travel-inspiration/aoi-matsuri-festival/), [Date della Pasqua](https://en.wikipedia.org/wiki/List_of_dates_for_Easter), [Patios di Cordova](https://patios.cordoba.es/), [Calendario di Cordova 2027](https://www.eldebate.com/espana/la-voz-de-cordoba/actualidad/20261005/este-calendario-fiestas-populares-cordoba-2027_466194.html), [Date del Rocío](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio), [Corpus Christi](https://en.wikipedia.org/wiki/Feast_of_Corpus_Christi), [Date del Kurban Bayramı](https://turkeytravelplanner.com/religion/kurban_bayrami_dates.html), [Festività coreane](https://publicholidays.co.kr/buddhas-birthday/), [Primavera di Praga](https://festival.cz/en/), [Storia della Primavera di Praga](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival), [Festività federali USA](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/), [Fioritura nell'Hardanger](https://hardangerfjord.com/en/blossoming-in-hardanger), [RHS Chelsea](https://www.rhs.org.uk/shows-events/rhs-chelsea-flower-show), [Festività del Regno Unito](https://www.gov.uk/bank-holidays), [Festività cinesi 2027](https://www.gov.cn/zhengce/content/202611/content_7085101.htm).*
