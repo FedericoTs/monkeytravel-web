@@ -721,6 +721,20 @@ h1, h2, h3 {
   padding-top: env(safe-area-inset-top);
 }
 
+/* Room above a page's first line for that top bar (components/Navbar.tsx):
+   its 4rem, the notch inset it grows by, and a gap. The bar is fixed, so it
+   takes no room in the page, and without this a page starts under it.
+   app/below-navbar.vitest.ts reads every page that shows the bar. */
+.below-navbar {
+  padding-top: calc(4rem + env(safe-area-inset-top, 0px) + 2rem);
+}
+
+@media (width >= 40rem) {
+  .below-navbar {
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px) + 3rem);
+  }
+}
+
 /* Touch-friendly tap targets: a link or a button is at least 44 px each
    way. In the base layer, so a min-h-* or min-w-* class on the element
    decides instead; one under 44 px gives its touch size beside it
