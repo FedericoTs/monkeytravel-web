@@ -113,7 +113,7 @@ No necesitas una hoja de cálculo. Hay varias apps diseñadas específicamente p
 
 **Para presupuestar el viaje:** [MonkeyTravel](/es/group-trip-planner) genera itinerarios con tres niveles de presupuesto — Económico, Equilibrado y Premium — con un coste estimado para cada actividad y restaurante. Todo el grupo puede ver más o menos cuánto costará cada día antes de comprometerse.
 
-**Para máxima transparencia:** Una hoja de Google compartida con tres columnas (fecha, gasto, quién pagó) funciona perfectamente si tu grupo prefiere algo manual. Actualizadla cada noche durante la cena.
+**Para máxima transparencia:** Una hoja de Google compartida con tres columnas (fecha, gasto, quién pagó) funciona perfectamente si tu grupo prefiere algo manual. Actualizadla cada noche durante la cena. Para ver cómo se compara una hoja compartida con Splitwise y Tricount, y quién necesita cuenta o la app en cada caso, consulta nuestra [comparativa de apps para organizar viajes en grupo](/blog/best-group-trip-planner-apps).
 
 ## La conversación sobre dinero antes del viaje (plantilla)
 

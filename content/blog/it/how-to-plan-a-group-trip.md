@@ -7,7 +7,7 @@ description: >-
   actually works.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-02-18'
+updatedAt: '2026-12-07'
 category: Trip Planning
 tags: ["viaggi di gruppo", "pianificazione viaggi"]
 image: /images/blog/group-trip-planning.jpg
@@ -125,7 +125,7 @@ Queste conversazioni prevengono la maggior parte degli [errori nei viaggi di gru
 
 ## Passo 7: Usa uno strumento che non richieda una laurea
 
-Fogli di calcolo, chat di gruppo, bacheche Pinterest, Google Doc condivisi — iniziano tutti organizzati e finiscono nel caos entro il Giorno 3 della pianificazione.
+Fogli di calcolo, chat di gruppo, bacheche Pinterest, Google Doc condivisi — iniziano tutti organizzati e finiscono nel caos entro il Giorno 3 della pianificazione. Per capire quale app fa cosa, e quali dovrebbero installare tutti, leggi il nostro [confronto tra le app per organizzare viaggi di gruppo](/blog/best-group-trip-planner-apps).
 
 Quello che vi serve davvero è un unico posto dove:
 - Tutti possono vedere l'itinerario
@@ -133,10 +133,10 @@ Quello che vi serve davvero è un unico posto dove:
 - Qualcuno può proporre alternative senza far deragliare il piano
 - Le modifiche sono visibili a tutti istantaneamente
 
-È esattamente per questo che abbiamo costruito la [pianificazione collaborativa di MonkeyTravel](/it/group-trip-planner). La nostra [AI genera un itinerario](/it/free-ai-trip-planner) di partenza basato su destinazione, budget e interessi del vostro gruppo. Poi ogni persona nel gruppo può:
+È esattamente per questo che abbiamo costruito la [pianificazione collaborativa di MonkeyTravel](/it/group-trip-planner). La nostra [AI genera un itinerario](/it/free-ai-trip-planner) di partenza basato su destinazione, budget e interessi del vostro gruppo. Poi il gruppo può:
 
-- **Votare** le attività con un sistema a 4 livelli (Lo adoro / Flessibile / Ho dubbi / Salto)
-- **Proporre** alternative per qualsiasi fascia oraria
+- **Votare** le attività: chiunque abbia il link di condivisione dà a ognuna un pollice in su o in giù, senza account, e gli amici che inviti a modificare (con un account gratuito ciascuno) scelgono Mi piace!, Aperto a questo, Ho dubbi o Salta
+- **Proporre** alternative per qualsiasi fascia oraria (gli amici che inviti a modificare)
 - **Vedere** cosa pensa il gruppo in tempo reale — niente più "avete tutti visto il mio messaggio?"
 
 Un link da condividere. Nessun download. Nessun "qual è la versione aggiornata del foglio di calcolo?"

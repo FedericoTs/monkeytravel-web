@@ -7,7 +7,7 @@ description: >-
   com amigos que realmente funciona.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-02-18'
+updatedAt: '2026-12-07'
 category: "Trip Planning"
 tags: ["viagem em grupo", "planejamento de viagem"]
 image: /images/blog/group-trip-planning.jpg
@@ -127,7 +127,7 @@ Essas conversas evitam a maioria dos [erros em viagens em grupo que estragam tud
 
 ## Passo 7: use uma ferramenta que não exija um doutorado
 
-Planilhas, grupos de chat, painéis do Pinterest, Google Docs compartilhados — todos começam organizados e terminam no caos lá pelo Dia 3 do planejamento.
+Planilhas, grupos de chat, painéis do Pinterest, Google Docs compartilhados — todos começam organizados e terminam no caos lá pelo Dia 3 do planejamento. Para saber qual app faz o quê, e quais todo mundo teria de instalar, veja a nossa [comparação de apps para planejar viagem em grupo](/blog/best-group-trip-planner-apps).
 
 O que você realmente precisa é de um único lugar onde:
 - Todos possam ver o roteiro
@@ -135,10 +135,10 @@ O que você realmente precisa é de um único lugar onde:
 - Alguém possa propor alternativas sem descarrilar o plano
 - As mudanças fiquem visíveis para todos instantaneamente
 
-É exatamente por isso que criamos o [planejador de viagens em grupo da MonkeyTravel](/group-trip-planner). A [AI gera um roteiro inicial](/trips/new) com base no destino, orçamento e interesses do seu grupo. Depois, cada pessoa do grupo pode:
+É exatamente por isso que criamos o [planejamento em grupo da MonkeyTravel](/group-trip-planner). A [AI gera um roteiro inicial](/trips/new) com base no destino, orçamento e interesses do seu grupo. Depois, o grupo pode:
 
-- **Votar** nas atividades com um sistema de 4 níveis (Amei / Flexível / Tenho dúvidas / Passo)
-- **Propor** alternativas para qualquer horário
+- **Votar** nas atividades: quem tem o link de compartilhamento dá um joinha para cima ou para baixo em cada uma, sem conta, e os amigos que você convida para editar (com uma conta gratuita cada) escolhem Amei!, Topo a ideia, Tenho dúvidas ou Pular
+- **Propor** alternativas para qualquer horário (os amigos que você convida para editar)
 - **Ver** o que o grupo acha em tempo real — chega de "todo mundo viu minha mensagem?"
 
 Um link para compartilhar. Sem downloads. Sem "qual é a versão atual da planilha?"
