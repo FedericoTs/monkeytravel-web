@@ -172,8 +172,8 @@ describe("orderTold: the plan's cities in the order a message gives them", () =>
   it("matches whole names whatever the case or the accents, each city once", () => {
     const back = [{ name: "Lisboa", days: 3 }, { name: "Porto", days: 2 }, { name: "Lisboa", days: 2 }];
     expect(orderTold("porto first, then LISBOA", back)).toEqual(["Porto", "Lisboa"]);
-    expect(orderTold("Start in Zürich, then Bern", [{ name: "Bern", days: 2 }, { name: "Zurich", days: 2 }])).toEqual(["Zurich", "Bern"]);
+    expect(orderTold("Start in Zürich, then Bern", [{ name: "Bern" }, { name: "Zurich" }])).toEqual(["Zurich", "Bern"]);
     // "Bath" is not named by "Bathurst".
-    expect(orderTold("Bathurst first, then London", [{ name: "London", days: 2 }, { name: "Bath", days: 2 }])).toEqual([]);
+    expect(orderTold("Bathurst first, then London", [{ name: "London" }, { name: "Bath" }])).toEqual([]);
   });
 });
