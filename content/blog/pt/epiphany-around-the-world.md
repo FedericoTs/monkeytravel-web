@@ -4,7 +4,7 @@ slug: "epiphany-around-the-world"
 description: "Onde comemorar o Dia de Reis 2027: as cavalgadas da Espanha em 5 de janeiro, a regata da Befana em Veneza, a procissão de Varsóvia, a dança no rio gelado de Kalofer, o mergulho pela cruz de Ohrid em 19 de janeiro e o Timkat, com datas, feriados, clima e alertas de segurança checados."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "viagem de inverno", "melhores destinos", "europa"]
 image: "/images/blog/epiphany-around-the-world.jpg"
@@ -23,7 +23,7 @@ O Dia de Reis 2027 cai na quarta-feira, 6 de janeiro: é a data da Epifania para
 
 A seguir, 13 celebrações que valem uma viagem, cada uma com a data de 2027, onde se posicionar, se o dia é feriado, o clima de janeiro segundo a Organização Meteorológica Mundial (OMM) e a contrapartida, sem rodeios. Para as semanas antes e depois, veja nossos guias sobre [onde passar o Natal](/blog/where-to-spend-christmas) e [para onde viajar em janeiro](/blog/where-to-go-in-january).
 
-Cada data, horário, preço e regra deste guia foi conferido em 4 e 5 de outubro de 2026 nos sites dos organizadores, em sites do governo e em diários oficiais, ou na imprensa local quando essas fontes não diziam nada. A maioria das programações de 2027 ainda não saiu; quando é o caso, avisamos e informamos os horários de 2026.
+Cada data, horário, preço e regra deste guia foi conferido em 4 e 5 de outubro de 2026 nos sites dos organizadores, em sites do governo e em diários oficiais, ou na imprensa local quando essas fontes não diziam nada; as datas de Urbania foram conferidas de novo em 7 de dezembro de 2026. A maioria das programações de 2027 ainda não saiu; quando é o caso, avisamos e informamos os horários de 2026.
 
 ## Dia de Reis 2027 em resumo
 
@@ -31,7 +31,7 @@ Cada data, horário, preço e regra deste guia foi conferido em 4 e 5 de outubro
 |---|---|---|---|---|
 | Alcoy, Espanha | Oficialmente, a cavalgada mais antiga da Espanha | Segunda, 4 (Bando Real), e terça, 5 de janeiro | Alicante 17/6 °C | De graça, cidade pequena |
 | Madri, Barcelona, Sevilha | As maiores cavalgadas | Terça, 5 de janeiro, à noite | De 10/3 a 16/6 °C | De graça, multidões enormes |
-| Urbania, Itália | A festa da própria Befana | A confirmar (4 a 6 de janeiro em 2026) | Ancona 9/1 °C | Ingresso de um dia a 8 € em 2026 |
+| Urbania, Itália | A festa da própria Befana | Terça, 5, e quarta, 6 de janeiro | Ancona 9/1 °C | Ingresso de um dia a 8 € em 2026 |
 | Veneza, Itália | Regata de remo da Befana | Quarta, 6 de janeiro, de manhã | 7/0 °C | De graça |
 | Varsóvia, Polônia | Procissão dos Reis Magos | Quarta, 6 de janeiro, das 11h45 às 20h | 1/-4 °C | De graça, feriado |
 | Baviera e Áustria | Os Sternsinger de porta em porta | Nos dias até quarta, 6 de janeiro | Munique 3/-4 °C | De graça, feriado |
@@ -95,7 +95,7 @@ Normais de janeiro (OMM): Madri 10/3 °C, Barcelona 14/5 °C, Sevilha 16/6 °C. 
 
 ## 3. Urbania, Itália — a cidade da Befana
 
-A Befana italiana é a velhinha montada numa vassoura que enche as meias das crianças na noite de 5 para 6 de janeiro. Urbania, uma cidadezinha do interior da região das Marcas, adotou a personagem: sua Festa Nazionale della Befana chegou à 29ª edição de 4 a 6 de janeiro de 2026, e as datas de 2027 não tinham sido divulgadas até 4 de outubro de 2026.
+A Befana italiana é a velhinha montada numa vassoura que enche as meias das crianças na noite de 5 para 6 de janeiro. Urbania, uma cidadezinha do interior da região das Marcas, adotou a personagem: sua Festa Nazionale della Befana chegou à 29ª edição de 4 a 6 de janeiro de 2026, e a organização anunciou a 30ª para 5 e 6 de janeiro de 2027, com a programação ainda por sair em 7 de dezembro de 2026.
 
 Em 2026, os portões abriram às 10h, com dança, teatro de bonecos e música de rua. Os pontos altos: a Befana descendo do campanário às 16h e às 18h30 para jogar balas (interpretada pela equipe de resgate alpino e espeleológico das Marcas) e o desfile de uma meia de tamanho recorde (entre 17h e 18h, conforme o dia). A “casa” dela também abre, com quarto, garagem para as vassouras e um caldeirão para o carvão.
 
@@ -235,7 +235,7 @@ O Timkat é na terça-feira, 19 de janeiro de 2027, com a véspera, o Ketera, na
 
 ### Quando a Befana chega em 2027?
 
-A Befana chega na noite de 5 para 6 de janeiro, e a quarta-feira, 6 de janeiro de 2027, é feriado na Itália. O festival de Urbania não tinha anunciado as datas de 2027 até 4 de outubro de 2026; em 2026, foi de 4 a 6 de janeiro. A Regata delle Befane de Veneza acontece na manhã de 6 de janeiro.
+A Befana chega na noite de 5 para 6 de janeiro, e a quarta-feira, 6 de janeiro de 2027, é feriado na Itália. O festival de Urbania anuncia a 30ª edição para 5 e 6 de janeiro de 2027. A Regata delle Befane de Veneza acontece na manhã de 6 de janeiro.
 
 ### 6 de janeiro é feriado?
 
@@ -258,7 +258,7 @@ Na Espanha, divide-se o roscón, com uma figurinha e uma fava seca dentro; quem 
 - [Ateneo de Sevilla: Historia](https://www.ateneodesevilla.es/cabalgata/historia/)
 - [Ateneo de Sevilla: Cabalgata 2027](https://www.ateneodesevilla.es/historico_de_cabalga/cabalgata-2027/)
 - [OKDiario: Cabalgata 2026 en Sevilla](https://okdiario.com/andalucia/cabalgata-reyes-2026-sevilla-que-hora-recorrido-calles-cortadas-como-ir-transporte-publico-16008843)
-- [BOE: Fiestas laborales 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667)
+- [BOE: Fiestas laborales 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
 - [El Español: Calendario laboral valenciano 2027](https://www.elespanol.com/valencia/20260321/oficial-calendario-laboral-valenciano-puentes-dias-festivos-inhabiles-trt/1003744177913_0.amp.html)
 - [ESdiario: Rebajas de enero 2026](https://www.esdiario.com/chismografo/tendencias/260106/176229/rebajas-enero-2026-madrid-fechas-zara-mango-corte-ingles.html)
 - [Euronews: El origen del roscón de Reyes](https://es.euronews.com/2026/01/01/este-es-el-origen-del-roscon-de-reyes)

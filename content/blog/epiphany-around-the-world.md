@@ -4,7 +4,7 @@ slug: "epiphany-around-the-world"
 description: "Where to celebrate Epiphany in 2027: Spain's Three Kings parades on 5 January, Venice's Befana regatta, Warsaw's procession, Kalofer's icy river dance, Ohrid's 19 January cross dive and Timkat, with verified dates, holidays, weather and safety notes."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "winter travel", "best destinations", "europe"]
 image: "/images/blog/epiphany-around-the-world.jpg"
@@ -23,7 +23,7 @@ Epiphany 2027 falls on Wednesday 6 January for Western churches and many Orthodo
 
 Below are 13 celebrations worth building a trip around, each with the 2027 date, where to stand, whether the day is a public holiday, January weather from the World Meteorological Organization (WMO), and the honest downside. For the weeks either side, see our guides to [where to spend Christmas](/blog/where-to-spend-christmas) and [where to go in January](/blog/where-to-go-in-january).
 
-Every date, time, price and rule here was read on organisers' pages, government sites and official gazettes, or in local press where those were silent, on 4 and 5 October 2026. Most 2027 programmes are not published yet; where that is the case we say so and give the 2026 timings.
+Every date, time, price and rule here was read on organisers' pages, government sites and official gazettes, or in local press where those were silent, on 4 and 5 October 2026, and Urbania's dates again on 7 December 2026. Most 2027 programmes are not published yet; where that is the case we say so and give the 2026 timings.
 
 ## Epiphany 2027 at a Glance
 
@@ -31,7 +31,7 @@ Every date, time, price and rule here was read on organisers' pages, government 
 |---|---|---|---|---|
 | Alcoy, Spain | Officially Spain's oldest parade | Mon 4 Jan (Bando), Tue 5 Jan | Alicante 17/6 °C (63/43 °F) | Free, small town |
 | Madrid, Barcelona, Seville | The biggest parades | Tue 5 Jan, evening | 10/3 to 16/6 °C (50/37 to 61/43 °F) | Free, huge crowds |
-| Urbania, Italy | The Befana's own festival | TBA (4–6 Jan in 2026) | Ancona 9/1 °C (49/35 °F) | €8 day ticket in 2026 |
+| Urbania, Italy | The Befana's own festival | Tue 5–Wed 6 Jan | Ancona 9/1 °C (49/35 °F) | €8 day ticket in 2026 |
 | Venice, Italy | Befana rowing race | Wed 6 Jan, morning | 7/0 °C (44/32 °F) | Free |
 | Warsaw, Poland | Three Kings procession | Wed 6 Jan, 11:45–20:00 | 1/-4 °C (33/24 °F) | Free, holiday |
 | Bavaria and Austria | Sternsinger at the door | Days up to Wed 6 Jan | Munich 3/-4 °C (37/25 °F) | Free, holiday |
@@ -95,7 +95,7 @@ January normals (WMO): Madrid 10/3 °C (50/37 °F), Barcelona 14/5 °C (57/41 °
 
 ## 3. Urbania, Italy — The Befana's Home Town
 
-Italy's Befana is the old woman on a broom who fills children's stockings on the night of 5–6 January. Urbania, a small inland town in the Marche, has adopted her: its Festa Nazionale della Befana reached its 29th edition on 4–6 January 2026, and 2027 dates were not published by 4 October 2026.
+Italy's Befana is the old woman on a broom who fills children's stockings on the night of 5–6 January. Urbania, a small inland town in the Marche, has adopted her: its Festa Nazionale della Befana reached its 29th edition on 4–6 January 2026, and the organiser has announced the 30th for 5–6 January 2027, with the programme still to come on 7 December 2026.
 
 In 2026 gates opened at 10:00, with dance, puppet shows and street music. The set pieces: the Befana coming down the bell tower at 16:00 and 18:30 to throw sweets (played by the Marche alpine and cave rescue team), and the parade of a record-sized stocking (17:00 to 18:00, depending on the day). Her "house" opens too, with a bedroom, a garage for brooms and a cauldron for coal.
 
@@ -235,7 +235,7 @@ Timkat is Tuesday 19 January 2027, with the eve, Ketera, on Monday 18 January. I
 
 ### When is La Befana 2027?
 
-The Befana comes on the night of 5 to 6 January, and Wednesday 6 January 2027 is a public holiday in Italy. Urbania's festival had not announced 2027 dates by 4 October 2026; it ran on 4–6 January in 2026. Venice's Regata delle Befane takes place on the morning of 6 January.
+The Befana comes on the night of 5 to 6 January, and Wednesday 6 January 2027 is a public holiday in Italy. Urbania's festival, in its 30th edition, is announced for 5–6 January 2027. Venice's Regata delle Befane takes place on the morning of 6 January.
 
 ### Is 6 January a public holiday?
 
@@ -258,7 +258,7 @@ Spain shares a roscón with a figurine and a dried bean inside; whoever gets the
 - [Ateneo de Sevilla: Historia](https://www.ateneodesevilla.es/cabalgata/historia/)
 - [Ateneo de Sevilla: Cabalgata 2027](https://www.ateneodesevilla.es/historico_de_cabalga/cabalgata-2027/)
 - [OKDiario: Cabalgata 2026 en Sevilla](https://okdiario.com/andalucia/cabalgata-reyes-2026-sevilla-que-hora-recorrido-calles-cortadas-como-ir-transporte-publico-16008843)
-- [BOE: Fiestas laborales 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667)
+- [BOE: Fiestas laborales 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
 - [El Español: Calendario laboral valenciano 2027](https://www.elespanol.com/valencia/20260321/oficial-calendario-laboral-valenciano-puentes-dias-festivos-inhabiles-trt/1003744177913_0.amp.html)
 - [ESdiario: Rebajas de enero 2026](https://www.esdiario.com/chismografo/tendencias/260106/176229/rebajas-enero-2026-madrid-fechas-zara-mango-corte-ingles.html)
 - [Euronews: El origen del roscón de Reyes](https://es.euronews.com/2026/01/01/este-es-el-origen-del-roscon-de-reyes)
