@@ -4,7 +4,7 @@ slug: "tripit-alternative"
 description: "Is TripIt free, and is TripIt Pro worth $49 a year? What the free version does, what Pro adds, who owns TripIt, and the alternatives: KAYAK Trips, Tripsy, Wanderlog and Flighty for bookings and flight alerts, and MonkeyTravel for planning the days around them."
 author: "Riccardo P."
 publishedAt: "2026-12-05"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-07"
 category: "Trip Planning"
 tags: ["comparison","review","trip planning","itinerary","travel technology"]
 image: "/images/blog/tripit-alternative.jpg"
@@ -29,7 +29,7 @@ TripIt and MonkeyTravel do different jobs. TripIt organises what you've booked: 
 | TripIt Pro | $49 a year after a 30-day trial | Flight alerts, seat and fare tracking | Mostly about flying; cancel within the trial or pay |
 | KAYAK Trips | Free | Forwarded bookings and flight alerts | Forward each booking; no inbox sync |
 | Tripsy | Free app; Pro from $39 a year, or $199 once | A TripIt-style app for Apple devices | Forwarding emails needs Pro; no native Android app |
-| Wanderlog | Free; Pro US$31.99 to US$59.99 a year | Bookings and places to see in one plan | Linking Gmail is Pro; no flight alerts listed |
+| Wanderlog | Free; Pro US$31.99 to US$59.99 a year | Bookings and places to see in one plan | Linking Gmail and live flight updates are Pro |
 | Flighty | Free tracking; Pro US$59.99 a year | Early flight alerts, by its own account | Alerts are Pro; flights only; Apple only |
 | MonkeyTravel | Free; no account needed to make a plan | Planning each day around your bookings | Doesn't read your email or send alerts |
 
@@ -70,13 +70,13 @@ KAYAK Trips is free. Forward confirmations from any travel site to KAYAK's trips
 
 Tripsy keeps flights, stays and activities in one itinerary on iPhone, iPad, Mac and Apple Watch, with delay and gate notifications, shared trips and an import from TripIt ([App Store](https://apps.apple.com/us/app/tripsy-travel-planner/id1429967544)). Its site prices Pro at $39 a year or $199 once, with no currency named ([Tripsy](https://tripsy.app/pro)); Apple's US App Store lists yearly plans at US$39.99 and US$59.99.
 
-**The trade-off:** in the free app you add plans yourself. "Forwarding emails requires an active subscription to Tripsy PRO", and Tripsy doesn't connect to your inbox ([Tripsy Help](https://tripsy.help/article/45-forwarding-emails-to-tripsy)). Flight alerts and the TripIt import are Pro too ([Tripsy Help](https://tripsy.help/article/19-whats-included-in-premium)), and there's no native Android app yet, only a browser view of your trips ([Tripsy](https://tripsy.app/android)).
+**The trade-off:** in the free app you add plans yourself. "Forwarding emails requires an active subscription to Tripsy PRO", and Tripsy doesn't connect to your inbox ([Tripsy Help](https://tripsy.help/article/45-forwarding-emails-to-tripsy)). Flight alerts and the TripIt import are Pro too ([Tripsy Help](https://tripsy.help/article/19-whats-included-in-premium)), and there's no native Android app yet, only a browser view of your trips ([Tripsy](https://tripsy.app/android)). More in our [Tripsy alternatives guide](/blog/tripsy-alternative).
 
 ### Wanderlog: bookings and the places you want to see
 
 Wanderlog is a planner that takes your bookings too: places you add are pinned on a map, friends can edit with you, and forwarded flight and hotel confirmations go into your trip ([App Store](https://apps.apple.com/us/app/wanderlog-travel-planner/id1476732439)). Our [Wanderlog alternatives guide](/blog/wanderlog-alternative-2026) covers how it plans.
 
-**The trade-off:** linking Gmail, so bookings arrive on their own, is Pro, at US$31.99 to US$59.99 a year in Apple's US App Store, and its listing mentions no flight alerts.
+**The trade-off:** linking Gmail, so bookings arrive on their own, is Pro, and so are live flight updates ([Wanderlog](https://wanderlog.com/)), at US$31.99 to US$59.99 a year in Apple's US App Store.
 
 ### Flighty: only the flight alerts
 
@@ -166,6 +166,7 @@ Read on 5 December 2026. Official sources first (the companies' own pages, help 
 - [Tripsy: no native Android app yet (official)](https://tripsy.app/android)
 - [Apple App Store (US): Tripsy features and Pro prices (official)](https://apps.apple.com/us/app/tripsy-travel-planner/id1429967544)
 - [Apple App Store (US): Wanderlog, Pro prices and Gmail (official)](https://apps.apple.com/us/app/wanderlog-travel-planner/id1476732439)
+- [Wanderlog: home page, live flight updates with Pro (official)](https://wanderlog.com/)
 - [Flighty: pricing, free and Pro (official)](https://flighty.com/pricing)
 - [Flighty Help: supported platforms, no Android plans (official)](https://flighty.com/help/supported-platforms)
 - [Flighty Help: Pro free on your first flight, push alerts pause after (official)](https://flighty.com/help/complimentary-flighty-pro-flight)
