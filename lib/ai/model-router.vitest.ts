@@ -89,6 +89,11 @@ describe("the models in use", () => {
     expect(getModelForPurpose("route-reading")).toBe("gemini-3.6-flash");
   });
 
+  // The lite model calls open sights shut on a holiday, and the plan then moves or swaps them.
+  it("asks which of a plan's holiday dates its sights are shut on of the stronger model", () => {
+    expect(getModelForPurpose("holiday-closings")).toBe("gemini-3.6-flash");
+  });
+
   it("keeps a sibling a different model, which also falls back to a lasting one", () => {
     const models: GeminiModelId[] = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"];
     for (const model of models) expect(getSiblingModel(model)).not.toBe(model);

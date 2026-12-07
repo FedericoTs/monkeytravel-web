@@ -605,6 +605,8 @@ export async function POST(request: NextRequest) {
                   ? {
                       closing_days: {
                         asked: openDays.asked,
+                        // The plan's holiday dates: the plans whose places were asked about dates.
+                        ...(openDays.holidays > 0 ? { holidays: openDays.holidays } : {}),
                         known: openDays.known,
                         shut_before: openDays.shutBefore,
                         shut_listed: openDays.shutListed,
