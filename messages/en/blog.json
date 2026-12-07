@@ -75,6 +75,7 @@
     "stickyCtaButton": "Plan This Trip Free →",
     "planPlace": "Plan this trip for {month}",
     "planPlaceAnyTime": "Plan this trip",
+    "planPlaceDates": "Plan this trip for {dates}",
     "exploreDestinations": "Explore These Destinations",
     "moreFromRegion": "More from {region}",
     "relatedTools": "Plan Your Trip with AI",
