@@ -1,5 +1,5 @@
 ---
-title: 'La Grande Migrazione in Africa: Quando e Dove Vederla nel 2026'
+title: 'La Grande Migrazione in Africa: Quando e Dove Vederla nel 2027'
 slug: great-migration-africa-when-and-where
 description: >-
   Guida completa mese per mese alla Grande Migrazione in Africa Orientale. Dove
@@ -7,7 +7,7 @@ description: >-
   Mara, stagione dei parti e budget reali.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-02-20'
+updatedAt: '2026-12-07'
 category: Seasonal Travel
 tags: ["stagionale", "viaggi nella natura", "migliori destinazioni"]
 image: /images/blog/great-migration-africa-when-and-where.jpg
@@ -16,21 +16,20 @@ imageAlt: >-
   Kenya
 readingTime: 9
 seo:
-  title: 'Grande Migrazione Africa 2026: Quando e Dove Vederla | MonkeyTravel'
+  title: 'Grande Migrazione Africa 2027: Quando e Dove Vederla'
   description: >-
-    Guida completa mese per mese alla Grande Migrazione in Tanzania e Kenya.
-    Migliori campi, attraversamenti del fiume Mara, stagione dei parti, budget e
-    consigli pratici per il 2026.
+    Guida mese per mese alla Grande Migrazione in Tanzania e Kenya per il 2027:
+    campi, attraversamenti del Mara, stagione dei parti e budget.
   keywords:
     - grande migrazione africa
     - migrazione serengeti quando
-    - migrazione masai mara 2026
+    - migrazione masai mara 2027
     - periodo migliore grande migrazione
     - calendario migrazione gnu
 schema: Article
 ---
 
-# La Grande Migrazione in Africa: Quando e Dove Vederla nel 2026
+# La Grande Migrazione in Africa: Quando e Dove Vederla nel 2027
 
 Ogni anno, circa 1,5 milioni di gnu, 400.000 zebre e 200.000 gazzelle compiono un viaggio circolare attraverso l'ecosistema Serengeti-Mara. Percorre circa 2.900 chilometri. Nulla lo ferma — né fiumi, né coccodrilli, né siccità. Accade da oltre un milione di anni ed è, senza esagerazione, il più grande spettacolo di fauna selvatica sulla Terra.
 
@@ -38,7 +37,7 @@ Ma ecco quello che la maggior parte delle guide non ti dice: non esiste un momen
 
 Questa guida analizza la migrazione mese per mese, confronta il Serengeti e il Masai Mara, consiglia campi specifici per ogni stagione e ti fornisce un budget realistico per pianificare davvero questo viaggio.
 
-Per sapere cosa vale la pena pianificare negli altri mesi, guarda il [calendario dei viaggi mese per mese](/blog/2026-travel-calendar).
+Per sapere cosa vale la pena pianificare negli altri mesi, guarda il [calendario dei viaggi mese per mese](/blog/2027-travel-calendar).
 
 ## Il Ciclo Annuale: Mese per Mese
 
@@ -131,11 +130,11 @@ Entrambi offrono esperienze incredibili con la migrazione, ma sono diversi.
 | **Livello di folla** | Minore (più disperso) | Maggiore (specialmente ago-set) |
 | **Attraversamenti fluviali** | Grumeti (giu-lug) + Mara dal lato tanzano | Mara dal lato kenyano |
 | **Stagione dei parti** | Gennaio-marzo (Ndutu) | Non disponibile |
-| **Costo** | Tasse del parco più alte ($82/giorno) | Tasse del parco più basse ($80/giorno per non residenti) |
+| **Costo** | Tasse del parco da circa $80/giorno (verifica la tariffa in vigore di TANAPA) | $100-200/giorno per adulti non residenti a seconda della stagione (tariffe 2026 riportate dalla stampa keniota; quelle 2027 non pubblicate al 7 dicembre 2026, verifica con la contea di Narok) |
 | **Accesso** | Volo consigliato (aereo leggero) | Auto da Nairobi (5-6 ore) o volo |
 | **Limite veicoli** | Più rigido — meno veicoli per avvistamento | Meno regolamentato, può sembrare affollato agli attraversamenti |
 
-**Il verdetto:** Se ti interessano solo gli attraversamenti del fiume e hai un budget limitato, il Masai Mara è più accessibile. Se vuoi il ciclo annuale completo, meno folla e più sensazione di natura selvaggia, il Serengeti vince. Molti appassionati di fauna selvatica visitano entrambi in un viaggio combinato Tanzania-Kenya.
+**Il verdetto:** Se ti interessano solo gli attraversamenti del fiume e preferisci arrivare su strada invece che in aereo, il Masai Mara è più accessibile, anche se la sua tassa d'ingresso in alta stagione è ormai molto più alta di quella del Serengeti. Se vuoi il ciclo annuale completo, meno folla e più sensazione di natura selvaggia, il Serengeti vince. Molti appassionati di fauna selvatica visitano entrambi in un viaggio combinato Tanzania-Kenya.
 
 ---
 
@@ -173,7 +172,7 @@ I prezzi dei safari variano enormemente. Ecco cosa aspettarti a persona per un t
 |-------|--------------|
 | Volo internazionale (dall'Europa/USA) | $800-1.800 andata e ritorno |
 | Voli interni (es. Arusha - Serengeti) | $300-600 andata e ritorno |
-| Visto Tanzania | $50 (e-visa) |
+| Visto Tanzania | $50 (e-visa; cittadini USA $100) |
 | e-visa/eTA Kenya | $30 |
 | Assicurazione viaggio (tipo safari) | $100-250 |
 | Mance (guide, staff del campo) | $20-40/giorno totali |
@@ -186,7 +185,7 @@ I prezzi dei safari variano enormemente. Ecco cosa aspettarti a persona per un t
 
 ### Vaccinazioni e Salute
 
-- Il vaccino per la **febbre gialla** è obbligatorio per entrare sia in Tanzania che in Kenya (porta il certificato)
+- **Febbre gialla:** Kenya e Tanzania chiedono il certificato di vaccinazione solo se arrivi da un paese a rischio di febbre gialla (la Tanzania conta anche uno scalo di oltre 12 ore in uno di questi). Il Kenya è un paese a rischio, quindi in un viaggio combinato ti serve per entrare in Tanzania, e il vaccino è raccomandato per gran parte del Kenya (porta il certificato)
 - **Raccomandate:** Tifo, Epatite A e B, richiamo Tetano
 - **Malaria:** Entrambi i paesi sono zone malariche. Consulta il tuo medico sulla profilassi (Malarone o Doxiciclina sono scelte comuni). Inizia prima di partire.
 - **Altitudine:** Se visiti il Cratere del Ngorongoro (2.200 m), bevi molta acqua
@@ -250,4 +249,4 @@ La maggior parte dei safari di migrazione consiste nello spostarsi in veicolo du
 
 ---
 
-*Fonti: [Parco Nazionale del Serengeti](https://www.serengeti.com), [Riserva Nazionale del Masai Mara](https://www.maasaimara.com), [Autorità dei Parchi Nazionali della Tanzania (TANAPA)](https://www.tanzaniaparks.go.tz), [Kenya Wildlife Service](https://www.kws.go.ke), [Grande Migrazione — Turismo Tanzania](https://www.tanzaniatourism.go.tz), [CDC Salute del Viaggiatore — Tanzania](https://wwwnc.cdc.gov/travel/destinations/traveler/none/tanzania), [CDC Salute del Viaggiatore — Kenya](https://wwwnc.cdc.gov/travel/destinations/traveler/none/kenya)*
+*Fonti: [Parco Nazionale del Serengeti](https://www.serengeti.com), [Riserva Nazionale del Masai Mara](https://www.maasaimara.com), [Autorità dei Parchi Nazionali della Tanzania (TANAPA)](https://www.tanzaniaparks.go.tz), [Kenya Wildlife Service](https://www.kws.go.ke), [Tariffe Masai Mara 2026 — The Kenya Times](https://thekenyatimes.com/lifestyle/travel-tourism/masai-mara-entrance-fees-and-park-charges-2026-updated-for-tourists/), [Aumento delle tariffe della contea di Narok — Kenyans.co.ke](https://www.kenyans.co.ke/news/103075-foreign-tourists-begin-paying-ksh26500-access-maasai-mara), [Grande Migrazione — Turismo Tanzania](https://www.tanzaniatourism.go.tz), [CDC Salute del Viaggiatore — Tanzania](https://wwwnc.cdc.gov/travel/destinations/traveler/none/tanzania), [CDC Salute del Viaggiatore — Kenya](https://wwwnc.cdc.gov/travel/destinations/traveler/none/kenya), [Immigrazione della Tanzania — costo del visto](https://www.immigration.go.tz/index.php/en/information/events/184), [TravelHealthPro — Kenya](https://travelhealthpro.org.uk/countries/kenya), [TravelHealthPro — Tanzania](https://travelhealthpro.org.uk/countries/tanzania)*

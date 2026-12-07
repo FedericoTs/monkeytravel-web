@@ -1,5 +1,5 @@
 ---
-title: La Lista Definitiva per Fare la Valigia nel 2026 (Stampabile e Organizzata)
+title: La Lista per Fare la Valigia nel 2027 (Stampabile e Organizzata)
 slug: travel-packing-checklist
 description: >-
   L'unica lista per fare la valigia di cui hai bisogno. Organizzata per
@@ -7,7 +7,7 @@ description: >-
   prepara.
 author: Giuseppe G.
 publishedAt: '2026-02-20'
-updatedAt: '2026-02-20'
+updatedAt: '2026-12-07'
 category: Travel Tips
 tags: ["checklist di viaggio", "pianificazione viaggi"]
 image: /images/blog/travel-packing-checklist.jpg
@@ -16,11 +16,10 @@ imageAlt: >-
   essenziali da viaggio disposti accanto
 readingTime: 10
 seo:
-  title: 'Lista Valigia da Viaggio 2026: La Lista Completa Che Userai Davvero'
+  title: 'Lista Valigia da Viaggio 2027: Completa e Stampabile'
   description: >-
-    L'unica lista per fare la valigia di cui hai bisogno nel 2026. Organizzata
-    per categoria, tipo di viaggio e limiti di peso delle compagnie aeree.
-    Bagaglio a mano, vestiti, prodotti igiene, elettronica e altro.
+    Lista per fare la valigia nel 2027, per categoria, tipo di viaggio e limiti
+    del bagaglio a mano: essenziali, vestiti, igiene ed elettronica.
   keywords:
     - lista valigia viaggio
     - cosa mettere in valigia
@@ -30,7 +29,7 @@ seo:
 schema: Article
 ---
 
-# La Lista Definitiva per Fare la Valigia nel 2026
+# La Lista per Fare la Valigia nel 2027
 
 Ogni viaggiatore ha vissuto quel momento in aeroporto: la certezza improvvisa e gelida di aver dimenticato qualcosa. Il caricatore. Le medicine. Il passaporto... no, e in tasca. Ma lo era davvero?
 
@@ -64,7 +63,7 @@ Questi articoli vanno nella tua borsa personale o nel bagaglio a mano. Restano s
 - [ ] Cuscino da collo (per voli superiori a 4 ore)
 - [ ] Burro cacao e crema mani (le cabine degli aerei sono brutalmente secche)
 
-**Perche e importante:** Le compagnie aeree smarriscono o ritardano circa 7,4 bagagli ogni 1.000 passeggeri a livello globale. Se il tuo bagaglio in stiva scompare per 24-48 ore, gli essenziali del bagaglio a mano diventano l'intero tuo guardaroba e kit di sopravvivenza. Prepara il bagaglio a mano di conseguenza.
+**Perché è importante:** Nel 2025 le compagnie aeree hanno gestito male 4,9 bagagli ogni 1.000 passeggeri nel mondo, e 9,12 ogni 1.000 sui voli internazionali, secondo il rapporto Baggage IT Insights 2026 di SITA. Se il tuo bagaglio in stiva scompare per 24-48 ore, gli essenziali del bagaglio a mano diventano l'intero tuo guardaroba e kit di sopravvivenza. Prepara il bagaglio a mano di conseguenza.
 
 ---
 
@@ -135,7 +134,7 @@ Ricorda la regola 3-1-1 per il bagaglio a mano: ogni contenitore deve essere di 
 - [ ] Ciabatta da viaggio o caricatore USB multipresa
 - [ ] Custodia impermeabile per telefono
 
-**Importante per il 2026:** Tutte le batterie al litio e i power bank devono essere trasportati nel bagaglio a mano. Sono vietati nel bagaglio in stiva su tutte le compagnie aeree. Le batterie di riserva devono avere i terminali coperti con nastro adesivo o essere in un contenitore protettivo.
+**Importante per il 2027:** Le batterie al litio di riserva e i power bank vanno nel bagaglio a mano; sono vietati nel bagaglio in stiva. Dal 27 marzo 2026 le regole ICAO limitano a due i power bank per passeggero e vietano di ricaricarli durante il volo, e l'autorità dell'aviazione civile britannica (CAA) sconsiglia di usarli per caricare altri dispositivi a bordo. Quelli fino a 100 Wh non richiedono l'approvazione della compagnia; quelli da 101-160 Wh sì. Copri i terminali con nastro adesivo o tieni ciascuno in un contenitore protettivo, e controlla le regole della tua compagnia, perché alcune sono più severe.
 
 ---
 
@@ -267,24 +266,24 @@ Qui e dove la tua lista bagagli si differenzia in base al tipo di viaggio che st
 
 ## Limiti Bagaglio delle Compagnie Aeree: Riferimento Rapido
 
-Conoscere i limiti della tua compagnia aerea prima di fare la valigia previene sorprese al check-in. Ecco gli standard 2026 per le principali compagnie.
+Conoscere i limiti della tua compagnia aerea prima di fare la valigia previene sorprese al check-in. Ecco i limiti pubblicati dalle principali compagnie sulle proprie pagine bagagli a dicembre 2026.
 
 ### Limiti Dimensioni Bagaglio a Mano
 
 | Compagnia Aerea | Dimensione Max. Bagaglio a Mano | Limite di Peso |
 |-----------------|----------------------------------|----------------|
 | American Airlines | 56 x 36 x 23 cm (22 x 14 x 9 in) | Nessun limite ufficiale |
-| Delta | 56 x 36 x 23 cm (22 x 14 x 9 in) | Nessun limite ufficiale |
-| United | 56 x 36 x 23 cm (22 x 14 x 9 in) | Nessun limite ufficiale |
+| Delta | 56 x 35 x 23 cm (22 x 14 x 9 in) | Nessun limite ufficiale |
+| United | 56 x 35 x 23 cm (22 x 14 x 9 in); non incluso nella maggior parte delle tariffe Basic Economy | Nessun limite ufficiale |
 | Southwest | 61 x 41 x 25 cm (24 x 16 x 10 in) | Nessun limite ufficiale |
-| Ryanair | 55 x 40 x 20 cm (21,7 x 15,7 x 7,9 in) | 10 kg (22 lbs) |
-| EasyJet | 56 x 36 x 23 cm (22 x 14 x 9 in) | Nessun limite ufficiale |
-| British Airways | 56 x 45 x 25 cm (22 x 18 x 10 in) | 23 kg (50 lbs) |
+| Ryanair | 55 x 40 x 20 cm (21,7 x 15,7 x 7,9 in) con il supplemento a pagamento Priority; borsa gratuita 40 x 30 x 20 cm (15,7 x 11,8 x 7,9 in) | 10 kg (22 lbs) |
+| EasyJet | Borsa gratuita sotto il sedile 45 x 36 x 20 cm (17,7 x 14,2 x 7,9 in); bagaglio a mano grande 56 x 45 x 25 cm (22 x 17,7 x 9,8 in) a pagamento o incluso nella tariffa | 15 kg (33 lbs) |
+| British Airways | 56 x 45 x 25 cm (22 x 18 x 10 in) | Nessun limite ufficiale (devi riuscire a sollevarlo da solo nella cappelliera) |
 | Lufthansa | 55 x 40 x 23 cm (21,6 x 15,7 x 9 in) | 8 kg (17,6 lbs) |
-| Emirates | 55 x 38 x 20 cm (22 x 15 x 8 in) | 7 kg (15 lbs) |
-| ANA / JAL | 55 x 40 x 25 cm (21,6 x 15,7 x 9,8 in) | 10 kg (22 lbs) |
+| Emirates | 55 x 38 x 22 cm (21,7 x 15 x 8,7 in) | 7 kg (15 lbs) |
+| ANA / JAL | 55 x 40 x 25 cm (21,6 x 15,7 x 9,8 in) | 10 kg (22 lbs) incluso l'oggetto personale |
 
-**Aggiornamento 2026:** Le compagnie aeree stanno applicando sempre piu i limiti di dimensione con scanner automatizzati ai gate d'imbarco. "L'ultima volta me l'hanno accettata" non e piu una strategia affidabile. Misura la tua valigia con ruote e maniglie estese: quelle contano.
+**Controlli sulle dimensioni:** Le compagnie aeree stanno applicando sempre piu i limiti di dimensione con scanner automatizzati ai gate d'imbarco. "L'ultima volta me l'hanno accettata" non e piu una strategia affidabile. Misura la tua valigia con ruote e maniglie estese: quelle contano.
 
 ### Limiti Bagaglio in Stiva
 
@@ -365,7 +364,7 @@ Vestirsi a strati e la risposta. Un sistema di strato base, strato intermedio e 
 
 ### Vale la pena pagare per il bagaglio in stiva o dovrei andare solo con il bagaglio a mano?
 
-Per viaggi inferiori a 10 giorni in climi temperati, viaggiare solo con il bagaglio a mano vale quasi sempre la pena. Risparmi 30-70 dollari in tariffe bagaglio per ogni tratta, salti il nastro bagagli ed elimini il rischio di bagagli smarriti. Per viaggi invernali, viaggi avventura con attrezzatura specializzata o viaggi superiori a due settimane, un bagaglio in stiva generalmente ha piu senso. Il calcolo cambia se voli con compagnie low cost che addebitano il peso del bagaglio a mano ma includono un bagaglio in stiva.
+Per viaggi inferiori a 10 giorni in climi temperati, viaggiare solo con il bagaglio a mano vale quasi sempre la pena. Eviti la tariffa del bagaglio in stiva per ogni tratta, salti il nastro bagagli ed elimini il rischio di bagagli smarriti. Per viaggi invernali, viaggi avventura con attrezzatura specializzata o viaggi superiori a due settimane, un bagaglio in stiva generalmente ha piu senso. Il calcolo cambia se voli con compagnie low cost che addebitano il peso del bagaglio a mano ma includono un bagaglio in stiva.
 
 ### Come mantengo il mio bagaglio organizzato durante il viaggio?
 
