@@ -150,6 +150,9 @@ describe("whatsOn", () => {
     // An evening parade comes after dinner, not listed before it.
     expect(rio[0]).toContain("in time order among that day's stops: on a night with an evening parade, dinner comes before it");
     expect(rio[0]).toContain("book ahead");
+    // Tuesday is the Special Group's third night: a plan called it the Champions' Parade, which comes the Saturday after.
+    expect(rio[0]).toContain("each called what this line calls it");
+    expect(rio[0]).toContain("the Champions' Parade is not one of these nights but the Saturday after, the 13th");
   });
 
   it("names each carnival city's own programme", () => {

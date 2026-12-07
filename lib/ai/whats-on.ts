@@ -113,7 +113,7 @@ function carnival(where: (p: Point) => boolean, from: MonthDay, to: MonthDay, ci
     to,
     where,
     years: [2027],
-    line: `It is carnival in ${city}: ${days}. Put the celebration on the plan as stops of type 'event' on their own days and at the times they happen (a parade, a street party, an evening show), in time order among that day's stops: on a night with an evening parade, dinner comes before it, and its tips say to book ahead, as dinner is busy those nights. Keep the other stops of those days close by, since the streets around a parade close and fill.`,
+    line: `It is carnival in ${city}: ${days}. Put the celebration on the plan as stops of type 'event' on their own days and at the times they happen (a parade, a street party, an evening show), each called what this line calls it, in time order among that day's stops: on a night with an evening parade, dinner comes before it, and its tips say to book ahead, as dinner is busy those nights. Keep the other stops of those days close by, since the streets around a parade close and fill.`,
   };
 }
 
@@ -123,7 +123,7 @@ const CARNIVALS: readonly Happening[] = [
     [2, 5],
     [2, 9],
     "Rio de Janeiro",
-    "at the Sambadrome the Série Ouro samba schools parade on the nights of Friday 5 and Saturday 6 February 2027 and the twelve schools of the Special Group, four a night, on Sunday 7, Monday 8 and Tuesday 9 (tickets ahead), while the free street blocos fill the city by day"
+    "at the Sambadrome the Série Ouro samba schools parade on the nights of Friday 5 and Saturday 6 February 2027 and the twelve schools of the Special Group, four a night, on Sunday 7, Monday 8 and Tuesday 9 (tickets ahead; the Champions' Parade is not one of these nights but the Saturday after, the 13th), while the free street blocos fill the city by day"
   ),
   carnival(
     near(-22.9068, -43.1729, 40),
