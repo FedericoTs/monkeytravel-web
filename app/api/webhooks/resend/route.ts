@@ -33,11 +33,14 @@
  *                       AND notification_settings.marketingNotifications=false
  *                       (a spam complaint is a hard, cross-channel opt-out)
  *   email.opened      → set opened_at=NOW() if not set
- *   contact.updated   → if the contact is unsubscribed, set notification_settings
- *   contact.deleted     .marketingNotifications=false — mirrors a native
+ *   contact.updated   → if the contact is unsubscribed and its account still
+ *   contact.deleted     takes marketing, turn off marketing and trip reminders
+ *                       (what the one-click link does) — mirrors a native
  *                       Resend unsubscribe into our DB so app-path sends
  *                       honour it too (single source of truth). A contact
- *                       deleted while still subscribed changes nothing.
+ *                       deleted while still subscribed, or one whose account
+ *                       already declines marketing (the audience sync's own
+ *                       flag), changes nothing.
  *
  * Events we ack but ignore: email.sent, email.delivered, email.delivery_delayed,
  * email.clicked. We already track sent at dispatch time; delayed isn't
@@ -54,6 +57,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isDmarcReport } from "@/lib/email/inbound-alerts";
 import { unsubKeyToSettingPatch } from "@/lib/email/unsubscribe";
+import { isMarketingOptedOut } from "@/lib/email/preferences";
 import { adminEmails } from "@/lib/admin";
 
 const WEBHOOK_SECRET = process.env.RESEND_WEBHOOK_SECRET;
@@ -188,6 +192,12 @@ async function optOutMarketing(
   if (!user) return { ok: false, reason: "no matching user" };
 
   const ns = (user.notification_settings ?? {}) as Record<string, unknown>;
+  // An account that already declines marketing asks nothing new when its
+  // contact reads unsubscribed: the audience sync marks such contacts so, then
+  // removes them, and Resend reports both. The person's other choices, trip
+  // reminders included, stay as they set them.
+  if (scope === "lifecycle" && isMarketingOptedOut(ns)) return { ok: true, alreadyOff: true };
+
   // Reuses the SAME mapping the tokenized unsubscribe link uses, so the two
   // routes to "stop emailing me" cannot silence different things.
   const patch = unsubKeyToSettingPatch(
