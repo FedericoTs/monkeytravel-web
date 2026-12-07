@@ -8,6 +8,7 @@ updatedAt: "2026-12-07"
 category: "Trip Planning"
 tags: ["viagem em grupo","comparação","avaliação","planejamento de viagem","tecnologia de viagens"]
 image: "/images/blog/best-group-trip-planner-apps.jpg"
+imageWide: "/images/blog/best-group-trip-planner-apps-wide.jpg"
 imageAlt: "Três amigos perto de uma janela iluminada olhando o mesmo celular, que o de gorro vermelho e óculos segura"
 readingTime: 8
 seo:

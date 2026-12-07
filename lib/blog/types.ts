@@ -8,6 +8,8 @@ export interface BlogFrontmatter {
   category: string;
   tags: string[];
   image: string;
+  /** A 1600x900 copy of the cover, for Google Discover: named first in the BlogPosting (lib/blog/article-images.ts). */
+  imageWide?: string;
   imageAlt: string;
   readingTime: number;
   seo: {
