@@ -1,0 +1,372 @@
+import type { DateWords } from "./format";
+
+/**
+ * The words of each long-weekend page, in the one language the page is written in. Each page is about one country's
+ * holidays, so it has no translations: it reads the same whichever language the visitor's address carries.
+ */
+export interface PageCopy {
+  /** The document's language, for <html lang> inside the page's own block. */
+  lang: string;
+  dates: DateWords;
+  /** "a, b e c". */
+  list: (items: string[]) => string;
+  title: string;
+  description: string;
+  breadcrumb: string;
+  h1: string;
+  /** Under the heading: how many holidays the year has, and how many fall on a working day. */
+  intro: (holidays: number, onWorkdays: number) => string;
+  /** A line under the intro, where the dates need one. */
+  note?: string;
+  leaveQuestion: string;
+  fewer: string;
+  more: string;
+  leave: (n: number) => string;
+  daysOff: (n: number) => string;
+  /** "Con 5 giorni di ferie: 18 giorni liberi". */
+  planResult: (leave: string, daysOff: string) => string;
+  /** When the leave buys no run at all. */
+  planNone: string;
+  /** The leave days a run takes: "Prendi 4–5 gen". */
+  take: (days: string) => string;
+  noLeave: string;
+  readyMadeTitle: string;
+  planTrip: string;
+  planTripFor: (range: string) => string;
+  stretchesTitle: string;
+  stretchesIntro: string;
+  columns: { leave: string; daysOff: string; dates: string };
+  holidaysTitle: string;
+  /** Beside a holiday that falls on a Saturday or Sunday. */
+  onWeekend: string;
+  /** Beside a holiday of the chosen place's own, named: "in Scotland". Not "only": others may have it too. */
+  regional: (place: string) => string;
+  /** Beside a day many but not all get off. */
+  optionalNote: string;
+  regionLabel: string;
+  /** The region choice that keeps to the national days. */
+  noRegion: string;
+  optionalLabel: string;
+  share: string;
+  shareText: (summary: string) => string;
+  copied: string;
+  monthGuide: (month: string) => string;
+  source: string;
+  updated: string;
+}
+
+const and = (word: string, oxford = false) => (items: string[]) =>
+  items.length <= 1
+    ? items.join("")
+    : `${items.slice(0, -1).join(", ")}${oxford && items.length > 2 ? "," : ""} ${word} ${items[items.length - 1]}`;
+
+const plural = (n: number, one: string, other: string) => (n === 1 ? one : other).replace("#", String(n));
+
+/** "all of them" when every one is counted, else "7 of them". */
+const ofThem = (n: number, total: number) => (n === total ? "all of them" : `${n} of them`);
+
+const IT_DATES: DateWords = {
+  weekdays: ["dom", "lun", "mar", "mer", "gio", "ven", "sab"],
+  weekdaysLong: ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"],
+  months: ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
+  monthsLong: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+  order: "dm",
+  long: (weekday, day, month) => `${weekday} ${day} ${month}`,
+};
+
+const ES_DATES: DateWords = {
+  weekdays: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+  weekdaysLong: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+  months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
+  monthsLong: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  order: "dm",
+  long: (weekday, day, month) => `${weekday} ${day} de ${month}`,
+};
+
+const PT_DATES: DateWords = {
+  weekdays: ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"],
+  weekdaysLong: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
+  months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
+  monthsLong: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+  order: "dm",
+  long: (weekday, day, month) => `${weekday}, ${day} de ${month}`,
+};
+
+const EN_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EN_WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const EN_MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+const US_DATES: DateWords = {
+  weekdays: EN_WEEKDAYS,
+  weekdaysLong: EN_WEEKDAYS_LONG,
+  months: EN_MONTHS,
+  monthsLong: EN_MONTHS_LONG,
+  order: "md",
+  long: (weekday, day, month) => `${weekday}, ${month} ${day}`,
+};
+
+const UK_DATES: DateWords = {
+  weekdays: EN_WEEKDAYS,
+  weekdaysLong: EN_WEEKDAYS_LONG,
+  months: EN_MONTHS,
+  monthsLong: EN_MONTHS_LONG,
+  order: "dm",
+  long: (weekday, day, month) => `${weekday} ${day} ${month}`,
+};
+
+const ITALY: PageCopy = {
+  lang: "it-IT",
+  dates: IT_DATES,
+  list: and("e"),
+  title: "Ponti 2027: le date e i giorni di ferie da prendere",
+  description:
+    "Tutti i ponti del 2027 in Italia, con le date e i giorni di ferie da prendere. Dicci quanti giorni hai: ti mostriamo come avere più giorni liberi.",
+  breadcrumb: "Ponti 2027",
+  h1: "Ponti 2027",
+  intro: (holidays, onWorkdays) =>
+    `Nel 2027 l'Italia ha ${holidays} festività nazionali e ${onWorkdays} cadono in un giorno feriale. Ecco tutti i ponti che ne escono e come spendere meglio le tue ferie.`,
+  leaveQuestion: "Quanti giorni di ferie vuoi usare per i ponti?",
+  fewer: "Un giorno in meno",
+  more: "Un giorno in più",
+  leave: (n) => plural(n, "# giorno di ferie", "# giorni di ferie"),
+  daysOff: (n) => plural(n, "# giorno libero", "# giorni liberi"),
+  planResult: (leave, daysOff) => `Con ${leave}: ${daysOff}`,
+  planNone: "Con così pochi giorni di ferie non c'è un ponte da fare: prova con uno in più.",
+  take: (days) => `Prendi ${days}`,
+  noLeave: "Senza ferie",
+  readyMadeTitle: "Weekend lunghi senza prendere ferie",
+  planTrip: "Pianifica il viaggio",
+  planTripFor: (range) => `Pianifica un viaggio per ${range}`,
+  stretchesTitle: "Tutti i ponti del 2027",
+  stretchesIntro: "Per ogni festività, quanti giorni liberi ottieni a seconda dei giorni di ferie che prendi.",
+  columns: { leave: "Ferie", daysOff: "Giorni liberi", dates: "Date" },
+  holidaysTitle: "Le festività del 2027",
+  onWeekend: "nel weekend",
+  regional: (place) => `a ${place}`,
+  optionalNote: "non per tutti",
+  regionLabel: "Festa del patrono",
+  noRegion: "Nessuna",
+  optionalLabel: "Conta anche i giorni che non tutti hanno liberi",
+  share: "Mandalo a chi parte con te",
+  shareText: (summary) => `${summary}. I ponti del 2027:`,
+  copied: "Link copiato",
+  monthGuide: (month) => `Dove andare a ${month}`,
+  source: "Fonte",
+  updated: "Date controllate il",
+};
+
+const SPAIN: PageCopy = {
+  lang: "es-ES",
+  dates: ES_DATES,
+  list: and("y"),
+  title: "Puentes 2027 en España: fechas y días que pedir",
+  description:
+    "Todos los puentes de 2027 en España, por comunidad autónoma, y los días de vacaciones que conviene pedir. Dinos cuántos días tienes y te damos el mejor plan.",
+  breadcrumb: "Puentes 2027",
+  h1: "Puentes 2027 en España",
+  intro: (holidays, onWorkdays) =>
+    `En 2027 España tiene ${holidays} festivos nacionales y ${onWorkdays} caen en día laborable. Elige tu comunidad para sumar los suyos y ver todos tus puentes.`,
+  leaveQuestion: "¿Cuántos días de vacaciones quieres usar en puentes?",
+  fewer: "Un día menos",
+  more: "Un día más",
+  leave: (n) => plural(n, "# día de vacaciones", "# días de vacaciones"),
+  daysOff: (n) => plural(n, "# día libre", "# días libres"),
+  planResult: (leave, daysOff) => `Con ${leave}: ${daysOff}`,
+  planNone: "Con tan pocos días no sale ningún puente: prueba con uno más.",
+  take: (days) => `Pide ${days}`,
+  noLeave: "Sin pedir días",
+  readyMadeTitle: "Fines de semana largos sin pedir días",
+  planTrip: "Planifica el viaje",
+  planTripFor: (range) => `Planifica un viaje para ${range}`,
+  stretchesTitle: "Todos los puentes de 2027",
+  stretchesIntro: "Para cada festivo, cuántos días libres consigues según los días de vacaciones que pidas.",
+  columns: { leave: "Vacaciones", daysOff: "Días libres", dates: "Fechas" },
+  holidaysTitle: "Los festivos de 2027",
+  onWeekend: "en fin de semana",
+  regional: () => "festivo autonómico",
+  optionalNote: "no para todos",
+  regionLabel: "Comunidad autónoma",
+  noRegion: "Solo festivos nacionales",
+  optionalLabel: "Contar también los días que no todos tienen libres",
+  share: "Envíaselo a quien viaja contigo",
+  shareText: (summary) => `${summary}. Los puentes de 2027:`,
+  copied: "Enlace copiado",
+  monthGuide: (month) => `Adónde ir en ${month}`,
+  source: "Fuente",
+  updated: "Fechas comprobadas el",
+};
+
+const PORTUGAL: PageCopy = {
+  lang: "pt-PT",
+  dates: PT_DATES,
+  list: and("e"),
+  title: "Pontes 2027 em Portugal: datas e dias de férias a tirar",
+  description:
+    "Todas as pontes de 2027 em Portugal, com as datas e os dias de férias a tirar. Diga quantos dias tem e mostramos como ter mais dias livres.",
+  breadcrumb: "Pontes 2027",
+  h1: "Pontes 2027 em Portugal",
+  intro: (holidays, onWorkdays) =>
+    `Em 2027 Portugal tem ${holidays} feriados nacionais e ${onWorkdays} calham em dia útil. Aqui estão todas as pontes que dão e a melhor forma de usar as suas férias.`,
+  leaveQuestion: "Quantos dias de férias quer usar em pontes?",
+  fewer: "Menos um dia",
+  more: "Mais um dia",
+  leave: (n) => plural(n, "# dia de férias", "# dias de férias"),
+  daysOff: (n) => plural(n, "# dia livre", "# dias livres"),
+  planResult: (leave, daysOff) => `Com ${leave}: ${daysOff}`,
+  planNone: "Com tão poucos dias não há ponte a fazer: experimente com mais um.",
+  take: (days) => `Tire ${days}`,
+  noLeave: "Sem tirar férias",
+  readyMadeTitle: "Fins de semana prolongados sem tirar férias",
+  planTrip: "Planear a viagem",
+  planTripFor: (range) => `Planear uma viagem para ${range}`,
+  stretchesTitle: "Todas as pontes de 2027",
+  stretchesIntro: "Para cada feriado, quantos dias livres consegue conforme os dias de férias que tirar.",
+  columns: { leave: "Férias", daysOff: "Dias livres", dates: "Datas" },
+  holidaysTitle: "Os feriados de 2027",
+  onWeekend: "ao fim de semana",
+  regional: () => "feriado municipal",
+  optionalNote: "tolerância de ponto, não para todos",
+  regionLabel: "Feriado municipal",
+  noRegion: "Nenhum",
+  optionalLabel: "Contar o Carnaval (tolerância de ponto)",
+  share: "Envie a quem vai consigo",
+  shareText: (summary) => `${summary}. As pontes de 2027:`,
+  copied: "Link copiado",
+  monthGuide: (month) => `Para onde ir em ${month}`,
+  source: "Fonte",
+  updated: "Datas verificadas a",
+};
+
+const BRAZIL: PageCopy = {
+  lang: "pt-BR",
+  dates: PT_DATES,
+  list: and("e"),
+  title: "Feriados prolongados 2027: datas e quando emendar",
+  description:
+    "Todos os feriados prolongados de 2027 no Brasil e os dias para emendar. Diga quantos dias de férias você tem e mostramos o melhor plano.",
+  breadcrumb: "Feriados prolongados 2027",
+  h1: "Feriados prolongados 2027",
+  intro: (holidays, onWorkdays) =>
+    `Em 2027 o Brasil tem ${holidays} feriados nacionais e ${onWorkdays} caem em dia útil. Veja todos os feriados prolongados e as emendas que valem a pena.`,
+  note: "Os pontos facultativos de 2027 saem em portaria do governo federal no fim de dezembro. Até lá, seguimos os de 2026: Carnaval e Corpus Christi, como todo ano.",
+  leaveQuestion: "Quantos dias de férias você quer usar para emendar feriados?",
+  fewer: "Menos um dia",
+  more: "Mais um dia",
+  leave: (n) => plural(n, "# dia de férias", "# dias de férias"),
+  daysOff: (n) => plural(n, "# dia de folga", "# dias de folga"),
+  planResult: (leave, daysOff) => `Com ${leave}: ${daysOff}`,
+  planNone: "Com tão poucos dias não dá para emendar nenhum feriado: tente com mais um.",
+  take: (days) => `Tire ${days}`,
+  noLeave: "Sem tirar férias",
+  readyMadeTitle: "Feriados prolongados sem tirar férias",
+  planTrip: "Planejar a viagem",
+  planTripFor: (range) => `Planejar uma viagem para ${range}`,
+  stretchesTitle: "Todos os feriados prolongados de 2027",
+  stretchesIntro: "Para cada feriado, quantos dias de folga você consegue conforme os dias de férias que tirar.",
+  columns: { leave: "Férias", daysOff: "Dias de folga", dates: "Datas" },
+  holidaysTitle: "Os feriados de 2027",
+  onWeekend: "no fim de semana",
+  regional: (place) => `em ${place}`,
+  optionalNote: "ponto facultativo",
+  regionLabel: "Estado",
+  noRegion: "Só feriados nacionais",
+  optionalLabel: "Contar os pontos facultativos (Carnaval, Corpus Christi)",
+  share: "Mande para quem vai viajar com você",
+  shareText: (summary) => `${summary}. Os feriados prolongados de 2027:`,
+  copied: "Link copiado",
+  monthGuide: (month) => `Para onde ir em ${month}`,
+  source: "Fonte",
+  updated: "Datas conferidas em",
+};
+
+const UNITED_STATES: PageCopy = {
+  lang: "en-US",
+  dates: US_DATES,
+  list: and("and", true),
+  title: "Long Weekends 2027: Federal Holidays and PTO Days to Take",
+  description:
+    "Every long weekend of 2027 in the US, and the PTO days that turn federal holidays into longer breaks. Tell us how many days you have and get the best plan.",
+  breadcrumb: "Long weekends 2027",
+  h1: "Long weekends 2027",
+  intro: (holidays, onWorkdays) =>
+    `The US has ${holidays} federal holidays in 2027, ${ofThem(onWorkdays, holidays)} on a weekday once observed. Here is every long weekend they make, and the best way to spend your PTO. Private employers may give fewer.`,
+  leaveQuestion: "How many PTO days do you want to use?",
+  fewer: "One day fewer",
+  more: "One day more",
+  leave: (n) => plural(n, "# PTO day", "# PTO days"),
+  daysOff: (n) => plural(n, "# day off", "# days off"),
+  planResult: (leave, daysOff) => `With ${leave}: ${daysOff}`,
+  planNone: "That's too few days to bridge a holiday this year: try one more.",
+  take: (days) => `Take ${days}`,
+  noLeave: "No PTO needed",
+  readyMadeTitle: "Long weekends with no PTO",
+  planTrip: "Plan the trip",
+  planTripFor: (range) => `Plan a trip for ${range}`,
+  stretchesTitle: "Every long weekend of 2027",
+  stretchesIntro: "For each holiday, how many days off you get for the PTO you take.",
+  columns: { leave: "PTO", daysOff: "Days off", dates: "Dates" },
+  holidaysTitle: "2027 federal holidays",
+  onWeekend: "on a weekend",
+  regional: (place) => `in ${place}`,
+  optionalNote: "not everyone gets it",
+  regionLabel: "State",
+  noRegion: "Federal holidays only",
+  optionalLabel: "Count the day after Thanksgiving",
+  share: "Send it to your travel crew",
+  shareText: (summary) => `${summary}. The long weekends of 2027:`,
+  copied: "Link copied",
+  monthGuide: (month) => `Where to go in ${month}`,
+  source: "Source",
+  updated: "Dates checked on",
+};
+
+const UNITED_KINGDOM: PageCopy = {
+  lang: "en-GB",
+  dates: UK_DATES,
+  list: and("and"),
+  title: "Bank Holidays 2027: Dates and Annual Leave to Book",
+  description:
+    "Every 2027 bank holiday in England, Wales, Scotland and Northern Ireland, and the days of annual leave that turn them into longer breaks.",
+  breadcrumb: "Bank holidays 2027",
+  h1: "Bank holidays 2027",
+  intro: (holidays, onWorkdays) =>
+    `England and Wales have ${holidays} bank holidays in 2027, ${ofThem(onWorkdays, holidays)} on a weekday once substitute days are counted. Choose Scotland or Northern Ireland for theirs, then see the best way to spend your annual leave.`,
+  leaveQuestion: "How many days of annual leave do you want to use?",
+  fewer: "One day fewer",
+  more: "One day more",
+  leave: (n) => plural(n, "# day of annual leave", "# days of annual leave"),
+  daysOff: (n) => plural(n, "# day off", "# days off"),
+  planResult: (leave, daysOff) => `With ${leave}: ${daysOff}`,
+  planNone: "That's too few days to bridge a bank holiday this year: try one more.",
+  take: (days) => `Book ${days}`,
+  noLeave: "No leave needed",
+  readyMadeTitle: "Long weekends with no leave",
+  planTrip: "Plan the trip",
+  planTripFor: (range) => `Plan a trip for ${range}`,
+  stretchesTitle: "Every long weekend and break of 2027",
+  stretchesIntro: "For each bank holiday, how many days off you get for the leave you book.",
+  columns: { leave: "Leave", daysOff: "Days off", dates: "Dates" },
+  holidaysTitle: "2027 bank holidays",
+  onWeekend: "at the weekend",
+  regional: (place) => `in ${place}`,
+  optionalNote: "not everyone gets it",
+  regionLabel: "Where you work",
+  noRegion: "England and Wales",
+  optionalLabel: "Count days not everyone gets off",
+  share: "Send it to whoever you're travelling with",
+  shareText: (summary) => `${summary}. The 2027 bank holidays:`,
+  copied: "Link copied",
+  monthGuide: (month) => `Where to go in ${month}`,
+  source: "Source",
+  updated: "Dates checked on",
+};
+
+export const COPY = {
+  "ponti-2027": ITALY,
+  "puentes-2027": SPAIN,
+  "pontes-2027": PORTUGAL,
+  "feriados-prolongados-2027": BRAZIL,
+  "long-weekends-2027": UNITED_STATES,
+  "bank-holidays-2027": UNITED_KINGDOM,
+} as const satisfies Record<string, PageCopy>;

@@ -482,7 +482,7 @@ A lista federal de 2027 ainda não tinha saído até 5 de outubro de 2026 (a de 
 | Sáb 20 nov | Consciência Negra | Feriado nacional |
 | Sáb 25 dez | Natal | Feriado nacional |
 
-A lista de 2026 também deu aos servidores federais o 28 de outubro (Dia do Servidor Público) e as tardes de 24 e 31 de dezembro. **Melhores emendas:** emendar a segunda-feira antes dos feriados de terça de 7 de setembro, 12 de outubro e 2 de novembro rende três feriadões de quatro dias, e a segunda-feira, 15 de novembro, já garante um de três. Em 2026, o governo decretou ponto facultativo em duas emendas (20 de abril e 5 de junho).
+A lista de 2026 também deu aos servidores federais o 28 de outubro (Dia do Servidor Público) e as tardes de 24 e 31 de dezembro. **Melhores emendas:** emendar a segunda-feira antes dos feriados de terça de 7 de setembro, 12 de outubro e 2 de novembro rende três feriadões de quatro dias, e a segunda-feira, 15 de novembro, já garante um de três. Em 2026, o governo decretou ponto facultativo em duas emendas (20 de abril e 5 de junho). Para ver todos os feriados prolongados e as emendas que valem a pena, veja os [feriados prolongados de 2027](/feriados-prolongados-2027); em Portugal, as [pontes de 2027](/pontes-2027).
 
 ## Dicas práticas para planejar 2027
 
