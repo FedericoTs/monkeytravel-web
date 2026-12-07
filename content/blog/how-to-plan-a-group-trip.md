@@ -7,7 +7,7 @@ description: >-
   actually works.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-02-18'
+updatedAt: '2026-12-07'
 category: Trip Planning
 tags: ["group travel", "trip planning"]
 image: /images/blog/group-trip-planning.jpg
@@ -121,7 +121,7 @@ These conversations head off most of the [group travel mistakes that ruin trips]
 
 ## Step 7: Use a Tool That Doesn't Require a PhD
 
-Spreadsheets, group chats, Pinterest boards, shared Google Docs — they all start organized and end chaotic by Day 3 of planning.
+Spreadsheets, group chats, Pinterest boards, shared Google Docs — they all start organized and end chaotic by Day 3 of planning. For which app does which job, and which ones everyone has to install, see our [comparison of group trip apps](/blog/best-group-trip-planner-apps).
 
 What you actually need is a single place where:
 - Everyone can see the itinerary
@@ -129,10 +129,10 @@ What you actually need is a single place where:
 - Someone can propose alternatives without derailing the plan
 - Changes are visible to everyone instantly
 
-This is exactly why we built [MonkeyTravel's group trip planner](/group-trip-planner). The [AI generates a starting itinerary](/trips/new) based on your group's destination, budget, and interests. Then every person in the group can:
+This is exactly why we built [group planning into MonkeyTravel](/group-trip-planner). The [AI generates a starting itinerary](/trips/new) based on your group's destination, budget, and interests. Then the group can:
 
-- **Vote** on activities with a 4-level system (Love it / Flexible / Concerns / Skip)
-- **Propose** alternatives for any time slot
+- **Vote** on activities: anyone with the share link gives each one a thumbs up or down, no account needed, and friends you invite to edit (a free account each) choose Love it!, Open to it, Concerns or Skip this
+- **Propose** alternatives for any time slot (friends you invite to edit)
 - **See** what the group thinks in real time — no more "did everyone see my message?"
 
 One link to share. No downloads. No "which version of the spreadsheet is current?"
