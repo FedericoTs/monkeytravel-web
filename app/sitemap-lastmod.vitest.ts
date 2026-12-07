@@ -37,6 +37,9 @@ const COVERAGE: Record<string, string[]> = {
   LASTMOD_LONG_WEEKENDS: [
     "app/[locale]/ponti-2027",
     "app/[locale]/puentes-2027",
+    "app/[locale]/puentes-2027-mexico",
+    "app/[locale]/feriados-2027-argentina",
+    "app/[locale]/festivos-2027-colombia",
     "app/[locale]/pontes-2027",
     "app/[locale]/feriados-prolongados-2027",
     "app/[locale]/long-weekends-2027",

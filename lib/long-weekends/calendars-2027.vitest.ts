@@ -68,6 +68,62 @@ describe("the 2027 calendars", () => {
     expect(dateOf("BR", "Corpus Christi")).toEqual([fromEaster(60)]);
     expect(dateOf("GB", "Good Friday")).toEqual([fromEaster(-2)]);
     expect(dateOf("GB", "Easter Monday")).toEqual([fromEaster(1)]);
+    expect(dateOf("MX", "Jueves Santo")).toEqual([fromEaster(-3)]);
+    expect(dateOf("MX", "Viernes Santo")).toEqual([fromEaster(-2)]);
+    expect(dateOf("AR", "Carnaval")).toEqual([fromEaster(-48), fromEaster(-47)]);
+    expect(dateOf("AR", "Jueves Santo")).toEqual([fromEaster(-3)]);
+    expect(dateOf("AR", "Viernes Santo")).toEqual([fromEaster(-2)]);
+    expect(dateOf("CO", "Jueves Santo")).toEqual([fromEaster(-3)]);
+    expect(dateOf("CO", "Viernes Santo")).toEqual([fromEaster(-2)]);
+  });
+
+  it("puts Mexico's days fixed by weekday on theirs, election day included", () => {
+    expect(dateOf("MX", "Día de la Constitución")).toEqual([nthWeekday(2027, 2, 1, 1)]);
+    expect(dateOf("MX", "Natalicio de Benito Juárez")).toEqual([nthWeekday(2027, 3, 1, 3)]);
+    expect(dateOf("MX", "Día de la Revolución Mexicana")).toEqual([nthWeekday(2027, 11, 1, 3)]);
+    // Federal elections fall on the first Sunday of June, and the law gives the day off.
+    expect(dateOf("MX", "Jornada electoral")).toEqual([nthWeekday(2027, 6, 0, 1)]);
+    // Holy Week and the Day of the Dead are days many get off, not days the law gives.
+    for (const name of ["Jueves Santo", "Viernes Santo", "Día de Muertos"]) {
+      expect(CALENDARS_2027.MX.holidays.find((h) => h.name === name)?.optional, name).toBe(true);
+    }
+  });
+
+  it("moves Colombia's movable feasts to the Monday after, as the Ley Emiliani does", () => {
+    const monday = (iso: string) => addIsoDaysOrThrow(iso, (1 - weekday(iso) + 7) % 7);
+    expect(dateOf("CO", "Día de los Reyes Magos")).toEqual([monday("2027-01-06"), monday("2028-01-06")]);
+    expect(dateOf("CO", "Día de San José")).toEqual([monday("2027-03-19")]);
+    expect(dateOf("CO", "Ascensión del Señor")).toEqual([monday(fromEaster(39))]);
+    expect(dateOf("CO", "Corpus Christi")).toEqual([monday(fromEaster(60))]);
+    expect(dateOf("CO", "Sagrado Corazón de Jesús")).toEqual([monday(fromEaster(68))]);
+    expect(dateOf("CO", "San Pedro y San Pablo")).toEqual([monday("2027-06-29")]);
+    expect(dateOf("CO", "Día de Nuestra Señora del Rosario de Chiquinquirá")).toEqual([monday("2027-07-09")]);
+    expect(dateOf("CO", "Asunción de la Virgen")).toEqual([monday("2027-08-15")]);
+    expect(dateOf("CO", "Día de la Diversidad Étnica y Cultural de la nación colombiana")).toEqual([monday("2027-10-12")]);
+    expect(dateOf("CO", "Día de Todos los Santos")).toEqual([monday("2027-11-01")]);
+    expect(dateOf("CO", "Independencia de Cartagena")).toEqual([monday("2027-11-11")]);
+    // The days the law doesn't move stay on their own date, whatever the weekday.
+    expect(dateOf("CO", "Día de la Independencia")).toEqual(["2027-07-20"]);
+    expect(dateOf("CO", "Batalla de Boyacá")).toEqual(["2027-08-07"]);
+    expect(dateOf("CO", "Inmaculada Concepción")).toEqual(["2027-12-08"]);
+  });
+
+  it("moves Argentina's movable holidays as Ley 27.399 does, and leaves one on a weekend where it falls", () => {
+    // Tuesday or Wednesday: the Monday before. Thursday or Friday: the Monday after.
+    const moved = (iso: string) => {
+      const day = weekday(iso);
+      return addIsoDaysOrThrow(iso, day === 2 || day === 3 ? 1 - day : day === 4 || day === 5 ? 8 - day : 0);
+    };
+    expect(dateOf("AR", "Paso a la Inmortalidad del General Don Martín Miguel de Güemes")).toEqual([moved("2027-06-17")]);
+    expect(dateOf("AR", "Paso a la Inmortalidad del General Don José de San Martín")).toEqual([moved("2027-08-17")]);
+    expect(dateOf("AR", "Día del Respeto a la Diversidad Cultural")).toEqual([moved("2027-10-12")]);
+    expect(dateOf("AR", "Día de la Soberanía Nacional")).toEqual(["2027-11-20"]);
+    expect(moved("2027-06-17")).toBe("2027-06-21");
+    expect(moved("2027-08-17")).toBe("2027-08-16");
+    // The fixed ones stay on their date.
+    expect(dateOf("AR", "Día Nacional de la Memoria por la Verdad y la Justicia")).toEqual(["2027-03-24"]);
+    expect(dateOf("AR", "Paso a la Inmortalidad del General Don Manuel Belgrano")).toEqual(["2027-06-20"]);
+    expect(dateOf("AR", "Día de la Independencia")).toEqual(["2027-07-09"]);
   });
 
   it("puts the US and UK days fixed by weekday on theirs", () => {
@@ -105,7 +161,7 @@ describe("the 2027 calendars", () => {
       const places = new Set(calendar.regions.map((r) => r.code));
       const seen = new Set<string>();
       for (const h of calendar.holidays) {
-        expect(h.date, `${code} ${h.name}`).toMatch(/^(2027-\d\d-\d\d|2028-01-0\d)$/);
+        expect(h.date, `${code} ${h.name}`).toMatch(/^(2027-\d\d-\d\d|2028-01-(0\d|1[0-5]))$/);
         expect(addIsoDaysOrThrow(h.date, 0)).toBe(h.date);
         expect(h.name.trim().length).toBeGreaterThan(0);
         if (h.scope !== "national") for (const place of h.scope) expect(places, `${code} ${h.name}`).toContain(place);

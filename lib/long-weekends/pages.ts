@@ -27,6 +27,9 @@ export type LongWeekendSlug = keyof typeof COPY;
 export const LONG_WEEKEND_PAGES: Record<LongWeekendSlug, { locale: "en" | "es" | "it" | "pt"; calendar: Calendar }> = {
   "ponti-2027": { locale: "it", calendar: CALENDARS_2027.IT },
   "puentes-2027": { locale: "es", calendar: CALENDARS_2027.ES },
+  "puentes-2027-mexico": { locale: "es", calendar: CALENDARS_2027.MX },
+  "feriados-2027-argentina": { locale: "es", calendar: CALENDARS_2027.AR },
+  "festivos-2027-colombia": { locale: "es", calendar: CALENDARS_2027.CO },
   "pontes-2027": { locale: "pt", calendar: CALENDARS_2027.PT },
   "feriados-prolongados-2027": { locale: "pt", calendar: CALENDARS_2027.BR },
   "long-weekends-2027": { locale: "en", calendar: CALENDARS_2027.US },
@@ -37,6 +40,17 @@ export const LONG_WEEKEND_SLUGS = Object.keys(LONG_WEEKEND_PAGES) as LongWeekend
 
 /** The page's one address: in its own language, whatever language the visitor's address carries. */
 export function longWeekendsUrl(slug: LongWeekendSlug): string {
+  return `${SITE_URL}${longWeekendsPath(slug)}`;
+}
+
+/** The page's address on this site: "/es/puentes-2027", "/long-weekends-2027". */
+export function longWeekendsPath(slug: LongWeekendSlug): string {
   const { locale } = LONG_WEEKEND_PAGES[slug];
-  return `${SITE_URL}${locale === "en" ? "" : `/${locale}`}/${slug}`;
+  return `${locale === "en" ? "" : `/${locale}`}/${slug}`;
+}
+
+/** The other countries' pages written in the same language, in the order they're listed here. */
+export function otherCountries(slug: LongWeekendSlug): LongWeekendSlug[] {
+  const { locale } = LONG_WEEKEND_PAGES[slug];
+  return LONG_WEEKEND_SLUGS.filter((other) => other !== slug && LONG_WEEKEND_PAGES[other].locale === locale);
 }
