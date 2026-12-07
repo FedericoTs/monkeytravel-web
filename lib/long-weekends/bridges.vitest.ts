@@ -67,6 +67,18 @@ const SPAIN: Holiday[] = [
 const run = (bridges: Bridge[], start: string, end: string) => bridges.find((b) => b.start === start && b.end === end);
 const holds = (b: Bridge, day: string) => b.start <= day && day <= b.end;
 
+/** An invented run of days off, for the steps that take runs as given. */
+const made = (start: string, end: string, leave: string[]): Bridge => ({
+  start,
+  end,
+  daysOff: (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1,
+  leave,
+  holidays: [h("2027-07-07", "Invented holiday")],
+});
+// Wednesday 7 July with two days of leave either side: Saturday to Wednesday, or Wednesday to Sunday.
+const UP_TO_WEDNESDAY = made("2027-07-03", "2027-07-07", ["2027-07-05", "2027-07-06"]);
+const FROM_WEDNESDAY = made("2027-07-07", "2027-07-11", ["2027-07-08", "2027-07-09"]);
+
 describe("bridgesIn", () => {
   const italy = bridgesIn(2027, ITALY);
 
@@ -145,6 +157,28 @@ describe("bridgesIn", () => {
         expect(b.start.startsWith("2027-")).toBe(true);
       }
     }
+  });
+
+  it("gives no run for days off in a row that outlast the longest trip, not a cut-down one", () => {
+    // Every weekday from Monday 5 to Friday 16 July: off from Saturday 3 to Sunday 18, sixteen days in a row.
+    const fortnight = Array.from({ length: 12 }, (_, i) => addIsoDaysOrThrow("2027-07-05", i))
+      .filter((d) => ![0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()))
+      .map((d) => h(d, "Invented holiday"));
+    expect(fortnight).toHaveLength(10);
+    expect(MAX_BRIDGE_DAYS).toBeLessThan(16);
+    expect(bridgesIn(2027, fortnight)).toEqual([]);
+  });
+
+  it("drops a run that takes more leave for no more days off, at the longest trip too", () => {
+    // Invented July holidays around which four days of leave and five both reach the longest trip.
+    const july = ["2027-07-12", "2027-07-20", "2027-07-21", "2027-07-26", "2027-07-27", "2027-07-28", "2027-07-30"];
+    const bridges = bridgesIn(2027, july.map((d) => h(d, "Invented holiday")));
+    expect(run(bridges, "2027-07-20", "2027-08-02")).toMatchObject({
+      daysOff: MAX_BRIDGE_DAYS,
+      leave: ["2027-07-22", "2027-07-23", "2027-07-29", "2027-08-02"],
+    });
+    // The same fourteen days off from Thursday 15 July would take five days of leave.
+    expect(run(bridges, "2027-07-15", "2027-07-28")).toBeUndefined();
   });
 });
 
@@ -255,6 +289,17 @@ describe("bridgeGroups", () => {
       }
     }
   });
+
+  it("puts runs that share a day in one stretch, and on a tie offers the earlier", () => {
+    const groups = bridgeGroups([FROM_WEDNESDAY, UP_TO_WEDNESDAY]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].options).toEqual([UP_TO_WEDNESDAY]);
+  });
+
+  it("drops a run that takes more leave for the same days off", () => {
+    const oneDay = made("2027-07-03", "2027-07-07", ["2027-07-05"]);
+    expect(bridgeGroups([oneDay, FROM_WEDNESDAY])[0].options).toEqual([oneDay]);
+  });
 });
 
 describe("planLeave", () => {
@@ -304,5 +349,16 @@ describe("planLeave", () => {
     expect(planLeave(bridges, -3).bridges).toEqual([]);
     expect(planLeave(bridges, 1.9)).toEqual(planLeave(bridges, 1));
     expect(planLeave(bridges, 40).bridges.every((b) => b.leave.length > 0)).toBe(true);
+  });
+
+  it("never takes two runs that share a day: that day would count twice", () => {
+    const plan = planLeave([UP_TO_WEDNESDAY, FROM_WEDNESDAY], 4);
+    expect(plan.bridges).toHaveLength(1);
+    expect(plan).toMatchObject({ daysOff: 5, leave: 2 });
+  });
+
+  it("takes the run with less leave when two give the same days off", () => {
+    const oneDay = made("2027-07-03", "2027-07-07", ["2027-07-05"]);
+    expect(planLeave([oneDay, FROM_WEDNESDAY], 2)).toEqual({ bridges: [oneDay], daysOff: 5, leave: 1 });
   });
 });
