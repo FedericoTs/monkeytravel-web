@@ -635,6 +635,40 @@ describe("the replies that stand in for a missing answer", () => {
 });
 
 describe("more claims the guard used to miss", () => {
+  // "I've finalized your trip with the best picks" came with nothing changed, and they left without saving.
+  it.each([
+    "I've finalized your Rome trip with the best picks for every day.",
+    "I have tailored your 5-day itinerary to a slower pace.",
+    "We've optimized the route so you walk less.",
+    "I've finalized Day 3 with a sunset cruise.",
+    "He finalizado tu viaje a Roma con los mejores sitios.",
+    "Personalicé tu itinerario para que sea más tranquilo.",
+    "Ho finalizzato il tuo viaggio a Roma con i posti migliori.",
+    "Ho ottimizzato l'itinerario per camminare meno.",
+    "Finalizei sua viagem a Roma com os melhores lugares.",
+    "Personalizei o roteiro para um ritmo mais calmo.",
+  ])("catches a trip said to be finished or fitted to them: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "I can tailor Day 2 to your budget.",
+    "I've tailored these picks to your love of seafood:",
+    "I've tailored the suggestions for your trip below.",
+    "I've curated a list of the best pizza spots near your hotel.",
+    "Would you like me to finalize your trip?",
+    "I haven't finalized your trip yet.",
+    "Your itinerary is tailored to a relaxed pace already.",
+    "No he finalizado tu viaje todavía.",
+    "He adaptado las sugerencias para tu viaje.",
+    "Non ho finalizzato il tuo viaggio, ma posso farlo.",
+    "Ho migliorato i consigli per il tuo viaggio.",
+    "Não finalizei sua viagem ainda.",
+    "Personalizei as dicas para a sua viagem.",
+  ])("leaves an offer, or picks fitted to them, alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it("catches a day said to be free, in each language", () => {
     expect(claimsItineraryChange("Com certeza! O dia 22 de dezembro e o dia 2 de janeiro estão agora livres para você aproveitar como preferir.")).toBe(true);
     expect(claimsItineraryChange("Day 3 is now free for you to explore.")).toBe(true);
