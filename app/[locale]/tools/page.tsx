@@ -158,7 +158,7 @@ export default async function ToolsLandingPage({
         ])}
       />
       <Navbar />
-      <main className="flex-1 max-w-5xl mx-auto px-4 py-12 sm:py-16 w-full">
+      <main className="flex-1 max-w-5xl mx-auto px-4 below-navbar pb-12 sm:pb-16 w-full">
         <nav className="text-sm text-slate-500 mb-6" aria-label={tA11y("breadcrumb")}>
           <Link href="/" className="hover:text-slate-700">
             {tCrumbs("home")}
