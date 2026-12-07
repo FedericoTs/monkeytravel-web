@@ -1,25 +1,25 @@
 ---
-title: 'Plantillas de itinerario de viaje en 2026: comparamos Google Sheets, Notion, Canva y Wanderlog'
+title: 'Plantillas de itinerario de viaje en 2027: comparamos Google Sheets, Notion, Canva y Wanderlog'
 slug: best-travel-itinerary-templates-2026
 description: >-
-  Las plantillas de itinerario gratuitas que merece la pena copiar, en qué es
-  bueno cada formato, qué añaden de verdad los niveles de pago y cuándo un
-  generador con AI supera a una plantilla vacía. Leído en las páginas de cada
-  empresa en septiembre de 2026.
+  Las plantillas de itinerario gratuitas que merece la pena copiar para viajar
+  en 2027, en qué es bueno cada formato, qué añaden de verdad los niveles de
+  pago y cuándo un generador con AI supera a una plantilla vacía. Precios y
+  recuentos revisados en las páginas de cada empresa en diciembre de 2026.
 author: Riccardo P.
 publishedAt: '2026-09-30'
-updatedAt: '2026-09-30'
+updatedAt: '2026-12-07'
 category: Trip Planning
 tags: ["planificación de viajes", "itinerario", "comparación", "tecnología de viajes"]
 image: /images/blog/plan-trip-with-ai.jpg
 imageAlt: Un portátil con un itinerario en hoja de cálculo junto a un plan día a día impreso y un móvil
 readingTime: 9
 seo:
-  title: 'Mejores plantillas de itinerario de viaje 2026: Sheets vs Notion vs Canva vs Wanderlog'
+  title: 'Plantilla de itinerario de viaje 2027: Sheets, Notion, Canva'
   description: >-
-    Plantillas de itinerario gratis comparadas: Google Sheets, Notion, Canva,
+    Plantillas de itinerario gratis para 2027: Google Sheets, Notion, Canva,
     Wanderlog, Excel y descargas de pago. Compartir, sin conexión, imprimir y
-    coste, y cuándo dejar que una AI rellene la plantilla por ti.
+    coste.
   keywords:
     - plantilla itinerario de viaje
     - plantilla de itinerario gratis
@@ -30,7 +30,7 @@ seo:
 schema: Article
 ---
 
-Una plantilla de itinerario es una tabla vacía con buenas intenciones. Que te ayude o no depende de dos cosas: de si su formato encaja con cómo vas a usar el plan de verdad cuando estés de viaje, y de si tienes el material para rellenarla. Esta guía compara las plantillas que más gente copia (Google Sheets, Notion, Canva, Wanderlog, Excel y las descargas de pago de los marketplaces) en las partes que importan una vez que empieza el viaje: si pueden editarla varias personas, si funciona sin conexión, si se puede imprimir y qué deja fuera lo «gratis». Cada dato sale de las páginas de la propia empresa, leídas en septiembre de 2026, con las fuentes al final.
+Una plantilla de itinerario es una tabla vacía con buenas intenciones. Que te ayude o no depende de dos cosas: de si su formato encaja con cómo vas a usar el plan de verdad cuando estés de viaje, y de si tienes el material para rellenarla. Esta guía compara las plantillas que más gente copia (Google Sheets, Notion, Canva, Wanderlog, Excel y las descargas de pago de los marketplaces) en las partes que importan una vez que empieza el viaje: si pueden editarla varias personas, si funciona sin conexión, si se puede imprimir y qué deja fuera lo «gratis». Cada dato sale de las páginas de la propia empresa, leídas en septiembre de 2026, con precios y recuentos de plantillas revisados en diciembre de 2026 y las fuentes al final.
 
 Un aviso previo: MonkeyTravel es nuestro producto y aparece en la última sección, donde la plantilla es la herramienta equivocada.
 
@@ -59,7 +59,7 @@ En lo que una hoja de cálculo es mala es justo en aquello de lo que está hecho
 
 ## Notion: una sola página, y un login para todos
 
-La galería de Notion lista **1,514 plantillas de viaje**, 1,002 de ellas planificadores de viaje, y las de las primeras páginas son gratis. Una gratuita típica, «Trip Planner: Itinerary, Budget & Packing List», reúne en una sola página un planificador de itinerario, un gestor de reservas, un control de presupuesto y gastos y una lista de equipaje, y se duplica en tu espacio de trabajo con un clic. El marketplace de Notion también vende plantillas de pago («selecciona Añadir si la plantilla es gratis, o Comprar»), así que lee la etiqueta antes de hacer clic.
+La galería de Notion lista **1982 plantillas de viaje**, 1137 de ellas planificadores de viaje (diciembre de 2026), y las de las primeras páginas son gratis. Una gratuita típica, «Trip Planner: Itinerary, Budget & Packing List», reúne en una sola página un planificador de itinerario, un gestor de reservas, un control de presupuesto y gastos y una lista de equipaje, y se duplica en tu espacio de trabajo con un clic. El marketplace de Notion también vende plantillas de pago («selecciona Añadir si la plantilla es gratis, o Comprar»), así que lee la etiqueta antes de hacer clic.
 
 Los límites están en el plan gratuito y en el modelo para compartir. Un espacio de trabajo gratuito admite 10 invitados, subidas de hasta 5 MB y siete días de historial de página, y para añadir cualquier plantilla tienes que haber iniciado sesión en escritorio o web. Las páginas se pueden publicar para «cualquiera en la web con el enlace» en modo lectura, pero quien quiera editar necesita una cuenta de Notion. El modo sin conexión funciona en las apps de escritorio y móvil, no en el navegador, y una base de datos solo muestra sus primeras 50 filas sin conexión. La exportación a PDF funciona página a página; exportar las subpáginas juntas es una función del plan Business.
 
@@ -67,7 +67,7 @@ Notion es la mejor plantilla para un viaje que vas a seguir editando durante sem
 
 ## Canva: el itinerario que enmarcarías
 
-La página de itinerarios de Canva lista **5,825 plantillas**, en forma de documentos, presentaciones, flyers y publicaciones de Instagram, y el nivel gratuito es de verdad. La pega está en la letra pequeña de los elementos: las fotos y los gráficos premium «tendrán marcas de agua en tu diseño hasta que se compren», así que descargar gratis una plantilla que los usa significa comprar una licencia, subir de plan o aceptar la marca de agua. Canva Pro cuesta 144 $ al año o 18 $ al mes para una persona.
+La página de itinerarios de Canva lista varios miles de plantillas (5825 cuando la consultamos en septiembre de 2026), en forma de documentos, presentaciones, flyers y publicaciones de Instagram, y el nivel gratuito es de verdad. La pega está en la letra pequeña de los elementos: las fotos y los gráficos premium «tendrán marcas de agua en tu diseño hasta que se compren», así que descargar gratis una plantilla que los usa significa comprar una licencia, subir de plan o aceptar la marca de agua. Canva Pro cuesta 144 $ al año o 18 $ al mes para una persona.
 
 La colaboración es la sorpresa: puedes «compartir un enlace que permite a cualquiera editar tu diseño, sin necesidad de iniciar sesión», aunque esos invitados no pueden imprimir, publicar ni descargar. No hay modo sin conexión. Canva es para el itinerario que imprimes para los abuelos o envías en PDF a un grupo; no es donde vas a cambiar una reserva de cena en el tren.
 
@@ -81,7 +81,7 @@ Si el plan debe vivir en un móvil y cambiar mientras viajas, Wanderlog es la m�
 
 El sitio de plantillas de Microsoft ahora aterriza en la página de Copilot, pero el catálogo de Excel sigue listando un libro gratuito **Family travel planner** que puedes «guardar, imprimir o compartir como PDF». Es una hoja de cálculo con las mismas virtudes y los mismos puntos ciegos que Sheets, menos lo de compartir sin fricción, a no ser que todo el mundo esté en Microsoft 365.
 
-Las plantillas de pago de marketplaces como Etsy son en su mayoría archivos de Canva o de Sheets con mejor tipografía: el día que miramos, los anuncios de la primera página iban de unos 1,49 $ a 15,39 $ en oferta, con precios de lista de hasta 38,30 $. Pagas por el diseño, no por otro tipo de herramienta, y conviene comprobar qué app necesita el archivo antes de comprar.
+Las plantillas de pago de marketplaces como Etsy son en su mayoría archivos de Canva o de Sheets con mejor tipografía: cuando miramos en septiembre de 2026, los anuncios de la primera página iban de unos 1,49 $ a 15,39 $ en oferta, con precios de lista de hasta 38,30 $; los precios del marketplace cambian a diario. Pagas por el diseño, no por otro tipo de herramienta, y conviene comprobar qué app necesita el archivo antes de comprar.
 
 ## El problema que una plantilla no puede resolver
 
@@ -99,7 +99,7 @@ Usa la plantilla para lo que se le da bien, el presupuesto y las reservas, y dej
 - **Un viaje familiar por carretera en Excel:** el Family travel planner es gratis; pon los tiempos de conducción en la primera columna.
 - **Tienes fechas y un destino y nada más:** genera primero, y luego elige una plantilla para las partes que hay que teclear.
 
-*¿Quieres ver más opciones? Nuestra [comparativa de los mejores planificadores de viajes con IA en 2026](/blog/best-ai-trip-planners-2026-compared) pone ocho herramientas lado a lado: precio, reservas, grupos e idiomas.*
+*¿Quieres ver más opciones? Nuestra [comparativa de los mejores planificadores de viajes con IA](/blog/best-ai-trip-planners-2026-compared) pone ocho herramientas lado a lado: precio, reservas, grupos e idiomas.*
 
 ## Preguntas frecuentes
 

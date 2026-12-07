@@ -1,25 +1,25 @@
 ---
-title: 'Modelli di itinerario di viaggio nel 2026: Google Sheets, Notion, Canva e Wanderlog a confronto'
+title: 'Modelli di itinerario di viaggio nel 2027: Google Sheets, Notion, Canva e Wanderlog a confronto'
 slug: best-travel-itinerary-templates-2026
 description: >-
-  I modelli di itinerario gratuiti che vale la pena copiare, in cosa è bravo
-  ciascun formato, cosa aggiungono davvero i piani a pagamento e quando un
-  generatore AI batte un modello vuoto. Tutto letto sulle pagine delle aziende
-  stesse a settembre 2026.
+  I modelli di itinerario gratuiti che vale la pena copiare per i viaggi del
+  2027, in cosa è bravo ciascun formato, cosa aggiungono davvero i piani a
+  pagamento e quando un generatore AI batte un modello vuoto. Prezzi e numeri
+  ricontrollati sulle pagine delle aziende stesse a dicembre 2026.
 author: Riccardo P.
 publishedAt: '2026-09-30'
-updatedAt: '2026-09-30'
+updatedAt: '2026-12-07'
 category: Trip Planning
 tags: ["pianificazione viaggi", "itinerario", "confronto", "tecnologia di viaggio"]
 image: /images/blog/plan-trip-with-ai.jpg
 imageAlt: Un laptop con un itinerario in un foglio di calcolo accanto a un programma giorno per giorno stampato e a uno smartphone
 readingTime: 9
 seo:
-  title: 'Migliori modelli di itinerario di viaggio 2026: Sheets vs Notion vs Canva vs Wanderlog'
+  title: 'Modelli di itinerario di viaggio 2027: Sheets, Notion, Canva'
   description: >-
-    Modelli di itinerario gratuiti a confronto: Google Sheets, Notion, Canva,
+    Modelli di itinerario gratuiti per il 2027: Google Sheets, Notion, Canva,
     Wanderlog, Excel e download a pagamento. Condivisione, offline, stampa e
-    costo, più quando lasciare che un'AI compili il modello per te.
+    costo.
   keywords:
     - modello itinerario di viaggio
     - template itinerario viaggio gratis
@@ -30,7 +30,7 @@ seo:
 schema: Article
 ---
 
-Un modello di itinerario è una tabella vuota con buone intenzioni. Che ti aiuti o no dipende da due cose: se il suo formato corrisponde a come userai davvero il piano una volta in viaggio, e se hai il materiale per riempirlo. Questa guida confronta i modelli che la gente copia di più (Google Sheets, Notion, Canva, Wanderlog, Excel e i download a pagamento sui marketplace) sugli aspetti che contano quando il viaggio comincia: se più persone possono modificarlo, se funziona offline, se si può stampare, e cosa lascia fuori la parola «gratis». Ogni dato viene dalle pagine dell'azienda stessa, lette a settembre 2026, con le fonti in fondo.
+Un modello di itinerario è una tabella vuota con buone intenzioni. Che ti aiuti o no dipende da due cose: se il suo formato corrisponde a come userai davvero il piano una volta in viaggio, e se hai il materiale per riempirlo. Questa guida confronta i modelli che la gente copia di più (Google Sheets, Notion, Canva, Wanderlog, Excel e i download a pagamento sui marketplace) sugli aspetti che contano quando il viaggio comincia: se più persone possono modificarlo, se funziona offline, se si può stampare, e cosa lascia fuori la parola «gratis». Ogni dato viene dalle pagine dell'azienda stessa, lette a settembre 2026, con prezzi e numero di modelli ricontrollati a dicembre 2026 e le fonti in fondo.
 
 Una precisazione: MonkeyTravel è il nostro prodotto e compare nell'ultima sezione, quella in cui il modello è lo strumento sbagliato.
 
@@ -59,7 +59,7 @@ Quello in cui un foglio di calcolo è debole è proprio la materia di cui è fat
 
 ## Notion: una sola pagina, e un login per tutti
 
-La galleria di Notion elenca **1.514 modelli di viaggio**, 1.002 dei quali sono pianificatori di viaggio, e quelli nelle prime pagine sono gratuiti. Un tipico modello gratuito, «Trip Planner: Itinerary, Budget & Packing List», riunisce su una sola pagina un pianificatore di itinerario, un gestore delle prenotazioni, un tracker di budget e spese e una checklist per la valigia, e si duplica nel tuo workspace con un clic. Il marketplace di Notion vende anche modelli a pagamento («seleziona Aggiungi se il modello è gratuito, oppure Acquista»), quindi leggi l'etichetta prima di cliccare.
+La galleria di Notion elenca **1.982 modelli di viaggio**, 1.137 dei quali sono pianificatori di viaggio (dicembre 2026), e quelli nelle prime pagine sono gratuiti. Un tipico modello gratuito, «Trip Planner: Itinerary, Budget & Packing List», riunisce su una sola pagina un pianificatore di itinerario, un gestore delle prenotazioni, un tracker di budget e spese e una checklist per la valigia, e si duplica nel tuo workspace con un clic. Il marketplace di Notion vende anche modelli a pagamento («seleziona Aggiungi se il modello è gratuito, oppure Acquista»), quindi leggi l'etichetta prima di cliccare.
 
 I limiti stanno nel piano gratuito e nel modo in cui funziona la condivisione. Un workspace gratuito consente 10 ospiti, caricamenti fino a 5 MB e sette giorni di cronologia delle pagine, e per aggiungere qualsiasi modello devi aver fatto l'accesso da desktop o dal web. Le pagine si possono pubblicare per «chiunque sul web abbia il link» in sola lettura, ma chi vuole modificare ha bisogno di un account Notion. L'offline funziona nelle app desktop e mobile, non nel browser, e offline un database mostra solo le sue prime 50 righe. L'esportazione in PDF funziona pagina per pagina; esportare le sottopagine insieme è una funzione del piano Business.
 
@@ -67,7 +67,7 @@ Notion è il modello migliore per un viaggio che continuerai a modificare per se
 
 ## Canva: l'itinerario da incorniciare
 
-La pagina degli itinerari di Canva elenca **5.825 modelli**, in forma di documenti, presentazioni, volantini e post per Instagram, e il livello gratuito è vero. L'inghippo sta nelle righe in piccolo sugli elementi: le foto e le grafiche premium «avranno una filigrana sul tuo design finché non vengono acquistate», quindi scaricare gratis un modello che le usa significa comprare una licenza, passare a un piano superiore o accettare la filigrana. Canva Pro costa 144 $ all'anno o 18 $ al mese per una persona.
+La pagina degli itinerari di Canva elenca diverse migliaia di modelli (5.825 quando l'abbiamo letta a settembre 2026), in forma di documenti, presentazioni, volantini e post per Instagram, e il livello gratuito è vero. L'inghippo sta nelle righe in piccolo sugli elementi: le foto e le grafiche premium «avranno una filigrana sul tuo design finché non vengono acquistate», quindi scaricare gratis un modello che le usa significa comprare una licenza, passare a un piano superiore o accettare la filigrana. Canva Pro costa 144 $ all'anno o 18 $ al mese per una persona.
 
 La sorpresa è la collaborazione: puoi «condividere un link che permette a chiunque di modificare il tuo design, senza bisogno di accedere», anche se quegli ospiti non possono stampare, pubblicare o scaricare. Non esiste una modalità offline. Canva è per l'itinerario che stampi per i nonni o mandi in PDF a un gruppo; non è il posto dove cambierai una prenotazione per la cena mentre sei in treno.
 
@@ -81,7 +81,7 @@ Se il piano deve vivere su un telefono e cambiare mentre viaggi, Wanderlog è il
 
 Il sito dei modelli di Microsoft ora atterra sulla pagina di Copilot, ma il catalogo di Excel elenca ancora una cartella di lavoro gratuita, il **Family travel planner**, che puoi «salvare, stampare o condividere come PDF». È un foglio di calcolo con gli stessi punti di forza e gli stessi punti ciechi di Sheets, tranne la condivisione senza attriti, a meno che non siano tutti su Microsoft 365.
 
-I modelli a pagamento sui marketplace come Etsy sono per lo più file Canva o Sheets con una tipografia più curata: il giorno in cui abbiamo guardato, le inserzioni in prima pagina andavano da circa 1,49 $ a 15,39 $ in offerta, con prezzi di listino fino a 38,30 $. Paghi il design, non un tipo di strumento diverso, e prima di comprare dovresti controllare di quale app ha bisogno il file.
+I modelli a pagamento sui marketplace come Etsy sono per lo più file Canva o Sheets con una tipografia più curata: quando abbiamo guardato a settembre 2026, le inserzioni in prima pagina andavano da circa 1,49 $ a 15,39 $ in offerta, con prezzi di listino fino a 38,30 $; i prezzi sui marketplace cambiano ogni giorno. Paghi il design, non un tipo di strumento diverso, e prima di comprare dovresti controllare di quale app ha bisogno il file.
 
 ## Il problema che un modello non può risolvere
 
@@ -99,7 +99,7 @@ Usa il modello per ciò in cui è bravo, il budget e le prenotazioni, e lascia c
 - **Un viaggio in auto con la famiglia in Excel:** il Family travel planner è gratuito; metti i tempi di guida nella prima colonna.
 - **Hai le date e una destinazione e nient'altro:** genera prima, poi scegli un modello per le parti che vanno scritte a mano.
 
-*Vuoi vedere altre opzioni? Il nostro [confronto tra i migliori pianificatori di viaggio AI del 2026](/blog/best-ai-trip-planners-2026-compared) mette otto strumenti a confronto su prezzo, prenotazioni, gruppi e lingue.*
+*Vuoi vedere altre opzioni? Il nostro [confronto tra i migliori pianificatori di viaggio AI](/blog/best-ai-trip-planners-2026-compared) mette otto strumenti a confronto su prezzo, prenotazioni, gruppi e lingue.*
 
 ## Domande frequenti
 

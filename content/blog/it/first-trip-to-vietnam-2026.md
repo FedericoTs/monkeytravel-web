@@ -1,45 +1,42 @@
 ---
-title: 'First Trip to Vietnam: The Complete 10-Day Guide for 2026'
+title: 'Primo Viaggio in Vietnam: La Guida Completa di 10 Giorni per il 2027'
 slug: first-trip-to-vietnam-2026
 description: >-
-  Everything you need to plan your first trip to Vietnam in 2026 — visa, costs,
-  a day-by-day 10-day itinerary from Hanoi to the Mekong Delta, and what nobody
-  tells you before you go.
+  Tutto quello che serve per organizzare il tuo primo viaggio in Vietnam nel 2027:
+  visto, costi, un itinerario di 10 giorni giorno per giorno da Hanoi al Delta del
+  Mekong e quello che nessuno ti dice prima di partire.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-03-25'
+updatedAt: '2026-12-07'
 category: Destination Guides
 tags: ["primo viaggio", "asia", "itinerario", "viaggi economici"]
 image: /images/blog/first-trip-to-vietnam-2026.jpg
 imageAlt: 'La Baia di Ha Long all''alba con una tradizionale giunca, Vietnam'
 readingTime: 12
 seo:
-  title: >-
-    Primo Viaggio in Vietnam 2026: Itinerario Completo di 10 Giorni |
-    MonkeyTravel
+  title: 'Primo Viaggio in Vietnam 2027: Itinerario di 10 Giorni'
   description: >-
-    Pianifichi il tuo primo viaggio in Vietnam? La guida onesta: visto, costi
-    reali (30-150 €/giorno), itinerario di 10 giorni e gli errori più comuni.
-    Aggiornata marzo 2026.
+    Il tuo primo viaggio in Vietnam nel 2027: visto, costi reali (30-150
+    €/giorno), itinerario di 10 giorni e gli errori più comuni.
   keywords:
     - primo viaggio vietnam
     - itinerario vietnam 10 giorni
-    - guida vietnam 2026
+    - guida vietnam 2027
     - vietnam budget
     - consigli viaggio vietnam
     - cosa vedere vietnam
 schema: Article
 ---
 
-# Primo Viaggio in Vietnam: La Guida Completa di 10 Giorni per il 2026
+# Primo Viaggio in Vietnam: La Guida Completa di 10 Giorni per il 2027
 
-Il Vietnam è una delle destinazioni più cercate al mondo in vista del 2026 — e c'è una ragione che la maggior parte degli articoli di viaggio non dice esplicitamente: è uno dei pochi posti rimasti dove i soldi rendono in modo straordinario, il cibo è di livello mondiale a prezzi da bancarella, e un itinerario di 10 giorni si può fare davvero bene senza tagliare angoli.
+Il Vietnam è un'ottima scelta per un primo viaggio nel 2027 — e c'è una ragione che la maggior parte degli articoli di viaggio non dice esplicitamente: è uno dei pochi posti rimasti dove i soldi rendono in modo straordinario, il cibo è di livello mondiale a prezzi da bancarella, e un itinerario di 10 giorni si può fare davvero bene senza tagliare angoli.
 
 Questa guida copre i 1.750 km da Hanoi nel nord fino al Delta del Mekong nel sud. Giorno per giorno, prezzo per prezzo, senza riempitivo.
 
 ## Il Visto Elettronico per il Vietnam: Niente Complicazioni
 
-La maggior parte delle nazionalità può ottenere un visto elettronico per il Vietnam online. Costa 25 $ (circa 23 €), è valido 90 giorni con ingresso singolo (disponibile anche l'ingresso multiplo), e il processo richiede 3 giorni lavorativi.
+La maggior parte delle nazionalità può ottenere un visto elettronico per il Vietnam online. Costa 25 $ (circa 23 €) con ingresso singolo o 50 $ con ingresso multiplo, è valido fino a 90 giorni, e il processo richiede 3 giorni lavorativi.
 
 **Portale ufficiale:** [evisa.xuatnhapcanh.gov.vn](https://evisa.xuatnhapcanh.gov.vn) — ignora i siti di terze parti che chiedono 50 € per lo stesso documento.
 
@@ -51,7 +48,7 @@ La maggior parte delle nazionalità può ottenere un visto elettronico per il Vi
 
 Il visto all'arrivo è tecnicamente ancora disponibile, ma il visto elettronico è più economico e veloce. Usa il visto elettronico.
 
-## Quanto Costa Davvero il Vietnam nel 2026
+## Quanto Costa Davvero il Vietnam
 
 Il Vietnam è la destinazione con il miglior rapporto qualità-prezzo del Sud-Est Asiatico. Ecco cosa si spende concretamente:
 
@@ -85,7 +82,7 @@ Il Vietnam è un paese lungo e il clima non si comporta in modo uniforme. Non es
 - Meglio: novembre-aprile (stagione secca)
 - Stagione delle piogge (maggio-ottobre): acquazzoni pomeridiani che passano in un'ora — gestibile, e i prezzi calano sensibilmente
 
-**Per un viaggio da nord a sud come questo itinerario:** novembre-marzo cade nella stagione secca in tutte e tre le zone. Marzo 2026 è quasi ideale.
+**Per un viaggio da nord a sud come questo itinerario:** novembre-marzo cade nella stagione secca in tutte e tre le zone. Marzo 2027 è quasi ideale. Una data da tenere presente: il Tet (Capodanno lunare) cade il 6 febbraio 2027, con festività dal 5 al 10 febbraio; i trasporti vanno esauriti e molti negozi e ristoranti a gestione familiare chiudono per diversi giorni.
 
 ## Prime Ore in Vietnam: SIM e Contanti
 
@@ -247,7 +244,7 @@ Digli che vuoi 10 giorni in Vietnam. Ottieni un piano funzionante in meno di un 
 
 ### Ho bisogno del visto per il Vietnam?
 
-La maggior parte delle nazionalità può ottenere un visto elettronico online per 25 $ (circa 23 €). È valido 90 giorni con ingresso singolo (disponibile anche l'ingresso multiplo). Fai domanda sul portale ufficiale: evisa.xuatnhapcanh.gov.vn. Il processo richiede 3 giorni lavorativi — fai richiesta con almeno 5 giorni di anticipo. Alcune nazionalità (Corea del Sud, Giappone e poche altre) hanno accordi di esenzione dal visto per soggiorni inferiori a 15-45 giorni.
+La maggior parte delle nazionalità può ottenere un visto elettronico online per 25 $ (circa 23 €) con ingresso singolo o 50 $ con ingresso multiplo, valido fino a 90 giorni. Fai domanda sul portale ufficiale: evisa.xuatnhapcanh.gov.vn. Il processo richiede 3 giorni lavorativi — fai richiesta con almeno 5 giorni di anticipo. I cittadini di 24 paesi, tra cui Italia, Regno Unito, Germania, Francia, Spagna, Paesi Bassi, Svizzera, Giappone e Corea del Sud, possono restare fino a 45 giorni senza visto grazie alle esenzioni unilaterali del Vietnam, valide fino a marzo 2028 per il primo gruppo di 12 e fino ad agosto 2028 per il secondo; i paesi vicini dell'ASEAN hanno accordi propri, più brevi. Verifica se il tuo paese è incluso prima di fare domanda.
 
 ### Quanto costa un viaggio di 10 giorni in Vietnam?
 
@@ -267,4 +264,4 @@ Sì, con un minimo di giudizio. Cerca bancarelle con alta rotazione (locali che 
 
 ---
 
-*Fonti: [Vietnam National Administration of Tourism](https://vietnam.travel/), [Portale Ufficiale Visto Elettronico Vietnam](https://evisa.xuatnhapcanh.gov.vn/), [Lonely Planet Vietnam](https://www.lonelyplanet.com/vietnam), [UNESCO Ha Long Bay](https://whc.unesco.org/en/list/672), [Nomadic Matt Vietnam Travel Costs](https://www.nomadicmatt.com/travel-guides/vietnam-travel-tips/), [TripAdvisor Ha Long Bay Cruises](https://www.tripadvisor.com/Attractions-g293924-Activities-c55-Ha_Long_Bay_Quang_Ninh_Province.html)*
+*Fonti: [Vietnam National Administration of Tourism](https://vietnam.travel/), [Portale Ufficiale Visto Elettronico Vietnam](https://evisa.xuatnhapcanh.gov.vn/), [Lonely Planet Vietnam](https://www.lonelyplanet.com/vietnam), [Governo del Vietnam: esenzione dal visto per 24 paesi](https://en.baochinhphu.vn/viet-nam-waives-visas-for-citizens-of-24-countries-from-mid-august-111250815144715035.htm), [UNESCO Ha Long Bay](https://whc.unesco.org/en/list/672), [Nomadic Matt Vietnam Travel Costs](https://www.nomadicmatt.com/travel-guides/vietnam-travel-tips/), [TripAdvisor Ha Long Bay Cruises](https://www.tripadvisor.com/Attractions-g293924-Activities-c55-Ha_Long_Bay_Quang_Ninh_Province.html)*

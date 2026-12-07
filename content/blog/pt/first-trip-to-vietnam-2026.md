@@ -1,13 +1,13 @@
 ---
-title: 'Primeira Viagem ao Vietnã: O Guia Completo de 10 Dias para 2026'
+title: 'Primeira Viagem ao Vietnã: O Guia Completo de 10 Dias para 2027'
 slug: first-trip-to-vietnam-2026
 description: >-
-  Tudo o que você precisa para planejar sua primeira viagem ao Vietnã em 2026 —
+  Tudo o que você precisa para planejar sua primeira viagem ao Vietnã em 2027 —
   visto, custos, um roteiro de 10 dias dia a dia de Hanói ao Delta do Mekong, e o
   que ninguém te conta antes de ir.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-03-25'
+updatedAt: '2026-12-07'
 category: "Destination Guides"
 tags: ["primeira viagem", "ásia", "roteiro", "viagem econômica"]
 image: /images/blog/first-trip-to-vietnam-2026.jpg
@@ -15,30 +15,29 @@ imageAlt: 'Formações de calcário da Baía de Ha Long ao nascer do sol com bar
 readingTime: 12
 seo:
   # GSC: tradução pt-BR — versão brasileira do guia de viagem ao Vietnã
-  title: 'Primeira Viagem ao Vietnã 2026: Roteiro Completo de 10 Dias e Guia | MonkeyTravel'
+  title: 'Primeira Viagem ao Vietnã 2027: Roteiro de 10 Dias'
   description: >-
-    Planejando sua primeira viagem ao Vietnã? Aqui está o guia honesto — regras
-    de visto, custos diários reais ($30-150), um roteiro de 10 dias e os erros
-    que os iniciantes cometem. Atualizado em março de 2026.
+    Sua primeira viagem ao Vietnã em 2027: regras de visto, custos diários
+    reais ($30-150), um roteiro de 10 dias e os erros dos iniciantes.
   keywords:
     - primeira viagem ao vietna
     - roteiro vietna 10 dias
-    - guia de viagem vietna 2026
+    - guia de viagem vietna 2027
     - vietna para iniciantes
     - dicas de viagem vietna
     - viagem economica vietna
 schema: Article
 ---
 
-# Primeira Viagem ao Vietnã: O Guia Completo de 10 Dias para 2026
+# Primeira Viagem ao Vietnã: O Guia Completo de 10 Dias para 2027
 
-O Vietnã é um dos destinos mais pesquisados do mundo a caminho de 2026 — e por uma razão que a maioria dos artigos de viagem não diz diretamente: é um dos poucos lugares que restam onde o seu dinheiro rende de forma absurda, a comida é de nível mundial a preços de barraca de rua, e um roteiro de 10 dias pode realmente ser feito direito, sem cortar caminho.
+O Vietnã é uma ótima escolha para uma primeira viagem em 2027 — e por uma razão que a maioria dos artigos de viagem não diz diretamente: é um dos poucos lugares que restam onde o seu dinheiro rende de forma absurda, a comida é de nível mundial a preços de barraca de rua, e um roteiro de 10 dias pode realmente ser feito direito, sem cortar caminho.
 
 Este guia cobre o trecho de 1.750 km que vai de Hanói, no norte, até o Delta do Mekong, no sul. Dia a dia, preço a preço, sem enrolação.
 
 ## O E-Visa do Vietnã: Não Complique
 
-A maioria das nacionalidades consegue obter o e-visa do Vietnã online. Custa $25, é válido por 90 dias para entrada única (entrada múltipla também já está disponível) e leva 3 dias úteis para ser processado.
+A maioria das nacionalidades consegue obter o e-visa do Vietnã online. Custa $25 para entrada única ou $50 para entrada múltipla, vale por até 90 dias e leva 3 dias úteis para ser processado.
 
 **Acesse:** [evisa.xuatnhapcanh.gov.vn](https://evisa.xuatnhapcanh.gov.vn) — esse é o portal oficial do governo. Ignore os sites de terceiros que cobram $50 ou mais pelo mesmo documento.
 
@@ -50,7 +49,7 @@ A maioria das nacionalidades consegue obter o e-visa do Vietnã online. Custa $2
 
 O visto na chegada (visa-on-arrival) ainda está tecnicamente disponível, mas o e-visa é mais barato e mais rápido. Use o e-visa.
 
-## Quanto o Vietnã Realmente Custa em 2026
+## Quanto o Vietnã Realmente Custa
 
 O Vietnã é o destino com melhor custo-benefício do Sudeste Asiático. Veja como é o gasto real:
 
@@ -84,7 +83,7 @@ O Vietnã é um país comprido e o clima não se comporta de maneira uniforme. N
 - Melhor: novembro a abril (estação seca)
 - Estação chuvosa (maio-outubro): pancadas de chuva à tarde que passam em uma hora — gerenciável, e os preços caem bastante
 
-**Para uma viagem de norte a sul como este roteiro:** de novembro a março você pega a estação seca nas três zonas. Março de 2026 é quase ideal.
+**Para uma viagem de norte a sul como este roteiro:** de novembro a março você pega a estação seca nas três zonas. Março de 2027 é quase ideal. Uma data para planejar: o Tet (Ano-Novo Lunar) cai em 6 de fevereiro de 2027, com feriados de 5 a 10 de fevereiro; o transporte esgota e muitas lojas e restaurantes familiares fecham por vários dias.
 
 ## Primeiras Horas no Vietnã: Chip de Celular e Dinheiro
 
@@ -267,7 +266,7 @@ Diga a ele que você quer 10 dias no Vietnã. Receba um plano pronto em menos de
 
 ### Preciso de visto para o Vietnã?
 
-A maioria das nacionalidades consegue obter o e-visa do Vietnã online por $25. Ele é válido por 90 dias e cobre uma entrada única (a entrada múltipla também está disponível). Faça a solicitação no portal oficial do governo: evisa.xuatnhapcanh.gov.vn. O processamento leva 3 dias úteis — faça a solicitação pelo menos 5 dias antes da viagem. Alguns países (Coreia do Sul, Japão e alguns outros) têm acordos de isenção de visto com o Vietnã para estadias de menos de 15-45 dias; verifique se o seu se qualifica.
+A maioria das nacionalidades consegue obter o e-visa do Vietnã online por $25 (entrada única) ou $50 (entrada múltipla), válido por até 90 dias. Faça a solicitação no portal oficial do governo: evisa.xuatnhapcanh.gov.vn. O processamento leva 3 dias úteis — faça a solicitação pelo menos 5 dias antes da viagem. Cidadãos de 24 países, entre eles Reino Unido, Alemanha, França, Itália, Espanha, Holanda, Suíça, Japão e Coreia do Sul, podem ficar até 45 dias sem visto pelas isenções unilaterais do Vietnã, válidas até março de 2028 para o primeiro grupo de 12 e agosto de 2028 para o segundo; os vizinhos da ASEAN têm acordos próprios, mais curtos. O Brasil não está entre esses 24 países; verifique a regra para o seu passaporte antes de viajar.
 
 ### Quanto custa uma viagem de 10 dias ao Vietnã?
 
@@ -287,4 +286,4 @@ Sim, com bom senso básico. Procure barracas com alto giro (locais comendo ali, 
 
 ---
 
-*Fontes: [Vietnam National Administration of Tourism](https://vietnam.travel/), [Portal Oficial do E-Visa do Vietnã](https://evisa.xuatnhapcanh.gov.vn/), [Lonely Planet Vietnam](https://www.lonelyplanet.com/vietnam), [UNESCO Ha Long Bay](https://whc.unesco.org/en/list/672), [Nomadic Matt Vietnam Travel Costs](https://www.nomadicmatt.com/travel-guides/vietnam-travel-tips/), [TripAdvisor Ha Long Bay Cruises](https://www.tripadvisor.com/Attractions-g293924-Activities-c55-Ha_Long_Bay_Quang_Ninh_Province.html)*
+*Fontes: [Vietnam National Administration of Tourism](https://vietnam.travel/), [Portal Oficial do E-Visa do Vietnã](https://evisa.xuatnhapcanh.gov.vn/), [Lonely Planet Vietnam](https://www.lonelyplanet.com/vietnam), [Governo do Vietnã: isenção de visto para 24 países](https://en.baochinhphu.vn/viet-nam-waives-visas-for-citizens-of-24-countries-from-mid-august-111250815144715035.htm), [UNESCO Ha Long Bay](https://whc.unesco.org/en/list/672), [Nomadic Matt Vietnam Travel Costs](https://www.nomadicmatt.com/travel-guides/vietnam-travel-tips/), [TripAdvisor Ha Long Bay Cruises](https://www.tripadvisor.com/Attractions-g293924-Activities-c55-Ha_Long_Bay_Quang_Ninh_Province.html)*
