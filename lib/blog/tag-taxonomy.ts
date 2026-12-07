@@ -148,6 +148,7 @@ export const POSTS: Record<string, { c: string[]; d?: string[] }> = {
   "wanderlog-alternative-2026":            { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
   "roadtrippers-alternative":              { c: ["comparison", "review", "trip-planning", "multi-city-trip", "travel-technology"] },
   "tripit-alternative":                    { c: ["comparison", "review", "trip-planning", "itinerary", "travel-technology"] },
+  "tripsy-alternative":                    { c: ["comparison", "review", "trip-planning", "itinerary", "travel-technology"] },
   "polarsteps-alternatives":               { c: ["comparison", "review", "trip-planning", "multi-city-trip", "travel-technology"] },
   "best-group-trip-planner-apps":          { c: ["group-travel", "comparison", "review", "trip-planning", "travel-technology"] },
   "ai-trip-planners-without-signup-2026":  { c: ["ai-trip-planner", "review", "comparison", "travel-technology"] },
