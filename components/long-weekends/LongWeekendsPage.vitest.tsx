@@ -44,6 +44,9 @@ describe("the long-weekend pages", () => {
     expect(longWeekendsMetadata("long-weekends-2027").alternates).toEqual({ canonical: "https://monkeytravel.app/long-weekends-2027" });
     expect(longWeekendsMetadata("pontes-2027").openGraph).toMatchObject({ locale: "pt_PT", url: "https://monkeytravel.app/pt/pontes-2027" });
     expect(longWeekendsMetadata("feriados-prolongados-2027").openGraph).toMatchObject({ locale: "pt_BR" });
+    expect(longWeekendsMetadata("puentes-2027-mexico").alternates).toEqual({ canonical: "https://monkeytravel.app/es/puentes-2027-mexico" });
+    expect(longWeekendsMetadata("feriados-2027-argentina").openGraph).toMatchObject({ locale: "es_AR", url: "https://monkeytravel.app/es/feriados-2027-argentina" });
+    expect(longWeekendsMetadata("festivos-2027-colombia").openGraph).toMatchObject({ locale: "es_CO" });
     for (const slug of LONG_WEEKEND_SLUGS) {
       const meta = longWeekendsMetadata(slug);
       expect(meta.title).toEqual({ absolute: COPY[slug].title });
@@ -61,6 +64,12 @@ describe("the long-weekend pages", () => {
     expect(introCounts("long-weekends-2027")).toEqual({ holidays: 11, onWorkdays: 11 });
     // gov.uk's eight for England and Wales: Christmas and Boxing Day count once, their substitute days giving the weekdays.
     expect(introCounts("bank-holidays-2027")).toEqual({ holidays: 8, onWorkdays: 8 });
+    // Mexico's rest days by law, election Sunday included; Holy Week and the Day of the Dead aren't among them.
+    expect(introCounts("puentes-2027-mexico")).toEqual({ holidays: 8, onWorkdays: 5 });
+    // Argentina's feriados, Carnival's two days counted apart; Holy Thursday is a día no laborable.
+    expect(introCounts("feriados-2027-argentina")).toEqual({ holidays: 16, onWorkdays: 12 });
+    expect(introCounts("festivos-2027-colombia")).toEqual({ holidays: 19, onWorkdays: 16 });
+    expect(COPY["feriados-2027-argentina"].intro(16, 12)).toMatch(/^En 2027 la Argentina tiene 16 feriados nacionales y 12 caen en día hábil\./);
   });
 
   it("say so when every holiday gives a weekday off", () => {
@@ -85,6 +94,27 @@ describe("the long-weekend pages", () => {
       expect(tool?.props).toEqual({ slug: "ponti-2027" });
       expect(all.findIndex((el) => el.type === LongWeekendsExplorer)).toBeGreaterThan(all.indexOf(h1!));
     }
+  });
+
+  it("links the other countries' pages in the same language, by country, at their own addresses", async () => {
+    const links = async (slug: Parameters<typeof LongWeekendsPage>[0]["slug"], locale: string) => {
+      const all = elements(await LongWeekendsPage({ slug, locale }));
+      const line = all.find((el) => el.type === "p" && text(el).startsWith(`${COPY[slug].otherPlaces}: `));
+      const anchors = line ? elements((line.props as { children?: unknown }).children).filter((el) => el.type === "a") : [];
+      return { line: line ? text(line) : null, hrefs: anchors.map((a) => (a.props as { href: string }).href) };
+    };
+    // Spain's page is where a reader from Mexico, Argentina or Colombia lands on "puentes 2027".
+    expect(await links("puentes-2027", "es")).toEqual({
+      line: "En otros países: México, Argentina y Colombia.",
+      hrefs: ["/es/puentes-2027-mexico", "/es/feriados-2027-argentina", "/es/festivos-2027-colombia"],
+    });
+    // Whatever language the visitor's address carries, the links go to the pages' own addresses.
+    expect((await links("festivos-2027-colombia", "en")).hrefs).toEqual(["/es/puentes-2027", "/es/puentes-2027-mexico", "/es/feriados-2027-argentina"]);
+    expect(await links("feriados-prolongados-2027", "pt")).toEqual({ line: "Em outros países: Portugal.", hrefs: ["/pt/pontes-2027"] });
+    expect(await links("long-weekends-2027", "en")).toEqual({ line: "In other countries: United Kingdom.", hrefs: ["/bank-holidays-2027"] });
+    // Italy's is the one Italian page: no line at all.
+    const italy = elements(await LongWeekendsPage({ slug: "ponti-2027", locale: "it" }));
+    expect(italy.some((el) => el.type === "p" && text(el).startsWith(COPY["ponti-2027"].otherPlaces))).toBe(false);
   });
 
   it("has a route for every page, each naming its own page", () => {
