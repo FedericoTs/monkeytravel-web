@@ -182,7 +182,7 @@ Con la Semana Santa en marzo, abril empieza en temporada media; la presión se c
 - 13–18 de abril: Feria de Sevilla (prevista), tras el alumbrado en la noche del lunes 12 de abril. Sábado 17 de abril: desfile del Bloemencorso.
 - 22–25 de abril y 29 de abril–2 de mayo: New Orleans Jazz Fest.
 - 26 de abril–1 de mayo: Semana Santa griega. Martes 27 de abril: Día del Rey.
-- Jueves 29 de abril: empieza la Golden Week en Japón (hasta el 5 de mayo).
+- Jueves 29 de abril: empieza la [Golden Week](/blog/golden-week) en Japón (hasta el 5 de mayo).
 
 **Evita en abril:** Kenia y Tanzania en las lluvias largas, las llanuras del norte de la India cerca de 40 °C a final de mes, y Japón desde el 29 de abril si no reservaste hace mucho.
 
