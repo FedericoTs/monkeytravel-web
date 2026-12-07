@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { leftOutUnnamed, planRoute, readRoute, routeEndDate, routeLabel, routeRows } from "./route";
+import { leftOutUnnamed, orderTold, planRoute, readRoute, routeEndDate, routeLabel, routeRows } from "./route";
 
 const stop = (name: string, days: number, country = "Portugal") => ({ name, country, days });
 
@@ -133,5 +133,47 @@ describe("leftOutUnnamed: a city a new route drops that the traveller never name
 
   it("names a city left out twice once", () => {
     expect(leftOutUnnamed([{ name: "Lisboa" }, { name: "Porto" }, { name: "Lisboa" }], [{ name: "Porto" }, { name: "Faro" }], "Faro at the end")).toEqual(["Lisboa"]);
+  });
+});
+
+describe("orderTold: the plan's cities in the order a message gives them", () => {
+  // Innsbruck, then Vienna, then Salzburg.
+  const now = [{ name: "Innsbruck", days: 2 }, { name: "Vienna", days: 2 }, { name: "Salzburg", days: 1 }];
+  const viena = [{ name: "Innsbruck", days: 2 }, { name: "Viena", days: 3 }];
+
+  it("reads the cities in the message's order when it orders them otherwise than the plan", () => {
+    expect(orderTold("We land in Vienna on 16 December, Salzburg on the 18th and Innsbruck on the 20th", now)).toEqual(["Vienna", "Salzburg", "Innsbruck"]);
+    expect(orderTold("Salzburg first, then Innsbruck", now)).toEqual(["Salzburg", "Innsbruck"]);
+    expect(orderTold("Can we reverse the order: Salzburg, Vienna, Innsbruck", now)).toEqual(["Salzburg", "Vienna", "Innsbruck"]);
+  });
+
+  it("reads the order in Spanish, Italian and Portuguese, by its words or its dates", () => {
+    expect(orderTold("Primero Viena y luego Innsbruck", viena)).toEqual(["Viena", "Innsbruck"]);
+    expect(orderTold("Prima Vienna, poi Innsbruck", now)).toEqual(["Vienna", "Innsbruck"]);
+    expect(orderTold("Chegamos em Viena e depois vamos para Innsbruck", viena)).toEqual(["Viena", "Innsbruck"]);
+    expect(orderTold("Vienna il 16 dicembre, Innsbruck il 19", now)).toEqual(["Vienna", "Innsbruck"]);
+    expect(orderTold("Salzburg on day 1, Vienna on day 3", now)).toEqual(["Salzburg", "Vienna"]);
+    expect(orderTold("Salzburg on the 16th, Vienna on the 18th", now)).toEqual(["Salzburg", "Vienna"]);
+  });
+
+  it("reads none when the message keeps the plan's order", () => {
+    expect(orderTold("Innsbruck first, then Vienna", now)).toEqual([]);
+    expect(orderTold("After Vienna we go on to Salzburg", now)).toEqual([]);
+  });
+
+  it("reads none for a message that compares them, names one, or doesn't order them", () => {
+    expect(orderTold("Salzburg or Vienna for the first evening?", now)).toEqual([]);
+    expect(orderTold("Which is nicer, Salzburg and Innsbruck?", now)).toEqual([]);
+    expect(orderTold("We may like Salzburg more than Innsbruck", now)).toEqual([]);
+    expect(orderTold("Then add the opera in Vienna", now)).toEqual([]);
+    expect(orderTold("A day trip from Salzburg to Vienna after lunch?", now)).toEqual([]);
+  });
+
+  it("matches whole names whatever the case or the accents, each city once", () => {
+    const back = [{ name: "Lisboa", days: 3 }, { name: "Porto", days: 2 }, { name: "Lisboa", days: 2 }];
+    expect(orderTold("porto first, then LISBOA", back)).toEqual(["Porto", "Lisboa"]);
+    expect(orderTold("Start in Zürich, then Bern", [{ name: "Bern" }, { name: "Zurich" }])).toEqual(["Zurich", "Bern"]);
+    // "Bath" is not named by "Bathurst".
+    expect(orderTold("Bathurst first, then London", [{ name: "London" }, { name: "Bath" }])).toEqual([]);
   });
 });
