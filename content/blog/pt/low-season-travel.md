@@ -4,7 +4,7 @@ slug: "low-season-travel"
 description: "Quando é a baixa temporada em 2027? A Espanha mês a mês com os preços e a ocupação hoteleira do INE no litoral, nas ilhas, nas cidades e nas montanhas, os feriados e férias escolares de 2027 que a interrompem, quanto se economiza de verdade e a baixa temporada em sete destinos no exterior."
 author: "Emanuela P."
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "viagem econômica", "meia-estação", "planejamento de viagem"]
 image: "/images/blog/low-season-travel.jpg"
@@ -146,7 +146,7 @@ A baixa temporada para nos feriados prolongados, nas férias escolares e nas gra
 | 27 de fevereiro–1º de março | Feriado prolongado (segunda-feira, 1º de março) | Andaluzia, Baleares |
 | 15–19 de março | [Fallas](/blog/fallas-and-feria-de-abril); San José na sexta-feira, 19 | Valência; San José também é feriado na Galícia, em Madri, em Múrcia e em Navarra |
 | 19 de março–5 de abril | Semana Santa e Páscoa (21–28 de março) e férias escolares de Páscoa | Em toda a Espanha; sem aulas de 19 a 29 de março em Madri, de 20 a 29 de março na Catalunha e de 25 de março a 5 de abril na Comunidade Valenciana |
-| Semana de 14 de abril | Feria de Sevilha (prevista) | Sevilha |
+| Semana de 14 de abril | Feria de Sevilha | Sevilha |
 | 23–25 de abril | Feriado prolongado (sexta-feira, 23 de abril) | Aragão, Castela e Leão |
 | 15–17 de maio | Feriado prolongado (segunda-feira, 17 de maio) | Galícia |
 | 27 e 31 de maio | Corpus Christi (quinta-feira, 27) e Dia de Castela-Mancha (segunda-feira, 31) | Castela-Mancha |
