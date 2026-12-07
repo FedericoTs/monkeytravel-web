@@ -29,7 +29,7 @@ import { withClosingNotes, withKnownClosings, type OpenHours } from "@/lib/ai/kn
 import { insideHours, keepInsideHours, knownHoursFor, type InsideHours } from "@/lib/ai/visit-hours";
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
-import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
+import { getModelForPurpose, thinkingConfigFor, type GeminiModelId } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { rewordMovedDays, type WordDay, type WordStop } from "@/lib/ai/moved-day-words";
 import { askSeasonalClosings, placesForTheSeason, tripDates, withSeasonalClosings } from "@/lib/ai/seasonal-closings";
@@ -72,9 +72,17 @@ const GATED = /\b(?:botani\w*|gardens?|jardin\w*|giardin\w*|jardim\w*|\w*garten|
 const isAsked = (stop: { name?: string; type?: string }): boolean =>
   ASKED.has(String(stop.type)) ||
   (stop.type === "nature" && GATED.test((stop.name ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()));
-/** At most this many places in one question. */
+/** At most this many of a plan's places asked about. */
 const MAX_PLACES = 40;
 const TIMEOUT_MS = 5000;
+/**
+ * A question with dates goes to a stronger model (model-router.ts, holiday-closings): on sights whose own pages give
+ * their holiday hours, the plans' model called open ones shut on a holiday far more often, and missed more of the
+ * real closures. Asked a whole plan's places at once it answers too slowly for the plan to wait, so it gets them a few
+ * to a question, all asked at once, each question with its own time limit.
+ */
+const DATED_GROUP = 5;
+const DATED_TIMEOUT_MS = 8000;
 
 const placeKey = (name: string) => name.trim().toLowerCase();
 
@@ -155,31 +163,9 @@ function schemaFor(dates: string[]): ResponseSchema {
   };
 }
 
-/**
- * Each place's weekly closing days, and which of the given holiday dates it is
- * shut on. None when there is no key, or the question fails or takes too
- * long: the plan then keeps its order. The cost goes to the running request's
- * meter, and is returned for a route that sums its own.
- */
-export async function askClosingDays(
-  destination: string,
-  places: string[],
-  dates: string[] = []
-): Promise<{ closings: Closings; shutDates: ShutDates; costUsd: number }> {
-  const closings: Closings = new Map();
-  const shutDates: ShutDates = new Map();
-  if (places.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { closings, shutDates, costUsd: 0 };
-  const modelName = getModelForPurpose("trip-generation");
-  const model = genAI.getGenerativeModel({
-    model: modelName,
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema: schemaFor(dates),
-      maxOutputTokens: 2048,
-      thinkingConfig: thinkingConfigFor(modelName),
-    },
-  });
-  const question = [
+/** The question about some of a plan's places, numbered from 1. */
+function closingQuestion(destination: string, places: string[], dates: string[]): string {
+  return [
     `On which days of the week is each of these places in ${destination} closed to visitors, every week? Leave out public holidays and seasonal closures. A place open every day has an empty list.`,
     ...(dates.length > 0
       ? [
@@ -190,15 +176,71 @@ export async function askClosingDays(
       : []),
     ...places.map((place, i) => `${i + 1}. ${place}`),
   ].join("\n");
+}
+
+type Entry = { n?: unknown; closed?: unknown; shutOn?: unknown };
+
+/** One question's answer and what it cost, or null when it fails or takes too long: its places are left unchecked. */
+async function askOnce(
+  model: ReturnType<typeof genAI.getGenerativeModel>,
+  modelName: GeminiModelId,
+  question: string,
+  timeoutMs: number
+): Promise<{ places: Entry[]; costUsd: number } | null> {
   try {
-    const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, "Closing days");
+    const result = await withTimeout(model.generateContent(question), timeoutMs, "Closing days");
     const usage = result.response.usageMetadata;
     recordGeminiUsage(modelName, usage);
-    const answer = JSON.parse(result.response.text()) as {
-      places?: Array<{ n?: unknown; closed?: unknown; shutOn?: unknown }>;
-    };
-    for (const entry of answer.places ?? []) {
-      const place = typeof entry.n === "number" ? places[entry.n - 1] : undefined;
+    const answer = JSON.parse(result.response.text()) as { places?: unknown };
+    const places = Array.isArray(answer.places) ? answer.places.filter((entry): entry is Entry => !!entry && typeof entry === "object") : [];
+    return { places, costUsd: geminiCostUsd(modelName, usage) };
+  } catch (err) {
+    console.warn("[closing-days] not checked:", err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+const inGroupsOf = <T>(size: number, items: T[]): T[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+/**
+ * Each place's weekly closing days, and which of the given holiday dates it is
+ * shut on. None when there is no key, or the question fails or takes too
+ * long: the plan then keeps its order. Asked with dates, the places go a few
+ * to a question, and a question that fails leaves only its own places
+ * unchecked. The cost goes to the running request's meter, and is returned
+ * for a route that sums its own.
+ */
+export async function askClosingDays(
+  destination: string,
+  places: string[],
+  dates: string[] = []
+): Promise<{ closings: Closings; shutDates: ShutDates; costUsd: number }> {
+  const closings: Closings = new Map();
+  const shutDates: ShutDates = new Map();
+  if (places.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { closings, shutDates, costUsd: 0 };
+  const dated = dates.length > 0;
+  const modelName = getModelForPurpose(dated ? "holiday-closings" : "trip-generation");
+  const model = genAI.getGenerativeModel({
+    model: modelName,
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: schemaFor(dates),
+      maxOutputTokens: 2048,
+      thinkingConfig: thinkingConfigFor(modelName),
+    },
+  });
+  const groups = dated ? inGroupsOf(DATED_GROUP, places) : [places];
+  const answers = await Promise.all(
+    groups.map((group) => askOnce(model, modelName, closingQuestion(destination, group, dates), dated ? DATED_TIMEOUT_MS : TIMEOUT_MS))
+  );
+  let costUsd = 0;
+  answers.forEach((answer, g) => {
+    if (!answer) return;
+    costUsd += answer.costUsd;
+    for (const entry of answer.places) {
+      // Each question numbers its own places from 1.
+      const place = typeof entry.n === "number" ? groups[g][entry.n - 1] : undefined;
       if (!place) continue;
       const days = Array.isArray(entry.closed)
         ? WEEKDAYS.filter((weekday) => (entry.closed as unknown[]).includes(weekday))
@@ -207,11 +249,8 @@ export async function askClosingDays(
       const shut = Array.isArray(entry.shutOn) ? dates.filter((date) => (entry.shutOn as unknown[]).includes(date)) : [];
       if (shut.length > 0) shutDates.set(placeKey(place), shut);
     }
-    return { closings, shutDates, costUsd: geminiCostUsd(modelName, usage) };
-  } catch (err) {
-    console.warn("[closing-days] not checked:", err instanceof Error ? err.message : String(err));
-    return { closings: new Map(), shutDates: new Map(), costUsd: 0 };
-  }
+  });
+  return { closings, shutDates, costUsd };
 }
 
 const weekdayOf = (date?: string): Weekday | null =>
@@ -542,6 +581,8 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   itinerary: T;
   costUsd: number;
   asked: number;
+  /** The plan's holiday dates asked about (holidayDatesToAsk): tells a holiday plan from the rest in the log. */
+  holidays: number;
   /** Stops whose closing days came from the checked list. */
   known: number;
   /** Stops shut on their day by their own closing days, the season aside. */
@@ -619,6 +660,7 @@ function report<T extends { days: Day[] }>(
     itinerary: days === itinerary.days ? itinerary : { ...itinerary, days },
     costUsd: askedUsd + settled.costUsd,
     asked,
+    holidays: holidayDatesToAsk(itinerary.days).length,
     known,
     shutBefore,
     shutListed: shutStops(itinerary.days, new Map(), listed),
