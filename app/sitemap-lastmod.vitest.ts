@@ -34,6 +34,16 @@ const COVERAGE: Record<string, string[]> = {
     "components/marketing",
     "messages/en/landing.json",
   ],
+  LASTMOD_LONG_WEEKENDS: [
+    "app/[locale]/ponti-2027",
+    "app/[locale]/puentes-2027",
+    "app/[locale]/pontes-2027",
+    "app/[locale]/feriados-prolongados-2027",
+    "app/[locale]/long-weekends-2027",
+    "app/[locale]/bank-holidays-2027",
+    "components/long-weekends",
+    "lib/long-weekends",
+  ],
   LASTMOD_LANDING: [
     "app/[locale]/free-ai-trip-planner",
     "app/[locale]/backpacker",

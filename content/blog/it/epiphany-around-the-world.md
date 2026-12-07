@@ -4,7 +4,7 @@ slug: "epiphany-around-the-world"
 description: "Dove festeggiare l'Epifania 2027: le sfilate dei Re Magi in Spagna il 5 gennaio, la Regata delle Befane a Venezia, il corteo di Varsavia, la danza nel fiume gelato di Kalofer, il tuffo per la croce a Ocrida il 19 gennaio e il Timkat, con date, festività, meteo e consigli di sicurezza verificati."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["stagionale", "viaggi invernali", "migliori destinazioni", "europa"]
 image: "/images/blog/epiphany-around-the-world.jpg"
@@ -23,7 +23,7 @@ L'Epifania 2027 cade mercoledì 6 gennaio per le Chiese occidentali e per molte 
 
 Qui sotto trovi 13 feste per cui vale la pena organizzare un viaggio, ognuna con la data del 2027, il punto migliore da cui guardare, se il giorno è festivo, il meteo di gennaio secondo l'Organizzazione meteorologica mondiale (OMM) e il rovescio della medaglia, detto senza giri di parole. Per le settimane prima e dopo, leggi le nostre guide su [dove passare il Natale](/blog/where-to-spend-christmas) e [dove andare a gennaio](/blog/where-to-go-in-january).
 
-Ogni data, orario, prezzo e regola che trovi qui è stato verificato il 4 e il 5 ottobre 2026 sui siti degli organizzatori, sui siti istituzionali e nelle gazzette ufficiali, oppure sulla stampa locale quando queste fonti tacevano. La maggior parte dei programmi del 2027 non è ancora uscita: in quei casi lo diciamo e riportiamo gli orari del 2026.
+Ogni data, orario, prezzo e regola che trovi qui è stato verificato il 4 e il 5 ottobre 2026 sui siti degli organizzatori, sui siti istituzionali e nelle gazzette ufficiali, oppure sulla stampa locale quando queste fonti tacevano; le date di Urbania sono state ricontrollate il 7 dicembre 2026. La maggior parte dei programmi del 2027 non è ancora uscita: in quei casi lo diciamo e riportiamo gli orari del 2026.
 
 ## Epifania 2027 a colpo d'occhio
 
@@ -31,7 +31,7 @@ Ogni data, orario, prezzo e regola che trovi qui è stato verificato il 4 e il 5
 |---|---|---|---|---|
 | Alcoy, Spagna | Ufficialmente la sfilata più antica di Spagna | Lunedì 4 (Bando Real) e martedì 5 gennaio | Alicante 17/6 °C | Gratis, cittadina |
 | Madrid, Barcellona, Siviglia | Le sfilate più grandi | Martedì 5 gennaio, sera | Da 10/3 a 16/6 °C | Gratis, folla enorme |
-| Urbania, Italia | La festa tutta dedicata alla Befana | Da definire (4–6 gennaio nel 2026) | Ancona 9/1 °C | Biglietto giornaliero a 8 € nel 2026 |
+| Urbania, Italia | La festa tutta dedicata alla Befana | Martedì 5 e mercoledì 6 gennaio | Ancona 9/1 °C | Biglietto giornaliero a 8 € nel 2026 |
 | Venezia, Italia | La regata delle Befane | Mercoledì 6 gennaio, mattina | 7/0 °C | Gratis |
 | Varsavia, Polonia | Il corteo dei Re Magi | Mercoledì 6 gennaio, 11:45–20:00 | 1/-4 °C | Gratis, festivo |
 | Baviera e Austria | Gli Sternsinger alla porta | Nei giorni fino a mercoledì 6 gennaio | Monaco di Baviera 3/-4 °C | Gratis, festivo |
@@ -95,7 +95,7 @@ Medie di gennaio (OMM): Madrid 10/3 °C, Barcellona 14/5 °C, Siviglia 16/6 °C.
 
 ## 3. Urbania, Italia — la città della Befana
 
-La Befana è la vecchina a cavallo della scopa che nella notte tra il 5 e il 6 gennaio riempie le calze dei bambini. Urbania, piccolo centro dell'entroterra marchigiano, l'ha adottata: la sua Festa Nazionale della Befana è arrivata alla 29ª edizione dal 4 al 6 gennaio 2026, e al 4 ottobre 2026 le date del 2027 non erano ancora state pubblicate.
+La Befana è la vecchina a cavallo della scopa che nella notte tra il 5 e il 6 gennaio riempie le calze dei bambini. Urbania, piccolo centro dell'entroterra marchigiano, l'ha adottata: la sua Festa Nazionale della Befana è arrivata alla 29ª edizione dal 4 al 6 gennaio 2026, e l'organizzazione ha annunciato la 30ª per il 5 e 6 gennaio 2027, con il programma ancora da pubblicare al 7 dicembre 2026.
 
 Nel 2026 i cancelli aprivano alle 10:00, con danze, spettacoli di burattini e musica di strada. I momenti clou: la discesa della Befana dal campanile alle 16:00 e alle 18:30 con lancio di caramelle (a interpretarla sono i tecnici del Soccorso Alpino e Speleologico Marche) e la sfilata della calza da record (tra le 17:00 e le 18:00, a seconda del giorno). Apre anche la sua «casa», con la camera da letto, il garage delle scope e il calderone per il carbone.
 
@@ -235,7 +235,7 @@ Il Timkat è martedì 19 gennaio 2027, con la vigilia, il Ketera, lunedì 18 gen
 
 ### Quando arriva la Befana nel 2027?
 
-La Befana arriva nella notte tra il 5 e il 6 gennaio, e mercoledì 6 gennaio 2027 è festivo in Italia. Al 4 ottobre 2026 la festa di Urbania non aveva annunciato le date del 2027; nel 2026 si è svolta dal 4 al 6 gennaio. La Regata delle Befane di Venezia si corre la mattina del 6 gennaio.
+La Befana arriva nella notte tra il 5 e il 6 gennaio, e mercoledì 6 gennaio 2027 è festivo in Italia. La festa di Urbania annuncia la 30ª edizione per il 5 e 6 gennaio 2027. La Regata delle Befane di Venezia si corre la mattina del 6 gennaio.
 
 ### Il 6 gennaio è festivo?
 
@@ -258,7 +258,7 @@ In Spagna si divide il roscón, con dentro una statuina e una fava secca: chi tr
 - [Ateneo de Sevilla: Historia](https://www.ateneodesevilla.es/cabalgata/historia/)
 - [Ateneo de Sevilla: Cabalgata 2027](https://www.ateneodesevilla.es/historico_de_cabalga/cabalgata-2027/)
 - [OKDiario: Cabalgata 2026 en Sevilla](https://okdiario.com/andalucia/cabalgata-reyes-2026-sevilla-que-hora-recorrido-calles-cortadas-como-ir-transporte-publico-16008843)
-- [BOE: Fiestas laborales 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667)
+- [BOE: Fiestas laborales 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
 - [El Español: Calendario laboral valenciano 2027](https://www.elespanol.com/valencia/20260321/oficial-calendario-laboral-valenciano-puentes-dias-festivos-inhabiles-trt/1003744177913_0.amp.html)
 - [ESdiario: Rebajas de enero 2026](https://www.esdiario.com/chismografo/tendencias/260106/176229/rebajas-enero-2026-madrid-fechas-zara-mango-corte-ingles.html)
 - [Euronews: El origen del roscón de Reyes](https://es.euronews.com/2026/01/01/este-es-el-origen-del-roscon-de-reyes)

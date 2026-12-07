@@ -460,7 +460,7 @@ Sei comunità autonome spostano l'Asunción da domenica 15 a lunedì 16 agosto, 
 | Sab 25 dic | Natale |
 | Dom 26 dic | Santo Stefano |
 
-Nel 2027 cinque festività cadono nel fine settimana: 25 aprile, 1° maggio, 15 agosto e 25–26 dicembre. **I ponti migliori:** con due giorni di ferie il 4 e 5 gennaio si fanno sei giorni di vacanza, da Capodanno all'Epifania; il 4 ottobre e il 1° novembre cadono di lunedì e regalano due weekend lunghi; e il 2 giugno e l'8 dicembre, entrambi di mercoledì, diventano ponti di cinque giorni con due giorni di ferie.
+Nel 2027 cinque festività cadono nel fine settimana: 25 aprile, 1° maggio, 15 agosto e 25–26 dicembre. **I ponti migliori:** con due giorni di ferie il 4 e 5 gennaio si fanno sei giorni di vacanza, da Capodanno all'Epifania; il 4 ottobre e il 1° novembre cadono di lunedì e regalano due weekend lunghi; e il 2 giugno e l'8 dicembre, entrambi di mercoledì, diventano ponti di cinque giorni con due giorni di ferie. Per vedere tutti i ponti e come spendere meglio le tue ferie, guarda i [ponti del 2027](/ponti-2027).
 
 ### Brasile (calendario ricavato dal 2026)
 
