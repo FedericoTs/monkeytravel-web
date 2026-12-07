@@ -5,7 +5,7 @@ import type { Calendar } from "./pages";
  * where a run can reach them. Substitute days (a UK bank holiday moved off a weekend, a US holiday observed on the
  * Friday) are days of their own. Optional days are ones many but not all get off.
  */
-export const CALENDARS_2027: Record<"IT" | "ES" | "MX" | "AR" | "CO" | "PT" | "BR" | "GB" | "US", Calendar> = {
+export const CALENDARS_2027: Record<"IT" | "ES" | "MX" | "AR" | "CO" | "PE" | "PT" | "BR" | "GB" | "US", Calendar> = {
   IT: {
     year: 2027,
     regions: [],
@@ -296,6 +296,37 @@ export const CALENDARS_2027: Record<"IT" | "ES" | "MX" | "AR" | "CO" | "PT" | "B
       { date: "2027-12-25", name: "Navidad", scope: "national" },
       { date: "2028-01-01", name: "Año Nuevo", scope: "national" },
       { date: "2028-01-10", name: "Día de los Reyes Magos", scope: "national" },
+    ],
+  },
+  PE: {
+    year: 2027,
+    regions: [],
+    regionRequired: false,
+    defaultRegion: null,
+    optionalOn: false,
+    sources: [
+      { name: "Decreto Legislativo 713 (Congreso del Perú)", url: "https://www.leyes.congreso.gob.pe/Documentos/DecretosLegislativos/00713.pdf" },
+      { name: "Ley 31822 (El Peruano)", url: "https://busquedas.elperuano.pe/dispositivo/NL/2194316-1" },
+    ],
+    checked: "2026-12-07",
+    holidays: [
+      { date: "2027-01-01", name: "Año Nuevo", scope: "national" },
+      { date: "2027-03-25", name: "Jueves Santo", scope: "national" },
+      { date: "2027-03-26", name: "Viernes Santo", scope: "national" },
+      { date: "2027-05-01", name: "Día del Trabajo", scope: "national" },
+      { date: "2027-06-07", name: "Batalla de Arica y Día de la Bandera", scope: "national" },
+      { date: "2027-06-29", name: "San Pedro y San Pablo", scope: "national" },
+      { date: "2027-07-23", name: "Conmemoración al heroico sacrificio del Capitán FAP José Abelardo Quiñones Gonzales", scope: "national" },
+      { date: "2027-07-28", name: "Fiestas Patrias", scope: "national" },
+      { date: "2027-07-29", name: "Fiestas Patrias", scope: "national" },
+      { date: "2027-08-06", name: "Batalla de Junín", scope: "national" },
+      { date: "2027-08-30", name: "Santa Rosa de Lima", scope: "national" },
+      { date: "2027-10-08", name: "Combate de Angamos", scope: "national" },
+      { date: "2027-11-01", name: "Todos los Santos", scope: "national" },
+      { date: "2027-12-08", name: "Inmaculada Concepción", scope: "national" },
+      { date: "2027-12-09", name: "Batalla de Ayacucho", scope: "national" },
+      { date: "2027-12-25", name: "Navidad del Señor", scope: "national" },
+      { date: "2028-01-01", name: "Año Nuevo", scope: "national" },
     ],
   },
 };

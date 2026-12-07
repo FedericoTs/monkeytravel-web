@@ -47,6 +47,7 @@ describe("the long-weekend pages", () => {
     expect(longWeekendsMetadata("puentes-2027-mexico").alternates).toEqual({ canonical: "https://monkeytravel.app/es/puentes-2027-mexico" });
     expect(longWeekendsMetadata("feriados-2027-argentina").openGraph).toMatchObject({ locale: "es_AR", url: "https://monkeytravel.app/es/feriados-2027-argentina" });
     expect(longWeekendsMetadata("festivos-2027-colombia").openGraph).toMatchObject({ locale: "es_CO" });
+    expect(longWeekendsMetadata("feriados-2027-peru").openGraph).toMatchObject({ locale: "es_PE", url: "https://monkeytravel.app/es/feriados-2027-peru" });
     for (const slug of LONG_WEEKEND_SLUGS) {
       const meta = longWeekendsMetadata(slug);
       expect(meta.title).toEqual({ absolute: COPY[slug].title });
@@ -69,6 +70,9 @@ describe("the long-weekend pages", () => {
     // Argentina's feriados, Carnival's two days counted apart; Holy Thursday is a día no laborable.
     expect(introCounts("feriados-2027-argentina")).toEqual({ holidays: 16, onWorkdays: 12 });
     expect(introCounts("festivos-2027-colombia")).toEqual({ holidays: 19, onWorkdays: 16 });
+    // Peru's feriados stay on their date: the two on a Saturday give no weekday.
+    expect(introCounts("feriados-2027-peru")).toEqual({ holidays: 16, onWorkdays: 14 });
+    expect(COPY["feriados-2027-peru"].intro(16, 14)).toMatch(/^En 2027 el Perú tiene 16 feriados nacionales y 14 caen entre semana\./);
     expect(COPY["feriados-2027-argentina"].intro(16, 12)).toMatch(/^En 2027 la Argentina tiene 16 feriados nacionales y 12 caen en día hábil\./);
   });
 
@@ -103,13 +107,18 @@ describe("the long-weekend pages", () => {
       const anchors = line ? elements((line.props as { children?: unknown }).children).filter((el) => el.type === "a") : [];
       return { line: line ? text(line) : null, hrefs: anchors.map((a) => (a.props as { href: string }).href) };
     };
-    // Spain's page is where a reader from Mexico, Argentina or Colombia lands on "puentes 2027".
+    // Spain's page is where a reader from Mexico, Argentina, Colombia or Peru lands on "puentes 2027".
     expect(await links("puentes-2027", "es")).toEqual({
-      line: "En otros países: México, Argentina y Colombia.",
-      hrefs: ["/es/puentes-2027-mexico", "/es/feriados-2027-argentina", "/es/festivos-2027-colombia"],
+      line: "En otros países: México, Argentina, Colombia y Perú.",
+      hrefs: ["/es/puentes-2027-mexico", "/es/feriados-2027-argentina", "/es/festivos-2027-colombia", "/es/feriados-2027-peru"],
     });
     // Whatever language the visitor's address carries, the links go to the pages' own addresses.
-    expect((await links("festivos-2027-colombia", "en")).hrefs).toEqual(["/es/puentes-2027", "/es/puentes-2027-mexico", "/es/feriados-2027-argentina"]);
+    expect((await links("festivos-2027-colombia", "en")).hrefs).toEqual([
+      "/es/puentes-2027",
+      "/es/puentes-2027-mexico",
+      "/es/feriados-2027-argentina",
+      "/es/feriados-2027-peru",
+    ]);
     expect(await links("feriados-prolongados-2027", "pt")).toEqual({ line: "Em outros países: Portugal.", hrefs: ["/pt/pontes-2027"] });
     expect(await links("long-weekends-2027", "en")).toEqual({ line: "In other countries: United Kingdom.", hrefs: ["/bank-holidays-2027"] });
     // Italy's is the one Italian page: no line at all.
