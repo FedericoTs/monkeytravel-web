@@ -55,32 +55,49 @@ export interface PageCopy {
   updated: string;
 }
 
-const and = (word: string, oxford = false) => (items: string[]) =>
-  items.length <= 1
-    ? items.join("")
-    : `${items.slice(0, -1).join(", ")}${oxford && items.length > 2 ? "," : ""} ${word} ${items[items.length - 1]}`;
+/** "a, b and c", the word chosen by what follows it where the language asks for that. */
+const and = (word: string | ((next: string) => string), oxford = false) => (items: string[]) => {
+  if (items.length <= 1) return items.join("");
+  const last = items[items.length - 1];
+  const joiner = typeof word === "string" ? word : word(last);
+  return `${items.slice(0, -1).join(", ")}${oxford && items.length > 2 ? "," : ""} ${joiner} ${last}`;
+};
+
+/** Italian writes "ed" before a word that starts with e: "Capodanno ed Epifania". */
+const itAnd = (next: string) => (/^[eèé]/i.test(next) ? "ed" : "e");
+
+/** Spanish writes "e" before an i sound, "y" before "hie": "Constitución e Inmaculada", "nieve y hielo". */
+const esAnd = (next: string) => (/^h?[ií](?![aeoáéó])/i.test(next) ? "e" : "y");
 
 const plural = (n: number, one: string, other: string) => (n === 1 ? one : other).replace("#", String(n));
 
 /** "all of them" when every one is counted, else "7 of them". */
 const ofThem = (n: number, total: number) => (n === total ? "all of them" : `${n} of them`);
 
+// A lone day's weekday in full: "mar" would read as March.
+const IT_WEEKDAYS_LONG = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+
 const IT_DATES: DateWords = {
-  weekdays: ["dom", "lun", "mar", "mer", "gio", "ven", "sab"],
-  weekdaysLong: ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"],
+  weekdays: IT_WEEKDAYS_LONG,
+  weekdaysLong: IT_WEEKDAYS_LONG,
   months: ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
   monthsLong: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
   order: "dm",
   long: (weekday, day, month) => `${weekday} ${day} ${month}`,
+  withYear: (day, month, year) => `${day} ${month} ${year}`,
 };
 
+// A lone day's weekday in full: "mar" would read as March.
+const ES_WEEKDAYS_LONG = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
 const ES_DATES: DateWords = {
-  weekdays: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-  weekdaysLong: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+  weekdays: ES_WEEKDAYS_LONG,
+  weekdaysLong: ES_WEEKDAYS_LONG,
   months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
   monthsLong: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
   order: "dm",
   long: (weekday, day, month) => `${weekday} ${day} de ${month}`,
+  withYear: (day, month, year) => `${day} de ${month} de ${year}`,
 };
 
 const PT_DATES: DateWords = {
@@ -90,6 +107,7 @@ const PT_DATES: DateWords = {
   monthsLong: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
   order: "dm",
   long: (weekday, day, month) => `${weekday}, ${day} de ${month}`,
+  withYear: (day, month, year) => `${day} de ${month} de ${year}`,
 };
 
 const EN_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -104,6 +122,7 @@ const US_DATES: DateWords = {
   monthsLong: EN_MONTHS_LONG,
   order: "md",
   long: (weekday, day, month) => `${weekday}, ${month} ${day}`,
+  withYear: (day, month, year) => `${month} ${day}, ${year}`,
 };
 
 const UK_DATES: DateWords = {
@@ -113,12 +132,13 @@ const UK_DATES: DateWords = {
   monthsLong: EN_MONTHS_LONG,
   order: "dm",
   long: (weekday, day, month) => `${weekday} ${day} ${month}`,
+  withYear: (day, month, year) => `${day} ${month} ${year}`,
 };
 
 const ITALY: PageCopy = {
   lang: "it-IT",
   dates: IT_DATES,
-  list: and("e"),
+  list: and(itAnd),
   title: "Ponti 2027: le date e i giorni di ferie da prendere",
   description:
     "Tutti i ponti del 2027 in Italia, con le date e i giorni di ferie da prendere. Dicci quanti giorni hai: ti mostriamo come avere più giorni liberi.",
@@ -159,7 +179,7 @@ const ITALY: PageCopy = {
 const SPAIN: PageCopy = {
   lang: "es-ES",
   dates: ES_DATES,
-  list: and("y"),
+  list: and(esAnd),
   title: "Puentes 2027 en España: fechas y días que pedir",
   description:
     "Todos los puentes de 2027 en España, por comunidad autónoma, y los días de vacaciones que conviene pedir. Dinos cuántos días tienes y te damos el mejor plan.",

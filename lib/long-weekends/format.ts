@@ -5,7 +5,10 @@
  */
 
 export interface DateWords {
-  /** Short day names, Sunday first: "lun". */
+  /**
+   * Day names for a lone day, Sunday first: short ("Wed") where a short one can't be read as a month, else in full
+   * (Italian's and Spanish's "mar" is Tuesday and March both).
+   */
   weekdays: readonly string[];
   /** Full day names, Sunday first: "lunedì". */
   weekdaysLong: readonly string[];
@@ -17,6 +20,8 @@ export interface DateWords {
   order: "dm" | "md";
   /** A day in full: "mercoledì 2 giugno", "Wednesday, June 2". */
   long: (weekday: string, day: number, month: string) => string;
+  /** A date with its year, no weekday: "7 dicembre 2026", "December 7, 2026". */
+  withYear: (day: number, month: string, year: number) => string;
 }
 
 const parts = (iso: string) => {
@@ -24,7 +29,7 @@ const parts = (iso: string) => {
   return { year, month, day, weekday: new Date(Date.UTC(year, month - 1, day)).getUTCDay() };
 };
 
-/** A day, short, with its weekday: "mer 2 giu", "Wed Jun 2". */
+/** A day, short, with its weekday: "mercoledì 2 giu", "Wed Jun 2". */
 export function formatDay(iso: string, w: DateWords): string {
   const d = parts(iso);
   const date = w.order === "dm" ? `${d.day} ${w.months[d.month - 1]}` : `${w.months[d.month - 1]} ${d.day}`;
@@ -35,6 +40,12 @@ export function formatDay(iso: string, w: DateWords): string {
 export function formatLongDay(iso: string, w: DateWords): string {
   const d = parts(iso);
   return w.long(w.weekdaysLong[d.weekday], d.day, w.monthsLong[d.month - 1]);
+}
+
+/** A date with its year: "7 dicembre 2026", for when the page's dates were checked. */
+export function formatDate(iso: string, w: DateWords): string {
+  const d = parts(iso);
+  return w.withYear(d.day, w.monthsLong[d.month - 1], d.year);
 }
 
 /**

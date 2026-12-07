@@ -219,12 +219,12 @@ export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }
           <ul className="mt-4 divide-y divide-slate-200">
             {free.map((run) => (
               <li key={`${run.start}..${run.end}`} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <span className="text-[var(--foreground)]">
-                  <span className="font-semibold">{formatRange(run.start, run.end, w)}</span>{" "}
-                  <span className="text-[var(--foreground-muted)]">
-                    ({copy.daysOff(run.daysOff)}, {names(run.holidays)})
-                  </span>
-                </span>
+                <div>
+                  <p className="font-semibold text-[var(--foreground)]">
+                    {formatRange(run.start, run.end, w)}: {copy.daysOff(run.daysOff)}
+                  </p>
+                  <p className="text-sm text-[var(--foreground-muted)]">{names(run.holidays)}</p>
+                </div>
                 <Link
                   href={plannerHref(run)}
                   aria-label={copy.planTripFor(formatRange(run.start, run.end, w))}

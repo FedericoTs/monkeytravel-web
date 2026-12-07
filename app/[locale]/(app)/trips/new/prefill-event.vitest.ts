@@ -17,9 +17,9 @@ describe("the link's prefill event", () => {
     expect(SRC).not.toContain('posthog?.capture("wizard_prefilled_from_article"');
   });
 
-  it("names a host's link and a planner page's as where they came from, beside the other links that fill the planner", () => {
+  it("names a host's link, a planner page's and a long-weekend page's as where they came from, beside the other links that fill the planner", () => {
     const sources = /const prefillSource = [^;]+;/.exec(SRC)?.[0] ?? "";
-    for (const from of ["trip", "check", "match", "place", "host", "planner"]) expect(sources, from).toContain(`from === "${from}"`);
+    for (const from of ["trip", "check", "match", "place", "host", "planner", "bridge"]) expect(sources, from).toContain(`from === "${from}"`);
     expect(sources).toMatch(/\?\s*from\s*:\s*"article"/);
   });
 });
@@ -42,9 +42,9 @@ describe("dates a link carries", () => {
   const applied = SRC.slice(SRC.indexOf("const { days, budget, vibes, mustDos: mustDosToKeep"), SRC.indexOf("const prefilled = {"));
   const reported = SRC.slice(SRC.indexOf("const prefilled = {"), SRC.indexOf('ph.capture("wizard_prefilled_from_article"'));
 
-  it("open the planner on them while they're ahead, else on the length or month, as pencilled dates", () => {
+  it("open the planner on them while they're ahead, else on the length or month, pencilled unless a long-weekend page sent the reader's own days", () => {
     expect(applied).toContain("dates = null } = prefilledTripShape;");
-    expect(applied).toMatch(/if \(!isMultiDeeplink\) \{\s+const pencilled = linkTripDates\(\{ dates, days, month \}, localTodayISO\(\)\);\s+if \(pencilled\) \{\s+setStartDate\(pencilled\.start\);\s+setEndDate\(pencilled\.end\);\s+setFlexibleDates\(true\);/);
+    expect(applied).toMatch(/if \(!isMultiDeeplink\) \{\s+const pencilled = linkTripDates\(\{ dates, days, month \}, localTodayISO\(\)\);\s+if \(pencilled\) \{\s+setStartDate\(pencilled\.start\);\s+setEndDate\(pencilled\.end\);\s+setFlexibleDates\(!linkDatesChosen\(searchParams\?\.get\("from"\), dates, pencilled\)\);/);
     expect(applied).not.toContain("pencilledDates(");
   });
 

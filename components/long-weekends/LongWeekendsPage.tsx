@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { Link } from "@/lib/i18n/routing";
 import { holidaysFor } from "@/lib/long-weekends/bridges";
 import { COPY } from "@/lib/long-weekends/copy";
-import { formatLongDay } from "@/lib/long-weekends/format";
+import { formatDate } from "@/lib/long-weekends/format";
 import { LONG_WEEKEND_PAGES, longWeekendsUrl, type LongWeekendSlug } from "@/lib/long-weekends/pages";
 import { SITE_URL } from "@/lib/seo/canonical";
 import { ogImages } from "@/lib/seo/og-image";
@@ -96,7 +96,7 @@ export default async function LongWeekendsPage({ slug, locale }: { slug: LongWee
               </a>
             </span>
           ))}
-          . {copy.updated} {formatLongDay(calendar.checked, copy.dates)}.
+          . {copy.updated} {formatDate(calendar.checked, copy.dates)}.
         </p>
       </main>
       <Footer />

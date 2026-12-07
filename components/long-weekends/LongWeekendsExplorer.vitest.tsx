@@ -91,6 +91,18 @@ describe("LongWeekendsExplorer", () => {
     expect(screen.queryAllByRole("link", { name: "Planejar uma viagem para 6–9 fev" })).toHaveLength(0);
   });
 
+  it("writes each long weekend with no leave as its days, then its holidays, with no brackets inside brackets", () => {
+    render(<LongWeekendsExplorer slug="long-weekends-2027" />);
+    // A holiday's own name can carry brackets: "Juneteenth (observed)".
+    const section = screen.getByRole("heading", { name: COPY["long-weekends-2027"].readyMadeTitle }).parentElement!;
+    const juneteenth = within(section)
+      .getAllByRole("listitem")
+      .find((li) => li.textContent!.includes("Juneteenth"))!;
+    expect(juneteenth.querySelector("p")?.textContent).toBe("Jun 18–20: 3 days off");
+    expect(within(juneteenth).getByText("Juneteenth (observed)")).toBeTruthy();
+    expect(section.textContent).not.toContain("))");
+  });
+
   it("offers no choice where a page has no places or optional days", () => {
     render(<LongWeekendsExplorer slug="long-weekends-2027" />);
     expect(screen.queryByRole("combobox")).toBeNull();

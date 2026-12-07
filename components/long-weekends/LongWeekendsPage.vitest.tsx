@@ -79,6 +79,8 @@ describe("the long-weekend pages", () => {
       const h1 = all.find((el) => el.type === "h1");
       expect(text(h1)).toBe("Ponti 2027");
       expect(all.some((el) => el.type === "p" && text(el).startsWith("Nel 2027 l'Italia ha 12 festività nazionali e 7 cadono"))).toBe(true);
+      // When the dates were checked, with the year: a reader in 2027 shouldn't have to guess which December.
+      expect(all.some((el) => el.type === "p" && text(el).endsWith(". Date controllate il 7 dicembre 2026."))).toBe(true);
       const tool = all.find((el) => el.type === LongWeekendsExplorer);
       expect(tool?.props).toEqual({ slug: "ponti-2027" });
       expect(all.findIndex((el) => el.type === LongWeekendsExplorer)).toBeGreaterThan(all.indexOf(h1!));
