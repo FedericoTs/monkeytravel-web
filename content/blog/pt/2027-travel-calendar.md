@@ -182,7 +182,7 @@ Com a Páscoa em março, abril começa em média temporada; a pressão fica no m
 - 13–18 de abril: Feria de Sevilha, depois do alumbrado na noite da segunda-feira, 12 de abril. Sábado, 17 de abril: desfile do Bloemencorso.
 - 22–25 de abril e 29 de abril–2 de maio: New Orleans Jazz Fest.
 - 26 de abril–1º de maio: Semana Santa grega. Terça-feira, 27 de abril: Dia do Rei.
-- Quinta-feira, 29 de abril: começa a Golden Week no Japão (até 5 de maio).
+- Quinta-feira, 29 de abril: começa a [Golden Week](/blog/golden-week) no Japão (até 5 de maio).
 
 **Evite em abril:** Quênia e Tanzânia nas chuvas longas, as planícies do norte da Índia perto de 40 °C no fim do mês e o Japão a partir de 29 de abril, a não ser que você tenha reservado há muito tempo.
 
