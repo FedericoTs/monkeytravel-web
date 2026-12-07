@@ -110,8 +110,8 @@ export async function POST(request: NextRequest) {
   const caller = await readGenerationCaller(request, generationId);
   if ("refused" in caller) return caller.refused;
   const { supabase, user, isAnonymous, body, access, profilePreferences, userLanguage } = caller;
-  // A place typed and not picked gets its point from the cities table.
-  const params = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
+  // A place typed and not picked gets its point from the name it is typed as.
+  const { params, point: placePoint } = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
 
   // "Try Different Version" (the wizard's Regenerate) asks for a NEW plan, not
   // the one on screen (lib/ai/cache-policy).
@@ -577,6 +577,8 @@ export async function POST(request: NextRequest) {
                 user_id: user?.id ?? "anonymous",
                 is_anonymous: isAnonymous,
                 destination: params.destination,
+                // Where its place came from: picked, a route, or found by the name typed (lib/ai/generation-caller.ts).
+                place_point: placePoint,
                 vibes: params.vibes,
                 duration: totalDays,
                 generated_days: generatedDays,

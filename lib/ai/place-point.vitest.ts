@@ -100,4 +100,39 @@ describe("placePointFor", () => {
     expect(asked).toEqual([]);
     expect(cities.asked).toEqual([]);
   });
+
+  // The curated destinations have English names: "Roma" found none, and the cities table's biggest Roma is in Lesotho.
+  it("asks for a place typed in another language by the name it has here", async () => {
+    const { db, asked } = curated({ Rome: { latitude: 41.9, longitude: 12.5, country: "Italy" } as never });
+    expect(await placePointFor("Roma", db)).toEqual({ lat: 41.9, lng: 12.5, country: "Italy" });
+    expect(asked).toEqual(["destinations.name=Rome"]);
+  });
+
+  it("then as typed, when that is the name the curated destination has", async () => {
+    const { db, asked } = curated({ Bruges: { latitude: 51.21, longitude: 3.22, country: "Belgium" } as never });
+    expect(await placePointFor("Bruges", db)).toEqual({ lat: 51.21, lng: 3.22, country: "Belgium" });
+    expect(asked).toEqual(["destinations.name=Brugge", "destinations.name=Bruges"]);
+  });
+
+  it("keeps a place typed with its country to that country", async () => {
+    const { db, asked } = curated({ Paris: { latitude: 48.86, longitude: 2.35, country: "France" } as never });
+    expect(await placePointFor("Paris, France", db)).toEqual({ lat: 48.86, lng: 2.35, country: "France" });
+    // The curated Paris isn't the one in the United States: the cities table is asked for that one.
+    expect(await placePointFor("Paris, United States", db)).toBeNull();
+    expect(asked).toEqual(["destinations.name=Paris", "destinations.name=Paris"]);
+    expect(cities.asked).toEqual([["Paris, United States"]]);
+  });
+
+  it("takes a curated destination that names no country for any", async () => {
+    const { db } = curated({ Bali: BALI });
+    expect(await placePointFor("Bali, Indonesia", db)).toEqual({ lat: -8.34, lng: 115.09 });
+  });
+
+  it("asks nothing for a place it can't tell", async () => {
+    const { db, asked } = curated({ Paris: { latitude: 48.86, longitude: 2.35, country: "France" } as never });
+    expect(await placePointFor("Paris, Texas", db)).toBeNull();
+    expect(await placePointFor("Colonia", db)).toBeNull();
+    expect(asked).toEqual([]);
+    expect(cities.asked).toEqual([]);
+  });
 });
