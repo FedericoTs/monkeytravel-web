@@ -76,8 +76,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     const { supabase, user, isAnonymous, body, access, profilePreferences, userLanguage } = caller;
     console.log(`[AI Generate] User language: ${userLanguage} (anonymous=${isAnonymous})`);
 
-    // A place typed and not picked gets its point from the cities table.
-    const params = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
+    // A place typed and not picked gets its point from the name it is typed as.
+    const { params, point: placePoint } = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
 
     // "Try Different Version": the traveller gets a new plan, not the one on
     // screen (lib/ai/cache-policy).
@@ -401,6 +401,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         user_id: user?.id ?? "anonymous",
         is_anonymous: isAnonymous,
         destination: params.destination,
+        // Where its place came from: picked, a route, or found by the name typed (lib/ai/generation-caller.ts).
+        place_point: placePoint,
         vibes: params.vibes,
         duration: totalDays,
         generated_days: generatedDays,
