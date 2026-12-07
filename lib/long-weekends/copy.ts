@@ -10,6 +10,8 @@ export interface PageCopy {
   dates: DateWords;
   /** "a, b e c". */
   list: (items: string[]) => string;
+  /** The country's name, as the other pages in this language link to it. */
+  place: string;
   title: string;
   description: string;
   breadcrumb: string;
@@ -51,6 +53,8 @@ export interface PageCopy {
   shareText: (summary: string) => string;
   copied: string;
   monthGuide: (month: string) => string;
+  /** Before the links to the other countries' pages in the same language. */
+  otherPlaces: string;
   source: string;
   updated: string;
 }
@@ -139,6 +143,7 @@ const ITALY: PageCopy = {
   lang: "it-IT",
   dates: IT_DATES,
   list: and(itAnd),
+  place: "Italia",
   title: "Ponti 2027: le date e i giorni di ferie da prendere",
   description:
     "Tutti i ponti del 2027 in Italia, con le date e i giorni di ferie da prendere. Dicci quanti giorni hai: ti mostriamo come avere più giorni liberi.",
@@ -172,6 +177,7 @@ const ITALY: PageCopy = {
   shareText: (summary) => `${summary}. I ponti del 2027:`,
   copied: "Link copiato",
   monthGuide: (month) => `Dove andare a ${month}`,
+  otherPlaces: "In altri paesi",
   source: "Fonte",
   updated: "Date controllate il",
 };
@@ -180,6 +186,7 @@ const SPAIN: PageCopy = {
   lang: "es-ES",
   dates: ES_DATES,
   list: and(esAnd),
+  place: "España",
   title: "Puentes 2027 en España: fechas y días que pedir",
   description:
     "Todos los puentes de 2027 en España, por comunidad autónoma, y los días de vacaciones que conviene pedir. Dinos cuántos días tienes y te damos el mejor plan.",
@@ -213,6 +220,7 @@ const SPAIN: PageCopy = {
   shareText: (summary) => `${summary}. Los puentes de 2027:`,
   copied: "Enlace copiado",
   monthGuide: (month) => `Adónde ir en ${month}`,
+  otherPlaces: "En otros países",
   source: "Fuente",
   updated: "Fechas comprobadas el",
 };
@@ -221,6 +229,7 @@ const PORTUGAL: PageCopy = {
   lang: "pt-PT",
   dates: PT_DATES,
   list: and("e"),
+  place: "Portugal",
   title: "Pontes 2027 em Portugal: datas e dias de férias a tirar",
   description:
     "Todas as pontes de 2027 em Portugal, com as datas e os dias de férias a tirar. Diga quantos dias tem e mostramos como ter mais dias livres.",
@@ -254,6 +263,7 @@ const PORTUGAL: PageCopy = {
   shareText: (summary) => `${summary}. As pontes de 2027:`,
   copied: "Link copiado",
   monthGuide: (month) => `Para onde ir em ${month}`,
+  otherPlaces: "Noutros países",
   source: "Fonte",
   updated: "Datas verificadas a",
 };
@@ -262,6 +272,7 @@ const BRAZIL: PageCopy = {
   lang: "pt-BR",
   dates: PT_DATES,
   list: and("e"),
+  place: "Brasil",
   title: "Feriados prolongados 2027: datas e quando emendar",
   description:
     "Todos os feriados prolongados de 2027 no Brasil e os dias para emendar. Diga quantos dias de férias você tem e mostramos o melhor plano.",
@@ -296,6 +307,7 @@ const BRAZIL: PageCopy = {
   shareText: (summary) => `${summary}. Os feriados prolongados de 2027:`,
   copied: "Link copiado",
   monthGuide: (month) => `Para onde ir em ${month}`,
+  otherPlaces: "Em outros países",
   source: "Fonte",
   updated: "Datas conferidas em",
 };
@@ -304,6 +316,7 @@ const UNITED_STATES: PageCopy = {
   lang: "en-US",
   dates: US_DATES,
   list: and("and", true),
+  place: "United States",
   title: "Long Weekends 2027: Federal Holidays and PTO Days to Take",
   description:
     "Every long weekend of 2027 in the US, and the PTO days that turn federal holidays into longer breaks. Tell us how many days you have and get the best plan.",
@@ -337,6 +350,7 @@ const UNITED_STATES: PageCopy = {
   shareText: (summary) => `${summary}. The long weekends of 2027:`,
   copied: "Link copied",
   monthGuide: (month) => `Where to go in ${month}`,
+  otherPlaces: "In other countries",
   source: "Source",
   updated: "Dates checked on",
 };
@@ -345,6 +359,7 @@ const UNITED_KINGDOM: PageCopy = {
   lang: "en-GB",
   dates: UK_DATES,
   list: and("and"),
+  place: "United Kingdom",
   title: "Bank Holidays 2027: Dates and Annual Leave to Book",
   description:
     "Every 2027 bank holiday in England, Wales, Scotland and Northern Ireland, and the days of annual leave that turn them into longer breaks.",
@@ -378,13 +393,150 @@ const UNITED_KINGDOM: PageCopy = {
   shareText: (summary) => `${summary}. The 2027 bank holidays:`,
   copied: "Link copied",
   monthGuide: (month) => `Where to go in ${month}`,
+  otherPlaces: "In other countries",
   source: "Source",
   updated: "Dates checked on",
+};
+
+const MEXICO: PageCopy = {
+  lang: "es-MX",
+  dates: ES_DATES,
+  list: and(esAnd),
+  place: "México",
+  title: "Puentes 2027 en México: días festivos y cómo alargarlos",
+  description:
+    "Todos los puentes de 2027 en México con los días de descanso obligatorio. Dinos cuántos días de vacaciones tienes y te mostramos cómo sumar más días libres.",
+  breadcrumb: "Puentes 2027",
+  h1: "Puentes 2027 en México",
+  intro: (holidays, onWorkdays) =>
+    `En 2027 México tiene ${holidays} días de descanso obligatorio y ${onWorkdays} caen entre semana. Aquí están todos los puentes que dan y la mejor forma de usar tus vacaciones.`,
+  note: "Jueves y Viernes Santo y el 2 de noviembre no son de descanso obligatorio por ley, aunque muchos los tienen libres y los bancos cierran: marca la casilla de abajo para contarlos.",
+  leaveQuestion: "¿Cuántos días de vacaciones quieres usar en puentes?",
+  fewer: "Un día menos",
+  more: "Un día más",
+  leave: (n) => plural(n, "# día de vacaciones", "# días de vacaciones"),
+  daysOff: (n) => plural(n, "# día libre", "# días libres"),
+  planResult: (leave, daysOff) => `Con ${leave}: ${daysOff}`,
+  planNone: "Con tan pocos días no sale ningún puente: prueba con uno más.",
+  take: (days) => `Pide ${days}`,
+  noLeave: "Sin pedir días",
+  readyMadeTitle: "Fines de semana largos sin pedir días",
+  planTrip: "Planea el viaje",
+  planTripFor: (range) => `Planea un viaje para ${range}`,
+  stretchesTitle: "Todos los puentes de 2027",
+  stretchesIntro: "Para cada día festivo, cuántos días libres consigues según los días de vacaciones que pidas.",
+  columns: { leave: "Vacaciones", daysOff: "Días libres", dates: "Fechas" },
+  holidaysTitle: "Los días festivos de 2027",
+  onWeekend: "en fin de semana",
+  regional: (place) => `en ${place}`,
+  optionalNote: "no obligatorio por ley",
+  regionLabel: "Estado",
+  noRegion: "Solo días de descanso obligatorio",
+  optionalLabel: "Contar también los días que muchos tienen libres",
+  share: "Mándaselo a quien viaja contigo",
+  shareText: (summary) => `${summary}. Los puentes de 2027:`,
+  copied: "Enlace copiado",
+  monthGuide: (month) => `A dónde ir en ${month}`,
+  otherPlaces: "En otros países",
+  source: "Fuente",
+  updated: "Fechas revisadas el",
+};
+
+// Argentina's page speaks as Argentina does: vos, "fin de semana largo", "día no laborable".
+const ARGENTINA: PageCopy = {
+  lang: "es-AR",
+  dates: ES_DATES,
+  list: and(esAnd),
+  place: "Argentina",
+  title: "Feriados 2027 en Argentina: los fines de semana largos",
+  description:
+    "Todos los feriados y fines de semana largos de 2027 en Argentina. Decinos cuántos días de vacaciones tenés y te mostramos cómo sumar más días libres.",
+  breadcrumb: "Feriados 2027",
+  h1: "Feriados 2027 en Argentina",
+  intro: (holidays, onWorkdays) =>
+    `En 2027 la Argentina tiene ${holidays} feriados nacionales y ${onWorkdays} caen en día hábil. Acá están todos los fines de semana largos que dan y la mejor forma de usar tus vacaciones.`,
+  note: "Los días no laborables con fines turísticos de 2027 todavía no salieron por decreto, y el 20 de noviembre cae sábado: el Gobierno puede pasarlo al viernes 19 o al lunes 22. Actualizamos la página cuando se publiquen.",
+  leaveQuestion: "¿Cuántos días de vacaciones querés usar?",
+  fewer: "Un día menos",
+  more: "Un día más",
+  leave: (n) => plural(n, "# día de vacaciones", "# días de vacaciones"),
+  daysOff: (n) => plural(n, "# día libre", "# días libres"),
+  planResult: (leave, daysOff) => `Con ${leave}: ${daysOff}`,
+  planNone: "Con tan pocos días no sale ningún fin de semana largo: probá con uno más.",
+  take: (days) => `Pedí ${days}`,
+  noLeave: "Sin pedir días",
+  readyMadeTitle: "Fines de semana largos sin pedir días",
+  planTrip: "Armá el viaje",
+  planTripFor: (range) => `Armá un viaje para ${range}`,
+  stretchesTitle: "Todos los fines de semana largos de 2027",
+  stretchesIntro: "Para cada feriado, cuántos días libres conseguís según los días de vacaciones que pidas.",
+  columns: { leave: "Vacaciones", daysOff: "Días libres", dates: "Fechas" },
+  holidaysTitle: "Los feriados de 2027",
+  onWeekend: "en fin de semana",
+  regional: (place) => `en ${place}`,
+  optionalNote: "día no laborable",
+  regionLabel: "Provincia",
+  noRegion: "Solo feriados nacionales",
+  optionalLabel: "Contar también los días no laborables",
+  share: "Mandáselo a quien viaja con vos",
+  shareText: (summary) => `${summary}. Los fines de semana largos de 2027:`,
+  copied: "Link copiado",
+  monthGuide: (month) => `Adónde viajar en ${month}`,
+  otherPlaces: "En otros países",
+  source: "Fuente",
+  updated: "Fechas revisadas el",
+};
+
+const COLOMBIA: PageCopy = {
+  lang: "es-CO",
+  dates: ES_DATES,
+  list: and(esAnd),
+  place: "Colombia",
+  title: "Festivos 2027 en Colombia: los puentes y cómo alargarlos",
+  description:
+    "Todos los festivos y puentes de 2027 en Colombia. Dinos cuántos días de vacaciones tienes y te mostramos cómo sumar más días libres.",
+  breadcrumb: "Festivos 2027",
+  h1: "Festivos 2027 en Colombia",
+  intro: (holidays, onWorkdays) =>
+    `En 2027 Colombia tiene ${holidays} festivos y ${onWorkdays} caen entre semana. Aquí están todos los puentes que dan y la mejor forma de usar tus vacaciones.`,
+  note: "Por la Ley Emiliani, la mayoría de los festivos se pasan al lunes: por eso hay tantos puentes. Desde 2026 hay uno más, el de la Virgen de Chiquinquirá, que en 2027 cae el lunes 12 de julio.",
+  leaveQuestion: "¿Cuántos días de vacaciones quieres usar en puentes?",
+  fewer: "Un día menos",
+  more: "Un día más",
+  leave: (n) => plural(n, "# día de vacaciones", "# días de vacaciones"),
+  daysOff: (n) => plural(n, "# día libre", "# días libres"),
+  planResult: (leave, daysOff) => `Con ${leave}: ${daysOff}`,
+  planNone: "Con tan pocos días no sale ningún puente: prueba con uno más.",
+  take: (days) => `Pide ${days}`,
+  noLeave: "Sin pedir días",
+  readyMadeTitle: "Puentes sin pedir días",
+  planTrip: "Planea el viaje",
+  planTripFor: (range) => `Planea un viaje para ${range}`,
+  stretchesTitle: "Todos los puentes de 2027",
+  stretchesIntro: "Para cada festivo, cuántos días libres consigues según los días de vacaciones que pidas.",
+  columns: { leave: "Vacaciones", daysOff: "Días libres", dates: "Fechas" },
+  holidaysTitle: "Los festivos de 2027",
+  onWeekend: "en fin de semana",
+  regional: (place) => `en ${place}`,
+  optionalNote: "no para todos",
+  regionLabel: "Departamento",
+  noRegion: "Solo festivos nacionales",
+  optionalLabel: "Contar también los días que no todos tienen libres",
+  share: "Envíaselo a quien viaja contigo",
+  shareText: (summary) => `${summary}. Los puentes festivos de 2027:`,
+  copied: "Enlace copiado",
+  monthGuide: (month) => `Adónde ir en ${month}`,
+  otherPlaces: "En otros países",
+  source: "Fuente",
+  updated: "Fechas revisadas el",
 };
 
 export const COPY = {
   "ponti-2027": ITALY,
   "puentes-2027": SPAIN,
+  "puentes-2027-mexico": MEXICO,
+  "feriados-2027-argentina": ARGENTINA,
+  "festivos-2027-colombia": COLOMBIA,
   "pontes-2027": PORTUGAL,
   "feriados-prolongados-2027": BRAZIL,
   "long-weekends-2027": UNITED_STATES,

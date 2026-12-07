@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Link } from "@/lib/i18n/routing";
 import { holidaysFor } from "@/lib/long-weekends/bridges";
-import { COPY } from "@/lib/long-weekends/copy";
+import { COPY, type PageCopy } from "@/lib/long-weekends/copy";
 import { formatDate } from "@/lib/long-weekends/format";
-import { LONG_WEEKEND_PAGES, longWeekendsUrl, type LongWeekendSlug } from "@/lib/long-weekends/pages";
+import {
+  LONG_WEEKEND_PAGES,
+  longWeekendsPath,
+  longWeekendsUrl,
+  otherCountries,
+  type LongWeekendSlug,
+} from "@/lib/long-weekends/pages";
 import { SITE_URL } from "@/lib/seo/canonical";
 import { ogImages } from "@/lib/seo/og-image";
 import { generateBreadcrumbSchema, jsonLdScriptProps } from "@/lib/seo/structured-data";
@@ -52,6 +59,29 @@ export function introCounts(slug: LongWeekendSlug): { holidays: number; onWorkda
   return { holidays: dates.length, onWorkdays: dates.filter(dayOff).length };
 }
 
+/**
+ * The other countries' pages in the page's own words, "México, Argentina y Colombia", each name a link to its page's
+ * own address, so a reader who landed on a neighbour's page finds theirs.
+ */
+function otherCountryLinks(copy: PageCopy, slugs: LongWeekendSlug[]): ReactNode[] {
+  const names = slugs.map((other) => COPY[other].place);
+  const sentence = copy.list(names);
+  const parts: ReactNode[] = [];
+  let at = 0;
+  slugs.forEach((other, i) => {
+    const found = sentence.indexOf(names[i], at);
+    parts.push(sentence.slice(at, found));
+    parts.push(
+      <a key={other} href={longWeekendsPath(other)} className="underline underline-offset-4">
+        {names[i]}
+      </a>,
+    );
+    at = found + names[i].length;
+  });
+  parts.push(sentence.slice(at));
+  return parts;
+}
+
 export default async function LongWeekendsPage({ slug, locale }: { slug: LongWeekendSlug; locale: string }) {
   setRequestLocale(locale);
   const tBreadcrumbs = await getTranslations("common.breadcrumbs");
@@ -59,6 +89,7 @@ export default async function LongWeekendsPage({ slug, locale }: { slug: LongWee
   const copy = COPY[slug];
   const { calendar } = LONG_WEEKEND_PAGES[slug];
   const { holidays, onWorkdays } = introCounts(slug);
+  const others = otherCountries(slug);
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: tBreadcrumbs("home"), url: SITE_URL },
@@ -85,6 +116,12 @@ export default async function LongWeekendsPage({ slug, locale }: { slug: LongWee
         </div>
 
         <LongWeekendsExplorer slug={slug} />
+
+        {others.length > 0 && (
+          <p lang={copy.lang} className="mt-12 text-[var(--foreground)]">
+            {copy.otherPlaces}: {otherCountryLinks(copy, others)}.
+          </p>
+        )}
 
         <p lang={copy.lang} className="mt-12 text-sm text-[var(--foreground-muted)]">
           {copy.source}:{" "}
