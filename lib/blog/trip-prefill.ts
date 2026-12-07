@@ -1,4 +1,6 @@
 import type { BudgetTier } from "@/types";
+import type { LinkDates } from "@/lib/wizard/link-dates";
+import { eventDates } from "./event-dates";
 import { monthFromSlug } from "./seasonal-window";
 import { POSTS } from "./tag-taxonomy";
 
@@ -64,6 +66,11 @@ export interface TripPrefill {
    * wizard pencils in dates that month, as it does for "a week in March".
    */
   month?: number;
+  /**
+   * An event's guide (lib/blog/event-dates.ts): the event's own days, while
+   * they're ahead. They stand in for the length and the month.
+   */
+  dates?: LinkDates;
 }
 
 /**
@@ -135,10 +142,14 @@ export function daysFromSlug(slug: string): number | null {
   return Number.isFinite(n) && n >= 1 ? n : null;
 }
 
+/** Today in UTC, "YYYY-MM-DD": the day the page is rendered. */
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
 /**
  * Derive the prefill for a post. Empty object when the post describes no trip.
+ * `today` decides whether an event's days are still ahead.
  */
-export function tripPrefillForPost(slug: string): TripPrefill {
+export function tripPrefillForPost(slug: string, today: string = todayUtc()): TripPrefill {
   const entry = POSTS[slug];
   const concepts = new Set(entry?.c ?? []);
   const prefill: TripPrefill = {};
@@ -159,7 +170,11 @@ export function tripPrefillForPost(slug: string): TripPrefill {
   // from the sum of per-city nights, so a prefilled span would be overwritten
   // as soon as the route rows render — and a long single-city span heading into
   // a one-city route is the documented way to get a 400 from the generate call.
-  if (!isRoute) {
+  // An event's days say both how long and when: no length or month beside them.
+  const event = isRoute ? null : eventDates(slug, today).all;
+  if (event) {
+    prefill.dates = event;
+  } else if (!isRoute) {
     let days = daysFromSlug(slug);
     if (days === null) {
       for (const [concept, d] of CONCEPT_DAYS) {
@@ -206,8 +221,9 @@ export function tripPrefillForPost(slug: string): TripPrefill {
 export function tripsNewHrefForPost(
   slug: string,
   destinationSlug: string | null,
+  today: string = todayUtc(),
 ): string {
-  const prefill = tripPrefillForPost(slug);
+  const prefill = tripPrefillForPost(slug, today);
   const qs = new URLSearchParams();
 
   if (destinationSlug) qs.set("destination", destinationSlug);
@@ -216,6 +232,10 @@ export function tripsNewHrefForPost(
   if (prefill.budget) qs.set("budget", prefill.budget);
   if (prefill.vibes?.length) qs.set("vibes", prefill.vibes.join(","));
   if (prefill.month) qs.set("month", String(prefill.month));
+  if (prefill.dates) {
+    qs.set("start", prefill.dates.start);
+    qs.set("end", prefill.dates.end);
+  }
 
   const s = qs.toString();
   return s ? `/trips/new?${s}` : "/trips/new";
