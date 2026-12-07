@@ -4,7 +4,7 @@ slug: "2027-travel-calendar"
 description: "Onde viajar em cada mês de 2027, com as datas que marcam o ano: o eclipse solar total de 2 de agosto, o Ano Santo de Santiago de Compostela, a Copa do Mundo Feminina no Brasil, as Copas do Mundo de rúgbi e de críquete e os feriados prolongados de 2027 no Reino Unido, nos Estados Unidos, na Espanha, na Itália e no Brasil."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "guia mensal de viagens", "planejamento de viagem"]
 image: "/images/blog/2027-travel-calendar.jpg"
@@ -30,7 +30,7 @@ Quando uma data de 2027 ainda não tinha sido anunciada até 5 de outubro de 202
 | Janeiro | O litoral de Andamão da Tailândia, a Patagônia, as Ilhas Canárias | 5–6 jan Dia de Reis; 19 jan Timkat; 22–24 jan abertura de Liepāja 2027; 23 jan começa o Carnaval de Veneza |
 | Fevereiro | Rio e Salvador, o Serengeti, a Andaluzia | 6 fev Ano-Novo Chinês, abertura de Évora 2027; 9 fev terça-feira de Carnaval; 15–17 fev Fasnacht da Basileia; 20 fev Festival das Lanternas |
 | Março | Japão, Rajastão, Jordânia | 19 mar abre a GREEN×EXPO; 21–27 mar Semana Santa; 22 mar Holi; 26 mar Beethoven 200; 28 mar Páscoa |
-| Abril | Holanda, Sevilha, Tailândia | 13–15 abr Songkran; 13–18 abr Feria (prevista); 27 abr Dia do Rei; 29 abr começa a Golden Week |
+| Abril | Holanda, Sevilha, Tailândia | 13–15 abr Songkran; 13–18 abr Feria; 27 abr Dia do Rei; 29 abr começa a Golden Week |
 | Maio | Grécia, Japão, Peru | 2 mai Páscoa ortodoxa; 12 mai abre a Primavera de Praga; 15 mai Aoi Matsuri; 18–22 mai Chelsea Flower Show |
 | Junho | Estocolmo, Lisboa e Porto, Cusco | 12 jun Santo Antônio; 23–27 jun Glastonbury; 24 jun Inti Raymi, abertura da Copa do Mundo Feminina; 25 jun véspera do Midsommar |
 | Julho | Masai Mara, Pamplona e o litoral basco, Kyoto | 2 jul largada do Tour de France em Edimburgo; 6–14 jul San Fermín; 25 jul Dia de Santiago, final da Copa do Mundo Feminina |
@@ -179,7 +179,7 @@ Com a Páscoa em março, abril começa em média temporada; a pressão fica no m
 
 **Datas-chave de 2027:**
 - 13–15 de abril: Songkran, com festas de Ano-Novo nos países vizinhos.
-- 13–18 de abril: Feria de Sevilha (prevista), depois do alumbrado na noite da segunda-feira, 12 de abril. Sábado, 17 de abril: desfile do Bloemencorso.
+- 13–18 de abril: Feria de Sevilha, depois do alumbrado na noite da segunda-feira, 12 de abril. Sábado, 17 de abril: desfile do Bloemencorso.
 - 22–25 de abril e 29 de abril–2 de maio: New Orleans Jazz Fest.
 - 26 de abril–1º de maio: Semana Santa grega. Terça-feira, 27 de abril: Dia do Rei.
 - Quinta-feira, 29 de abril: começa a Golden Week no Japão (até 5 de maio).
