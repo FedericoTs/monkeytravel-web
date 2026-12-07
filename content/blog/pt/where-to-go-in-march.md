@@ -4,7 +4,7 @@ slug: "where-to-go-in-march"
 description: "Março é o ponto de virada: as cerejeiras do Japão, o Holi em 22 de março, a Semana Santa enchendo a Andaluzia, as semanas mais calmas da Patagônia e o sudoeste americano antes do calor. É também o mês em que chegam os preços da Páscoa — no dia 28 de março em 2027 — por isso as três primeiras semanas e a última são viagens diferentes. Doze destinos com custos reais e os compromissos que ninguém conta."
 author: "Emanuela P."
 publishedAt: "2026-09-03"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "guia mensal de viagens", "viagem de primavera", "meia-estação", "melhores destinos"]
 image: "/images/blog/where-to-go-in-march.jpg"
@@ -29,7 +29,7 @@ As três primeiras semanas são de meia-estação: amenas, tranquilas, baratas. 
 |---|---|---|---|
 | Japão (Quioto, Tóquio) | Cerejeiras em flor, no fim do mês | $130–200 | Alta (semana da floração) |
 | Rajastão e norte da Índia | Holi em 22 de março, antes do calor | $35–60 | Média |
-| Andaluzia, Espanha | Semana Santa, 21–27 de março | $75–120 | Extrema (Semana Santa) |
+| Andaluzia, Espanha | Semana Santa, 21–28 de março | $75–120 | Extrema (Semana Santa) |
 | Patagônia | As semanas mais calmas, cor de outono | $100–160 | Baixa–média |
 | Jordânia (Petra e Wadi Rum) | Caminhadas de primavera, flores | $80–130 | Média |
 | Marrocos (Atlas e costa) | Verde de primavera, antes da fornalha | $50–85 | Média |
@@ -46,10 +46,10 @@ Com um orçamento de faixa intermediária, quatro dos doze destinos custam menos
 
 ## 1. Japão — As cerejeiras, com o calendário na mão
 
-A floração é a razão pela qual março é o mês mais disputado do Japão. Tóquio e Quioto costumam abrir na última semana de março e atingir o pico poucos dias depois, mas a frente sobe para o norte ao longo de semanas e as datas exatas mudam todos os anos com as temperaturas do fim do inverno: primeiro Kyushu, depois Tóquio e Quioto, Tohoku e Hokkaido só em abril ou maio. O nosso [guia da época das cerejeiras](/blog/japan-cherry-blossom-season-guide) segue a frente; o [site oficial de turismo de Quioto](https://kyoto.travel/en) publica os tempos locais.
+A floração é a razão pela qual março é o mês mais disputado do Japão. Tóquio e Quioto costumam abrir na última semana de março e atingir o pico poucos dias depois, mas a frente sobe para o norte ao longo de semanas e as datas exatas mudam todos os anos com as temperaturas do fim do inverno: primeiro Kyushu, depois Tóquio e Quioto, Tohoku e Hokkaido só em abril ou maio. O nosso [guia da época das cerejeiras](/blog/japan-cherry-blossom-season-guide) segue a frente; o [site oficial de turismo de Quioto](https://kyoto.travel/en/seasonal-info/cherryblossom/) publica os tempos locais.
 
 **Custos reais:** $130–200/dia — a semana da floração é a mais cara do ano japonês depois do Ano Novo, e os hotéis sabem disso.
-**A contrapartida:** o pico não se reserva, é uma aposta, e um fevereiro quente o antecipa em uma semana. Construa uma viagem que funcione mesmo assim: Kyushu no início de março, ou uma rota com amplitude norte-sul suficiente para cruzar a frente em algum ponto.
+**A contrapartida:** o pico não se reserva, é uma aposta, e um fevereiro quente o antecipa em uma semana. Construa uma viagem que funcione mesmo assim: uma rota com amplitude norte-sul suficiente para cruzar a frente em algum ponto.
 
 ## 2. Rajastão e norte da Índia — Holi e as últimas semanas confortáveis
 
@@ -60,7 +60,7 @@ O [Holi cai em 22 de março de 2027](https://www.drikpanchang.com/hindu-festival
 
 ## 3. Andaluzia — Semana Santa
 
-A Semana Santa vai de 21 a 27 de março em 2027, e a de Sevilha é um dos grandes espetáculos da Europa: procissões noturnas, irmandades levando os *pasos* por ruas cheias, a cidade acordada até de madrugada. Málaga, Córdoba e Granada têm cada uma a sua versão. Nosso [guia da Páscoa 2027](/blog/where-to-go-at-easter) compara Sevilha, Málaga e Granada, com os feriados prolongados de cada país.
+A Semana Santa de Sevilha vai do Domingo de Ramos ao Domingo de Páscoa, [de 21 a 28 de março em 2027](https://visitasevilla.es/en/sevilles-traditions-and-festivals/), e é um dos grandes espetáculos da Europa: procissões noturnas, irmandades levando os *pasos* por ruas cheias, a cidade acordada até de madrugada. Málaga, Córdoba e Granada têm cada uma a sua versão. Nosso [guia da Páscoa 2027](/blog/where-to-go-at-easter) compara Sevilha, Málaga e Granada, com os feriados prolongados de cada país.
 
 **Custos reais:** $75–120/dia em semanas normais de março; a Semana Santa fica muito acima disso, com mínimos de estadia em Sevilha.
 **A contrapartida:** ou é o motivo pelo qual veio ou é um problema a evitar — não há meio-termo. Durante a Semana Santa o centro de Sevilha é intransitável nos horários de procissão e os quartos são reservados com muitos meses de antecedência. As três primeiras semanas de março dão a mesma cidade, amena e verdadeiramente tranquila.
@@ -95,7 +95,7 @@ A Grécia em março é um destino de caminhadas e arqueologia mais do que de pra
 
 ## 8. Utah e Arizona — A janela perfeita do deserto
 
-Zion, Bryce, Arches, Canyonlands e a borda sul do Grand Canyon em março: entre 15 e 22 °C de dia, noites frias e limpas, e nada do calor de verão que torna genuinamente perigoso caminhar ao meio-dia. O degelo significa ainda que os riachos e cascatas do deserto levam água de verdade.
+Zion, Bryce, Arches, Canyonlands e a borda sul do Grand Canyon em março: máximas médias de 18–19 °C em Zion, Arches e Canyonlands, mas só de 7–10 °C nas bordas altas de Bryce e do Grand Canyon, noites frias e limpas, e nada do calor de verão que torna genuinamente perigoso caminhar ao meio-dia. O degelo significa ainda que os riachos e cascatas do deserto levam água de verdade.
 
 **Custos reais:** $110–170/dia — o carro alugado é obrigatório e é o maior gasto.
 **A contrapartida:** coincide com as férias da primavera norte-americanas, por isso de meados a fim de março Zion e o Grand Canyon enchem e as filas dos ônibus circulares ficam mais longas. Bryce está acima dos 2.400 m e ainda neva. Vá no início do mês ou escolha os parques mais tranquilos.
@@ -131,7 +131,7 @@ A temporada de primavera começa em março: tempo estável, dias aquecendo e os 
 ## Conselhos práticos para viajar em março
 
 - **O mês se divide em dois: antes e depois de 21 de março.** A Semana Santa (21–27) e a Páscoa (28) empurram os preços para cima na Europa e na América Latina, e o Holi cai no dia 22. As três primeiras semanas são de meia-estação; a última não.
-- **A floração não se reserva, é uma aposta.** Tóquio e Quioto costumam atingir o pico nos últimos dias de março, mas a data varia com o inverno. Construa uma rota com amplitude norte-sul suficiente para encontrar a frente em algum ponto, em vez de jogar a viagem numa cidade e numa semana.
+- **A floração não se reserva, é uma aposta.** Tóquio e Quioto costumam atingir o pico entre o fim de março e o início de abril, mas a data varia com o inverno. Construa uma rota com amplitude norte-sul suficiente para encontrar a frente em algum ponto, em vez de jogar a viagem numa cidade e numa semana.
 - **Março é o mês do deserto.** Jordânia, Marrocos, Rajastão, Utah e Arizona estão todos na janela estreita entre o frio do inverno e o calor do verão. Em maio, vários deles são genuinamente desagradáveis.
 - **Verifique o que reabriu de fato.** Março é um mês de transição, e hotéis sazonais, ferries, refúgios e estradas de parques reabrem em datas muito diferentes. Confirme em vez de assumir, sobretudo na Grécia, Islândia e Patagônia.
 - **Compare-o com os meses vizinhos antes de fechar.** [Fevereiro](/blog/where-to-go-in-february) sai mais barato no norte e [abril](/blog/where-to-go-in-april) é mais quente — veja como encaixa o [calendário de viagens 2027](/blog/2027-travel-calendar) antes de se comprometer com datas.
@@ -144,11 +144,11 @@ Escolha um destino acima e [crie um itinerário dia a dia para março](/trips/ne
 
 ### Qual é o melhor lugar para viajar em março de 2027?
 
-Para um acontecimento único, as cerejeiras do Japão na última semana de março e a Semana Santa de Sevilha (21–27 de março). Em relação clima-preço, Jordânia, Marrocos e Rajastão estão todos na sua janela perfeita. Para sossego, Creta e o Peloponeso estão lindíssimos e quase vazios. E a Patagônia em março está mais calma e mais barata do que em janeiro.
+Para um acontecimento único, as cerejeiras do Japão na última semana de março e a Semana Santa de Sevilha (21–28 de março). Em relação clima-preço, Jordânia, Marrocos e Rajastão estão todos na sua janela perfeita. Para sossego, Creta e o Peloponeso estão lindíssimos e quase vazios. E a Patagônia em março está mais calma e mais barata do que em janeiro.
 
 ### Quando é a Páscoa de 2027 e como afeta março?
 
-O Domingo de Páscoa é em 28 de março de 2027, por isso a Semana Santa vai de 21 a 27. Essa semana sobe os preços e enche a hospedagem na Espanha, na Itália e na América Latina, e é quando a Semana Santa de Sevilha toma a cidade. A Páscoa ortodoxa é à parte e muito mais tarde — em 2 de maio de 2027 — por isso a Grécia se mantém tranquila durante todo o mês de março.
+O Domingo de Páscoa é em 28 de março de 2027, por isso a Semana Santa vai de 21 a 27. Essa semana sobe os preços e enche a hospedagem na Espanha, na Itália e na América Latina, e as procissões de Sevilha tomam a cidade do Domingo de Ramos ao Domingo de Páscoa (21–28 de março). A Páscoa ortodoxa é à parte e muito mais tarde — em 2 de maio de 2027 — por isso a Grécia se mantém tranquila durante todo o mês de março.
 
 ### Onde faz calor em março?
 
@@ -162,4 +162,4 @@ O norte do Laos e da Tailândia estão na época de queimadas agrícolas e a bru
 
 *Como ler os números: as temperaturas são médias mensais típicas de cada destino, não previsões — os dias exatos variam muito. Os orçamentos diários são estimativas editoriais de faixa intermediária por pessoa que cobrem hospedagem, comida, transportes locais e atividades; são um guia de planejamento, não dados de pesquisa, e mudam com a temporada, a antecedência da reserva e o câmbio. As datas de festivais e temporadas estão citadas abaixo e foram verificadas para 2027.*
 
-*Fontes: [Drik Panchang — Holi 2027](https://www.drikpanchang.com/hindu-festivals/holi/holi.html), [Guia oficial de turismo de Quioto](https://kyoto.travel/en), [Visit Iceland](https://www.visiticeland.com/).*
+*Fontes: [Drik Panchang — Holi 2027](https://www.drikpanchang.com/hindu-festivals/holi/holi.html), [Visit Sevilla — tradições e festas de Sevilha](https://visitasevilla.es/en/sevilles-traditions-and-festivals/), [Guia oficial de turismo de Quioto](https://kyoto.travel/en/seasonal-info/cherryblossom/), [Visit Iceland](https://www.visiticeland.com/).*
