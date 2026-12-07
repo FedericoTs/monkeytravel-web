@@ -4,7 +4,7 @@ slug: "2027-travel-calendar"
 description: "Where to go in every month of 2027, with the dates that shape the year: the total solar eclipse on 2 August, Santiago's Holy Year, the Women's World Cup in Brazil, the Rugby and Cricket World Cups, and the 2027 long weekends in the UK, US, Spain, Italy and Brazil."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "trip planning"]
 image: "/images/blog/2027-travel-calendar.jpg"
@@ -30,7 +30,7 @@ Where a 2027 date had not been announced by 5 October 2026, we say so instead of
 | January | Thailand's Andaman coast, Patagonia, the Canary Islands | 5–6 Jan Three Kings; 19 Jan Timkat; 22–24 Jan Liepāja 2027 opens; 23 Jan Venice Carnival starts |
 | February | Rio and Salvador, the Serengeti, Andalusia | 6 Feb Lunar New Year, Évora 2027 opens; 9 Feb Carnival Tuesday; 15–17 Feb Basel Fasnacht; 20 Feb Lantern Festival |
 | March | Japan, Rajasthan, Jordan | 19 Mar GREEN×EXPO opens; 21–27 Mar Holy Week; 22 Mar Holi; 26 Mar Beethoven 200; 28 Mar Easter |
-| April | The Netherlands, Seville, Thailand | 13–15 Apr Songkran; 13–18 Apr Feria (expected); 27 Apr King's Day; 29 Apr Golden Week starts |
+| April | The Netherlands, Seville, Thailand | 13–15 Apr Songkran; 13–18 Apr Feria; 27 Apr King's Day; 29 Apr Golden Week starts |
 | May | Greece, Japan, Peru | 2 May Orthodox Easter; 12 May Prague Spring opens; 15 May Aoi Matsuri; 18–22 May Chelsea Flower Show |
 | June | Stockholm, Lisbon and Porto, Cusco | 12 Jun Santo António; 23–27 Jun Glastonbury; 24 Jun Inti Raymi, Women's World Cup opener; 25 Jun Midsummer Eve |
 | July | The Masai Mara, Pamplona and the Basque coast, Kyoto | 2 Jul Tour de France starts in Edinburgh; 6–14 Jul San Fermín; 25 Jul St James's Day, Women's World Cup final |
@@ -179,7 +179,7 @@ With Easter in March, April opens in shoulder season; the pressure sits in mid-m
 
 **Key 2027 dates:**
 - 13–15 April: Songkran, with New Year festivals in neighbouring countries.
-- 13–18 April: Seville's Feria (expected), after the alumbrado on the night of Monday 12 April. Saturday 17 April: the Bloemencorso parade.
+- 13–18 April: Seville's Feria, after the alumbrado on the night of Monday 12 April. Saturday 17 April: the Bloemencorso parade.
 - 22–25 April and 29 April–2 May: New Orleans Jazz Fest.
 - 26 April–1 May: Greek Holy Week. Tuesday 27 April: King's Day.
 - Thursday 29 April: Golden Week begins in Japan (to 5 May).
