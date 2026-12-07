@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { linkDates, linkTripDates } from "./link-dates";
 
 /**
- * A link can carry the trip's own dates (?start=2027-02-06&end=2027-02-09): an event's guide sends the days the event
+ * A link can carry the trip's own dates (?start=YYYY-MM-DD&end=YYYY-MM-DD): an event's guide sends the days the event
  * is on. The planner takes them only as a trip it would plan, and only while they are still ahead.
  */
 
