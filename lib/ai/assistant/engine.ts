@@ -37,7 +37,7 @@ import { planCosts, planCurrency } from "@/lib/ai/assistant/plan-costs";
 import { dayMentioned } from "@/lib/ai/assistant/day-target";
 import { currencyRequested } from "@/lib/ai/assistant/currency-request";
 import { readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
-import { planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
+import { orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
 import { askForRoute, routeOfferReply } from "@/lib/ai/assistant/route-reading";
 import type { ItineraryDay } from "@/types";
 import {
@@ -509,7 +509,8 @@ export type CorrectionRule =
   | "claimed_change"
   | "children_coming"
   | "budget_unshown"
-  | "turned_down";
+  | "turned_down"
+  | "route_order";
 
 /** A rule a reply broke, and what the model is told for its one more try. */
 export interface Correction {
@@ -539,15 +540,22 @@ const theirWords = (input: Pick<AssistInput, "message" | "history">): string =>
 
 /** What a reply got wrong that one more try may fix, and the rule it broke, or null. Pure; unit-tested. */
 export function correctionWithRule(
-  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> & Partial<Pick<AssistInput, "destination" | "ownLead">>,
+  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> & Partial<Pick<AssistInput, "destination" | "ownLead" | "canPlanRoute">>,
   o: Pick<Outcome, "reply" | "edits" | "tripLength"> &
-    Partial<Pick<Outcome, "travelTimes" | "elsewhere" | "lengthRefused" | "moreDays" | "lockedDays" | "overCap" | "wantsMore">>,
+    Partial<Pick<Outcome, "travelTimes" | "elsewhere" | "lengthRefused" | "moreDays" | "lockedDays" | "overCap" | "wantsMore" | "route">>,
   /** Hold the reply to a list of places they asked to add (on by default). */
   rules: { list?: boolean } = {},
 ): Correction | null {
   // Other places offered for the whole trip: there are no days to correct.
   if ((o.elsewhere?.length ?? 0) > 0) return null;
   const current = input.days.length;
+  // The cities given in another order than the plan's, with no route offered: days moved under the old route keep its
+  // order ("we land in Vienna on the 16th, then Salzburg" got Innsbruck's days changed). Only the page plans a route.
+  const now = planRoute(input.days);
+  const order = canOfferRoute(input) && (o.route?.length ?? 0) === 0 ? orderTold(input.message, now) : [];
+  if (order.length > 0) {
+    return said("route_order", `They named the trip's cities in this order: ${order.join(", ")}. The plan goes ${now.map((s) => s.name).join(" → ")}. If that's the order they want to travel in, it's the route told anew: put every stop in "route" in their order, each with its days, the days adding up to ${current}, and keep "edits" empty. If they meant something else, such as a day trip or a comparison, answer that as before.`);
+  }
   // More days than a trip may have: "here is the new Day 15, ready to save" on a
   // 14-day trip was dropped in silence, four times running.
   if (o.overCap) {
@@ -871,12 +879,25 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
       const moreOfList =
         missingFromList(input, retried.edits).length < missingFromList(input, outcome.edits).length &&
         !correctionFor(input, fixed, { list: false });
-      const better = !correctionFor(input, fixed) || betterThanNothing(input, outcome, retried) || moreOfList;
+      // The route in the order they gave, which "route_order" asked for, stands whatever its reply says.
+      const routed = correction.rule === "route_order" && retried.route.length > 0;
+      const better = routed || !correctionFor(input, fixed) || betterThanNothing(input, outcome, retried) || moreOfList;
       if (better) outcome = retried;
       corrected = { rule: correction.rule, answer: better ? "second" : "first", ...takenOutFirst };
     } catch (err) {
       console.warn("assistant-anon: correction failed, keeping the first reply:", err instanceof Error ? err.message : err);
     }
+  }
+  // A route the second answer offers is offered as a whole, as one the first answer offers is. Only a second answer
+  // can still hold one here, so the correction is always there to log.
+  if (outcome.route.length > 0) {
+    return {
+      reply: routeOfferReply(input.locale, outcome.route, planRoute(input.days), input.days.length),
+      edits: [],
+      route: outcome.route,
+      corrected,
+      meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
+    };
   }
   const { reply, lockedDays } = outcome;
   // Stops asked for shorter than a stop can be, from this reply and any later parts.

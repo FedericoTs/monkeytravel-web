@@ -111,7 +111,7 @@ export interface AssistInput {
  * page that can plan one, for a trip with no fixed plans, which a plan made
  * anew could not keep.
  */
-export function canOfferRoute(input: AssistInput): boolean {
+export function canOfferRoute(input: Pick<AssistInput, "canPlanRoute" | "days">): boolean {
   return input.canPlanRoute === true && input.days.every((d) => lockedActivityNames(d).length === 0);
 }
 
