@@ -477,6 +477,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
           ? {
               closing_days: {
                 asked: closing.asked,
+                ...(closing.holidays > 0 ? { holidays: closing.holidays } : {}),
                 known: closing.known,
                 shut_before: closing.shutBefore,
                 shut_listed: closing.shutListed,
