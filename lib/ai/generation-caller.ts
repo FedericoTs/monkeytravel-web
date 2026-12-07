@@ -12,6 +12,7 @@ import { withTripDiet } from "@/lib/trips/diet";
 import { daylightFor, readCoordinates } from "@/lib/ai/daylight";
 import { whatsOn } from "@/lib/ai/whats-on";
 import { placePointFor } from "@/lib/ai/place-point";
+import { placeAsk } from "@/lib/ai/place-names";
 import { cleanStayName } from "@/lib/trips/stay";
 import type { TripCreationParams, UserProfilePreferences } from "@/types";
 import { familyAges, isArrival, isChosenTripIntent, isDeparture, isOccasion, occasionEvening } from "@/lib/wizard/answers";
@@ -215,19 +216,30 @@ function withWhatsOn(body: Record<string, unknown>): Pick<TripCreationParams, "w
 }
 
 /**
- * A one-place trip typed and not picked sends no point, so it had no sunrise
- * and sunset and wasn't told what's on. Its point is the curated destination of
- * that name, else the cities table's (lib/ai/place-point.ts), for a bare name
- * only: "Paris, Texas" typed by hand would find Paris, France.
+ * Where a plan's place came from, for its log: picked from the list (its point
+ * sent), a route (each city looked up as it is planned), found by the name
+ * typed, typed and not found, or typed as nothing that can be told apart
+ * ("Paris, Texas").
  */
-export async function withTypedPlace(params: TripCreationParams, body: Record<string, unknown>): Promise<TripCreationParams> {
-  if (readCoordinates(body.destinationCoords)) return params;
-  if (Array.isArray(body.destinations) && body.destinations.length > 1) return params;
+export type PlacePoint = "picked" | "route" | "found" | "missing" | "unclear";
+
+/**
+ * A one-place trip typed and not picked sends no point, so it had no sunrise
+ * and sunset and wasn't told what's on. Its point is the curated destination
+ * that name means, else the cities table's (lib/ai/place-point.ts): "Roma" is
+ * Rome, "Kyoto, Japan" is kept to Japan, and "Paris, Texas" isn't guessed.
+ */
+export async function withTypedPlace(
+  params: TripCreationParams,
+  body: Record<string, unknown>
+): Promise<{ params: TripCreationParams; point: PlacePoint }> {
+  if (readCoordinates(body.destinationCoords)) return { params, point: "picked" };
+  if (Array.isArray(body.destinations) && body.destinations.length > 1) return { params, point: "route" };
   const name = typeof params.destination === "string" ? params.destination.trim() : "";
-  if (!name || name.includes(",")) return params;
-  const point = await placePointFor(name);
-  if (!point) return params;
+  if (name && !placeAsk(name)) return { params, point: "unclear" };
+  const point = name ? await placePointFor(name) : null;
+  if (!point) return { params, point: "missing" };
   const daylight = daylightFor(point, params.startDate, params.endDate);
   const on = whatsOn(point, params.startDate, params.endDate);
-  return { ...params, ...(daylight ? { daylight } : {}), ...(on.length > 0 ? { whatsOn: on } : {}) };
+  return { params: { ...params, ...(daylight ? { daylight } : {}), ...(on.length > 0 ? { whatsOn: on } : {}) }, point: "found" };
 }

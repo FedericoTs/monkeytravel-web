@@ -182,9 +182,11 @@ export async function* writeInParts(
   }));
   let placed = unmirroredCities(parts, parts.map(() => null));
   if (placed.turned.length === 0 && apartFromTheRest(parts)) {
-    // Only a place beside one of them can say which: the biggest place of the name may be a namesake far away.
-    const [point] = await cityPointsFor([params.destination.split(",")[0].trim()]);
-    if (point && besideOneOf(parts, point)) placed = unmirroredCities(parts, parts.map(() => point));
+    // Only a place beside one of them can say which: the biggest place of the name may be a namesake far away. A
+    // route's label names no one place ("Florence, Rome & Naples"), so each of its cities is asked for.
+    const route = params.destinations && params.destinations.length > 1 ? params.destinations.map((stop) => stop.city) : [params.destination];
+    const point = (await cityPointsFor(route)).find((found) => found !== null && besideOneOf(parts, found));
+    if (point) placed = unmirroredCities(parts, parts.map(() => point));
   }
   if (placed.turned.length > 0) {
     console.warn(`[plan-in-parts] turned back from the far side of the world: days ${placed.turned.map((i) => `${runs[i].range.from}-${runs[i].range.to}`).join(", ")}`);
