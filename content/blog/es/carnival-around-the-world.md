@@ -4,7 +4,7 @@ slug: "carnival-around-the-world"
 description: "El Martes de Carnaval de 2027 cae el 9 de febrero y el Miércoles de Ceniza, el 10. Aquí tienes 17 carnavales con fechas de 2027 verificadas en la fuente cuando ya están publicadas, del Sambódromo de Río y el J'Ouvert de Trinidad a Venecia, Binche y Basilea, con entradas, clima, normas de seguridad y contrapartidas sinceras."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["estacional", "viajes de invierno", "mejores destinos", "planificación de viajes"]
 image: "/images/blog/carnival-around-the-world.jpg"
@@ -23,7 +23,7 @@ El Carnaval 2027 llega a su punto álgido el martes 9 de febrero, el día que se
 
 Algunas ciudades llevan su propio reloj: Basilea empieza el lunes siguiente al Miércoles de Ceniza, Santa Cruz de Tenerife ha trasladado su carnaval de calle de 2027 a los días del 19 al 28 de febrero y Niza se alarga hasta el 28 de febrero.
 
-Comprobamos cada fecha el 4 de octubre de 2026 en la web del propio organizador, ayuntamiento u oficina de turismo, siempre que existiera; cuando nos apoyamos en prensa local, la citamos. Si una fecha de 2027 aún no estaba publicada, lo decimos y damos el patrón de 2026. Los datos de clima son normales climatológicas de largo plazo de los servicios meteorológicos nacionales; las notas de seguridad proceden de normas municipales y de los consejos de viaje del Reino Unido.
+Comprobamos cada fecha el 4 de octubre de 2026 en la web del propio organizador, ayuntamiento u oficina de turismo, siempre que existiera, y las de Recife, Viareggio y Niza de nuevo el 7 de diciembre de 2026; cuando nos apoyamos en prensa local, la citamos. Si una fecha de 2027 aún no estaba publicada, lo decimos y damos el patrón de 2026. Los datos de clima son normales climatológicas de largo plazo de los servicios meteorológicos nacionales; las notas de seguridad proceden de normas municipales y de los consejos de viaje del Reino Unido.
 
 | Carnaval | Por qué ir | Fechas clave 2027 | Máx./mín. en febrero | Precio y ambiente |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ En febrero la media es de 30 °C de día y 24 °C de noche (INMET 1961–1990, v
 
 El carnaval de Salvador se vive en la calle, detrás de los *trios elétricos* (camiones de sonido). El diario A Tarde recoge el plan del alcalde Bruno Reis para 2027: fiestas precarnavalescas desde el viernes 29 de enero, la Festa de Iemanjá el 2 de febrero, carnaval del jueves 4 al martes 9 de febrero y el Arrastão de cierre el Miércoles de Ceniza. El programa municipal de 2026 tuvo tres circuitos, Dodô (Barra–Ondina), Osmar (Campo Grande) y Batatinha (Pelourinho), y el portal turístico Salvador da Bahia indica que el acceso es gratuito.
 
-Recife abre con el Galo da Madrugada, que en 2026 desfiló el sábado de carnaval, 14 de febrero, por un recorrido de 6,5 km, según informó Portal de Prefeitura. Ese patrón apunta al sábado 6 de febrero de 2027, pero a 4 de octubre no encontramos ninguna confirmación para 2027. En Olinda, el ayuntamiento describe frevo, maracatu, afoxé, blocos y muñecos gigantes subiendo por las cuestas del centro histórico.
+Recife abre con el Galo da Madrugada, que en 2026 desfiló el sábado de carnaval, 14 de febrero, por un recorrido de 6,5 km, según informó Portal de Prefeitura. Para 2027, el Diario de Pernambuco anuncia el sábado 6 de febrero, con salida a las 09:00 desde el Forte das Cinco Pontas y el lema *Ao Canto do Galo, a Espora é a Lança*. En Olinda, el ayuntamiento describe frevo, maracatu, afoxé, blocos y muñecos gigantes subiendo por las cuestas del centro histórico.
 
 Las dos ciudades rondan máximas de 30 °C y noches de 23–24 °C en febrero, con chubascos 16–17 días (INMET 1961–1990, vía la OMM). Los consejos del FCDO sobre delincuencia en Brasil también valen aquí. La estación de metro Aeroporto de Salvador queda a un corto paseo o trayecto en lanzadera desde la zona de llegadas, y la estación más cercana al aeropuerto de Recife, Aeroporto, en la Linha Sul, tiene trenes de 05:00 a 23:00.
 
@@ -116,7 +116,7 @@ En febrero la media es de 9 °C de máxima y 1 °C de mínima (Fuerza Aérea ita
 
 ## 8. Viareggio — carrozas satíricas gigantes frente al mar
 
-Las carrozas de Viareggio son caricaturas de cartón piedra de políticos y famosos, y la oficina de turismo de la Toscana las llama las más grandes del mundo. Desfilan por un paseo marítimo de algo más de 3 km en seis días de 2027: el sábado 30 de enero, el jueves 4 de febrero (Giovedì Grasso), el domingo 7, el martes 9 (Martedì Grasso), el domingo 14 y el sábado 20 de febrero. Las noches de fin de semana, los *rioni* (barrios) montan fiestas al aire libre en calles cerradas al tráfico.
+Las carrozas de Viareggio son caricaturas de cartón piedra de políticos y famosos, y la oficina de turismo de la Toscana las llama las más grandes del mundo. Desfilan por un paseo marítimo de algo más de 3 km en seis días de 2027, según esa misma oficina: el sábado 30 de enero, el jueves 4 de febrero (Giovedì Grasso), el domingo 7, el martes 9 (Martedì Grasso), el domingo 14 y el sábado 20 de febrero. El organizador, la Fondazione Carnevale di Viareggio, publica el calendario oficial: compruébalo antes de reservar. Las noches de fin de semana, los *rioni* (barrios) montan fiestas al aire libre en calles cerradas al tráfico.
 
 Los desfiles son con entrada. La web de la fundación del carnaval bloqueó nuestras comprobaciones, así que los últimos precios que pudimos verificar proceden de la guía 2026 de FamilyGo: 16,50 € para menores de 14 años, gratis para niños de menos de 120 cm, y abonos con descuento para los seis desfiles hasta el 6 de enero de 2026, a la venta online y en la taquilla de la Cittadella del Carnevale. En 2026 los desfiles fueron el 1, 7, 12, 15, 17 y 21 de febrero.
 
@@ -136,7 +136,7 @@ Tomando como referencia las normales de Turín (Fuerza Aérea italiana 1971–20
 
 ## 10. Niza — corsos iluminados y batallas de flores
 
-La oficina de turismo de la Costa Azul anuncia del 9 al 28 de febrero de 2027, y la web oficial ya ha desvelado el tema, *Vive l'Amour*; el programa y los precios no estaban publicados a 4 de octubre. En 2026 hubo corsos iluminados los martes y los sábados, un corso de día un domingo, batallas de flores (Batailles de Fleurs) los miércoles y los sábados, y la quema del rey del carnaval a las 22:45 del último sábado.
+El programa oficial (sujeto a cambios) va del 9 al 28 de febrero de 2027, con el tema *Vive l'Amour*. Tras el corso iluminado de apertura del sábado 13 de febrero, los corsos iluminados salen a las 20:30 el martes 16, el sábado 20 y el martes 23 de febrero, y el corso de clausura, a las 20:30 del sábado 27 de febrero. Las batallas de flores (Batailles de Fleurs) empiezan a las 14:30 el miércoles 17, el sábado 20, el miércoles 24 y el sábado 27 de febrero, y el rey del carnaval arde entre fuegos artificiales en la Promenade des Anglais a las 22:45 de ese último sábado. Las entradas de tribuna y de pie salen a la venta a principios de enero de 2027.
 
 Precios de adulto en 2026: gradas de los corsos iluminados a 28 € en la Place Masséna o a 23 € en la Promenade des Anglais, zonas de pie a 14 o 7 €; gradas de las batallas de flores a 28 o 23 €. Las entradas reembolsables cuestan alrededor de un 10 % más. La web oficial indica que quien vaya disfrazado de pies a cabeza puede estar de pie gratis en las zonas peatonales de los corsos iluminados, mientras quede aforo.
 
@@ -246,6 +246,7 @@ Cobran el Sambódromo de Río, los corsos y las batallas de flores de Niza, los 
 - [Prefeitura de Salvador: programa del Carnaval](https://carnaval.salvador.ba.gov.br/programacao-interna/?schedule-place=osmar)
 - [Turismo de Salvador: Carnaval de Salvador](https://www.salvadordabahia.com/eventos/carnaval-de-salvador-2025/)
 - [Portal de Prefeitura: Galo da Madrugada 2026](https://portaldeprefeitura.com.br/regiao-metropolitana/recife/galo-da-madrugada-fica-pe-marca-abertura-carnaval-recife/615016/)
+- [Diario de Pernambuco: Galo da Madrugada 2027](https://www.diariodepernambuco.com.br/vida-urbana/2026/10/11726055-galo-da-madrugada-2027-tera-tema-que-valoriza-o-maracatu-da-mata-norte-de-pernambuco.html)
 - [Prefeitura de Olinda: Carnaval de Olinda](https://olinda.pe.gov.br/pagina/casa-do-carnaval)
 - [Aeropuerto de Salvador de Bahía: transporte público](https://www.salvador-airport.com.br/pt-br/transporte-publico)
 - [Aena Brasil: cómo llegar al aeropuerto de Recife](https://www.aenabrasil.com.br/pt/aeroportos/aeroporto-internacional-do-recife-guararapes-gilberto-freyre/como-chegar.html)
@@ -279,6 +280,7 @@ Cobran el Sambódromo de Río, los corsos y las batallas de flores de Niza, los 
 - [Carnaval de Nice: web oficial](https://www.nicecarnaval.com/)
 - [Carnaval de Nice: precios y puntos de venta](https://www.nicecarnaval.com/pratique/billetterie/tarifs-et-points-de-vente/)
 - [Carnaval de Nice: programa 2026](https://www.nicecarnaval.com/edition-2026/programme-officiel/)
+- [Carnaval de Nice: programa 2027](https://www.nicecarnaval.com/edition-2027/programme-officiel/)
 - [Carnaval de Nice: seguridad](https://www.nicecarnaval.com/pratique/sur-site/securite/)
 - [Carnaval de Nice: cómo llegar a Niza](https://www.nicecarnaval.com/pratique/preparer-sa-visite/venir-et-se-deplacer-a-nice/)
 - [Côte d'Azur France: Carnaval de Nice 2027](https://cotedazurfrance.fr/offres/carnaval-de-nice-2027-vive-lamour-nice-fr-3810291/)

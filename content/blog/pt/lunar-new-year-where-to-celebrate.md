@@ -4,7 +4,7 @@ slug: "lunar-new-year-where-to-celebrate"
 description: "O Ano-Novo Chinês 2027 cai no sábado, 6 de fevereiro. Treze lugares para comemorar o Ano da Cabra, dos fogos sobre a baía de Hong Kong ao desfile noturno de São Francisco, com cada feriado e data de festival de 2027 conferidos em 4 de outubro de 2026, e as datas a evitar."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "viagem de inverno", "melhores destinos", "ásia"]
 image: "/images/blog/lunar-new-year-where-to-celebrate.jpg"
@@ -21,7 +21,7 @@ schema: "Article"
 
 O Ano-Novo Chinês 2027, ou Ano-Novo Lunar, cai no sábado, 6 de fevereiro: a véspera é na sexta-feira, 5 de fevereiro, e o Festival das Lanternas, no sábado, 20 de fevereiro. O Observatório de Hong Kong chama o ano de Ding-wei, o Ano da Cabra. O calendário oficial da Coreia coloca o Seollal um dia depois, no domingo, 7 de fevereiro.
 
-A seguir estão 13 lugares, oito na Ásia e cinco fora dela, cada um com as datas de 2027 confirmadas (ou as de 2026, quando as de 2027 ainda não saíram), o clima de fevereiro segundo os serviços meteorológicos nacionais e um ponto fraco dito com franqueza. Todas as datas foram conferidas em 4 de outubro de 2026 no site do próprio organizador ou do governo; quando só existe cobertura da imprensa, citamos o veículo.
+A seguir estão 13 lugares, oito na Ásia e cinco fora dela, cada um com as datas de 2027 confirmadas (ou as de 2026, quando as de 2027 ainda não saíram), o clima de fevereiro segundo os serviços meteorológicos nacionais e um ponto fraco dito com franqueza. Todas as datas foram conferidas em 4 de outubro de 2026 no site do próprio organizador ou do governo (a folga da China, o Chingay e o festival de Sydney, de novo em 7 de dezembro de 2026); quando só existe cobertura da imprensa, citamos o veículo.
 
 A outra metade é saber quando não ir. A corrida das viagens na China, a Golden Week dos visitantes da China continental em Hong Kong e as folgas de uma semana em Taiwan e no Vietnã se concentram em torno do dia de Ano-Novo. Para opções mais tranquilas, veja [para onde viajar em fevereiro](/blog/where-to-go-in-february).
 
@@ -34,14 +34,14 @@ A outra metade é saber quando não ir. A corrida das viagens na China, a Golden
 - **Malásia:** 6 e 7 de fevereiro em todos os estados.
 - **Taiwan:** sete dias de folga, de 4 a 10 de fevereiro.
 - **Vietnã:** sete dias de folga de Tết para o setor público, de 4 a 10 de fevereiro.
-- **China continental:** calendário não publicado até 4 de outubro de 2026; a folga de 2026 durou nove dias.
+- **China continental:** nove dias de folga, de 5 a 13 de fevereiro, com o domingo, 31 de janeiro, e o domingo, 14 de fevereiro, como dias de trabalho em troca.
 
 ## Destinos para o Ano-Novo Chinês 2027 comparados
 
 | Destino | Por que ir nessa época | Data(s)-chave 2026/27 | Clima em fevereiro | Custo / clima da festa |
 |---|---|---|---|---|
 | Hong Kong | Desfile, fogos, dia de corrida de cavalos | Corridas seg., 8 fev. 2027 | 15–19 °C | Grátis na rua; assentos a HK$ 450–600 (2026) |
-| Singapura | Iluminação, River Hongbao, Chingay | Feriados 6–8 fev. 2027 | 25–32 °C | Quase tudo grátis; Chingay S$ 20–60 (2026) |
+| Singapura | Iluminação, River Hongbao, Chingay | Feriados 6–8 fev. 2027; Chingay 19–20 fev. | 25–32 °C | Quase tudo grátis; Chingay S$ 20–60 (2026) |
 | Taipé e Miaoli | Festivais de lanternas | Taiwan Lantern Festival 20 fev.–7 mar. 2027 (provisório) | 14–20 °C | Reserve o trem cedo |
 | Penang | Iluminação do Kek Lok Si | Luzes acesas em 13 fev. em 2026 | 24–32 °C | Gira em torno do templo |
 | Bangcoc | Festival de Yaowarat | Até 1º mar. em 2026 | 23–33 °C | Comida de rua |
@@ -52,7 +52,7 @@ A outra metade é saber quando não ir. A corrida das viagens na China, a Golden
 | Paris | Desfile do 13º arrondissement | 1º mar. em 2026 | 3–9 °C | Multidões enormes |
 | Nova York | Rojões, desfile | Sáb., 6, e dom., 21 fev. 2027 | −1 a 6 °C | Dois eventos, frio |
 | São Francisco | Desfile noturno | Sáb., 20 fev. 2027 | 9–16 °C | Grátis; arquibancadas pagas |
-| Sydney | Lanternas, barcos-dragão | 14 fev.–1º mar. em 2026 | 20–27 °C | Alguns eventos grátis |
+| Sydney | Lanternas, barcos-dragão | 6–20 fev. 2027 | 20–27 °C | Alguns eventos grátis |
 
 ## Na Ásia
 
@@ -72,7 +72,7 @@ A outra metade é saber quando não ir. A corrida das viagens na China, a Golden
 
 [Singapura](/destinations/singapore) espalha a festa por várias semanas, e quase tudo é de graça. Em 2026, a iluminação das ruas de Chinatown foi acesa em 30 de janeiro (Time Out Singapore). O River Hongbao, na 40ª edição, aconteceu de 15 a 24 de fevereiro no Gardens by the Bay, com entrada gratuita e fogos às 20h na noite de abertura, à meia-noite na véspera do Ano-Novo e às 21h nos dois primeiros dias do ano. Depois veio o Chingay, em 27 e 28 de fevereiro no F1 Pit Building, com ingressos de S$ 20 a S$ 60, cerca de 14–42 € (Time Out).
 
-**2027:** os feriados são no sábado, 6, e no domingo, 7 de fevereiro, com a segunda-feira, 8 de fevereiro, como folga compensatória (Ministério do Trabalho). Em 4 de outubro de 2026, o site do Chingay não mostrava datas de 2027.
+**2027:** os feriados são no sábado, 6, e no domingo, 7 de fevereiro, com a segunda-feira, 8 de fevereiro, como folga compensatória (Ministério do Trabalho). O site do Chingay indica 19 e 20 de fevereiro de 2027.
 
 **Clima:** fevereiro é o mês mais seco e um dos mais ensolarados, com médias de 24,6 a 31,5 °C e 105,1 mm de chuva (Serviço Meteorológico de Singapura, 1991–2020).
 
@@ -80,7 +80,7 @@ A outra metade é saber quando não ir. A corrida das viagens na China, a Golden
 
 **O que comer:** o órgão de turismo de Singapura indica o yu sheng, uma salada de peixe cru misturada jogando os ingredientes para o alto enquanto se fazem pedidos, além das tortinhas de abacaxi e do bak kwa.
 
-**A contrapartida:** os grandes eventos se espalham ao longo de um mês, então uma estadia curta entre 6 e 8 de fevereiro pega o feriado, mas provavelmente perde o Chingay.
+**A contrapartida:** os grandes eventos se espalham ao longo de um mês, então uma estadia curta entre 6 e 8 de fevereiro pega o feriado, mas perde o Chingay, em 19 e 20 de fevereiro.
 
 ## 3. Taipé e Miaoli — lanternas no chão e no céu
 
@@ -154,7 +154,7 @@ Em 2026, as feiras dos templos de Ditan, Longtan, Changdian (Liulichang) e Dadu,
 
 **A multidão:** o chunyun, a temporada de viagens da Festa da Primavera, durou 40 dias em 2026, de 2 de fevereiro a 13 de março. O Ministério dos Transportes previu 9,5 bilhões de viagens inter-regionais e registrou cerca de 353 milhões só em 20 de fevereiro (Xinhua). A China State Railway Group esperava mais de 539 milhões de viagens de trem, e as passagens só são vendidas 15 dias antes da partida.
 
-**2027:** o calendário de feriados não tinha sido publicado até 4 de outubro de 2026; o de 2026 saiu em 4 de novembro de 2025, com nove dias de folga. A cobertura da reforma dos feriados de 2024 observou que uma véspera de Ano-Novo numa sexta-feira, como em 2027, permite uma folga de nove dias (Guangming Online).
+**2027:** o Conselho de Estado publicou o calendário em 5 de novembro de 2026: nove dias de folga, da véspera de Ano-Novo, na sexta-feira, 5 de fevereiro, até o sábado, 13 de fevereiro, com o domingo, 31 de janeiro, e o domingo, 14 de fevereiro, como dias de trabalho.
 
 **Clima:** de −6,9 a 4 °C e muito seco, com cerca de 6 mm em fevereiro (Administração Meteorológica da China, via OMM, 1961–1990).
 
@@ -216,7 +216,7 @@ O desfile de São Francisco, organizado pela Câmara de Comércio Chinesa, se ap
 
 Sydney comemora no verão. O Lunar Festival da City of Sydney foi de 14 de fevereiro a 1º de março de 2026, e a programação do Darling Harbour incluiu centenas de lanternas e atividades gratuitas para crianças na Darling Square, cerimônias do chá no Chinese Garden of Friendship e regatas de barcos-dragão na Cockle Bay no último fim de semana, 28 de fevereiro e 1º de março, com barcos de 12 metros e mais de 3 mil remadores.
 
-**2027:** datas não anunciadas até 4 de outubro de 2026, embora a prefeitura já estivesse convidando artistas das comunidades para celebrar o Ano da Cabra.
+**2027:** a prefeitura de Sydney marcou o festival de 6 a 20 de fevereiro, para receber o Ano da Cabra.
 
 **Clima:** de 19,7 a 26,5 °C em fevereiro, com 128,6 mm de chuva em cerca de 13 dias (Bureau of Meteorology, via OMM, 1981–2010).
 
@@ -224,7 +224,7 @@ Sydney comemora no verão. O Lunar Festival da City of Sydney foi de 14 de fever
 
 **Custo:** as atividades para crianças na Darling Square foram gratuitas em 2026.
 
-**A contrapartida:** é uma viagem de longa distância para um festival cujas datas de 2027 ainda não saíram, e a programação se espalha por duas semanas, sem uma única grande noite.
+**A contrapartida:** é uma viagem de longa distância, e a programação se espalha por duas semanas, sem uma única grande noite.
 
 ## Costumes e etiqueta que vale a pena conhecer
 
@@ -272,7 +272,7 @@ O dia de Ano-Novo é no sábado, 6 de fevereiro de 2027, com a véspera na sexta
 
 ### Quais são as datas do feriado da Festa da Primavera de 2027 na China?
 
-Não tinham sido publicadas até 4 de outubro de 2026; o calendário de 2026 saiu em 4 de novembro de 2025 e deu nove dias de folga, de 15 a 23 de fevereiro. A cobertura da reforma de 2024 disse que uma véspera de Ano-Novo numa sexta-feira, como em 2027, permite nove dias.
+Nove dias de folga, de sexta-feira, 5, a sábado, 13 de fevereiro de 2027, no calendário que o Conselho de Estado publicou em 5 de novembro de 2026. O domingo, 31 de janeiro, e o domingo, 14 de fevereiro, são dias de trabalho em troca.
 
 ### Quando é o Tết 2027 no Vietnã?
 
@@ -344,7 +344,7 @@ O condado de Miaoli recebe o festival ao redor da estação HSR de Miaoli, com d
 - [Governo Municipal de Xangai: guia da temporada de viagens](https://english.shanghai.gov.cn/en-LatestNews/20260127/d764a117cb9748bb8ab1b29df52a70f6.html)
 - [Governo Municipal de Xangai: venda de passagens de trem](https://english.shanghai.gov.cn/en-LatestNews/20260119/50214166c9ec4d9492a780526c3a0268.html)
 - [Xinhua: aviso de feriados de 2026](https://www.news.cn/politics/20251104/88bcffd88ae249e58c699b8772548e3d/c.html)
-- [Guangming Online: reforma dos feriados](https://m.gmw.cn/2024-11/12/content_1303894847.htm)
+- [Conselho de Estado: calendário de feriados de 2027](https://www.gov.cn/zhengce/content/202611/content_7085101.htm)
 - [Administração Nacional de Imigração da China: trânsito sem visto](https://en.nia.gov.cn/n147418/n147463/c183412/content.html)
 - [OMM: Pequim](https://worldweather.wmo.int/en/city.html?cityId=237)
 - [London Chinatown Chinese Association: Chinese New Year 2027](https://lccauk.com/gb/)
