@@ -61,6 +61,24 @@ const PT_FUTURES = words(
   "atualizarei|adicionarei|acrescentarei|ajustarei|mudarei|alterarei|moverei|removerei|retirarei|substituirei|agendarei|incluirei|modificarei|encurtarei|prolongarei|trocarei|criarei|gerarei|refarei"
 );
 
+// A trip said to be finished or fitted to them: "I've finalized your Rome trip with the best picks" came with nothing
+// changed. Only with the trip as what was done, since "I've tailored these picks to you" answers a question, and
+// never across a link word, so "the suggestions for your trip" stays an answer too.
+const LINK_WORD = "(?:to|for|with|of|in|on|at|around|across|into|from|about|and|by|a|al|ao|de|del|do|da|dos|das|para|con|com|en|em|no|na|por|y|e|di|della|dello|per|su|tra|fra)";
+const BETWEEN = (n: number) => `(?:(?!${LINK_WORD}\\s)[${L}\\d'’-]+\\s+){0,${n}}?`;
+const EN_FITTED = words(
+  "finali[sz]ed|tailored|optimi[sz]ed|perfected|polished|refined|personali[sz]ed|customi[sz]ed|fine-tuned|tweaked|curated|crafted|streamlined|improved|enhanced|upgraded|adapted"
+);
+const EN_THE_TRIP = `(?:(?:your|the|this|that)\\s+${BETWEEN(4)}(?:trip|itinerary|plan|schedule|route|days?(?:\\s+\\d+)?|vacation|holiday|getaway)|days?\\s+\\d+)`;
+const ES_FITTED = words("finalizado|personalizado|optimizado|perfeccionado|pulido|refinado|adaptado|mejorado|afinado");
+const ES_FITTED_PAST = words("finalicé|personalicé|optimicé|perfeccioné|pulí|refiné|adapté|mejoré|afiné");
+const ES_THE_TRIP = `(?:tu|tus|su|sus|el|la|los|las|este|esta|estos|estas|vuestro|vuestra)\\s+${BETWEEN(2)}(?:viaje|itinerario|plan|recorrido|ruta|días?(?:\\s+\\d+)?|escapada|vacaciones|programa)`;
+const IT_FITTED = words("finalizzato|personalizzato|ottimizzato|perfezionato|rifinito|adattato|migliorato|definito");
+const IT_THE_TRIP = `(?:(?:il|lo|la|i|gli|le|questo|questa|questi|queste)\\s+|l['’])(?:(?:tuo|tua|tuoi|tue|vostro|vostra|vostri|vostre)\\s+)?${BETWEEN(2)}(?:viaggio|itinerario|piano|programma|percorso|giorn[oi](?:\\s+\\d+)?|vacanza|soggiorno)`;
+const PT_FITTED = words("finalizei|personalizei|otimizei|aperfeiçoei|refinei|adaptei|melhorei|ajustei");
+const PT_THE = "(?:o|a|os|as|este|esta|esse|essa|estes|estas|esses|essas)";
+const PT_THE_TRIP = `(?:(?:${PT_THE}\\s+)?(?:seu|sua|seus|suas|teu|tua)\\s+|${PT_THE}\\s+)${BETWEEN(2)}(?:viagem|roteiro|plano|itinerário|programa|percurso|dias?(?:\\s+\\d+)?|férias|estadia)`;
+
 // Where a sentence can start, for a claim that opens with its verb.
 const SENTENCE_START = `(?:^|[.!?:]\\s+|\\n\\s*)`;
 
@@ -102,6 +120,11 @@ const CLAIM_PATTERNS: RegExp[] = [
   new RegExp(`${start}(?:foi|foram)\\s+${words("adicionad|acrescentad|atualizad|removid|apagad|excluíd|limpad|esvaziad|retirad|substituíd|trocad|mudad|movid|incluíd|agendad|guardad|salv|alterad|condensad|combinad|juntad|reorganizad|reestruturad|reduzid|encurtad|incorporad|integrad|unificad|revertid")}[oa]s?${end}`, "iu"),
   new RegExp(`${start}agora\\s+(?:inclui|está\\s+(?:dedicad|organizad|estruturad|alinhad|ajustad|atualizad)[oa])${end}`, "iu"),
   new RegExp(`${start}aqui\\s+(?:está|estão)\\s+(?:o|a|os|as|seu|sua|seus|suas|o\\s+seu|a\\s+sua)\\s+(?:plano|itinerário|versão|dias?(?:\\s+\\d+)?)\\s+(?:atualizad|revisad|modificad|ajustad)[oa]s?${end}`, "iu"),
+  // A trip said to be finished or fitted to them (EN_FITTED above).
+  new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)?\\s+(?:now\\s+|also\\s+|just\\s+|already\\s+|successfully\\s+)?${EN_FITTED}\\s+${EN_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+(?:ya\\s+)?${ES_FITTED}|${ES_FITTED_PAST})\\s+${ES_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${IT_FITTED}\\s+${IT_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)${PT_FITTED}\\s+${PT_THE_TRIP}${end}`, "iu"),
   // A day said to be free now: "Day 3 is now free", "o dia 2 está agora livre".
   new RegExp(`${start}(?:is|are|it['’]s|they['’]re|that['’]s)\\s+now\\s+(?:free|clear|empty)${end}`, "iu"),
   new RegExp(`${start}(?:(?:está|están)\\s+ahora\\s+libres?|ahora\\s+(?:está|están|quedan?)\\s+libres?|(?:quedó|quedaron|ha\\s+quedado|han\\s+quedado)\\s+libres?)${end}`, "iu"),
