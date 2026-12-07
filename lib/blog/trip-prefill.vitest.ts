@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { STEP2_VIBES } from "@/lib/wizard/seasonal-vibes";
+import { linkDates } from "@/lib/wizard/link-dates";
 import { POSTS } from "./tag-taxonomy";
 import {
   daysFromSlug,
@@ -179,8 +180,12 @@ describe("tripsNewHrefForPost", () => {
     // Guards the contract with app/[locale]/(app)/trips/new/page.tsx: days must be an
     // int in 1..14, budget one of three, vibes from the rendered set.
     for (const slug of Object.keys(POSTS)) {
-      const href = tripsNewHrefForPost(slug, null);
+      const href = tripsNewHrefForPost(slug, null, "2026-12-01");
       const qs = new URLSearchParams(href.split("?")[1] ?? "");
+      if (qs.has("start") || qs.has("end")) {
+        expect(linkDates(qs.get("start") ?? undefined, qs.get("end") ?? undefined), slug).not.toBeNull();
+        expect(qs.get("multi"), slug).toBeNull();
+      }
       const days = qs.get("days");
       if (days !== null) {
         const n = Number.parseInt(days, 10);
@@ -199,6 +204,39 @@ describe("tripsNewHrefForPost", () => {
         expect(["budget", "balanced", "premium"]).toContain(budget);
       }
     }
+  });
+});
+
+describe("an event's guide", () => {
+  const BEFORE = "2026-12-07";
+
+  it("carries the event's days instead of a length or a month", () => {
+    expect(tripPrefillForPost("where-to-go-at-easter", BEFORE).dates).toEqual({ start: "2027-03-25", end: "2027-03-28" });
+    const valentine = tripPrefillForPost("valentines-day-getaways", BEFORE);
+    expect(valentine.dates).toEqual({ start: "2027-02-12", end: "2027-02-15" });
+    expect(valentine.days).toBeUndefined();
+    expect(valentine.month).toBeUndefined();
+  });
+
+  it("puts them in the planner's address, with what else the guide carries", () => {
+    expect(tripsNewHrefForPost("lunar-new-year-where-to-celebrate", null, BEFORE)).toBe("/trips/new?start=2027-02-05&end=2027-02-08");
+    const valentine = new URLSearchParams(tripsNewHrefForPost("valentines-day-getaways", null, BEFORE).split("?")[1]);
+    expect([valentine.get("start"), valentine.get("end"), valentine.get("days"), valentine.get("month")]).toEqual(["2027-02-12", "2027-02-15", null, null]);
+    expect(valentine.get("vibes")).toBe(tripPrefillForPost("valentines-day-getaways", BEFORE).vibes?.join(",") ?? null);
+  });
+
+  it("plans as before once the event has begun", () => {
+    expect(tripPrefillForPost("lunar-new-year-where-to-celebrate", "2027-02-06").dates).toBeUndefined();
+    expect(tripsNewHrefForPost("lunar-new-year-where-to-celebrate", null, "2027-02-06")).toBe("/trips/new");
+    // Its first day still counts.
+    expect(tripPrefillForPost("lunar-new-year-where-to-celebrate", "2027-02-05").dates).toEqual({ start: "2027-02-05", end: "2027-02-08" });
+    expect(tripPrefillForPost("where-to-go-at-easter", "2027-03-24").dates).toEqual({ start: "2027-03-25", end: "2027-03-28" });
+  });
+
+  it("leaves every other guide as it was", () => {
+    expect(tripsNewHrefForPost("golden-week", null, BEFORE)).not.toContain("start=");
+    expect(tripPrefillForPost("where-to-go-in-march", BEFORE)).toEqual({ month: 3 });
+    expect(tripsNewHrefForPost("where-to-go-in-october", "kyoto", BEFORE)).toBe("/trips/new?destination=kyoto&month=10");
   });
 });
 

@@ -33,6 +33,8 @@ export interface PrefilledTripShape {
   mustDos: string[];
   /** 1-12: the month a month's guide links for; dates are pencilled in then. */
   month?: number | null;
+  /** The days an event's guide links for; pencilled in while they're ahead. */
+  dates?: LinkDates | null;
   /** Where they're staying, from a host's link for their guests. */
   stay?: string | null;
   /** Where that stay is, when the host found it on the map. */
@@ -45,6 +47,7 @@ import type { Diet } from "@/lib/trips/diet";
 import SeasonalContextCard from "@/components/trip/SeasonalContextCard";
 import type { PlacePrediction } from "@/components/ui/DestinationAutocomplete";
 import { isTripSentence, looksLikeRequest, matchesPlace, pencilledDates, readTripSentence } from "@/lib/wizard/trip-sentence";
+import { linkTripDates, type LinkDates } from "@/lib/wizard/link-dates";
 import { fetchReading, fillOf } from "@/lib/wizard/request-reading";
 import { routeEndDate, routeRows, type RouteStop } from "@/lib/ai/assistant/route";
 import AnchorEditor from "@/components/trip/AnchorEditor";
@@ -749,8 +752,8 @@ export default function NewTripPage({
   // never typed.
   useEffect(() => {
     if (!prefilledTripShape) return;
-    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null, stayAt = null } = prefilledTripShape;
-    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep) return;
+    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null, stayAt = null, dates = null } = prefilledTripShape;
+    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep && !dates) return;
 
     if (budget) setBudgetTier(budget);
     if (vibes.length > 0) setSelectedVibes(vibes as TripVibe[]);
@@ -764,23 +767,28 @@ export default function NewTripPage({
     // does — start ~3 weeks out, span the article's length — and set the same
     // flexibleDates flag, so the UI openly shows the dates are a placeholder
     // rather than something the reader chose. A month's guide pencils them in
-    // that month instead, as a typed "a week in March" does.
+    // that month instead, as a typed "a week in March" does, and an event's
+    // guide on the event's own days, while they're still ahead.
     //
     // Never in multi-city mode: there the end date is recomputed from the sum
     // of per-city nights, so a span set here would be overwritten anyway, and a
     // long single-city span heading into a one-city route is the documented way
     // to earn a 400 from the generate call.
     const isMultiDeeplink = MULTI_CITY_ENABLED && searchParams?.get("multi") === "1";
-    if ((days || month) && !isMultiDeeplink) {
-      const pencilled = pencilledDates({ days, month }, localTodayISO());
-      setStartDate(pencilled.start);
-      setEndDate(pencilled.end);
-      setFlexibleDates(true);
+    if (!isMultiDeeplink) {
+      const pencilled = linkTripDates({ dates, days, month }, localTodayISO());
+      if (pencilled) {
+        setStartDate(pencilled.start);
+        setEndDate(pencilled.end);
+        setFlexibleDates(true);
+      }
     }
 
     const prefilled = {
       prefilled_days: days ?? null,
       prefilled_month: month,
+      prefilled_start: dates?.start ?? null,
+      prefilled_end: dates?.end ?? null,
       prefilled_budget: budget ?? null,
       prefilled_vibes: vibes,
       has_destination: Boolean(prefilledDestination || searchParams?.get("destination")),
