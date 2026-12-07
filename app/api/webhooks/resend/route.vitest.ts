@@ -319,6 +319,19 @@ describe("an unsubscribe made in Resend", () => {
     expect((await deliver({ type: "contact.deleted", data: { email: "a@example.com" } })).json).toEqual({ ok: true, ignored: "contact.deleted" });
   });
 
+  // The audience sync marks a contact unsubscribed when its account already declines marketing, then removes it, and
+  // Resend reports both: that is the account's own setting coming back, not the person asking for anything new.
+  it("leaves an account that already declines marketing as the person set it, trip reminders included", async () => {
+    for (const settings of [{ marketingNotifications: false, tripReminders: true }, { emailNotifications: false }]) {
+      withAccount(settings);
+      for (const type of ["contact.updated", "contact.deleted"]) {
+        const { json } = await deliver({ type, data: { email: "a@example.com", unsubscribed: true } });
+        expect(json).toEqual({ recorded: "marketing_opt_out", ok: true, alreadyOff: true });
+      }
+      expect(settingsWritten()).toEqual([]);
+    }
+  });
+
   it("ignores a contact update that isn't an unsubscribe, and one with no address", async () => {
     withAccount({});
     expect((await deliver({ type: "contact.updated", data: { email: "a@example.com", unsubscribed: false } })).json).toEqual({
