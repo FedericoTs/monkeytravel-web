@@ -45,6 +45,8 @@ import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { withDayTripRides } from "@/lib/ai/day-trips";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
+import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
+import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
@@ -108,8 +110,8 @@ export async function POST(request: NextRequest) {
   const caller = await readGenerationCaller(request, generationId);
   if ("refused" in caller) return caller.refused;
   const { supabase, user, isAnonymous, body, access, profilePreferences, userLanguage } = caller;
-  // A place typed and not picked gets its point from the cities table.
-  const params = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
+  // A place typed and not picked gets its point from the name it is typed as.
+  const { params, point: placePoint } = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
 
   // "Try Different Version" (the wizard's Regenerate) asks for a NEW plan, not
   // the one on screen (lib/ai/cache-policy).
@@ -424,6 +426,13 @@ export async function POST(request: NextRequest) {
       //     asked for meanwhile too (lib/ai/repeated-sights.ts).
       const sightsWanted = repeatedSights(finalItinerary.days, params.destination, askedByName(params.mustDos));
       const sightsAsked = askForSights(sightsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
+      //     A full day below its pace with three hours free gets a place near the stop before them, asked for
+      //     meanwhile too (lib/ai/long-gaps.ts), found on the days with their dinners to come.
+      const gapsWanted = longGaps(finalItinerary.days, params.destination, params.pace, {
+        dinners: dinnersWanted,
+        early: eatsEarly(params),
+      });
+      const gapsAsked = askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
       //     A full day left without lunch gets one after a visit of it,
       //     asked for meanwhile too (lib/ai/lunches.ts).
       const lunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination, fullEnds(params));
@@ -486,6 +495,11 @@ export async function POST(request: NextRequest) {
       const atHour = atLocalDinnerHour(finalItinerary.days, eatsEarly(params));
       finalItinerary = { ...finalItinerary, days: atHour.days };
       generationCost += sightAnswer.costUsd;
+      // 5b'''''''. Each long gap's place, once the day's dinner has its hour.
+      const gapAnswer = await gapsAsked;
+      const gaps = withGapsFilled(finalItinerary.days, gapsWanted, gapAnswer.answer);
+      finalItinerary = { ...finalItinerary, days: gaps.days };
+      generationCost += gapAnswer.costUsd;
       // 5b''''''. A day trip far from the base gets its way there and back, once the day's meals are in their
       //          places (lib/ai/day-trips.ts).
       const dayTrips = withDayTripRides(finalItinerary.days, {
@@ -497,6 +511,10 @@ export async function POST(request: NextRequest) {
         leaving: !!params.departure && params.departure.date === params.endDate,
       });
       finalItinerary = { ...finalItinerary, days: dayTrips.days };
+      // 5c. A stop the plan put in for the sunset, at the sunset of its own day and pin (lib/ai/sun-stops.ts), once
+      //     the day's other stops have their places.
+      const sunStops = atTheSunset(finalItinerary.days, params.destination);
+      finalItinerary = { ...finalItinerary, days: sunStops.days };
       if (!cacheHit) {
         try {
           // Zero Google at generation: Wikimedia photos and type-relevant stock
@@ -559,6 +577,8 @@ export async function POST(request: NextRequest) {
                 user_id: user?.id ?? "anonymous",
                 is_anonymous: isAnonymous,
                 destination: params.destination,
+                // Where its place came from: picked, a route, or found by the name typed (lib/ai/generation-caller.ts).
+                place_point: placePoint,
                 vibes: params.vibes,
                 duration: totalDays,
                 generated_days: generatedDays,
@@ -587,6 +607,8 @@ export async function POST(request: NextRequest) {
                   ? {
                       closing_days: {
                         asked: openDays.asked,
+                        // The plan's holiday dates: the plans whose places were asked about dates.
+                        ...(openDays.holidays > 0 ? { holidays: openDays.holidays } : {}),
                         known: openDays.known,
                         shut_before: openDays.shutBefore,
                         shut_listed: openDays.shutListed,
@@ -649,8 +671,12 @@ export async function POST(request: NextRequest) {
                   ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
                   : {}),
                 ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
+                // Full days below their pace with three hours free, and how many got a place.
+                ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
                 // Day trips far from the base with no ride, and how many got a way there and back.
                 ...(dayTrips.found > 0 ? { day_trips: { found: dayTrips.found, added: dayTrips.added } } : {}),
+                // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
+                ...sunStopsLog(sunStops),
                 ...(generationId ? { generation_id: generationId } : {}),
               },
             });

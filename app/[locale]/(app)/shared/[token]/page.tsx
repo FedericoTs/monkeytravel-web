@@ -26,6 +26,8 @@ import {
 } from "@/lib/seo/structured-data";
 import { publicTripAlternates } from "@/lib/seo/public-trip";
 import { logReadError } from "@/lib/supabase/log-read-error";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import { flightAirports } from "@/lib/booking/airports";
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -289,6 +291,8 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
         // The closures its dates meet, from the list as it is now, not as it was when the trip was saved.
         trip={sharedViewTrip(trip, withCurrentClosingNotes(itinerary, getTripDestination(trip)))}
         shareToken={token}
+        // The airports near the cities its flights go to and home from, found here: the list stays on the server.
+        airports={BOOKING_CARDS_ON.shared ? flightAirports(itinerary, destination) : undefined}
         dateRange={formatDateRange(trip.start_date, trip.end_date, locale)}
         // The hero makes no Places calls here, so the persisted cover image is
         // its only photo; without it viewers get the gradient fallback.

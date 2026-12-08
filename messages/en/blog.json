@@ -75,6 +75,7 @@
     "stickyCtaButton": "Plan This Trip Free →",
     "planPlace": "Plan this trip for {month}",
     "planPlaceAnyTime": "Plan this trip",
+    "planPlaceDates": "Plan this trip for {dates}",
     "exploreDestinations": "Explore These Destinations",
     "moreFromRegion": "More from {region}",
     "relatedTools": "Plan Your Trip with AI",
@@ -89,7 +90,10 @@
       "packingList": "Packing List Generator",
       "visaChecker": "Visa Requirements Checker",
       "multiCityTripPlanner": "Multi-City Trip Planner",
-      "forHosts": "Free plan link for your guests"
+      "forHosts": "Free plan link for your guests",
+      "honeymoonPlanner": "Honeymoon Planner",
+      "japanTripPlanner": "Japan Trip Planner",
+      "italyTripPlanner": "Italy Trip Planner"
     },
     "destinationPicks": {
       "heading": "Ready to plan? Start with one of these",
@@ -664,6 +668,26 @@
     "qr-codes-for-guests": {
       "title": "Airbnb QR code signs: wifi, house guide and things to do",
       "description": "Which QR codes to put up for Airbnb guests and how to make each free: wifi, house guide, things to do. Plus codes that stop working, and review rules."
+    },
+    "roadtrippers-alternative": {
+      "title": "Roadtrippers Alternative (2027): Free Road Trip Planners",
+      "description": "Is Roadtrippers free? One saved trip with 3 stops; paid plans cost US$35.99 to 59.99 a year on 3 Dec 2026. Free alternatives, and the catch in each."
+    },
+    "tripit-alternative": {
+      "title": "TripIt Alternative (2027): Free Apps to Organise a Trip",
+      "description": "Is TripIt free? Yes; Pro is $49 a year (read 5 Dec 2026). Free and paid alternatives for bookings and flight alerts, and the catch in each."
+    },
+    "polarsteps-alternatives": {
+      "title": "Polarsteps Alternatives (2027): Track, Share, Print, Plan",
+      "description": "Is Polarsteps free? Yes; Plus is €29.99 a year (5 Dec 2026). Apps to track, self-host, print a travel book or plan the days, and the catch in each."
+    },
+    "best-group-trip-planner-apps": {
+      "title": "Best Group Trip Planner Apps (2027): Free Ways to Plan",
+      "description": "Group trip apps compared by job: dates, what to do, one shared plan, costs. Which are free, and who needs an account or the app (read 5 Dec 2026)."
+    },
+    "tripsy-alternative": {
+      "title": "Tripsy Alternatives (2027): Android, Free, Plan the Days",
+      "description": "Is there a Tripsy for Android? No app; its web version is view-only (read 7 Dec 2026). Free alternatives on Android and the web, and the catch in each."
     }
   }
 }

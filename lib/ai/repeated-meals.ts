@@ -25,7 +25,7 @@ type Day = { day_number?: number; date?: string; city?: string; activities?: Sto
 /** How far from the place it was chosen near a replacement may be. */
 const NEAR_KM = 5;
 /** At most this many repeats in one question. */
-const MAX_REPEATS = 10;
+export const MAX_REPEATS = 10;
 const TIMEOUT_MS = 8000;
 
 const minutesOf = (time?: string): number | null => {
@@ -34,10 +34,12 @@ const minutesOf = (time?: string): number | null => {
 };
 
 /** A restaurant the trip goes back to is a repeat; a hotel's breakfast isn't. */
-const isRestaurant = (s: Stop) => (s.type === "restaurant" || s.type === "food") && !/\b(hotel|hostel|breakfast)\b/i.test(s.name ?? "");
+export const isRestaurant = (s: Stop) => (s.type === "restaurant" || s.type === "food") && !/\b(hotel|hostel|breakfast)\b/i.test(s.name ?? "");
 
 /** A restaurant's words, and those of its own: "Trattoria da Enzo al 29" is enzo (ownWords). */
-type Named = { words: string[]; own: string[] };
+export type Named = { words: string[]; own: string[] };
+/** A restaurant's name as sameRestaurant reads it, in the city it is in. */
+export const namedIn = (name: string, city: string): Named => ({ words: nameTokens(name), own: ownWords(name, city) });
 const eachInOther = (a: string[], b: string[]) => held(a, [b]) && held(b, [a]);
 /** A name's other words: the kind of place (trattoria, ristorante) and the city's name. */
 const others = (n: Named) => n.words.filter((w) => !n.own.includes(w));
@@ -46,7 +48,7 @@ const others = (n: Named) => n.words.filter((w) => !n.own.includes(w));
  * "Trattoria da Enzo al 29") and, when both say what kind of place they are, they share it ("Osteria da Enzo" is not
  * "Trattoria da Enzo"); when a name has no words of its own, all its words are in the other's.
  */
-const sameRestaurant = (a: Named, b: Named) =>
+export const sameRestaurant = (a: Named, b: Named) =>
   a.own.length > 0 && b.own.length > 0
     ? eachInOther(a.own, b.own) && (others(a).length === 0 || others(b).length === 0 || others(a).some((w) => others(b).includes(w)))
     : eachInOther(a.words, b.words);
@@ -69,7 +71,7 @@ export interface RepeatWanted {
 }
 
 /** The stop before `index` with a pin, else the stop itself when it has one: where a replacement is looked for. */
-function anchorOf(stops: Stop[], index: number): Stop | undefined {
+export function anchorOf(stops: Stop[], index: number): Stop | undefined {
   const before = stops
     .slice(0, index)
     .reverse()
@@ -137,7 +139,7 @@ export function repeatedRestaurants(days: Day[], destination: string): RepeatWan
     const today: Named[] = [];
     stops.forEach((stop, i) => {
       if (!isRestaurant(stop) || !stop.name) return;
-      const named = { words: nameTokens(stop.name), own: ownWords(stop.name, day.city || destination) };
+      const named = namedIn(stop.name, day.city || destination);
       if (named.words.length === 0) return;
       today.push(named);
       if (!day.date || !stop.start_time || !earlier.some((w) => sameRestaurant(named, w))) return;
@@ -210,7 +212,8 @@ const BUDGET_WORDS: Record<BudgetTier, string> = {
   premium: "a special, upscale",
 };
 
-type RepeatOptions = { budgetTier?: BudgetTier; diets?: string[]; language: SupportedLanguage; taken?: string[] };
+/** `asked`: the traveller's own words, when a change they asked for made the repeats: what each meal must still fit. */
+type RepeatOptions = { budgetTier?: BudgetTier; diets?: string[]; language: SupportedLanguage; taken?: string[]; asked?: string };
 
 /** The question: each repeat's place, date and time, the budget and diets, and the places the plan already eats at. */
 export function repeatQuestion(wanted: RepeatWanted[], opts: RepeatOptions): string {
@@ -225,6 +228,7 @@ export function repeatQuestion(wanted: RepeatWanted[], opts: RepeatOptions): str
     ),
     "",
     `Each one ${BUDGET_WORDS[opts.budgetTier ?? "balanced"]}${opts.diets?.length ? `, with good choices for a ${opts.diets.join(" and ")} diet` : ""}, a local place rather than a fast-food chain, and a different restaurant each time.`,
+    ...(opts.asked?.trim() ? [`The traveller asked: "${opts.asked.trim().replace(/\s+/g, " ").slice(0, 300)}". Each one must still fit that.`] : []),
     ...(opts.taken?.length ? [`None the plan already has: ${opts.taken.join("; ")}.`] : []),
     `Write each name as Google Maps shows it, its exact coordinates, and the description (about 20 words: what to eat there and why) in ${LANGUAGE_NAMES[opts.language]}.`,
   ].join("\n");

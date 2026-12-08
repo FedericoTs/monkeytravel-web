@@ -129,4 +129,41 @@ test.describe("wizard: who's coming", () => {
     // A couple is offered all three special trips.
     await expect(page.getByRole("group", { name: /A special trip/ }).getByRole("button")).toHaveText(["Honeymoon", "Anniversary", "Birthday"]);
   });
+
+  test("the honeymoon page's link opens with Couple and Honeymoon picked, and the plan is asked for a honeymoon", async ({ page }) => {
+    await isolate(page);
+    const generation = await stubGeneration(page);
+    await page.goto("/trips/new?who=couple&occasion=honeymoon");
+    const essentialOnly = page.getByRole("button", { name: /essential only/i });
+    await essentialOnly
+      .waitFor({ state: "visible", timeout: 4_000 })
+      .then(() => essentialOnly.click())
+      .catch(() => {});
+
+    await expect(page.getByRole("button", { name: "Couple", exact: true })).toHaveAttribute("aria-pressed", "true");
+    const special = page.getByRole("group", { name: /A special trip/ });
+    await expect(special.getByRole("button", { name: "Honeymoon", exact: true })).toHaveAttribute("aria-pressed", "true");
+    for (const name of ["Anniversary", "Birthday"]) {
+      await expect(special.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "false");
+    }
+
+    const pick = page.getByRole("group", { name: "Popular right now" }).getByRole("button").first();
+    const place = (await pick.getAttribute("aria-label"))?.match(/^Start a trip to (.+) — /)?.[1];
+    expect(place, "the pick names its place").toBeTruthy();
+    await pick.click();
+    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("heading", { name: "Set your travel style" }).waitFor();
+    const romantic = page.getByText("Romantic Getaway", { exact: true }).filter({ visible: true }).first();
+    const generate = page.getByRole("button", { name: "Generate Itinerary" });
+    await expect(async () => {
+      if (await generate.isDisabled()) await romantic.click();
+      await expect(generate).toBeEnabled({ timeout: 1_500 });
+    }).toPass({ timeout: 15_000 });
+    await generate.click();
+    await expect(page.getByRole("heading", { level: 1, name: place })).toBeVisible({ timeout: 30_000 });
+
+    const requests = [...generation.streamed, ...generation.json];
+    expect(requests.map((r) => r.tripIntent)).toEqual(["couple"]);
+    expect(requests.map((r) => r.occasion)).toEqual(["honeymoon"]);
+  });
 });

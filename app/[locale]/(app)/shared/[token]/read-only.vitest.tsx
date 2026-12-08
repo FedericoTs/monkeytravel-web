@@ -29,6 +29,8 @@ const state = vi.hoisted(() => ({
   rates: null as { base: string; rates: Record<string, number> } | null,
   // Where the router was sent.
   pushed: [] as string[],
+  // The days the legs between stops go by public transport, as the view asked for them.
+  transitDays: undefined as number[] | undefined,
 }));
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key, useLocale: () => "en" }));
@@ -74,7 +76,10 @@ vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: state
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ addToast: () => {} }) }));
 vi.mock("@/lib/native/haptics", () => ({ hapticMedium: () => {}, hapticError: () => {} }));
 vi.mock("@/hooks/useTravelDistances", () => ({
-  useTravelDistances: () => ({ travelData: new Map(), isLoading: false }),
+  useTravelDistances: (_days: unknown, options?: { transitDays?: number[] }) => {
+    state.transitDays = options?.transitDays;
+    return { travelData: new Map(), isLoading: false };
+  },
   segmentBetween: () => undefined,
 }));
 vi.mock("@/lib/locale", () => ({
@@ -280,6 +285,21 @@ describe("the share link keeps the group's controls", { timeout: 20_000 }, () =>
   it("acts on Today through the share link's routes", () => {
     renderView({ token: TOKEN, live: true });
     expect(screen.getByTestId("today-view").getAttribute("data-api-base")).toBe(`/api/shared/${TOKEN}`);
+  });
+});
+
+describe("the legs between stops", { timeout: 20_000 }, () => {
+  it("go by public transport in a city visitors get around that way, unless the owner drives", () => {
+    renderView({});
+    expect(state.transitDays).toEqual([1]);
+    cleanup();
+    renderView({ shown: { ...trip, meta: { destination: "Lisbon", getting_around: "car" } as typeof trip.meta } });
+    expect(state.transitDays).toEqual([]);
+  });
+
+  it("go by public transport where the owner takes it, off the list too", () => {
+    renderView({ shown: { ...trip, meta: { destination: "Ubud, Indonesia", getting_around: "transit" } as typeof trip.meta } });
+    expect(state.transitDays).toEqual([1]);
   });
 });
 

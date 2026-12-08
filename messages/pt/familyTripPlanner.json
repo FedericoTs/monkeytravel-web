@@ -37,7 +37,7 @@
       },
       "ageAppropriate": {
         "title": "Sugestões Adequadas à Idade",
-        "description": "Viajar com bebês é diferente de viajar com adolescentes. No passo 2, abra Personalize e adicione a idade dos seus filhos em Requisitos Especiais, e o plano leva isso em conta."
+        "description": "Viajar com bebês é diferente de viajar com adolescentes. Escolha Família em Quem vai? e marque a idade das crianças, e cada dia se adapta a elas."
       },
       "familyBudget": {
         "title": "Gestão do Orçamento Familiar",
@@ -62,7 +62,7 @@
     "steps": {
       "step1": {
         "title": "Informe os Detalhes da Família",
-        "description": "Conte para a gente seu destino e as datas da viagem, e escolha Família em Quem vai?. Adicione em Requisitos Especiais as idades das crianças e o que sua família curte. Amantes de praia? Fãs de história? Fãs de parques temáticos? É só dizer."
+        "description": "Conte para a gente seu destino e as datas da viagem. O planejador abre com Família já escolhida em Quem vai?: marque logo abaixo a idade das crianças, e adicione em Requisitos Especiais o que sua família curte. Amantes de praia? Fãs de história? Fãs de parques temáticos? É só dizer."
       },
       "step2": {
         "title": "A AI Cria o Seu Roteiro Familiar",
@@ -111,7 +111,7 @@
     "items": {
       "whatAges": {
         "question": "Para quais idades o planejador de viagens em família funciona?",
-        "answer": "Qualquer idade. No passo 2, abra Personalize e adicione a idade de cada criança em Requisitos Especiais, e a AI leva isso em conta, de passeios para carrinho de bebê a atividades de aventura para adolescentes. Ela não conhece seus filhos, então confira o plano."
+        "answer": "Qualquer idade. Em Quem vai?, escolha Família e marque a idade das crianças (menos de 3, de 3 a 6, de 7 a 12, adolescentes; mais de uma, se precisar), e cada dia se adapta a elas, de passeios para carrinho de bebê a atividades de aventura para adolescentes. Ela não conhece seus filhos, então confira o plano."
       },
       "isFree": {
         "question": "O planejador de viagens em família é grátis?",

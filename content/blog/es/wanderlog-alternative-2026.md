@@ -97,7 +97,7 @@ En lo que Wanderlog sigue ganando: importación de reservas, años de pulido en 
 - **Usa Wanderlog** si te encanta construir viajes a mano, quieres importación de reservas y móvil de primer nivel, y no te importa pagar $39.99/año por la AI ilimitada.
 - **Usa [MonkeyTravel](/)** si quieres que la AI construya el primer borrador gratis y sin límite de mensajes, o planificas en un grupo que vota.
 
-Muchos viajeros usan ambas: MonkeyTravel para generar el itinerario en segundos, y luego una herramienta más manual para refinar e importar reservas. Para ver el panorama más amplio, consulta nuestra [comparativa de los mejores planificadores de viajes con AI](/blog/best-ai-trip-planners-2026-compared).
+Muchos viajeros usan ambas: MonkeyTravel para generar el itinerario en segundos, y luego una herramienta más manual para refinar e importar reservas. Para ver el panorama más amplio, consulta nuestra [comparativa de los mejores planificadores de viajes con AI](/blog/best-ai-trip-planners-2026-compared). ¿Un viaje por carretera? Nuestra guía [alternativa a Roadtrippers](/blog/roadtrippers-alternative) compara las herramientas para el camino. Para tener tus reservas en un solo sitio y recibir alertas de vuelos, mira nuestra guía de [alternativas a TripIt](/blog/tripit-alternative). Para registrar el viaje sobre la marcha y convertirlo en un libro de viaje, consulta nuestra guía de [alternativas a Polarsteps](/blog/polarsteps-alternatives).
 
 **¿Quieres que la AI lo planifique por ti, gratis?** [Empieza con MonkeyTravel](/trips/new) — itinerario completo día a día, sin registro, sin muro de pago.
 

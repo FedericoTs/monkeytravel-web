@@ -45,12 +45,13 @@ vi.mock("@/lib/ai/observability", () => ({ recordAiOutcome: async () => {} }));
 vi.mock("@/lib/trips/request-validation", () => ({ validateTripParams: () => ({ valid: true }) }));
 vi.mock("@/lib/ai/known-places", () => ({ knownPlacesFor: async () => [] }));
 
-// Saturday 28 to Monday 30 November, the museum on the Monday.
+// Saturday 28 to Monday 30 November, the museum on the Monday, unless a test gives other dates.
+let planDates = ["2026-11-28", "2026-11-29", "2026-11-30"];
 const plan = () => ({
   destination: { name: "Seville", country: "Spain" },
   days: [["Real Alcázar", "attraction"], ["Plaza de España", "landmark"], ["Museo de Bellas Artes", "museum"]].map(([name, type], i) => ({
     day_number: i + 1,
-    date: `2026-11-${28 + i}`,
+    date: planDates[i],
     theme: name,
     activities: [{ name, type, description: "", location: "Seville" }],
   })),
@@ -173,6 +174,18 @@ describe("the JSON route", () => {
     await themes();
     expect(logged.at(-1)?.closing_days).toMatchObject({ asked: 3, shut_before: 1, shut_after: 0 });
     expect(logged.at(-1)?.closing_days).not.toHaveProperty("seasonal");
+    expect(logged.at(-1)?.closing_days).not.toHaveProperty("holidays");
+  });
+
+  it("logs how many holiday dates a plan has, which tells the plans asked about dates", async () => {
+    logged.length = 0;
+    planDates = ["2026-12-24", "2026-12-25", "2026-12-26"];
+    try {
+      await themes();
+      expect(logged.at(-1)?.closing_days).toMatchObject({ asked: 3, holidays: 3 });
+    } finally {
+      planDates = ["2026-11-28", "2026-11-29", "2026-11-30"];
+    }
   });
 
   it("logs a stop shut for the season apart from the closing days", async () => {

@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 /**
  * What the product's pages may not promise, because a plan doesn't do it: plans
  * carry AI cost estimates, nothing checks a place for safety or for children,
- * the planner has no field for a child's age, and a plan's days lean toward
+ * the planner asks children's ages in bands (under 3 to teens), not each child's
+ * age, and a plan's days lean toward
  * where the traveller stays without each starting and ending there (a day in
  * another part of town starts in that part of town). If the product gains one
  * of these, take its line out of this list and say what's true.
@@ -20,7 +21,10 @@ const PAGES = [
   "familyTripPlanner",
   "freeTripPlanner",
   "groupTripPlanner",
+  "honeymoonPlanner",
   "hosts",
+  "italyTripPlanner",
+  "japanTripPlanner",
   "landing",
   "multiCityTripPlanner",
   "soloTripPlanner",

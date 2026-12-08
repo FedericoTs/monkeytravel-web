@@ -110,7 +110,7 @@ You don't need a spreadsheet. Several apps exist specifically for this problem:
 
 **For trip-level budgeting:** [MonkeyTravel's free AI trip planner](/) generates itineraries with three budget tiers — Budget, Balanced, and Premium — with an estimated cost for every activity and restaurant. Everyone in the group can see roughly what each day will cost before committing.
 
-**For full transparency:** A shared Google Sheet with three columns (date, expense, who paid) works fine if your group prefers something manual. Update it each evening over dinner.
+**For full transparency:** A shared Google Sheet with three columns (date, expense, who paid) works fine if your group prefers something manual. Update it each evening over dinner. For how a shared Sheet compares with Splitwise and Tricount, and who needs an account or the app for each, see our [comparison of group trip apps](/blog/best-group-trip-planner-apps).
 
 ## The Pre-Trip Money Conversation (Template)
 
@@ -144,7 +144,7 @@ Fodor's Travel recommends addressing these conversations within the first week a
 
 Planning a group trip is already hard enough. Figuring out what each day actually costs — across different cities, currencies, and activity levels — shouldn't take hours of research.
 
-[MonkeyTravel's group trip planner](/group-trip-planner) generates group itineraries with three budget tiers and an estimated cost for every activity. Everyone sees the costs before committing. Vote on activities, swap in alternatives, and know roughly what you'll spend before you leave. No spreadsheet required.
+[MonkeyTravel for groups](/group-trip-planner) generates group itineraries with three budget tiers and an estimated cost for every activity. Everyone sees the costs before committing. Vote on activities, swap in alternatives, and know roughly what you'll spend before you leave. No spreadsheet required.
 
 [Plan a Group Trip — Free](/group-trip-planner)
 

@@ -327,6 +327,58 @@ describe("ResultActionBars", () => {
     });
   });
 
+  describe("the plan-email draw's email arm", () => {
+    const keptPlan = { token: "T".repeat(22), expiresAt: "2099-01-01T00:00:00.000Z" };
+    const email = "wizard.kept.emailMain";
+    const card = "wizard.kept.emailAction";
+    const save = "wizard.result.saveTrip";
+    /** Today's Save and the email arm's quiet one share their words: the quiet one is the small pill. */
+    const pill = (button: HTMLElement) => button.className.includes("rounded-full");
+
+    it("makes emailing the plan the main button in both bars, opening the card as asked for", () => {
+      const { header, bar } = bars({ keptPlan, emailFirst: true });
+      expect(header.getAllByRole("button", { name: save }).every(pill)).toBe(true);
+      expect(bar.queryByRole("button", { name: save })).toBeNull();
+      fireEvent.click(header.getByRole("button", { name: email }));
+      expect(screen.getByRole("heading", { name: card })).toBeTruthy();
+      expect(document.activeElement).toBe(screen.getByPlaceholderText("wizard.kept.emailPlaceholder"));
+      fireEvent.click(screen.getByRole("button", { name: "closeModal" }));
+      fireEvent.click(bar.getByRole("button", { name: email }));
+      expect(screen.getByRole("heading", { name: card })).toBeTruthy();
+      expect(on.save).not.toHaveBeenCalled();
+    });
+
+    it("keeps Save as the quiet action, in today's words: beside the link on a wider screen, under More on a phone", () => {
+      const { header, bar } = bars({ keptPlan, emailFirst: true });
+      expect(header.queryByRole("button", { name: "wizard.kept.emailPill" })).toBeNull();
+      fireEvent.click(header.getByRole("button", { name: save }));
+      expect(on.save).toHaveBeenCalledTimes(1);
+      openMore(bar);
+      expect(bar.queryByRole("button", { name: card })).toBeNull();
+      fireEvent.click(bar.getByRole("button", { name: save }));
+      expect(on.save).toHaveBeenCalledTimes(2);
+      expect(bar.queryByRole("button", { name: "wizard.result.startOver" })).toBeNull();
+    });
+
+    it("shows a save under way on the quiet action", () => {
+      const { header, bar } = bars({ keptPlan, emailFirst: true, saving: true });
+      expect(header.getByRole("button", { name: "wizard.result.saving" }).hasAttribute("disabled")).toBe(true);
+      openMore(bar);
+      expect(bar.getByRole("button", { name: "wizard.result.saving" }).hasAttribute("disabled")).toBe(true);
+    });
+
+    it("is today's Save while there is no kept plan to email, and once the trip is saved", () => {
+      for (const over of [{}, { keptPlan, savedTripId: "t1", isUnsaved: false }] as Partial<Props>[]) {
+        const { header, bar } = bars({ emailFirst: true, ...over });
+        expect(header.queryByRole("button", { name: email })).toBeNull();
+        expect(header.getAllByRole("button", { name: save }).some(pill)).toBe(false);
+        expect(bar.queryByRole("button", { name: email })).toBeNull();
+        expect(bar.getByRole("button", { name: save })).toBeTruthy();
+        cleanup();
+      }
+    });
+  });
+
   it("shows a save under way on both Save buttons", () => {
     const { header, bar } = bars({ saving: true });
     expect(header.getByRole("button", { name: "wizard.result.saving" }).hasAttribute("disabled")).toBe(true);

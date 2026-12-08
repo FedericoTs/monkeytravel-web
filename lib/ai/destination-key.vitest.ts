@@ -22,6 +22,14 @@ describe("countryCode", () => {
     ["Germany", "DE"],
     ["Vietnam", "VN"],
     ["Myanmar (Burma)", "MM"],
+    // As the localized guides write them after a city.
+    ["EAU", "AE"],
+    ["EUA", "US"],
+    ["EE. UU.", "US"],
+    ["EEUU", "US"],
+    ["Repubblica Ceca", "CZ"],
+    ["República Checa", "CZ"],
+    ["República Tcheca", "CZ"],
   ])("%s is %s", (name, code) => {
     expect(countryCode(name)).toBe(code);
   });

@@ -48,6 +48,8 @@ export async function POST(request: NextRequest) {
   if (!access.allowed) return errors.serviceUnavailable(access.message || "Try again shortly.");
 
   const sessionId = request.cookies.get("mt_session_id")?.value || undefined;
+  // The visit that asked: the daily report reads it against the visit's page views, which say whether it was a robot.
+  const visit = sessionId ? { session_id: sessionId.slice(0, 100) } : undefined;
   const open = { allowed: true, remaining: 0 };
   const [dayOk, burstOk] = await Promise.all([
     routeIpLimiter.check(request).catch(() => open),
@@ -64,6 +66,7 @@ export async function POST(request: NextRequest) {
         costUsd: 0,
         exactCost: true,
         error: dayOk.allowed ? "burst" : "daily cap (per IP)",
+        metadata: visit,
       }).catch(() => undefined)
     );
     return errors.rateLimit("Too many routes asked.");
@@ -82,7 +85,7 @@ export async function POST(request: NextRequest) {
       costUsd,
       exactCost: true,
       error: answer ? null : "no answer",
-      metadata: { days: body.days, stops: stops.length },
+      metadata: { days: body.days, stops: stops.length, ...visit },
     }).catch(() => undefined)
   );
   return apiSuccess({ route: routeRows(stops) });

@@ -4,7 +4,7 @@ slug: "carnival-around-the-world"
 description: "Carnival Tuesday 2027 is 9 February and Ash Wednesday is the 10th. Here are 17 carnivals with 2027 dates checked at the source where published, from Rio's Sambadrome and Trinidad's J'Ouvert to Venice, Binche and Basel, with tickets, weather, safety rules and honest trade-offs."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "winter travel", "best destinations", "trip planning"]
 image: "/images/blog/carnival-around-the-world.jpg"
@@ -23,7 +23,7 @@ Carnival 2027 peaks on Tuesday 9 February: Mardi Gras, Shrove Tuesday and Carniv
 
 A few cities keep their own clock: Basel begins on the Monday after Ash Wednesday, Santa Cruz de Tenerife has moved its 2027 street carnival to 19–28 February, and Nice runs to 28 February.
 
-Every date below was checked on 4 October 2026 on the organiser's, city's or tourist board's own page wherever one exists; where we relied on local press, we name it. Where a 2027 date was not yet published, we say so and give the 2026 pattern. Weather figures are long-term normals from national weather services; safety notes come from city rules and UK travel advice.
+Every date below was checked on 4 October 2026 on the organiser's, city's or tourist board's own page wherever one exists, and the Recife, Viareggio and Nice entries again on 7 December 2026; where we relied on local press, we name it. Where a 2027 date was not yet published, we say so and give the 2026 pattern. Weather figures are long-term normals from national weather services; safety notes come from city rules and UK travel advice.
 
 | Carnival | Why go | Key 2027 dates | February high/low | Cost and vibe |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ February averages 30°C (86°F) by day and 24°C (74°F) at night (INMET 1961–
 
 Salvador's carnival happens in the street, behind *trios elétricos* (sound trucks). A Tarde reports Mayor Bruno Reis's 2027 plan: pre-carnival parties from Friday 29 January, the Festa de Iemanjá on 2 February, carnival from Thursday 4 to Tuesday 9 February, and the closing Arrastão on Ash Wednesday. The city's 2026 programme ran three circuits, Dodô (Barra–Ondina), Osmar (Campo Grande) and Batatinha (Pelourinho), and the Salvador da Bahia tourism portal lists access as free.
 
-Recife opens with the Galo da Madrugada, which in 2026 paraded on carnival Saturday, 14 February, along a 6.5 km route, as Portal de Prefeitura reported. That pattern points to Saturday 6 February 2027, but we found no 2027 confirmation by 4 October. In Olinda, the city hall describes frevo, maracatu, afoxé, blocos and giant puppets climbing the hills of the historic centre.
+Recife opens with the Galo da Madrugada, which in 2026 paraded on carnival Saturday, 14 February, along a 6.5 km route, as Portal de Prefeitura reported. For 2027, Diario de Pernambuco reports Saturday 6 February, setting off at 09:00 from the Forte das Cinco Pontas, with the theme *Ao Canto do Galo, a Espora é a Lança*. In Olinda, the city hall describes frevo, maracatu, afoxé, blocos and giant puppets climbing the hills of the historic centre.
 
 Both cities average 30°C (86°F) highs and 23–24°C (73–75°F) nights in February, with showers on 16–17 days (INMET 1961–1990 via the WMO). The Foreign Office crime advice for Brazil applies here too. Salvador's Aeroporto metro station is a short walk or shuttle ride from arrivals, and Recife airport's nearest station, Aeroporto on the Linha Sul, has trains from 05:00 to 23:00.
 
@@ -116,7 +116,7 @@ February averages 9°C (47°F) highs and 1°C (33°F) lows (Italian Air Force 19
 
 ## 8. Viareggio — giant satirical floats on the seafront
 
-Viareggio's floats are papier-mâché caricatures of politicians and celebrities, and Tuscany's tourist board calls them the world's largest. They parade along a seafront promenade of a little over 3 km on six days in 2027: Saturday 30 January, Thursday 4 February (Giovedì Grasso), Sunday 7, Tuesday 9 (Martedì Grasso), Sunday 14 and Saturday 20 February. On weekend nights the *rioni* (neighbourhoods) hold open-air parties in streets closed to traffic.
+Viareggio's floats are papier-mâché caricatures of politicians and celebrities, and Tuscany's tourist board calls them the world's largest. They parade along a seafront promenade of a little over 3 km on six days in 2027, according to the same board: Saturday 30 January, Thursday 4 February (Giovedì Grasso), Sunday 7, Tuesday 9 (Martedì Grasso), Sunday 14 and Saturday 20 February. The organiser, the Fondazione Carnevale di Viareggio, publishes the official calendar, so check it before you book. On weekend nights the *rioni* (neighbourhoods) hold open-air parties in streets closed to traffic.
 
 Parades are ticketed. The carnival foundation's website blocked our checks, so the latest prices we could verify come from FamilyGo's 2026 guide: €16.50 for under-14s, free for children under 120 cm, and discounted passes for all six parades until 6 January 2026, sold online and at the box office in the Cittadella del Carnevale. In 2026 the parades fell on 1, 7, 12, 15, 17 and 21 February.
 
@@ -136,7 +136,7 @@ Using Turin's normals as a proxy (Italian Air Force 1971–2000 via the WMO), Fe
 
 ## 10. Nice — illuminated corsos and flower battles
 
-The Côte d'Azur tourism board lists 9 to 28 February 2027, and the official site has announced the theme, *Vive l'Amour*; the programme and prices were not out by 4 October. In 2026, illuminated corsos ran on Tuesdays and Saturdays, with a daytime corso on one Sunday, flower battles (Batailles de Fleurs) on Wednesdays and Saturdays, and the carnival king's burning at 22:45 on the final Saturday.
+The official programme (subject to change) runs from 9 to 28 February 2027, with the theme *Vive l'Amour*. After the opening illuminated corso on Saturday 13 February, illuminated corsos start at 20:30 on Tuesday 16, Saturday 20 and Tuesday 23 February, and the closing corso at 20:30 on Saturday 27 February. Flower battles (Batailles de Fleurs) start at 14:30 on Wednesday 17, Saturday 20, Wednesday 24 and Saturday 27 February, and the carnival king is burned with fireworks on the Promenade des Anglais at 22:45 on that last Saturday. Grandstand and standing tickets go on sale in early January 2027.
 
 Adult prices in 2026: illuminated-corso grandstands €28 on Place Masséna or €23 on the Promenade des Anglais, standing zones €14 or €7; flower-battle grandstands €28 or €23. Refundable tickets cost about 10% more. The official site says visitors in full costume can stand free in the illuminated corsos' pedestrian zones, capacity permitting.
 
@@ -246,6 +246,7 @@ Rio's Sambadrome, Nice's corsos and flower battles, Viareggio's parades, Tenerif
 - [Prefeitura de Salvador: Carnaval programme](https://carnaval.salvador.ba.gov.br/programacao-interna/?schedule-place=osmar)
 - [Salvador tourism: Carnaval de Salvador](https://www.salvadordabahia.com/eventos/carnaval-de-salvador-2025/)
 - [Portal de Prefeitura: Galo da Madrugada 2026](https://portaldeprefeitura.com.br/regiao-metropolitana/recife/galo-da-madrugada-fica-pe-marca-abertura-carnaval-recife/615016/)
+- [Diario de Pernambuco: Galo da Madrugada 2027](https://www.diariodepernambuco.com.br/vida-urbana/2026/10/11726055-galo-da-madrugada-2027-tera-tema-que-valoriza-o-maracatu-da-mata-norte-de-pernambuco.html)
 - [Prefeitura de Olinda: Carnaval de Olinda](https://olinda.pe.gov.br/pagina/casa-do-carnaval)
 - [Salvador Bahia Airport: Public transport](https://www.salvador-airport.com.br/pt-br/transporte-publico)
 - [Aena Brasil: Getting to Recife airport](https://www.aenabrasil.com.br/pt/aeroportos/aeroporto-internacional-do-recife-guararapes-gilberto-freyre/como-chegar.html)
@@ -279,6 +280,7 @@ Rio's Sambadrome, Nice's corsos and flower battles, Viareggio's parades, Tenerif
 - [Carnaval de Nice: Official site](https://www.nicecarnaval.com/)
 - [Carnaval de Nice: Prices and sales points](https://www.nicecarnaval.com/pratique/billetterie/tarifs-et-points-de-vente/)
 - [Carnaval de Nice: 2026 programme](https://www.nicecarnaval.com/edition-2026/programme-officiel/)
+- [Carnaval de Nice: 2027 programme](https://www.nicecarnaval.com/edition-2027/programme-officiel/)
 - [Carnaval de Nice: Security](https://www.nicecarnaval.com/pratique/sur-site/securite/)
 - [Carnaval de Nice: Getting to Nice](https://www.nicecarnaval.com/pratique/preparer-sa-visite/venir-et-se-deplacer-a-nice/)
 - [Côte d'Azur France: Carnaval de Nice 2027](https://cotedazurfrance.fr/offres/carnaval-de-nice-2027-vive-lamour-nice-fr-3810291/)

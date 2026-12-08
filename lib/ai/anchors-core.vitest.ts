@@ -152,6 +152,18 @@ describe("effectiveSlot", () => {
   it("non-lodging defaults to all_day", () => {
     expect(effectiveSlot(anchor({ id: "e", date: "2026-09-10", type: "event", title: "E" }))).toBe("all_day");
   });
+  // A plan the traveller gave a time takes the part of the day of that time: a timed flight isn't all day, nor is
+  // one told "evening" at 15:00. A night's stay stays an end of the day, whatever its check-in time.
+  it("a plan with a time takes that time's part of the day, a night's stay excepted", () => {
+    const at = (start_time: string, extra: Partial<TripAnchor> = {}) => effectiveSlot(anchor({ id: "t", date: "2026-09-10", type: "transport", title: "T", start_time, ...extra }));
+    expect(at("07:40")).toBe("morning");
+    expect(at("11:59")).toBe("morning");
+    expect(at("12:00")).toBe("afternoon");
+    expect(at("16:59")).toBe("afternoon");
+    expect(at("17:00")).toBe("evening");
+    expect(at("15:00", { time_slot: "evening" })).toBe("afternoon");
+    expect(effectiveSlot(anchor({ id: "l", date: "2026-09-10", type: "lodging", title: "L", start_time: "15:00" }))).toBe("evening");
+  });
 });
 
 describe("inclusiveDaySpan + haversineKm", () => {
@@ -357,6 +369,20 @@ describe("anchorToActivity", () => {
     expect(a.time_slot).toBe("evening");
     expect(a.start_time).toBe("21:00");
     expect(a.type).toBe("lodging");
+  });
+
+  // "The check-in is at 15:00": the stay sits at its time on the day, among that afternoon's stops.
+  it("a night's stay with a check-in time sits at that time, in that part of the day", () => {
+    const a = anchorToActivity({ ...ITALY_ANCHORS[2], start_time: "15:00" }, "EUR");
+    expect(a.start_time).toBe("15:00");
+    expect(a.time_slot).toBe("afternoon");
+  });
+
+  it("tells the planner a timed plan's own part of the day", () => {
+    const layout = segmentTrip(TRIP_START, TRIP_END, ITALY_ANCHORS.map((a, i) => (i === 2 ? { ...a, start_time: "15:00" } : a)));
+    const briefs = layout.segments.map((s) => buildSegmentBrief(s, layout.totalDays)).join("\n");
+    expect(briefs).toContain(`(afternoon 15:00): ${ITALY_ANCHORS[2].title}`);
+    expect(briefs).not.toContain("(evening 15:00)");
   });
 
   it("buildLockedDay contains only the anchors", () => {

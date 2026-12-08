@@ -4,7 +4,7 @@ slug: "carnival-around-the-world"
 description: "A terça-feira de Carnaval de 2027 cai em 9 de fevereiro, e a Quarta-feira de Cinzas, no dia 10. Aqui estão 17 carnavais com datas de 2027 conferidas na fonte quando já divulgadas, do Sambódromo do Rio e do J'Ouvert de Trinidad a Veneza, Binche e Basileia, com ingressos, clima, regras de segurança e contrapartidas honestas."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "viagem de inverno", "melhores destinos", "planejamento de viagem"]
 image: "/images/blog/carnival-around-the-world.jpg"
@@ -23,7 +23,7 @@ O Carnaval 2027 chega ao auge na terça-feira, 9 de fevereiro, o dia que, confor
 
 Algumas cidades seguem o próprio relógio: Basileia começa na segunda-feira depois da Quarta-feira de Cinzas, Santa Cruz de Tenerife mudou seu carnaval de rua de 2027 para 19 a 28 de fevereiro, e Nice vai até 28 de fevereiro.
 
-Conferimos cada data em 4 de outubro de 2026 na página do próprio organizador, da prefeitura ou do órgão de turismo, sempre que ela existe; quando nos baseamos na imprensa local, dizemos qual. Quando uma data de 2027 ainda não tinha sido divulgada, avisamos e damos o padrão de 2026. Os dados de clima são normais climatológicas de longo prazo dos serviços meteorológicos nacionais; as notas de segurança vêm de regras municipais e dos alertas de viagem do governo britânico.
+Conferimos cada data em 4 de outubro de 2026 na página do próprio organizador, da prefeitura ou do órgão de turismo, sempre que ela existe, e as do Recife, de Viareggio e de Nice de novo em 7 de dezembro de 2026; quando nos baseamos na imprensa local, dizemos qual. Quando uma data de 2027 ainda não tinha sido divulgada, avisamos e damos o padrão de 2026. Os dados de clima são normais climatológicas de longo prazo dos serviços meteorológicos nacionais; as notas de segurança vêm de regras municipais e dos alertas de viagem do governo britânico.
 
 | Carnaval | Por que ir | Datas-chave em 2027 | Máx./mín. em fevereiro | Custo e vibe |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Fevereiro tem média de 30 °C durante o dia e 24 °C à noite (INMET 1961–199
 
 O carnaval de Salvador acontece na rua, atrás dos trios elétricos. O jornal A Tarde noticiou o plano do prefeito Bruno Reis para 2027: festas pré-carnavalescas a partir da sexta-feira, 29 de janeiro, a Festa de Iemanjá em 2 de fevereiro, carnaval da quinta-feira, 4, à terça-feira, 9 de fevereiro, e o Arrastão de encerramento na Quarta-feira de Cinzas. A programação da prefeitura em 2026 teve três circuitos, Dodô (Barra–Ondina), Osmar (Campo Grande) e Batatinha (Pelourinho), e o portal de turismo Salvador da Bahia informa que o acesso é gratuito.
 
-O Recife abre a folia com o Galo da Madrugada, que em 2026 desfilou no sábado de Carnaval, 14 de fevereiro, num percurso de 6,5 km, como noticiou o Portal de Prefeitura. Esse padrão aponta para o sábado, 6 de fevereiro de 2027, mas até 4 de outubro não encontramos confirmação para 2027. Em Olinda, a prefeitura descreve frevo, maracatu, afoxé, blocos e bonecos gigantes subindo as ladeiras do centro histórico.
+O Recife abre a folia com o Galo da Madrugada, que em 2026 desfilou no sábado de Carnaval, 14 de fevereiro, num percurso de 6,5 km, como noticiou o Portal de Prefeitura. Para 2027, o Diario de Pernambuco anuncia o sábado, 6 de fevereiro, com saída às 9h do Forte das Cinco Pontas e o tema *Ao Canto do Galo, a Espora é a Lança*. Em Olinda, a prefeitura descreve frevo, maracatu, afoxé, blocos e bonecos gigantes subindo as ladeiras do centro histórico.
 
 As duas cidades têm em fevereiro máximas médias de 30 °C e noites de 23–24 °C, com pancadas de chuva em 16–17 dias (INMET 1961–1990, via OMM). Os alertas do FCDO sobre criminalidade no Brasil valem aqui também. A estação Aeroporto do metrô de Salvador fica a uma curta caminhada ou a um trajeto rápido de traslado do desembarque, e a estação mais próxima do aeroporto do Recife, Aeroporto, na Linha Sul, tem trens das 5h às 23h.
 
@@ -116,7 +116,7 @@ Fevereiro tem média de 9 °C de máxima e 1 °C de mínima (Força Aérea Itali
 
 ## 8. Viareggio — carros alegóricos satíricos gigantes à beira-mar
 
-Os carros de Viareggio são caricaturas de papel machê de políticos e celebridades, e o órgão de turismo da Toscana diz que são os maiores do mundo. Eles desfilam por um calçadão à beira-mar de pouco mais de 3 km em seis dias de 2027: sábado, 30 de janeiro, quinta-feira, 4 de fevereiro (Giovedì Grasso), domingo, 7, terça-feira, 9 (Martedì Grasso), domingo, 14, e sábado, 20 de fevereiro. Nas noites de fim de semana, os *rioni* (bairros) fazem festas ao ar livre em ruas fechadas para o trânsito.
+Os carros de Viareggio são caricaturas de papel machê de políticos e celebridades, e o órgão de turismo da Toscana diz que são os maiores do mundo. Eles desfilam por um calçadão à beira-mar de pouco mais de 3 km em seis dias de 2027, segundo o mesmo órgão: sábado, 30 de janeiro, quinta-feira, 4 de fevereiro (Giovedì Grasso), domingo, 7, terça-feira, 9 (Martedì Grasso), domingo, 14, e sábado, 20 de fevereiro. O organizador, a Fondazione Carnevale di Viareggio, publica o calendário oficial: confira antes de reservar. Nas noites de fim de semana, os *rioni* (bairros) fazem festas ao ar livre em ruas fechadas para o trânsito.
 
 Os desfiles são pagos. O site da fundação do carnaval bloqueou nossas checagens, então os preços mais recentes que conseguimos confirmar vêm do guia 2026 do FamilyGo: 16,50 € para menores de 14 anos, grátis para crianças com menos de 120 cm e passes com desconto para os seis desfiles até 6 de janeiro de 2026, vendidos online e na bilheteria da Cittadella del Carnevale. Em 2026, os desfiles foram em 1º, 7, 12, 15, 17 e 21 de fevereiro.
 
@@ -136,7 +136,7 @@ Usando as normais de Turim como referência (Força Aérea Italiana 1971–2000,
 
 ## 10. Nice — corsos iluminados e batalhas de flores
 
-O órgão de turismo da Côte d'Azur divulga as datas de 9 a 28 de fevereiro de 2027, e o site oficial já anunciou o tema, *Vive l'Amour*; programação e preços não tinham saído até 4 de outubro. Em 2026, os corsos iluminados foram às terças e aos sábados, com um corso diurno num domingo, batalhas de flores (Batailles de Fleurs) às quartas e aos sábados, e a queima do rei do carnaval às 22h45 do último sábado.
+A programação oficial (sujeita a mudanças) vai de 9 a 28 de fevereiro de 2027, com o tema *Vive l'Amour*. Depois do corso iluminado de abertura, no sábado, 13 de fevereiro, os corsos iluminados saem às 20h30 na terça-feira, 16, no sábado, 20, e na terça-feira, 23 de fevereiro, e o corso de encerramento, às 20h30 do sábado, 27 de fevereiro. As batalhas de flores (Batailles de Fleurs) começam às 14h30 na quarta-feira, 17, no sábado, 20, na quarta-feira, 24, e no sábado, 27 de fevereiro, e o rei do carnaval é queimado com fogos de artifício na Promenade des Anglais às 22h45 desse último sábado. Os ingressos de arquibancada e de pé começam a ser vendidos no início de janeiro de 2027.
 
 Preços para adultos em 2026: arquibancadas dos corsos iluminados a 28 € na Place Masséna ou 23 € na Promenade des Anglais, áreas em pé a 14 € ou 7 €; arquibancadas das batalhas de flores a 28 € ou 23 €. Os ingressos reembolsáveis custam cerca de 10% a mais. O site oficial diz que quem estiver totalmente fantasiado pode assistir de pé, de graça, nas áreas para pedestres dos corsos iluminados, se houver lugar.
 
@@ -246,6 +246,7 @@ O Sambódromo do Rio, os corsos e as batalhas de flores de Nice, os desfiles de 
 - [Prefeitura de Salvador: programação do Carnaval](https://carnaval.salvador.ba.gov.br/programacao-interna/?schedule-place=osmar)
 - [Turismo de Salvador: Carnaval de Salvador](https://www.salvadordabahia.com/eventos/carnaval-de-salvador-2025/)
 - [Portal de Prefeitura: Galo da Madrugada 2026](https://portaldeprefeitura.com.br/regiao-metropolitana/recife/galo-da-madrugada-fica-pe-marca-abertura-carnaval-recife/615016/)
+- [Diario de Pernambuco: Galo da Madrugada 2027](https://www.diariodepernambuco.com.br/vida-urbana/2026/10/11726055-galo-da-madrugada-2027-tera-tema-que-valoriza-o-maracatu-da-mata-norte-de-pernambuco.html)
 - [Prefeitura de Olinda: Carnaval de Olinda](https://olinda.pe.gov.br/pagina/casa-do-carnaval)
 - [Salvador Bahia Airport: transporte público](https://www.salvador-airport.com.br/pt-br/transporte-publico)
 - [Aena Brasil: como chegar ao aeroporto do Recife](https://www.aenabrasil.com.br/pt/aeroportos/aeroporto-internacional-do-recife-guararapes-gilberto-freyre/como-chegar.html)
@@ -279,6 +280,7 @@ O Sambódromo do Rio, os corsos e as batalhas de flores de Nice, os desfiles de 
 - [Carnaval de Nice: site oficial](https://www.nicecarnaval.com/)
 - [Carnaval de Nice: preços e pontos de venda](https://www.nicecarnaval.com/pratique/billetterie/tarifs-et-points-de-vente/)
 - [Carnaval de Nice: programação 2026](https://www.nicecarnaval.com/edition-2026/programme-officiel/)
+- [Carnaval de Nice: programação 2027](https://www.nicecarnaval.com/edition-2027/programme-officiel/)
 - [Carnaval de Nice: segurança](https://www.nicecarnaval.com/pratique/sur-site/securite/)
 - [Carnaval de Nice: como chegar a Nice](https://www.nicecarnaval.com/pratique/preparer-sa-visite/venir-et-se-deplacer-a-nice/)
 - [Côte d'Azur France: Carnaval de Nice 2027](https://cotedazurfrance.fr/offres/carnaval-de-nice-2027-vive-lamour-nice-fr-3810291/)

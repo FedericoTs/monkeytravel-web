@@ -4,7 +4,7 @@ slug: "where-to-go-in-january"
 description: "Janeiro é o mês mais barato para voar para quase qualquer ponto do hemisfério norte e, ao mesmo tempo, o pico do verão ao sul do equador. A Patagônia no seu melhor, Hokkaido com a neve mais confiável do planeta, a costa de Andamã na sua semana mais seca e a Lapônia recuperando a luz. Doze destinos onde janeiro é o motivo da viagem, com custos reais e os compromissos que ninguém conta."
 author: "Emanuela P."
 publishedAt: "2026-09-03"
-updatedAt: "2026-10-04"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "guia mensal de viagens", "viagem de inverno", "melhores destinos"]
 image: "/images/blog/where-to-go-in-january.jpg"
@@ -27,15 +27,15 @@ A outra metade da história é que janeiro não é inverno em toda parte. Abaixo
 
 | Destino | Por que em janeiro | Orçamento diário (faixa intermediária, p.p.) | Afluência |
 |---|---|---|---|
-| Tailândia (costa de Andamã) | O mês mais seco e límpido do ano | $45–80 | Alta |
+| Tailândia (costa de Andamã) | Um dos meses mais secos e límpidos do ano | $45–80 | Alta |
 | Patagônia (Chile e Argentina) | Pleno verão, dias longuíssimos | $110–170 | Alta |
 | Hokkaido, Japão | A neve mais confiável do planeta | $120–180 | Média–alta |
 | Lapônia finlandesa | Auroras com a luz voltando | $150–220 | Média |
 | Sri Lanka (sul e oeste) | Praias e montanha em seco | $35–65 | Média |
 | Nova Zelândia | Pleno verão, tudo aberto | $120–180 | Alta |
-| Costa Rica (Pacífico) | Época seca, fauna concentrada | $80–130 | Média–alta |
+| Costa Rica (Pacífico) | Época seca, fauna concentrada | $100–170 | Média–alta |
 | Omã | A época fresca no seu melhor | $90–140 | Baixa–média |
-| Ilhas Canárias, Espanha | O único sol de inverno confiável da Europa | $70–110 | Média |
+| Ilhas Canárias, Espanha | O único sol de inverno confiável da Europa | $110–175 | Média |
 | Rajastão e norte da Índia | O mês mais caminhável do ano | $35–60 | Média |
 | Sul do Vietnã e Mekong | Seco, quente e barato | $35–60 | Média |
 | Cidades do norte da Europa | Preços pós-festas, museus vazios | $90–150 | Baixa |
@@ -44,7 +44,7 @@ A outra metade da história é que janeiro não é inverno em toda parte. Abaixo
 
 Com um orçamento de faixa intermediária, quatro dos doze destinos custam menos por pessoa por dia: Rajastão e norte da Índia ($35–60), sul do Vietnã e Mekong ($35–60), sul e oeste do Sri Lanka ($35–65) e a costa de Andamã, na Tailândia ($45–80). A passagem aérea é a outra metade da conta: compare as tarifas a partir do seu aeroporto antes de escolher.
 
-## 1. A costa de Andamã, Tailândia — O mês mais seco
+## 1. A costa de Andamã, Tailândia — Em plena estação seca
 
 Se só tem uma semana de sol garantido por ano, janeiro no lado de Andamã é onde gastá-la. A monção de nordeste empurrou a chuva para longe de Phuket, Krabi e das ilhas Phi Phi e Similan, o mar acalma e clareia, e a umidade que torna abril pesado simplesmente não existe. O dia fica nos 32 °C com noites frescas para o interior: o mais confortável que o país consegue.
 
@@ -84,13 +84,13 @@ O Sri Lanka funciona com duas monções em calendários opostos, e em janeiro é
 Janeiro é pleno verão: as Great Walks estão totalmente abertas e com pessoal, Abel Tasman e os Marlborough Sounds dão para nadar, e as tardes longas da Ilha do Sul dão catorze horas úteis. Tudo o que está fechado ou dependente do tempo na meia-estação funciona agora.
 
 **Custos reais:** $120–180/dia — é também o mês de férias nacionais, por isso motorhomes, ferries e camas em Queenstown estão no seu ponto mais caro.
-**A contrapartida:** você divide o mês com o país inteiro. Os neozelandeses tiram férias em janeiro, por isso os campings populares e os refúgios das Great Walks esgotam com mais antecedência do que em qualquer outra época. Reserve no dia em que abrir o sorteio ou passe para fevereiro.
+**A contrapartida:** você divide o mês com o país inteiro. Os neozelandeses tiram férias em janeiro, por isso os campings populares e os refúgios das Great Walks esgotam com mais antecedência do que em qualquer outra época. Reserve no mesmo dia em que abrirem as vagas (para a temporada 2026/27, [isso foi em maio de 2026](https://www.doc.govt.nz/news/media-releases/2026-media-releases/ready-set-naturing-doc-great-walk-hut-and-campsite-bookings-open-from-12-may/)) ou passe para fevereiro.
 
 ## 7. O Pacífico da Costa Rica — Época seca, fauna concentrada
 
 Janeiro está no meio da época seca do Pacífico: Guanacaste, Manuel Antonio e as praias de Nicoya têm sol constante, as trilhas estão firmes e — esta é a parte que escapa — a fauna se concentra em torno da água que resta, o que a torna muito mais fácil de ver. A época verde é mais bonita; a seca é melhor para avistar de fato.
 
-**Custos reais:** $80–130/dia — a Costa Rica já não é a pechincha que foi, e janeiro é a sua alta temporada.
+**Custos reais:** $100–170/dia — a Costa Rica já não é a pechincha que foi, e janeiro é a sua alta temporada.
 **A contrapartida:** o lado do Caribe (Puerto Viejo, Tortuguero) segue outro padrão, mais úmido, e o noroeste do Pacífico pode ficar poeirento e marrom no fim da época. Vá por fauna e praia, não por fotografias de selva exuberante.
 
 ## 8. Omã — A época fresca no seu melhor
@@ -102,9 +102,9 @@ Mascate anda pelos 25 °C, os wadis dão para nadar sem passar frio e as montanh
 
 ## 9. Ilhas Canárias — O único sol de inverno confiável da Europa
 
-Nenhum outro lugar da Europa dá 20–22 °C e sol confiável em janeiro. Tenerife e Gran Canaria trazem os voos e os resorts; La Palma, La Gomera e El Hierro trazem as trilhas, a paisagem vulcânica e o sossego. Quatro horas da maior parte do norte da Europa, e uma fração do custo de ir longe atrás de calor.
+Nenhum outro lugar da Europa dá 20–22 °C e sol confiável em janeiro. Tenerife e Gran Canaria trazem os voos e os resorts; La Palma, La Gomera e El Hierro trazem as trilhas, a paisagem vulcânica e o sossego. Quatro horas da maior parte do norte da Europa: chegar lá custa muito menos do que ir longe atrás de calor.
 
-**Custos reais:** $70–110/dia — barato para os padrões europeus, e os voos de janeiro são os mais baixos do inverno.
+**Custos reais:** $110–175/dia — janeiro é alta temporada nas ilhas e isso se paga, mas os voos de janeiro são os mais baratos do inverno.
 **A contrapartida:** é ameno, não quente, e o Atlântico é fresco. Os grandes resorts do sul estão cheios de estadias longas do norte da Europa todo o inverno; vá para oeste e norte em qualquer ilha e isso se dilui de imediato.
 
 ## 10. Rajastão e norte da Índia — O mês mais caminhável
@@ -116,7 +116,7 @@ Janeiro é quando Jaipur, Jodhpur, Udaipur e Jaisalmer estão de fato confortáv
 
 ## 11. Sul do Vietnã e Mekong — Seco, quente, barato
 
-Ho Chi Minh, o delta do Mekong e Phu Quoc estão na metade seca do ano: calor, pouca chuva e confiabilidade. Con Dao está no seu ponto mais calmo para mergulho e os mercados flutuantes do delta são acessíveis por estradas firmes.
+Ho Chi Minh, o delta do Mekong e Phu Quoc estão na metade seca do ano: calor, pouca chuva e confiabilidade. A temporada de mergulho em Con Dao só começa em março, mas os mercados flutuantes do delta são acessíveis por estradas firmes.
 
 **Custos reais:** $35–60/dia — o Vietnã continua sendo um dos países mais baratos do mundo onde se come bem, e janeiro não muda muito isso.
 **A contrapartida:** o norte é o contrário. Hanói, Sapa e Ha Long podem estar cinzentas, com chuviscos e genuinamente frias em janeiro: uma viagem muito diferente da que as fotografias prometem. Não tente fazer o país inteiro este mês.
@@ -125,7 +125,7 @@ Ho Chi Minh, o delta do Mekong e Phu Quoc estão na metade seca do ano: calor, p
 
 Copenhague, Viena, Berlim, Amsterdã e Edimburgo em meados de janeiro estão com preços mínimos: voos pós-festas, hotéis com descontos fortes e museus e restaurantes que em junho exigem reserva aceitando quem aparece. Frias e escuras, sim, mas são cidades de interior, e o interior está vazio.
 
-**Custos reais:** $90–150/dia — as mesmas cidades custam 40–60 % mais no verão por uma pior experiência dos seus museus.
+**Custos reais:** $90–150/dia — as mesmas cidades custam o mesmo ou mais no verão, por uma pior experiência dos seus museus.
 **A contrapartida:** poucas horas de luz (muitas vezes menos de oito) e um tempo que não vai colaborar. Planeje em torno de interiores — galerias, termas, salas de concerto, almoços longos — e trate qualquer tarde limpa como um presente.
 
 ## Conselhos práticos para viajar em janeiro
@@ -163,4 +163,4 @@ O norte do Vietnã, frio e cinzento; a costa leste do Sri Lanka e as ilhas do go
 
 *Como ler os números: as temperaturas são médias mensais típicas de cada destino, não previsões — os dias exatos variam muito. Os orçamentos diários são estimativas editoriais de faixa intermediária por pessoa que cobrem hospedagem, comida, transportes locais e atividades; são um guia de planejamento, não dados de pesquisa, e mudam com a temporada, a antecedência da reserva e o câmbio. As datas de festivais e temporadas estão citadas abaixo e foram verificadas para 2027.*
 
-*Fontes: [Visit Finland](https://www.visitfinland.com/en/).*
+*Fontes: [Visit Finland](https://www.visitfinland.com/en/), [Departamento de Conservação da Nova Zelândia](https://www.doc.govt.nz/news/media-releases/2026-media-releases/ready-set-naturing-doc-great-walk-hut-and-campsite-bookings-open-from-12-may/).*

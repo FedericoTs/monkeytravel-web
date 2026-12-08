@@ -4,7 +4,7 @@ slug: "lunar-new-year-where-to-celebrate"
 description: "Lunar New Year 2027 falls on Saturday 6 February. Thirteen places to celebrate the Year of the Goat, from Hong Kong's harbour fireworks to San Francisco's night parade, with each 2027 holiday and festival date checked on 4 October 2026, plus the dates to avoid."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "winter travel", "best destinations", "asia"]
 image: "/images/blog/lunar-new-year-where-to-celebrate.jpg"
@@ -21,7 +21,7 @@ schema: "Article"
 
 Lunar New Year 2027 falls on Saturday 6 February, with New Year's Eve on Friday 5 February and the Lantern Festival on Saturday 20 February. The Hong Kong Observatory calls it the Ding-wei year of the Goat. Korea's official calendar puts Seollal a day later, on Sunday 7 February.
 
-Below are 13 places, eight in Asia and five beyond, each with confirmed 2027 dates (or 2026 dates where 2027 is not out), February weather from national weather services and an honest downside. Every date was read on an organiser's or government's own page on 4 October 2026; where only press coverage exists, we name the outlet.
+Below are 13 places, eight in Asia and five beyond, each with confirmed 2027 dates (or 2026 dates where 2027 is not out), February weather from national weather services and an honest downside. Every date was read on an organiser's or government's own page on 4 October 2026 (China's holiday, Chingay and Sydney's festival again on 7 December 2026); where only press coverage exists, we name the outlet.
 
 The other half is when not to go. China's travel rush, Hong Kong's mainland Golden Week and the week-long breaks in Taiwan and Vietnam all cluster around New Year's Day. For calmer options, see [where to go in February](/blog/where-to-go-in-february).
 
@@ -34,14 +34,14 @@ The other half is when not to go. China's travel rush, Hong Kong's mainland Gold
 - **Malaysia:** 6–7 February in every state.
 - **Taiwan:** seven days off, 4–10 February.
 - **Vietnam:** seven-day public-sector Tết break, 4–10 February.
-- **Mainland China:** not published on 4 October 2026; the 2026 break ran nine days.
+- **Mainland China:** nine days off, 5–13 February, with Sunday 31 January and Sunday 14 February worked in exchange.
 
 ## Lunar New Year 2027 destinations compared
 
 | Destination | Why then | Key 2026/27 date(s) | February weather | Cost / vibe |
 |---|---|---|---|---|
 | Hong Kong | Parade, fireworks, race day | Race meeting Mon 8 Feb 2027 | 15–19°C (60–67°F) | Free on the street; seats HK$450–600 (2026) |
-| Singapore | Light-up, River Hongbao, Chingay | Holidays 6–8 Feb 2027 | 25–32°C (76–89°F) | Mostly free; Chingay S$20–60 (2026) |
+| Singapore | Light-up, River Hongbao, Chingay | Holidays 6–8 Feb 2027; Chingay 19–20 Feb | 25–32°C (76–89°F) | Mostly free; Chingay S$20–60 (2026) |
 | Taipei and Miaoli | Lantern festivals | Taiwan Lantern Festival 20 Feb–7 Mar 2027 (tentative) | 14–20°C (58–69°F) | Book trains early |
 | Penang | Kek Lok Si light-up | Lights on 13 Feb in 2026 | 24–32°C (75–90°F) | Temple-centred |
 | Bangkok | Yaowarat festival | Until 1 Mar in 2026 | 23–33°C (74–91°F) | Street food |
@@ -52,7 +52,7 @@ The other half is when not to go. China's travel rush, Hong Kong's mainland Gold
 | Paris | 13th arrondissement parade | 1 Mar in 2026 | 3–9°C (38–48°F) | Huge crowds |
 | New York | Firecrackers, parade | Sat 6 and Sun 21 Feb 2027 | −1 to 6°C (30–42°F) | Two events, cold |
 | San Francisco | Night parade | Sat 20 Feb 2027 | 9–16°C (48–60°F) | Free; paid bleachers |
-| Sydney | Lanterns, dragon boats | 14 Feb–1 Mar in 2026 | 20–27°C (67–80°F) | Some free events |
+| Sydney | Lanterns, dragon boats | 6–20 Feb 2027 | 20–27°C (67–80°F) | Some free events |
 
 ## In Asia
 
@@ -72,7 +72,7 @@ The other half is when not to go. China's travel rush, Hong Kong's mainland Gold
 
 [Singapore](/destinations/singapore) spreads the celebration over weeks, and most of it is free. In 2026 Chinatown's street light-up was switched on on 30 January (Time Out Singapore). River Hongbao, in its 40th edition, ran 15–24 February at Gardens by the Bay with free entry and fireworks at 20:00 on opening night, at midnight on New Year's Eve and at 21:00 on the first two days. Chingay followed on 27–28 February at the F1 Pit Building, with seats from S$20 to S$60, about €14–42 (Time Out).
 
-**2027:** the public holidays are Saturday 6 and Sunday 7 February, with Monday 8 February in lieu (Ministry of Manpower). Chingay's site showed no 2027 dates on 4 October 2026.
+**2027:** the public holidays are Saturday 6 and Sunday 7 February, with Monday 8 February in lieu (Ministry of Manpower). Chingay's site gives 19 and 20 February 2027.
 
 **Weather:** February is the driest month and one of the sunniest, averaging 24.6–31.5°C (76–89°F) with 105.1 mm of rain (Meteorological Service Singapore, 1991–2020).
 
@@ -80,7 +80,7 @@ The other half is when not to go. China's travel rush, Hong Kong's mainland Gold
 
 **Eat:** the Singapore Tourism Board points visitors to yu sheng, a raw-fish salad tossed high while wishes are called out, plus pineapple tarts and bak kwa.
 
-**The trade-off:** the headline events spread over a month, so a short stay over 6–8 February catches the holiday but probably misses Chingay.
+**The trade-off:** the headline events spread over a month, so a short stay over 6–8 February catches the holiday but misses Chingay, on 19–20 February.
 
 ## 3. Taipei and Miaoli — lanterns on land and in the sky
 
@@ -154,7 +154,7 @@ In 2026 Beijing's Ditan, Longtan, Changdian (Liulichang) and Dadu temple fairs a
 
 **The rush:** chunyun, the Spring Festival travel season, ran 40 days in 2026, 2 February to 13 March. The Ministry of Transport forecast 9.5 billion cross-regional trips and logged about 353 million on 20 February alone (Xinhua). China State Railway Group expected more than 539 million rail trips, and tickets go on sale only 15 days before departure.
 
-**2027:** the holiday schedule was not published on 4 October 2026; the 2026 one appeared on 4 November 2025, with nine days off. Coverage of the 2024 holiday reform noted that a Friday New Year's Eve, as in 2027, allows a nine-day break (Guangming Online).
+**2027:** the State Council published the schedule on 5 November 2026: nine days off, from New Year's Eve on Friday 5 February to Saturday 13 February, with Sunday 31 January and Sunday 14 February as working days.
 
 **Weather:** −6.9°C to 4.0°C (20–39°F) and very dry, about 6 mm in February (China Meteorological Administration via the WMO, 1961–1990).
 
@@ -216,7 +216,7 @@ San Francisco's parade, run by the Chinese Chamber of Commerce, calls itself the
 
 Sydney celebrates in summer. The City of Sydney's Lunar Festival ran from 14 February to 1 March 2026, and Darling Harbour's programme included hundreds of lanterns and free children's activities in Darling Square, tea ceremonies in the Chinese Garden of Friendship, and dragon boat racing on Cockle Bay over the final weekend, 28 February and 1 March, with 12-metre boats and more than 3,000 paddlers.
 
-**2027:** dates not announced as of 4 October 2026, though the City was already inviting community performers to celebrate the Year of the Goat.
+**2027:** the City of Sydney has set the festival for 6 to 20 February, to welcome the Year of the Goat.
 
 **Weather:** 19.7–26.5°C (67–80°F) in February, with 128.6 mm of rain over about 13 days (Bureau of Meteorology via the WMO, 1981–2010).
 
@@ -224,7 +224,7 @@ Sydney celebrates in summer. The City of Sydney's Lunar Festival ran from 14 Feb
 
 **Cost:** the children's activities in Darling Square were free in 2026.
 
-**The trade-off:** it is a long-haul trip for a festival whose 2027 dates are not out, and the programme spreads over two weeks with no single big night.
+**The trade-off:** it is a long-haul trip, and the programme spreads over two weeks with no single big night.
 
 ## Customs and etiquette worth knowing
 
@@ -272,7 +272,7 @@ It is one zodiac year with several English names. The Hong Kong Observatory call
 
 ### What are China's Spring Festival holiday dates for 2027?
 
-They were not published as of 4 October 2026; the 2026 schedule came out on 4 November 2025 and gave nine days off, 15–23 February. Coverage of the 2024 reform said a Friday New Year's Eve, as in 2027, allows nine days.
+Nine days off, from Friday 5 to Saturday 13 February 2027, in the schedule the State Council published on 5 November 2026. Sunday 31 January and Sunday 14 February are working days in exchange.
 
 ### When is Tết 2027 in Vietnam?
 
@@ -344,7 +344,7 @@ Miaoli County hosts it around HSR Miaoli Station, tentatively 20 February to 7 M
 - [Shanghai Municipal Government: Travel rush guide](https://english.shanghai.gov.cn/en-LatestNews/20260127/d764a117cb9748bb8ab1b29df52a70f6.html)
 - [Shanghai Municipal Government: Train ticket sales](https://english.shanghai.gov.cn/en-LatestNews/20260119/50214166c9ec4d9492a780526c3a0268.html)
 - [Xinhua: 2026 holiday notice](https://www.news.cn/politics/20251104/88bcffd88ae249e58c699b8772548e3d/c.html)
-- [Guangming Online: Holiday reform](https://m.gmw.cn/2024-11/12/content_1303894847.htm)
+- [State Council: 2027 public holiday schedule](https://www.gov.cn/zhengce/content/202611/content_7085101.htm)
 - [National Immigration Administration: Visa-free transit](https://en.nia.gov.cn/n147418/n147463/c183412/content.html)
 - [WMO: Beijing](https://worldweather.wmo.int/en/city.html?cityId=237)
 - [London Chinatown Chinese Association: Chinese New Year 2027](https://lccauk.com/gb/)

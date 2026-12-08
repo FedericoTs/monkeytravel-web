@@ -61,6 +61,24 @@ const PT_FUTURES = words(
   "atualizarei|adicionarei|acrescentarei|ajustarei|mudarei|alterarei|moverei|removerei|retirarei|substituirei|agendarei|incluirei|modificarei|encurtarei|prolongarei|trocarei|criarei|gerarei|refarei"
 );
 
+// A trip said to be finished or fitted to them: "I've finalized your Rome trip with the best picks" came with nothing
+// changed. Only with the trip as what was done, since "I've tailored these picks to you" answers a question, and
+// never across a link word, so "the suggestions for your trip" stays an answer too.
+const LINK_WORD = "(?:to|for|with|of|in|on|at|around|across|into|from|about|and|by|a|al|ao|de|del|do|da|dos|das|para|con|com|en|em|no|na|por|y|e|di|della|dello|per|su|tra|fra)";
+const BETWEEN = (n: number) => `(?:(?!${LINK_WORD}\\s)[${L}\\d'’-]+\\s+){0,${n}}?`;
+const EN_FITTED = words(
+  "finali[sz]ed|tailored|optimi[sz]ed|perfected|polished|refined|personali[sz]ed|customi[sz]ed|fine-tuned|tweaked|curated|crafted|streamlined|improved|enhanced|upgraded|adapted"
+);
+const EN_THE_TRIP = `(?:(?:your|the|this|that)\\s+${BETWEEN(4)}(?:trip|itinerary|plan|schedule|route|days?(?:\\s+\\d+)?|vacation|holiday|getaway)|days?\\s+\\d+)`;
+const ES_FITTED = words("finalizado|personalizado|optimizado|perfeccionado|pulido|refinado|adaptado|mejorado|afinado");
+const ES_FITTED_PAST = words("finalicé|personalicé|optimicé|perfeccioné|pulí|refiné|adapté|mejoré|afiné");
+const ES_THE_TRIP = `(?:tu|tus|su|sus|el|la|los|las|este|esta|estos|estas|vuestro|vuestra)\\s+${BETWEEN(2)}(?:viaje|itinerario|plan|recorrido|ruta|días?(?:\\s+\\d+)?|escapada|vacaciones|programa)`;
+const IT_FITTED = words("finalizzato|personalizzato|ottimizzato|perfezionato|rifinito|adattato|migliorato|definito");
+const IT_THE_TRIP = `(?:(?:il|lo|la|i|gli|le|questo|questa|questi|queste)\\s+|l['’])(?:(?:tuo|tua|tuoi|tue|vostro|vostra|vostri|vostre)\\s+)?${BETWEEN(2)}(?:viaggio|itinerario|piano|programma|percorso|giorn[oi](?:\\s+\\d+)?|vacanza|soggiorno)`;
+const PT_FITTED = words("finalizei|personalizei|otimizei|aperfeiçoei|refinei|adaptei|melhorei|ajustei");
+const PT_THE = "(?:o|a|os|as|este|esta|esse|essa|estes|estas|esses|essas)";
+const PT_THE_TRIP = `(?:(?:${PT_THE}\\s+)?(?:seu|sua|seus|suas|teu|tua)\\s+|${PT_THE}\\s+)${BETWEEN(2)}(?:viagem|roteiro|plano|itinerário|programa|percurso|dias?(?:\\s+\\d+)?|férias|estadia)`;
+
 // Where a sentence can start, for a claim that opens with its verb.
 const SENTENCE_START = `(?:^|[.!?:]\\s+|\\n\\s*)`;
 
@@ -102,6 +120,11 @@ const CLAIM_PATTERNS: RegExp[] = [
   new RegExp(`${start}(?:foi|foram)\\s+${words("adicionad|acrescentad|atualizad|removid|apagad|excluíd|limpad|esvaziad|retirad|substituíd|trocad|mudad|movid|incluíd|agendad|guardad|salv|alterad|condensad|combinad|juntad|reorganizad|reestruturad|reduzid|encurtad|incorporad|integrad|unificad|revertid")}[oa]s?${end}`, "iu"),
   new RegExp(`${start}agora\\s+(?:inclui|está\\s+(?:dedicad|organizad|estruturad|alinhad|ajustad|atualizad)[oa])${end}`, "iu"),
   new RegExp(`${start}aqui\\s+(?:está|estão)\\s+(?:o|a|os|as|seu|sua|seus|suas|o\\s+seu|a\\s+sua)\\s+(?:plano|itinerário|versão|dias?(?:\\s+\\d+)?)\\s+(?:atualizad|revisad|modificad|ajustad)[oa]s?${end}`, "iu"),
+  // A trip said to be finished or fitted to them (EN_FITTED above).
+  new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)?\\s+(?:now\\s+|also\\s+|just\\s+|already\\s+|successfully\\s+)?${EN_FITTED}\\s+${EN_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+(?:ya\\s+)?${ES_FITTED}|${ES_FITTED_PAST})\\s+${ES_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${IT_FITTED}\\s+${IT_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)${PT_FITTED}\\s+${PT_THE_TRIP}${end}`, "iu"),
   // A day said to be free now: "Day 3 is now free", "o dia 2 está agora livre".
   new RegExp(`${start}(?:is|are|it['’]s|they['’]re|that['’]s)\\s+now\\s+(?:free|clear|empty)${end}`, "iu"),
   new RegExp(`${start}(?:(?:está|están)\\s+ahora\\s+libres?|ahora\\s+(?:está|están|quedan?)\\s+libres?|(?:quedó|quedaron|ha\\s+quedado|han\\s+quedado)\\s+libres?)${end}`, "iu"),
@@ -182,6 +205,23 @@ const PROPOSAL_PATTERNS: RegExp[] = [
 export function announcesProposal(text: string | null | undefined): boolean {
   if (!text) return false;
   return PROPOSAL_PATTERNS.some((re) => re.test(text));
+}
+
+// On the saved trip's page the trip is already saved, so "ready to save" can only hand a change over: "…your plan
+// is all set and ready to save!" went out there with nothing attached. The planner may say "your trip is ready to
+// save" of a new plan, which is true, so only the trip page reads these.
+const SAVED_TRIP_HANDOVER: RegExp[] = [
+  new RegExp(`${start}ready\\s+(?:for\\s+you\\s+)?to\\s+(?:save|apply)${end}`, "iu"),
+  new RegExp(`${start}(?:changes?|updates?|edits?)\\s+(?:is|are)\\s+(?:now\\s+)?all\\s+set${end}`, "iu"),
+  new RegExp(`${start}list[oa]s?\\s+para\\s+(?:guardar|aplicar)${end}`, "iu"),
+  new RegExp(`${start}pront[oaie]\\s+(?:da|a|per)\\s+(?:salvare|applicare)${end}`, "iu"),
+  new RegExp(`${start}pront[oa]s?\\s+para\\s+(?:salvar|aplicar|guardar)${end}`, "iu"),
+];
+
+/** On the saved trip's page: does this reply say a change is ready to save? */
+export function handsOverOnSavedTrip(text: string | null | undefined): boolean {
+  if (!text) return false;
+  return SAVED_TRIP_HANDOVER.some((re) => re.test(text));
 }
 
 // Offering a change: "posso rimuovere la cena…", "I can add nightclubs on
@@ -274,6 +314,22 @@ export function wizardNothingChangedReply(language: string | undefined): string 
  */
 export function wizardNothingKeptReply(language: string | undefined): string {
   return note(language, "wizardNothingKept");
+}
+
+/**
+ * The planner assistant's reply when it was told children are coming and still changed nothing: the planner's own
+ * "Who's coming?" choice plans the days for them, or one change at a time here.
+ */
+export function wizardChildrenReply(language: string | undefined): string {
+  return note(language, "wizardChildren");
+}
+
+/**
+ * The trip page's reply to an ask about how they get between stops (getting-around.ts) whose answer claimed a change
+ * or a memory: the plan doesn't hold it; the page's "Getting around" switch does, and its owner can turn it.
+ */
+export function gettingAroundReply(language: string | undefined): string {
+  return note(language, "gettingAround");
 }
 
 /** Places offered for the whole trip, under a reply that claimed the trip already moved. */
@@ -788,10 +844,11 @@ export async function honestReply(
   let guarded = false;
   let pendingNote: string | undefined;
   // "Here's the proposal" is true of a prepared change, so it counts only
-  // when there is none.
+  // when there is none. This is the trip page, where "ready to save" can only
+  // mean a change.
   const claimedChange =
     claimsItineraryChange(reply.summary) ||
-    (!action && announcesProposal(reply.summary));
+    (!action && (announcesProposal(reply.summary) || handsOverOnSavedTrip(reply.summary)));
   if (claimedChange || claimsToRemember(reply.summary)) {
     console.warn(
       `[AI Assistant] honesty guard replaced a ${claimedChange ? "change" : "memory"} claim (${action ? "change pending" : "nothing prepared"}): "${String(reply.summary).slice(0, 120)}"`

@@ -4,7 +4,7 @@ slug: "where-to-go-in-february"
 description: "Fevereiro coloca em 28 dias mais do que devia: o Carnaval do Rio, o Ano Novo Lunar em toda a Ásia, a época de partos do Serengeti e as auroras da Islândia com a luz voltando. É também o último mês barato antes de começarem os preços de primavera. Doze destinos onde fevereiro é o motivo da viagem, com custos reais e os compromissos que ninguém conta."
 author: "Emanuela P."
 publishedAt: "2026-09-03"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "guia mensal de viagens", "viagem de inverno", "melhores destinos"]
 image: "/images/blog/where-to-go-in-february.jpg"
@@ -27,14 +27,14 @@ Fevereiro é o mês com mais acontecimentos do ano de viagem, e quase ninguém o
 
 | Destino | Por que em fevereiro | Orçamento diário (faixa intermediária, p.p.) | Afluência |
 |---|---|---|---|
-| Rio de Janeiro e Salvador | Carnaval, 5–13 de fevereiro | $90–160 | Extrema (semana de Carnaval) |
+| Rio de Janeiro e Salvador | Carnaval: Rio 5–13, Salvador 4–9 de fevereiro | $90–160 | Extrema (semana de Carnaval) |
 | Serengeti e Ndutu, Tanzânia | Época de partos no auge | $250–450 | Média |
 | Hokkaido e Tohoku, Japão | Festivais de neve e pó profundo | $120–180 | Alta (início do mês) |
 | Islândia | Auroras mais luz aproveitável | $150–230 | Média |
 | Egito | O último mês perfeito antes do calor | $50–90 | Média–alta |
 | Zanzibar e a costa suaíli | Quente, seco, entre as chuvas | $60–100 | Média |
-| Vietnã e Taiwan | Ano Novo Lunar, 6 de fevereiro | $40–75 | Alta (semana de festa) |
-| Andaluzia, Espanha | Amendoeiras em flor, 17–19 °C, vazia | $70–110 | Baixa |
+| Vietnã e Taiwan | Ano Novo Lunar, 6 de fevereiro | Vietnã $40–75, Taiwan $90–150 | Alta (semana de festa) |
+| Andaluzia, Espanha | Amendoeiras em flor, 15–19 °C, vazia | $70–110 | Baixa |
 | Oaxaca e Cidade do México | Época seca, céus limpos | $45–80 | Média |
 | Luang Prabang, Laos | Fresco, seco e ainda tranquilo | $35–60 | Baixa–média |
 | Cartagena e a costa colombiana | As semanas mais secas do ano | $60–100 | Média–alta |
@@ -42,11 +42,11 @@ Fevereiro é o mês com mais acontecimentos do ano de viagem, e quase ninguém o
 
 ### Os destinos mais baratos para viajar em fevereiro de 2027
 
-Com um orçamento de faixa intermediária, quatro dos doze destinos custam menos por pessoa por dia: Luang Prabang, no Laos ($35–60), Vietnã e Taiwan ($40–75, com preços em alta perto do Ano Novo Lunar, em 6 de fevereiro), Oaxaca e Cidade do México ($45–80) e Egito ($50–90). A passagem aérea é a outra metade da conta: compare as tarifas a partir do seu aeroporto antes de escolher.
+Com um orçamento de faixa intermediária, quatro dos doze destinos custam menos por pessoa por dia: Luang Prabang, no Laos ($35–60, embora a bruma das queimadas agrícolas possa chegar no fim de fevereiro), Vietnã ($40–75, com preços em alta perto do Ano Novo Lunar, em 6 de fevereiro), Oaxaca e Cidade do México ($45–80) e Egito ($50–90, com o Ramadã previsto a partir de 8 de fevereiro). A passagem aérea é a outra metade da conta: compare as tarifas a partir do seu aeroporto antes de escolher.
 
 ## 1. Rio de Janeiro e Salvador — Carnaval
 
-O Carnaval de 2027 acontece de 5 a 13 de fevereiro, com a terça-feira de Carnaval no dia 9. O Rio é a versão que todo mundo imagina — os desfiles do Sambódromo e os *blocos* de rua, que é onde o pessoal de lá vai de fato. Salvador faz um Carnaval diferente e, para muitos, melhor: menos desfile, mais multidão, *trios elétricos* e percussão afro-brasileira durante uma semana seguida.
+O Carnaval de 2027 acontece de 5 a 13 de fevereiro no Rio e [de 4 a 9 de fevereiro em Salvador](https://atarde.com.br/carnaval/13-dias-de-folia-bruno-reis-anuncia-novas-datas-do-carnaval-de-2027-1379972), com a terça-feira de Carnaval no dia 9. O Rio é a versão que todo mundo imagina — os desfiles do Sambódromo e os *blocos* de rua, que é onde o pessoal de lá vai de fato. Salvador faz um Carnaval diferente e, para muitos, melhor: menos desfile, mais multidão, *trios elétricos* e percussão afro-brasileira durante uma semana seguida.
 
 **Custos reais:** $90–160/dia fora da festa, e múltiplos disso durante — os hotéis do Rio impõem habitualmente mínimos de quatro ou cinco noites a três ou quatro vezes a tarifa normal.
 **A contrapartida:** a semana de Carnaval é a reserva mais difícil desta lista; os quartos desaparecem com seis meses de antecedência e o preço só sobe. Se a festa não é o objetivo, chegue a partir do dia 16 e terá a mesma cidade, quente e pela metade do preço.
@@ -60,7 +60,7 @@ Fevereiro é o motivo para ir à Tanzânia e não ao Quênia. As manadas de gnus
 
 ## 3. Hokkaido e Tohoku, Japão — Festivais de neve e pó profundo
 
-O festival da neve de Sapporo enche o início de fevereiro com escultura monumental de gelo, e a neve continua na profundidade máxima em Niseko, Furano e nas estações de esqui de Tohoku. Junte os macacos de Jigokudani, o gelo à deriva na costa de Okhotsk e as vilas de onsen sob um metro de neve: o Japão faz o inverno melhor do que ninguém.
+O [festival da neve de Sapporo](https://www.sapporo.travel/en/event/event-list/sapporo_snow_festival/) enche a cidade de escultura monumental de gelo de 4 a 11 de fevereiro de 2027, e a neve continua na profundidade máxima em Niseko, Furano e nas estações de esqui de Tohoku. Junte os macacos de Jigokudani em Nagano, o gelo à deriva na costa de Okhotsk e as vilas de onsen sob um metro de neve: o Japão faz o inverno melhor do que ninguém.
 
 **Custos reais:** $120–180/dia; a semana do festival em Sapporo é a exceção e se comporta como qualquer festa grande.
 **A contrapartida:** o início de fevereiro é a janela mais concorrida da temporada de esqui japonesa e se sobrepõe às viagens de Ano Novo Lunar de toda a Ásia. De meados a fim do mês há a mesma neve com bastante menos gente. Para os Alpes e as semanas de férias escolares de fevereiro que convém evitar por lá, veja [onde esquiar neste inverno](/blog/where-to-ski-this-winter).
@@ -90,12 +90,12 @@ Fevereiro cai na janela quente e seca entre as duas épocas de chuva de Zanzibar
 
 O Tết vietnamita e o Ano Novo Lunar taiwanês caem ambos em 6 de fevereiro de 2027, e a quinzena em torno da data é o momento mais atmosférico para estar em qualquer um deles: mercados de flores, templos cheios, famílias por toda parte e as lanternas de Taipé se acumulando rumo ao Festival das Lanternas do dia 20.
 
-**Custos reais:** $40–75/dia fora da festa; transportes internos e hotéis disparam durante.
-**A contrapartida:** este é o aviso honesto que ninguém dá. Nos três ou quatro dias em torno do Ano Novo, boa parte de restaurantes, lojas e pensões familiares simplesmente fecha, e os transportes internos esgotam com quem volta para casa. Chegue uma semana antes ou uns dias depois e terá a atmosfera sem as portas fechadas.
+**Custos reais:** $40–75/dia no Vietnã e $90–150 em Taiwan fora da festa; transportes internos e hotéis disparam durante.
+**A contrapartida:** este é o aviso honesto que ninguém dá. Nos três ou quatro dias em torno do Ano Novo, boa parte de restaurantes, lojas e pensões familiares simplesmente fecha, e os transportes internos esgotam com quem volta para casa. O [feriado oficial de Taiwan](https://www.dgpa.gov.tw/information?uid=30&pid=12982) e o [recesso do Tết no Vietnã](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm) vão ambos de 4 a 10 de fevereiro de 2027. Chegue uma semana antes ou uns dias depois e terá a atmosfera sem as portas fechadas.
 
 ## 8. Andaluzia — Amendoeiras em flor e ninguém por lá
 
-Sevilha, Córdoba e Granada em fevereiro andam pelos 17–19 °C à tarde, as amendoeiras florescem pelas colinas e as filas que definem estas cidades a partir de abril não existem. A Alhambra sem três semanas de antecedência já justifica o mês. ([Visit Sevilla](https://visitasevilla.es/en/) cobre o calendário da cidade.)
+Sevilha, Córdoba e Granada em fevereiro andam pelos 15–19 °C à tarde, as amendoeiras florescem pelas colinas e as filas que definem estas cidades a partir de abril não existem. A Alhambra sem três semanas de antecedência já justifica o mês. ([Visit Sevilla](https://visitasevilla.es/en/) cobre o calendário da cidade.)
 
 **Custos reais:** $70–110/dia — preços de meia-estação num país caro, ou seja, muito bom custo-benefício.
 **A contrapartida:** faz calor ao sol e frio à sombra, as tardes caem depressa e alguns lugares costeiros e rurais fecham no inverno. É um mês de cidade e monumento, não de praia.
@@ -119,7 +119,7 @@ Fevereiro é a reta final da estação fresca e seca no Mekong: dias confortáve
 De dezembro a março é a época seca do Caribe colombiano e fevereiro é o seu centro: a cidade amuralhada de Cartagena, as ilhas do Rosário, as praias de Tayrona e Santa Marta têm sol, com os ventos alísios mantendo o calor sob controle. No interior, o clima primaveril de Medellín não muda o ano inteiro.
 
 **Custos reais:** $60–100/dia — a cidade amuralhada de Cartagena está muito acima do resto da Colômbia; uma ou duas noites lá e o resto em outro lugar estica bastante o orçamento.
-**A contrapartida:** é alta temporada, por isso Cartagena está cheia e as excursões ao Rosário vão carregadas. Tayrona fecha ainda algumas semanas por ano para descanso ecológico: verifique as datas em vigor antes de montar uma viagem em torno dela.
+**A contrapartida:** é alta temporada, por isso Cartagena está cheia e as excursões ao Rosário vão carregadas. Tayrona fecha ainda algumas semanas por ano para descanso ecológico (em 2026 o primeiro fechamento foi de 1º a 15 de fevereiro): verifique as datas em vigor antes de montar uma viagem em torno dela.
 
 ## 12. Nova Zelândia — A melhor metade do verão
 
@@ -163,4 +163,4 @@ O norte do Vietnã e o norte da Índia continuam frios e muitas vezes com nevoei
 
 *Como ler os números: as temperaturas são médias mensais típicas de cada destino, não previsões — os dias exatos variam muito. Os orçamentos diários são estimativas editoriais de faixa intermediária por pessoa que cobrem hospedagem, comida, transportes locais e atividades; são um guia de planejamento, não dados de pesquisa, e mudam com a temporada, a antecedência da reserva e o câmbio. As datas de festivais e temporadas estão citadas abaixo e foram verificadas para 2027.*
 
-*Fontes: [Chinese New Year — datas 2027](https://chinesenewyear.net/), [Visit Iceland](https://www.visiticeland.com/), [Visit Sevilla](https://visitasevilla.es/en/).*
+*Fontes: [Chinese New Year — datas 2027](https://chinesenewyear.net/), [datas do Carnaval de Salvador 2027](https://atarde.com.br/carnaval/13-dias-de-folia-bruno-reis-anuncia-novas-datas-do-carnaval-de-2027-1379972), [Festival da Neve de Sapporo](https://www.sapporo.travel/en/event/event-list/sapporo_snow_festival/), [Visit Iceland](https://www.visiticeland.com/), [calendário de feriados 2027 de Taiwan](https://www.dgpa.gov.tw/information?uid=30&pid=12982), [recesso do Tết 2027 no Vietnã](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm), [Visit Sevilla](https://visitasevilla.es/en/).*

@@ -198,13 +198,13 @@ It's simple, everyone can access it, and you can mark cells with "ANCHOR" or "FL
 
 ### The Planning App Method
 
-Dedicated trip planning apps keep everything in one place: itinerary, cost estimates, maps, votes, and RSVPs. The advantage over a spreadsheet is that people can interact with it — vote on activities, suggest alternatives, mark what they're joining — instead of just reading a grid.
+Dedicated trip planning apps keep everything in one place: itinerary, cost estimates, maps, votes, and RSVPs. The advantage over a spreadsheet is that people can interact with it — vote on activities, suggest alternatives, mark what they're joining — instead of just reading a grid. For which app covers which part, and who has to sign up or install it, see our [comparison of group trip apps](/blog/best-group-trip-planner-apps).
 
 ## Let AI Build Your First Draft
 
 The hardest part of making a group itinerary isn't the template — it's filling it in. Researching restaurants, checking opening hours, estimating travel times between activities, finding things to do that match your budget.
 
-[MonkeyTravel's free AI trip planner](/) generates a complete day-by-day itinerary with real venues, cost estimates, and smart geographic routing — in about 30 seconds. Share it with your group via our [group trip planner](/group-trip-planner), vote on anchors, swap out anything that doesn't fit, and you've got a trip plan that took minutes instead of weeks.
+[MonkeyTravel's free AI trip planner](/) generates a complete day-by-day itinerary with real venues, cost estimates, and smart geographic routing — in about 30 seconds. Share it with your group using [MonkeyTravel for groups](/group-trip-planner), vote on anchors, swap out anything that doesn't fit, and you've got a trip plan that took minutes instead of weeks.
 
 [Generate a Group Itinerary — Free](/group-trip-planner)
 
@@ -228,8 +228,8 @@ Two to three planned activities per day, maximum. That includes meals if they're
 
 Plan dinner — it's the hardest meal to agree on spontaneously, especially with a large group and limited local knowledge. Dinner is where group friction concentrates: it is the one meal everybody attends, it costs the most, and it is the one that needs a booking. Leave breakfast and lunch flexible. People eat at different paces, have different dietary needs, and sometimes just want to grab something quick and keep exploring.
 
-Looking at the template formats themselves rather than the group logistics? We compare Google Sheets, Notion, Canva and Wanderlog templates, and when to skip the template, in [Travel Itinerary Templates in 2026](/blog/best-travel-itinerary-templates-2026).
-
 ---
+
+Looking at the template formats themselves rather than the group logistics? We compare Google Sheets, Notion, Canva and Wanderlog templates, and when to skip the template, in [Travel Itinerary Templates in 2026](/blog/best-travel-itinerary-templates-2026).
 
 *Sources: [American Psychological Association — Decision Fatigue](https://www.apa.org/topics/stress/decision-fatigue), [Cornell Hospitality Quarterly](https://journals.sagepub.com/home/cqx)*

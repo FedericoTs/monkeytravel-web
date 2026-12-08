@@ -33,6 +33,8 @@ export interface PrefilledTripShape {
   mustDos: string[];
   /** 1-12: the month a month's guide links for; dates are pencilled in then. */
   month?: number | null;
+  /** The days an event's guide links for; pencilled in while they're ahead. */
+  dates?: LinkDates | null;
   /** Where they're staying, from a host's link for their guests. */
   stay?: string | null;
   /** Where that stay is, when the host found it on the map. */
@@ -45,8 +47,9 @@ import type { Diet } from "@/lib/trips/diet";
 import SeasonalContextCard from "@/components/trip/SeasonalContextCard";
 import type { PlacePrediction } from "@/components/ui/DestinationAutocomplete";
 import { isTripSentence, looksLikeRequest, matchesPlace, pencilledDates, readTripSentence } from "@/lib/wizard/trip-sentence";
+import { linkDatesChosen, linkTripDates, type LinkDates } from "@/lib/wizard/link-dates";
 import { fetchReading, fillOf } from "@/lib/wizard/request-reading";
-import { routeRows, type RouteStop } from "@/lib/ai/assistant/route";
+import { routeEndDate, routeRows, type RouteStop } from "@/lib/ai/assistant/route";
 import AnchorEditor from "@/components/trip/AnchorEditor";
 import StayField from "@/components/wizard/StayField";
 import { stayFarFrom } from "@/lib/trips/stay";
@@ -221,11 +224,10 @@ import { shouldAutoSave } from "@/lib/trips/autoSaveGate";
 import { useSameTripCheck } from "@/hooks/useSameTripCheck";
 import SameTripPrompt from "@/components/wizard/SameTripPrompt";
 import ResultActionBars from "@/components/wizard/ResultActionBars";
-import { SaveBenefitsCard } from "@/components/wizard/SaveBenefitsCard";
 import ResultItinerary from "@/components/wizard/ResultItinerary";
 import { assignArm, type Assignment } from "@/lib/experiments/assign";
 import { createExposureReporter } from "@/lib/experiments/exposure";
-import { PHONE_PLAN_ROWS, PLAN_ENGINE, SAVE_BOX_BENEFITS, STEP2_DEFAULT } from "@/lib/experiments/registry";
+import { PHONE_PLAN_ROWS, PLAN_EMAIL_FIRST, PLAN_ENGINE, STEP2_DEFAULT } from "@/lib/experiments/registry";
 import { placeKind, step2Default } from "@/lib/wizard/step2-default";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
 import WizardFooter from "@/components/wizard/WizardFooter";
@@ -249,7 +251,7 @@ import { useMultiCityRoute } from "@/hooks/useMultiCityRoute";
 import { useRouteOffer } from "@/hooks/useRouteOffer";
 import { routeOfferAsk, routePlace, stepOneMaxDays } from "@/lib/wizard/route-offer";
 import RouteOffer from "@/components/wizard/RouteOffer";
-import { isChosenTripIntent } from "@/lib/wizard/answers";
+import { isChosenTripIntent, linkedOccasion } from "@/lib/wizard/answers";
 
 // Upper bound for the wizard start date (see lib/dates/iso-date.ts).
 const MAX_TRIP_START_DATE = maxTripStartDate();
@@ -291,7 +293,10 @@ function seasonalPopular(month: number, limit = 6): SeasonalPopular[] {
 // coords filled in by autocomplete on confirm.
 /** Where a link that fills in the trip's shape came from. */
 const prefillSource = (from: string | null | undefined) =>
-  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" ? from : "article";
+  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" || from === "planner" ||
+  from === "bridge"
+    ? from
+    : "article";
 
 function capitalizeFreeText(param: string | null | undefined): string {
   const trimmed = (param ?? "").trim().slice(0, 120);
@@ -392,21 +397,21 @@ export default function NewTripPage({
       pin: process.env.NEXT_PUBLIC_EXP_STEP2_DEFAULT,
     });
   });
-  // What the box says to someone keeping a plan (save_box_benefits): the two ways in, or what an account gives.
-  const [saveBoxTest] = useState<Assignment<(typeof SAVE_BOX_BENEFITS.arms)[number]>>(() => {
-    if (typeof window === "undefined") return { arm: "words", counted: false };
+  // What a signed-out planner's main button does with a plan kept by link (plan_email_first): Save, or email it.
+  const [emailFirstTest] = useState<Assignment<(typeof PLAN_EMAIL_FIRST.arms)[number]>>(() => {
+    if (typeof window === "undefined") return { arm: "save", counted: false };
     let store: Storage | null = null;
     try {
       store = window.localStorage;
     } catch {
       store = null;
     }
-    return assignArm(SAVE_BOX_BENEFITS, {
-      asked: searchParams?.get("exp_save_box_benefits"),
+    return assignArm(PLAN_EMAIL_FIRST, {
+      asked: searchParams?.get("exp_plan_email_first"),
       store,
       now: Date.now(),
       random: Math.random,
-      pin: process.env.NEXT_PUBLIC_EXP_SAVE_BOX_BENEFITS,
+      pin: process.env.NEXT_PUBLIC_EXP_PLAN_EMAIL_FIRST,
     });
   });
   // How a phone reads the plan (phone_plan_rows): a tall card for every stop, or the days as short rows.
@@ -501,8 +506,10 @@ export default function NewTripPage({
   const [departure, setDeparture] = useState<Departure | null>(null);
   // A family's children's ages, asked under "Who's coming?" (TripOptions).
   const [childrenAges, setChildrenAges] = useState<ChildAgeBand[]>([]);
-  // A special trip and its day, asked under "Who's coming?" too (TripOptions).
-  const [occasion, setOccasion] = useState<Occasion | null>(null);
+  // A special trip and its day, asked under "Who's coming?" too (TripOptions). A link can pick one with who's coming.
+  const [occasion, setOccasion] = useState<Occasion | null>(() =>
+    linkedOccasion(searchParams?.get("who"), searchParams?.get("occasion"))
+  );
   const [occasionDate, setOccasionDate] = useState<string | null>(null);
 
   // Auth state comes from the single AuthProvider, not a local getUser()
@@ -746,8 +753,8 @@ export default function NewTripPage({
   // never typed.
   useEffect(() => {
     if (!prefilledTripShape) return;
-    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null, stayAt = null } = prefilledTripShape;
-    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep) return;
+    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null, stayAt = null, dates = null } = prefilledTripShape;
+    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep && !dates) return;
 
     if (budget) setBudgetTier(budget);
     if (vibes.length > 0) setSelectedVibes(vibes as TripVibe[]);
@@ -761,23 +768,29 @@ export default function NewTripPage({
     // does — start ~3 weeks out, span the article's length — and set the same
     // flexibleDates flag, so the UI openly shows the dates are a placeholder
     // rather than something the reader chose. A month's guide pencils them in
-    // that month instead, as a typed "a week in March" does.
+    // that month instead, as a typed "a week in March" does, and an event's
+    // guide on the event's own days, while they're still ahead. A long-weekend
+    // page sends the days off the reader chose: those are the trip's own dates.
     //
     // Never in multi-city mode: there the end date is recomputed from the sum
     // of per-city nights, so a span set here would be overwritten anyway, and a
     // long single-city span heading into a one-city route is the documented way
     // to earn a 400 from the generate call.
     const isMultiDeeplink = MULTI_CITY_ENABLED && searchParams?.get("multi") === "1";
-    if ((days || month) && !isMultiDeeplink) {
-      const pencilled = pencilledDates({ days, month }, localTodayISO());
-      setStartDate(pencilled.start);
-      setEndDate(pencilled.end);
-      setFlexibleDates(true);
+    if (!isMultiDeeplink) {
+      const pencilled = linkTripDates({ dates, days, month }, localTodayISO());
+      if (pencilled) {
+        setStartDate(pencilled.start);
+        setEndDate(pencilled.end);
+        setFlexibleDates(!linkDatesChosen(searchParams?.get("from"), dates, pencilled));
+      }
     }
 
     const prefilled = {
       prefilled_days: days ?? null,
       prefilled_month: month,
+      prefilled_start: dates?.start ?? null,
+      prefilled_end: dates?.end ?? null,
       prefilled_budget: budget ?? null,
       prefilled_vibes: vibes,
       has_destination: Boolean(prefilledDestination || searchParams?.get("destination")),
@@ -980,7 +993,6 @@ export default function NewTripPage({
     setAuthPromptLocation(location);
     setAuthPromptReason("save");
     setShowAuthModal(true);
-    reportExposure(SAVE_BOX_BENEFITS, saveBoxTest);
   };
   // -- Pending anonymous share ----------------------------------------------
   // A plan this browser shared while signed out, and the claim that makes it
@@ -1047,11 +1059,6 @@ export default function NewTripPage({
 
   // ── Unsaved-state derivation + nudge/exit instrumentation ────────────────
   const hasResult = Boolean(generatedItinerary);
-  // The save test's arms first differ on the plan a signed-out planner sees (the benefits arm says what keeping it
-  // gives, at its end): counted from there, once.
-  useEffect(() => {
-    if (hasResult && isAuthenticated === false) reportExposure(SAVE_BOX_BENEFITS, saveBoxTest);
-  }, [hasResult, isAuthenticated, saveBoxTest]);
   // The phone plan's arms first differ when a plan is on a phone's screen: counted from there, once.
   useEffect(() => {
     if (hasResult && phoneRowsOffered) reportExposure(PHONE_PLAN_ROWS, phonePlanTest);
@@ -1119,6 +1126,11 @@ export default function NewTripPage({
     // The assistant's edits: making the same trip again then keeps this plan.
     changedByPlanner: hasEdits,
   });
+  // The plan-email test's arms first differ when a signed-out planner's plan can be emailed (it has its link):
+  // counted from there, once. After keptPlan, which it reads.
+  useEffect(() => {
+    if (hasResult && isAuthenticated === false && keptPlan) reportExposure(PLAN_EMAIL_FIRST, emailFirstTest);
+  }, [hasResult, isAuthenticated, keptPlan, emailFirstTest]);
   // Free photos found for the plan's places after it was shown.
   usePlanPhotos({ plan: generatedItinerary, destination, onPlan: setGeneratedItinerary });
   // A kept plan opened from step 1's list or its link (hooks/useKeptPlanOpening.ts).
@@ -1453,11 +1465,14 @@ export default function NewTripPage({
   };
 
   // The assistant offered a new route for the whole trip and the traveller
-  // took it: planned anew along it, for the same dates and style. The plan on
-  // screen stays in the session tray.
+  // took it: planned anew along it, for the same dates and style, or ending
+  // later when they asked for more days. The plan on screen stays in the
+  // session tray.
   const handlePlanRoute = (route: RouteStop[]) => {
     setMultiCityMode(true);
     setCityRows(routeRows(route));
+    const end = startDate ? routeEndDate(startDate, route) : null;
+    if (end && end !== endDate) setEndDate(end);
     generateWhenSetRef.current = true;
   };
 
@@ -1844,7 +1859,6 @@ export default function NewTripPage({
           location={authPromptLocation}
           reason={authPromptReason}
           redirectPath={limitRedirectPath}
-          saveBenefits={saveBoxTest.arm === "benefits"}
         />
 
         {/* Hero with Cover Image */}
@@ -1901,6 +1915,7 @@ export default function NewTripPage({
           keptPlan={keptPlan}
           offerPlanEmail={saveBoxClosed}
           planReminder={reminderKind(startDate, utcToday(), flexibleDates)}
+          emailFirst={emailFirstTest.arm === "email"}
           saving={loading || claimingSharedPlan}
           onSave={handleSaveTrip}
           onStartOver={() => setShowStartOverModal(true)}
@@ -1940,11 +1955,8 @@ export default function NewTripPage({
               onAskAssistant={askAssistant}
               phoneRows={phoneRows}
               afterFirstDay={phoneRows ? <div>{assistantPanel}</div> : undefined}
+              party={{ tripIntent: isChosenTripIntent(tripIntent) ? tripIntent : undefined, childrenAges }}
             />
-
-          {saveBoxTest.arm === "benefits" && isAuthenticated === false && isUnsaved && !savedTripId && (
-            <SaveBenefitsCard onSave={handleSaveTrip} saving={loading || claimingSharedPlan} />
-          )}
 
           <AiDisclaimer title={t("wizard.result.aiVerifiedTitle")} className="mt-10">
             {phoneRows ? t("wizard.result.aiVerifiedBodyRows") : t("wizard.result.aiVerifiedBody")}
@@ -2045,7 +2057,6 @@ export default function NewTripPage({
         location={authPromptLocation}
         reason={authPromptReason}
         redirectPath={limitRedirectPath}
-        saveBenefits={saveBoxTest.arm === "benefits"}
       />
 
       {/* Header */}

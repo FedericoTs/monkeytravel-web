@@ -31,6 +31,7 @@ export async function casUpdateItinerary(
     tripId: string;
     /** Adds user_id = ownerId to the write and the re-read (owner-only routes). */
     ownerId?: string;
+    /** The row the change was worked out on. Its trip_meta, if given, is swapped for the latest before the change. */
     from: ItineraryRow;
     /** The new itinerary for this row, or null to give up (e.g. the day is gone). */
     change: (
@@ -42,6 +43,18 @@ export async function casUpdateItinerary(
 ): Promise<CasOutcome> {
   const attempts = opts.attempts ?? 3;
   let row = opts.from;
+
+  // trip_meta has no version of its own, and the caller's copy was read before the wait: a change made on it would
+  // put back what was written to it meanwhile (the owner's choices, the legs' cache). A caller that hands over
+  // trip_meta gets the latest; a re-read after a miss is the latest already.
+  if ("trip_meta" in row) {
+    let metaRead = db.from("trips").select("trip_meta").eq("id", opts.tripId);
+    if (opts.ownerId) metaRead = metaRead.eq("user_id", opts.ownerId);
+    const { data: latest, error: metaError } = await metaRead.maybeSingle();
+    if (metaError) throw metaError;
+    if (!latest) return { status: "missing" };
+    row = { ...row, trip_meta: (latest as { trip_meta?: unknown }).trip_meta };
+  }
 
   for (let attempt = 0; attempt < attempts; attempt++) {
     const next = opts.change(row, attempt);

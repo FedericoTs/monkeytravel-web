@@ -27,6 +27,12 @@ describe("readTripFacts", () => {
     expect(readTripFacts({ arrival: "evening", departure: "morning" })).toEqual({ arrival: "evening", departure: "morning" });
     expect(readTripFacts({ arrival: "dawn", departure: "night" })).toEqual({});
   });
+
+  it("keeps how they get around only as one of the switch's two ways", () => {
+    expect(readTripFacts({ gettingAround: "car" })).toEqual({ gettingAround: "car" });
+    expect(readTripFacts({ gettingAround: "transit" })).toEqual({ gettingAround: "transit" });
+    expect(readTripFacts({ gettingAround: "bike" })).toEqual({});
+  });
 });
 
 describe("tripFactsFromMeta (a saved trip)", () => {
@@ -38,6 +44,12 @@ describe("tripFactsFromMeta (a saved trip)", () => {
 
   it("reads when they arrive and leave", () => {
     expect(tripFactsFromMeta({ arrival: "afternoon", departure: "evening" }, null)).toEqual({ arrival: "afternoon", departure: "evening" });
+  });
+
+  it("reads how the owner gets around, set with the trip page's switch, and says nothing of it among who the trip is for", () => {
+    const facts = tripFactsFromMeta({ getting_around: "car" }, null);
+    expect(facts).toEqual({ gettingAround: "car" });
+    expect(tripFactsLines(facts)).toBe("");
   });
 
   it("takes the budget from the budget column when the meta has none, and nothing from an empty trip", () => {

@@ -13,6 +13,7 @@ import LandingComparison from '@/components/landing/LandingComparison';
 import LandingFinalCta from '@/components/landing/LandingFinalCta';
 import LandingStructuredData from '@/components/landing/LandingStructuredData';
 import { landingMetadata } from '@/lib/seo/landing-metadata';
+import { PLANNER_PAGE_LINKS } from '@/lib/seo/planner-pages';
 
 /**
  * Content freshness signal. Bump ONLY when this page's copy actually
@@ -139,7 +140,7 @@ export default async function BudgetTripPlannerPage({
       <Navbar />
 
       <main className="min-h-screen">
-        <LandingHero namespace="budgetTripPlanner" />
+        <LandingHero namespace="budgetTripPlanner" ctaHref={PLANNER_PAGE_LINKS["/budget-trip-planner"]} />
 
         <LandingWhatIs namespace="budgetTripPlanner" />
 
@@ -161,7 +162,7 @@ export default async function BudgetTripPlannerPage({
           locale={locale}
         />
 
-        <LandingFinalCta namespace="budgetTripPlanner" />
+        <LandingFinalCta namespace="budgetTripPlanner" ctaHref={PLANNER_PAGE_LINKS["/budget-trip-planner"]} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 text-center">
           <LastUpdated date={CONTENT_UPDATED} />
         </div>

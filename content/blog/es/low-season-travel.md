@@ -4,7 +4,7 @@ slug: "low-season-travel"
 description: "¿Cuándo es la temporada baja en 2027? España mes a mes con los precios y la ocupación hotelera del INE en costas, islas, ciudades y montaña, los festivos, puentes y vacaciones escolares de 2027 que la interrumpen, cuánto se ahorra de verdad y la temporada baja en siete destinos fuera de España."
 author: "Emanuela P."
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["estacional", "viajes económicos", "temporada media", "planificación de viajes"]
 image: "/images/blog/low-season-travel.jpg"
@@ -146,7 +146,7 @@ La temporada baja se interrumpe en los puentes, las vacaciones escolares y las g
 | 27 de febrero–1 de marzo | Puente (lunes 1 de marzo) | Andalucía, Baleares |
 | 15–19 de marzo | [Fallas](/blog/fallas-and-feria-de-abril); San José, el viernes 19 | Valencia; San José también es festivo en Galicia, Madrid, Murcia y Navarra |
 | 19 de marzo–5 de abril | Semana Santa y Pascua (21–28 de marzo) y vacaciones escolares de Semana Santa | En toda España; no hay clase del 19 al 29 de marzo en Madrid, del 20 al 29 de marzo en Cataluña y del 25 de marzo al 5 de abril en la Comunitat Valenciana |
-| Semana del 14 de abril | Feria de Sevilla (prevista) | Sevilla |
+| Semana del 14 de abril | Feria de Sevilla | Sevilla |
 | 23–25 de abril | Puente (viernes 23 de abril) | Aragón, Castilla y León |
 | 15–17 de mayo | Puente (lunes 17 de mayo) | Galicia |
 | 27 y 31 de mayo | Corpus Christi (jueves 27) y Día de Castilla-La Mancha (lunes 31) | Castilla-La Mancha |

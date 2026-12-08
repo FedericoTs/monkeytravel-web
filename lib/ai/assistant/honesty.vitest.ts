@@ -10,6 +10,7 @@ import {
   claimsLongerTrip,
   claimsToRemember,
   daysLeftNote,
+  handsOverOnSavedTrip,
   honestReply,
   isConfirmation,
   lengthUnchangedNote,
@@ -531,6 +532,55 @@ describe("the trip assistant's reply, made honest", () => {
     expect(await honestReply(honest as never, turn(undefined))).toEqual({ guarded: false, pendingNote: undefined });
     expect(honest.summary).toBe("Day 2 is quieter: two museums and a long lunch.");
   });
+
+  it("replaces a change said to be ready to save when nothing came with it", async () => {
+    const reply = {
+      summary: "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!",
+      cards: [],
+    };
+    expect((await honestReply(reply as never, turn(undefined))).guarded).toBe(true);
+    expect(reply.summary).toBe(nothingChangedReply("en"));
+    // With the change attached, the same words are true and stay.
+    const ready = { summary: "Your new Day 3 is ready to save.", cards: [] };
+    expect((await honestReply(ready as never, turn(draft, "Your new Day 3 is ready to save."))).guarded).toBe(false);
+    expect(ready.summary).toBe("Your new Day 3 is ready to save.");
+  });
+});
+
+// On the saved trip's page the trip is already saved, so "ready to save" can only hand a change over. The planner
+// may say "your trip is ready to save" of a new plan, so this is read on the trip page only.
+describe("handsOverOnSavedTrip", () => {
+  it.each([
+    // The kind of reply that went out on the trip page with nothing attached.
+    "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!",
+    "Your new Day 3 is ready to save.",
+    "The changes are ready to apply.",
+    "All done, and ready for you to save!",
+    "Your changes are all set.",
+    "Tu nuevo día 3 está listo para guardar.",
+    "Los cambios están listos para aplicar.",
+    "Il tuo nuovo giorno 3 è pronto da salvare.",
+    "Le modifiche sono pronte da applicare.",
+    "O seu novo dia 3 está pronto para salvar.",
+    "As mudanças estão prontas para aplicar.",
+  ])("counts as a change handed over: %s", (text) => {
+    expect(handsOverOnSavedTrip(text)).toBe(true);
+  });
+
+  it.each([
+    "Your trip is saved: it opens on any device.",
+    "You're all set for an early start on Day 2: the castle opens at 9:00.",
+    "Your plan is all set for the castle on Day 1.",
+    "Trains already link every city, and the walks between stops are short.",
+    "Il treno per Monaco parte alle 9:00 dalla stazione centrale.",
+    "",
+  ])("leaves an answer alone: %s", (text) => {
+    expect(handsOverOnSavedTrip(text)).toBe(false);
+  });
+
+  it("is not read in the planner, where a new plan is ready to save", () => {
+    expect(announcesProposal("Your trip is ready to save: tap Save trip to keep it.")).toBe(false);
+  });
 });
 
 describe("announcedButMissing", () => {
@@ -585,6 +635,40 @@ describe("the replies that stand in for a missing answer", () => {
 });
 
 describe("more claims the guard used to miss", () => {
+  // "I've finalized your trip with the best picks" came with nothing changed, and they left without saving.
+  it.each([
+    "I've finalized your Rome trip with the best picks for every day.",
+    "I have tailored your 5-day itinerary to a slower pace.",
+    "We've optimized the route so you walk less.",
+    "I've finalized Day 3 with a sunset cruise.",
+    "He finalizado tu viaje a Roma con los mejores sitios.",
+    "Personalicé tu itinerario para que sea más tranquilo.",
+    "Ho finalizzato il tuo viaggio a Roma con i posti migliori.",
+    "Ho ottimizzato l'itinerario per camminare meno.",
+    "Finalizei sua viagem a Roma com os melhores lugares.",
+    "Personalizei o roteiro para um ritmo mais calmo.",
+  ])("catches a trip said to be finished or fitted to them: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "I can tailor Day 2 to your budget.",
+    "I've tailored these picks to your love of seafood:",
+    "I've tailored the suggestions for your trip below.",
+    "I've curated a list of the best pizza spots near your hotel.",
+    "Would you like me to finalize your trip?",
+    "I haven't finalized your trip yet.",
+    "Your itinerary is tailored to a relaxed pace already.",
+    "No he finalizado tu viaje todavía.",
+    "He adaptado las sugerencias para tu viaje.",
+    "Non ho finalizzato il tuo viaggio, ma posso farlo.",
+    "Ho migliorato i consigli per il tuo viaggio.",
+    "Não finalizei sua viagem ainda.",
+    "Personalizei as dicas para a sua viagem.",
+  ])("leaves an offer, or picks fitted to them, alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it("catches a day said to be free, in each language", () => {
     expect(claimsItineraryChange("Com certeza! O dia 22 de dezembro e o dia 2 de janeiro estão agora livres para você aproveitar como preferir.")).toBe(true);
     expect(claimsItineraryChange("Day 3 is now free for you to explore.")).toBe(true);

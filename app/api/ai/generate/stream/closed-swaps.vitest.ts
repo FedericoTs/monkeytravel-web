@@ -131,7 +131,8 @@ describe("a sight shut on every date of the trip", () => {
     expect(logged.find((row) => row.status === 200)?.metadata).toMatchObject({
       // shut_listed 0: the list holds the museum's year-end closure for this season only, so on 30 December 2027 the
       // closure is the model's word.
-      closing_days: { asked: 3, known: 3, shut_before: 1, shut_listed: 0, shut_after: 0, stops_moved: 0, swapped: 1 },
+      // Three holiday dates, 30 December to New Year's Day.
+      closing_days: { asked: 3, holidays: 3, known: 3, shut_before: 1, shut_listed: 0, shut_after: 0, stops_moved: 0, swapped: 1 },
     });
     // Nothing left shut: no names.
     expect((logged.find((row) => row.status === 200)?.metadata?.closing_days as Record<string, unknown>).left).toBeUndefined();

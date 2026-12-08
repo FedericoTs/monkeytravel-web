@@ -20,6 +20,13 @@ describe("planning an offered route", () => {
     expect(handler).toContain("generateWhenSetRef.current = true;");
   });
 
+  // A route asked for with more days ("add a week in X") is longer than the trip: planned for dates that end later.
+  it("ends the trip where a longer route ends, and keeps the dates of one as long", () => {
+    expect(handler).toContain("const end = startDate ? routeEndDate(startDate, route) : null;");
+    expect(handler).toContain("if (end && end !== endDate) setEndDate(end);");
+    expect(handler.indexOf("setEndDate(end)")).toBeLessThan(handler.indexOf("generateWhenSetRef.current = true;"));
+  });
+
   it("is offered only with multi-city on", () => {
     expect(SRC).toContain("onPlanRoute={MULTI_CITY_ENABLED ? handlePlanRoute : undefined}");
   });

@@ -27,18 +27,6 @@ export const STEP2_DEFAULT = {
 } as const satisfies Experiment;
 
 /**
- * What a signed-out planner is told about keeping a plan: as today, the box's sentence naming the two ways in
- * ("words"), or what an account gives on the trip and before it ("benefits"): said at the end of the plan, with a
- * way to save, and in the box in the same space. Counted from the plan on screen, where the arms first differ.
- */
-export const SAVE_BOX_BENEFITS = {
-  key: "save_box_benefits",
-  arms: ["words", "benefits"],
-  starts: Date.UTC(2026, 10, 26, 20, 0),
-  reviewBy: "2027-01-12",
-} as const satisfies Experiment;
-
-/**
  * How a phone reads a plan: as today, a tall card for every stop with its picture, description, address and
  * buttons ("cards"), or the days in a row to jump between and every stop a short row that opens its sheet, with
  * the assistant after the first day ("rows"). Counted from the plan on a phone's screen, where the arms differ.
@@ -74,7 +62,20 @@ export const PLAN_ENGINE = {
   reviewBy: "2026-12-23",
 } as const satisfies Experiment;
 
-export const EXPERIMENTS: readonly Experiment[] = [STEP2_DEFAULT, SAVE_BOX_BENEFITS, PHONE_PLAN_ROWS, STORY_WAY_IN, PLAN_ENGINE];
+/**
+ * What a signed-out planner's main button does once their plan can be kept by link: as today, Save, which asks them
+ * to sign in ("save"), or "Email me this plan", the address card with its reminder offer, with saving to an account a
+ * quiet action beside it ("email"). Counted when the plan can be emailed, where the arms first differ. Replaces
+ * save_box_benefits on the same screen: never two draws on one step.
+ */
+export const PLAN_EMAIL_FIRST = {
+  key: "plan_email_first",
+  arms: ["save", "email"],
+  starts: Date.UTC(2026, 11, 3, 0, 0),
+  reviewBy: "2026-12-21",
+} as const satisfies Experiment;
+
+export const EXPERIMENTS: readonly Experiment[] = [STEP2_DEFAULT, PHONE_PLAN_ROWS, STORY_WAY_IN, PLAN_ENGINE, PLAN_EMAIL_FIRST];
 
 export function experimentByKey(key: string): Experiment | undefined {
   return EXPERIMENTS.find((experiment) => experiment.key === key);

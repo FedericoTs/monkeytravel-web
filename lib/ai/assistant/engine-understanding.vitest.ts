@@ -1,7 +1,11 @@
 /** @vitest-environment node */
 import { describe, it, expect } from "vitest";
 import type { ItineraryDay } from "@/types";
-import { buildPrompt } from "./edit-prompt";
+import enTrips from "@/messages/en/trips.json";
+import esTrips from "@/messages/es/trips.json";
+import itTrips from "@/messages/it/trips.json";
+import ptTrips from "@/messages/pt/trips.json";
+import { buildPrompt, GETTING_AROUND_WORDS, legsLine } from "./edit-prompt";
 import { tripFactsLines } from "./trip-facts";
 import { composeReply } from "./edit-reply";
 import type { DayEdit } from "./edit-validation";
@@ -412,6 +416,31 @@ describe("how long the trip is", () => {
     },
   );
 
+  // A week is a length too: "cut a week" was a shorter trip nobody asked for, so the trip kept every day.
+  it.each([
+    "cut a week",
+    "remove the last week",
+    "we leave a week earlier",
+    "one week less",
+    "make it 2 weeks",
+    "we don't need the second week",
+    "quita una semana",
+    "una semana menos",
+    "togli una settimana",
+    "una settimana in meno",
+    "tira uma semana",
+    "uma semana a menos",
+  ])("hears a shorter trip asked for in weeks: %s", (text) => {
+    expect(asksForFewerDays(text)).toBe(true);
+  });
+
+  it.each(["add a museum next week", "the week before Christmas", "llegamos la semana antes de Navidad", "we took a week off work for this"])(
+    "hears no shorter trip in: %s",
+    (text) => {
+      expect(asksForFewerDays(text)).toBe(false);
+    },
+  );
+
   it("knows when the count is in question", () => {
     for (const m of ["Also kind if confused isn't 28 nov to 6 dec 8 days instead of 9 days?", "Still 9 days?", "Count", "No in this chat here, count, it's 8", "how many nights is it", "quanti giorni sono?", "¿cuántos días son?"]) {
       expect(talksAboutDayCount(m), m).toBe(true);
@@ -461,8 +490,54 @@ describe("asksForMoreDays", () => {
     "add another day",
     "add a day after Rome",
     "aggiungi un altro giorno a Firenze",
+    "un día más en Sevilla",
+    "dos noches más",
+    "um dia a mais no Porto",
   ])("hears a request for more days: %s", (text) => {
     expect(asksForMoreDays(text)).toBe(true);
+  });
+
+  // "Add a week in X" was heard as a lengthening nobody asked for: the trip kept its days and lost a city instead.
+  it.each([
+    "Add a week in Seville",
+    "one more week please",
+    "can we extend the trip by two weeks",
+    "add 2 weeks in Thailand",
+    "make it 3 weeks",
+    "agrega una semana en Granada",
+    "una semana más en Granada",
+    "aggiungi una settimana a Napoli",
+    "una settimana in più",
+    "mais uma semana no Rio",
+    "uma semana a mais em Lisboa",
+  ])("hears a request for more weeks: %s", (text) => {
+    expect(asksForMoreDays(text)).toBe(true);
+  });
+
+  it.each([
+    "we arrive next week",
+    "every week a market opens there",
+    "the week before Christmas",
+    "add a museum this week",
+    "agrega una cena la primera semana",
+    "aggiungi un museo la prossima settimana",
+    "adicione um jantar na próxima semana",
+    "son dos semanas más o menos",
+  ])("hears no more weeks in: %s", (text) => {
+    expect(asksForMoreDays(text)).toBe(false);
+  });
+
+  // A night of the trip, said the way the language says it: "la última noche", "l'ultima notte".
+  it.each([
+    "añade una cena la última noche",
+    "aggiungi una cena l'ultima notte",
+    "aggiungi una cena la seconda notte",
+    "aggiungi un aperitivo questa settimana",
+    "adicione um jantar na primeira noite",
+    "agrega una cena esta noche",
+    "haz los días más tranquilos",
+  ])("hears a night or week of the trip, or calmer days, not more days, in: %s", (text) => {
+    expect(asksForMoreDays(text)).toBe(false);
   });
 
   it.each(["add hakone", "include Cascais and Óbidos", "agrega otra excursión de un día", "add a day trip to Sintra"])(
@@ -517,6 +592,17 @@ describe("correctionFor", () => {
     // Only the owner may add days.
     expect(correctionFor({ message, days, canAddDays: false }, claimed)).toBeNull();
     expect(correctionFor({ message, days, canAddDays: false }, refused)).toBeNull();
+  });
+
+  // Through several cities, the new days go after the last day: no part can move a later city's days along.
+  it("asks for a longer trip's new days after the last day on a trip through several cities", () => {
+    const message = "add 2 more days in Hue";
+    const claimed = { reply: "I've added two extra days in Hue.", edits: [edit(3, ["C", "New"])] };
+    const route = days.map((d, i) => ({ ...d, city: i < 3 ? "Hue" : "Hoi An" }));
+    const asked = correctionFor({ message, days: route }, claimed) ?? "";
+    expect(asked).toContain("new days go after the last day, each city's days staying where they are");
+    expect(asked).not.toContain("move the later days along");
+    expect(correctionFor({ message, days }, claimed)).toContain("new days in the middle of the trip move the later days along");
   });
 
   it("asks again around a fixed plan the reply moved or took out", () => {
@@ -700,6 +786,26 @@ describe("correctionFor", () => {
     expect(correctionFor({ message: "add a beer spa on day 2", days }, { reply: "Here's the proposal.", edits: [edit(2, ["B", "Beer spa"])] })).toBeNull();
   });
 
+  // The saved trip's page: a yes got "…your plan is all set and ready to save!" with no change. On that page "ready
+  // to save" can only hand a change over; in the planner a new plan is.
+  it("on the saved trip's page, asks for the change a reply says is ready to save", () => {
+    const ready = { reply: "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!", edits: [] };
+    const asked = { message: "Please update it, and send me a PDF too", days };
+    expect(correctionWithRule({ ...asked, ownLead: true }, ready)?.rule).toBe("proposal_without_edits");
+    expect(correctionFor({ ...asked, ownLead: true }, { reply: "Los cambios están listos para aplicar.", edits: [] })).toContain('"edits" is empty');
+    // The planner: a new plan is ready to save.
+    expect(correctionWithRule(asked, { reply: "Your trip is ready to save: tap Save trip to keep it.", edits: [] })).toBeNull();
+    // With the change attached, it is.
+    expect(correctionWithRule({ ...asked, ownLead: true }, { ...ready, edits: [edit(2, ["B", "Train to Munich"])] })).toBeNull();
+  });
+
+  it("on the saved trip's page, says nothing was changed when the reply still hands nothing over", () => {
+    const base = { edits: [], lockedDays: [], locale: "en", destination: "Lisbon", currentDays: 3 };
+    const reply = "Your Lisbon and public transport plan is all set and ready to save!";
+    expect(composeReply({ ...base, reply, ownLead: true } as never)).not.toContain("ready to save");
+    expect(composeReply({ ...base, reply: "Your trip is ready to save: tap Save trip to keep it." } as never)).toContain("ready to save");
+  });
+
   it("makes the change a short yes agrees to, and only when one was offered", () => {
     const after = (text: string) => [{ role: "assistant" as const, text }];
     const offered = after("Certo, posso rimuovere la cena al Restaurace Mlejnice dal Giorno 2.");
@@ -877,6 +983,61 @@ describe("buildPrompt", () => {
     expect(prompt).toContain("offer to move stops closer together so more of each day is on foot");
   });
 
+  // The trip page draws a longer hop by public transport on a day in a transit city (lib/trip/transit-cities.ts):
+  // asked for "local transport, no private transfer", the reply can say what the page already shows.
+  it("tells the model which cities' legs the trip page shows by public transport, and keeps the planner's words", () => {
+    const route = [
+      { ...day(1, ["A"]), city: "Zurich" },
+      { ...day(2, ["B"]), city: "Hallstatt" },
+      { ...day(3, ["C"]), city: "Munich" },
+    ] as ItineraryDay[];
+    const toggle =
+      ' Asked to get around another way, name the page\'s "Getting around" switch above the days: "Public transport" or "Car", for the whole trip; only the trip\'s owner can change it (you can\'t).';
+    expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich", ownLead: true })).toBe(
+      `The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport in Zurich, Munich, and as a drive elsewhere and for longer hops, whatever they do on the day.${toggle}`,
+    );
+    const planner = "The page shows walking between stops under about 1 km apart and a ride for longer hops, whatever they do on the day.";
+    // The planner's screen still draws a ride, and has no switch.
+    expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich" })).toBe(planner);
+    expect(legsLine({ days: route, destination: "Zurich, Hallstatt & Munich", facts: { gettingAround: "car" } })).toBe(planner);
+    // Nowhere a visitor gets around by public transport: the trip page draws drives.
+    expect(legsLine({ days: [day(1, ["A"])], destination: "Ubud, Indonesia", ownLead: true })).toBe(
+      `The page shows walking between stops under about 1 km apart and a drive for longer hops, whatever they do on the day.${toggle}`,
+    );
+    const onTripPage = buildPrompt({ message: "no private transfer, plan by local transport", destination: "Paris, France", tripTitle: "Paris", days: [day(1, ["A"]), day(2, ["B"])], locale: "en", ownLead: true });
+    expect(onTripPage).toContain("shows by public transport in Paris, and as a drive elsewhere");
+    expect(onTripPage).toContain(toggle);
+  });
+
+  // The owner's "Getting around" switch on the trip page draws every day's longer hops one way.
+  it("tells the model the way the owner's switch is set, and the other way it offers", () => {
+    const paris = [day(1, ["A"]), day(2, ["B"])];
+    expect(legsLine({ days: paris, destination: "Paris, France", ownLead: true, facts: { gettingAround: "car" } })).toBe(
+      'The page shows walking between stops under about 1 km apart and a drive for longer hops, whatever they do on the day, because the page\'s "Getting around" switch above the days is set to "Car". Asked to get around another way, name that switch: "Public transport" shows hops up to about 15 km by public transport, for the whole trip; only the trip\'s owner can change it (you can\'t).',
+    );
+    expect(legsLine({ days: [day(1, ["A"])], destination: "Ubud, Indonesia", ownLead: true, facts: { gettingAround: "transit" } })).toBe(
+      'The page shows walking between stops under about 1 km apart; a longer hop, up to about 15 km, shows by public transport, and a longer one as a drive, whatever they do on the day, because the page\'s "Getting around" switch above the days is set to "Public transport". Asked to get around another way, name that switch: "Car" shows every longer hop as a drive, for the whole trip; only the trip\'s owner can change it (you can\'t).',
+    );
+    const withCar = buildPrompt({ message: "can we use the metro instead?", destination: "Paris, France", tripTitle: "Paris", days: paris, locale: "en", ownLead: true, facts: { gettingAround: "car" } });
+    expect(withCar).toContain('is set to "Car"');
+    expect(withCar).not.toContain("shows by public transport in Paris");
+  });
+
+  it("names the switch in the trip's language, and in English for a language the page doesn't have", () => {
+    const paris = [day(1, ["A"])];
+    expect(legsLine({ days: paris, destination: "Parigi, Francia", ownLead: true, locale: "it", facts: { gettingAround: "car" } })).toContain(
+      'because the page\'s "Come ti sposti" switch above the days is set to "Auto". Asked to get around another way, name that switch: "Mezzi pubblici" shows',
+    );
+    expect(legsLine({ days: paris, destination: "Paris, France", ownLead: true, locale: "de" })).toContain('"Getting around" switch above the days: "Public transport" or "Car"');
+  });
+
+  it("keeps the switch's words as the page's own, in every language", () => {
+    for (const [locale, page] of Object.entries({ en: enTrips, es: esTrips, it: itTrips, pt: ptTrips })) {
+      const { label, transit, car } = page.detail.gettingAround;
+      expect(GETTING_AROUND_WORDS[locale]).toEqual({ label, transit, car });
+    }
+  });
+
   it("asks the model to read what the traveller means before acting", () => {
     expect(prompt).toContain("A statement about their trip asks you to fit the plan to it");
     expect(prompt).toContain('A short "yes", "ok", "do it" or "continue" answers your previous message');
@@ -1017,6 +1178,22 @@ describe("the rule a correction names", () => {
 
   it("is null when the reply broke no rule", () => {
     expect(correctionWithRule({ message: "what time does the Space Needle open?", days }, { reply: "At 10:00.", edits: [] })).toBeNull();
+  });
+
+  it("names what the first answer took out, when the rule is about keeping it", () => {
+    expect(correctionWithRule(told, wrong)?.takenOut).toEqual(["Dinner at WildFin American Grill"]);
+    const full = [day(1, ["A1", "A2"]), day(2, ["B1", "B2"])];
+    const swapped = { reply: "Day 2 is the restaurants.", edits: [edit(2, ["Madalosso", "Bar do Alemão"])] };
+    expect(correctionWithRule({ message: "add these restaurants, don't remove anything", days: full }, swapped)).toMatchObject({
+      rule: "kept_everything",
+      takenOut: ["B1", "B2"],
+    });
+    expect(correctionWithRule({ message: "add a gelato stop on day 2", days: full }, { reply: "Done.", edits: [edit(2, ["B1", "Gelato"])] })).toMatchObject({
+      rule: "only_add",
+      takenOut: ["B2"],
+    });
+    // A rule about something else names nothing.
+    expect(correctionWithRule({ message: "add a gelato stop on day 1", days: full }, { reply: "Done.", edits: [edit(2, ["B1", "B2", "Gelato"])] })?.takenOut).toBeUndefined();
   });
 });
 

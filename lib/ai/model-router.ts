@@ -20,6 +20,7 @@
  *   assistant-edits             | gemini-3.5-flash-lite  | The assistant's edit engine (wizard + trip page)
  *   assistant-chat              | gemini-3.5-flash-lite  | The trip assistant's reply when the engine gave none
  *   closed-swaps                | gemini-3.6-flash       | An open place for a sight shut on every date of a trip
+ *   holiday-closings            | gemini-3.6-flash       | Which of a plan's holiday dates each of its sights is shut on
  *   dinners                     | gemini-3.5-flash-lite  | A real restaurant for a full day the plan left without dinner
  *   transfers                   | gemini-3.5-flash-lite  | How travellers make each hop of a trip through several cities
  *   route-plan                  | gemini-3.5-flash-lite  | The bases of a trip typed as a whole country or region
@@ -46,13 +47,14 @@ export type GeminiPurpose =
   | "anchor-import"
   | "request-reading"
   | "closed-swaps"
+  | "holiday-closings"
   | "dinners"
   | "transfers"
   | "route-plan"
   | "route-reading";
 
+// 2.5 Flash is not here: Google answers it with 3.5 Flash-Lite, which refuses the thinking budget a 2.5 name is sent.
 export type GeminiModelId =
-  | "gemini-2.5-flash"
   | "gemini-2.5-flash-lite"
   | "gemini-3.8-flash"
   | "gemini-3.6-flash"
@@ -82,6 +84,11 @@ const PURPOSE_TO_MODEL: Record<GeminiPurpose, GeminiModelId> = {
   // model offers places shut over the same holiday, this one keeps to open
   // ones. Asked only for those sights, so its price barely counts.
   "closed-swaps": "gemini-3.6-flash",
+  // Which of a plan's holiday dates each of its sights is shut on
+  // (lib/ai/closing-days.ts): the lite model calls open sights shut on a
+  // holiday, and the plan then moves or swaps them. Asked only for a plan
+  // or a swap with dates, a few places to a question.
+  "holiday-closings": "gemini-3.6-flash",
   // A restaurant near the place a day ends at, for a full day the plan left
   // without dinner (lib/ai/dinners.ts): the plans' own model knows them.
   dinners: "gemini-3.5-flash-lite",
@@ -99,7 +106,6 @@ const PURPOSE_TO_MODEL: Record<GeminiPurpose, GeminiModelId> = {
 };
 
 const ALLOWED_OVERRIDES = new Set<string>([
-  "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
   "gemini-3.8-flash",
   "gemini-3.6-flash",
@@ -135,7 +141,6 @@ export function getModelForPurpose(purpose: GeminiPurpose): GeminiModelId {
 const SIBLING_MODEL: Record<GeminiModelId, GeminiModelId> = {
   "gemini-3.5-flash-lite": "gemini-2.5-flash-lite",
   "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
-  "gemini-2.5-flash": "gemini-2.5-flash-lite",
   "gemini-3.8-flash": "gemini-3.6-flash",
   "gemini-3.6-flash": "gemini-3.8-flash",
   "gemini-3.1-flash-lite": "gemini-3.5-flash-lite",
