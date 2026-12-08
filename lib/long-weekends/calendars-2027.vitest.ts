@@ -75,6 +75,8 @@ describe("the 2027 calendars", () => {
     expect(dateOf("AR", "Viernes Santo")).toEqual([fromEaster(-2)]);
     expect(dateOf("CO", "Jueves Santo")).toEqual([fromEaster(-3)]);
     expect(dateOf("CO", "Viernes Santo")).toEqual([fromEaster(-2)]);
+    expect(dateOf("PE", "Jueves Santo")).toEqual([fromEaster(-3)]);
+    expect(dateOf("PE", "Viernes Santo")).toEqual([fromEaster(-2)]);
   });
 
   it("puts Mexico's days fixed by weekday on theirs, election day included", () => {
@@ -124,6 +126,29 @@ describe("the 2027 calendars", () => {
     expect(dateOf("AR", "Día Nacional de la Memoria por la Verdad y la Justicia")).toEqual(["2027-03-24"]);
     expect(dateOf("AR", "Paso a la Inmortalidad del General Don Manuel Belgrano")).toEqual(["2027-06-20"]);
     expect(dateOf("AR", "Día de la Independencia")).toEqual(["2027-07-09"]);
+  });
+
+  it("keeps every Peruvian feriado on its own date, a weekend one too, as D. Leg. 713 does", () => {
+    const law: Array<[string, string]> = [
+      ["Día del Trabajo", "2027-05-01"],
+      ["Batalla de Arica y Día de la Bandera", "2027-06-07"],
+      ["San Pedro y San Pablo", "2027-06-29"],
+      ["Conmemoración al heroico sacrificio del Capitán FAP José Abelardo Quiñones Gonzales", "2027-07-23"],
+      ["Batalla de Junín", "2027-08-06"],
+      ["Santa Rosa de Lima", "2027-08-30"],
+      ["Combate de Angamos", "2027-10-08"],
+      ["Todos los Santos", "2027-11-01"],
+      ["Inmaculada Concepción", "2027-12-08"],
+      ["Batalla de Ayacucho", "2027-12-09"],
+      ["Navidad del Señor", "2027-12-25"],
+    ];
+    for (const [name, date] of law) expect(dateOf("PE", name)).toEqual([date]);
+    expect(dateOf("PE", "Año Nuevo")).toEqual(["2027-01-01", "2028-01-01"]);
+    expect(dateOf("PE", "Fiestas Patrias")).toEqual(["2027-07-28", "2027-07-29"]);
+    // Labour Day and Christmas fall on a Saturday and stay there; no day stands in for them.
+    expect([weekday("2027-05-01"), weekday("2027-12-25")]).toEqual([6, 6]);
+    expect(CALENDARS_2027.PE.holidays.filter((h) => h.substituteFor || h.optional)).toEqual([]);
+    expect(CALENDARS_2027.PE.holidays.filter((h) => h.date.startsWith("2027-"))).toHaveLength(16);
   });
 
   it("puts the US and UK days fixed by weekday on theirs", () => {

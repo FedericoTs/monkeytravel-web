@@ -30,6 +30,7 @@ export const LONG_WEEKEND_PAGES: Record<LongWeekendSlug, { locale: "en" | "es" |
   "puentes-2027-mexico": { locale: "es", calendar: CALENDARS_2027.MX },
   "feriados-2027-argentina": { locale: "es", calendar: CALENDARS_2027.AR },
   "festivos-2027-colombia": { locale: "es", calendar: CALENDARS_2027.CO },
+  "feriados-2027-peru": { locale: "es", calendar: CALENDARS_2027.PE },
   "pontes-2027": { locale: "pt", calendar: CALENDARS_2027.PT },
   "feriados-prolongados-2027": { locale: "pt", calendar: CALENDARS_2027.BR },
   "long-weekends-2027": { locale: "en", calendar: CALENDARS_2027.US },
