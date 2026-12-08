@@ -203,6 +203,33 @@ describe("the 2027 calendars", () => {
     }
   });
 
+  it("gives each Italian city its patron day, with where the date comes from, in a list sorted by name", () => {
+    const italy = CALENDARS_2027.IT;
+    const names = italy.regions.map((r) => r.name);
+    expect(names).toHaveLength(32);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "it")));
+    const ownDays = (code: string) =>
+      italy.holidays.filter((h) => h.scope !== "national" && h.scope.includes(code)).map((h) => `${h.date} ${h.name}`);
+    for (const { code, name } of italy.regions) {
+      // Prato's patron is Santo Stefano, already everyone's holiday: it has no day of its own to add.
+      expect(ownDays(code), name).toHaveLength(code === "PO" ? 0 : 1);
+      expect(italy.regionSources?.[code]?.url, name).toMatch(/^https:\/\//);
+    }
+    expect(ownDays("MI")).toEqual(["2027-12-07 Sant'Ambrogio"]);
+    expect(ownDays("RM")).toEqual(["2027-06-29 Santi Pietro e Paolo"]);
+    expect(ownDays("NA")).toEqual(["2027-09-19 San Gennaro"]);
+    expect(ownDays("TO")).toEqual(["2027-06-24 San Giovanni"]);
+    expect(ownDays("GE")).toEqual(["2027-06-24 San Giovanni Battista"]);
+    expect(ownDays("PA")).toEqual(["2027-07-15 Santa Rosalia"]);
+    expect(ownDays("BO")).toEqual(["2027-10-04 San Petronio"]);
+    // Bologna's day is San Francesco's too, and Prato's is Santo Stefano itself.
+    expect(dateOf("IT", "San Francesco d'Assisi")).toEqual(["2027-10-04"]);
+    expect(dateOf("IT", "Santo Stefano")).toEqual(["2027-12-26"]);
+    // Rome's is the one patron day in the law itself.
+    expect(italy.regionSources?.RM?.url).toContain("decreto:1985-12-28;792");
+    for (const h of italy.holidays) if (h.scope !== "national") expect(h.optional ?? false, h.name).toBe(false);
+  });
+
   it("counts a city's own holiday for whoever picks the city, and only the national days as optional", () => {
     for (const calendar of Object.values(CALENDARS_2027)) {
       for (const h of calendar.holidays) if (h.optional) expect(h.scope).toBe("national");

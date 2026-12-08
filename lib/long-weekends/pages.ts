@@ -17,6 +17,8 @@ export interface Calendar {
   optionalOn: boolean;
   /** Where the dates come from. */
   sources: ReadonlyArray<{ name: string; url: string }>;
+  /** Where each place's own days come from, by place code, on a page whose places each have a source of their own. */
+  regionSources?: Readonly<Record<string, { name: string; url: string }>>;
   /** When the dates were last checked against the source, YYYY-MM-DD. */
   checked: string;
 }
