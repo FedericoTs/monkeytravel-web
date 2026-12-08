@@ -35,7 +35,7 @@ const LASTMOD_EXPLORE = "2026-10-28";
 const LASTMOD_DESTINATIONS = "2026-12-04";
 const LASTMOD_LEGAL = "2026-11-26";
 const LASTMOD_HOSTS = "2026-12-01";
-const LASTMOD_LONG_WEEKENDS = "2026-12-07";
+const LASTMOD_LONG_WEEKENDS = "2026-12-08";
 
 // The pt content only exists from LASTMOD_PT_CONTENT on. pt pages must NEVER
 // carry an en/es/it date that PRE-DATES that (Google discounts pre-creation

@@ -45,6 +45,7 @@ const COVERAGE: Record<string, string[]> = {
     "app/[locale]/feriados-prolongados-2027",
     "app/[locale]/long-weekends-2027",
     "app/[locale]/bank-holidays-2027",
+    "app/[locale]/long-weekends-2027-india",
     "components/long-weekends",
     "lib/long-weekends",
   ],

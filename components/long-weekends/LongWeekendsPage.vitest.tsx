@@ -48,6 +48,7 @@ describe("the long-weekend pages", () => {
     expect(longWeekendsMetadata("feriados-2027-argentina").openGraph).toMatchObject({ locale: "es_AR", url: "https://monkeytravel.app/es/feriados-2027-argentina" });
     expect(longWeekendsMetadata("festivos-2027-colombia").openGraph).toMatchObject({ locale: "es_CO" });
     expect(longWeekendsMetadata("feriados-2027-peru").openGraph).toMatchObject({ locale: "es_PE", url: "https://monkeytravel.app/es/feriados-2027-peru" });
+    expect(longWeekendsMetadata("long-weekends-2027-india").openGraph).toMatchObject({ locale: "en_IN", url: "https://monkeytravel.app/long-weekends-2027-india" });
     for (const slug of LONG_WEEKEND_SLUGS) {
       const meta = longWeekendsMetadata(slug);
       expect(meta.title).toEqual({ absolute: COPY[slug].title });
@@ -73,6 +74,11 @@ describe("the long-weekend pages", () => {
     // Peru's feriados stay on their date: the two on a Saturday give no weekday.
     expect(introCounts("feriados-2027-peru")).toEqual({ holidays: 16, onWorkdays: 14 });
     expect(COPY["feriados-2027-peru"].intro(16, 14)).toMatch(/^En 2027 el Perú tiene 16 feriados nacionales y 14 caen entre semana\./);
+    // India's fourteen compulsory holidays take thirteen days: Independence Day and Milad-un-Nabi share a Sunday.
+    expect(introCounts("long-weekends-2027-india")).toEqual({ holidays: 13, onWorkdays: 8 });
+    expect(COPY["long-weekends-2027-india"].intro(13, 8)).toMatch(
+      /^Central government offices in India have 13 days of compulsory holidays in 2027, 8 of them on a weekday\./,
+    );
     expect(COPY["feriados-2027-argentina"].intro(16, 12)).toMatch(/^En 2027 la Argentina tiene 16 feriados nacionales y 12 caen en día hábil\./);
   });
 
@@ -120,7 +126,14 @@ describe("the long-weekend pages", () => {
       "/es/feriados-2027-peru",
     ]);
     expect(await links("feriados-prolongados-2027", "pt")).toEqual({ line: "Em outros países: Portugal.", hrefs: ["/pt/pontes-2027"] });
-    expect(await links("long-weekends-2027", "en")).toEqual({ line: "In other countries: United Kingdom.", hrefs: ["/bank-holidays-2027"] });
+    expect(await links("long-weekends-2027", "en")).toEqual({
+      line: "In other countries: United Kingdom and India.",
+      hrefs: ["/bank-holidays-2027", "/long-weekends-2027-india"],
+    });
+    expect(await links("long-weekends-2027-india", "en")).toEqual({
+      line: "In other countries: United States and United Kingdom.",
+      hrefs: ["/long-weekends-2027", "/bank-holidays-2027"],
+    });
     // Italy's is the one Italian page: no line at all.
     const italy = elements(await LongWeekendsPage({ slug: "ponti-2027", locale: "it" }));
     expect(italy.some((el) => el.type === "p" && text(el).startsWith(COPY["ponti-2027"].otherPlaces))).toBe(false);

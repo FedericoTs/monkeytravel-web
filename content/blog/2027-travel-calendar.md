@@ -4,7 +4,7 @@ slug: "2027-travel-calendar"
 description: "Where to go in every month of 2027, with the dates that shape the year: the total solar eclipse on 2 August, Santiago's Holy Year, the Women's World Cup in Brazil, the Rugby and Cricket World Cups, and the 2027 long weekends in the UK, US, Spain, Italy and Brazil."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-08"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "trip planning"]
 image: "/images/blog/2027-travel-calendar.jpg"
@@ -378,7 +378,7 @@ Christmas Day falls on a Saturday, so the substitute holidays land on Friday 24 
 
 ## Long weekends and public holidays in 2027
 
-National holidays move prices, because domestic travel spikes on long weekends. These are the 2027 holidays in five countries, with the bridge days that stretch them.
+National holidays move prices, because domestic travel spikes on long weekends. These are the 2027 holidays in six countries, with the bridge days that stretch them.
 
 ### United Kingdom
 
@@ -418,6 +418,31 @@ National holidays move prices, because domestic travel spikes on long weekends. 
 | Fri 31 Dec | New Year's Day 2028 (observed; in OPM's 2028 list) |
 
 When a holiday falls on a Saturday or Sunday, most federal employees get the Friday before or the Monday after, according to the Office of Personnel Management; private employers set their own rules. **Best bridges:** Fridays 12 and 26 November turn Veterans Day and Thanksgiving into four-day weekends, and four days of leave on 27–30 December join the Friday holidays of 24 and 31 December into ten days off, 24 December–2 January. For every long weekend and the best way to spend your PTO, see [long weekends 2027](/long-weekends-2027).
+
+### India
+
+Central government offices across India close on 14 compulsory holidays, and the offices in each state add three of their own: in Delhi and Uttarakhand, Holi, Ram Navami and Janmashtami. Six of the 14 fall on a weekend in 2027, and no day replaces them. Id-ul-Fitr, Id-ul-Zuha, Muharram and Milad-un-Nabi follow the moon and may move by a day.
+
+| Date | Holiday | Where |
+|---|---|---|
+| Tue 26 Jan | Republic Day | All India |
+| Wed 10 Mar | Id-ul-Fitr | All India |
+| Tue 23 Mar | Holi | Delhi, Uttarakhand |
+| Fri 26 Mar | Good Friday | All India |
+| Thu 15 Apr | Ram Navami | Delhi, Uttarakhand |
+| Mon 19 Apr | Mahavir Jayanti | All India |
+| Mon 17 May | Id-ul-Zuha (Bakrid) | All India |
+| Thu 20 May | Buddha Purnima | All India |
+| Wed 16 Jun | Muharram | All India |
+| Sun 15 Aug | Independence Day and Milad-un-Nabi | All India |
+| Wed 25 Aug | Janmashtami | Delhi, Uttarakhand |
+| Sat 2 Oct | Mahatma Gandhi's Birthday | All India |
+| Sat 9 Oct | Dussehra | All India |
+| Fri 29 Oct | Diwali | All India |
+| Sun 14 Nov | Guru Nanak's Birthday | All India |
+| Sat 25 Dec | Christmas Day | All India |
+
+**Best bridges:** Good Friday, Mahavir Jayanti (Monday 19 April), Id-ul-Zuha (Monday 17 May) and Diwali (Friday 29 October) make three-day weekends with no leave, and one day of leave (Monday 25 January) turns Republic Day into four days off, 23–26 January. Three days of leave on 18, 19 and 21 May join Id-ul-Zuha and Buddha Purnima (Thursday 20) into nine days off, 15–23 May, if the moon keeps Id-ul-Zuha on the Monday. In Delhi and Uttarakhand, one day of leave (Friday 16 April) joins Ram Navami to Mahavir Jayanti for five days off, 15–19 April, and three (22, 24 and 25 March) join Holi to Good Friday for nine, 20–28 March. For every long weekend and the leave to take, see [long weekends 2027 in India](/long-weekends-2027-india).
 
 ### Spain
 
@@ -512,7 +537,7 @@ In Spain, from Ceuta, Melilla, almost all of Cádiz province and parts of Málag
 
 ### What are the best long weekends in 2027?
 
-Spain's 4–12 December (nine days off for three days of leave), 19–28 March in Galicia, Madrid, Murcia and Navarre (ten days for three), the UK's 25 December–3 January (ten days for three) and Easter in England, Wales and Northern Ireland (ten days for four). Italy's San Francesco holiday falls on Monday 4 October, Brazil has three Tuesday holidays that invite Monday bridges, and in the US Veterans Day and Thanksgiving both fall on Thursdays.
+Spain's 4–12 December (nine days off for three days of leave), 19–28 March in Galicia, Madrid, Murcia and Navarre (ten days for three), the UK's 25 December–3 January (ten days for three) and Easter in England, Wales and Northern Ireland (ten days for four). Italy's San Francesco holiday falls on Monday 4 October, Brazil has three Tuesday holidays that invite Monday bridges, and in the US Veterans Day and Thanksgiving both fall on Thursdays. In India, three days of leave on 18, 19 and 21 May give nine days off, 15–23 May.
 
 ### When is the Santiago de Compostela Holy Year?
 
@@ -555,6 +580,7 @@ For Northern Hemisphere city breaks, January after Epiphany, when holiday prices
 - [Drik Panchang: Diwali 2027, New Delhi](https://www.drikpanchang.com/diwali/diwali-puja-calendar.html?geoname-id=1261481&year=2027)
 - [GOV.UK: UK bank holidays](https://www.gov.uk/bank-holidays)
 - [US Office of Personnel Management: Federal holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/)
+- [Department of Personnel and Training: Holidays in central government offices, 2027 (PDF)](https://dopt.gov.in/static/uploads/2026/08/2ffd159748162a48c025f7e6ca5807d5.pdf)
 - [BOE: Fiestas laborales 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
 - [Normattiva: Legge 260/1949, art. 2](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1949-05-27;260~art2)
 - [Normattiva: Legge 151/2025](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025;151)
