@@ -52,6 +52,8 @@ export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }
   const free = useMemo(() => readyMade(bridges), [bridges]);
   const hasOptional = calendar.holidays.some((h) => h.optional);
   const regionName = (code: string) => calendar.regions.find((r) => r.code === code)?.name ?? code;
+  // Where the chosen place's own days come from, on a page that names one for each place.
+  const placeSource = region !== null ? calendar.regionSources?.[region] : undefined;
 
   // Every holiday of the year that applies where the reader is, weekends and optional days included, for the list.
   const yearHolidays = calendar.holidays.filter(
@@ -141,6 +143,17 @@ export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }
               </label>
             )}
           </div>
+        )}
+        {placeSource && region !== null && copy.regionSource && (
+          <p className="-mt-3 mb-5 text-sm">
+            <a
+              href={placeSource.url}
+              rel="noopener"
+              className="inline-flex items-center text-[var(--foreground-muted)] underline underline-offset-4 pointer-coarse:min-h-[44px]"
+            >
+              {copy.regionSource(regionName(region))}
+            </a>
+          </p>
         )}
 
         <p id="lw-leave-question" className="text-base font-semibold text-[var(--foreground)]">

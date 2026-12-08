@@ -43,6 +43,8 @@ export interface PageCopy {
   onWeekend: string;
   /** Beside a holiday of the chosen place's own, named: "in Scotland". Not "only": others may have it too. */
   regional: (place: string) => string;
+  /** Under the place picker, the link to where the chosen place's own days come from: "Fonte per Milano". */
+  regionSource?: (place: string) => string;
   /** Beside a day many but not all get off. */
   optionalNote: string;
   regionLabel: string;
@@ -150,7 +152,8 @@ const ITALY: PageCopy = {
   breadcrumb: "Ponti 2027",
   h1: "Ponti 2027",
   intro: (holidays, onWorkdays) =>
-    `Nel 2027 l'Italia ha ${holidays} festività nazionali e ${onWorkdays} cadono in un giorno feriale. Ecco tutti i ponti che ne escono e come spendere meglio le tue ferie.`,
+    `Nel 2027 l'Italia ha ${holidays} festività nazionali e ${onWorkdays} cadono in un giorno feriale. Scegli la tua città per aggiungere la festa del patrono e vedere tutti i tuoi ponti.`,
+  note: "La festa del patrono non la stabilisce la legge, tranne a Roma: la prevedono i contratti di lavoro, quindi controlla il tuo. Le date vengono dai Comuni.",
   leaveQuestion: "Quanti giorni di ferie vuoi usare per i ponti?",
   fewer: "Un giorno in meno",
   more: "Un giorno in più",
@@ -169,6 +172,7 @@ const ITALY: PageCopy = {
   holidaysTitle: "Le festività del 2027",
   onWeekend: "nel weekend",
   regional: (place) => `a ${place}`,
+  regionSource: (place) => `Fonte per ${place}`,
   optionalNote: "non per tutti",
   regionLabel: "Festa del patrono",
   noRegion: "Nessuna",

@@ -12,6 +12,7 @@ import {
   type Bridge,
   type Holiday,
 } from "./bridges";
+import { CALENDARS_2027 } from "./calendars-2027";
 
 /**
  * The runs of days off around a year's holidays, on the holidays the 2027 calendar post lists (Italy, England and
@@ -336,6 +337,25 @@ describe("planLeave", () => {
         before = plan;
       }
     }
+  });
+
+  it("gives Milan a ponte of five days for one day of leave, where the national days alone need two", () => {
+    const december = (city: string | null) =>
+      bridgesIn(2027, holidaysFor(CALENDARS_2027.IT.holidays, city)).filter((b) => b.start.startsWith("2027-12-0"));
+    expect(december("MI").filter((b) => b.leave.length === 1)).toEqual([
+      expect.objectContaining({ start: "2027-12-04", end: "2027-12-08", daysOff: 5, leave: ["2027-12-06"] }),
+    ]);
+    expect(december(null).some((b) => b.leave.length === 1 && b.daysOff >= 5)).toBe(false);
+    // A fifth run for one day of leave: five of those now beat New Year's six days for two.
+    const plan = planLeave(bridgesIn(2027, holidaysFor(CALENDARS_2027.IT.holidays, "MI")), 5);
+    expect(plan.daysOff).toBe(21);
+    expect(plan.bridges.map((b) => `${b.start} ${b.end}`)).toEqual([
+      "2027-01-01 2027-01-04",
+      "2027-03-27 2027-03-30",
+      "2027-10-02 2027-10-05",
+      "2027-10-30 2027-11-02",
+      "2027-12-04 2027-12-08",
+    ]);
   });
 
   it("plans Italy's five days of leave as the calendar would", () => {
