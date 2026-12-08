@@ -20,6 +20,8 @@ import { closeMatches } from "@/lib/destinations/close-matches";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { resolvePhotonLang } from "@/lib/places/photon";
 import { countryCode } from "@/lib/ai/destination-key";
+import { US_STATES, townAndState } from "@/lib/places/us-states";
+import { haversineKm } from "@/lib/map/geo";
 
 // Country name to ISO code mapping
 const countryToCode: Record<string, string> = {
@@ -368,6 +370,8 @@ type GeoCity = {
   name: string;
   ascii_name?: string | null;
   country_code: string;
+  /** The state's code for a place in the United States; search_geo_cities doesn't give it (statesOf reads it). */
+  admin1?: string | null;
   latitude: number | null;
   longitude: number | null;
   population?: number | null;
@@ -403,13 +407,20 @@ function toPrediction(dest: CuratedPlace): LocalDestinationPrediction {
   };
 }
 
-function geoPrediction(g: GeoCity): LocalDestinationPrediction {
+/**
+ * A city table place as a suggestion. One in the United States names its state ("Jackson, Wyoming, United States"):
+ * Jackson is a town in eight states, and the plan is made from this text. The capital's name already says its district.
+ */
+function geoPrediction(g: GeoCity, state?: string | null): LocalDestinationPrediction {
   const countryName = codeToCountryName[g.country_code] || g.country_code;
+  // Only a place in the United States is given a state (statesOf, townsInState).
+  const stateName = state && state !== "DC" ? US_STATES[state] : undefined;
+  const where = stateName ? `${stateName}, ${countryName}` : countryName;
   return {
     placeId: `geo_${g.id}`,
     mainText: g.name,
-    secondaryText: countryName,
-    fullText: `${g.name}, ${countryName}`,
+    secondaryText: where,
+    fullText: `${g.name}, ${where}`,
     countryCode: g.country_code,
     flag: flagEmoji(g.country_code),
     types: ["(cities)"],
@@ -421,13 +432,100 @@ function geoPrediction(g: GeoCity): LocalDestinationPrediction {
   };
 }
 
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * The state of each place in the United States among `rows`, by id, in one read: search_geo_cities doesn't give it.
+ * Empty when there is none, or it can't be read: the places are then shown without it, as before.
+ */
+async function statesOf(supabase: Supabase, rows: GeoCity[]): Promise<Map<number, string>> {
+  const ids = rows.filter((g) => g.country_code === "US").map((g) => g.id);
+  if (ids.length === 0) return new Map();
+  try {
+    const { data } = logReadError("destinations search: states", await supabase.from("geo_cities").select("id, admin1").in("id", ids));
+    return new Map(((data ?? []) as Array<{ id: number; admin1: string | null }>).flatMap((r) => (r.admin1 ? [[r.id, r.admin1] as const] : [])));
+  } catch (e) {
+    console.warn("[Destinations Search] states read failed:", e instanceof Error ? e.message : e);
+    return new Map();
+  }
+}
+
+/** A name's letters alone: "Washington, D.C." and "Washington DC" are one name. */
+const plainName = (name: string) => normalizeForGeo(name).replace(/[^a-z]/g, "");
+
+/** How far apart two points of one name can be and still be one place: a city and its own suburb's point. */
+const SAME_PLACE_KM = 50;
+
+/**
+ * The curated place a city table place is, when it is one: a curated place of its letters in its country, within
+ * SAME_PLACE_KM of it, or anywhere when either has no point. A curated city is shown as itself, with its own text,
+ * when the city table finds it with its state.
+ */
+function curatedTwin(place: LocalDestinationPrediction, curated: LocalDestinationPrediction[]): LocalDestinationPrediction | undefined {
+  const name = plainName(place.mainText);
+  return curated.find(
+    (c) =>
+      c.placeId.startsWith("local_") &&
+      c.countryCode === place.countryCode &&
+      plainName(c.mainText) === name &&
+      (!c.coordinates || !place.coordinates ||
+        haversineKm({ lat: c.coordinates.latitude, lng: c.coordinates.longitude }, { lat: place.coordinates.latitude, lng: place.coordinates.longitude }) <= SAME_PLACE_KM)
+  );
+}
+
+/** A suggestion's country, after its state when it names one. */
+const countryOf = (p: LocalDestinationPrediction) => p.secondaryText.split(",").pop()?.trim() ?? "";
+
+/**
+ * A town with its state typed after it ("jackson wy", "Portland, ME", "portland maine"): the city table's towns of that
+ * name in that state, the one named just that first, then one starting with it, then the rest, biggest first in each.
+ * A curated city among them is shown as itself. Empty when there is none, or it can't be read.
+ */
+async function townsInState(supabase: Supabase, asked: { town: string; state: string }, limit: number): Promise<LocalDestinationPrediction[]> {
+  const town = normalizeForGeo(asked.town);
+  try {
+    const [towns, curated] = await Promise.all([
+      supabase
+        .from("geo_cities")
+        .select("id, name, ascii_name, country_code, admin1, latitude, longitude, population")
+        .eq("country_code", "US")
+        .eq("admin1", asked.state)
+        .like("search_text", `%${town}%`)
+        .order("population", { ascending: false })
+        .limit(limit),
+      supabase
+        .from("destinations")
+        .select("id, name, country, latitude, longitude")
+        .eq("country", "United States")
+        .ilike("name", `%${town}%`)
+        .limit(limit),
+    ]);
+    const rank = (g: GeoCity) => {
+      const own = [g.name, g.ascii_name ?? ""].map(normalizeForGeo);
+      return own.includes(town) ? 0 : own.some((n) => n.startsWith(town)) ? 1 : 2;
+    };
+    const rows = (logReadError("destinations search: towns in a state", towns).data ?? []) as GeoCity[];
+    const curatedPlaces = ((logReadError("destinations search: curated towns", curated).data ?? []) as CuratedPlace[]).map(toPrediction);
+    const found: LocalDestinationPrediction[] = [];
+    for (const g of [...rows].sort((a, b) => rank(a) - rank(b))) {
+      const place = geoPrediction(g, g.admin1);
+      const shown = curatedTwin(place, curatedPlaces) ?? place;
+      if (!found.some((p) => p.placeId === shown.placeId)) found.push(shown);
+    }
+    return found;
+  } catch (e) {
+    console.warn("[Destinations Search] towns in a state failed:", e instanceof Error ? e.message : e);
+    return [];
+  }
+}
+
 /**
  * The biggest city the city table has by a place's own name ("Washington, D.C."), or null. Given a country, the one in
  * that country named just that ("Santo Domingo", not "Santo Domingo Este" there): a bigger namesake elsewhere can come
  * first (Kingston in Jamaica is fifth), so more rows are read.
  */
 async function cityNamed(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: Supabase,
   place: string,
   country: string | null
 ): Promise<LocalDestinationPrediction | null> {
@@ -436,7 +534,7 @@ async function cityNamed(
     if (error || !Array.isArray(data)) return null;
     const rows = (data as GeoCity[]).filter((g) => !country || g.country_code === country);
     const city = (country && rows.find((g) => normalizeForGeo(g.name) === place)) || rows.find((g) => isNamed(g.name, place));
-    return city ? geoPrediction(city) : null;
+    return city ? geoPrediction(city, (await statesOf(supabase, [city])).get(city.id)) : null;
   } catch (e) {
     console.warn("[Destinations Search] geo_cities lookup failed:", e instanceof Error ? e.message : e);
     return null;
@@ -548,11 +646,13 @@ export async function POST(request: NextRequest) {
             console.warn("[Destinations Search] geo_cities RPC error:", geoErr.message);
           } else if (Array.isArray(geo)) {
             const seen = new Set(predictions.map(placeKey));
+            const states = await statesOf(supabase, geo as GeoCity[]);
             for (const g of geo as GeoCity[]) {
               if (predictions.length >= limit) break;
-              const place = geoPrediction(g);
+              const place = geoPrediction(g, states.get(g.id));
               const key = placeKey(place);
-              if (seen.has(key)) continue;
+              // A place with its state no longer has a curated city's text: it is that city when it is where it is.
+              if (seen.has(key) || curatedTwin(place, predictions)) continue;
               seen.add(key);
               cityPopulation.set(place.placeId, g.population ?? 0);
               const own = [g.name, g.ascii_name ?? ""].map(normalizeForGeo);
@@ -605,7 +705,7 @@ export async function POST(request: NextRequest) {
       );
       const close = closeMatches(searchTerm, (curated ?? []) as CuratedPlace[], normalizeForGeo).map(toPrediction);
       const kept = new Set(close.map(placeKey));
-      const others = predictions.filter((p) => !kept.has(placeKey(p)));
+      const others = predictions.filter((p) => !kept.has(placeKey(p)) && !curatedTwin(p, close));
       predictions.splice(0, predictions.length, ...close, ...others);
       predictions.length = Math.min(predictions.length, limit);
     }
@@ -627,13 +727,21 @@ export async function POST(request: NextRequest) {
       // then the United States' other places; "Grecia" Greece's places, then Greece in New York.
       const first = new Set([
         ...aliased.filter((place) => !COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => namedHere(p, place))),
-        ...aliased.filter((place) => COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => normalizeForGeo(p.secondaryText) === place)),
+        ...aliased.filter((place) => COUNTRY_NAMES.has(place)).flatMap((place) => predictions.filter((p) => normalizeForGeo(countryOf(p)) === place)),
       ]);
       // What it names was found, so a place found only by another of its names is left out, as beside a place typed by
       // its own name: "Malta" would list towns in Scotland after Valletta.
       const rest = predictions.filter((p) => !first.has(p) && !(first.size > 0 && byOtherName.has(p.placeId)));
       predictions.splice(0, predictions.length, ...first, ...rest);
       if (predictions.length > limit) predictions.length = limit;
+    }
+
+    // A town with its state typed after it ("jackson wy", "Portland, ME", "portland maine") finds nothing above, as the
+    // whole text is no place's name: the town is looked up in that state. Only then, so what is found today stays.
+    if (predictions.length === 0) {
+      const asked = townAndState(input);
+      const inState = asked ? await townsInState(supabase, asked, limit) : [];
+      if (inState.length > 0) return apiSuccess({ predictions: inState, source: "local", hasMore: false });
     }
 
     // FALLBACK PATH — when both the curated DB and geo_cities have nothing,
@@ -758,13 +866,16 @@ async function fetchPhotonSuggestions(
       continue;
     }
 
-    // Dedup by (name, country) — Photon can return the same city
+    const cc = (p.countrycode ?? "").toUpperCase() || null;
+    // A place in the United States names its state, as the city table's do (geoPrediction).
+    const where = cc === "US" && p.state ? `${p.state}, ${p.country}` : p.country;
+
+    // Dedup by (name, where) — Photon can return the same city
     // multiple times (admin region vs. populated place node).
-    const dedupKey = `${p.name.toLowerCase()}|${p.country.toLowerCase()}`;
+    const dedupKey = `${p.name.toLowerCase()}|${where.toLowerCase()}`;
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
 
-    const cc = (p.countrycode ?? "").toUpperCase() || null;
     const coords = feat.geometry?.coordinates;
     const longitude = Array.isArray(coords) ? coords[0] : undefined;
     const latitude = Array.isArray(coords) ? coords[1] : undefined;
@@ -772,8 +883,8 @@ async function fetchPhotonSuggestions(
     predictions.push({
       placeId: `photon_${p.osm_type ?? "X"}${p.osm_id ?? Math.random().toString(36).slice(2)}`,
       mainText: p.name,
-      secondaryText: p.country,
-      fullText: `${p.name}, ${p.country}`,
+      secondaryText: where,
+      fullText: `${p.name}, ${where}`,
       countryCode: cc,
       flag: flagEmoji(cc),
       types: ["(cities)"],
