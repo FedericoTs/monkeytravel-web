@@ -296,6 +296,47 @@ describe("the 2027 calendars", () => {
     expect(dateIn("GDM")).toEqual([addIsoDaysOrThrow(nthWeekday(2027, 10, 0, 1), 1)]);
   });
 
+  it("gives each Spanish city its two local days and its community's days, and Navarra its towns' shared day", () => {
+    const spain = CALENDARS_2027.ES;
+    const days = (code: string) => spain.holidays.filter((h) => h.scope !== "national" && h.scope.includes(code));
+    const listed = (list: typeof spain.holidays) => list.map((h) => `${h.date} ${h.name}`);
+    const own = (code: string) => listed(days(code).filter((h) => h.local));
+    const community = (code: string) => listed(days(code).filter((h) => !h.local));
+    const cities = spain.regions.filter((r) => r.group === "Ciudades");
+    const communities = spain.regions.filter((r) => r.group === "Comunidades autónomas");
+    expect(cities).toHaveLength(28);
+    expect(communities).toHaveLength(19);
+    // The cities, sorted by name, then the communities.
+    expect(spain.regions).toEqual([...cities, ...communities]);
+    const names = cities.map((r) => r.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "es")));
+    for (const { code, name } of cities) {
+      expect(spain.regionSources?.[code]?.url, name).toMatch(/^https:\/\//);
+      expect(own(code), name).toHaveLength(2);
+      // Every day of one community, and nothing else.
+      const home = communities.filter((c) => JSON.stringify(community(c.code)) === JSON.stringify(community(code)));
+      expect(home, name).toHaveLength(1);
+    }
+    expect(community("MAD")).toEqual(community("MD"));
+    expect(community("BCN")).toEqual(community("CT"));
+    expect(community("SEV")).toEqual(community("AN"));
+    expect(community("BIL")).toEqual(community("PV"));
+    expect(community("SCTF")).toEqual(community("CN"));
+    expect(own("MAD")).toEqual(["2027-05-15 San Isidro Labrador", "2027-11-09 Nuestra Señora de la Almudena"]);
+    expect(own("BCN")).toEqual(["2027-05-17 Lunes de Pascua Granada", "2027-09-24 La Mercè"]);
+    expect(own("VLC")).toEqual(["2027-01-22 San Vicente Mártir", "2027-04-05 San Vicente Ferrer"]);
+    // A community's own list has none of its towns' days, but in Navarra every town keeps 3 December.
+    for (const { code, name } of communities) expect(own(code), name).toEqual(code === "NC" ? ["2027-12-03 San Francisco Javier"] : []);
+    // The days that move: Whit Monday in Barcelona, Carnival Tuesday in A Coruña, Las Palmas and Gijón, Oviedo's
+    // Martes de Campo the day after Whit Monday.
+    const dateIn = (code: string, name: string) => days(code).filter((h) => h.name === name).map((h) => h.date);
+    for (const code of ["BCN", "LHO", "BDN"]) expect(dateIn(code, "Lunes de Pascua Granada"), code).toEqual([fromEaster(50)]);
+    for (const code of ["ACO", "LPGC", "GIJ"]) expect(dateIn(code, "Martes de Carnaval"), code).toEqual([fromEaster(-47)]);
+    expect(dateIn("OVI", "Martes de Campo")).toEqual([fromEaster(51)]);
+    // Santa Cruz de Tenerife keeps its Carnival Tuesday two weeks after the usual one, as the Canary bulletin lists it.
+    expect(dateIn("SCTF", "Martes de Carnaval")).toEqual(["2027-02-23"]);
+  });
+
   it("counts a city's own holiday for whoever picks the city, and only the national days as optional", () => {
     for (const calendar of Object.values(CALENDARS_2027)) {
       for (const h of calendar.holidays) if (h.optional) expect(h.scope).toBe("national");
