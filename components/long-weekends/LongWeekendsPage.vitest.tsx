@@ -60,6 +60,9 @@ describe("the long-weekend pages", () => {
   it("count each country's holidays as its own law does", () => {
     expect(introCounts("ponti-2027")).toEqual({ holidays: 12, onWorkdays: 7 });
     expect(introCounts("puentes-2027")).toEqual({ holidays: 10, onWorkdays: 7 });
+    // Spain's first line asks for the city or the community, and its note says which cities have their days.
+    expect(COPY["puentes-2027"].intro(10, 7)).toMatch(/Elige tu ciudad o tu comunidad para sumar sus festivos y ver todos tus puentes\.$/);
+    expect(COPY["puentes-2027"].note).toMatch(/^Cada municipio tiene además dos fiestas locales: aquí están las de las ciudades más grandes/);
     expect(introCounts("pontes-2027")).toEqual({ holidays: 13, onWorkdays: 8 });
     // Portugal's first line says how a town's and a region's days come in, and its note that a town's isn't the law's.
     expect(COPY["pontes-2027"].intro(13, 8)).toMatch(
