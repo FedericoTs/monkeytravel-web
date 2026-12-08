@@ -484,7 +484,7 @@ const countryOf = (p: LocalDestinationPrediction) => p.secondaryText.split(",").
 async function townsInState(supabase: Supabase, asked: { town: string; state: string }, limit: number): Promise<LocalDestinationPrediction[]> {
   const town = normalizeForGeo(asked.town);
   try {
-    const [{ data: rows }, { data: curated }] = await Promise.all([
+    const [towns, curated] = await Promise.all([
       supabase
         .from("geo_cities")
         .select("id, name, ascii_name, country_code, admin1, latitude, longitude, population")
@@ -504,9 +504,10 @@ async function townsInState(supabase: Supabase, asked: { town: string; state: st
       const own = [g.name, g.ascii_name ?? ""].map(normalizeForGeo);
       return own.includes(town) ? 0 : own.some((n) => n.startsWith(town)) ? 1 : 2;
     };
-    const curatedPlaces = ((curated ?? []) as CuratedPlace[]).map(toPrediction);
+    const rows = (logReadError("destinations search: towns in a state", towns).data ?? []) as GeoCity[];
+    const curatedPlaces = ((logReadError("destinations search: curated towns", curated).data ?? []) as CuratedPlace[]).map(toPrediction);
     const found: LocalDestinationPrediction[] = [];
-    for (const g of [...((rows ?? []) as GeoCity[])].sort((a, b) => rank(a) - rank(b))) {
+    for (const g of [...rows].sort((a, b) => rank(a) - rank(b))) {
       const place = geoPrediction(g, g.admin1);
       const shown = curatedTwin(place, curatedPlaces) ?? place;
       if (!found.some((p) => p.placeId === shown.placeId)) found.push(shown);
