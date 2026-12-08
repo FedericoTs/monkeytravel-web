@@ -402,6 +402,51 @@ const UNITED_KINGDOM: PageCopy = {
   updated: "Dates checked on",
 };
 
+const INDIA: PageCopy = {
+  lang: "en-IN",
+  dates: UK_DATES,
+  list: and("and"),
+  place: "India",
+  title: "Long Weekends 2027 in India: Holiday List and Leave Plan",
+  description:
+    "Every long weekend of 2027 in India, and the days of leave that turn its holidays into longer breaks. Tell us how many days you have and get the best plan.",
+  breadcrumb: "Long weekends 2027 in India",
+  h1: "Long weekends 2027 in India",
+  intro: (holidays, onWorkdays) =>
+    `Central government offices in India have ${holidays} days of compulsory holidays in 2027, ${ofThem(onWorkdays, holidays)} on a weekday. Here is every long weekend they make, and the best way to spend your leave. Offices in each state add three more: choose Delhi or Uttarakhand to count theirs.`,
+  note: "Independence Day and Milad-un-Nabi share Sunday 15 August, so the 14 holidays take 13 days. Counted for a Monday-to-Friday week, as in central government offices. Id-ul-Fitr, Id-ul-Zuha, Muharram and Milad-un-Nabi follow the moon and may move at short notice; where a state marks Diwali the day before, offices there close on Thursday 28 October instead. States and private employers set their own lists.",
+  leaveQuestion: "How many days of leave do you want to use?",
+  fewer: "One day fewer",
+  more: "One day more",
+  leave: (n) => plural(n, "# day of leave", "# days of leave"),
+  daysOff: (n) => plural(n, "# day off", "# days off"),
+  planResult: (leave, daysOff) => `With ${leave}: ${daysOff}`,
+  planNone: "That's too few days to bridge a holiday this year: try one more.",
+  take: (days) => `Take ${days}`,
+  noLeave: "No leave needed",
+  readyMadeTitle: "Long weekends with no leave",
+  planTrip: "Plan the trip",
+  planTripFor: (range) => `Plan a trip for ${range}`,
+  stretchesTitle: "Every long weekend of 2027",
+  stretchesIntro: "For each holiday, how many days off you get for the leave you take.",
+  columns: { leave: "Leave", daysOff: "Days off", dates: "Dates" },
+  holidaysTitle: "2027 holidays",
+  onWeekend: "on a weekend",
+  regional: (place) => `in ${place}`,
+  regionSource: (place) => `Source for ${place}`,
+  optionalNote: "not everyone gets it",
+  regionLabel: "Where you work",
+  noRegion: "Compulsory holidays only",
+  optionalLabel: "Count days not everyone gets off",
+  share: "Send it to your travel group",
+  shareText: (summary) => `${summary}. The long weekends of 2027 in India:`,
+  copied: "Link copied",
+  monthGuide: (month) => `Where to go in ${month}`,
+  otherPlaces: "In other countries",
+  source: "Source",
+  updated: "Dates checked on",
+};
+
 const MEXICO: PageCopy = {
   lang: "es-MX",
   dates: ES_DATES,
@@ -590,4 +635,5 @@ export const COPY = {
   "feriados-prolongados-2027": BRAZIL,
   "long-weekends-2027": UNITED_STATES,
   "bank-holidays-2027": UNITED_KINGDOM,
+  "long-weekends-2027-india": INDIA,
 } as const satisfies Record<string, PageCopy>;

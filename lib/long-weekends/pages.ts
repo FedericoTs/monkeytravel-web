@@ -37,6 +37,7 @@ export const LONG_WEEKEND_PAGES: Record<LongWeekendSlug, { locale: "en" | "es" |
   "feriados-prolongados-2027": { locale: "pt", calendar: CALENDARS_2027.BR },
   "long-weekends-2027": { locale: "en", calendar: CALENDARS_2027.US },
   "bank-holidays-2027": { locale: "en", calendar: CALENDARS_2027.GB },
+  "long-weekends-2027-india": { locale: "en", calendar: CALENDARS_2027.IN },
 };
 
 export const LONG_WEEKEND_SLUGS = Object.keys(LONG_WEEKEND_PAGES) as LongWeekendSlug[];

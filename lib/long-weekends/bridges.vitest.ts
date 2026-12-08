@@ -358,6 +358,29 @@ describe("planLeave", () => {
     ]);
   });
 
+  it("plans India's leave around the compulsory days, and Delhi's and Uttarakhand's around their own three too", () => {
+    const india = (region: string | null) => bridgesIn(2027, holidaysFor(CALENDARS_2027.IN.holidays, region));
+    // No day stands in for a holiday on a weekend: Independence Day, a Sunday, makes no run.
+    expect(india(null).some((b) => b.start <= "2027-08-15" && "2027-08-15" <= b.end)).toBe(false);
+    // Five days of leave: five four-day weekends, Republic Day's, Easter's, Mahavir Jayanti's and May's two.
+    const plan = planLeave(india(null), 5);
+    expect(plan.daysOff).toBe(20);
+    expect(plan.bridges.map((b) => `${b.start} ${b.end}`)).toEqual([
+      "2027-01-23 2027-01-26",
+      "2027-03-26 2027-03-29",
+      "2027-04-17 2027-04-20",
+      "2027-05-15 2027-05-18",
+      "2027-05-20 2027-05-23",
+    ]);
+    // Ram Navami, the Thursday before Mahavir Jayanti's Monday, makes five days off for one day of leave.
+    for (const region of ["DL", "UT"]) {
+      expect(planLeave(india(region), 1).bridges, region).toEqual([
+        expect.objectContaining({ start: "2027-04-15", end: "2027-04-19", daysOff: 5, leave: ["2027-04-16"] }),
+      ]);
+      expect(planLeave(india(region), 5).daysOff, region).toBe(21);
+    }
+  });
+
   it("plans Italy's five days of leave as the calendar would", () => {
     const plan = planLeave(bridgesIn(2027, ITALY), 5);
     expect(plan.daysOff).toBe(18);
