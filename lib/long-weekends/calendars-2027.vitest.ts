@@ -174,6 +174,185 @@ describe("the 2027 calendars", () => {
     expect(india.holidays.every((h) => h.date.startsWith("2027-"))).toBe(true);
   });
 
+  it("gives each Canadian province its own statutory days, and only Manitoba a Monday for a Saturday holiday", () => {
+    const canada = CALENDARS_2027.CA;
+    const days = (code: string) =>
+      canada.holidays.filter((h) => h.date.startsWith("2027-") && !h.substituteFor && (h.scope === "national" || h.scope.includes(code)));
+    // Ontario's nine, Boxing Day among them; Quebec's eight, one of them Good Friday or Easter Monday.
+    expect(days("ON").map((h) => h.name)).toEqual([
+      "New Year's Day",
+      "Family Day",
+      "Good Friday",
+      "Victoria Day",
+      "Canada Day",
+      "Labour Day",
+      "Thanksgiving",
+      "Christmas Day",
+      "Boxing Day",
+    ]);
+    expect(days("QC")).toHaveLength(8);
+    expect(days("NS").map((h) => h.name)).toEqual(["New Year's Day", "Nova Scotia Heritage Day", "Good Friday", "Canada Day", "Labour Day", "Christmas Day"]);
+    const mondayBefore25May = addIsoDaysOrThrow("2027-05-24", -((weekday("2027-05-24") + 6) % 7));
+    expect(dateOf("CA", "Victoria Day")).toEqual([mondayBefore25May]);
+    expect(dateOf("CA", "National Patriots' Day")).toEqual([mondayBefore25May]);
+    expect(dateOf("CA", "Family Day")).toEqual([nthWeekday(2027, 2, 1, 3)]);
+    expect(dateOf("CA", "Civic Holiday")).toEqual([nthWeekday(2027, 8, 1, 1)]);
+    expect(dateOf("CA", "Labour Day")).toEqual([nthWeekday(2027, 9, 1, 1)]);
+    expect(dateOf("CA", "Thanksgiving")).toEqual([nthWeekday(2027, 10, 1, 2)]);
+    expect(dateOf("CA", "Good Friday")).toEqual([fromEaster(-2)]);
+    // Only Manitoba's law names the day after a weekend holiday; elsewhere another day is set with the employer.
+    expect(canada.holidays.filter((h) => h.substituteFor).map((h) => `${h.date} ${h.scope}`)).toEqual(["2027-12-27 MB", "2028-01-03 MB"]);
+    expect(canada.regions).toHaveLength(12);
+    expect(canada.regions.some((r) => r.name === "Yukon")).toBe(false);
+    expect(Object.keys(canada.regionSources ?? {}).sort()).toEqual(canada.regions.map((r) => r.code).sort());
+  });
+
+  it("keeps a weekend holiday where an Australian state keeps it, and adds its weekday only there", () => {
+    const australia = CALENDARS_2027.AU;
+    const of = (code: string, part: string) =>
+      australia.holidays
+        .filter((h) => h.name.includes(part) && (h.scope === "national" || h.scope.includes(code)))
+        .map((h) => `${h.date} ${h.name}`);
+    // Anzac Day on a Sunday: NSW, WA and the ACT keep it and add the Monday; Queensland and the NT move it; the rest keep
+    // the Sunday alone.
+    expect(of("NSW", "Anzac")).toEqual(["2027-04-25 Anzac Day", "2027-04-26 Anzac Day (additional day)"]);
+    expect(of("QLD", "Anzac")).toEqual(["2027-04-26 Anzac Day"]);
+    expect(of("VIC", "Anzac")).toEqual(["2027-04-25 Anzac Day"]);
+    // Christmas on a Saturday and Boxing Day on a Sunday: Monday and Tuesday are added, and Tasmania's Boxing Day is the
+    // Tuesday alone.
+    expect(of("TAS", "Boxing")).toEqual(["2027-12-28 Boxing Day"]);
+    expect(of("SA", "Boxing")).toEqual(["2027-12-26 Proclamation Day and Boxing Day", "2027-12-28 Boxing Day (additional day)"]);
+    expect(of("TAS", "Christmas")).toEqual(["2027-12-25 Christmas Day", "2027-12-27 Christmas Day (additional day)"]);
+    // Only a day added beside a weekend holiday stands in for one: Queensland's Anzac Monday and Tasmania's Boxing Day
+    // Tuesday are the holidays themselves.
+    expect(australia.holidays.filter((h) => h.substituteFor).map((h) => `${h.date} ${h.name}`)).toEqual([
+      "2027-04-26 Anzac Day (additional day)",
+      "2027-12-27 Christmas Day (additional day)",
+      "2027-12-28 Boxing Day (additional day)",
+      "2028-01-03 New Year's Day (additional day)",
+    ]);
+    expect(dateOf("AU", "Good Friday")).toEqual([fromEaster(-2)]);
+    expect(dateOf("AU", "Easter Saturday")).toEqual([fromEaster(-1)]);
+    expect(dateOf("AU", "Easter Monday")).toEqual([fromEaster(1)]);
+    expect(dateOf("AU", "King's Birthday")).toEqual([nthWeekday(2027, 6, 1, 2), "2027-09-27", "2027-10-04"]);
+    // The ACT's Reconciliation Day: the first Monday on or after 27 May, a day of its own, not a stand-in.
+    expect(of("ACT", "Reconciliation")).toEqual(["2027-05-31 Reconciliation Day"]);
+    expect(australia.holidays.find((h) => h.name === "Reconciliation Day")?.substituteFor).toBeUndefined();
+    // Melbourne Cup: the first Tuesday of November, Victoria's.
+    expect(of("VIC", "Melbourne")).toEqual([`${nthWeekday(2027, 11, 2, 1)} Melbourne Cup`]);
+    expect(of("NSW", "Melbourne")).toEqual([]);
+    expect([australia.regionRequired, australia.defaultRegion]).toEqual([true, "NSW"]);
+  });
+
+  it("gives Singapore's Sunday holiday the next day, as the Holidays Act does, and a Saturday one no day at all", () => {
+    const singapore = CALENDARS_2027.SG;
+    const own = singapore.holidays.filter((h) => !h.substituteFor);
+    // The gazette's eleven for 2027: Chinese New Year's two days count apart.
+    expect(own).toHaveLength(11);
+    expect(new Set(own.map((h) => h.date)).size).toBe(11);
+    expect(singapore.holidays.every((h) => h.scope === "national" && !h.optional)).toBe(true);
+    for (const h of own.filter((x) => weekday(x.date) === 0)) {
+      expect(singapore.holidays.filter((x) => x.substituteFor === h.date).map((x) => x.date), h.name).toEqual([addIsoDaysOrThrow(h.date, 1)]);
+    }
+    const saturdays = own.filter((h) => weekday(h.date) === 6);
+    expect(saturdays.map((h) => `${h.date} ${h.name}`)).toEqual(["2027-02-06 Chinese New Year", "2027-05-01 Labour Day", "2027-12-25 Christmas Day"]);
+    for (const h of saturdays) expect(singapore.holidays.some((x) => x.substituteFor === h.date), h.name).toBe(false);
+    expect(dateOf("SG", "Chinese New Year (observed)")).toEqual(["2027-02-08"]);
+    expect(dateOf("SG", "Good Friday")).toEqual([fromEaster(-2)]);
+    expect(dateOf("SG", "National Day")).toEqual(["2027-08-09"]);
+    expect(singapore.regions).toEqual([]);
+    // No 2028 list is out yet.
+    expect(singapore.holidays.every((h) => h.date.startsWith("2027-"))).toBe(true);
+  });
+
+  it("gives a Malaysian national holiday on a Sunday the next day that isn't one, as the law does, and a Saturday one nothing", () => {
+    const malaysia = CALENDARS_2027.MY;
+    const own = (code: string) =>
+      malaysia.holidays.filter((h) => !h.substituteFor && (h.scope === "national" || h.scope.includes(code))).map((h) => h.date);
+    // Holidays Act 1951 s 3, and Sabah's ordinance: the day after, or the next one if that is already a holiday.
+    const next = (sunday: string, code: string) => {
+      let day = addIsoDaysOrThrow(sunday, 1);
+      while (own(code).includes(day)) day = addIsoDaysOrThrow(day, 1);
+      return day;
+    };
+    const standIn = (sunday: string, code: string) =>
+      malaysia.holidays
+        .filter((h) => h.substituteFor === sunday && (h.scope === "national" || h.scope.includes(code)))
+        .map((h) => h.date);
+    const sundays = malaysia.holidays.filter((h) => h.scope === "national" && weekday(h.date) === 0);
+    expect(sundays.map((h) => `${h.date} ${h.name}`)).toEqual([
+      "2027-02-07 Chinese New Year (second day)",
+      "2027-06-06 Awal Muharam",
+      "2027-08-15 Prophet Muhammad's Birthday",
+    ]);
+    for (const h of sundays) {
+      for (const r of malaysia.regions) {
+        // Sarawak's ordinance names "the following Monday", here already the Agong's birthday: no day until Sarawak says.
+        const expected = r.code === "SWK" && h.name === "Awal Muharam" ? [] : [next(h.date, r.code)];
+        expect(standIn(h.date, r.code), `${h.name} ${r.code}`).toEqual(expected);
+      }
+    }
+    // Johor's Monday is its Awal Ramadan, so its day for Chinese New Year is the Tuesday.
+    expect(standIn("2027-02-07", "JHR")).toEqual(["2027-02-09"]);
+    expect(standIn("2027-02-07", "KUL")).toEqual(["2027-02-08"]);
+    expect(standIn("2027-06-06", "KUL")).toEqual(["2027-06-08"]);
+    // No day for a Saturday holiday, and none yet for a state's own Sunday holiday.
+    for (const h of malaysia.holidays.filter((x) => weekday(x.date) === 6)) {
+      expect(malaysia.holidays.some((x) => x.substituteFor === h.date), h.name).toBe(false);
+    }
+    expect(malaysia.holidays.filter((h) => h.substituteFor).map((h) => h.substituteFor)).toEqual([
+      "2027-02-07",
+      "2027-02-07",
+      "2027-06-06",
+      "2027-08-15",
+    ]);
+    const of = (code: string, part: string) =>
+      malaysia.holidays.filter((h) => h.name.includes(part) && (h.scope === "national" || h.scope.includes(code))).map((h) => h.date);
+    expect(of("KUL", "Deepavali")).toEqual(["2027-10-28"]);
+    expect(of("SWK", "Deepavali")).toEqual([]);
+    expect(of("JHR", "New Year's Day")).toEqual([]);
+    expect(dateOf("MY", "Good Friday")).toEqual([fromEaster(-2)]);
+    // Kedah, Kelantan and Terengganu rest on Friday and Saturday, which the planner doesn't count: they're left out.
+    expect(malaysia.regions).toHaveLength(13);
+    expect(malaysia.regions.filter((r) => ["Kedah", "Kelantan", "Terengganu"].includes(r.name))).toEqual([]);
+    expect([malaysia.regionRequired, malaysia.defaultRegion]).toEqual([true, "KUL"]);
+  });
+
+  it("moves Chile's 29 June and 12 October to a Monday, as Ley 19.668 does, and keeps the rest on their date", () => {
+    // Tuesday to Thursday: that week's Monday. Friday: the next Monday.
+    const moved = (iso: string) => {
+      const day = weekday(iso);
+      return addIsoDaysOrThrow(iso, day >= 2 && day <= 4 ? 1 - day : day === 5 ? 3 : 0);
+    };
+    expect(dateOf("CL", "San Pedro y San Pablo")).toEqual([moved("2027-06-29")]);
+    expect(dateOf("CL", "Día del Descubrimiento de Dos Mundos")).toEqual([moved("2027-10-12")]);
+    expect(moved("2027-06-29")).toBe("2027-06-28");
+    expect(moved("2027-10-12")).toBe("2027-10-11");
+    const chile = CALENDARS_2027.CL;
+    // A moved day is the holiday itself, not a weekday standing in for a weekend one.
+    expect(chile.holidays.filter((h) => h.substituteFor || h.optional)).toEqual([]);
+    expect(dateOf("CL", "Viernes Santo")).toEqual([fromEaster(-2)]);
+    expect(dateOf("CL", "Sábado Santo")).toEqual([fromEaster(-1)]);
+    // Ley 20.983: Friday 17 September is a holiday when the 18th and 19th fall on a weekend, as in 2027.
+    expect([weekday("2027-09-18"), weekday("2027-09-19")]).toEqual([6, 0]);
+    expect(dateOf("CL", "Fiestas Patrias")).toEqual(["2027-09-17"]);
+    // Ley 20.299 moves 31 October only from a Tuesday or a Wednesday; in 2027 it is a Sunday.
+    expect(dateOf("CL", "Día Nacional de las Iglesias Evangélicas y Protestantes")).toEqual(["2027-10-31"]);
+    const national = chile.holidays.filter((h) => h.scope === "national" && h.date.startsWith("2027-"));
+    expect(national).toHaveLength(17);
+    expect(national.filter((h) => ![0, 6].includes(weekday(h.date)))).toHaveLength(10);
+    expect(dateOf("CL", "Año Nuevo")).toEqual(["2027-01-01", "2028-01-01"]);
+    // Arica y Parinacota's day, and the one Chillán and Chillán Viejo share, each from its own law.
+    const own = (code: string) =>
+      chile.holidays.filter((h) => h.scope !== "national" && h.scope.includes(code)).map((h) => `${h.date} ${h.name}`);
+    expect(own("AP")).toEqual(["2027-06-07 Asalto y Toma del Morro de Arica"]);
+    expect(own("CHI")).toEqual(["2027-08-20 Nacimiento del Prócer de la Independencia"]);
+    expect(own("CHV")).toEqual(own("CHI"));
+    expect(chile.regions.map((r) => r.name)).toEqual(["Arica y Parinacota", "Chillán", "Chillán Viejo"]);
+    expect(chile.regionSources?.AP?.url).toMatch(/^https:\/\/www\.bcn\.cl\/leychile\/navegar\?idNorma=1050508$/);
+    expect(chile.regionSources?.CHV?.url).toBe(chile.regionSources?.CHI?.url);
+  });
+
   it("puts the US and UK days fixed by weekday on theirs", () => {
     expect(dateOf("US", "Martin Luther King Jr. Day")).toEqual([nthWeekday(2027, 1, 1, 3)]);
     expect(dateOf("US", "Presidents' Day (Washington's Birthday)")).toEqual([nthWeekday(2027, 2, 1, 3)]);
@@ -217,8 +396,14 @@ describe("the 2027 calendars", () => {
         expect(seen.has(key), key).toBe(false);
         seen.add(key);
       }
-      const national = calendar.holidays.filter((h) => h.scope === "national" && !h.optional && h.date.startsWith("2027-"));
-      expect(national.length, code).toBeGreaterThanOrEqual(8);
+      // Enough days to be a whole list: where the page opens (the national days alone when it opens on none), and in
+      // every place, Nova Scotia's six statutory holidays the fewest.
+      const days = (place: string | null) =>
+        calendar.holidays.filter(
+          (h) => !h.optional && h.date.startsWith("2027-") && (h.scope === "national" || (place !== null && h.scope.includes(place))),
+        );
+      expect(days(calendar.defaultRegion).length, code).toBeGreaterThanOrEqual(8);
+      for (const r of calendar.regions) expect(days(r.code).length, `${code} ${r.code}`).toBeGreaterThanOrEqual(6);
       if (calendar.defaultRegion !== null) expect(places).toContain(calendar.defaultRegion);
       expect(calendar.regionRequired && calendar.defaultRegion === null).toBe(false);
       expect(calendar.sources.length).toBeGreaterThan(0);
