@@ -155,6 +155,86 @@ describe("LongWeekendsExplorer", () => {
     expect(row("San Francisco Javier")).toContain("festivo local");
   });
 
+  it("opens Canada's page on Ontario, with no national-only choice, and gives Quebec its own days", () => {
+    render(<LongWeekendsExplorer slug="long-weekends-2027-canada" />);
+    const picker = screen.getByRole("combobox", { name: /^Where you work/ }) as HTMLSelectElement;
+    expect(picker.value).toBe("ON");
+    expect([...picker.options].map((o) => o.value)).not.toContain("");
+    expect(screen.getByRole("link", { name: "Source for Ontario" }).getAttribute("href")).toBe(CALENDARS_2027.CA.regionSources!.ON.url);
+    const list = () => screen.getByRole("heading", { name: COPY["long-weekends-2027-canada"].holidaysTitle }).parentElement!;
+    expect(within(list()).getByText("Boxing Day").closest("li")!.textContent).toContain("(on a weekend, in Ontario)");
+    fireEvent.change(picker, { target: { value: "QC" } });
+    expect(within(list()).queryByText("Boxing Day")).toBeNull();
+    expect(within(list()).getByText("National Holiday (St. John the Baptist Day)").closest("li")!.textContent).toContain("(in Quebec)");
+    expect(screen.getByRole("link", { name: "Source for Quebec" }).getAttribute("href")).toBe(CALENDARS_2027.CA.regionSources!.QC.url);
+  });
+
+  it("opens Australia's page on New South Wales, and gives Queensland its Anzac Day on the Monday", () => {
+    render(<LongWeekendsExplorer slug="long-weekends-2027-australia" />);
+    const picker = screen.getByRole("combobox", { name: /^Where you work/ }) as HTMLSelectElement;
+    expect(picker.value).toBe("NSW");
+    const list = () => screen.getByRole("heading", { name: COPY["long-weekends-2027-australia"].holidaysTitle }).parentElement!;
+    const anzac = () => within(list()).getAllByText(/^Anzac Day/).map((el) => el.textContent);
+    expect(anzac()).toEqual(["Anzac Day", "Anzac Day (additional day)"]);
+    expect(within(list()).getByText("Anzac Day").closest("li")!.textContent).toContain("on a weekend");
+    fireEvent.change(picker, { target: { value: "QLD" } });
+    expect(anzac()).toEqual(["Anzac Day"]);
+    expect(within(list()).getByText("Anzac Day").closest("li")!.textContent).not.toContain("on a weekend");
+    expect(screen.getByRole("link", { name: "Source for Queensland" }).getAttribute("href")).toBe(CALENDARS_2027.AU.regionSources!.QLD.url);
+    fireEvent.change(picker, { target: { value: "VIC" } });
+    expect(within(list()).getByText("Melbourne Cup").closest("li")!.textContent).toContain("(in Victoria)");
+  });
+
+  it("adds Arica y Parinacota's day or Chillán's when it is chosen, with the law that makes it", () => {
+    render(<LongWeekendsExplorer slug="feriados-2027-chile" />);
+    const picker = screen.getByRole("combobox", { name: /^Dónde trabajas/ });
+    expect(picker.firstElementChild?.textContent).toBe("Solo feriados nacionales");
+    const list = () => screen.getByRole("heading", { name: COPY["feriados-2027-chile"].holidaysTitle }).parentElement!;
+    const weekend = (range: string) => screen.queryAllByRole("link", { name: `Planea un viaje para ${range}` }).length > 0;
+    expect(within(list()).queryByText("Asalto y Toma del Morro de Arica")).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Fuente: / })).toBeNull();
+    expect(weekend("5–7 jun")).toBe(false);
+    fireEvent.change(picker, { target: { value: "AP" } });
+    expect(within(list()).getByText("Asalto y Toma del Morro de Arica").closest("li")!.textContent).toContain("(en Arica y Parinacota)");
+    expect(screen.getByRole("link", { name: "Fuente: Arica y Parinacota" }).getAttribute("href")).toBe(CALENDARS_2027.CL.regionSources!.AP.url);
+    // Monday 7 June makes a long weekend with no leave.
+    expect(weekend("5–7 jun")).toBe(true);
+    fireEvent.change(picker, { target: { value: "CHV" } });
+    expect(within(list()).queryByText("Asalto y Toma del Morro de Arica")).toBeNull();
+    expect(within(list()).getByText("Nacimiento del Prócer de la Independencia").closest("li")!.textContent).toContain("(en Chillán Viejo)");
+    expect(screen.getByRole("link", { name: "Fuente: Chillán Viejo" }).getAttribute("href")).toBe(CALENDARS_2027.CL.regionSources!.CHV.url);
+    expect(weekend("20–22 ago")).toBe(true);
+    expect(weekend("5–7 jun")).toBe(false);
+  });
+
+  it("gives Singapore's Chinese New Year the Monday after its Sunday: a long weekend with no leave", () => {
+    render(<LongWeekendsExplorer slug="long-weekends-2027-singapore" />);
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Plan a trip for 6–8 Feb" }).length).toBeGreaterThan(0);
+    const list = screen.getByRole("heading", { name: COPY["long-weekends-2027-singapore"].holidaysTitle }).parentElement!;
+    expect(within(list).getByText("Chinese New Year (observed)")).toBeTruthy();
+  });
+
+  it("opens Malaysia's page on Kuala Lumpur, and gives Sarawak no day yet for Awal Muharam", () => {
+    render(<LongWeekendsExplorer slug="long-weekends-2027-malaysia" />);
+    const picker = screen.getByRole("combobox", { name: /^Where you work/ }) as HTMLSelectElement;
+    expect(picker.value).toBe("KUL");
+    expect([...picker.options].map((o) => o.value)).not.toContain("");
+    const trip = (range: string) => screen.queryAllByRole("link", { name: `Plan a trip for ${range}` }).length > 0;
+    const list = () => screen.getByRole("heading", { name: COPY["long-weekends-2027-malaysia"].holidaysTitle }).parentElement!;
+    // Chinese New Year's Sunday gives Monday 8 February; Awal Muharam's gives Tuesday 8 June, after the Agong's birthday.
+    expect(trip("6–8 Feb")).toBe(true);
+    expect(trip("5–8 Jun")).toBe(true);
+    expect(within(list()).getByText("Federal Territory Day").closest("li")!.textContent).toContain("(in Kuala Lumpur)");
+    fireEvent.change(picker, { target: { value: "JHR" } });
+    // Johor's Monday is Awal Ramadan: four days, Saturday to Tuesday.
+    expect(trip("6–9 Feb")).toBe(true);
+    fireEvent.change(picker, { target: { value: "SWK" } });
+    expect(within(list()).queryByText("Awal Muharam (replacement day)")).toBeNull();
+    expect(trip("5–7 Jun")).toBe(true);
+    expect(within(list()).getByText("Gawai Dayak").closest("li")!.textContent).toContain("(in Sarawak)");
+  });
+
   it("counts Brazil's Carnaval unless the reader takes it out", () => {
     render(<LongWeekendsExplorer slug="feriados-prolongados-2027" />);
     const toggle = screen.getByRole("checkbox", { name: COPY["feriados-prolongados-2027"].optionalLabel });

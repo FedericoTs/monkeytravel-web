@@ -41,6 +41,11 @@ export const LONG_WEEKEND_PAGES: Record<LongWeekendSlug, { locale: "en" | "es" |
   "long-weekends-2027": { locale: "en", calendar: CALENDARS_2027.US },
   "bank-holidays-2027": { locale: "en", calendar: CALENDARS_2027.GB },
   "long-weekends-2027-india": { locale: "en", calendar: CALENDARS_2027.IN },
+  "long-weekends-2027-canada": { locale: "en", calendar: CALENDARS_2027.CA },
+  "long-weekends-2027-australia": { locale: "en", calendar: CALENDARS_2027.AU },
+  "long-weekends-2027-singapore": { locale: "en", calendar: CALENDARS_2027.SG },
+  "long-weekends-2027-malaysia": { locale: "en", calendar: CALENDARS_2027.MY },
+  "feriados-2027-chile": { locale: "es", calendar: CALENDARS_2027.CL },
 };
 
 export const LONG_WEEKEND_SLUGS = Object.keys(LONG_WEEKEND_PAGES) as LongWeekendSlug[];
