@@ -524,6 +524,12 @@ describe("a place in the United States", () => {
     expect(full[0]).toBe("Los Angeles, United States");
   });
 
+  it("isn't a curated city near it with another name", async () => {
+    s.cities = [US.honoluluHI, { id: 321, name: "East Honolulu", country_code: "US", admin1: "HI", latitude: 21.29, longitude: -157.72, population: 49914 }];
+    s.geo = s.cities.map(rpcRow);
+    expect((await search("Honolulu")).found).toEqual(["Honolulu, United States", "East Honolulu, Hawaii, United States"]);
+  });
+
   it("tells two towns of one name apart across a state line, however near", async () => {
     s.cities = [
       { id: 318, name: "Kansas City", country_code: "US", admin1: "MO", latitude: 39.1, longitude: -94.58, population: 508090 },
