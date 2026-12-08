@@ -11,6 +11,9 @@ import { PackedDayNote } from "@/components/trip/PackedDayNote";
 import StopRow, { StopRows } from "@/components/trip/StopRow";
 import { MapToggle, ViewModeToggle } from "@/components/trip/ViewControls";
 import { ResultBookingLinks, ResultPacking, ResultStats } from "@/components/wizard/ResultSections";
+import TripBookingCards from "@/components/booking/TripBookingCards";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import type { ChildAgeBand, ChosenTripIntent } from "@/lib/wizard/answers";
 import type { DayTravelData } from "@/hooks/useTravelDistances";
 import { useCurrency } from "@/lib/locale";
 import { activityDomId } from "@/lib/trip/activity-dom-id";
@@ -82,6 +85,7 @@ export default function ResultItinerary({
   onAskAssistant,
   phoneRows = false,
   afterFirstDay,
+  party,
 }: {
   generatedItinerary: GeneratedItinerary;
   /** "City, Country", for the map. */
@@ -101,6 +105,8 @@ export default function ResultItinerary({
   onAskAssistant: (message: string) => void;
   phoneRows?: boolean;
   afterFirstDay?: ReactNode;
+  /** Who is coming, as answered: the booking cards search for them. */
+  party?: { tripIntent?: ChosenTripIntent; childrenAges?: ChildAgeBand[] };
 }) {
   const t = useTranslations("trips");
   const { convert: convertCurrency, format: formatCurrency } = useCurrency();
@@ -216,6 +222,7 @@ export default function ResultItinerary({
         showMap={showMap}
         setShowMap={setShowMap}
         phoneRows={phoneRows}
+        party={party}
       />
     </>
   );
@@ -229,6 +236,7 @@ export function ResultOverview({
   showMap,
   setShowMap,
   phoneRows = false,
+  party,
 }: {
   generatedItinerary: GeneratedItinerary;
   fullDestination: string;
@@ -237,6 +245,8 @@ export function ResultOverview({
   setShowMap: Dispatch<SetStateAction<boolean>>;
   /** A phone's plan: the header already says the trip's length and cost, and the packing list is plain. */
   phoneRows?: boolean;
+  /** Who is coming, as answered: the booking cards search for them. */
+  party?: { tripIntent?: ChosenTripIntent; childrenAges?: ChildAgeBand[] };
 }) {
   const t = useTranslations("trips");
   return (
@@ -276,7 +286,17 @@ export function ResultOverview({
 
       {!phoneRows && <ResultStats itinerary={generatedItinerary} pace={pace} />}
 
-      {generatedItinerary.booking_links && <ResultBookingLinks links={generatedItinerary.booking_links} />}
+      {BOOKING_CARDS_ON.plan ? (
+        <TripBookingCards
+          days={generatedItinerary.days}
+          destination={fullDestination}
+          tripIntent={party?.tripIntent}
+          childrenAges={party?.childrenAges}
+          surface="plan"
+        />
+      ) : (
+        generatedItinerary.booking_links && <ResultBookingLinks links={generatedItinerary.booking_links} />
+      )}
 
       {generatedItinerary.trip_summary.packing_suggestions.length > 0 && (
         <ResultPacking items={generatedItinerary.trip_summary.packing_suggestions} plain={phoneRows} />

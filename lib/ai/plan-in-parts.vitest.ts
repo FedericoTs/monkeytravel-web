@@ -60,10 +60,10 @@ const { writeInParts, PartsError } = await import("./plan-in-parts");
 const params = { destination: "Rome, Italy", startDate: "2027-05-01", endDate: "2027-05-10" } as TripCreationParams;
 const outline = Array.from({ length: 10 }, (_, i) => ({ day_number: i + 1, theme: "t", area: "a", places: [`p${i}`] }));
 
-async function collect(totalDays = 10) {
+async function collect(totalDays = 10, trip = params) {
   const days: Array<{ day_number: number; date: string }> = [];
   let done: Extract<PartsYield, { type: "done" }> | null = null;
-  for await (const out of writeInParts(params, totalDays, outline, {})) {
+  for await (const out of writeInParts(trip, totalDays, outline, {})) {
     if (out.type === "day") days.push(out.day as { day_number: number; date: string });
     else done = out;
   }
@@ -175,7 +175,18 @@ describe("a part written on the far side of the world", () => {
     destinationPoint = { lat: 41.89, lng: 12.49 };
     const { done } = await collect(6);
     expect(pinsOf(done)).toEqual(Array.from({ length: 6 }, () => ROME));
-    expect(cityPointsFor).toHaveBeenCalledWith(["Rome"]);
+    // Asked whole, so it is looked for in the country it names.
+    expect(cityPointsFor).toHaveBeenCalledWith(["Rome, Italy"]);
+  });
+
+  it("of two on a route, is the one none of the route's cities is beside", async () => {
+    behaviour = { 1: { delayMs: 0, pin: ROME }, 4: { delayMs: 0, pin: MIRRORED } };
+    // The cities table's place for the route's first city is a namesake on another continent; its second is Rome.
+    cityPointsFor.mockImplementationOnce(async () => [{ lat: -34.6, lng: -58.4 }, { lat: 41.89, lng: 12.49 }]);
+    const route = { ...params, destination: "Naples & Rome", destinations: [{ city: "Naples", nights: 3 }, { city: "Rome", nights: 3 }] };
+    const { done } = await collect(6, route);
+    expect(pinsOf(done)).toEqual(Array.from({ length: 6 }, () => ROME));
+    expect(cityPointsFor).toHaveBeenCalledWith(["Naples", "Rome"]);
   });
 
   it("of two, stays when the destination's place isn't known: either could be the turned one", async () => {

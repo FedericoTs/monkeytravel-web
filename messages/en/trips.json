@@ -19,6 +19,7 @@
     "discard": "Keep original",
     "planElsewhere": "Plan {place} for these dates",
     "planRoute": "Plan {route} for these dates",
+    "planRouteDays": "Plan {route}: {days} days",
     "applied": "Applied",
     "updatedDay": "Day {number} updated",
     "updatedDays": "Days {days} updated",
@@ -97,6 +98,7 @@
       "gone": "That plan's link has expired. Plans are kept for 30 days after they were last opened.",
       "emailAction": "Email me this plan",
       "emailPill": "Email it",
+      "emailMain": "Email me this plan",
       "emailOffer": "Not ready for an account? We can email you the link to this plan.",
       "emailNote": "No account needed. We'll only send this one email.",
       "emailLabel": "Your email",
@@ -411,9 +413,7 @@
         "stickySaving": "Saving...",
         "stickyHint": "Your trip will be saved to your account",
         "dismiss": "Dismiss"
-      },
-      "benefitsTitle": "Take this plan on your trip",
-      "benefitsCta": "Save my trip, it's free"
+      }
     },
     "anchors": {
       "cta": "I have fixed plans (flight, wedding, hotel…)",
@@ -440,6 +440,8 @@
       },
       "lodgingHint": "Overnight: that day's plan will end near this place.",
       "allDayHint": "Nothing else will be planned on this day.",
+      "time": "At (optional)",
+      "checkInTime": "Check-in time (optional)",
       "add": "Add fixed plan",
       "remove": "Remove",
       "limit": "Maximum {max} fixed plans",
@@ -735,13 +737,20 @@
     "crewCtaButton": "Send it to the people coming",
     "crewCtaDismiss": "Dismiss",
     "editWithAi": "Edit with AI",
-    "more": "More"
+    "more": "More",
+    "gettingAround": {
+      "label": "Getting around",
+      "transit": "Public transport",
+      "car": "Car",
+      "saveFailed": "Couldn't save how you get around. Try again."
+    }
   },
   "editActivity": {
     "moveToDay": "Move to day",
     "moveToAnotherDay": "Move to another day…",
     "moveSheetTitle": "Move to which day?",
     "currentDay": "Current day",
+    "moveSheetClosed": "Closed",
     "emptyDay": "Nothing planned yet",
     "activityCount": "{count, plural, one {# activity} other {# activities}}",
     "movedToDay": "Moved to Day {day}",
@@ -900,7 +909,7 @@
       "low": "Low Season"
     },
     "expectedWeather": "Expected Weather",
-    "liveData": "Live Data",
+    "pastYearData": "{year} data",
     "rainyDays": "~{count, plural, one {# rainy day} other {# rainy days}} expected",
     "holidaysAndEvents": "Holidays & Events",
     "weatherFallback": {
@@ -919,6 +928,33 @@
       "warmPleasant": "Warm and pleasant",
       "mild": "Mild temperatures",
       "cool": "Cool weather expected"
+    },
+    "holidays": {
+      "newYearsDay": "New Year's Day",
+      "threeKingsDay": "Three Kings Day",
+      "valentinesDay": "Valentine's Day",
+      "stPatricksDay": "St. Patrick's Day",
+      "kingsDay": "King's Day (Netherlands)",
+      "songkran": "Songkran (Thai New Year)",
+      "cincoDeMayo": "Cinco de Mayo",
+      "laborDay": "Labor Day",
+      "summerSolstice": "Summer Solstice",
+      "midsummer": "Midsummer",
+      "saoJoao": "São João (Portugal)",
+      "independenceDay": "Independence Day",
+      "bastilleDay": "Bastille Day",
+      "ferragosto": "Ferragosto",
+      "halloween": "Halloween",
+      "republicDayPortugal": "Republic Day (Portugal)",
+      "spanishNationalDay": "Day of the Spanish Nation",
+      "dayOfTheDead": "Day of the Dead",
+      "guyFawkesNight": "Guy Fawkes Night",
+      "allSaintsDay": "All Saints' Day",
+      "singlesDay": "Singles' Day",
+      "bonfireNight": "Bonfire Night",
+      "christmas": "Christmas",
+      "newYearsEve": "New Year's Eve",
+      "boxingDay": "Boxing Day"
     }
   },
   "unavailable": {
@@ -926,5 +962,40 @@
     "body": "It may have been deleted, or it hasn’t been shared with this account yet. If someone sent you the link, ask them to invite you with the Share button on the trip.",
     "myTrips": "My Trips",
     "planTrip": "Plan your own trip"
+  },
+  "bookingCards": {
+    "chip": "Book your trip",
+    "flights": "Flights",
+    "stays": "Where to stay",
+    "out": "Out",
+    "back": "Back",
+    "to": "To {city}",
+    "homeFrom": "Home from {city}",
+    "airports": "Airports near your stops",
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "adults": "{count, plural, one {# adult} other {# adults}}",
+    "children": "{count, plural, one {# child} other {# children}}",
+    "babies": "{count, plural, one {# baby} other {# babies}}",
+    "planTimes": "Your first day starts at {start} and your last day ends at {end}.",
+    "planStarts": "Your first day starts at {start}.",
+    "planEnds": "Your last day ends at {end}.",
+    "flightAria": "Search flights to {city} on {partner}, in a new tab",
+    "flightHomeAria": "Search flights home from {city} on {partner}, in a new tab",
+    "stayAria": "Search stays in {city} on {partner}, in a new tab",
+    "note": "Each button opens that site's own search, filled in for your trip.",
+    "rides": "Between cities",
+    "fromTo": "From {from} to {to}",
+    "mode": {
+      "train": "Train",
+      "flight": "Flight",
+      "bus": "Bus",
+      "ferry": "Ferry",
+      "ground": "Transfer"
+    },
+    "about": "{mode}, about {time}",
+    "trainsAndBuses": "Trains and buses",
+    "rideAria": "Trains and buses from {from} to {to} on {partner}, in a new tab",
+    "flightBetweenAria": "Search flights from {from} to {to} on {partner}, in a new tab",
+    "ridesNote": "Times are the plan's estimate. Google Maps shows today's departures: pick your day there."
   }
 }

@@ -19,6 +19,7 @@
     "discard": "Manter original",
     "planElsewhere": "Planejar {place} para estas datas",
     "planRoute": "Planejar {route} para estas datas",
+    "planRouteDays": "Planejar {route}: {days} dias",
     "applied": "Aplicado",
     "updatedDay": "Dia {number} atualizado",
     "updatedDays": "Dias {days} atualizados",
@@ -97,6 +98,7 @@
       "gone": "O link desse plano expirou. Os planos ficam guardados por 30 dias desde a última vez que foram abertos.",
       "emailAction": "Enviar este plano por e-mail",
       "emailPill": "Enviar por e-mail",
+      "emailMain": "Plano por e-mail",
       "emailOffer": "Ainda não quer criar uma conta? Podemos enviar por e-mail o link deste plano.",
       "emailNote": "Não precisa de conta. Vamos enviar só este e-mail.",
       "emailLabel": "Seu e-mail",
@@ -142,12 +144,12 @@
       "longTripNudge": "{days} dias de viagem? Viagens tão longas funcionam melhor com várias paradas — toque para dividir o roteiro em cidades."
     },
     "routeOffer": {
-      "title": "Sua rota por {place}, {days} dias",
+      "title": "Sua rota: {place}, {days} dias",
       "stop": "{city} · {nights, plural, one {# noite} other {# noites}}",
       "continues": "Ao continuar, esta rota é planejada.",
       "take": "Mudar a rota",
-      "keep": "Planejar {place} como um só lugar",
-      "keepFor": "Planejar {place} como um só lugar, {days} dias"
+      "keep": "Planejar um só lugar: {place}",
+      "keepFor": "Planejar um só lugar: {place}, {days} dias"
     },
     "datePicker": {
       "checkInLabel": "Check-in",
@@ -411,9 +413,7 @@
         "stickySaving": "Salvando...",
         "stickyHint": "Sua viagem será salva na sua conta",
         "dismiss": "Fechar"
-      },
-      "benefitsTitle": "Leve este plano para a sua viagem",
-      "benefitsCta": "Salvar minha viagem, é grátis"
+      }
     },
     "anchors": {
       "cta": "Tenho planos fixos (voo, casamento, hotel…)",
@@ -440,6 +440,8 @@
       },
       "lodgingHint": "Hospedagem: esse dia terminará perto deste lugar.",
       "allDayHint": "Nada mais será planejado nesse dia.",
+      "time": "Horário (opcional)",
+      "checkInTime": "Horário do check-in (opcional)",
       "add": "Adicionar plano fixo",
       "remove": "Remover",
       "limit": "Máximo de {max} planos fixos",
@@ -735,13 +737,20 @@
     "crewCtaButton": "Envie para quem vai",
     "crewCtaDismiss": "Dispensar",
     "editWithAi": "Editar com IA",
-    "more": "Mais"
+    "more": "Mais",
+    "gettingAround": {
+      "label": "Como você se locomove",
+      "transit": "Transporte público",
+      "car": "Carro",
+      "saveFailed": "Não foi possível salvar como você se locomove. Tente de novo."
+    }
   },
   "editActivity": {
     "moveToDay": "Mover para o dia",
     "moveToAnotherDay": "Mover para outro dia…",
     "moveSheetTitle": "Para qual dia?",
     "currentDay": "Dia atual",
+    "moveSheetClosed": "Fechado",
     "emptyDay": "Nada planejado ainda",
     "activityCount": "{count, plural, one {# atividade} other {# atividades}}",
     "movedToDay": "Movida para o dia {day}",
@@ -888,10 +897,10 @@
   "seasonalContext": {
     "seasonLabel": "Estação de {season}",
     "seasons": {
-      "spring": "Primavera",
-      "summer": "Verão",
-      "autumn": "Outono",
-      "winter": "Inverno"
+      "spring": "primavera",
+      "summer": "verão",
+      "autumn": "outono",
+      "winter": "inverno"
     },
     "crowd": {
       "peak": "Alta temporada",
@@ -900,7 +909,7 @@
       "low": "Baixa temporada"
     },
     "expectedWeather": "Clima previsto",
-    "liveData": "Dados ao vivo",
+    "pastYearData": "Dados de {year}",
     "rainyDays": "~{count, plural, one {# dia de chuva previsto} other {# dias de chuva previstos}}",
     "holidaysAndEvents": "Feriados e eventos",
     "weatherFallback": {
@@ -919,6 +928,33 @@
       "warmPleasant": "Quente e agradável",
       "mild": "Temperaturas amenas",
       "cool": "Clima fresco previsto"
+    },
+    "holidays": {
+      "newYearsDay": "Ano-Novo",
+      "threeKingsDay": "Dia de Reis",
+      "valentinesDay": "Dia de São Valentim",
+      "stPatricksDay": "Dia de São Patrício",
+      "kingsDay": "Dia do Rei (Países Baixos)",
+      "songkran": "Songkran (Ano-Novo tailandês)",
+      "cincoDeMayo": "Cinco de Mayo",
+      "laborDay": "Dia do Trabalhador",
+      "summerSolstice": "Solstício de verão",
+      "midsummer": "Festa do meio do verão",
+      "saoJoao": "São João (Portugal)",
+      "independenceDay": "Dia da Independência",
+      "bastilleDay": "Queda da Bastilha",
+      "ferragosto": "Ferragosto",
+      "halloween": "Halloween",
+      "republicDayPortugal": "Implantação da República (Portugal)",
+      "spanishNationalDay": "Dia Nacional da Espanha",
+      "dayOfTheDead": "Dia dos Mortos",
+      "guyFawkesNight": "Noite de Guy Fawkes",
+      "allSaintsDay": "Dia de Todos os Santos",
+      "singlesDay": "Dia dos Solteiros",
+      "bonfireNight": "Noite das Fogueiras",
+      "christmas": "Natal",
+      "newYearsEve": "Réveillon",
+      "boxingDay": "Boxing Day"
     }
   },
   "unavailable": {
@@ -926,5 +962,40 @@
     "body": "Ela pode ter sido excluída ou ainda não foi compartilhada com esta conta. Se alguém te enviou o link, peça para te convidar pelo botão Compartilhar da viagem.",
     "myTrips": "Minhas viagens",
     "planTrip": "Planeje sua própria viagem"
+  },
+  "bookingCards": {
+    "chip": "Reserve sua viagem",
+    "flights": "Voos",
+    "stays": "Onde ficar",
+    "out": "Ida",
+    "back": "Volta",
+    "to": "Para {city}",
+    "homeFrom": "Volta de {city}",
+    "airports": "Aeroportos perto das suas paradas",
+    "nights": "{count, plural, one {# noite} other {# noites}}",
+    "adults": "{count, plural, one {# adulto} other {# adultos}}",
+    "children": "{count, plural, one {# criança} other {# crianças}}",
+    "babies": "{count, plural, one {# bebê} other {# bebês}}",
+    "planTimes": "Seu primeiro dia começa às {start} e o último termina às {end}.",
+    "planStarts": "Seu primeiro dia começa às {start}.",
+    "planEnds": "Seu último dia termina às {end}.",
+    "flightAria": "Buscar voos para {city} no {partner}, em uma nova aba",
+    "flightHomeAria": "Buscar voos de volta de {city} no {partner}, em uma nova aba",
+    "stayAria": "Buscar hospedagem em {city} no {partner}, em uma nova aba",
+    "note": "Cada botão abre a busca do próprio site, já preenchida para a sua viagem.",
+    "rides": "Entre cidades",
+    "fromTo": "De {from} para {to}",
+    "mode": {
+      "train": "Trem",
+      "flight": "Voo",
+      "bus": "Ônibus",
+      "ferry": "Barco",
+      "ground": "Traslado"
+    },
+    "about": "{mode}, cerca de {time}",
+    "trainsAndBuses": "Trens e ônibus",
+    "rideAria": "Trens e ônibus de {from} para {to} no {partner}, em uma nova aba",
+    "flightBetweenAria": "Buscar voos de {from} para {to} no {partner}, em uma nova aba",
+    "ridesNote": "Os tempos são uma estimativa do plano. O Google Maps mostra as partidas de hoje: escolha o seu dia lá."
   }
 }

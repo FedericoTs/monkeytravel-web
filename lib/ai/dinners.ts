@@ -50,6 +50,14 @@ const minutesOf = (time?: string): number | null => {
 
 type Point = { lat: number; lng: number };
 
+/**
+ * When a dinner goes in, on the quarter hour: not before the local hour, nor before half an hour after the visit it
+ * follows ends, plus the ride back to town after a day out of it. The gaps step reads it too (lib/ai/long-gaps.ts).
+ */
+export function dinnerStart(from: number, visitEnds: number, ride = 0): number {
+  return Math.ceil(Math.max(from, visitEnds + AFTER_MINUTES + ride) / 15) * 15;
+}
+
 /** A day without dinner: the place the dinner is chosen near, where it is, and when the day's visits end. */
 export interface DinnerWanted {
   /** The day's last place with a time and a pin: dinner is looked for near it, and follows it. */
@@ -267,7 +275,7 @@ export function withDinners<D extends Day>(
     }
     const anchor = (out[at].activities ?? []).find((s) => s.name === want.after)!;
     const ends = (minutesOf(anchor.start_time) ?? 0) + (anchor.duration_minutes || 60);
-    const startAfter = (ride: number) => Math.ceil(Math.max(want.hours.from, ends + AFTER_MINUTES + ride) / 15) * 15;
+    const startAfter = (ride: number) => dinnerStart(want.hours.from, ends, ride);
     if (startAfter(0) > want.hours.by) {
       turnedAway("late");
       continue;

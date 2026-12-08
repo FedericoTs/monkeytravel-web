@@ -17,29 +17,50 @@ const PLACES = [
   { id: "5", name: "Venice", country: "Italy", city: "Venice", latitude: 45.4, longitude: 12.3, rating: 5 },
   { id: "6", name: "Mexico City", country: "Mexico", city: "Mexico City", latitude: 19.4, longitude: -99.1, rating: 4 },
   { id: "7", name: "Valencia", country: "Spain", city: "Valencia", latitude: 39.5, longitude: -0.4, rating: 4 },
+  { id: "8", name: "Florence", country: "Italy", city: "Florence", latitude: 43.8, longitude: 11.3, rating: 5 },
+  { id: "9", name: "Naples", country: "Italy", city: "Naples", latitude: 40.9, longitude: 14.3, rating: 4 },
+  { id: "10", name: "Beijing", country: "China", city: "Beijing", latitude: 39.9, longitude: 116.4, rating: 4 },
+  { id: "11", name: "London", country: "United Kingdom", city: "London", latitude: 51.5, longitude: -0.1, rating: 5 },
+  { id: "12", name: "Edinburgh", country: "United Kingdom", city: "Edinburgh", latitude: 55.9, longitude: -3.2, rating: 4 },
+  { id: "13", name: "Berlin", country: "Germany", city: "Berlin", latitude: 52.5, longitude: 13.4, rating: 5 },
+  { id: "14", name: "Hamburg", country: "Germany", city: "Hamburg", latitude: 53.6, longitude: 10, rating: 4 },
+  { id: "15", name: "Athens", country: "Greece", city: "Athens", latitude: 38, longitude: 23.7, rating: 4 },
+  { id: "16", name: "Honolulu", country: "United States", city: "Honolulu", latitude: 21.3, longitude: -157.9, rating: 5 },
+  { id: "17", name: "Los Angeles", country: "United States", city: "Los Angeles", latitude: 34.1, longitude: -118.2, rating: 4 },
+  { id: "18", name: "Amsterdam", country: "Netherlands", city: "Amsterdam", latitude: 52.4, longitude: 4.9, rating: 5 },
+  { id: "19", name: "Granada", country: "Spain", city: "Granada", latitude: 37.2, longitude: -3.6, rating: 4 },
 ];
 
 const s = vi.hoisted(() => ({
   geo: [] as Array<Record<string, unknown>>,
-  term: "",
+  // What the city table answers for a name of its own, when a test sets one.
+  geoFor: {} as Record<string, Array<Record<string, unknown>>>,
   listError: null as unknown,
   geocoder: [] as Array<Record<string, unknown>>,
   geocoderCalls: 0,
 }));
 
+// The curated query as the real one reads it: each "column.ilike.%term%" in its or() is a column holding the term.
+const holds = (place: (typeof PLACES)[number], or: string) =>
+  or.split(",").some((condition) => {
+    const [, column, term] = condition.match(/^(\w+)\.ilike\.%(.*)%$/) ?? [];
+    return column !== undefined && String(place[column as keyof typeof place] ?? "").toLowerCase().includes(term.toLowerCase());
+  });
+
 const client = fakeSupabase((q: FakeQuery) => {
-  if (q.table === "search_geo_cities") return { data: s.geo, error: null };
+  if (q.table === "search_geo_cities") {
+    const { q: name, lim } = q.value as { q: string; lim: number };
+    return { data: (s.geoFor[name] ?? s.geo).slice(0, lim), error: null };
+  }
   if (q.table !== "destinations") return { data: null, error: null };
   if (q.limitTo === undefined) return { data: s.listError ? null : PLACES, error: s.listError };
-  const term = s.term.toLowerCase();
-  return { data: PLACES.filter((p) => p.name.toLowerCase().includes(term) || p.country.toLowerCase().includes(term)), error: null };
+  return { data: PLACES.filter((p) => holds(p, q.or ?? "")), error: null };
 });
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => client.client }));
 
 const { POST } = await import("./route");
 
 const search = async (input: string) => {
-  s.term = input;
   const res = await POST(
     new NextRequest("https://monkeytravel.app/api/destinations/search", {
       method: "POST",
@@ -55,6 +76,7 @@ const GEO_PARMA = { id: 78, name: "Parma", country_code: "IT", latitude: 44.8, l
 
 beforeEach(() => {
   s.geo = [];
+  s.geoFor = {};
   s.listError = null;
   s.geocoder = [];
   s.geocoderCalls = 0;
@@ -181,6 +203,239 @@ describe("a place found only by another of its names", () => {
   it("reads the plain-letters name too: \"lodz\" is Łódź's own name", async () => {
     s.geo = [city(51, "Łódź", "PL", 672185, "Lodz"), city(52, "Zgierz", "PL", 56000)];
     expect((await search("lodz")).found).toEqual(["Łódź, Poland"]);
+  });
+});
+
+// People type a place in their own language: "Florencia" is Spanish for Florence, "Mosca" Italian for Moscow, and the
+// alias list names the place meant. The first row went to a town of that very name instead (Florencia in Colombia),
+// and Enter takes the first row.
+describe("a name the alias list knows", () => {
+  const city = (id: number, name: string, country_code: string, population: number) => ({ id, name, country_code, latitude: 0, longitude: 0, population });
+  const looked = () => client.log.filter((q) => q.table === "search_geo_cities").map((q) => (q.value as { q: string }).q);
+
+  it("puts the place it names first, ahead of a city of some size with the very name typed", async () => {
+    s.geo = [city(61, "Florencia", "CO", 168346)];
+    expect((await search("Florencia")).found).toEqual(["Florence, Italy", "Florencia, Colombia"]);
+    expect(looked()).toEqual(["florencia"]);
+  });
+
+  it("puts the place it names first when the city table found it by another of its names", async () => {
+    s.geo = [city(62, "Génova", "CO", 8000), city(63, "Genoa", "IT", 580223)];
+    expect((await search("Genova")).found).toEqual(["Genoa, Italy", "Génova, Colombia"]);
+  });
+
+  it("reads the name with or without its accents", async () => {
+    s.geo = [city(64, "Pekin", "US", 32000)];
+    expect((await search("Pekin")).found).toEqual(["Beijing, China", "Pekin, United States"]);
+    expect((await search("Pekín")).found).toEqual(["Beijing, China", "Pekin, United States"]);
+    s.geo = [city(65, "Napoles", "PH", 3000)];
+    expect((await search("napoles")).found).toEqual(["Naples, Italy", "Napoles, Philippines"]);
+    // Moscú, typed plain: nothing curated, nothing found by the letters, so only the place it names answers.
+    s.geo = [];
+    s.geoFor.moscow = [city(67, "Moscow", "RU", 10381222)];
+    expect((await search("Moscu")).found).toEqual(["Moscow, Russia"]);
+  });
+
+  it("looks up a place it names that neither search found, by that place's own name, and reads no whole list", async () => {
+    s.geo = [city(66, "Moscardó", "ES", 26000)];
+    s.geoFor.moscow = [city(67, "Moscow", "RU", 10381222), city(68, "Moscow", "US", 25000)];
+    expect((await search("Mosca")).found).toEqual(["Moscow, Russia", "Moscardó, Spain"]);
+    expect(looked()).toEqual(["mosca", "moscow"]);
+    expect(client.log.filter((q) => q.table === "destinations" && q.limitTo === undefined)).toEqual([]);
+  });
+
+  it("leaves out a curated place that only holds the letters of one it names: France isn't Venice", async () => {
+    s.geo = [city(69, "Franceville", "GA", 110568)];
+    s.geoFor.nice = [city(11, "Nice", "FR", 342669), city(70, "Niceville", "US", 15000)];
+    s.geoFor.lyon = [city(71, "Lyon", "FR", 522969)];
+    expect((await search("France")).found).toEqual(["Paris, France", "Nice, France", "Lyon, France", "Franceville, GA"]);
+    expect(looked()).toEqual(["france", "nice", "lyon"]);
+  });
+
+  it("looks up no country it names, and nothing when the rest was found, and keeps that country's curated places", async () => {
+    expect((await search("UK")).found).toEqual(["London, United Kingdom", "Edinburgh, United Kingdom"]);
+    expect(looked()).toEqual(["uk"]);
+  });
+
+  it("orders the places it names as it names them", async () => {
+    expect((await search("Italy")).found).toEqual(["Florence, Italy", "Venice, Italy"]);
+    expect(looked()).toEqual(["italy", "rome", "milan"]);
+  });
+
+  it("takes a city whose name goes on (Washington, D.C.), not one that only starts with the letters (Niceville)", async () => {
+    // Nothing says which country, so the biggest goes, not a smaller town named just that.
+    s.geoFor.washington = [city(81, "Washington, D.C.", "US", 689545), city(82, "Washington", "GB", 67085)];
+    expect((await search("DC")).found).toEqual(["Washington, D.C., United States"]);
+    s.geoFor.nice = [city(70, "Niceville", "US", 15000)];
+    s.geoFor.lyon = [city(71, "Lyon", "FR", 522969)];
+    expect((await search("France")).found).toEqual(["Paris, France", "Lyon, France"]);
+  });
+
+  it("lists a city once when two of the names it gives find it", async () => {
+    s.geoFor["new york city"] = [city(25, "New York City", "US", 8804190)];
+    s.geoFor["new york"] = [city(25, "New York City", "US", 8804190)];
+    expect((await search("NY")).found).toEqual(["New York City, United States"]);
+  });
+
+  it("answers no more places than were asked for", async () => {
+    s.geo = Array.from({ length: 8 }, (_, i) => city(90 + i, `Franceville ${i + 1}`, "GA", 1000));
+    s.geoFor.nice = [city(11, "Nice", "FR", 342669)];
+    s.geoFor.lyon = [city(71, "Lyon", "FR", 522969)];
+    const { found } = await search("France");
+    expect(found).toHaveLength(8);
+    expect(found.slice(0, 3)).toEqual(["Paris, France", "Nice, France", "Lyon, France"]);
+  });
+});
+
+// The site speaks Spanish, Italian and Portuguese, and the curated list keeps countries in English: "Alemania" found
+// nothing, "Tailandia" a town in Brazil, "Grecia" a town in Costa Rica. A country's name in any of those languages
+// finds what its English name finds.
+describe("a country named in one of the site's languages", () => {
+  const city = (id: number, name: string, country_code: string, population: number) => ({ id, name, country_code, latitude: 0, longitude: 0, population });
+
+  it("finds the country's curated places, ahead of a town with that name", async () => {
+    s.geo = [city(101, "Alemania", "PH", 9000)];
+    expect((await search("Alemania")).found).toEqual(["Berlin, Germany", "Hamburg, Germany", "Alemania, Philippines"]);
+    s.geo = [];
+    expect((await search("Alemanha")).found).toEqual(["Berlin, Germany", "Hamburg, Germany"]);
+    expect((await search("Germania")).found).toEqual(["Berlin, Germany", "Hamburg, Germany"]);
+    expect((await search("Reino Unido")).found).toEqual(["London, United Kingdom", "Edinburgh, United Kingdom"]);
+  });
+
+  it("finds what the country's English name finds when the alias list names its places", async () => {
+    s.geoFor["chiang mai"] = [city(102, "Chiang Mai", "TH", 200952)];
+    const thailand = ["Bangkok, Thailand", "Phuket, Thailand", "Chiang Mai, Thailand"];
+    expect((await search("Thailand")).found).toEqual(thailand);
+    s.geo = [GEO_TAILANDIA];
+    expect((await search("Tailandia")).found).toEqual([...thailand, "Tailândia, Brazil"]);
+    expect((await search("Tailândia")).found).toEqual([...thailand, "Tailândia, Brazil"]);
+  });
+
+  it("puts the country's places ahead of a city of some size named like it, in English too", async () => {
+    s.geo = [city(103, "Greece", "US", 96095)];
+    expect((await search("Greece")).found).toEqual(["Athens, Greece", "Greece, United States"]);
+    s.geo = [city(104, "Grecia", "CR", 15000)];
+    expect((await search("Grecia")).found).toEqual(["Athens, Greece", "Grecia, Costa Rica"]);
+  });
+
+  it("puts the places an alias names ahead of the rest of the country it names", async () => {
+    // "usa" names the United States first, then New York City and Los Angeles.
+    s.geoFor["new york city"] = [city(25, "New York City", "US", 8804190)];
+    expect((await search("USA")).found).toEqual(["New York City, United States", "Los Angeles, United States", "Honolulu, United States"]);
+  });
+
+  it("gives Scotland its own places, not the United Kingdom's first", async () => {
+    s.geoFor.glasgow = [city(105, "Glasgow", "GB", 591620)];
+    expect((await search("Scotland")).found).toEqual(["Edinburgh, United Kingdom", "Glasgow, United Kingdom"]);
+    expect((await search("Escocia")).found).toEqual(["Edinburgh, United Kingdom", "Glasgow, United Kingdom"]);
+  });
+
+  it("finds a country written the way people write it, beyond the region names", async () => {
+    expect((await search("Holanda")).found).toEqual(["Amsterdam, Netherlands"]);
+    expect((await search("Olanda")).found).toEqual(["Amsterdam, Netherlands"]);
+    const unitedStates = ["Honolulu, United States", "Los Angeles, United States"];
+    expect((await search("Estados Unidos")).found).toEqual(unitedStates);
+    for (const name of ["EEUU", "EE.UU.", "EE. UU.", "EUA"]) expect((await search(name)).found).toEqual(unitedStates);
+  });
+
+  it("leaves a name that isn't a country as it was", async () => {
+    expect((await search("Bangko")).found).toEqual(["Bangkok, Thailand"]);
+  });
+});
+
+// Typed in the planner in another language and found nothing at all.
+describe("a city named in another language the city table doesn't know", () => {
+  const city = (id: number, name: string, country_code: string, population: number) => ({ id, name, country_code, latitude: 0, longitude: 0, population });
+
+  it("finds the city", async () => {
+    s.geoFor["new york city"] = [city(25, "New York City", "US", 8804190)];
+    for (const name of ["Nueva York", "Nova York", "Nova Iorque", "Nuova York"]) {
+      expect((await search(name)).found).toEqual(["New York City, United States"]);
+    }
+    s.geo = [city(106, "Ginebra", "CO", 20000)];
+    s.geoFor.geneva = [city(107, "Geneva", "CH", 183981)];
+    expect((await search("Ginebra")).found).toEqual(["Geneva, Switzerland", "Ginebra, Colombia"]);
+  });
+});
+
+// A country the curated list has no place in offered whatever holds its letters: "Cyprus" a village whose other names
+// hold the word, "Malta" a town in Brazil, "Jamaica" a district of New York, "Chipre" nothing. Enter takes the first row.
+describe("a country with no curated place", () => {
+  const city = (id: number, name: string, country_code: string, population: number) => ({ id, name, country_code, latitude: 0, longitude: 0, population });
+  const KITI = city(201, "Kíti", "CY", 3000);
+  const cyprus = ["Paphos, Cyprus", "Limassol, Cyprus", "Larnaca, Cyprus"];
+  const cyprusCities = () => {
+    s.geoFor.paphos = [city(202, "Paphos", "CY", 35961)];
+    s.geoFor.limassol = [city(203, "Limassol", "CY", 154000)];
+    s.geoFor.larnaca = [city(204, "Larnaca", "CY", 72000)];
+  };
+
+  it("finds the places a trip there is planned for, in any of the site's languages, not a village found by another name", async () => {
+    cyprusCities();
+    s.geo = [KITI];
+    expect((await search("Cyprus")).found).toEqual(cyprus);
+    s.geo = [];
+    for (const name of ["Chipre", "Cipro", "Chypre", "Zypern"]) expect((await search(name)).found).toEqual(cyprus);
+  });
+
+  it("keeps what the city table found when none of the places named is found", async () => {
+    s.geo = [KITI];
+    expect((await search("Cyprus")).found).toEqual(["Kíti, Cyprus"]);
+  });
+
+  it("puts the places ahead of a town that has the country's name, and leaves out one found by another name", async () => {
+    s.geo = [city(211, "Malta", "BR", 5000), city(212, "Meikle Earnock", "GB", 9000)];
+    s.geoFor.valletta = [city(213, "Valletta", "MT", 6794)];
+    s.geoFor.sliema = [city(214, "Sliema", "MT", 16000)];
+    expect((await search("Malta")).found).toEqual(["Valletta, Malta", "Sliema, Malta", "Malta, Brazil"]);
+  });
+
+  it("looks each place up in that country, past a bigger namesake elsewhere", async () => {
+    s.geoFor["montego bay"] = [city(221, "Montego Bay", "JM", 110000)];
+    s.geoFor.negril = [city(222, "Negril", "JM", 6000)];
+    s.geoFor["ocho rios"] = [city(223, "Ocho Rios", "JM", 16000)];
+    s.geoFor.kingston = [
+      city(224, "Kingston upon Hull", "GB", 314018),
+      city(225, "Kingston", "CA", 132485),
+      city(226, "Kingston", "US", 23000),
+      city(227, "Kingston", "AU", 15000),
+      city(228, "Kingston", "JM", 937700),
+    ];
+    expect((await search("Jamaica")).found).toEqual(["Montego Bay, Jamaica", "Negril, Jamaica", "Ocho Rios, Jamaica", "Kingston, Jamaica"]);
+  });
+
+  it("takes the city named just that in the country, ahead of a bigger one whose name goes on", async () => {
+    s.geoFor["punta cana"] = [city(231, "Punta Cana", "DO", 43000)];
+    s.geoFor["santo domingo"] = [city(232, "Santo Domingo Este", "DO", 948885), city(233, "Santo Domingo", "DO", 2201941)];
+    s.geoFor["puerto plata"] = [city(234, "Puerto Plata", "DO", 146000)];
+    const dominicanRepublic = ["Punta Cana, Dominican Republic", "Santo Domingo, Dominican Republic", "Puerto Plata, Dominican Republic"];
+    expect((await search("Dominican Republic")).found).toEqual(dominicanRepublic);
+    expect((await search("República Dominicana")).found).toEqual(dominicanRepublic);
+  });
+
+  it("takes no place of that name in another country, curated or found by the letters", async () => {
+    s.geoFor.granada = [city(241, "Granada", "ES", 232208), city(242, "Granada", "NI", 89409)];
+    s.geoFor.leon = [city(243, "León", "MX", 1238962), city(244, "León", "NI", 144538)];
+    s.geoFor.managua = [city(245, "Managua", "NI", 973087)];
+    expect((await search("Nicaragua")).found).toEqual(["Granada, Nicaragua", "León, Nicaragua", "Managua, Nicaragua"]);
+    s.geo = [city(246, "San Salvador", "AR", 60000)];
+    s.geoFor["san salvador"] = [city(247, "San Salvador", "SV", 525990)];
+    s.geoFor["santa ana"] = [city(248, "Santa Ana", "US", 334217), city(249, "Santa Ana", "SV", 176661)];
+    expect((await search("El Salvador")).found).toEqual(["San Salvador, El Salvador", "Santa Ana, El Salvador"]);
+  });
+
+  it("keeps a city of some size that has the country's name right after the place it names", async () => {
+    s.geo = [city(251, "Armenia", "CO", 315328), city(252, "Armenia", "SV", 25000)];
+    s.geoFor.yerevan = [city(253, "Yerevan", "AM", 1093485)];
+    expect((await search("Armenia")).found).toEqual(["Yerevan, Armenia", "Armenia, Colombia", "Armenia, El Salvador"]);
+  });
+
+  it("reads the country's short name too", async () => {
+    s.geoFor.sarajevo = [city(261, "Sarajevo", "BA", 696731)];
+    s.geoFor.mostar = [city(262, "Mostar", "BA", 104518)];
+    s.geoFor["banja luka"] = [city(263, "Banja Luka", "BA", 221106)];
+    const bosnia = ["Sarajevo, Bosnia and Herzegovina", "Mostar, Bosnia and Herzegovina", "Banja Luka, Bosnia and Herzegovina"];
+    for (const name of ["Bosnia", "Bosnia and Herzegovina", "Bosnia y Herzegovina"]) expect((await search(name)).found).toEqual(bosnia);
   });
 });
 

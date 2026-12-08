@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Roteiro Japão com IA: planeje sua viagem grátis",
+    "description": "Planeje o Japão com IA: um roteiro por Tóquio, Kyoto e Osaka com o trem entre as cidades, e atrações conferidas para os dias em que fecham. Grátis, em um minuto."
+  },
+  "breadcrumbs": {
+    "home": "Início",
+    "japanTripPlanner": "Roteiro Japão"
+  },
+  "hero": {
+    "badge": "Feito para o Japão — 100% Grátis",
+    "title": "O Roteiro de Japão com IA, Grátis e Conferido para as Suas Datas",
+    "subtitle": "Escolha as datas. Em um minuto você tem o Japão dia a dia: um roteiro por Tóquio, Kyoto e Osaka ou para onde você for, o trem entre as cidades e as atrações conferidas para os dias em que fecham.",
+    "cta": "Planejar Minha Viagem ao Japão — Grátis",
+    "secondaryCta": "Veja Como Funciona",
+    "trustSignals": {
+      "free": "Grátis para sempre",
+      "noCard": "Sem cartão de crédito",
+      "instant": "Resultados na hora"
+    }
+  },
+  "whatIs": {
+    "heading": "Como montar um roteiro pelo Japão?",
+    "definition": "Montar um roteiro pelo Japão é transformar as suas datas em dias que funcionam: quais cidades, em que ordem, quanto tempo levam os trens e o que ver quando está mesmo aberto.",
+    "distinguish": "A pegadinha do Japão é o calendário. Muitos museus e jardins fecham às segundas, abrem quando a segunda é feriado nacional e fecham no dia seguinte, e perto do Ano-Novo muita coisa fecha por vários dias. Um plano que não sabe disso leva você a um portão fechado.",
+    "product": "O planejador abre com o Japão já escolhido como destino. A partir de 5 dias ele sugere um roteiro pelas bases que a maioria dos viajantes usa, como Tóquio, Kyoto e Osaka, com o trem entre cada cidade. Para as atrações mais planejadas de Tóquio, Kyoto, Osaka e Nara, guardamos os dias de fechamento das páginas oficiais, segundas de feriado e Ano-Novo incluídos, e o plano move o que pode para um dia em que estão abertas.",
+    "example": "O Museu Nacional de Tóquio numa segunda é um portão fechado. Numa segunda de feriado ele abre, e a terça seguinte não.",
+    "honest": "É IA. Confira cada parada, reserve o que esgota (o Museu Ghibli, o teamLab) e confirme os horários antes de ir."
+  },
+  "features": {
+    "title": "Tudo que uma Viagem ao Japão Precisa, Planejado em um Minuto",
+    "subtitle": "Escolha as datas e depois mude o que não combinar com você. Sem custo e sem cadastro para ver o plano.",
+    "items": {
+      "route": {
+        "title": "Um Roteiro pelo Japão",
+        "description": "A partir de 5 dias o planejador sugere um roteiro pelas cidades que a maioria dos viajantes usa, como Tóquio, Kyoto e Osaka, com o trem entre cada uma e quanto tempo leva."
+      },
+      "closedDays": {
+        "title": "Dias Fechados, Conferidos para as Suas Datas",
+        "description": "Fechamentos de segunda, o dia depois de uma segunda de feriado, a pausa do Ano-Novo: as atrações mais planejadas são conferidas nas páginas oficiais para as suas datas."
+      },
+      "newYear": {
+        "title": "Planejado em Torno do Ano-Novo",
+        "description": "Perto do Ano-Novo muitas atrações fecham por vários dias, cada uma nas suas datas (os Jardins Orientais do Palácio Imperial, o Shinjuku Gyoen e o Palácio Imperial de Kyoto, entre elas). Uma viagem de inverno é planejada em torno disso."
+      },
+      "transit": {
+        "title": "De Metrô e Trem",
+        "description": "Na viagem salva, o caminho entre as paradas em Tóquio, Kyoto, Osaka e nas outras grandes cidades do Japão é a pé nos trechos curtos e de transporte público nos mais longos."
+      },
+      "food": {
+        "title": "Onde Comer, Perto de Cada Dia",
+        "description": "Almoço e jantar perto de onde cada dia vai, no seu orçamento, e halal, vegetariano ou outras dietas se você disser."
+      },
+      "changeByChat": {
+        "title": "Mude Tudo Conversando",
+        "description": "Peça um passeio de um dia a Nara, menos templos, um ritmo mais calmo ou mais comida, e o assistente muda os dias para você."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Planeje o Japão em 3 Passos Simples",
+    "steps": {
+      "step1": {
+        "title": "Escolha as Datas",
+        "description": "O planejador abre com o Japão já escolhido como destino. Escolha as datas: a partir de 5 dias ele sugere um roteiro por várias cidades, que você pode aceitar ou mudar. No passo seguinte, adicione o que você não pode perder."
+      },
+      "step2": {
+        "title": "O Japão, Dia a Dia",
+        "description": "Em um minuto você vê todos os dias: lugares reais com o tempo entre eles, o trem entre as cidades, onde comer e as atrações conferidas para os dias em que fecham."
+      },
+      "step3": {
+        "title": "Deixe com a Sua Cara",
+        "description": "Troque o que não combinar, peça mudanças ao assistente e depois salve a viagem ou compartilhe com quem vai junto."
+      }
+    }
+  },
+  "comparison": {
+    "title": "Por Que a MonkeyTravel vs. Planejar Sozinho?",
+    "subtitle": "O Japão recompensa quem planeja e castiga quem improvisa. Deixe o calendário ser conferido por você.",
+    "otherHeader": "Planejar sozinho",
+    "items": {
+      "closedDays": {
+        "label": "Dias fechados",
+        "monkey": "Conferidos nas páginas oficiais para as suas datas",
+        "manual": "Dar com o portão fechado numa segunda"
+      },
+      "holidays": {
+        "label": "Feriados",
+        "monkey": "Segundas de feriado e Ano-Novo já considerados",
+        "manual": "O calendário de cada museu, um por um"
+      },
+      "route": {
+        "label": "O roteiro",
+        "monkey": "Sugerido a partir de 5 dias, com os trens entre as cidades",
+        "manual": "Decidir a ordem das cidades"
+      },
+      "food": {
+        "label": "Onde comer",
+        "monkey": "Perto de cada dia, no seu orçamento",
+        "manual": "Pesquisar depois de um dia longo"
+      },
+      "changes": {
+        "label": "Mudanças",
+        "monkey": "Peça numa frase",
+        "manual": "Refazer o plano inteiro"
+      }
+    }
+  },
+  "faq": {
+    "title": "Perguntas Frequentes",
+    "items": {
+      "isFree": {
+        "question": "O roteiro de Japão da MonkeyTravel é grátis?",
+        "answer": "Sim. Planejar, mudar e compartilhar a sua viagem ao Japão não custa nada, e não precisa de cartão de crédito."
+      },
+      "booking": {
+        "question": "Ele reserva trens, hotéis ou ingressos?",
+        "answer": "Não. A MonkeyTravel planeja os seus dias e quem reserva é você. As paradas que pedem ingresso antecipado vêm marcadas e cada parada tem um link para pesquisá-la: reserve o que esgota, como o Museu Ghibli, assim que tiver as datas."
+      },
+      "route": {
+        "question": "Quantos dias preciso para um roteiro por várias cidades?",
+        "answer": "A partir de 5 dias o planejador sugere um roteiro; com menos, ele planeja um só lugar. Uma viagem por vários destinos pode ter até 21 dias, e uma num só destino até 14."
+      },
+      "closedDays": {
+        "question": "Como ele sabe o que está fechado?",
+        "answer": "Para as atrações mais planejadas de Tóquio, Kyoto, Osaka e Nara, guardamos os dias de fechamento das páginas oficiais, segundas de feriado e fechamentos de Ano-Novo incluídos, e para as demais o plano pergunta para as suas datas. Os horários mudam: confirme antes de ir."
+      },
+      "dayTrips": {
+        "question": "Ele planeja passeios de um dia, como Nara ou Nikko?",
+        "answer": "Sim. Coloque como algo que você não pode perder ou peça um passeio ao assistente, e esse dia ganha a ida e a volta."
+      },
+      "destinations": {
+        "question": "Quais lugares do Japão ele planeja?",
+        "answer": "Qualquer um: Tóquio, Kyoto, Osaka, Hiroshima, Hokkaido, Okinawa ou uma cidade fora do roteiro de sempre."
+      }
+    }
+  },
+  "cta": {
+    "title": "Pronto para Planejar o Japão?",
+    "subtitle": "Um roteiro, os trens e os dias fechados, planejados em um minuto. Grátis, sem compromisso.",
+    "button": "Planejar Minha Viagem ao Japão — Grátis"
+  }
+}

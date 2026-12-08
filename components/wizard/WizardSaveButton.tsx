@@ -27,13 +27,14 @@ const PLACEMENT = {
  * coral with a white label, as Continue and Generate are. With auto-save on it follows that save:
  * View trip once the trip is stored, Saving while it is, Retry when it
  * failed. Otherwise (auto-save off, or nothing stored yet, as for a signed-out
- * planner) it is the manual Save.
+ * planner) it is the manual Save, or, given onEmail, "Email me this plan" in its place.
  */
 export default function WizardSaveButton({
   placement,
   autoSave,
   onSave,
   saving,
+  onEmail,
 }: {
   placement: keyof typeof PLACEMENT;
   /** The auto-save arm's state; null when that arm is off. */
@@ -41,6 +42,8 @@ export default function WizardSaveButton({
   onSave: () => void;
   /** The manual save is under way. */
   saving: boolean;
+  /** The plan-email draw's email arm, for a signed-out planner's kept plan: the button asks for the plan by email. */
+  onEmail?: () => void;
 }) {
   const t = useTranslations("trips");
   const { shape, icon, savedHover, saveHover } = PLACEMENT[placement];
@@ -78,6 +81,20 @@ export default function WizardSaveButton({
         className={cn(shape, "bg-rose-500 text-white hover:bg-rose-600 transition-colors")}
       >
         {t("result.retrySave")}
+      </button>
+    );
+  }
+  if (onEmail) {
+    return (
+      <button
+        type="button"
+        onClick={() => onEmail()}
+        className={cn(shape, "bg-[var(--primary)] text-white", saveHover, "transition-colors shadow-lg shadow-[var(--primary)]/25")}
+      >
+        <svg className={icon} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        {t("wizard.kept.emailMain")}
       </button>
     );
   }

@@ -4,7 +4,7 @@ slug: "where-to-go-in-june"
 description: "Giugno è il cardine dell'anno di viaggio: il Midsommar svedese il 25 giugno, Sant'Antonio a Lisbona il 12, l'Inti Raymi a Cusco il 24, Glastonbury di ritorno dopo l'anno di pausa e le stagioni secche da Bali al Serengeti. È anche due mesi in uno: prezzi di mezza stagione fino a metà mese, poi i dieci giorni più affollati dell'inizio dell'estate. Dodici mete con costi reali e compromessi onesti."
 author: "Emanuela P."
 publishedAt: "2026-10-02"
-updatedAt: "2026-10-02"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["stagionale", "guida mensile ai viaggi", "viaggi estivi", "migliori destinazioni"]
 image: "/images/blog/where-to-go-in-june.jpg"
@@ -28,7 +28,7 @@ Il problema è il calendario. La prima metà di giugno è ancora mezza stagione 
 | Meta | Perché a giugno | Budget giornaliero (fascia media, a persona) | Affollamento |
 |---|---|---|---|
 | Stoccolma e l'arcipelago | Vigilia del Midsommar, 25 giugno | $140–210 | Alto (weekend del Midsommar) |
-| Lisbona e Porto | Sant'Antonio, San Giovanni | $80–130 | Alto (notti di festa) |
+| Lisbona e Porto | Sant'Antonio, San Giovanni | $100–160 | Alto (notti di festa) |
 | Cusco e Machu Picchu | Inti Raymi, 24 giugno | $80–130 | Molto alto (settimana dell'Inti Raymi) |
 | Isole greche e Peloponneso | Mare caldo, prima della folla di agosto | $90–160 | Medio–alto |
 | Bali, Indonesia | Stagione secca, prima del picco di luglio | $40–70 | Medio–alto |
@@ -39,6 +39,10 @@ Il problema è il calendario. La prima metà di giugno è ancora mezza stagione 
 | Montreal, Canada | Festival jazz dal 25 giugno | $120–180 | Alto (settimane del festival) |
 | Ladakh, India | Asciutto mentre arriva il monsone | $45–80 | Medio |
 | Kruger, Sudafrica | Safari in stagione secca | $100–160 | Basso–medio (fino al 25 giugno) |
+
+### Le mete più economiche di giugno 2027
+
+Con un budget di fascia media, quattro delle dodici mete costano meno a persona al giorno: Bali ($40–70), il Ladakh ($45–80, anche se l'altitudine ti obbliga a due giorni di riposo a Leh), Cusco e Machu Picchu ($80–130, treno e biglietto per Machu Picchu esclusi, con i prezzi più alti nella settimana dell'Inti Raymi) e Hokkaido ($80–130; prenota presto per la settimana dello Yosakoi a Sapporo, dal 9 al 13 giugno). Il volo è l'altra metà del conto: confronta le tariffe dal tuo aeroporto prima di scegliere.
 
 ## 1. Stoccolma e l'arcipelago — Midsommar, 25 giugno
 
@@ -51,7 +55,7 @@ Il Midsommar è la vera festa nazionale svedese, e la sua vigilia cade sempre il
 
 In Portogallo giugno appartiene ai santi popolari. La grande notte di Lisbona è la vigilia di Sant'Antonio: il 12 giugno le [marchas populares sfilano lungo l'Avenida da Liberdade](https://www.timeout.com/lisbon/nightlife/your-survival-guide-for-the-popular-saints-festivals-in-lisbon), Alfama e Mouraria diventano un'unica lunga festa di strada tra sardine alla griglia e musica *pimba*, e il 13 giugno è festa cittadina; nel 2027 la grande notte cade di sabato. Porto risponde la notte del 23 giugno con San Giovanni: [martelli di plastica, porri e basilico, e fuochi d'artificio sulla Ribeira a mezzanotte](https://visitporto.travel/en-GB/poi/660590da43ba490001ad5645). Puoi sceglierne solo una? Leggi [Lisbona o Porto](/blog/lisbon-vs-porto).
 
-**Costi reali:** $80–130 al giorno — il centro di Lisbona rincara parecchio intorno al 12; Porto resta più economica.
+**Costi reali:** $100–160 al giorno — il centro di Lisbona rincara parecchio intorno al 12; Porto resta più economica.
 **Il compromesso:** le notti di festa sono rumorose, affollate e durano fino all'alba; una camera ad Alfama il 12 giugno significa dormire dentro la festa. L'Atlantico resta freddo, sui 17–18 °C anche a fine giugno.
 
 ## 3. Cusco e Machu Picchu — Inti Raymi e la stagione secca
@@ -94,7 +98,7 @@ Giugno è il momento in cui le mandrie della Grande Migrazione di solito entrano
 L'Inghilterra tiene per giugno i suoi grandi appuntamenti, e il 2027 li accumula: il [Royal Ascot da martedì 15 a sabato 19 giugno](https://www.ascot.com/royal-ascot), [Glastonbury dal 23 al 27 giugno](https://www.glastonburyfestivals.co.uk/news/glastonbury-2027-ticket-information-confirmed/) dopo l'anno di pausa del 2026, e [Wimbledon dal 28 giugno](https://www.wimbledon.com/en_GB/the_championships/dates), presentato come i 150 anni dei Championships. Nel mezzo, Londra ha le sue serate più lunghe — il sole tramonta dopo le 21 — e i parchi al loro meglio.
 
 **Costi reali:** $170–260 al giorno — i prezzi normali di Londra, più i rincari delle settimane di Ascot e Wimbledon.
-**Il compromesso:** la parte difficile sono i biglietti. La vendita generale di Glastonbury è il 4 ottobre 2026, solo per chi si è registrato prima (£408 commissione di prenotazione inclusa); il sorteggio pubblico di Wimbledon per il 2027 è già chiuso, il che lascia la Queue, la coda del giorno. Ascot è il più facile, codice di abbigliamento permettendo. Pianifica su Londra e considera gli eventi degli extra.
+**Il compromesso:** la parte difficile sono i biglietti. Glastonbury ha fatto il tutto esaurito in meno di un'ora alla vendita generale del 4 ottobre 2026 (£408 commissione di prenotazione inclusa); i biglietti restituiti tornano in vendita nella primavera 2027, solo per chi si è registrato prima. Anche il sorteggio pubblico di Wimbledon per il 2027 è chiuso, il che lascia la Queue, la coda del giorno. Ascot è il più facile, codice di abbigliamento permettendo. Pianifica su Londra e considera gli eventi degli extra.
 
 ## 9. Hokkaido — Il Giappone senza stagione delle piogge
 

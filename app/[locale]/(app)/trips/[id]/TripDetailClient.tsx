@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { CrewShareNudge, CrewVotesSummary, useCrewVotes, useSendAskDismissed } from "@/components/trip/CrewVotes";
 import { leadsWithSendAsk } from "@/lib/trips/crew-share";
-import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType } from "@/types";
+import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType, GettingAround } from "@/types";
 import { ROLE_PERMISSIONS } from "@/types";
 import { getTripDestination, placeOfDay } from "@/lib/trips/destination";
+import { transitDaysOf, wayShown } from "@/lib/trip/transit-cities";
+import { GettingAroundToggle } from "@/components/trip/GettingAroundToggle";
 import { shownTripStatus } from "@/lib/trips/status";
 import { localTodayISO, toLocalISODate } from "@/lib/utils/date-local";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
@@ -40,6 +42,9 @@ import { dayTimeline } from "@/lib/proposals/timeline";
 import DestinationHero from "@/components/DestinationHero";
 import ShareButton from "@/components/trip/ShareButton";
 import { BookingPanel, EnhancedBookingPanel, PostConfirmationBanner } from "@/components/booking";
+import TripBookingCards from "@/components/booking/TripBookingCards";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import { hasBookingCards, type NearAirport } from "@/lib/booking/trip-cards";
 import { useFlag } from "@/lib/posthog/hooks";
 import { FLAG_ENHANCED_BOOKING } from "@/lib/posthog/flags";
 import TripEditControls from "@/components/trip/TripEditControls";
@@ -51,8 +56,7 @@ import RegenerateDayDialog, { type DayRegenerationPrompt } from "@/components/tr
 // Affiliate booking surfaces stay hidden behind a default-off env gate; they
 // are not the current focus. NEXT_PUBLIC_BOOKINGS_ENABLED=true shows them.
 const BOOKINGS_ENABLED = process.env.NEXT_PUBLIC_BOOKINGS_ENABLED === "true";
-import {
-} from "@/lib/posthog/events";
+import { captureGettingAroundSet } from "@/lib/posthog/events";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
 import MobileBottomNav from "@/components/ui/MobileBottomNav";
 import DaySlider from "@/components/ui/DaySlider";
@@ -197,6 +201,8 @@ interface TripDetailClientProps {
   assistantSeen?: boolean;
   /** Server-read: the map starts open. On a phone it starts closed, leaving the first screen to the plan. */
   mapOpenAtFirst?: boolean;
+  /** Server-found: the airports near the cities the trip flies to and home from (lib/booking/airports.ts). */
+  airports?: Record<string, NearAirport[]>;
 }
 
 export default function TripDetailClient({
@@ -211,6 +217,7 @@ export default function TripDetailClient({
   liveState,
   assistantSeen = false,
   mapOpenAtFirst = true,
+  airports,
 }: TripDetailClientProps) {
   const t = useTranslations('trips');
   // A live trip opens on Today, for the owner too.
@@ -852,6 +859,36 @@ export default function TripDetailClient({
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // Cached results from trip_meta are used if available and hash matches
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const [gettingAround, setGettingAround] = useState<GettingAround | undefined>(trip.meta?.getting_around);
+  const [savingGettingAround, setSavingGettingAround] = useState(false);
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
+  const shownWay = wayShown(displayItinerary, transitDays);
+  // Saved first, then drawn: the legs' cache is written after the change, so it lands beside the saved choice.
+  const chooseGettingAround = useCallback(
+    async (way: GettingAround) => {
+      setSavingGettingAround(true);
+      try {
+        const res = await fetch(`/api/trips/${trip.id}/getting-around`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ getting_around: way }),
+        });
+        if (!res.ok) throw new Error(`Getting around not saved (${res.status})`);
+        void captureGettingAroundSet({ trip_id: trip.id, way, was: shownWay ?? "mixed" });
+        setGettingAround(way);
+      } catch {
+        addToast(t("detail.gettingAround.saveFailed"), "error");
+      } finally {
+        setSavingGettingAround(false);
+      }
+    },
+    [trip.id, shownWay, addToast, t]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     // tripId turns on persisting the cache, which /travel-cache allows only
     // for the owner. Distances are computed locally either way; a
@@ -859,6 +896,7 @@ export default function TripDetailClient({
     tripId: isOwner ? trip.id : undefined,
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
 
@@ -930,6 +968,26 @@ export default function TripDetailClient({
           updating={isUpdatingStatus}
           onConfirm={() => handleStatusUpdate("confirmed")}
           onCancel={() => setConfirmCancelTrip(true)}
+        />
+      ),
+    });
+  }
+  // The flights, beds and rides between cities still to book, before the trip.
+  // A chip, not a block above the days: the cards are taller than a phone's screen.
+  if (BOOKING_CARDS_ON.trip && hasBookingCards(displayItinerary, destination, new Date().toISOString().slice(0, 10))) {
+    stripItems.push({
+      id: "travel",
+      label: t("bookingCards.chip"),
+      content: (
+        <TripBookingCards
+          days={displayItinerary}
+          destination={destination}
+          tripIntent={trip.meta?.trip_intent}
+          childrenAges={trip.meta?.children_ages}
+          surface="trip"
+          tripId={trip.id}
+          airports={airports}
+          className=""
         />
       ),
     });
@@ -1111,6 +1169,7 @@ export default function TripDetailClient({
               budget={trip.budget}
               cachedTravelDistances={trip.cachedTravelDistances}
               cachedTravelHash={trip.cachedTravelHash}
+              gettingAround={gettingAround}
             />
           </>
         ))}
@@ -1299,6 +1358,15 @@ export default function TripDetailClient({
         />
 
         <PlacesCheckedNote note={placesJustChecked ?? placesToEatNote(trip.meta)} className="mb-4" />
+
+        {isOwner && displayItinerary.length > 0 && (
+          <GettingAroundToggle
+            value={shownWay}
+            onChange={chooseGettingAround}
+            saving={savingGettingAround}
+            className="mb-4"
+          />
+        )}
 
         <TripDayList
           days={displayItinerary}

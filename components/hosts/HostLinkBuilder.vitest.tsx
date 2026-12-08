@@ -1,7 +1,12 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import en from "@/messages/en/hosts.json";
+
+// The pin search waits for the host to stop typing, on the real clock: on a busy machine that wait and the render
+// after it can outlast testing-library's one second, so each lookup here may take up to five. It still returns as
+// soon as what it looks for is there.
+configure({ asyncUtilTimeout: 5000 });
 import { HOST_TIPS_MAX, guestPath, readGuestLink } from "@/lib/hosts/guest-link";
 import { hostTag } from "@/lib/hosts/host-key";
 

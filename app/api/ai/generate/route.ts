@@ -34,6 +34,8 @@ import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/li
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
+import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
+import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
@@ -74,8 +76,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     const { supabase, user, isAnonymous, body, access, profilePreferences, userLanguage } = caller;
     console.log(`[AI Generate] User language: ${userLanguage} (anonymous=${isAnonymous})`);
 
-    // A place typed and not picked gets its point from the cities table.
-    const params = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
+    // A place typed and not picked gets its point from the name it is typed as.
+    const { params, point: placePoint } = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
 
     // "Try Different Version": the traveller gets a new plan, not the one on
     // screen (lib/ai/cache-policy).
@@ -327,10 +329,17 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       language: userLanguage,
       taken: placesToEat(itinerary.days),
     };
-    const [dinnersAsked, repeatsAsked, sightsAsked] = await Promise.all([
+    // A full day below its pace with three hours free gets a place near the stop before them (lib/ai/long-gaps.ts),
+    // asked with the others and put in once the day's dinner has its hour; found on the days with their dinners to come.
+    const gapsWanted = longGaps(itinerary.days, params.destination, params.pace, {
+      dinners: dinnersWanted,
+      early: eatsEarly(params),
+    });
+    const [dinnersAsked, repeatsAsked, sightsAsked, gapsAsked] = await Promise.all([
       askForDinners(dinnersWanted, mealOptions),
       askForReplacements(mealsWanted, mealOptions),
       askForSights(sightsWanted, { language: userLanguage, taken: sightNames(itinerary.days) }),
+      askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(itinerary.days) }),
     ]);
     const dinners = withDinners(itinerary.days, dinnersWanted, dinnersAsked.answer);
     itinerary = { ...itinerary, days: dinners.days };
@@ -341,6 +350,12 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // The plan's own last dinner of a day at the local hour (lib/ai/meal-hours.ts): 19:30 in Cádiz is 20:30.
     const atHour = atLocalDinnerHour(itinerary.days, eatsEarly(params));
     itinerary = { ...itinerary, days: atHour.days };
+    const gaps = withGapsFilled(itinerary.days, gapsWanted, gapsAsked.answer);
+    itinerary = { ...itinerary, days: gaps.days };
+    // A stop the plan put in for the sunset, at the sunset of its own day and pin (lib/ai/sun-stops.ts), once the
+    // day's other stops have their places.
+    const sunStops = atTheSunset(itinerary.days, params.destination);
+    itinerary = { ...itinerary, days: sunStops.days };
 
     // Assign activity images server-side (prevents a client race), cached
     // plans included: ZERO Google here. Every activity still gets an image — a
@@ -386,6 +401,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         user_id: user?.id ?? "anonymous",
         is_anonymous: isAnonymous,
         destination: params.destination,
+        // Where its place came from: picked, a route, or found by the name typed (lib/ai/generation-caller.ts).
+        place_point: placePoint,
         vibes: params.vibes,
         duration: totalDays,
         generated_days: generatedDays,
@@ -453,11 +470,16 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
           : {}),
         // Sights visited again on another day, and how many got another place.
         ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
+        // Full days below their pace with three hours free, and how many got a place.
+        ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
+        // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
+        ...sunStopsLog(sunStops),
         // Stops on a day they're shut before and after the closing step, as the stream logs them.
         ...(closing && closing.asked > 0
           ? {
               closing_days: {
                 asked: closing.asked,
+                ...(closing.holidays > 0 ? { holidays: closing.holidays } : {}),
                 known: closing.known,
                 shut_before: closing.shutBefore,
                 shut_listed: closing.shutListed,

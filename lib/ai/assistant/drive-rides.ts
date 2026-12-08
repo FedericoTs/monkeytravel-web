@@ -22,7 +22,7 @@ import type { DayEdit } from "./edit-validation";
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Going by car, said as the way they travel. */
-const CAR_WAY =
+export const CAR_WAY =
   /(?<![\p{L}])(?:by car|by road|road ?trip|rent(?:ing|ed)? (?:a )?car|hire (?:a )?car|rental car|(?:have|has|got|bring|bringing|take|taking) (?:a |our |my |the )?(?:own )?car|en (?:coche|carro|auto)|alquil\p{L}* (?:un )?(?:coche|carro|auto)|(?:tenemos|tengo|llevamos) (?:un |el )?(?:coche|carro|auto)|in (?:macchina|auto)|noleggi\p{L}* (?:un'?|l'|la )?(?:auto|macchina)|(?:abbiamo|ho) (?:la |l'|una |un'?)?(?:macchina|auto)|de carro|alug\p{L}* (?:um )?carro|carro alugado|(?:temos|tenho|levamos) (?:um |o )?carro)(?![\p{L}])/iu;
 /** Driving, which also names a drive as a thing to do ("a scenic drive"): it needs WHOLE_OR_INSTEAD with it. */
 const DRIVING =
@@ -39,7 +39,7 @@ const OTHER_WAYS =
 const SWAP =
   /(?<![\p{L}])(?:instead|rather than|replace|swap|change|en vez|en lugar|cambia\p{L}*|invece|al posto|sostitui\p{L}*|em vez|ao inv[eé]s|troca\p{L}*|substitu\p{L}*|muda\p{L}*)(?![\p{L}])/iu;
 /** No car, or no driving. */
-const NO_CAR =
+export const NO_CAR =
   /(?<![\p{L}])(?:no car|(?:don'?t|do not|won'?t) (?:have|rent|hire|want|need) (?:a )?car|without (?:a )?car|(?:can'?t|cannot|won'?t|don'?t|do not|not) (?:be )?driv\p{L}*|no driving|sin (?:coche|carro|auto)|no (?:tenemos|tengo|queremos) (?:coche|carro|auto)|no (?:conduc|manej)\p{L}*|senza (?:macchina|auto)|non (?:abbiamo|ho|vogliamo) (?:la |l'|una |un'?)?(?:macchina|auto)|non guid\p{L}*|sem carro|n[ãa]o (?:temos|tenho|queremos) carro|n[ãa]o dirig\p{L}*)(?![\p{L}])/iu;
 /** Weighing the car up rather than asking for it: the model answers those. */
 const WEIGHING =

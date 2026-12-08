@@ -75,6 +75,7 @@
     "stickyCtaButton": "Planejar Esta Viagem Grátis →",
     "planPlace": "Planeje esta viagem para {month}",
     "planPlaceAnyTime": "Planeje esta viagem",
+    "planPlaceDates": "Planeje esta viagem para {dates}",
     "exploreDestinations": "Explore Estes Destinos",
     "moreFromRegion": "Mais de {region}",
     "relatedTools": "Planeje Sua Viagem com AI",
@@ -89,7 +90,10 @@
       "packingList": "Gerador de Lista de Bagagem",
       "visaChecker": "Verificador de Exigências de Visto",
       "multiCityTripPlanner": "Planejador de Viagens Multicidade",
-      "forHosts": "Link grátis com um roteiro para seus hóspedes"
+      "forHosts": "Link grátis com um roteiro para seus hóspedes",
+      "honeymoonPlanner": "Roteiro de lua de mel",
+      "japanTripPlanner": "Roteiro Japão",
+      "italyTripPlanner": "Roteiro Itália"
     },
     "destinationPicks": {
       "heading": "Pronto para planejar? Comece por um destes",
@@ -664,6 +668,26 @@
     "qr-codes-for-guests": {
       "title": "QR codes no Airbnb: wi-fi, manual do hóspede e o que fazer",
       "description": "Quais QR codes colocar para hóspedes do Airbnb e como fazer cada um grátis: wi-fi, manual do hóspede, o que fazer. E mais: os que expiram e avaliações."
+    },
+    "roadtrippers-alternative": {
+      "title": "Alternativa ao Roadtrippers 2027: apps para viagem de carro",
+      "description": "O Roadtrippers é grátis? Uma viagem salva com 3 paradas; os pagos, de US$ 35,99 a 59,99 por ano (3 dez. 2026). Alternativas grátis e o porém de cada uma."
+    },
+    "tripit-alternative": {
+      "title": "Alternativa ao TripIt 2027: app grátis para organizar viagem",
+      "description": "O TripIt é grátis? Sim; o Pro custa $49 por ano (em 5 dez. 2026). Alternativas grátis e pagas para reservas e alertas de voo, e o porém de cada uma."
+    },
+    "polarsteps-alternatives": {
+      "title": "Alternativa ao Polarsteps (2027): app para registrar viagem",
+      "description": "Polarsteps é grátis? Sim; o Plus custa € 29,99 por ano (5 dez. 2026). Apps para registrar, auto-hospedar, imprimir um livro ou planejar, e os poréns."
+    },
+    "best-group-trip-planner-apps": {
+      "title": "Melhores apps para planejar viagem em grupo (2027): grátis",
+      "description": "Apps para viagem em grupo comparados por tarefa: datas, o que fazer, um plano comum, gastos. Quais são grátis e quem precisa de conta ou app (5 dez. 2026)."
+    },
+    "tripsy-alternative": {
+      "title": "Alternativas ao Tripsy 2027: Android, grátis e planejamento",
+      "description": "Existe Tripsy para Android? Não há app; a versão web só permite ver (em 7 dez. 2026). Alternativas grátis no Android e na web, e o porém de cada uma."
     }
   }
 }

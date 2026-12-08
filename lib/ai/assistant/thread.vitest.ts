@@ -73,6 +73,14 @@ describe("a correction the engine made", () => {
   });
 });
 
+describe("restaurants a change put on two days", () => {
+  it("are counted on the reply's message, so the rate can be read back", () => {
+    const message = assistantMessage({ summary: "Ready.", cards: [] }, { guarded: false, mealRepeats: { found: 2, replaced: 1 } });
+    expect(message.mealRepeats).toEqual({ found: 2, replaced: 1 });
+    expect(assistantMessage({ summary: "Ready.", cards: [] }, { guarded: false })).not.toHaveProperty("mealRepeats");
+  });
+});
+
 describe("a trip's threads", () => {
   const rows = (result: { data: unknown[] | null; error: unknown }) => {
     const filters: unknown[][] = [];

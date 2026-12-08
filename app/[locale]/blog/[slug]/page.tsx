@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/lib/i18n/routing";
 import { getAllSlugs, getAllFrontmatter, getPostBySlug, getRelatedPosts, getPrevNextPosts, extractToc, hasLocaleTranslation, tOr } from "@/lib/blog/api";
 import { getAuthorByFrontmatterId } from "@/lib/blog/authors";
+import { articleImages } from "@/lib/blog/article-images";
 import type { BlogFrontmatter } from "@/lib/blog/types";
 import { getDestinationsForBlogPost } from "@/lib/cross-links";
 import { seasonalDestinationsForPost } from "@/lib/blog/seasonal-destinations";
@@ -27,6 +28,8 @@ import ShareRow from "@/components/ShareRow";
 import { getPrimaryDestinationFromTags } from "@/lib/blog/primaryDestination";
 import { readerIsChoosing } from "@/lib/blog/choosing";
 import { withPlacePlanLinks } from "@/lib/blog/place-plan-links";
+import { eventDates } from "@/lib/blog/event-dates";
+import { formatDateRange } from "@/lib/datetime";
 import { extractFAQs } from "@/lib/blog/faq";
 import { monthFromSlug } from "@/lib/blog/seasonal-window";
 import PlacePlanClicks from "@/components/blog/PlacePlanClicks";
@@ -170,9 +173,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
     title: seoTitle,
     description: seoDescription,
     url: pageUrl,
-    image: frontmatter.image
-      ? `${SITE_URL}${frontmatter.image}`
-      : undefined,
+    image: articleImages(frontmatter, SITE_URL),
     datePublished: frontmatter.publishedAt,
     dateModified: frontmatter.updatedAt,
     author: namedAuthor
@@ -235,6 +236,8 @@ export default async function BlogDetailPage({ params }: PageProps) {
   // A list of where to go: under each place it ranks, a link that opens the
   // planner on that place, with dates pencilled in the guide's month if it has one.
   const guideMonth = readerChoosing ? monthFromSlug(slug) : null;
+  // An event's guide: a place with the event's days gets them, in the planner's own words for dates.
+  const guideDates = readerChoosing ? eventDates(slug, new Date().toISOString().slice(0, 10)).ranked : null;
   const bodyHtml = !readerChoosing
     ? html
     : withPlacePlanLinks(html, {
@@ -246,6 +249,12 @@ export default async function BlogDetailPage({ params }: PageProps) {
             : t("detail.planPlace", {
                 month: new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2000, guideMonth - 1, 15))),
               }),
+        dates: guideDates?.size
+          ? {
+              forRank: (rank) => guideDates.get(rank) ?? null,
+              label: ({ start, end }) => t("detail.planPlaceDates", { dates: formatDateRange(start, end, locale) }),
+            }
+          : undefined,
       });
 
   // ItemList schema for ranked-list posts — the cheapest-X / where-to-go /

@@ -7,6 +7,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import type { ItineraryDay, TripMeta, CachedDayTravelData } from "@/types";
 import { getTripDestination } from "@/lib/trips/destination";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
 import { likeThisDays, planOwnHref, reportPlanOwnClicked, type PlanOwnSurface } from "@/lib/trips/plan-own";
 import BackpackerHostelCta from "@/components/trip/BackpackerHostelCta";
@@ -19,6 +20,8 @@ import { dayBudgetLabel } from "@/lib/trip/day-budget";
 import { inPlanCurrency, planCosts } from "@/lib/ai/assistant/plan-costs";
 import ReadOnlyItinerary from "@/components/trip/ReadOnlyItinerary";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import type { NearAirport } from "@/lib/booking/trip-cards";
 import { isLiveTripParticipantsEnabled } from "@/lib/participants/flag";
 import DestinationHero from "@/components/DestinationHero";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
@@ -53,6 +56,9 @@ const TripMap = dynamic(() => import("@/components/TripMap"), {
 // ExportMenu only matters once the user opens its dropdown — defer to keep its
 // PDF/iCal generation libs out of the initial /shared/[token] bundle.
 const ExportMenu = dynamic(() => import("@/components/trip/ExportMenu"), { ssr: false });
+
+// The booking cards show only on a share link: the public page, which shares this view, never loads them.
+const TripBookingCards = dynamic(() => import("@/components/booking/TripBookingCards"));
 
 /** The trip as the view shows it (see view-trip.ts for a stored row's). */
 export type SharedTrip = SharedTripViewProps["trip"];
@@ -123,9 +129,11 @@ interface SharedTripViewProps {
    * ways on ("Plan your own", the footer) stay.
    */
   tabBar?: boolean;
+  /** Server-found, on a share link: the airports near the cities the trip flies to and home from (lib/booking/airports.ts). */
+  airports?: Record<string, NearAirport[]>;
 }
 
-export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState, tabBar = true }: SharedTripViewProps) {
+export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState, tabBar = true, airports }: SharedTripViewProps) {
   const t = useTranslations('common');
   const router = useRouter();
   // The one Back: to the page they came from, or home when this page is where their visit began (a link opened
@@ -230,9 +238,17 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // For shared trips, we use cached data from trip_meta if available (no tripId to save new calculations)
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const gettingAround = trip.meta?.getting_around;
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
   const nights = tripNights(trip.startDate, trip.endDate);
@@ -454,6 +470,19 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
               : undefined
           }
         />
+
+        {/* The flights, beds and rides between cities still to book, for the people the link was sent to. Each
+            books for themselves: no party filled in. Not on the public page, a trip someone else is taking. */}
+        {BOOKING_CARDS_ON.shared && shareToken && (
+          <TripBookingCards
+            days={displayItinerary}
+            destination={destination}
+            surface="shared"
+            tripId={trip.id}
+            airports={airports}
+            className="mt-12"
+          />
+        )}
 
         </>
         )}

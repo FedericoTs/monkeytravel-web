@@ -6,7 +6,7 @@ import type { GeneratedItinerary } from "@/types";
 import { tripParamsFromBody } from "@/lib/ai/generation-caller";
 import { parseKeptPlan } from "@/lib/plans/kept-plan";
 import { insertTrip, type PersistInput } from "@/lib/trips/persistTrip";
-import { FRESH_ANSWERS, keptPlanOf, occasionEvening, occasionsFor, tripOccasion, type WizardAnswers } from "./answers";
+import { FRESH_ANSWERS, keptPlanOf, linkedOccasion, occasionEvening, occasionsFor, tripOccasion, type WizardAnswers } from "./answers";
 import { applyDraft, applyKeptPlan, applySessionTrip, type KeptPlanTargets } from "./apply-draft";
 import { generationRequest } from "./generation-request";
 
@@ -179,6 +179,17 @@ describe("what each answer to who's coming is offered", () => {
     for (const who of ["solo", "family", "group"]) expect(occasionsFor(who), who).toEqual(["birthday"]);
     for (const who of ["unspecified", undefined, "aliens"]) expect(occasionsFor(who), String(who)).toEqual([]);
     expect(tripOccasion("couple", "anniversary", "2027-02-30")).toEqual({ occasion: "anniversary" });
+  });
+
+  it("a link's special trip: kept when the link's who's coming is offered it, else none", () => {
+    expect(linkedOccasion("couple", "honeymoon")).toBe("honeymoon");
+    expect(linkedOccasion("couple", "anniversary")).toBe("anniversary");
+    expect(linkedOccasion("family", "birthday")).toBe("birthday");
+    // A honeymoon is a couple's: a family's link, or a link that doesn't say who's coming, opens without it.
+    expect(linkedOccasion("family", "honeymoon")).toBeNull();
+    expect(linkedOccasion(null, "honeymoon")).toBeNull();
+    expect(linkedOccasion("unspecified", "birthday")).toBeNull();
+    for (const occasion of [null, "", "Honeymoon", "wedding", "proposal"]) expect(linkedOccasion("couple", occasion), String(occasion)).toBeNull();
   });
 
   it("the evening: the day asked when it's on the trip, else the day before the last, the last on short trips", () => {

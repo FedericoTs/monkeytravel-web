@@ -81,11 +81,13 @@
     "essentialBadge": "Esencial",
     "checkAll": "Marcar todo",
     "uncheckAll": "Desmarcar todo",
-    "downloadCta": "Envíame el PDF imprimible",
-    "emailPlaceholder": "tu@email.com",
-    "emailSubmit": "Enviarme el PDF",
-    "emailSuccess": "¡Listo! Revisa tu bandeja.",
-    "emailError": "Falló el envío. ¿Reintentas?",
+    "keepTitle": "Llévate esta lista",
+    "pdfDownload": "Descargar el PDF",
+    "pdfMaking": "Creando el PDF…",
+    "pdfFailed": "No se pudo crear el PDF. ¿Reintentas?",
+    "pdfFileStem": "lista-de-equipaje",
+    "pdfTitleWithoutPlace": "Tu lista de equipaje",
+    "makeYourOwn": "Crea tu propia lista: {url}",
     "planTripCta": "Ahora planifica el viaje completo →",
     "categories": {
       "documents": "Documentos",
@@ -97,7 +99,7 @@
       "misc": "Otros"
     },
     "shareCta": "Comparte esta lista",
-    "shareCopied": "¡Enlace copiado!",
+    "shareCopied": "Lista copiada. Pégala donde quieras.",
     "buyOnAmazon": "Comprar en Amazon",
     "buyOnAmazonAria": "Buscar {item} en Amazon (enlace de afiliado)",
     "contextNoteLabel": "Sugerencia de IA: verifica lo relacionado con el tiempo"
@@ -150,5 +152,73 @@
     "loadingResult": "Verificando...",
     "noResultTitle": "No tenemos datos para esa combinación",
     "noResultSubtitle": "Prueba otro pasaporte o destino, o consulta el sitio oficial de la embajada."
+  },
+  "packingGuide": {
+    "howTitle": "Cómo funciona el generador de listas de equipaje",
+    "steps": {
+      "where": {
+        "title": "Dile adónde y cuándo vas",
+        "body": "Escribe tu destino y elige las fechas. La lista sigue el tiempo que suele hacer allí en esa época del año, así que una semana de playa en Bali y un fin de semana de invierno en Oslo dan listas muy distintas."
+      },
+      "trip": {
+        "title": "Elige el tipo de viaje y lo que vas a hacer",
+        "body": "Ciudad, playa, aventura, trabajo, bienestar o mixto, y todo lo que tengas previsto, del senderismo y el esquí a los restaurantes de alta cocina o viajar con niños. Cada elección añade lo que hace falta."
+      },
+      "pack": {
+        "title": "Haz la maleta con tu lista",
+        "body": "Todo llega agrupado en documentos, ropa, higiene personal, electrónica, equipo de actividades, salud y otros, con lo esencial marcado y una nota breve sobre el tiempo habitual y los enchufes del lugar. Ve marcando lo que metes en la maleta y luego descarga el PDF para imprimirlo o comparte la lista con quien viaja contigo."
+      }
+    },
+    "climatesTitle": "Equipaje para distintos climas",
+    "climatesIntro": "El clima de tu destino cambia la lista más que cualquier otra cosa. Lo que pide cada uno:",
+    "climates": {
+      "hot": {
+        "title": "Calor y humedad",
+        "body": "Ropa holgada y transpirable de lino, algodón o tejido de secado rápido, un sombrero, protector solar de factor alto y repelente de insectos. Te cambiarás más que en casa, así que lleva más camisetas que días o prevé una colada."
+      },
+      "cold": {
+        "title": "Frío",
+        "body": "Varias capas abrigan más que un abrigo pesado: una capa térmica, una capa intermedia de abrigo y una chaqueta cortavientos e impermeable, además de gorro, guantes, calcetines gruesos y bálsamo labial."
+      },
+      "rain": {
+        "title": "Temporada de lluvias",
+        "body": "Un chubasquero plegable, calzado que se seque en una noche y una bolsa estanca o con cierre para el móvil y los documentos. El paraguas sirve en la ciudad, no en una costa con viento."
+      },
+      "dry": {
+        "title": "Desierto y alta montaña",
+        "body": "Sol fuerte de día y noches frías: protector solar, gafas de sol, una capa de abrigo para la noche, crema hidratante para el aire seco y una botella que puedas rellenar."
+      },
+      "mixed": {
+        "title": "Varios climas en un mismo viaje",
+        "body": "Prepara la maleta para la parada más fría y la más cálida con capas que sirvan en ambas. Cada lista es para un destino, así que haz una para cada parada y lleva una sola vez lo que se repite."
+      }
+    },
+    "faqTitle": "Preguntas sobre el generador de listas de equipaje",
+    "faq": {
+      "free": {
+        "q": "¿Es gratis?",
+        "a": "Sí, y no necesitas cuenta. Si haces muchas listas en una hora, te pide que te registres, que también es gratis."
+      },
+      "forecast": {
+        "q": "¿Usa la previsión del tiempo?",
+        "a": "No. Se basa en el tiempo que suele hacer en tu destino en esas fechas, así que mira la previsión unos días antes de salir."
+      },
+      "plugs": {
+        "q": "¿Qué adaptador de enchufe necesito?",
+        "a": "La nota al principio de tu lista suele indicar el tipo de enchufe y el voltaje de tu destino. Compruébalo con tus cargadores antes de comprar un adaptador."
+      },
+      "stops": {
+        "q": "¿Puedo hacer una sola lista para un viaje con varias paradas?",
+        "a": "Cada lista es para un destino. Para un viaje con varias paradas, haz una para cada una, o una para la parada más fría y otra para la más cálida."
+      },
+      "save": {
+        "q": "¿Puedo guardar mi lista?",
+        "a": "La página no la guarda, así que antes de salir usa «Descargar el PDF» para imprimirla o tenerla en el móvil, o «Comparte esta lista» para enviarla como texto."
+      },
+      "plan": {
+        "q": "¿Puede planificar el resto del viaje?",
+        "a": "Sí. Debajo de tu lista, «Ahora planifica el viaje completo» abre el planificador con tu destino ya escrito y planifica tu viaje día a día, gratis."
+      }
+    }
   }
 }

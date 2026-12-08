@@ -80,6 +80,15 @@ describe("a correction the engine made", () => {
     assistTrip.mockResolvedValue({ reply: "Done.", edits: [], meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
     const out = await proposeTripEdits({ message: "add a coffee", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
     expect(out).not.toHaveProperty("corrected");
+    expect(out).not.toHaveProperty("mealRepeats");
+  });
+});
+
+describe("restaurants a change put on two days", () => {
+  it("come back with the proposal, for the message the thread keeps", async () => {
+    assistTrip.mockResolvedValue({ reply: "Done.", edits: [], mealRepeats: { found: 2, replaced: 1 }, meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
+    const out = await proposeTripEdits({ message: "lunch every day", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
+    expect(out?.mealRepeats).toEqual({ found: 2, replaced: 1 });
   });
 });
 
@@ -244,6 +253,28 @@ describe("proposeTripEdits", () => {
     expect(malahide.id).toMatch(/^act_/);
     expect(out?.reply).toBe("Here is a new Day 4 and a lighter Day 2.");
     expect(out?.summary).toBe("Day 2: Lighter. Day 4: New day. Leaves out: Grafton Street.");
+  });
+
+  // A change that moves a place to another of its days still has it: the model often writes the moved place afresh,
+  // without the saved place's id, and the card then called it left out (a longer trip through two cities, 12-02).
+  it("doesn't name a place the change moves to a new day as left out, however the model writes it", async () => {
+    const moved = (name: string) => ({
+      reply: "A new Day 4 for the shopping.",
+      edits: [
+        { day_number: 2, summary: "Museums only.", activities: [engineActivity("National Gallery", "10:00", "morning")] },
+        { day_number: 4, summary: "Shopping.", activities: [engineActivity(name, "11:00", "morning")] },
+      ],
+      tripLength: 4,
+      meta,
+    });
+    assistTrip.mockResolvedValue(moved("Grafton Street"));
+    expect((await proposeTripEdits({ ...input, canAddDays: true }))?.summary).toBe("Day 2: Museums only. Day 4: Shopping.");
+    // Written a little differently, the same place.
+    assistTrip.mockResolvedValue(moved("Grafton Street shopping"));
+    expect((await proposeTripEdits({ ...input, canAddDays: true }))?.summary).toBe("Day 2: Museums only. Day 4: Shopping.");
+    // Another street is another place: Grafton Street is left out.
+    assistTrip.mockResolvedValue(moved("Henry Street"));
+    expect((await proposeTripEdits({ ...input, canAddDays: true }))?.summary).toBe("Day 2: Museums only. Day 4: Shopping. Leaves out: Grafton Street.");
   });
 
   it("keeps the trip's length for an editor: new days are dropped and the reply says only the owner adds them", async () => {

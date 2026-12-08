@@ -4,7 +4,7 @@ slug: "lunar-new-year-where-to-celebrate"
 description: "El Año Nuevo Chino 2027 cae el sábado 6 de febrero. Trece lugares para celebrar el Año de la Cabra, de los fuegos artificiales sobre la bahía de Hong Kong al desfile nocturno de San Francisco, con cada festivo y fecha de 2027 comprobados el 4 de octubre de 2026, y las fechas que conviene evitar."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["estacional", "viajes de invierno", "mejores destinos", "asia"]
 image: "/images/blog/lunar-new-year-where-to-celebrate.jpg"
@@ -21,7 +21,7 @@ schema: "Article"
 
 El Año Nuevo Chino 2027, o Año Nuevo Lunar, cae el sábado 6 de febrero: la Nochevieja china es el viernes 5 de febrero y el Festival de los Faroles, el sábado 20 de febrero. El Observatorio de Hong Kong lo llama el año Ding-wei de la Cabra. El calendario oficial de Corea sitúa el Seollal un día después, el domingo 7 de febrero.
 
-Aquí tienes 13 lugares, ocho en Asia y cinco fuera, cada uno con sus fechas de 2027 confirmadas (o las de 2026 cuando las de 2027 aún no se han publicado), el tiempo de febrero según los servicios meteorológicos nacionales y una pega contada sin rodeos. Todas las fechas se consultaron el 4 de octubre de 2026 en la web del propio organizador o del gobierno; cuando solo hay cobertura de prensa, citamos el medio.
+Aquí tienes 13 lugares, ocho en Asia y cinco fuera, cada uno con sus fechas de 2027 confirmadas (o las de 2026 cuando las de 2027 aún no se han publicado), el tiempo de febrero según los servicios meteorológicos nacionales y una pega contada sin rodeos. Todas las fechas se consultaron el 4 de octubre de 2026 en la web del propio organizador o del gobierno (las vacaciones de China, el Chingay y el festival de Sídney, de nuevo el 7 de diciembre de 2026); cuando solo hay cobertura de prensa, citamos el medio.
 
 La otra mitad es cuándo no ir. La avalancha de viajeros en China, la Semana Dorada de los visitantes de China continental en Hong Kong y las vacaciones de una semana en Taiwán y Vietnam se concentran alrededor del día de Año Nuevo. Si buscas opciones más tranquilas, consulta [adónde viajar en febrero](/blog/where-to-go-in-february).
 
@@ -34,14 +34,14 @@ La otra mitad es cuándo no ir. La avalancha de viajeros en China, la Semana Dor
 - **Malasia:** 6 y 7 de febrero en todos los estados.
 - **Taiwán:** siete días libres, del 4 al 10 de febrero.
 - **Vietnam:** siete días de vacaciones de Tết para el sector público, del 4 al 10 de febrero.
-- **China continental:** sin publicar a 4 de octubre de 2026; las vacaciones de 2026 duraron nueve días.
+- **China continental:** nueve días libres, del 5 al 13 de febrero, con el domingo 31 de enero y el domingo 14 de febrero como días laborables a cambio.
 
 ## Destinos para el Año Nuevo Chino 2027, comparados
 
 | Destino | Por qué ir entonces | Fecha(s) clave 2026/27 | Tiempo en febrero | Coste / ambiente |
 |---|---|---|---|---|
 | Hong Kong | Desfile, fuegos artificiales, día de carreras | Carreras el lun. 8 feb. 2027 | 15–19 °C | Gratis en la calle; asientos a HK$ 450–600 (2026) |
-| Singapur | Iluminación, River Hongbao, Chingay | Festivos 6–8 feb. 2027 | 25–32 °C | Casi todo gratis; Chingay S$ 20–60 (2026) |
+| Singapur | Iluminación, River Hongbao, Chingay | Festivos 6–8 feb. 2027; Chingay 19–20 feb. | 25–32 °C | Casi todo gratis; Chingay S$ 20–60 (2026) |
 | Taipéi y Miaoli | Festivales de faroles | Taiwan Lantern Festival 20 feb.–7 mar. 2027 (provisional) | 14–20 °C | Reserva el tren con antelación |
 | Penang | Iluminación de Kek Lok Si | Encendido el 13 feb. en 2026 | 24–32 °C | Centrado en el templo |
 | Bangkok | Festival de Yaowarat | Hasta el 1 mar. en 2026 | 23–33 °C | Comida callejera |
@@ -52,7 +52,7 @@ La otra mitad es cuándo no ir. La avalancha de viajeros en China, la Semana Dor
 | París | Desfile del distrito 13 | 1 mar. en 2026 | 3–9 °C | Multitudes enormes |
 | Nueva York | Petardos, desfile | Sáb. 6 y dom. 21 feb. 2027 | −1 a 6 °C | Dos eventos, frío |
 | San Francisco | Desfile nocturno | Sáb. 20 feb. 2027 | 9–16 °C | Gratis; gradas de pago |
-| Sídney | Faroles, barcos dragón | 14 feb.–1 mar. en 2026 | 20–27 °C | Algunos eventos gratis |
+| Sídney | Faroles, barcos dragón | 6–20 feb. 2027 | 20–27 °C | Algunos eventos gratis |
 
 ## En Asia
 
@@ -72,7 +72,7 @@ La otra mitad es cuándo no ir. La avalancha de viajeros en China, la Semana Dor
 
 [Singapur](/destinations/singapore) reparte la celebración a lo largo de varias semanas, y casi todo es gratis. En 2026, la iluminación de las calles de Chinatown se encendió el 30 de enero (Time Out Singapore). El River Hongbao, en su 40.ª edición, se celebró del 15 al 24 de febrero en Gardens by the Bay, con entrada gratuita y fuegos artificiales a las 20:00 la noche inaugural, a medianoche en Nochevieja y a las 21:00 los dos primeros días del año. Después llegó el Chingay, el 27 y el 28 de febrero en el F1 Pit Building, con entradas de S$ 20 a S$ 60, unos 14–42 € (Time Out).
 
-**2027:** los festivos son el sábado 6 y el domingo 7 de febrero, con el lunes 8 de febrero como día compensatorio (Ministerio de Trabajo). La web del Chingay no mostraba fechas de 2027 el 4 de octubre de 2026.
+**2027:** los festivos son el sábado 6 y el domingo 7 de febrero, con el lunes 8 de febrero como día compensatorio (Ministerio de Trabajo). La web del Chingay da el 19 y el 20 de febrero de 2027.
 
 **Tiempo:** febrero es el mes más seco y uno de los más soleados, con medias de entre 24,6 y 31,5 °C y 105,1 mm de lluvia (Servicio Meteorológico de Singapur, 1991–2020).
 
@@ -80,7 +80,7 @@ La otra mitad es cuándo no ir. La avalancha de viajeros en China, la Semana Dor
 
 **Qué comer:** la Junta de Turismo de Singapur recomienda el yu sheng, una ensalada de pescado crudo que se mezcla lanzándola en alto mientras se pronuncian buenos deseos, además de las tartaletas de piña y el bak kwa.
 
-**La contrapartida:** los grandes eventos se reparten a lo largo de un mes, así que una estancia corta entre el 6 y el 8 de febrero coincide con el festivo, pero probablemente se pierde el Chingay.
+**La contrapartida:** los grandes eventos se reparten a lo largo de un mes, así que una estancia corta entre el 6 y el 8 de febrero coincide con el festivo, pero se pierde el Chingay, el 19 y el 20 de febrero.
 
 ## 3. Taipéi y Miaoli — faroles en tierra y en el cielo
 
@@ -154,7 +154,7 @@ En 2026, las ferias de los templos de Ditan, Longtan, Changdian (Liulichang) y D
 
 **La avalancha:** el chunyun, la temporada de viajes de la Fiesta de la Primavera, duró 40 días en 2026, del 2 de febrero al 13 de marzo. El Ministerio de Transporte previó 9.500 millones de desplazamientos entre regiones y registró unos 353 millones solo el 20 de febrero (Xinhua). China State Railway Group esperaba más de 539 millones de viajes en tren, y los billetes solo salen a la venta 15 días antes de la salida.
 
-**2027:** el calendario de festivos no se había publicado el 4 de octubre de 2026; el de 2026 se publicó el 4 de noviembre de 2025, con nueve días libres. La cobertura de la reforma de festivos de 2024 señalaba que una Nochevieja en viernes, como la de 2027, permite nueve días de vacaciones (Guangming Online).
+**2027:** el Consejo de Estado publicó el calendario el 5 de noviembre de 2026: nueve días libres, desde Nochevieja, el viernes 5 de febrero, hasta el sábado 13 de febrero, con el domingo 31 de enero y el domingo 14 de febrero como días laborables.
 
 **Tiempo:** entre −6,9 y 4 °C y muy seco, con unos 6 mm en febrero (Administración Meteorológica de China, vía la OMM, 1961–1990).
 
@@ -216,7 +216,7 @@ El desfile de San Francisco, organizado por la Cámara de Comercio China, se pre
 
 Sídney lo celebra en verano. El Lunar Festival de la City of Sydney se celebró del 14 de febrero al 1 de marzo de 2026, y el programa de Darling Harbour incluyó cientos de faroles y actividades infantiles gratuitas en Darling Square, ceremonias del té en el Chinese Garden of Friendship y regatas de barcos dragón en Cockle Bay el último fin de semana, el 28 de febrero y el 1 de marzo, con embarcaciones de 12 metros y más de 3.000 remeros.
 
-**2027:** fechas sin anunciar a 4 de octubre de 2026, aunque el ayuntamiento ya estaba invitando a artistas de la comunidad a participar en la celebración del Año de la Cabra.
+**2027:** el ayuntamiento de Sídney ha fijado el festival del 6 al 20 de febrero, para dar la bienvenida al Año de la Cabra.
 
 **Tiempo:** entre 19,7 y 26,5 °C en febrero, con 128,6 mm de lluvia repartidos en unos 13 días (Bureau of Meteorology, vía la OMM, 1981–2010).
 
@@ -224,7 +224,7 @@ Sídney lo celebra en verano. El Lunar Festival de la City of Sydney se celebró
 
 **Coste:** las actividades infantiles de Darling Square fueron gratuitas en 2026.
 
-**La contrapartida:** es un viaje de largo recorrido para un festival cuyas fechas de 2027 aún no se conocen, y el programa se reparte en dos semanas sin una única gran noche.
+**La contrapartida:** es un viaje de largo recorrido, y el programa se reparte en dos semanas sin una única gran noche.
 
 ## Costumbres y normas de cortesía que conviene conocer
 
@@ -272,7 +272,7 @@ Es un mismo año del zodiaco con varios nombres en inglés. El Observatorio de H
 
 ### ¿Qué días son festivos en China por la Fiesta de la Primavera de 2027?
 
-No se habían publicado a 4 de octubre de 2026; el calendario de 2026 salió el 4 de noviembre de 2025 y dio nueve días libres, del 15 al 23 de febrero. La cobertura de la reforma de 2024 señalaba que una Nochevieja en viernes, como la de 2027, permite nueve días.
+Nueve días libres, del viernes 5 al sábado 13 de febrero de 2027, según el calendario que el Consejo de Estado publicó el 5 de noviembre de 2026. El domingo 31 de enero y el domingo 14 de febrero son días laborables a cambio.
 
 ### ¿Cuándo es el Tết 2027 en Vietnam?
 
@@ -344,7 +344,7 @@ Lo acoge el condado de Miaoli, alrededor de la estación HSR de Miaoli, con fech
 - [Gobierno Municipal de Shanghái: guía de la temporada de viajes](https://english.shanghai.gov.cn/en-LatestNews/20260127/d764a117cb9748bb8ab1b29df52a70f6.html)
 - [Gobierno Municipal de Shanghái: venta de billetes de tren](https://english.shanghai.gov.cn/en-LatestNews/20260119/50214166c9ec4d9492a780526c3a0268.html)
 - [Xinhua: aviso de festivos de 2026](https://www.news.cn/politics/20251104/88bcffd88ae249e58c699b8772548e3d/c.html)
-- [Guangming Online: reforma de los festivos](https://m.gmw.cn/2024-11/12/content_1303894847.htm)
+- [Consejo de Estado: calendario de festivos de 2027](https://www.gov.cn/zhengce/content/202611/content_7085101.htm)
 - [Administración Nacional de Inmigración de China: tránsito sin visado](https://en.nia.gov.cn/n147418/n147463/c183412/content.html)
 - [OMM: Pekín](https://worldweather.wmo.int/en/city.html?cityId=237)
 - [London Chinatown Chinese Association: Chinese New Year 2027](https://lccauk.com/gb/)

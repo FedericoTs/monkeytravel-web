@@ -76,6 +76,14 @@ export function occasionsFor(tripIntent: unknown): readonly Occasion[] {
 }
 
 /**
+ * The special trip a link opens the planner with: one offered to who's coming as the same link says it (a honeymoon
+ * only with a couple), none otherwise. A planner page's button sets up the trip it is about this way.
+ */
+export function linkedOccasion(who: unknown, occasion: unknown): Occasion | null {
+  return isOccasion(occasion) && occasionsFor(who).includes(occasion) ? occasion : null;
+}
+
+/**
  * The special trip a plan is made for: one offered to who's coming, with the day they asked for when it's an
  * anniversary's or a birthday's and a real date; nothing otherwise. A honeymoon is the whole trip.
  */

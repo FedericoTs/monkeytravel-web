@@ -4,16 +4,27 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale as useNextIntlLocale } from "next-intl";
 import { sentryException } from "@/lib/observability/sentry";
 import { SeasonalContext } from "@/types";
-import { buildSeasonalContext, SEASON_EMOJI } from "@/lib/seasonal";
+import { buildSeasonalContext, holidayKey, SEASON_EMOJI } from "@/lib/seasonal";
 import { useLocale, formatTemperatureRange } from "@/lib/locale";
 import { isPlausibleTripRange } from "@/lib/dates/iso-date";
 import { formatDateRange } from "@/lib/datetime";
 import { weatherWordsOf } from "@/lib/weather/conditions";
+import { getHistoricalDateRange } from "@/lib/weather/historical-range";
 
 // One weather request per settled edit, not one per keystroke. The day digits
 // of a valid date are valid dates too (2026-10-03 on the way to 2026-10-30);
 // the plausibility guard in the effect only removes the impossible ones.
 const WEATHER_FETCH_DEBOUNCE_MS = 400;
+
+/**
+ * The year the weather shown was recorded in, by the endpoint's own rule (the same dates in a past year: an archive,
+ * not a forecast), or both years for dates across New Year: the first in full, then the second's last two digits.
+ */
+function recordedYears(startDate: string, endDate: string): string {
+  const { start, end } = getHistoricalDateRange(startDate, endDate);
+  const [from, to] = [start.slice(0, 4), end.slice(0, 4)];
+  return from === to ? from : `${from}–${to.slice(2)}`;
+}
 
 interface WeatherData {
   temperature: {
@@ -46,6 +57,8 @@ export default function SeasonalContextCard({
   className = "",
 }: SeasonalContextCardProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
+  // Worked out from the dates the weather was asked for, so a year being typed doesn't change it.
+  const [weatherYears, setWeatherYears] = useState<string | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
 
   // Get user's temperature preference (Celsius or Fahrenheit)
@@ -92,6 +105,7 @@ export default function SeasonalContextCard({
           const data = await response.json();
           if (cancelled || controller.signal.aborted) return;
           setWeatherData(data.weather);
+          setWeatherYears(recordedYears(startDate, endDate));
         }
       } catch (error) {
         // AbortError fires when a newer fetch supersedes this one — expected,
@@ -205,9 +219,9 @@ export default function SeasonalContextCard({
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <div className="text-sm font-semibold text-slate-900">{t("expectedWeather")}</div>
-              {weatherData && (
+              {weatherData && weatherYears && (
                 <span className="text-[10px] px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full font-medium">
-                  {t("liveData")}
+                  {t("pastYearData", { year: weatherYears })}
                 </span>
               )}
             </div>
@@ -279,14 +293,18 @@ export default function SeasonalContextCard({
             <div>
               <div className="text-sm font-medium text-slate-900">{t("holidaysAndEvents")}</div>
               <div className="flex flex-wrap gap-1 mt-1">
-                {seasonalContext.holidays.map((holiday) => (
-                  <span
-                    key={holiday}
-                    className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100"
-                  >
-                    {holiday}
-                  </span>
-                ))}
+                {seasonalContext.holidays.map((holiday) => {
+                  // The list names its holidays in English; the page says them in its own language.
+                  const key = holidayKey(holiday);
+                  return (
+                    <span
+                      key={holiday}
+                      className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100"
+                    >
+                      {key ? t(`holidays.${key}`) : holiday}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           </div>

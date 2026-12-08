@@ -4,7 +4,7 @@ slug: "2027-travel-calendar"
 description: "Where to go in every month of 2027, with the dates that shape the year: the total solar eclipse on 2 August, Santiago's Holy Year, the Women's World Cup in Brazil, the Rugby and Cricket World Cups, and the 2027 long weekends in the UK, US, Spain, Italy and Brazil."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "trip planning"]
 image: "/images/blog/2027-travel-calendar.jpg"
@@ -30,7 +30,7 @@ Where a 2027 date had not been announced by 5 October 2026, we say so instead of
 | January | Thailand's Andaman coast, Patagonia, the Canary Islands | 5–6 Jan Three Kings; 19 Jan Timkat; 22–24 Jan Liepāja 2027 opens; 23 Jan Venice Carnival starts |
 | February | Rio and Salvador, the Serengeti, Andalusia | 6 Feb Lunar New Year, Évora 2027 opens; 9 Feb Carnival Tuesday; 15–17 Feb Basel Fasnacht; 20 Feb Lantern Festival |
 | March | Japan, Rajasthan, Jordan | 19 Mar GREEN×EXPO opens; 21–27 Mar Holy Week; 22 Mar Holi; 26 Mar Beethoven 200; 28 Mar Easter |
-| April | The Netherlands, Seville, Thailand | 13–15 Apr Songkran; 13–18 Apr Feria (expected); 27 Apr King's Day; 29 Apr Golden Week starts |
+| April | The Netherlands, Seville, Thailand | 13–15 Apr Songkran; 13–18 Apr Feria; 27 Apr King's Day; 29 Apr Golden Week starts |
 | May | Greece, Japan, Peru | 2 May Orthodox Easter; 12 May Prague Spring opens; 15 May Aoi Matsuri; 18–22 May Chelsea Flower Show |
 | June | Stockholm, Lisbon and Porto, Cusco | 12 Jun Santo António; 23–27 Jun Glastonbury; 24 Jun Inti Raymi, Women's World Cup opener; 25 Jun Midsummer Eve |
 | July | The Masai Mara, Pamplona and the Basque coast, Kyoto | 2 Jul Tour de France starts in Edinburgh; 6–14 Jul San Fermín; 25 Jul St James's Day, Women's World Cup final |
@@ -179,10 +179,10 @@ With Easter in March, April opens in shoulder season; the pressure sits in mid-m
 
 **Key 2027 dates:**
 - 13–15 April: Songkran, with New Year festivals in neighbouring countries.
-- 13–18 April: Seville's Feria (expected), after the alumbrado on the night of Monday 12 April. Saturday 17 April: the Bloemencorso parade.
+- 13–18 April: Seville's Feria, after the alumbrado on the night of Monday 12 April. Saturday 17 April: the Bloemencorso parade.
 - 22–25 April and 29 April–2 May: New Orleans Jazz Fest.
 - 26 April–1 May: Greek Holy Week. Tuesday 27 April: King's Day.
-- Thursday 29 April: Golden Week begins in Japan (to 5 May).
+- Thursday 29 April: [Golden Week](/blog/golden-week) begins in Japan (to 5 May).
 
 **Avoid in April:** Kenya and Tanzania in the long rains, north India's plains near 40°C (104°F) by the end of the month, and Japan from 29 April unless you booked long ago.
 
@@ -398,7 +398,7 @@ National holidays move prices, because domestic travel spikes on long weekends. 
 | Mon 27 Dec | Christmas Day (substitute day) | UK |
 | Tue 28 Dec | Boxing Day (substitute day) | UK |
 
-**Best bridges:** in England, Wales and Northern Ireland, four days of leave on 30 March–2 April give ten days off over Easter (26 March–4 April). Across the UK, three days on 29–31 December give ten, from 25 December to Monday 3 January 2028, itself a bank holiday (eleven in Scotland, where Tuesday 4 January is also off).
+**Best bridges:** in England, Wales and Northern Ireland, four days of leave on 30 March–2 April give ten days off over Easter (26 March–4 April). Across the UK, three days on 29–31 December give ten, from 25 December to Monday 3 January 2028, itself a bank holiday (eleven in Scotland, where Tuesday 4 January is also off). For every break the bank holidays make, nation by nation, and the leave to book, see [bank holidays 2027](/bank-holidays-2027).
 
 ### United States
 
@@ -417,7 +417,7 @@ National holidays move prices, because domestic travel spikes on long weekends. 
 | Fri 24 Dec | Christmas Day (observed) |
 | Fri 31 Dec | New Year's Day 2028 (observed; in OPM's 2028 list) |
 
-When a holiday falls on a Saturday or Sunday, most federal employees get the Friday before or the Monday after, according to the Office of Personnel Management; private employers set their own rules. **Best bridges:** Fridays 12 and 26 November turn Veterans Day and Thanksgiving into four-day weekends, and four days of leave on 27–30 December join the Friday holidays of 24 and 31 December into ten days off, 24 December–2 January.
+When a holiday falls on a Saturday or Sunday, most federal employees get the Friday before or the Monday after, according to the Office of Personnel Management; private employers set their own rules. **Best bridges:** Fridays 12 and 26 November turn Veterans Day and Thanksgiving into four-day weekends, and four days of leave on 27–30 December join the Friday holidays of 24 and 31 December into ten days off, 24 December–2 January. For every long weekend and the best way to spend your PTO, see [long weekends 2027](/long-weekends-2027).
 
 ### Spain
 

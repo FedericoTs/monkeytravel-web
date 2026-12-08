@@ -33,7 +33,7 @@ const LIGHT_DAY_FULL_MINUTES = 300;
 const filledMinutes = (day: ItineraryDay) =>
   (day.activities ?? []).reduce((sum, a) => sum + (typeof a.duration_minutes === "number" && a.duration_minutes > 0 ? a.duration_minutes : 0), 0);
 /** A between-activities gap reads as "dead time" from this many minutes. */
-const LONG_GAP_MINUTES = 180;
+export const LONG_GAP_MINUTES = 180;
 
 /** "HH:MM" → minutes since midnight, or null on anything unparseable. */
 function parseStartMinutes(value: unknown): number | null {

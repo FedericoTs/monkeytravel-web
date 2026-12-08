@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, List, MapPin } from "lucide-react";
-import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData } from "@/types";
+import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, GettingAround } from "@/types";
 import { useActivityTimeline } from "@/hooks/useActivityTimeline";
 import { trackActivityCompleted } from "@/lib/analytics";
 import { ensureActivityIds } from "@/lib/utils/activity-id";
@@ -18,6 +18,7 @@ import DaySlider from "@/components/ui/DaySlider";
 import { JourneyRibbon } from "@/components/trips/JourneyRibbon";
 import { buildJourneyStops } from "@/lib/ai/transfer-legs";
 import { segmentBetween, useTravelDistances } from "@/hooks/useTravelDistances";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { daysBetweenLocal, parseLocalDate } from "@/lib/utils/date-local";
 import { hapticSuccess, hapticLight, hapticError } from "@/lib/native/haptics";
 
@@ -42,6 +43,8 @@ interface OngoingTripViewProps {
   budget?: { total: number; currency: string } | null;
   cachedTravelDistances?: CachedDayTravelData[];
   cachedTravelHash?: string;
+  /** The owner's choice of how they get between stops, as the trip page holds it now. */
+  gettingAround?: GettingAround;
 }
 
 type ViewTab = "today" | "full";
@@ -55,6 +58,7 @@ export default function OngoingTripView({
   budget,
   cachedTravelDistances,
   cachedTravelHash,
+  gettingAround,
 }: OngoingTripViewProps) {
   const t = useTranslations("trips");
   const locale = useLocale();
@@ -110,9 +114,16 @@ export default function OngoingTripView({
   } = useActivityTimeline(tripId);
 
   // Travel distances for connectors
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     cachedTravelData: cachedTravelDistances,
     cachedHash: cachedTravelHash,
+    transitDays,
   });
 
   // Handle activity completion
