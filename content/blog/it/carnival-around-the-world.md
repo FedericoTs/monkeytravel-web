@@ -4,7 +4,7 @@ slug: "carnival-around-the-world"
 description: "Il Martedì grasso 2027 cade il 9 febbraio e il Mercoledì delle Ceneri il 10. Ecco 17 carnevali con le date 2027 verificate alla fonte quando già pubblicate, dal Sambodromo di Rio e il J'Ouvert di Trinidad a Venezia, Binche e Basilea, con biglietti, meteo, regole di sicurezza e compromessi onesti."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["stagionale", "viaggi invernali", "migliori destinazioni", "pianificazione viaggi"]
 image: "/images/blog/carnival-around-the-world.jpg"
@@ -23,7 +23,7 @@ Il Carnevale 2027 tocca il culmine martedì 9 febbraio, il giorno che a seconda 
 
 Alcune città seguono un calendario tutto loro: Basilea comincia il lunedì dopo il Mercoledì delle Ceneri, Santa Cruz de Tenerife ha spostato il suo carnevale di strada 2027 al 19–28 febbraio e Nizza va avanti fino al 28 febbraio.
 
-Abbiamo controllato ogni data il 4 ottobre 2026 sulla pagina dell'organizzatore, del comune o dell'ente del turismo, dove esiste; quando ci siamo basati sulla stampa locale, la citiamo. Se una data 2027 non era ancora pubblicata, lo diciamo e riportiamo lo schema del 2026. I dati meteo sono medie climatiche di lungo periodo dei servizi meteorologici nazionali; le note sulla sicurezza vengono dai regolamenti comunali e dagli avvisi di viaggio del governo britannico.
+Abbiamo controllato ogni data il 4 ottobre 2026 sulla pagina dell'organizzatore, del comune o dell'ente del turismo, dove esiste, e quelle di Recife, Viareggio e Nizza di nuovo il 7 dicembre 2026; quando ci siamo basati sulla stampa locale, la citiamo. Se una data 2027 non era ancora pubblicata, lo diciamo e riportiamo lo schema del 2026. I dati meteo sono medie climatiche di lungo periodo dei servizi meteorologici nazionali; le note sulla sicurezza vengono dai regolamenti comunali e dagli avvisi di viaggio del governo britannico.
 
 | Carnevale | Perché andarci | Date chiave 2027 | Max/min a febbraio | Costi e atmosfera |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ A febbraio la media è di 30 °C di giorno e 24 °C di notte (INMET 1961–1990 
 
 Il carnevale di Salvador si vive in strada, dietro ai *trios elétricos* (camion con impianti audio). Il quotidiano A Tarde riporta il piano del sindaco Bruno Reis per il 2027: feste pre-carnevale da venerdì 29 gennaio, la Festa de Iemanjá il 2 febbraio, carnevale da giovedì 4 a martedì 9 febbraio e l'Arrastão di chiusura il Mercoledì delle Ceneri. Il programma comunale del 2026 prevedeva tre circuiti, Dodô (Barra–Ondina), Osmar (Campo Grande) e Batatinha (Pelourinho), e il portale turistico Salvador da Bahia indica l'accesso come gratuito.
 
-Recife si apre con il Galo da Madrugada, che nel 2026 ha sfilato il sabato di carnevale, 14 febbraio, lungo un percorso di 6,5 km, come riportato da Portal de Prefeitura. Questo schema indica sabato 6 febbraio 2027, ma al 4 ottobre non abbiamo trovato conferme per il 2027. A Olinda, il comune descrive frevo, maracatu, afoxé, blocos e pupazzi giganti che salgono per le colline del centro storico.
+Recife si apre con il Galo da Madrugada, che nel 2026 ha sfilato il sabato di carnevale, 14 febbraio, lungo un percorso di 6,5 km, come riportato da Portal de Prefeitura. Per il 2027 il Diario de Pernambuco annuncia sabato 6 febbraio, con partenza alle 09:00 dal Forte das Cinco Pontas e il tema *Ao Canto do Galo, a Espora é a Lança*. A Olinda, il comune descrive frevo, maracatu, afoxé, blocos e pupazzi giganti che salgono per le colline del centro storico.
 
 Entrambe le città hanno a febbraio massime medie di 30 °C e notti di 23–24 °C, con rovesci in 16–17 giorni (INMET 1961–1990 tramite l'OMM). Anche qui valgono gli avvisi dell'FCDO sulla criminalità in Brasile. La stazione della metro Aeroporto di Salvador è a pochi passi o a un breve tragitto in navetta dagli arrivi, e la stazione più vicina all'aeroporto di Recife, Aeroporto sulla Linha Sul, ha treni dalle 05:00 alle 23:00.
 
@@ -116,7 +116,7 @@ A febbraio la media è di 9 °C di massima e 1 °C di minima (Aeronautica Milita
 
 ## 8. Viareggio — carri satirici giganti sul lungomare
 
-I carri di Viareggio sono caricature in cartapesta di politici e celebrità, e l'ente del turismo della Toscana li definisce i più grandi del mondo. Sfilano lungo un lungomare di poco più di 3 km in sei giornate nel 2027: sabato 30 gennaio, giovedì 4 febbraio (Giovedì grasso), domenica 7, martedì 9 (Martedì grasso), domenica 14 e sabato 20 febbraio. Nelle sere del weekend i *rioni* organizzano feste all'aperto in strade chiuse al traffico.
+I carri di Viareggio sono caricature in cartapesta di politici e celebrità, e l'ente del turismo della Toscana li definisce i più grandi del mondo. Sfilano lungo un lungomare di poco più di 3 km in sei giornate nel 2027, secondo lo stesso ente: sabato 30 gennaio, giovedì 4 febbraio (Giovedì grasso), domenica 7, martedì 9 (Martedì grasso), domenica 14 e sabato 20 febbraio. Il calendario ufficiale lo pubblica l'organizzatore, la Fondazione Carnevale di Viareggio: controllalo prima di prenotare. Nelle sere del weekend i *rioni* organizzano feste all'aperto in strade chiuse al traffico.
 
 I corsi sono a pagamento. Il sito della fondazione del carnevale ha bloccato le nostre verifiche, quindi gli ultimi prezzi che abbiamo potuto controllare vengono dalla guida 2026 di FamilyGo: 16,50 € per gli under 14, gratis per i bambini sotto i 120 cm e abbonamenti scontati per tutti e sei i corsi fino al 6 gennaio 2026, in vendita online e alla biglietteria della Cittadella del Carnevale. Nel 2026 i corsi si sono svolti il 1°, 7, 12, 15, 17 e 21 febbraio.
 
@@ -136,7 +136,7 @@ Prendendo come riferimento le medie di Torino (Aeronautica Militare 1971–2000 
 
 ## 10. Nizza — corsi illuminati e battaglie di fiori
 
-L'ente del turismo della Costa Azzurra indica le date dal 9 al 28 febbraio 2027, e il sito ufficiale ha annunciato il tema, *Vive l'Amour*; programma e prezzi non erano usciti al 4 ottobre. Nel 2026 i corsi illuminati si sono tenuti il martedì e il sabato, con un corso diurno una domenica, le battaglie di fiori (Batailles de Fleurs) il mercoledì e il sabato, e il rogo del re del carnevale alle 22:45 dell'ultimo sabato.
+Il programma ufficiale (soggetto a modifiche) va dal 9 al 28 febbraio 2027, con il tema *Vive l'Amour*. Dopo il corso illuminato di apertura di sabato 13 febbraio, i corsi illuminati partono alle 20:30 martedì 16, sabato 20 e martedì 23 febbraio, e il corso di chiusura alle 20:30 di sabato 27 febbraio. Le battaglie di fiori (Batailles de Fleurs) iniziano alle 14:30 mercoledì 17, sabato 20, mercoledì 24 e sabato 27 febbraio, e il re del carnevale brucia tra i fuochi d'artificio sulla Promenade des Anglais alle 22:45 di quell'ultimo sabato. I biglietti per tribune e posti in piedi vanno in vendita all'inizio di gennaio 2027.
 
 Prezzi per adulti nel 2026: tribune dei corsi illuminati a 28 € in Place Masséna o 23 € sulla Promenade des Anglais, posti in piedi a 14 o 7 €; tribune delle battaglie di fiori a 28 o 23 €. I biglietti rimborsabili costano circa il 10% in più. Il sito ufficiale indica che chi è in costume completo può stare in piedi gratis nelle zone pedonali dei corsi illuminati, nei limiti della capienza.
 
@@ -246,6 +246,7 @@ Si paga per il Sambodromo di Rio, i corsi e le battaglie di fiori di Nizza, i co
 - [Prefeitura de Salvador: programma del Carnaval](https://carnaval.salvador.ba.gov.br/programacao-interna/?schedule-place=osmar)
 - [Turismo di Salvador: Carnaval de Salvador](https://www.salvadordabahia.com/eventos/carnaval-de-salvador-2025/)
 - [Portal de Prefeitura: Galo da Madrugada 2026](https://portaldeprefeitura.com.br/regiao-metropolitana/recife/galo-da-madrugada-fica-pe-marca-abertura-carnaval-recife/615016/)
+- [Diario de Pernambuco: Galo da Madrugada 2027](https://www.diariodepernambuco.com.br/vida-urbana/2026/10/11726055-galo-da-madrugada-2027-tera-tema-que-valoriza-o-maracatu-da-mata-norte-de-pernambuco.html)
 - [Prefeitura de Olinda: Carnaval de Olinda](https://olinda.pe.gov.br/pagina/casa-do-carnaval)
 - [Aeroporto di Salvador de Bahia: trasporti pubblici](https://www.salvador-airport.com.br/pt-br/transporte-publico)
 - [Aena Brasil: come arrivare all'aeroporto di Recife](https://www.aenabrasil.com.br/pt/aeroportos/aeroporto-internacional-do-recife-guararapes-gilberto-freyre/como-chegar.html)
@@ -279,6 +280,7 @@ Si paga per il Sambodromo di Rio, i corsi e le battaglie di fiori di Nizza, i co
 - [Carnaval de Nice: sito ufficiale](https://www.nicecarnaval.com/)
 - [Carnaval de Nice: prezzi e punti vendita](https://www.nicecarnaval.com/pratique/billetterie/tarifs-et-points-de-vente/)
 - [Carnaval de Nice: programma 2026](https://www.nicecarnaval.com/edition-2026/programme-officiel/)
+- [Carnaval de Nice: programma 2027](https://www.nicecarnaval.com/edition-2027/programme-officiel/)
 - [Carnaval de Nice: sicurezza](https://www.nicecarnaval.com/pratique/sur-site/securite/)
 - [Carnaval de Nice: come arrivare a Nizza](https://www.nicecarnaval.com/pratique/preparer-sa-visite/venir-et-se-deplacer-a-nice/)
 - [Côte d'Azur France: Carnaval de Nice 2027](https://cotedazurfrance.fr/offres/carnaval-de-nice-2027-vive-lamour-nice-fr-3810291/)

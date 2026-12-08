@@ -2,11 +2,12 @@
 
 import { useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { Link } from "@/lib/i18n/routing";
+import { Link, useRouter } from "@/lib/i18n/routing";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import type { ItineraryDay, TripMeta, CachedDayTravelData } from "@/types";
 import { getTripDestination } from "@/lib/trips/destination";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
 import { likeThisDays, planOwnHref, reportPlanOwnClicked, type PlanOwnSurface } from "@/lib/trips/plan-own";
 import BackpackerHostelCta from "@/components/trip/BackpackerHostelCta";
@@ -19,19 +20,20 @@ import { dayBudgetLabel } from "@/lib/trip/day-budget";
 import { inPlanCurrency, planCosts } from "@/lib/ai/assistant/plan-costs";
 import ReadOnlyItinerary from "@/components/trip/ReadOnlyItinerary";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import type { NearAirport } from "@/lib/booking/trip-cards";
 import { isLiveTripParticipantsEnabled } from "@/lib/participants/flag";
 import DestinationHero from "@/components/DestinationHero";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
 import { tripNights } from "@/lib/dates/iso-date";
 import { MapToggle, ViewModeToggle } from "@/components/trip/ViewControls";
-import SaveTripModal from "@/components/ui/SaveTripModal";
-import { saveCopyShown } from "@/lib/trips/save-copy";
 import { useAuth } from "@/components/auth/AuthProvider";
 import MobileBottomNav from "@/components/ui/MobileBottomNav";
 import { AnonymousActivityVoteBar } from "@/components/trip/AnonymousActivityVoteBar";
 import { useSharedVotes } from "@/hooks/useSharedVotes";
-import { useOwnerClaim, useSharedTripSave, useSharedTripVisit } from "@/hooks/useSharedTripVisit";
+import { useOwnerClaim, useSharedTripVisit } from "@/hooks/useSharedTripVisit";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
+import { StoryWayIn } from "@/components/story/StoryWayIn";
 import { ensureActivityIds } from "@/lib/utils/activity-id";
 import { useCurrency } from "@/lib/locale";
 import { useTranslations } from "next-intl";
@@ -54,6 +56,9 @@ const TripMap = dynamic(() => import("@/components/TripMap"), {
 // ExportMenu only matters once the user opens its dropdown — defer to keep its
 // PDF/iCal generation libs out of the initial /shared/[token] bundle.
 const ExportMenu = dynamic(() => import("@/components/trip/ExportMenu"), { ssr: false });
+
+// The booking cards show only on a share link: the public page, which shares this view, never loads them.
+const TripBookingCards = dynamic(() => import("@/components/booking/TripBookingCards"));
 
 /** The trip as the view shows it (see view-trip.ts for a stored row's). */
 export type SharedTrip = SharedTripViewProps["trip"];
@@ -83,8 +88,8 @@ interface SharedTripViewProps {
    * `publicPage` instead, and the view is read-only.
    */
   shareToken?: string;
-  /** The public page's slug and canonical URL, which sharing and saving use there. */
-  publicPage?: { slug: string; url: string };
+  /** The public page's canonical URL, which sharing uses there. */
+  publicPage?: { url: string };
   dateRange: string;
   /**
    * Persisted cover image URL (column `trips.cover_image_url`). The hero runs
@@ -118,10 +123,22 @@ interface SharedTripViewProps {
   editorHref?: string;
   /** Server-computed live day-state. Refined on the client with the viewer tz. */
   liveState?: TripDayState;
+  /**
+   * The app's tab bar under the page. Not for someone signed out on a share
+   * link: Home, My trips and Profile hold nothing of theirs, and the page's own
+   * ways on ("Plan your own", the footer) stay.
+   */
+  tabBar?: boolean;
+  /** Server-found, on a share link: the airports near the cities the trip flies to and home from (lib/booking/airports.ts). */
+  airports?: Record<string, NearAirport[]>;
 }
 
-export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState }: SharedTripViewProps) {
+export default function SharedTripView({ trip, shareToken, publicPage, dateRange, coverImageUrl, engagementSlot, viewSource, isOwner = false, editorHref, liveState, tabBar = true, airports }: SharedTripViewProps) {
   const t = useTranslations('common');
+  const router = useRouter();
+  // The one Back: to the page they came from, or home when this page is where their visit began (a link opened
+  // from a chat has nothing behind it, and going back did nothing).
+  const goBack = () => (window.history.length > 1 ? window.history.back() : router.push("/"));
   // A live trip opens on Today, for every viewer.
   const fallbackDayState = useMemo<TripDayState>(
     () => liveState ?? computeTripDayState({ startDate: trip.startDate, endDate: trip.endDate, timeZone: null }),
@@ -152,7 +169,6 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
   // (NEXT_PUBLIC_LIVE_TRIP_PARTICIPANTS=off) returns the browse layout. The
   // public page keeps the layout, but every group control needs the token.
   const participantsEnabled = isLiveTripParticipantsEnabled();
-  const publicSlug = publicPage?.slug;
 
   // With participants on, a recipient lands on title · dates · going → Day 1:
   // the map is one tap away ("Show map") rather than 400px above the first
@@ -163,9 +179,6 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
   // Who is reading decides what the page asks of them.
   const { user: viewer, loading: viewerLoading } = useAuth();
   useSharedTripVisit({ tripId: trip.id, viewSource, referralCode, shareToken, viewer, viewerLoading });
-  const { showSaveModal, setShowSaveModal, resumedStartDate } = useSharedTripSave({ shareToken, publicSlug, viewer, viewerLoading });
-  // Saving a copy into the reader's own account, while it's switched on.
-  const onSave = saveCopyShown() ? () => setShowSaveModal(true) : undefined;
   const ownerPending = useOwnerClaim({ shareToken, tripId: trip.id, signedIn: !viewerLoading && !!viewer });
 
   // Votes go through the share link, so the public page shows none.
@@ -225,9 +238,17 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // For shared trips, we use cached data from trip_meta if available (no tripId to save new calculations)
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const gettingAround = trip.meta?.getting_around;
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
   const nights = tripNights(trip.startDate, trip.endDate);
@@ -264,7 +285,7 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
           highlights={trip.meta?.highlights}
           tags={trip.tags}
           showBackButton={true}
-          onBack={() => window.history.back()}
+          onBack={goBack}
           coverImageUrl={coverImageUrl}
           disableApiCalls={true}
         >
@@ -300,6 +321,14 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
             </Link>
           </div>
         )}
+        {/* The one who made the link can also show the trip off: its story, which opens on a guess. */}
+        {shareToken && (isOwner || ownerPending) && (
+          <StoryWayIn
+            token={shareToken}
+            from="shared"
+            className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+          />
+        )}
         <SharedTripTopAsk
           participantsEnabled={participantsEnabled}
           isOwner={isOwner}
@@ -307,7 +336,6 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
           crewAsk={crewAsk}
           planOwnHref={planOwn}
           onPlanOwn={firePlanOwnClicked}
-          onSave={onSave}
           tripId={trip.id}
           tripTitle={trip.title}
           publicUrl={publicPage?.url}
@@ -362,22 +390,8 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
             <span aria-hidden>←</span> {t("today.backToToday")}
           </button>
         )}
-        {/* Controls Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-6">
-          {/* Left side - Back to home */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="flex items-center gap-1 sm:gap-2 text-slate-600 hover:text-slate-900 px-2 sm:px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              <span className="hidden sm:inline">{t('buttons.back')}</span>
-            </Link>
-          </div>
-
-          {/* Right side - Controls */}
+        {/* Controls Bar. The page's Back is the hero's: a second arrow here went somewhere else (home). */}
+        <div className="flex flex-wrap items-center justify-end gap-3 sm:gap-4 mb-6">
           <div className="flex items-center gap-2 sm:gap-3">
             <ViewModeToggle value={viewMode} onChange={setViewMode} labels={{ cards: t('trip.cards'), timeline: t('trip.timeline') }} />
             <MapToggle shown={showMap} onToggle={() => setShowMap(!showMap)} labels={{ show: t('trip.showMap'), hide: t('trip.hideMap') }} />
@@ -400,8 +414,7 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
         {/* Like / save / fork action bar. Server-rendered slot — empty when
             the explore flag is off or the trip isn't public. Sits right above
             the map so it's reachable without scrolling on mobile. Flag-off
-            layout only: with participants on, ParticipantsBar replaces it and
-            Save for later lives under More. */}
+            layout only: with participants on, ParticipantsBar replaces it. */}
         {!participantsEnabled && engagementSlot && (
           <div className="mb-6 flex items-center justify-start">
             {engagementSlot}
@@ -458,6 +471,19 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
           }
         />
 
+        {/* The flights, beds and rides between cities still to book, for the people the link was sent to. Each
+            books for themselves: no party filled in. Not on the public page, a trip someone else is taking. */}
+        {BOOKING_CARDS_ON.shared && shareToken && (
+          <TripBookingCards
+            days={displayItinerary}
+            destination={destination}
+            surface="shared"
+            tripId={trip.id}
+            airports={airports}
+            className="mt-12"
+          />
+        )}
+
         </>
         )}
 
@@ -471,29 +497,6 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
 
         <AiDisclaimer title={t("share.savedHero.aiTitle")}>{t("share.savedHero.aiDescription")}</AiDisclaimer>
 
-        {/* The mid-page Save hero shows only in the flag-off layout. */}
-        {!participantsEnabled && (
-          <div className="mt-6 p-5 bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-xl">
-            <div className="flex gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                  </svg>
-                </div>
-              </div>
-              <div>
-                <h4 className="font-semibold text-purple-900 mb-1">
-                  {t("share.savedHero.loveTitle")}
-                </h4>
-                <p className="text-sm text-purple-800">
-                  {t("share.savedHero.loveDescription")}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         <SharedTripEndAsk
           participantsEnabled={participantsEnabled}
           isOwner={isOwner}
@@ -501,24 +504,11 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
           crewAsk={crewAsk}
           planOwnHref={planOwn}
           onPlanOwn={firePlanOwnClicked}
-          onSave={onSave}
           ownerPending={ownerPending}
           tripOver={dayState.phase === "past"}
           viewerEmail={viewer?.email}
           destination={destination}
           likeThisDays={likeThis}
-        />
-
-        {/* Save Trip Modal */}
-        <SaveTripModal
-          isOpen={showSaveModal}
-          onClose={() => setShowSaveModal(false)}
-          shareToken={shareToken}
-          publicSlug={publicSlug}
-          tripTitle={trip.title}
-          tripDestination={destination}
-          durationDays={nights + 1}
-          initialStartDate={resumedStartDate}
         />
       </main>
 
@@ -551,7 +541,7 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
       </footer>
 
       {/* Mobile Bottom Navigation */}
-      <MobileBottomNav activePage="shared-trip" />
+      {tabBar && <MobileBottomNav activePage="shared-trip" />}
     </div>
   );
 }

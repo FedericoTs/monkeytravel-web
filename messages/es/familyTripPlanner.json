@@ -37,7 +37,7 @@
       },
       "ageAppropriate": {
         "title": "Sugerencias Adaptadas por Edad",
-        "description": "Viajar con bebés es diferente a viajar con adolescentes. En el paso 2, abre Personaliza y añade la edad de tus hijos en Requisitos Especiales, y el plan la tiene en cuenta."
+        "description": "Viajar con bebés es diferente a viajar con adolescentes. Elige Familia en ¿Quién viene? y marca la edad de los niños, y cada día se adapta a ellos."
       },
       "familyBudget": {
         "title": "Gestión del Presupuesto Familiar",
@@ -62,7 +62,7 @@
     "steps": {
       "step1": {
         "title": "Introduce los Detalles Familiares",
-        "description": "Dinos tu destino y fechas de viaje, y elige Familia en ¿Quién viene?. Añade en Requisitos Especiales las edades de los niños y qué le gusta a tu familia. ¿Amantes de la playa? ¿Aficionados a la historia? ¿Fans de parques temáticos? Solo dilo."
+        "description": "Dinos tu destino y fechas de viaje. El planificador se abre con Familia elegida en ¿Quién viene?: marca justo debajo la edad de los niños, y añade en Requisitos Especiales qué le gusta a tu familia. ¿Amantes de la playa? ¿Aficionados a la historia? ¿Fans de parques temáticos? Solo dilo."
       },
       "step2": {
         "title": "La AI Crea Tu Itinerario Familiar",
@@ -111,7 +111,7 @@
     "items": {
       "whatAges": {
         "question": "¿Para qué edades funciona el planificador de viajes familiares?",
-        "answer": "Cualquier edad. En el paso 2, abre Personaliza y añade la edad de cada niño en Requisitos Especiales, y la AI la tiene en cuenta, desde paseos aptos para cochecito hasta actividades de aventura para adolescentes. No conoce a tus hijos, así que revisa el plan."
+        "answer": "Cualquier edad. En ¿Quién viene?, elige Familia y marca la edad de los niños (menos de 3, de 3 a 6, de 7 a 12, adolescentes; más de una si hace falta), y cada día se adapta a ellos, desde paseos aptos para cochecito hasta actividades de aventura para adolescentes. No conoce a tus hijos, así que revisa el plan."
       },
       "isFree": {
         "question": "¿El planificador de viajes familiares es gratis?",

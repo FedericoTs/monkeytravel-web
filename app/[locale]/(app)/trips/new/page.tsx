@@ -3,6 +3,9 @@ import { createClientWithViewer } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/destinations/types";
 import NewTripWizard, { type PrefilledDestination, type PrefilledTripShape } from "./NewTripWizard";
 import { MAX_TRIP_DAYS, MUST_DOS_MAX, MUST_DO_MAX_LENGTH } from "@/lib/trips/request-limits";
+import { cleanStayName } from "@/lib/trips/stay";
+import { cleanPin } from "@/lib/hosts/guest-link";
+import { linkDates } from "@/lib/wizard/link-dates";
 
 /**
  * Server-component shell for the /trips/new wizard.
@@ -37,6 +40,11 @@ type SearchParams = {
   vibes?: string | string[];
   must?: string | string[];
   month?: string | string[];
+  stay?: string | string[];
+  stayLat?: string | string[];
+  stayLng?: string | string[];
+  start?: string | string[];
+  end?: string | string[];
 };
 
 /** First value of a possibly-repeated query param. */
@@ -94,7 +102,15 @@ function parseTripShape(sp: SearchParams): PrefilledTripShape {
     .filter(Boolean)
     .slice(0, MUST_DOS_MAX);
 
-  return { days, budget, vibes, mustDos, month };
+  // Where they're staying, when the link says so: a host's link for their guests carries it.
+  const stay = cleanStayName(one(sp.stay)) || null;
+  // And where it is, when the host found it on the map: then it is a placed stay, as one picked from the suggestions.
+  const stayAt = stay ? (cleanPin(one(sp.stayLat), one(sp.stayLng)) ?? null) : null;
+
+  // The days an event's guide links for ("?start=YYYY-MM-DD&end=YYYY-MM-DD"), as a trip the planner would take.
+  const dates = linkDates(one(sp.start), one(sp.end));
+
+  return { days, budget, vibes, mustDos, month, stay, stayAt, dates };
 }
 
 /**
@@ -155,8 +171,8 @@ export default async function NewTripPage({
       prefilledTripShape={tripShape}
       returningUser={trips.hasTrips}
       returningUserCheckedFor={trips.userId}
-      // A link that plans for a month (a month's guide) gets the picks in season then.
-      seasonMonth={tripShape.month ?? new Date().getMonth() + 1}
+      // A link that plans for a month (a month's guide) or an event's days gets the picks in season then.
+      seasonMonth={tripShape.month ?? (tripShape.dates ? Number(tripShape.dates.start.slice(5, 7)) : new Date().getMonth() + 1)}
     />
   );
 }

@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "title": "Un plan para tus huéspedes, en un enlace",
+    "description": "Para anfitriones: dale a cada huésped un plan gratis día a día pensado alrededor de tu alojamiento, con los sitios que recomiendas. Un enlace, sin cuenta."
+  },
+  "hero": {
+    "title": "Dale a cada huésped un plan pensado alrededor de tu alojamiento",
+    "subtitle": "Escribe tu alojamiento y los sitios que siempre recomiendas. Obtienes un enlace para tu mensaje de bienvenida: cada huésped lo abre, elige sus fechas y recibe un plan día a día con tus sitios dentro. Gratis, sin cuenta para ti ni para ellos."
+  },
+  "builder": {
+    "title": "Crea tu enlace",
+    "place": "Nombre de tu alojamiento",
+    "placePlaceholder": "Casa Lucía",
+    "area": "Barrio o calle",
+    "areaHint": "Así el plan sabe dónde duermen tus huéspedes y se organiza en torno a ese lugar.",
+    "areaPlaceholder": "Trastevere",
+    "city": "Ciudad o pueblo",
+    "cityPlaceholder": "Roma, Italia",
+    "optional": "(opcional)",
+    "pinLabel": "Tu alojamiento en el mapa",
+    "pinHint": "Escribe la calle y el número, o el nombre de tu alojamiento, y elígelo de la lista: así el plan sabe exactamente dónde duermen tus huéspedes.",
+    "pinPlaceholder": "Via della Lungaretta 12",
+    "pinned": "En el mapa: {place}",
+    "removePin": "Quitar",
+    "pinNone": "No se encontró nada. Prueba solo con el nombre de la calle, o déjalo vacío: con el barrio de arriba basta.",
+    "pinCredit": "Lugares © colaboradores de OpenStreetMap",
+    "tips": "Los sitios que siempre recomiendas",
+    "tipsHint": "Uno por casilla, hasta cinco: un restaurante, un mirador, un mercado. El plan de cada huésped los conserva.",
+    "tipLabel": "Sitio {n}",
+    "tipExample1": "Da Enzo al 29",
+    "tipExample2": "Villa Farnesina",
+    "tipExample3": "Mercato di Testaccio",
+    "addTip": "+ Añadir otro sitio",
+    "needed": "Escribe tu alojamiento y su ciudad para obtener tu enlace.",
+    "notPlain": "Sin enlaces, correos ni teléfonos: solo nombres.",
+    "linkLabel": "Tu enlace",
+    "copyLink": "Copiar enlace",
+    "copied": "Copiado",
+    "preview": "Mira lo que verán tus huéspedes",
+    "messageLabel": "Un mensaje para pegar",
+    "message": "¡Hola! Para ayudarte a organizar tus días en {city}, aquí tienes un planificador gratis día a día pensado alrededor de {place}, con los sitios que siempre recomiendo: {link}",
+    "messageNoTips": "¡Hola! Para ayudarte a organizar tus días en {city}, aquí tienes un planificador gratis día a día pensado alrededor de {place}: {link}",
+    "copyMessage": "Copiar mensaje",
+    "statsLabel": "Tu enlace privado de estadísticas",
+    "statsHint": "Guárdalo para ti: muestra cuántos huéspedes abrieron tu enlace y empezaron un plan en los últimos 30 días, y nada sobre quiénes son.",
+    "copyStats": "Copiar enlace de estadísticas",
+    "shareWhatsApp": "Enviar por WhatsApp",
+    "shareEmail": "Enviar por correo",
+    "cardLabel": "Una tarjeta para tu libro de bienvenida",
+    "cardHint": "Imprímela para la nevera o el libro de bienvenida, o guarda el código para tu propia guía. Funciona aunque una web de reservas quite los enlaces de los mensajes.",
+    "cardTitle": "Organiza tus días en {city}",
+    "cardBody": "Apunta aquí la cámara del móvil y tendrás un plan gratis día a día para tus fechas, pensado alrededor de {place}.",
+    "printCard": "Imprimir tarjeta",
+    "printPoster": "Imprimir póster A4",
+    "downloadCode": "Descargar código QR",
+    "codeAlt": "Código QR que abre el enlace con el plan para tus huéspedes"
+  },
+  "gets": {
+    "title": "Lo que recibe cada huésped",
+    "dates": {
+      "title": "Un plan para sus propias fechas",
+      "body": "Día a día, con horarios, comidas y el camino entre paradas, para las fechas que elija."
+    },
+    "near": {
+      "title": "Planificado alrededor de donde duermen",
+      "body": "Indica tu barrio o tu calle: el planificador sabe dónde se alojan tus huéspedes y organiza sus días en torno a ese lugar."
+    },
+    "picks": {
+      "title": "Tus sitios, en el plan",
+      "body": "Los sitios que recomiendas se mantienen en el plan de cada huésped. El huésped puede quitar alguno."
+    },
+    "checked": {
+      "title": "Los lugares famosos, en un día en que abren",
+      "body": "En los lugares más conocidos, el plan se comprueba con sus días de cierre oficiales."
+    }
+  },
+  "faq": {
+    "title": "Preguntas de los anfitriones",
+    "free": {
+      "q": "¿Es gratis?",
+      "a": "Sí, para ti y para tus huéspedes. No hay nada que pagar ni cuenta que abrir para ver un plan."
+    },
+    "account": {
+      "q": "¿Mis huéspedes necesitan una cuenta?",
+      "a": "No. Abren tu enlace, eligen sus fechas y ven el plan completo. Iniciar sesión solo sirve para guardarlo en una cuenta."
+    },
+    "languages": {
+      "q": "¿En qué idiomas funciona?",
+      "a": "En inglés, español, italiano y portugués. Tu enlace se abre en el idioma del teléfono del huésped, y el plan se escribe en ese idioma."
+    },
+    "change": {
+      "q": "¿Puedo cambiar mis sitios más adelante?",
+      "a": "Sí. El enlace contiene lo que escribiste, así que crea uno nuevo aquí y envía ese. El anterior sigue funcionando como estaba."
+    },
+    "print": {
+      "q": "¿Puedo imprimirlo?",
+      "a": "Sí. Debajo de tu enlace hay una tarjeta con un código QR para imprimir para la nevera o el libro de bienvenida, un póster A4 para la recepción, o el código como imagen para tu propia guía."
+    },
+    "stats": {
+      "q": "¿Puedo ver si mis huéspedes lo usan?",
+      "a": "Sí. Con tu enlace recibes un enlace privado de estadísticas: cuántos huéspedes abrieron tu enlace y cuántos empezaron un plan en los últimos 30 días. Nada sobre quiénes son, y solo tú puedes abrirlo."
+    },
+    "data": {
+      "q": "¿Qué se guarda de lo que escribo?",
+      "a": "Ni cuenta de anfitrión ni perfil: tu alojamiento y tus sitios viajan dentro del enlace. Contamos cuántas veces se abre un enlace, con el nombre de tu alojamiento, y el plan que crea un huésped contiene tus sitios."
+    }
+  },
+  "guest": {
+    "metaTitle": "{place}: organiza tu estancia en {city}",
+    "metaDescription": "Un plan gratis día a día para tu estancia en {city}, pensado alrededor de {place}.",
+    "title": "Organiza tus días en {city}",
+    "lead": "{place} ha preparado esto para sus huéspedes: un plan gratis día a día pensado alrededor de donde te alojas.",
+    "tipsTitle": "{place} recomienda",
+    "tipsNote": "Escrito por tu anfitrión. Entran en tu plan como sitios que mantener, y puedes quitar cualquiera.",
+    "cta": "Planificar mi estancia",
+    "ctaNote": "Gratis, sin cuenta para ver tu plan. Eliges tus fechas en la siguiente pantalla.",
+    "hostToo": "¿Tienes un alojamiento?",
+    "hostTooLink": "Crea gratis un enlace como este para tus huéspedes",
+    "missingTitle": "A este enlace le faltan sus datos",
+    "missingBody": "Pide a tu anfitrión que te lo envíe de nuevo, o empieza un plan por tu cuenta.",
+    "missingCta": "Empezar un plan"
+  },
+  "guide": {
+    "lead": "¿Eliges qué recomendar?",
+    "link": "Cómo dar a tus huéspedes recomendaciones que de verdad usan, con un ejemplo completo"
+  },
+  "stats": {
+    "metaTitle": "Las estadísticas de tu enlace",
+    "title": "Cómo va tu enlace",
+    "period": "Los últimos 30 días",
+    "opened": "Huéspedes que abrieron tu enlace",
+    "started": "Huéspedes que empezaron un plan",
+    "note": "Cada huésped cuenta una vez, cuando su móvil u ordenador abre tu enlace; nada sobre quién es. Los enlaces creados antes de que hubiera estadísticas no cuentan.",
+    "unavailable": "Ahora no se pueden leer las cifras. Vuelve a intentarlo en un minuto.",
+    "missingTitle": "Este enlace de estadísticas está incompleto",
+    "missingBody": "Abre el enlace privado de estadísticas tal como te lo dio la página para anfitriones, o crea tu enlace de nuevo para obtener uno nuevo.",
+    "again": "Crear un enlace para tus huéspedes"
+  }
+}

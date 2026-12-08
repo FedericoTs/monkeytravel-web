@@ -78,10 +78,13 @@ export function useSharedVotes({ shareToken, isOwner }: { shareToken?: string; i
     activityId,
     voteType,
     displayName,
+    naming,
   }: {
     activityId: string;
     voteType: "up" | "down" | null;
     displayName?: string;
+    /** Adds the name to the vote just cast: the route keeps it one vote. */
+    naming?: boolean;
   }) => {
     setPendingVoteId(activityId);
     try {
@@ -93,6 +96,7 @@ export function useSharedVotes({ shareToken, isOwner }: { shareToken?: string; i
           activity_id: activityId,
           vote_type: voteType,
           ...(displayName ? { display_name: displayName } : {}),
+          ...(naming && displayName ? { naming: true } : {}),
         }),
       });
       if (!res.ok) {

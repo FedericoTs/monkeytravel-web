@@ -69,6 +69,7 @@ interface AuthPromptModalProps {
   reason?: "save" | "generation_limit";
 }
 
+
 const BENEFITS = [
   { icon: "M13 10V3L4 14h7v7l9-11h-7z", key: "aiPowered" },
   { icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z", key: "saveEdit" },
@@ -352,7 +353,7 @@ export default function AuthPromptModal({
     router.push(localizePath(`/auth/login?redirect=${encodeURIComponent(redirectPath)}`, locale));
   };
 
-  // Google one-tap — the fastest path at peak intent. Magic-link forces an
+  // Google — the fastest path at peak intent, offered once, by this button. Magic-link forces an
   // inbox round-trip (request → switch app → find email → click), which
   // sheds users; OAuth is a single redirect. Same resume mechanism as the
   // other methods: persist pendingTripGeneration BEFORE we leave, so the
@@ -401,7 +402,7 @@ export default function AuthPromptModal({
     >
       {/* Gradient header, kept short so both sign-in paths sit above the fold on a phone */}
       <div className="bg-gradient-to-br from-[var(--primary)] to-[var(--primary)]/80 px-6 py-6 text-white text-center">
-        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+        <div data-testid="auth-header-icon" className="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"
@@ -417,9 +418,7 @@ export default function AuthPromptModal({
           {linkSent ? t("magicLink.sentTitle") : title}
         </h2>
         <p className="text-white/80">
-          {linkSent
-            ? t("magicLink.sentSubtitle", { email })
-            : subtitle}
+          {linkSent ? t("magicLink.sentSubtitle", { email }) : subtitle}
         </p>
       </div>
 
@@ -445,7 +444,6 @@ export default function AuthPromptModal({
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   pattern="[0-9]*"
-                  maxLength={OTP_CODE_LENGTH}
                   value={code}
                   onChange={(e) => {
                     setCode(normalizeOtpCode(e.target.value));
@@ -559,7 +557,7 @@ export default function AuthPromptModal({
             </div>
             )}
 
-            {/* Google one-tap, above the email field. It stays an outline:
+            {/* Google, above the email field. It stays an outline:
                 as the filled main button it pushed away the people who would
                 rather not use Google, and they left instead of using email. */}
             <button

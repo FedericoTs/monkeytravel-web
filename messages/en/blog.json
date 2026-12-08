@@ -74,6 +74,8 @@
     "inlineCtaButton": "Generate My Itinerary",
     "stickyCtaButton": "Plan This Trip Free →",
     "planPlace": "Plan this trip for {month}",
+    "planPlaceAnyTime": "Plan this trip",
+    "planPlaceDates": "Plan this trip for {dates}",
     "exploreDestinations": "Explore These Destinations",
     "moreFromRegion": "More from {region}",
     "relatedTools": "Plan Your Trip with AI",
@@ -87,7 +89,11 @@
       "aiItineraryGenerator": "AI Itinerary Generator",
       "packingList": "Packing List Generator",
       "visaChecker": "Visa Requirements Checker",
-      "multiCityTripPlanner": "Multi-City Trip Planner"
+      "multiCityTripPlanner": "Multi-City Trip Planner",
+      "forHosts": "Free plan link for your guests",
+      "honeymoonPlanner": "Honeymoon Planner",
+      "japanTripPlanner": "Japan Trip Planner",
+      "italyTripPlanner": "Italy Trip Planner"
     },
     "destinationPicks": {
       "heading": "Ready to plan? Start with one of these",
@@ -326,6 +332,10 @@
     "best-ai-trip-planners-2026-compared": {
       "title": "Best AI for Travel Planning 2026: 8 AI Travel Planners Compared",
       "description": "We tested Mindtrip, Layla, Wonderplan, Gemini, ChatGPT and iPlan.ai on real trips. Which give you a day you can actually walk, and which just hand you a list."
+    },
+    "best-ai-trip-planners-2027-compared": {
+      "title": "Best AI Trip Planners 2027 Compared: Honest Reviews of 11 Tools",
+      "description": "We compared 11 AI trip planners in late 2026: prices, free limits, booking, groups, and which ones catch closed sights and wrong opening hours."
     },
     "first-trip-to-vietnam-2026": {
       "title": "First Trip to Vietnam: The Complete 10-Day Guide for 2026",
@@ -638,6 +648,46 @@
     "golden-week": {
       "title": "Golden Week 2027 Dates: Japan, China, Korea, When to Go",
       "description": "Golden Week 2027: Japan 29 April–5 May, China 1–5 May, Korea 1–3 and 5 May. Peak train days, booking dates, prices and the quieter weeks either side."
+    },
+    "where-to-see-tulips": {
+      "title": "Tulip Season 2027: Keukenhof Dates and Where to Go",
+      "description": "Keukenhof is open 18 March to 9 May 2027. Peak bloom, timed tickets from €21, the 17 April flower parade, and tulip festivals from Istanbul to Ottawa."
+    },
+    "cherry-blossoms-beyond-japan": {
+      "title": "Cherry Blossom 2027 Beyond Japan: Korea, DC and Spain",
+      "description": "Cherry blossom 2027 outside Japan: Jinhae and Seoul, Washington DC (festival 20 March–11 April), Spain's Jerte Valley, Bonn, Vancouver and Taiwan."
+    },
+    "ai-trip-plans-closed-days-study": {
+      "title": "AI Trip Plans: 1 in 4 Puts a Sight on a Closed Day",
+      "description": "New data from real trip plans: 26% of AI first drafts put a listed sight on a day it is closed, and 28% had a visit outside opening hours."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Local recommendations for Airbnb guests, with an example",
+      "description": "Give Airbnb guests local tips they use: five picks near your place, sent where they read. Guidebook tools and prices, plus a written-out example page."
+    },
+    "qr-codes-for-guests": {
+      "title": "Airbnb QR code signs: wifi, house guide and things to do",
+      "description": "Which QR codes to put up for Airbnb guests and how to make each free: wifi, house guide, things to do. Plus codes that stop working, and review rules."
+    },
+    "roadtrippers-alternative": {
+      "title": "Roadtrippers Alternative (2027): Free Road Trip Planners",
+      "description": "Is Roadtrippers free? One saved trip with 3 stops; paid plans cost US$35.99 to 59.99 a year on 3 Dec 2026. Free alternatives, and the catch in each."
+    },
+    "tripit-alternative": {
+      "title": "TripIt Alternative (2027): Free Apps to Organise a Trip",
+      "description": "Is TripIt free? Yes; Pro is $49 a year (read 5 Dec 2026). Free and paid alternatives for bookings and flight alerts, and the catch in each."
+    },
+    "polarsteps-alternatives": {
+      "title": "Polarsteps Alternatives (2027): Track, Share, Print, Plan",
+      "description": "Is Polarsteps free? Yes; Plus is €29.99 a year (5 Dec 2026). Apps to track, self-host, print a travel book or plan the days, and the catch in each."
+    },
+    "best-group-trip-planner-apps": {
+      "title": "Best Group Trip Planner Apps (2027): Free Ways to Plan",
+      "description": "Group trip apps compared by job: dates, what to do, one shared plan, costs. Which are free, and who needs an account or the app (read 5 Dec 2026)."
+    },
+    "tripsy-alternative": {
+      "title": "Tripsy Alternatives (2027): Android, Free, Plan the Days",
+      "description": "Is there a Tripsy for Android? No app; its web version is view-only (read 7 Dec 2026). Free alternatives on Android and the web, and the catch in each."
     }
   }
 }

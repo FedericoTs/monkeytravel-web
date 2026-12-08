@@ -61,6 +61,24 @@ const PT_FUTURES = words(
   "atualizarei|adicionarei|acrescentarei|ajustarei|mudarei|alterarei|moverei|removerei|retirarei|substituirei|agendarei|incluirei|modificarei|encurtarei|prolongarei|trocarei|criarei|gerarei|refarei"
 );
 
+// A trip said to be finished or fitted to them: "I've finalized your Rome trip with the best picks" came with nothing
+// changed. Only with the trip as what was done, since "I've tailored these picks to you" answers a question, and
+// never across a link word, so "the suggestions for your trip" stays an answer too.
+const LINK_WORD = "(?:to|for|with|of|in|on|at|around|across|into|from|about|and|by|a|al|ao|de|del|do|da|dos|das|para|con|com|en|em|no|na|por|y|e|di|della|dello|per|su|tra|fra)";
+const BETWEEN = (n: number) => `(?:(?!${LINK_WORD}\\s)[${L}\\d'’-]+\\s+){0,${n}}?`;
+const EN_FITTED = words(
+  "finali[sz]ed|tailored|optimi[sz]ed|perfected|polished|refined|personali[sz]ed|customi[sz]ed|fine-tuned|tweaked|curated|crafted|streamlined|improved|enhanced|upgraded|adapted"
+);
+const EN_THE_TRIP = `(?:(?:your|the|this|that)\\s+${BETWEEN(4)}(?:trip|itinerary|plan|schedule|route|days?(?:\\s+\\d+)?|vacation|holiday|getaway)|days?\\s+\\d+)`;
+const ES_FITTED = words("finalizado|personalizado|optimizado|perfeccionado|pulido|refinado|adaptado|mejorado|afinado");
+const ES_FITTED_PAST = words("finalicé|personalicé|optimicé|perfeccioné|pulí|refiné|adapté|mejoré|afiné");
+const ES_THE_TRIP = `(?:tu|tus|su|sus|el|la|los|las|este|esta|estos|estas|vuestro|vuestra)\\s+${BETWEEN(2)}(?:viaje|itinerario|plan|recorrido|ruta|días?(?:\\s+\\d+)?|escapada|vacaciones|programa)`;
+const IT_FITTED = words("finalizzato|personalizzato|ottimizzato|perfezionato|rifinito|adattato|migliorato|definito");
+const IT_THE_TRIP = `(?:(?:il|lo|la|i|gli|le|questo|questa|questi|queste)\\s+|l['’])(?:(?:tuo|tua|tuoi|tue|vostro|vostra|vostri|vostre)\\s+)?${BETWEEN(2)}(?:viaggio|itinerario|piano|programma|percorso|giorn[oi](?:\\s+\\d+)?|vacanza|soggiorno)`;
+const PT_FITTED = words("finalizei|personalizei|otimizei|aperfeiçoei|refinei|adaptei|melhorei|ajustei");
+const PT_THE = "(?:o|a|os|as|este|esta|esse|essa|estes|estas|esses|essas)";
+const PT_THE_TRIP = `(?:(?:${PT_THE}\\s+)?(?:seu|sua|seus|suas|teu|tua)\\s+|${PT_THE}\\s+)${BETWEEN(2)}(?:viagem|roteiro|plano|itinerário|programa|percurso|dias?(?:\\s+\\d+)?|férias|estadia)`;
+
 // Where a sentence can start, for a claim that opens with its verb.
 const SENTENCE_START = `(?:^|[.!?:]\\s+|\\n\\s*)`;
 
@@ -102,6 +120,11 @@ const CLAIM_PATTERNS: RegExp[] = [
   new RegExp(`${start}(?:foi|foram)\\s+${words("adicionad|acrescentad|atualizad|removid|apagad|excluíd|limpad|esvaziad|retirad|substituíd|trocad|mudad|movid|incluíd|agendad|guardad|salv|alterad|condensad|combinad|juntad|reorganizad|reestruturad|reduzid|encurtad|incorporad|integrad|unificad|revertid")}[oa]s?${end}`, "iu"),
   new RegExp(`${start}agora\\s+(?:inclui|está\\s+(?:dedicad|organizad|estruturad|alinhad|ajustad|atualizad)[oa])${end}`, "iu"),
   new RegExp(`${start}aqui\\s+(?:está|estão)\\s+(?:o|a|os|as|seu|sua|seus|suas|o\\s+seu|a\\s+sua)\\s+(?:plano|itinerário|versão|dias?(?:\\s+\\d+)?)\\s+(?:atualizad|revisad|modificad|ajustad)[oa]s?${end}`, "iu"),
+  // A trip said to be finished or fitted to them (EN_FITTED above).
+  new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)?\\s+(?:now\\s+|also\\s+|just\\s+|already\\s+|successfully\\s+)?${EN_FITTED}\\s+${EN_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+(?:ya\\s+)?${ES_FITTED}|${ES_FITTED_PAST})\\s+${ES_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${IT_FITTED}\\s+${IT_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)${PT_FITTED}\\s+${PT_THE_TRIP}${end}`, "iu"),
   // A day said to be free now: "Day 3 is now free", "o dia 2 está agora livre".
   new RegExp(`${start}(?:is|are|it['’]s|they['’]re|that['’]s)\\s+now\\s+(?:free|clear|empty)${end}`, "iu"),
   new RegExp(`${start}(?:(?:está|están)\\s+ahora\\s+libres?|ahora\\s+(?:está|están|quedan?)\\s+libres?|(?:quedó|quedaron|ha\\s+quedado|han\\s+quedado)\\s+libres?)${end}`, "iu"),
@@ -172,12 +195,33 @@ const PROPOSAL_PATTERNS: RegExp[] = [
   new RegExp(`(?:${SENTENCE_START}|,\\s*)pront[oaie]\\s+(?:da\\s+salvare|da\\s+applicare|a\\s+(?:scambiare|salvare|applicare))${end}`, "iu"),
   new RegExp(`${start}aqui\\s+(?:está|estão|vai|vão)\\s+(?:o|um|o\\s+seu|seu|os|uns|\\d+)\\s+(?:novos?\\s+dias?|dias?\\s+(?:novos?|extras?|adicionais))${end}`, "iu"),
   new RegExp(`(?:${SENTENCE_START}|,\\s*)pront[oa]s?\\s+para\\s+(?:salvar|aplicar|guardar|trocar)${end}`, "iu"),
+  // A change shown by its effect, or a plan said to be made for them: "Here's how walking instead of driving will
+  // affect your days" with nothing prepared, for what no change to the plan can do.
+  new RegExp(`${start}here(?:['’]s|\\s+is)\\s+how\\s+(?:your|the|this|these|that)\\s+(?:[${L}'’-]+\\s+){0,10}?(?:will|would)\\s+(?:affect|change|shape|impact|alter)${end}`, "iu"),
+  new RegExp(`${start}here(?:['’]s|\\s+is|\\s+are)\\s+(?:the|your)\\s+(?:plan|itinerary|trip|schedule|days?(?:\\s+\\d+)?)\\s+(?:tailored|adjusted|adapted|updated|revised|optimi[sz]ed|reworked|rearranged|changed)${end}`, "iu"),
 ];
 
 /** Does this reply say it comes with a proposed change? */
 export function announcesProposal(text: string | null | undefined): boolean {
   if (!text) return false;
   return PROPOSAL_PATTERNS.some((re) => re.test(text));
+}
+
+// On the saved trip's page the trip is already saved, so "ready to save" can only hand a change over: "…your plan
+// is all set and ready to save!" went out there with nothing attached. The planner may say "your trip is ready to
+// save" of a new plan, which is true, so only the trip page reads these.
+const SAVED_TRIP_HANDOVER: RegExp[] = [
+  new RegExp(`${start}ready\\s+(?:for\\s+you\\s+)?to\\s+(?:save|apply)${end}`, "iu"),
+  new RegExp(`${start}(?:changes?|updates?|edits?)\\s+(?:is|are)\\s+(?:now\\s+)?all\\s+set${end}`, "iu"),
+  new RegExp(`${start}list[oa]s?\\s+para\\s+(?:guardar|aplicar)${end}`, "iu"),
+  new RegExp(`${start}pront[oaie]\\s+(?:da|a|per)\\s+(?:salvare|applicare)${end}`, "iu"),
+  new RegExp(`${start}pront[oa]s?\\s+para\\s+(?:salvar|aplicar|guardar)${end}`, "iu"),
+];
+
+/** On the saved trip's page: does this reply say a change is ready to save? */
+export function handsOverOnSavedTrip(text: string | null | undefined): boolean {
+  if (!text) return false;
+  return SAVED_TRIP_HANDOVER.some((re) => re.test(text));
 }
 
 // Offering a change: "posso rimuovere la cena…", "I can add nightclubs on
@@ -247,14 +291,6 @@ export function nothingChangedReply(language: string | undefined): string {
 }
 
 /**
- * Appended when an answer handed over a change that could not be attached. The
- * concierge streams its words before it knows whether the change came with them.
- */
-export function noProposalNote(language: string | undefined): string {
-  return note(language, "noProposal");
-}
-
-/**
  * The reply when a change is prepared but the model's words claimed it done.
  * It stays true once the change is applied; pendingChangeNote, beside it while
  * the change waits, names the button.
@@ -270,6 +306,30 @@ export function preparedChangeReply(language: string | undefined): string {
  */
 export function wizardNothingChangedReply(language: string | undefined): string {
   return note(language, "wizardNothingChanged");
+}
+
+/**
+ * The planner assistant's reply when it said it noted a detail it cannot keep ("I've noted that your trip starts
+ * from Toronto") and prepared nothing: only the last few messages come back with the next one.
+ */
+export function wizardNothingKeptReply(language: string | undefined): string {
+  return note(language, "wizardNothingKept");
+}
+
+/**
+ * The planner assistant's reply when it was told children are coming and still changed nothing: the planner's own
+ * "Who's coming?" choice plans the days for them, or one change at a time here.
+ */
+export function wizardChildrenReply(language: string | undefined): string {
+  return note(language, "wizardChildren");
+}
+
+/**
+ * The trip page's reply to an ask about how they get between stops (getting-around.ts) whose answer claimed a change
+ * or a memory: the plan doesn't hold it; the page's "Getting around" switch does, and its owner can turn it.
+ */
+export function gettingAroundReply(language: string | undefined): string {
+  return note(language, "gettingAround");
 }
 
 /** Places offered for the whole trip, under a reply that claimed the trip already moved. */
@@ -350,8 +410,11 @@ const REMEMBER_PATTERNS: RegExp[] = [
   new RegExp(`${start}(?:has|have)\\s+been\\s+(?:noted|recorded|logged|registered)${end}`, "iu"),
   new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)\\s+(?:noted|recorded|made\\s+a\\s+note|taken\\s+note)${end}`, "iu"),
   new RegExp(`${start}(?:i|we)(?:['’]ll|\\s+will)\\s+(?:keep|bear)\\s+(?:that|this|it|these|those)\\s+in\\s+mind${end}`, "iu"),
+  // "I'll keep your itinerary reliant on trains": a promise about every later answer, which no plan keeps.
+  new RegExp(`${start}(?:i|we)(?:['’]ll|\\s+will)\\s+(?:keep|make\\s+sure)\\s+(?:your|the)\\s+(?:itinerary|plan|trip)\\s+(?:stays\\s+|is\\s+)?(?:reliant|focused|based|centered|centred|built|limited|car-free)${end}`, "iu"),
   new RegExp(`${start}(?:is|are)\\s+(?:now\\s+)?(?:noted|recorded|on\\s+file)${end}`, "iu"),
-  new RegExp(`^\\s*(?:noted|anotado|annotato)[!.,]`, "iu"),
+  // "Noted!" and "Noted that you fly in from Toronto", not "Noted for its views".
+  new RegExp(`^\\s*(?:noted|anotado|annotato)(?:[!.,]|\\s+(?:that|que|che)${end})`, "iu"),
   new RegExp(`${start}(?:he|hemos)\\s+tomado\\s+nota${end}`, "iu"),
   new RegExp(`${start}(?:queda|quedan|ha\\s+sido|han\\s+sido)\\s+(?:anotad|registrad)[oa]s?${end}`, "iu"),
   new RegExp(`${start}lo\\s+tendré\\s+en\\s+cuenta${end}`, "iu"),
@@ -421,6 +484,98 @@ export function withoutDanglingLead(text: string): string {
   const t = text.trim();
   if (!/:\s*$/.test(t)) return t;
   return t.split(/(?<=[.!?…])\s+/).filter(Boolean).slice(0, -1).join(" ").trim();
+}
+
+// Saying the plan fits a budget: "well under your 3,000 EUR budget", "keeping
+// the total cost well under control". A claim with figures of its own is an
+// answer the traveller can check; one whose only figure is their budget is a
+// promise nobody checked.
+const BUDGET_WORD = words("budget|presupuesto|orçamento|orcamento");
+const MONEY_UNIT = "(?:k|usd|eur|gbp|inr|chf|€|\\$|£|dollars?|euros?|dólares|dolares|reais)";
+const AN_AMOUNT = `(?:[€$£¥₹]\\s?\\d|\\d[\\d.,]*\\s?${MONEY_UNIT}(?![${L}]))`;
+const NEAR = "[^.!?\\n]{0,30}?";
+// "Com um orçamento de 5.000 EUR, o roteiro está super confortável, cobrindo
+// com folga…": a claim only next to their budget. Alone it is about time
+// ("chegue com folga ao aeroporto").
+const ROOM_TO_SPARE = words(
+  "room\\s+to\\s+spare|plenty\\s+of\\s+(?:room|headroom)|money\\s+left\\s+over|con\\s+holgura|de\\s+sobra|(?:mucho|bastante)\\s+margen|(?:ampio|abbondante|molto)\\s+margine|con\\s+margine|com\\s+folga|(?:bastante|muita)\\s+folga|(?:super|bem|muito)\\s+confortável"
+);
+const BUDGET_FIT: RegExp[] = [
+  // English
+  new RegExp(`${start}(?:under|within|below|inside|fits?|fitting)\\s+(?:${NEAR}\\s)?${BUDGET_WORD}${end}`, "iu"),
+  new RegExp(`${start}(?:well|comfortably|safely|easily|nicely)\\s+(?:under|within|below)\\s+${NEAR}(?:${BUDGET_WORD}|control|\\d|[€$£¥₹])`, "iu"),
+  new RegExp(`${start}(?:keep(?:s|ing)?|kept|stay(?:s|ing)?)\\s+(?:${NEAR}\\s)?(?:under|within|below)\\s+${AN_AMOUNT}`, "iu"),
+  // Spanish
+  new RegExp(`${start}(?:por\\s+debajo\\s+de(?:l)?|dentro\\s+de(?:l)?|(?:cabe|caben|encaja|se\\s+ajusta)\\s+(?:en|a)(?:l)?)\\s+(?:${NEAR}\\s)?${BUDGET_WORD}${end}`, "iu"),
+  new RegExp(`${start}(?:muy|bien|holgadamente)\\s+por\\s+debajo\\s+${NEAR}(?:${BUDGET_WORD}|control|\\d|[€$£¥₹])`, "iu"),
+  // Italian
+  new RegExp(`${start}(?:sotto|entro|dentro|rientra(?:no)?\\s+(?:nel|nei))\\s+(?:${NEAR}\\s)?${BUDGET_WORD}${end}`, "iu"),
+  new RegExp(`${start}ben\\s+(?:al\\s+di\\s+)?sotto\\s+${NEAR}(?:${BUDGET_WORD}|controllo|\\d|[€$£¥₹])`, "iu"),
+  // Portuguese
+  new RegExp(`${start}(?:abaixo\\s+d[oae]s?|dentro\\s+d[oa]|cabe(?:m)?\\s+n[oa])\\s+(?:${NEAR}\\s)?${BUDGET_WORD}${end}`, "iu"),
+  new RegExp(`${start}bem\\s+abaixo\\s+${NEAR}(?:${BUDGET_WORD}|controle|\\d|[€$£¥₹])`, "iu"),
+  // Room to spare, said of their budget in the same sentence (ROOM_TO_SPARE).
+  new RegExp(`${start}${BUDGET_WORD}${end}[^\\n]{0,120}?${start}${ROOM_TO_SPARE}${end}`, "iu"),
+  new RegExp(`${start}${ROOM_TO_SPARE}${end}[^\\n]{0,120}?${start}${BUDGET_WORD}${end}`, "iu"),
+];
+
+/** The reply's sentences, a question being an offer and no claim. */
+function sentencesOf(text: string): string[] {
+  return text.split(/(?<=[.!?…])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+}
+
+const claimsFitIn = (sentence: string) => !/\?\s*$/.test(sentence) && BUDGET_FIT.some((re) => re.test(sentence));
+
+/** Does this reply say the plan fits a budget ("well under your budget", "dentro de tu presupuesto")? */
+export function claimsBudgetFit(text: string | null | undefined): boolean {
+  return sentencesOf(text ?? "").some(claimsFitIn);
+}
+
+/** The text without its sentences that say the plan fits a budget, line by line. */
+export function withoutBudgetClaims(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => line.split(/(?<=[.!?…])\s+/).filter((s) => !claimsFitIn(s.trim())).join(" ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+// Every number written, as digits: "3,000", "3.000" and "3k" are all 3000.
+function numbersIn(text: string): string[] {
+  return [...text.matchAll(/\d[\d.,]*(\s?k(?![\p{L}]))?/giu)].map((m) => {
+    const digits = m[0].replace(/\s?k$/i, "").replace(/[.,]+$/, "");
+    if (!m[1]) return digits.replace(/[.,]/g, "");
+    const [whole, part = ""] = digits.split(/[.,]/);
+    return `${whole}${part.padEnd(3, "0").slice(0, 3)}`;
+  });
+}
+
+// An amount of money: next to a currency, or big enough to be one. A year on
+// its own ("your 2027 trip") is none.
+const MONEY = new RegExp(`(?:[€$£¥₹]\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?${MONEY_UNIT}(?![${L}])|\\d{1,3}(?:[.,]\\d{3})+|\\d{3,})`, "giu");
+const BARE_YEAR = /^(?:19|20)\d{2}$/;
+
+/**
+ * Does this reply say the plan fits a budget with no figures but the
+ * traveller's own (their budget, how many are going)? Then nothing in it was
+ * worked out. `theirs` is what the traveller wrote.
+ */
+export function unshownBudgetClaim(reply: string | null | undefined, theirs: string): boolean {
+  if (!claimsBudgetFit(reply)) return false;
+  const told = new Set(numbersIn(theirs));
+  return [...(reply ?? "").matchAll(MONEY)]
+    .map((m) => m[0])
+    .filter((m) => !BARE_YEAR.test(m))
+    .every((m) => numbersIn(m).every((n) => told.has(n)));
+}
+
+/** In place of such a claim: that the budget wasn't checked, then what the plan's activities cost, when known. */
+export function budgetUncheckedReply(
+  language: string | undefined,
+  costs: { currency: string; total: number; shown?: { currency: string; total: number } } | null,
+): string {
+  const lead = note(language, "budgetUnchecked");
+  return costs ? `${lead} ${planCostsReply(language, costs)}` : lead;
 }
 
 // Saying the trip got longer: "I've added two extra days", "esto extiende el viaje".
@@ -522,12 +677,40 @@ export function daysNotAddedNote(language: string | undefined, days: number[]): 
  * Appended when a changed day still plans something outside the hours around
  * an arrival or a departure, after the model was asked to fix it.
  */
+/**
+ * What holding a changed day to the traveller's times did, one note each (lib/ai/assistant/travel-times.ts
+ * fitTravelTimes): what moved after the arrival or the ride, what was cut to end before they set off, what came out.
+ */
+export function travelTimesFitNotes(
+  language: string | undefined,
+  fit: { day: number; arrives?: string; leaves?: string; from: string | null; until: string | null; journey?: true; moved: string[]; shortened: string[]; left: string[] },
+): string[] {
+  const day = String(fit.day);
+  const notes: string[] = [];
+  if (fit.moved.length > 0) {
+    const names = fit.moved.join(", ");
+    notes.push(
+      fit.journey
+        ? note(language, "travelTimesMovedBetween", { day, leaves: String(fit.leaves), arrives: String(fit.arrives), from: String(fit.from), names })
+        : note(language, "travelTimesMoved", { day, arrives: String(fit.arrives), from: String(fit.from), names }),
+    );
+  }
+  if (fit.shortened.length > 0) {
+    notes.push(note(language, "travelTimesShortened", { day, leaves: String(fit.leaves), until: String(fit.until), names: fit.shortened.join(", ") }));
+  }
+  if (fit.left.length > 0) notes.push(note(language, "travelTimesLeftOut", { day, names: fit.left.join(", "), count: fit.left.length }));
+  return notes;
+}
+
 export function travelTimesNote(
   language: string | undefined,
-  v: { day: number; arrives?: string; leaves?: string; from: string | null; until: string | null; names: string[] },
+  v: { day: number; arrives?: string; leaves?: string; from: string | null; until: string | null; journey?: true; names: string[] },
 ): string {
   const names = v.names.join(", ");
   const day = String(v.day);
+  if (v.journey) {
+    return note(language, "travelTimesBetween", { day, leaves: String(v.leaves), arrives: String(v.arrives), until: String(v.until), from: String(v.from), names });
+  }
   if (v.leaves) return note(language, "travelTimesLeaves", { day, leaves: v.leaves, until: String(v.until), names });
   if (v.from !== null && v.from >= "22:00") return note(language, "travelTimesLate", { day, arrives: String(v.arrives), names });
   return note(language, "travelTimesArrives", { day, arrives: String(v.arrives), from: String(v.from), names });
@@ -661,10 +844,11 @@ export async function honestReply(
   let guarded = false;
   let pendingNote: string | undefined;
   // "Here's the proposal" is true of a prepared change, so it counts only
-  // when there is none.
+  // when there is none. This is the trip page, where "ready to save" can only
+  // mean a change.
   const claimedChange =
     claimsItineraryChange(reply.summary) ||
-    (!action && announcesProposal(reply.summary));
+    (!action && (announcesProposal(reply.summary) || handsOverOnSavedTrip(reply.summary)));
   if (claimedChange || claimsToRemember(reply.summary)) {
     console.warn(
       `[AI Assistant] honesty guard replaced a ${claimedChange ? "change" : "memory"} claim (${action ? "change pending" : "nothing prepared"}): "${String(reply.summary).slice(0, 120)}"`

@@ -5,19 +5,23 @@
 
 
 
-// "Add 2 more days", "one more night", "extend the trip", "un día más",
-// "2 giorni in più", "mais um dia", or a length in days. The wizard's date
-// change asks with "set trip_length". A day of the trip is where a change
-// goes, not more days: "add dinner on day 3", "l'ultimo giorno".
+// "Add 2 more days", "one more night", "add a week", "extend the trip", "un día
+// más", "una semana más", "2 giorni in più", "mais um dia", "uma semana a mais",
+// or a length in days or weeks. The wizard's date change asks with "set
+// trip_length". A day or week of the trip is where a change goes, not more
+// days: "add dinner on day 3", "l'ultimo giorno", "la última noche", "this week".
 const L = "\\p{L}";
 const THAT_DAY =
-  "(?<!(?:first|last|next|same|second|third|final|each|every|that|this|primo|ultimo|secondo|terzo|stesso|ogni|quel|questo|primer|primero|último|segundo|tercer|tercero|mismo|cada|ese|este|primeiro|terceiro|mesmo|esse)\\s+)";
+  "(?<!(?:first|last|next|same|second|third|final|each|every|that|this|prim[oa]|ultim[oa]|second[oa]|terz[oa]|stess[oa]|prossim[oa]|ogni|quel(?:l[oa])?|quest[oa]|primer[oa]?|últim[oa]|segund[oa]|tercer[oa]?|mism[oa]|pr[oó]xim[oa]|cada|es[ea]|est[ea]|primeir[oa]|terceir[oa]|mesm[oa]|ess[ea])\\s+)";
 const MORE_DAYS = new RegExp(
   [
     "trip_length",
-    `(?<![${L}])(?:add|adding|extra|more|another|extend|extending|longer|lengthen|más|otro|otra|añad\\p{L}*|agreg\\p{L}*|extend\\p{L}*|alarg\\p{L}*|più|altr[oi]|aggiung\\p{L}*|allung\\p{L}*|estend\\p{L}*|mais|outr[oa]s?|adicion\\p{L}*|acrescent\\p{L}*|prolong\\p{L}*)(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])${THAT_DAY}(?:day|days|night|nights|día|días|noche|noches|giorno|giorni|notte|notti|dia|dias|noite|noites)(?![${L}])(?!\\s*\\d)`,
-    `(?<![${L}])(?:giorn[oi]|nott[ei])\\s+in\\s+più`,
-    `(?<![${L}\\p{N}])\\d{1,2}\\s*(?:days|nights|días|noches|giorni|notti|dias|noites)(?![${L}])`,
+    `(?<![${L}])(?:add|adding|extra|more|another|extend|extending|longer|lengthen|más|otro|otra|añad\\p{L}*|agreg\\p{L}*|extend\\p{L}*|alarg\\p{L}*|più|altr[oi]|aggiung\\p{L}*|allung\\p{L}*|estend\\p{L}*|mais|outr[oa]s?|adicion\\p{L}*|acrescent\\p{L}*|prolong\\p{L}*)(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])${THAT_DAY}(?:day|days|night|nights|week|weeks|día|días|noche|noches|semana|semanas|giorno|giorni|notte|notti|settimana|settimane|dia|dias|noite|noites)(?![${L}])(?!\\s*\\d)`,
+    `(?<![${L}])(?:giorn[oi]|nott[ei]|settiman[ae])\\s+in\\s+più`,
+    // Counted, so "los días más tranquilos" asks for calmer days, not more.
+    `(?<![${L}])(?:un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\\s+(?:d[ií]as?|noches?|semanas?)\\s+más(?![${L}])(?!\\s+o\\s+menos)`,
+    `(?<![${L}])(?:dias?|noites?|semanas?)\\s+a\\s+mais(?![${L}])`,
+    `(?<![${L}\\p{N}])\\d{1,2}\\s*(?:days|nights|weeks|días|noches|semanas|giorni|notti|settimane|dias|noites)(?![${L}])`,
   ].join("|"),
   "iu",
 );
@@ -67,15 +71,23 @@ export function asksForMoreDays(text: string, tripDays?: number): boolean {
 
 // A shorter trip: "shorten it", "remove the last day", "one day less", "we leave a
 // day earlier", "end it on the 5th", "make it 8 days", "un día menos", "togli un
-// giorno", "tira um dia". A count they argue about ("count, it's 8") asks for nothing.
+// giorno", "tira um dia", "take day 3 out", "cancel day 2", "saca el día 4", "leva
+// il giorno 3", or a day they don't need: "we don't need day 4", "não precisamos do
+// dia 3". A count they argue about ("count, it's 8") asks for nothing. A week too:
+// "cut a week", "una semana menos", "togli una settimana", "uma semana a menos",
+// but "the week before Christmas" is a date.
 const DAY_WORD = "(?:day|days|night|nights|día|días|noche|noches|giorno|giorni|notte|notti|dia|dias|noite|noites)";
+const WEEK_WORD = "(?:week|weeks|semana|semanas|settimana|settimane)";
 const FEWER_DAYS = new RegExp(
   [
     "trip_length",
     `(?<![${L}])(?:shorten\\p{L}*|shorter|acort\\p{L}*|accorci\\p{L}*|encurt\\p{L}*|end|ends|ending|finish\\p{L}*|termin\\p{L}*|acab\\p{L}*|fini\\p{L}*)(?![${L}])`,
-    `(?<![${L}])(?:cut|cutting|remove|removing|drop|dropping|delete|lose|fewer|less|reduce\\p{L}*|skip|quit\\p{L}*|elimin\\p{L}*|borr\\p{L}*|menos|reduc\\p{L}*|togli\\p{L}*|rimuov\\p{L}*|cancell\\p{L}*|meno|riduc\\p{L}*|riduci|tir[ae]\\p{L}*|remov\\p{L}*|exclu\\p{L}*|reduz\\p{L}*)(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])${DAY_WORD}(?![${L}])`,
+    `(?<![${L}])(?:cut|cutting|remove|removing|drop|dropping|delete|lose|fewer|less|reduce\\p{L}*|skip|quit\\p{L}*|elimin\\p{L}*|borr\\p{L}*|menos|reduc\\p{L}*|togli\\p{L}*|rimuov\\p{L}*|cancel\\p{L}*|meno|riduc\\p{L}*|riduci|tir[ae]\\p{L}*|remov\\p{L}*|exclu\\p{L}*|reduz\\p{L}*|tak(?:e|ing)\\s+(?:out|away)|get(?:ting)?\\s+rid\\s+of|scrap(?:s|ped|ping)?|ditch(?:es|ed|ing)?|saca(?:r|d|mos)?|saque(?:mos|n)?|cort(?:a|ar|ad|e|en|emos|amos)|lev(?:a|ate|are|iamo)|tagli(?:a|amo|are|ate))(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
+    `(?<![${L}])tak(?:e|ing)\\s+(?:[\\p{L}\\p{N}]+\\s+){0,2}${DAY_WORD}(?:\\s+\\d{1,2})?\\s+(?:out|away)(?![${L}])`,
+    `(?<![${L}])(?:do(?:n['’]?t|\\s+not)\\s+(?:really\\s+)?need|no\\s+need\\s+(?:for|of)|no\\s+necesit\\p{L}*|no\\s+(?:nos\\s+)?hace\\s+falta|non\\s+(?:ci\\s+|mi\\s+)?serv\\p{L}*|non\\s+(?:ci\\s+)?(?:abbiamo|ho)\\s+bisogno|n[ãa]o\\s+precis\\p{L}*)\\s+(?:(?!(?:on|in|at|for|during|no|na)\\s)[\\p{L}\\p{N}'’]+\\s+){0,3}(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
     `(?<![${L}])${DAY_WORD}\\s+(?:less|fewer|earlier|sooner|before|menos|antes|in\\s+meno|prima|a\\s+menos)(?![${L}])`,
-    `(?<![${L}\\p{N}])\\d{1,2}(?:\\s*|-)${DAY_WORD}(?![${L}])`,
+    `(?<![${L}])${WEEK_WORD}\\s+(?:less|fewer|earlier|sooner|menos|in\\s+meno|a\\s+menos)(?![${L}])`,
+    `(?<![${L}\\p{N}])\\d{1,2}(?:\\s*|-)(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
   ].join("|"),
   "iu",
 );
@@ -185,4 +197,36 @@ export function listedPlaces(text: string): string[] {
     if (items.length >= 3 && items.every((p) => LIST_ITEM.test(p) && p.split(/\s+/).length <= 6)) return items;
   }
   return [];
+}
+
+// Taking back the last change, in words: "undo", "switch it back", "put it back the way it was", "revert", "go back to
+// the previous version", "deshacer", "déjalo como estaba", "annulla l'ultima modifica", "rimettilo com'era",
+// "desfazer", "volta como estava". Never a word that also asks for something else ("annulla il giorno 5" drops a
+// day), and only in a short message: a longer one asks for more than taking a change back.
+const UNDO = new RegExp(
+  [
+    String.raw`undo`,
+    String.raw`(?:switch|change|put|set|turn|bring)\s+(?:it|this|that|them|everything)\s+back(?!\s+(?:on|to|in|at)(?![\p{L}]))`,
+    String.raw`revert\p{L}*`,
+    String.raw`go\s+back\s+to\s+(?:the\s+)?(?:previous|earlier|old|original|last)\s+(?:version|plan|one)`,
+    String.raw`desha(?:cer|z|ga|gas|gan)`,
+    String.raw`d[eé]jalo\s+como\s+(?:estaba|antes)`,
+    String.raw`vuelve\s+a\s+como\s+estaba`,
+    String.raw`annulla\s+(?:l['’]\s*ultima|la|questa)\s+modific\p{L}*`,
+    String.raw`(?:rimetti\p{L}*|torna)\s+com['’]era`,
+    String.raw`desfa(?:zer|z|ça|ca|çam)`,
+    String.raw`volta(?:r)?\s+como\s+(?:estava|era)`,
+  ]
+    .map((words) => String.raw`(?<![\p{L}])` + words + String.raw`(?![\p{L}])`)
+    .join("|"),
+  "iu"
+);
+/** On its own, a word that elsewhere asks for more: "annulla". */
+const UNDO_ALONE = /^\s*annulla\s*[.!]*\s*$/iu;
+const UNDO_MAX = 80;
+
+/** Does a short message ask for the last change to be taken back? */
+export function asksToUndo(text: string): boolean {
+  const message = text.trim();
+  return message.length > 0 && message.length <= UNDO_MAX && (UNDO.test(message) || UNDO_ALONE.test(message));
 }

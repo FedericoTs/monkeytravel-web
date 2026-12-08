@@ -55,6 +55,7 @@ import * as LocaleMod from "../lib/email/reminder-locale";
 import * as VerifyMod from "../lib/email/verify-render";
 import * as FollowupCtaMod from "../lib/email/followup-cta";
 import * as ReminderCtaMod from "../lib/email/reminder-cta";
+import * as DestinationMod from "../lib/trips/destination";
 
 const TR = (TripReminderMod as any).default;
 const TripReminderEmail = TR.default;
@@ -65,6 +66,8 @@ const TERMINAL_FOLLOWUP_SLOTS = TF.TERMINAL_FOLLOWUP_SLOTS;
 const TC = (TripContextMod as any).default ?? TripContextMod;
 const buildContextBlocks = TC.buildContextBlocks;
 const FORECAST_SLOTS = TC.FORECAST_SLOTS;
+const shutStopItems = TC.shutStopItems;
+const getTripDestination = ((DestinationMod as any).default ?? DestinationMod).getTripDestination;
 const FM = (ForecastMod as any).default ?? ForecastMod;
 const getTripForecast = FM.getTripForecast;
 const MAX_FORECAST_DAYS = FM.MAX_FORECAST_DAYS;
@@ -301,13 +304,19 @@ async function main() {
       add("FAIL", "destination", `unusable title ${JSON.stringify(trip.title)}`);
     }
 
-    const heading = t("heading", { destination });
-    const body = t("body", { destination, endDate: formatDayMonth(trip.end_date, locale) });
-    const ctaLabel = isFollowup(row.slot) ? t("cta") : rootT("cta");
+    // The month the later followups' guide is for, exactly as the cron names it.
+    const month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+      new Date(Date.UTC(2000, FC.nextTripMonth(new Date()), 15)),
+    );
+    const heading = t("heading", { destination, month });
+    const body = t("body", { destination, endDate: formatDayMonth(trip.end_date, locale), month });
+    const ctaLabel = isFollowup(row.slot) ? t("cta", { month }) : rootT("cta");
     const finalNote = TERMINAL_FOLLOWUP_SLOTS.has(row.slot) ? rootT("finalNote") : undefined;
 
     const meta = (trip.trip_meta ?? {}) as any;
     const day1 = Array.isArray(trip.itinerary) ? trip.itinerary[0] : undefined;
+    // The stops planned on a day their official page says they are shut, found as the cron finds them.
+    const shutStops = shutStopItems(trip.itinerary, getTripDestination(trip), (date: string) => formatDayMonth(date, locale));
 
     // The REAL forecast, fetched exactly as the cron fetches it: same slot
     // gate, same coordinate source, same message rule. This is the check that
@@ -370,6 +379,7 @@ async function main() {
         highlights: meta.highlights,
         packingSuggestions: meta.packing_suggestions,
         day1,
+        shutStops,
       },
       {
         weather: weatherLabel ?? ctxT("weather"),
@@ -378,6 +388,7 @@ async function main() {
         dayOne: ctxT("dayOne"),
         today: ctxT("today"),
         yourHighlights: ctxT("yourHighlights"),
+        closedThatDay: ctxT("closedThatDay"),
       }
     );
 
@@ -393,6 +404,7 @@ async function main() {
     // containment would reject every weather email that is actually correct.
     const ownStrings: string[] = [
       forecastLine ?? "",
+      ...shutStops.flatMap((i: any) => [i.text, i.meta]),
       ...(Array.isArray(meta.highlights) ? meta.highlights : []),
       ...(Array.isArray(meta.packing_suggestions) ? meta.packing_suggestions : []),
       ...(Array.isArray(day1?.activities)

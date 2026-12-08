@@ -23,12 +23,14 @@
  * @see https://posthog.com/docs/libraries/next-js
  */
 
+import { keepKeysOutOfFlags } from "@/lib/analytics/flags-first-page";
 import { reportPageTranslation } from "@/lib/analytics/page-translated";
 import { posthogActionFor, POSTHOG_COOKIELESS_MODE } from "@/lib/analytics/posthog-consent";
 import { scrubCapture } from "@/lib/analytics/scrub-url";
 import { CONSENT_CHANGE_EVENT } from "@/lib/consent/types";
 import { configureSentry } from "@/lib/observability/sentry";
 import { SENTRY_DATA_COLLECTION } from "@/lib/observability/sentry-data-collection";
+import { scrubSentryEvent } from "@/lib/observability/sentry-scrub";
 import { survivePageTranslators } from "@/lib/platform/survive-page-translators";
 import { POSTHOG_READY_EVENT } from "@/lib/posthog/client";
 
@@ -195,7 +197,9 @@ function initSentry(Sentry: typeof import("@sentry/nextjs")) {
       // The page's route ("/:locale/trip/:slug"), which groups an error by
       // page. Only tracing names routes, and tracing is not in the bundle.
       if (!event.transaction) event.transaction = Sentry.resolveCurrentRoute();
-      return event;
+      // A shared trip's or a day link's address, with its key replaced
+      // (lib/observability/sentry-scrub.ts).
+      return scrubSentryEvent(event);
     },
 
     // Drop breadcrumbs from browser extensions. Per LIVE_AUDIT P5,
@@ -279,7 +283,12 @@ function initMonitoring() {
         // (lib/analytics/scrub-url.ts).
         before_send: scrubCapture,
         loaded: (ph) => {
+          // The feature-flag request isn't an event: the first page it sends
+          // gets its key replaced here (lib/analytics/flags-first-page.ts),
+          // before a stored choice lets it go out and after.
+          keepKeysOutOfFlags(ph);
           applyPosthogConsent(ph, initialConsent);
+          keepKeysOutOfFlags(ph);
           console.log("[PostHog] Initialized, consent:", posthogActionFor(initialConsent));
         },
       });
@@ -291,7 +300,9 @@ function initMonitoring() {
       // The banner answered, or the choice changed, after load: switch modes
       // in place instead of waiting for the next page load.
       window.addEventListener(CONSENT_CHANGE_EVENT, ((event: CustomEvent<StoredConsent>) => {
+        keepKeysOutOfFlags(posthog);
         applyPosthogConsent(posthog, event.detail ?? getStoredConsent());
+        keepKeysOutOfFlags(posthog);
       }) as EventListener);
     });
   } else if (typeof window !== "undefined") {

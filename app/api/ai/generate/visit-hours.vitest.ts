@@ -24,7 +24,11 @@ vi.mock("@/lib/anonymous/rate-limit", () => ({
 vi.mock("@/lib/ai/user-context", () => ({
   loadUserContext: async () => ({ profilePreferences: {}, userLanguage: "en" }),
 }));
-vi.mock("@/lib/api-gateway", () => ({ checkApiAccess: async () => ({ allowed: true }), logApiCall: async () => {} }));
+const logged: Array<{ status?: number; metadata?: Record<string, unknown> }> = [];
+vi.mock("@/lib/api-gateway", () => ({
+  checkApiAccess: async () => ({ allowed: true }),
+  logApiCall: async (row: (typeof logged)[number]) => void logged.push(row),
+}));
 vi.mock("@/lib/usage-limits", () => ({
   checkUsageLimit: async () => ({ allowed: true, used: 0, remaining: 10, limit: 10 }),
   incrementUsage: async () => {},
@@ -43,7 +47,17 @@ vi.mock("@/lib/trips/request-validation", () => ({ validateTripParams: () => ({ 
 vi.mock("@/lib/ai/known-places", () => ({ knownPlacesFor: async () => [] }));
 
 // Thursday 28 January 2027: the gardens are open, and shut before five.
-const plan = () => ({
+// Or Wednesday 27 and Thursday 28: the garden late on a day of meals only, and a morning sight the next day.
+let twoDays = false;
+const stopsOf = (rows: string[][]) =>
+  rows.map(([start_time, name, type]) => ({ name, type, start_time, duration_minutes: 90, description: "", location: "Tokyo" }));
+const plan = () => (twoDays ? {
+  destination: { name: "Tokyo", country: "Japan" },
+  days: [
+    { day_number: 1, date: "2027-01-27", theme: "Ginza", activities: stopsOf([["12:30", "Lunch at Afuri Harajuku", "restaurant"], ["16:00", "Imperial Palace East Gardens", "park"], ["18:00", "Dinner at Uobei Shibuya", "restaurant"]]) },
+    { day_number: 2, date: "2027-01-28", theme: "Harajuku", activities: stopsOf([["09:00", "Yoyogi Park", "park"], ["12:30", "Lunch at Ichiran Shibuya", "restaurant"], ["18:00", "Dinner at Gonpachi", "restaurant"]]) },
+  ],
+} : {
   destination: { name: "Tokyo", country: "Japan" },
   days: [
     {
@@ -81,15 +95,18 @@ const stops = async (extra: Record<string, unknown> = {}) => {
     new NextRequest("https://monkeytravel.app/api/ai/generate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ destination: "Tokyo, Japan", startDate: "2027-01-28", endDate: "2027-01-28", vibes: ["cultural"], ...extra }),
+      body: JSON.stringify({ destination: "Tokyo, Japan", startDate: twoDays ? "2027-01-27" : "2027-01-28", endDate: "2027-01-28", vibes: ["cultural"], ...extra }),
     })
   );
   expect(res.status).toBe(200);
   const days = (await res.json()).itinerary.days as Array<{ activities: Array<{ name: string; start_time: string }> }>;
-  return days[0].activities.map((a) => `${a.start_time} ${a.name}`);
+  lastDays = days.map((d) => d.activities.map((a) => `${a.start_time} ${a.name}`));
+  return lastDays[0];
 };
+let lastDays: string[][] = [];
 
 beforeEach(() => {
+  twoDays = false;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -102,10 +119,24 @@ describe("the JSON route", () => {
       "16:00 Takeshita Street",
       "18:00 Dinner at Uobei Shibuya",
     ]);
+    // The log says what the hours step did, as the stream says it.
+    expect(logged.findLast((row) => row.status === 200)?.metadata?.visit_hours).toMatchObject({ outside: 1, moved: 1, shortened: 0 });
   });
 
   it("does the same on a multi-city trip, within the day", async () => {
     const legs = { destinations: [{ city: "Tokyo", nights: 1 }, { city: "Kyoto", nights: 1 }] };
     expect((await stops(legs))[1]).toBe("10:45 Imperial Palace East Gardens");
+  });
+});
+
+describe("a garden visit its day can't fit inside its hours, on the JSON route", () => {
+  it("goes to the next day, inside its hours, and the log says it changed days", async () => {
+    twoDays = true;
+    await stops();
+    expect(lastDays[0].some((stop) => stop.includes("Imperial Palace East Gardens"))).toBe(false);
+    expect(lastDays[1].some((stop) => stop.includes("Imperial Palace East Gardens"))).toBe(true);
+    const hours = logged.findLast((row) => row.status === 200)?.metadata?.visit_hours as { moved_days?: number; left?: string[] };
+    expect(hours.moved_days).toBe(1);
+    expect(hours.left).toBeUndefined();
   });
 });

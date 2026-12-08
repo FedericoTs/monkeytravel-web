@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { maxTripStartDate, addIsoDays, addIsoDaysOrThrow } from "@/lib/dates/iso-date";
+import { maxTripStartDate, addIsoDays, addIsoDaysOrThrow, tripSpanDays } from "@/lib/dates/iso-date";
+import { factsEngineFits } from "@/lib/ai/plan-engine";
 import { formatDateRange } from "@/lib/datetime";
 import { localTodayISO } from "@/lib/utils/date-local";
 import { useSearchParams } from "next/navigation";
@@ -32,6 +33,12 @@ export interface PrefilledTripShape {
   mustDos: string[];
   /** 1-12: the month a month's guide links for; dates are pencilled in then. */
   month?: number | null;
+  /** The days an event's guide links for; pencilled in while they're ahead. */
+  dates?: LinkDates | null;
+  /** Where they're staying, from a host's link for their guests. */
+  stay?: string | null;
+  /** Where that stay is, when the host found it on the map. */
+  stayAt?: { lat: number; lng: number } | null;
 }
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { GeneratedItinerary, TripAnchor, TripStay, TripVibe, SeasonalContext, BudgetTier, TripPace } from "@/types";
@@ -40,8 +47,9 @@ import type { Diet } from "@/lib/trips/diet";
 import SeasonalContextCard from "@/components/trip/SeasonalContextCard";
 import type { PlacePrediction } from "@/components/ui/DestinationAutocomplete";
 import { isTripSentence, looksLikeRequest, matchesPlace, pencilledDates, readTripSentence } from "@/lib/wizard/trip-sentence";
+import { linkDatesChosen, linkTripDates, type LinkDates } from "@/lib/wizard/link-dates";
 import { fetchReading, fillOf } from "@/lib/wizard/request-reading";
-import { routeRows, type RouteStop } from "@/lib/ai/assistant/route";
+import { routeEndDate, routeRows, type RouteStop } from "@/lib/ai/assistant/route";
 import AnchorEditor from "@/components/trip/AnchorEditor";
 import StayField from "@/components/wizard/StayField";
 import { stayFarFrom } from "@/lib/trips/stay";
@@ -139,9 +147,12 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useDraftRestore } from "@/hooks/useDraftRestore";
 import { useGeneratedPlan } from "@/hooks/useGeneratedPlan";
 import { useKeptPlan } from "@/hooks/useKeptPlan";
+import { useIsPhone } from "@/hooks/useMediaQuery";
+import { useScrollTopOnNewPlan } from "@/hooks/useScrollTopOnNewPlan";
 import { useKeptPlanOpening } from "@/hooks/useKeptPlanOpening";
 import { usePlanPhotos } from "@/hooks/usePlanPhotos";
 import type { KeptPlan } from "@/lib/plans/kept-plan";
+import { reminderKind, utcToday } from "@/lib/plans/plan-reminder-dates";
 // Step-1 editorial entry; see lib/wizard/entry-state.ts for the arrival model.
 import WizardMasthead from "@/components/wizard/WizardMasthead";
 import type { OneTapPlace } from "@/components/wizard/OneTapStarts";
@@ -167,7 +178,7 @@ import {
   type GenerationReport,
 } from "@/lib/wizard/generation-reports";
 import { applyAnswers, applySessionTrip, type DraftTargets } from "@/lib/wizard/apply-draft";
-import { FRESH_ANSWERS, keptPlanOf, sessionTripOf, withNote, withUndatedItems, type WizardAnswers } from "@/lib/wizard/answers";
+import { FRESH_ANSWERS, keptPlanOf, sessionTripOf, withNote, withUndatedItems, type Arrival, type ChildAgeBand, type Departure, type Occasion, type WizardAnswers } from "@/lib/wizard/answers";
 import { generationRequest, routeLegs } from "@/lib/wizard/generation-request";
 import {
   classifyGenerationFailure,
@@ -176,6 +187,19 @@ import {
 } from "@/lib/wizard/generation-failure";
 // Session generation counter + per-session trip stack.
 import { useSessionTripStack } from "@/hooks/useSessionTripStack";
+import { useKeepVisitTrips } from "@/hooks/useKeepVisitTrips";
+import { interestsFromVibes } from "@/lib/wizard/interests";
+import { markVisitToKeep, otherPlacesOfVisit } from "@/lib/wizard/visit-trips";
+import { KeepBothCard } from "@/components/wizard/KeepBothCard";
+import {
+  dismissKeepBoth,
+  firstKeepBothShow,
+  forgetSignInFromCard,
+  keepBothCardShows,
+  keepBothDismissed,
+  markSignInFromCard,
+  takeSignInFromCard,
+} from "@/lib/wizard/keep-both";
 import { useCurrency } from "@/lib/locale";
 import { trackDestinationSelected } from "@/lib/analytics";
 import { captureTripWizardStepCompleted } from "@/lib/posthog/events";
@@ -183,6 +207,7 @@ import type { TripIntent } from "@/lib/posthog/events";
 import { capture } from "@/lib/posthog/events";
 import { usePostHog } from "@/lib/posthog";
 import { onPostHogReady } from "@/lib/posthog/client";
+import { whenSeen } from "@/lib/analytics/when-seen";
 import { trackWizardEvent } from "@/components/wizard/wizardEvents";
 import { useWizardSave } from "@/hooks/useWizardSave";
 import { useClaimedTrip } from "@/hooks/useClaimedTrip";
@@ -199,9 +224,11 @@ import { shouldAutoSave } from "@/lib/trips/autoSaveGate";
 import { useSameTripCheck } from "@/hooks/useSameTripCheck";
 import SameTripPrompt from "@/components/wizard/SameTripPrompt";
 import ResultActionBars from "@/components/wizard/ResultActionBars";
-import ResultItinerary, { MAP_SECTION_ID, ResultOverview } from "@/components/wizard/ResultItinerary";
-import SkyPlan from "@/components/sky/SkyPlan";
-import { assignSky, syncSkyArm, type SkyAssignment } from "@/lib/experiments/result-sky";
+import ResultItinerary from "@/components/wizard/ResultItinerary";
+import { assignArm, type Assignment } from "@/lib/experiments/assign";
+import { createExposureReporter } from "@/lib/experiments/exposure";
+import { PHONE_PLAN_ROWS, PLAN_EMAIL_FIRST, PLAN_ENGINE, STEP2_DEFAULT } from "@/lib/experiments/registry";
+import { placeKind, step2Default } from "@/lib/wizard/step2-default";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
 import WizardFooter from "@/components/wizard/WizardFooter";
 import DestinationField from "@/components/wizard/DestinationField";
@@ -218,27 +245,16 @@ import { anonymousShare } from "@/lib/wizard/anonymous-share";
 import { seasonalVibeSeed } from "@/lib/wizard/seasonal-vibes";
 import { newTripTitle } from "@/lib/trips/title";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
+import PlanChecksNote from "@/components/trip/PlanChecksNote";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
 import { useMultiCityRoute } from "@/hooks/useMultiCityRoute";
 import { useRouteOffer } from "@/hooks/useRouteOffer";
 import { routeOfferAsk, routePlace, stepOneMaxDays } from "@/lib/wizard/route-offer";
 import RouteOffer from "@/components/wizard/RouteOffer";
-import { isChosenTripIntent } from "@/lib/wizard/answers";
+import { isChosenTripIntent, linkedOccasion } from "@/lib/wizard/answers";
 
 // Upper bound for the wizard start date (see lib/dates/iso-date.ts).
 const MAX_TRIP_START_DATE = maxTripStartDate();
-
-// Vibe to interests mapping - automatically derives interests from selected vibes
-// This ensures the AI receives relevant interest signals based on vibe selection
-// Streamlined to 6 core vibes for cleaner UX
-const VIBE_TO_INTERESTS: Record<string, string[]> = {
-  adventure: ["adventure", "nature", "photography"],
-  cultural: ["culture", "history", "art"],
-  foodie: ["food", "culture"],
-  romantic: ["relaxation", "photography"],
-  nature: ["nature", "photography", "adventure"],
-  urban: ["nightlife", "shopping", "art"],
-};
 
 // Popular-destination pills for step 1: the most-planned destinations on the
 // platform plus two seasonal favourites (Santorini, Lisbon). Keep the list
@@ -277,7 +293,10 @@ function seasonalPopular(month: number, limit = 6): SeasonalPopular[] {
 // coords filled in by autocomplete on confirm.
 /** Where a link that fills in the trip's shape came from. */
 const prefillSource = (from: string | null | undefined) =>
-  from === "trip" || from === "check" || from === "match" || from === "place" ? from : "article";
+  from === "trip" || from === "check" || from === "match" || from === "place" || from === "host" || from === "planner" ||
+  from === "bridge"
+    ? from
+    : "article";
 
 function capitalizeFreeText(param: string | null | undefined): string {
   const trimmed = (param ?? "").trim().slice(0, 120);
@@ -289,6 +308,9 @@ const EXPRESS_VIBES: TripVibe[] = ["cultural", "foodie"];
 
 // How long the destination's text stays as typed before it is offered as a request to read.
 const REQUEST_SETTLE_MS = 600;
+
+// Which arm of an experiment a counted browser saw, recorded once per page (lib/experiments/exposure).
+const reportExposure = createExposureReporter({ post: (url, init) => fetch(url, init), onPostHog: onPostHogReady });
 
 /**
  * The place a one-sentence plan names, as the destination search knows it
@@ -352,26 +374,83 @@ export default function NewTripPage({
 }: NewTripWizardProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Which result screen this browser sees: the sky or the classic one (lib/experiments/result-sky).
-  const [skyTest] = useState<SkyAssignment>(() => {
-    if (typeof window === "undefined") return { arm: "classic", counted: false };
+  // The sky test (now over, the classic screen kept) registered result_variant on a counted browser's
+  // PostHog events, and PostHog keeps such a property in the browser until it is cleared: clear it.
+  useEffect(() => {
+    onPostHogReady((posthog) => posthog.unregister("result_variant"));
+  }, []);
+  // What step 2 starts with (lib/experiments, step2_default): the season's suggestion, or the two styles most chosen
+  // for the kind of place and company.
+  const [step2Test] = useState<Assignment<(typeof STEP2_DEFAULT.arms)[number]>>(() => {
+    if (typeof window === "undefined") return { arm: "season", counted: false };
     let store: Storage | null = null;
     try {
       store = window.localStorage;
     } catch {
       store = null;
     }
-    return assignSky({
-      asked: searchParams?.get("result_variant"),
+    return assignArm(STEP2_DEFAULT, {
+      asked: searchParams?.get("exp_step2_default"),
       store,
       now: Date.now(),
       random: Math.random,
-      pin: process.env.NEXT_PUBLIC_RESULT_SKY,
+      pin: process.env.NEXT_PUBLIC_EXP_STEP2_DEFAULT,
     });
   });
-  useEffect(() => {
-    onPostHogReady((posthog) => syncSkyArm(posthog, skyTest));
-  }, [skyTest]);
+  // What a signed-out planner's main button does with a plan kept by link (plan_email_first): Save, or email it.
+  const [emailFirstTest] = useState<Assignment<(typeof PLAN_EMAIL_FIRST.arms)[number]>>(() => {
+    if (typeof window === "undefined") return { arm: "save", counted: false };
+    let store: Storage | null = null;
+    try {
+      store = window.localStorage;
+    } catch {
+      store = null;
+    }
+    return assignArm(PLAN_EMAIL_FIRST, {
+      asked: searchParams?.get("exp_plan_email_first"),
+      store,
+      now: Date.now(),
+      random: Math.random,
+      pin: process.env.NEXT_PUBLIC_EXP_PLAN_EMAIL_FIRST,
+    });
+  });
+  // How a phone reads the plan (phone_plan_rows): a tall card for every stop, or the days as short rows.
+  const [phonePlanTest] = useState<Assignment<(typeof PHONE_PLAN_ROWS.arms)[number]>>(() => {
+    if (typeof window === "undefined") return { arm: "cards", counted: false };
+    let store: Storage | null = null;
+    try {
+      store = window.localStorage;
+    } catch {
+      store = null;
+    }
+    return assignArm(PHONE_PLAN_ROWS, {
+      asked: searchParams?.get("exp_phone_plan_rows"),
+      store,
+      now: Date.now(),
+      random: Math.random,
+      pin: process.env.NEXT_PUBLIC_EXP_PHONE_PLAN_ROWS,
+    });
+  });
+  // How a long trip to one place is written (plan_engine): today's parts, or the days from facts (lib/ai/plan-engine.ts).
+  const [planEngineTest] = useState<Assignment<(typeof PLAN_ENGINE.arms)[number]>>(() => {
+    if (typeof window === "undefined") return { arm: "parts", counted: false };
+    let store: Storage | null = null;
+    try {
+      store = window.localStorage;
+    } catch {
+      store = null;
+    }
+    return assignArm(PLAN_ENGINE, {
+      asked: searchParams?.get("exp_plan_engine"),
+      store,
+      now: Date.now(),
+      random: Math.random,
+      pin: process.env.NEXT_PUBLIC_EXP_PLAN_ENGINE,
+    });
+  });
+  const isPhone = useIsPhone();
+  // The rows are a phone's way to read the plan (the experiment's rows arm).
+  const phoneRowsOffered = isPhone;
   // Snapshot ?auth_event on the FIRST render. AuthEventTracker strips it with
   // history.replaceState as soon as auth resolves, and useSearchParams follows
   // — so a live read a few hundred milliseconds later sees nothing and a
@@ -422,6 +501,16 @@ export default function NewTripPage({
     const who = searchParams?.get("who");
     return isChosenTripIntent(who) ? who : "unspecified";
   });
+  // When they arrive on the first day and leave on the last, asked on step 2 (PreferencesStep).
+  const [arrival, setArrival] = useState<Arrival | null>(null);
+  const [departure, setDeparture] = useState<Departure | null>(null);
+  // A family's children's ages, asked under "Who's coming?" (TripOptions).
+  const [childrenAges, setChildrenAges] = useState<ChildAgeBand[]>([]);
+  // A special trip and its day, asked under "Who's coming?" too (TripOptions). A link can pick one with who's coming.
+  const [occasion, setOccasion] = useState<Occasion | null>(() =>
+    linkedOccasion(searchParams?.get("who"), searchParams?.get("occasion"))
+  );
+  const [occasionDate, setOccasionDate] = useState<string | null>(null);
 
   // Auth state comes from the single AuthProvider, not a local getUser()
   // listener. isAuthenticated is tri-state (null = loading, then true/false);
@@ -664,35 +753,44 @@ export default function NewTripPage({
   // never typed.
   useEffect(() => {
     if (!prefilledTripShape) return;
-    const { days, budget, vibes, mustDos: mustDosToKeep, month = null } = prefilledTripShape;
-    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month) return;
+    const { days, budget, vibes, mustDos: mustDosToKeep, month = null, stay: stayToKeep = null, stayAt = null, dates = null } = prefilledTripShape;
+    if (!days && !budget && vibes.length === 0 && mustDosToKeep.length === 0 && !month && !stayToKeep && !dates) return;
 
     if (budget) setBudgetTier(budget);
     if (vibes.length > 0) setSelectedVibes(vibes as TripVibe[]);
     if (mustDosToKeep.length > 0) setMustDos(mustDosToKeep);
+    // A host who found their place on the map sends where it is: a placed stay, as one picked from the suggestions.
+    // Otherwise it goes to the plan as words, as a typed stay does.
+    if (stayToKeep) setStay(stayAt ? { name: stayToKeep, coordinates: stayAt } : { name: stayToKeep });
 
     // Dates: the wizard gates step 1 on a real start+end, and `days` alone
     // can't produce one. Resolve it exactly the way the "I'm flexible" button
     // does — start ~3 weeks out, span the article's length — and set the same
     // flexibleDates flag, so the UI openly shows the dates are a placeholder
     // rather than something the reader chose. A month's guide pencils them in
-    // that month instead, as a typed "a week in March" does.
+    // that month instead, as a typed "a week in March" does, and an event's
+    // guide on the event's own days, while they're still ahead. A long-weekend
+    // page sends the days off the reader chose: those are the trip's own dates.
     //
     // Never in multi-city mode: there the end date is recomputed from the sum
     // of per-city nights, so a span set here would be overwritten anyway, and a
     // long single-city span heading into a one-city route is the documented way
     // to earn a 400 from the generate call.
     const isMultiDeeplink = MULTI_CITY_ENABLED && searchParams?.get("multi") === "1";
-    if ((days || month) && !isMultiDeeplink) {
-      const pencilled = pencilledDates({ days, month }, localTodayISO());
-      setStartDate(pencilled.start);
-      setEndDate(pencilled.end);
-      setFlexibleDates(true);
+    if (!isMultiDeeplink) {
+      const pencilled = linkTripDates({ dates, days, month }, localTodayISO());
+      if (pencilled) {
+        setStartDate(pencilled.start);
+        setEndDate(pencilled.end);
+        setFlexibleDates(!linkDatesChosen(searchParams?.get("from"), dates, pencilled));
+      }
     }
 
-    posthog?.capture("wizard_prefilled_from_article", {
+    const prefilled = {
       prefilled_days: days ?? null,
       prefilled_month: month,
+      prefilled_start: dates?.start ?? null,
+      prefilled_end: dates?.end ?? null,
       prefilled_budget: budget ?? null,
       prefilled_vibes: vibes,
       has_destination: Boolean(prefilledDestination || searchParams?.get("destination")),
@@ -700,7 +798,10 @@ export default function NewTripPage({
       // A public trip page's "plan one like this" carries its length too, and
       // Check my plan's "fix it" the places worth keeping.
       from: prefillSource(searchParams?.get("from")),
-    });
+    };
+    // PostHog loads when the browser is idle, after this first render: sent once it has, and once the page is seen
+    // (a tab the browser restores in the background waits, like the step views).
+    return whenSeen(() => onPostHogReady((ph) => ph.capture("wizard_prefilled_from_article", prefilled)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -721,12 +822,8 @@ export default function NewTripPage({
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [step]);
 
-  // Scroll to top when itinerary is generated
-  useEffect(() => {
-    if (generatedItinerary) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-  }, [generatedItinerary]);
+  // A new plan opens at the top; the same plan changing (photos, an edit) keeps the reader's place.
+  useScrollTopOnNewPlan(generatedItinerary, planNumber);
 
   // Build seasonal context when destination and dates are set.
   // Uses latitude for accurate (Southern Hemisphere) season detection.
@@ -770,6 +867,11 @@ export default function NewTripPage({
       setTravelStyle,
       setAnchors,
       setTripIntent,
+      setArrival,
+      setDeparture,
+      setChildrenAges,
+      setOccasion,
+      setOccasionDate,
       setFlexibleDates,
       setStay,
       setGeneratedItinerary: (plan: GeneratedItinerary) => {
@@ -821,10 +923,27 @@ export default function NewTripPage({
       mustDos,
       dietary,
       tripIntent,
+      childrenAges,
+      arrival,
+      departure,
+      occasion,
+      occasionDate,
       flexibleDates,
       stay: tripStay,
     }),
-    [destination, startDate, endDate, pace, selectedVibes, budgetTier, travelStyle, anchors, mustDos, dietary, tripIntent, flexibleDates, tripStay]
+    [destination, startDate, endDate, pace, selectedVibes, budgetTier, travelStyle, anchors, mustDos, dietary, tripIntent, childrenAges, arrival, departure, occasion, occasionDate, flexibleDates, tripStay]
+  );
+  // Who the plan is for, so the assistant's edits keep to it (the server keeps only what each may be).
+  const assistantFacts = useMemo(
+    () => ({
+      tripIntent: answers.tripIntent,
+      pace: answers.pace,
+      budgetTier: answers.budgetTier,
+      dietary: answers.dietary,
+      ...(answers.arrival ? { arrival: answers.arrival } : {}),
+      ...(answers.departure ? { departure: answers.departure } : {}),
+    }),
+    [answers.tripIntent, answers.pace, answers.budgetTier, answers.dietary, answers.arrival, answers.departure]
   );
 
   // Keep a draft of the itinerary until the trip is saved, then none.
@@ -869,6 +988,8 @@ export default function NewTripPage({
     if (generatedItinerary) {
       saveDraft({ generatedItinerary, ...answers });
     }
+    // The visit's other places are kept too once they sign in (lib/wizard/visit-trips.ts).
+    markVisitToKeep(otherPlacesOfVisit(sessionTrips, { destination, itinerary: generatedItinerary }).map((trip) => trip.id));
     setAuthPromptLocation(location);
     setAuthPromptReason("save");
     setShowAuthModal(true);
@@ -933,8 +1054,15 @@ export default function NewTripPage({
     setError,
   });
 
+  // After a sign-in from the save box, the visit's other places follow the plan on screen into the account.
+  useKeepVisitTrips({ trips: sessionTrips, userId: authUser?.id ?? null, currentSaved: Boolean(savedTripId), locale });
+
   // ── Unsaved-state derivation + nudge/exit instrumentation ────────────────
   const hasResult = Boolean(generatedItinerary);
+  // The phone plan's arms first differ when a plan is on a phone's screen: counted from there, once.
+  useEffect(() => {
+    if (hasResult && phoneRowsOffered) reportExposure(PHONE_PLAN_ROWS, phonePlanTest);
+  }, [hasResult, phoneRowsOffered, phonePlanTest]);
   // The tray's restore-swap must never run while the auto-save arm is live:
   // useAutoSaveTrip's effect would UPDATE the persisted row with a DIFFERENT
   // trip's content on swap (verified in hooks/useAutoSaveTrip.ts persist()).
@@ -943,6 +1071,29 @@ export default function NewTripPage({
   const autoSaveArmActive = autoSaveEnabled && isAuthenticated === true;
   const sessionTrayVisible =
     hasResult && isUnsaved && !autoSaveArmActive && sessionTrips.length >= 2;
+
+  // Signed out with two or more places planned in the tab: the card asks to keep them all (lib/wizard/keep-both.ts),
+  // once a visit, counted once, and its sign-ins told apart on the signed-in return.
+  const visitPlaces = hasResult ? 1 + otherPlacesOfVisit(sessionTrips, { destination, itinerary: generatedItinerary }).length : 0;
+  // Turned down earlier in the tab, read on the first render. The server reads nothing, and the card needs a plan on
+  // screen, which the server never renders, so the two renders agree.
+  const [keepBothTurnedDown, setKeepBothTurnedDown] = useState(keepBothDismissed);
+  const keepBothShows = keepBothCardShows({
+    signedOut: isAuthenticated === false,
+    planOnScreen: hasResult,
+    unsaved: isUnsaved,
+    places: visitPlaces,
+    dismissed: keepBothTurnedDown,
+    boxOpen: showAuthModal,
+  });
+  useEffect(() => {
+    if (keepBothShows && firstKeepBothShow()) void trackWizardEvent("keep_both_shown", { destination, locale });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keepBothShows]);
+  useEffect(() => {
+    if (isAuthenticated === true && takeSignInFromCard()) void trackWizardEvent("keep_both_signed_in", { destination, locale });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
 
   // A plan on screen and not saved: the save nudges, the leave guard and the
   // exit event (hooks/useUnsavedPlan.ts).
@@ -975,6 +1126,11 @@ export default function NewTripPage({
     // The assistant's edits: making the same trip again then keeps this plan.
     changedByPlanner: hasEdits,
   });
+  // The plan-email test's arms first differ when a signed-out planner's plan can be emailed (it has its link):
+  // counted from there, once. After keptPlan, which it reads.
+  useEffect(() => {
+    if (hasResult && isAuthenticated === false && keptPlan) reportExposure(PLAN_EMAIL_FIRST, emailFirstTest);
+  }, [hasResult, isAuthenticated, keptPlan, emailFirstTest]);
   // Free photos found for the plan's places after it was shown.
   usePlanPhotos({ plan: generatedItinerary, destination, onPlan: setGeneratedItinerary });
   // A kept plan opened from step 1's list or its link (hooks/useKeptPlanOpening.ts).
@@ -1096,13 +1252,7 @@ export default function NewTripPage({
   // Declared as a `function` (not `const` arrow) so it's hoisted and
   // can be called by the auto-save hook setup that lives further up.
   function deriveInterestsFromVibes(): string[] {
-    const interestSet = new Set<string>();
-    selectedVibes.forEach((vibe) => {
-      // TripVibe is a string type, use directly as key
-      const interests = VIBE_TO_INTERESTS[vibe] || [];
-      interests.forEach((interest) => interestSet.add(interest));
-    });
-    return Array.from(interestSet);
+    return interestsFromVibes(selectedVibes);
   }
 
   // The 21-day ceiling only holds when the request ACTUALLY fans out per city.
@@ -1315,11 +1465,14 @@ export default function NewTripPage({
   };
 
   // The assistant offered a new route for the whole trip and the traveller
-  // took it: planned anew along it, for the same dates and style. The plan on
-  // screen stays in the session tray.
+  // took it: planned anew along it, for the same dates and style, or ending
+  // later when they asked for more days. The plan on screen stays in the
+  // session tray.
   const handlePlanRoute = (route: RouteStop[]) => {
     setMultiCityMode(true);
     setCityRows(routeRows(route));
+    const end = startDate ? routeEndDate(startDate, route) : null;
+    if (end && end !== endDate) setEndDate(end);
     generateWhenSetRef.current = true;
   };
 
@@ -1443,8 +1596,6 @@ export default function NewTripPage({
       travelStyle,
       locale,
       startedAt: Date.now(),
-      // A trip across cities always gets the classic screen, so it isn't in the test.
-      resultVariant: skyTest.counted && !(MULTI_CITY_ENABLED && multiCityMode) ? skyTest.arm : undefined,
     };
     captureTripWizardStepCompleted({
       step_number: 2,
@@ -1469,7 +1620,10 @@ export default function NewTripPage({
         fresh: opts.fresh,
         coordinates: destinationCoords && coordsPlace === destination ? destinationCoords : null,
         routeFrom: MULTI_CITY_ENABLED && multiCityMode ? routeFrom : null,
+        engine: planEngineTest.arm,
       });
+      // The engines first differ for a long trip to one place that streams: counted when one is sent.
+      if (factsEngineFits(tripSpanDays(startDate, endDate), request.stream)) reportExposure(PLAN_ENGINE, planEngineTest);
       reportGenerationAsks({ anchored: request.isAnchored, anchors, mustDos, startDate, endDate });
       // Each try streams its days into GenerationProgress as they arrive.
       const { result: data } = await generateWithRecovery((generationId) =>
@@ -1553,14 +1707,27 @@ export default function NewTripPage({
 
     // Calculate total activities for modal
     const totalActivities = generatedItinerary.days.reduce((acc, day) => acc + day.activities.length, 0);
-    // The sky draws one place's days; a trip across cities keeps the classic plan.
-    const sky = skyTest.arm === "sky" && mcStops.length <= 1;
+    const phoneRows = phoneRowsOffered && phonePlanTest.arm === "rows";
     const askAssistant = (message: string) => {
       void captureRefineSuggestionClicked({ source: "packedDay", derived: true });
       setAssistantAsked((last) => ({ id: (last?.id ?? 0) + 1, message }));
     };
     const tripsTray = sessionTrayVisible && (
       <SessionTripsTray trips={sessionTrips} currentId={sessionTripCurrentId} onRestore={handleSessionTrayRestore} />
+    );
+    const keepBothCard = keepBothShows && (
+      <KeepBothCard
+        places={visitPlaces}
+        onSignIn={() => {
+          markSignInFromCard();
+          openKeepAuth("wizard_keep_both");
+        }}
+        onDismiss={() => {
+          dismissKeepBoth();
+          setKeepBothTurnedDown(true);
+          void trackWizardEvent("keep_both_dismissed", { destination, locale });
+        }}
+      />
     );
     // Save/generation error, shown here as well as in the form view: without
     // it an authed Save failure on the result looks like a dead button.
@@ -1586,6 +1753,45 @@ export default function NewTripPage({
       onKeep: handleKeepSharedTrip,
     };
 
+    const assistantPanel = (
+        <AssistantPanelView
+          key={planNumber}
+          destination={fullDestination}
+          tripTitle={tripTitle}
+          days={generatedItinerary.days}
+          language={generatedItinerary.language}
+          startDate={startDate}
+          endDate={endDate}
+          onApplyEdits={applyEdits}
+          onUndoEdits={undoEdits}
+          onPlanElsewhere={handlePlanElsewhere}
+          onPlanRoute={MULTI_CITY_ENABLED ? handlePlanRoute : undefined}
+          asked={assistantAsked}
+          facts={assistantFacts}
+          // Post-edit save bridge. Only offered while the
+          // trip is unsaved AND the manual save arm owns persistence —
+          // when the auto-save arm is active the edit is already being
+          // persisted, so the ask would be false.
+          onRequestSave={
+            isUnsaved && !autoSaveArmActive
+              ? () => {
+                  void handleSaveTrip();
+                }
+              : undefined
+          }
+          // The deliverable half of the bridge. A share link needs no
+          // account, and the "Keep this trip, free" row rides on it, so
+          // the refiner can leave holding the plan instead of only being
+          // asked to sign up. Signed-out and unsaved only — for everyone
+          // else the owner-based share flow is the right one.
+          shareSlot={
+            isAuthenticated === false && !savedTripId && generatedItinerary ? (
+              <ShareButtonView {...anonShare} />
+            ) : undefined
+          }
+          compact={phoneRows}
+        />
+    );
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white pb-24 sm:pb-8">
         <ChangeDatesModal
@@ -1646,6 +1852,8 @@ export default function NewTripPage({
           onClose={() => {
             setShowAuthModal(false);
             if (authPromptReason === "save") setSaveBoxClosed(true);
+            // Closed without a sign-in: a later one isn't the card's.
+            forgetSignInFromCard();
           }}
           destination={destination}
           location={authPromptLocation}
@@ -1654,7 +1862,6 @@ export default function NewTripPage({
         />
 
         {/* Hero with Cover Image */}
-        {!sky && (
         <DestinationHero
           destination={fullDestination}
           title={fullDestination}
@@ -1666,11 +1873,11 @@ export default function NewTripPage({
           budgetNote={tTotal("perPerson")}
           budgetHint={tTotal("hint")}
           days={generatedItinerary.days.length}
-          tags={generatedItinerary.destination.best_for}
+          // The rows open with the days as pills to tap: the place's "best for" pills above them would read as more of the same.
+          tags={phoneRows ? undefined : generatedItinerary.destination.best_for}
           showBackButton={false}
           freePhotosOnly
         />
-        )}
 
         {/* This place and these dates are already saved: replace or keep both. */}
         {awaitingTwinChoice && sameTrip.twin && <SameTripPrompt twin={sameTrip.twin} onChoose={chooseTwin} />}
@@ -1707,6 +1914,8 @@ export default function NewTripPage({
           isUnsaved={isUnsaved}
           keptPlan={keptPlan}
           offerPlanEmail={saveBoxClosed}
+          planReminder={reminderKind(startDate, utcToday(), flexibleDates)}
+          emailFirst={emailFirstTest.arm === "email"}
           saving={loading || claimingSharedPlan}
           onSave={handleSaveTrip}
           onStartOver={() => setShowStartOverModal(true)}
@@ -1717,86 +1926,20 @@ export default function NewTripPage({
           RegenerateButton={RegenerateButtonView}
         />
 
-        {sky && (
-          <>
-            {(tripsTray || errorAlert) && (
-              <div className="max-w-6xl mx-auto px-4 pt-6">
-                {tripsTray}
-                {errorAlert}
-              </div>
-            )}
-            <SkyPlan
-              itinerary={generatedItinerary}
-              dateRange={formatDateRange(startDate, endDate, locale)}
-              totalCost={totalCost}
-              onEditDates={planningExtraDays ? undefined : () => setShowChangeDates(true)}
-              editDatesLabel={t("wizard.changeDates.button")}
-              pace={pace}
-              onAskAssistant={askAssistant}
-              onShowMap={() => {
-                setShowMap(true);
-                requestAnimationFrame(() => document.getElementById(MAP_SECTION_ID)?.scrollIntoView({ behavior: "smooth", block: "start" }));
-              }}
-            />
-          </>
-        )}
-
         <main className="max-w-6xl mx-auto px-4 py-8">
           {/* Session trips tray. Sits at the top of the scrollable result
               content (directly under the sticky header) so it never disturbs
               the hero or sticky layers. Visibility gated on
               sessionTrayVisible: ≥2 stacked trips, current trip unsaved,
               auto-save arm not active. */}
-          {!sky && tripsTray}
-          {!sky && errorAlert}
-          {/* AI assistant — Q&A + day-scoped edits at peak intent. */}
-          <div className="mb-8">
-            <AssistantPanelView
-              key={planNumber}
-              destination={fullDestination}
-              tripTitle={tripTitle}
-              days={generatedItinerary.days}
-              language={generatedItinerary.language}
-              startDate={startDate}
-              endDate={endDate}
-              onApplyEdits={applyEdits}
-              onUndoEdits={undoEdits}
-              onPlanElsewhere={handlePlanElsewhere}
-              onPlanRoute={MULTI_CITY_ENABLED ? handlePlanRoute : undefined}
-              asked={assistantAsked}
-              // Post-edit save bridge. Only offered while the
-              // trip is unsaved AND the manual save arm owns persistence —
-              // when the auto-save arm is active the edit is already being
-              // persisted, so the ask would be false.
-              onRequestSave={
-                isUnsaved && !autoSaveArmActive
-                  ? () => {
-                      void handleSaveTrip();
-                    }
-                  : undefined
-              }
-              // The deliverable half of the bridge. A share link needs no
-              // account, and the "Keep this trip, free" row rides on it, so
-              // the refiner can leave holding the plan instead of only being
-              // asked to sign up. Signed-out and unsaved only — for everyone
-              // else the owner-based share flow is the right one.
-              shareSlot={
-                isAuthenticated === false && !savedTripId && generatedItinerary ? (
-                  <ShareButtonView {...anonShare} />
-                ) : undefined
-              }
-            />
-          </div>
+          {tripsTray}
+          {keepBothCard}
+          {errorAlert}
+          {/* What was checked for these dates, said first: under the header on every layout, before anything asks. */}
+          <PlanChecksNote checked={generatedItinerary.checked} className="mb-6" />
+          {/* AI assistant — Q&A + day-scoped edits at peak intent. On a phone's rows it comes after the first day. */}
+          {!phoneRows && <div className="mb-8">{assistantPanel}</div>}
 
-          {sky ? (
-            <ResultOverview
-              generatedItinerary={generatedItinerary}
-              fullDestination={fullDestination}
-              pace={pace}
-              showMap={showMap}
-              setShowMap={setShowMap}
-            />
-          ) : (
             <ResultItinerary
               generatedItinerary={generatedItinerary}
               fullDestination={fullDestination}
@@ -1810,11 +1953,13 @@ export default function NewTripPage({
               handleSaveTrip={handleSaveTrip}
               loading={loading}
               onAskAssistant={askAssistant}
+              phoneRows={phoneRows}
+              afterFirstDay={phoneRows ? <div>{assistantPanel}</div> : undefined}
+              party={{ tripIntent: isChosenTripIntent(tripIntent) ? tripIntent : undefined, childrenAges }}
             />
-          )}
 
           <AiDisclaimer title={t("wizard.result.aiVerifiedTitle")} className="mt-10">
-            {t("wizard.result.aiVerifiedBody")}
+            {phoneRows ? t("wizard.result.aiVerifiedBodyRows") : t("wizard.result.aiVerifiedBody")}
           </AiDisclaimer>
 
           {/* Simple Regenerate CTA for users who scrolled to the bottom */}
@@ -1859,21 +2004,26 @@ export default function NewTripPage({
         ? { dates_mode: flexibleDates ? "flexible" : "exact", one_tap: datesPencilled }
         : {}),
     });
-    // Pre-apply seasonal vibe suggestions when advancing into
-    // step 2, so the user doesn't have to re-pick by hand what
-    // step 1 suggested. Only seeds if the user hasn't already
-    // picked vibes (don't clobber their choices).
-    if (step === 1 && seasonalContext && selectedVibes.length === 0 && startDate) {
-      try {
-        const seed = seasonalVibeSeed(seasonalContext, startDate);
-        if (seed.length > 0) {
-          setSelectedVibes(seed);
-          setVibesSuggested(true);
+    // Step 2 starts with suggested vibes when the planner has picked none (never over their choices): the season's,
+    // or, in the experiment's data arm, the two most chosen for the kind of place and company. The arms first differ
+    // here, so this is where a counted browser's arm is recorded.
+    if (step === 1 && selectedVibes.length === 0) {
+      reportExposure(STEP2_DEFAULT, step2Test);
+      if (step2Test.arm === "data") {
+        setSelectedVibes(step2Default(tripIntent, placeKind(destination, MULTI_CITY_ENABLED && multiCityMode)));
+        setVibesSuggested(true);
+      } else if (seasonalContext && startDate) {
+        try {
+          const seed = seasonalVibeSeed(seasonalContext, startDate, tripIntent);
+          if (seed.length > 0) {
+            setSelectedVibes(seed);
+            setVibesSuggested(true);
+          }
+        } catch (err) {
+          // Non-fatal: if the helper throws, step 2 just
+          // starts empty.
+          console.warn("[wizard] seasonal vibe seed failed:", err);
         }
-      } catch (err) {
-        // Non-fatal: if the helper throws, step 2 just
-        // starts empty.
-        console.warn("[wizard] seasonal vibe seed failed:", err);
       }
     }
     setStep(step + 1);
@@ -1975,6 +2125,14 @@ export default function NewTripPage({
               setTravelStyle={setTravelStyle}
               tripIntent={tripIntent}
               setTripIntent={setTripIntent}
+              childrenAges={childrenAges}
+              setChildrenAges={setChildrenAges}
+              occasion={occasion}
+              setOccasion={setOccasion}
+              occasionDate={occasionDate}
+              setOccasionDate={setOccasionDate}
+              startDate={startDate}
+              endDate={endDate}
             />
 
             {MULTI_CITY_ENABLED && (
@@ -2104,6 +2262,7 @@ export default function NewTripPage({
             selectedVibes={selectedVibes}
             handleVibesChange={handleVibesChange}
             vibesSuggested={vibesSuggested}
+            vibesAddToSuggestion={step2Test.arm === "data"}
             mustDos={mustDos}
             setMustDos={setMustDos}
             mustDoInput={mustDoInput}
@@ -2118,6 +2277,10 @@ export default function NewTripPage({
             setPace={setPace}
             requirements={requirements}
             setRequirements={setRequirements}
+            arrival={arrival}
+            setArrival={setArrival}
+            departure={departure}
+            setDeparture={setDeparture}
           />
         )}
 

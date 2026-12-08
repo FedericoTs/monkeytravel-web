@@ -23,8 +23,10 @@ import {
   tripCapReply,
   type TripSpan,
   travelTimesNote,
+  travelTimesFitNotes,
   notAppliedLead,
   claimsItineraryChange,
+  handsOverOnSavedTrip,
   lengthUnchangedNote,
   lockedDayReply,
   missingAnswerReply,
@@ -32,8 +34,14 @@ import {
   uncoveredDaysNote,
   wizardFallbackReply,
   wizardNothingChangedReply,
+  wizardNothingKeptReply,
+  wizardChildrenReply,
+  gettingAroundReply,
+  claimsToRemember,
   withoutDanglingLead,
   elsewhereNote,
+  budgetUncheckedReply,
+  withoutBudgetClaims,
 } from "@/lib/ai/assistant/honesty";
 import { type PlanCosts } from "@/lib/ai/assistant/plan-costs";
 import { daysMentioned } from "@/lib/ai/assistant/day-target";
@@ -41,7 +49,46 @@ import { currencySwitchedNote, withoutCurrencyTalk } from "@/lib/ai/assistant/cu
 import type { PlacesAway } from "./city-days";
 import type { DayEdit } from "./edit-validation";
 import { nameTokens, ownWords, sameWord } from "./saved-activities";
-import type { OutsideTravelTimes } from "./travel-times";
+import { TELLS_TIME } from "./message-asks";
+import type { OutsideTravelTimes, TravelTimesFit } from "./travel-times";
+
+// "Moved", "updated", "aggiornato", "cambiado", "alterado": the words a reply says a thing changed with.
+const CHANGED_WORDS =
+  /(?<![\p{L}])(?:mov\p{L}*|chang\p{L}*|updat\p{L}*|shift\p{L}*|reschedul\p{L}*|spost\p{L}*|aggiorn\p{L}*|cambi\p{L}*|modific\p{L}*|impost\p{L}*|actualiz\p{L}*|ajust\p{L}*|mud\p{L}*|alter\p{L}*|atualiz\p{L}*)(?![\p{L}])/iu;
+
+// A clock time as a reply writes one: "19:00", "15.00", "9h30", "5 pm".
+const CLOCK_IN_TEXT = /(?<![\p{L}\p{N}])(?:(\d{1,2})[:.h](\d{2})(?![\p{N}])|(\d{1,2})\s*([ap])\.?m\.?(?![\p{L}]))/giu;
+
+/** The clock times a text gives, as HH:MM. */
+function clockTimesIn(text: string): string[] {
+  return [...text.matchAll(CLOCK_IN_TEXT)].map((m) => {
+    const hours = m[1] !== undefined ? Number(m[1]) : (Number(m[3]) % 12) + (m[4]?.toLowerCase() === "p" ? 12 : 0);
+    return `${String(hours).padStart(2, "0")}:${m[2] ?? "00"}`;
+  });
+}
+
+/**
+ * The text without its sentences that say a fixed plan the rule kept now has another time ("I've moved your flight
+ * to 19:00", "Ho aggiornato l'orario del check-in alle 15:00", "a relaxed afternoon before your 19:00 flight"): a
+ * sentence that names the plan (its first own word, "flight", "check") and either says something changed with a
+ * time, or gives it a time it doesn't keep. A sentence that names it at its own time ("before your 15:00 flight")
+ * stays.
+ */
+export function withoutFixedPlanClaims(text: string, kept: Array<{ names: string[]; times?: string[] }>, destination?: string): string {
+  const heads = kept.flatMap((k) => k.names.map((name) => ownWords(name, destination)[0])).filter((w): w is string => Boolean(w));
+  const keptTimes = kept.flatMap((k) => k.times ?? []);
+  const claims = (sentence: string) => {
+    const said = nameTokens(sentence);
+    if (!heads.some((head) => said.some((s) => sameWord(head, s)))) return false;
+    const times = clockTimesIn(sentence);
+    return (CHANGED_WORDS.test(sentence) && TELLS_TIME.test(sentence)) || (keptTimes.length > 0 && times.some((t) => !keptTimes.includes(t)));
+  };
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => !claims(sentence))
+    .join(" ")
+    .trim();
+}
 
 /** A place, and the day of the plan that has it. */
 export type PlaceOnDay = { name: string; day: number };
@@ -66,7 +113,7 @@ export function composeReply(p: {
   edits: DayEdit[];
   tripLength?: number;
   /** Fixed plans, by day, that the reply moved or took out: they stay as they were. */
-  lockedDays: { dayNumber: number; names: string[] }[];
+  lockedDays: { dayNumber: number; names: string[]; times?: string[] }[];
   lengthRefused: boolean;
   locale?: string;
   /** The trip's place, whose words name none of its stops. */
@@ -87,6 +134,8 @@ export function composeReply(p: {
   notAdded?: number[];
   /** Changed days that still plan past an arrival or a departure. */
   outsideTimes?: OutsideTravelTimes[];
+  /** Changed days held to an arrival or a departure in code: what moved, was cut or came out. */
+  timesFitted?: TravelTimesFit[];
   /** The traveller asked for a longer trip. */
   askedForMoreDays?: boolean;
   /** Activities the change takes out that the traveller didn't ask to remove. */
@@ -109,6 +158,12 @@ export function composeReply(p: {
   tripCap?: { max: number; days: number };
   /** Stops asked for shorter than a stop can be, set to the shortest. */
   shortest?: string[];
+  /** The reply says the plan fits their budget with no figure but theirs (honesty.ts unshownBudgetClaim). */
+  budgetUnshown?: boolean;
+  /** On the trip page, they asked how they get between stops (getting-around.ts), which its switch sets. */
+  aboutGettingAround?: boolean;
+  /** In the planner, the message told who's coming with children in it (children-coming.ts). */
+  childrenComing?: boolean;
 }): string {
   const prepared = p.edits.length > 0 || p.tripLength !== undefined;
   // Notes join the reply, in its language: a Spanish message about a plan
@@ -146,9 +201,18 @@ export function composeReply(p: {
   if (!prepared) {
     // Nothing prepared, so nothing may be claimed or handed over
     // (lib/ai/assistant/honesty).
-    if (p.lengthRefused || claimsItineraryChange(p.reply) || announcesProposal(p.reply)) {
-      return wizardNothingChangedReply(locale);
-    }
+    // On the saved trip's page (ownLead), "ready to save" can only mean a change.
+    const claimsChange = claimsItineraryChange(p.reply) || announcesProposal(p.reply) || (p.ownLead === true && handsOverOnSavedTrip(p.reply));
+    // "I've switched you to public transport" or "noted, no car": the page's switch is what does that.
+    if (p.aboutGettingAround && !p.lengthRefused && (claimsChange || claimsToRemember(p.reply))) return gettingAroundReply(locale);
+    // Told children are coming, with nothing changed: the planner's "Who's coming?" plans for them.
+    if (p.childrenComing && !p.lengthRefused && (claimsChange || claimsToRemember(p.reply))) return wizardChildrenReply(locale);
+    if (p.lengthRefused || claimsChange) return wizardNothingChangedReply(locale);
+    // "I've noted that your trip starts from Toronto" kept nothing: only the last few messages come back.
+    if (claimsToRemember(p.reply)) return wizardNothingKeptReply(locale);
+    // "We're keeping it well under your budget", worked out from nothing: say
+    // it wasn't checked, and give the plan's own figure.
+    if (p.budgetUnshown) return budgetUncheckedReply(locale, p.costs ?? null);
     // "Here is the total…" with no total: give the plan's own figures instead,
     // unless figures came before an announcement that ends the reply.
     const missing = announcedButMissing(p.reply);
@@ -160,7 +224,10 @@ export function composeReply(p: {
     return p.reply || wizardFallbackReply(locale, false);
   }
 
-  let text = p.reply || p.edits.map((e) => e.summary).filter(Boolean).join(" ") || wizardFallbackReply(locale, true);
+  // "I've moved your flight to 19:00" beside a flight the rule kept at 15:00: that sentence goes (the note below says
+  // what stayed), and what each day now does stands in when it was all the reply said.
+  const reply = p.lockedDays.length > 0 ? withoutFixedPlanClaims(p.reply, p.lockedDays, p.destination) : p.reply;
+  let text = reply || p.edits.map((e) => e.summary).filter(Boolean).join(" ") || wizardFallbackReply(locale, true);
   // Next to a currency switch, the model's "the plan is already in EUR" goes;
   // the prices of the change stay.
   if (p.currency) text = withoutCurrencyTalk(text, true) || text;
@@ -170,6 +237,11 @@ export function composeReply(p: {
   if (missing) {
     const answer = missing === "cost" && p.costsAfter ? planCostsReply(locale, p.costsAfter) : daySummaries(locale, p.edits);
     text = [withoutDanglingLead(text), answer].filter(Boolean).join("\n") || wizardFallbackReply(locale, true);
+  }
+  // The change stays; a claim beside it that it fits their budget, worked out
+  // from nothing, gives way to the changed plan's own figure.
+  if (p.budgetUnshown) {
+    text = [withoutBudgetClaims(text), budgetUncheckedReply(locale, p.costsAfter ?? null)].filter(Boolean).join(" ");
   }
   // The reply names days the edit doesn't include (a "swap" with one side
   // missing): say so rather than let the Apply card look like the whole of it.
@@ -188,6 +260,7 @@ export function composeReply(p: {
   if (uncovered.length > 0 && covered.length > 0) text = `${text} ${uncoveredDaysNote(locale, covered, uncovered)}`;
   if (left.length > 0) text = `${text} ${daysLeftNote(locale, left)}`;
   if (notAdded.length > 0) text = `${text} ${daysNotAddedNote(locale, notAdded)}`;
+  for (const fit of p.timesFitted ?? []) for (const line of travelTimesFitNotes(locale, fit)) text = `${text} ${line}`;
   for (const v of p.outsideTimes ?? []) text = `${text} ${travelTimesNote(locale, v)}`;
   // A reply that gives the trip more days than the change leaves it ("I've
   // updated your trip to have 16 days" on 14 days) says so too.

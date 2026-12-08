@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
   haversineKm,
+  rideIn,
   estimateTransfer,
   buildTransferActivity,
   buildJourneyStops,
+  arrivalDay,
   dayWithTransfer,
   dayWithWayBack,
   inRailRegion,
@@ -112,6 +114,19 @@ describe("mergeCityItineraries + transfer legs", () => {
       { insertTransfers: false }
     );
     expect(bare.days.every((d) => d.activities.every((a) => a.type !== "transport"))).toBe(true);
+  });
+
+  it("writes the next city's lunch as the meal on arriving, however far the flight moves it", () => {
+    const lisbon = cityResult("Lisbon", 1, LISBON);
+    lisbon.days[0].activities = [
+      { ...act("Jerónimos Monastery", LISBON), type: "museum", start_time: "09:00", duration_minutes: 120 },
+      { ...act("Lunch at Taberna da Rua das Flores", LISBON), type: "restaurant", start_time: "11:00", duration_minutes: 60 },
+      { ...act("Belém Tower", LISBON), type: "landmark", start_time: "15:00", duration_minutes: 60 },
+    ] as Activity[];
+    const merged = mergeCityItineraries([{ city: "Rome", nights: 1 }, { city: "Lisbon", nights: 1 }], [cityResult("Rome", 1, ROME), lisbon], "2026-09-01");
+    const day = merged.days[1].activities.map((a) => `${a.start_time} ${a.name}`);
+    // The flight leaves at 08:30 and is in at 13:30; three hours on from its 11:00, the lunch is still the lunch.
+    expect(day.slice(0, 2)).toEqual(["08:30 Flight to Lisbon", "14:00 Lunch at Taberna da Rua das Flores"]);
   });
 
   it("survives cities with no usable coordinates via the fallback estimate", () => {
@@ -298,6 +313,46 @@ describe("dayWithTransfer", () => {
     expect(near.map((a) => `${a.start_time} ${a.name}`)).toEqual(["08:30 Flight to Hoi An", "12:20 Lunch at Banh Mi Phuong", "14:00 Bridge"]);
   });
 
+  // Seen on real trips through several cities: a bus in at 13:00 over a morning of sights and a lunch, the sights
+  // took the gaps after arriving, the lunch went past its hour and out, and the afternoon left no room for one.
+  it("moves the day's meals ahead of the sights the ride pushes on", () => {
+    const bus = { ...transfer, name: "Bus to Kraljevo", duration_minutes: 270 } as Activity;
+    const morning = [
+      timed("National Museum", "09:00", 120),
+      timed("Old Town Walk", "11:30", 60),
+      { ...timed("Lunch at Restoran Piazza", "12:45", 60), type: "restaurant" } as Activity,
+      timed("Square of Serbian Warriors", "14:30", 90),
+      { ...timed("Dinner at Kafana", "19:30", 90), type: "restaurant" } as Activity,
+    ];
+    const expected = [
+      "08:30 Bus to Kraljevo",
+      "13:30 Lunch at Restoran Piazza",
+      "14:30 Square of Serbian Warriors",
+      "16:00 National Museum",
+      "18:00 Old Town Walk",
+      "19:30 Dinner at Kafana",
+    ];
+    // An edit the traveller timed and a plan being written alike.
+    expect(dayWithTransfer(bus, morning).map((a) => `${a.start_time} ${a.name}`)).toEqual(expected);
+    expect(arrivalDay(bus, morning, { lunchOnArriving: true }).activities.map((a) => `${a.start_time} ${a.name}`)).toEqual(expected);
+  });
+
+  it("makes a plan's lunch the meal on arriving while it can start by half past two, and keeps an edit's to the hour and a half", () => {
+    const bus = { ...transfer, name: "Bus to Kraljevo", duration_minutes: 270 } as Activity;
+    const lunch = (at: string) => ({ ...timed("Lunch at Restoran Piazza", at, 60), type: "restaurant" }) as Activity;
+    const writing = (ride: Activity, stops: Activity[]) => arrivalDay(ride, stops, { lunchOnArriving: true }).activities.map((a) => `${a.start_time} ${a.name}`);
+    // Planned at 11:00, it is lunch on arriving at 13:30, two and a half hours on.
+    expect(writing(bus, [lunch("11:00"), timed("Square", "15:00", 60)])).toEqual(["08:30 Bus to Kraljevo", "13:30 Lunch at Restoran Piazza", "15:00 Square"]);
+    expect(dayWithTransfer(bus, [lunch("11:00"), timed("Square", "15:00", 60)]).map((a) => a.name)).toEqual(["Bus to Kraljevo", "Square"]);
+    // Not when lunch would start after half past two, and never a breakfast, which belongs before the ride.
+    expect(writing({ ...bus, duration_minutes: 345 } as Activity, [lunch("12:30")])).toEqual(["08:30 Bus to Kraljevo"]);
+    expect(writing(bus, [{ ...timed("Breakfast at Kafeterija", "08:00", 60), type: "cafe" } as Activity])).toEqual(["08:30 Bus to Kraljevo"]);
+    // A dinner the ride runs into still moves an hour and a half at most.
+    const dinner = { ...timed("Dinner at Kafana", "16:00", 60), type: "restaurant" } as Activity;
+    expect(writing({ ...bus, duration_minutes: 480 } as Activity, [dinner])).toEqual(["08:30 Bus to Kraljevo", "17:00 Dinner at Kafana"]);
+    expect(writing({ ...bus, duration_minutes: 525 } as Activity, [dinner])).toEqual(["08:30 Bus to Kraljevo"]);
+  });
+
   it("leaves out what no gap holds by 20:00", () => {
     // Arriving at 17:00, three hours of museum would run into dinner and past 20:00.
     const day = dayWithTransfer({ ...transfer, duration_minutes: 480 }, [timed("Museum", "09:00", 180), timed("Dinner", "19:00", 90)]);
@@ -436,6 +491,24 @@ describe("the way travellers make a hop, as answered", () => {
     expect(leg(KYOTO, OSAKA, "Osaka", { mode: "flight", minutes: 15 })).toEqual(leg(KYOTO, OSAKA, "Osaka"));
   });
 
+  // A hill line winds for hours over a short straight line: the card said 100 minutes from Kandy to Ella, a train of
+  // about six and a half hours, because the answer was slower than trains are where they are the usual fast way.
+  it("takes a slow hill train where trains aren't the usual fast way between towns, and not where they are", () => {
+    const KANDY = { lat: 7.2906, lng: 80.6337 };
+    const ELLA = { lat: 6.8667, lng: 81.0466 };
+    expect(leg(KANDY, ELLA, "Ella", { mode: "train", minutes: 390 })).toMatchObject({
+      transport_mode: "train",
+      name: "Train to Ella",
+      duration_minutes: 420,
+    });
+    // Slower still is no train.
+    expect(leg(KANDY, ELLA, "Ella", { mode: "train", minutes: 1000 })).toEqual(leg(KANDY, ELLA, "Ella"));
+    // Between Brussels and Paris a ride that slow can't be right.
+    expect(leg(BRUSSELS, PARIS, "Paris", { mode: "train", minutes: 1100 })).toEqual(leg(BRUSSELS, PARIS, "Paris"));
+    // A slow bus or drive is checked as before.
+    expect(leg(KANDY, ELLA, "Ella", { mode: "bus", minutes: 600 })).toEqual(leg(KANDY, ELLA, "Ella"));
+  });
+
   it("takes the answer as it is when neither city has a pin to check it by, if it is a ride of ten minutes to a day", () => {
     const unpinned = (known?: Known) => buildTransferActivity({ fromCity: "Lima", toCity: "Cusco", fromDays: [], toDays: [], currency: "USD", known });
     expect(unpinned({ mode: "flight", minutes: 80 })).toMatchObject({ transport_mode: "flight", name: "Flight to Cusco", duration_minutes: 230, estimated_cost: { amount: 40 } });
@@ -492,19 +565,39 @@ describe("a sight the arrival day can't hold", () => {
     });
   const timed = (day: { activities: Activity[] }) => day.activities.map((a) => `${a.start_time} ${a.name}`);
 
-  it("goes to another day of the city at its own time, the stops after it later", () => {
+  // The day it went to used to take it by pushing its last sight into the evening: Akbar's Tomb at 18:00, after it
+  // shuts at sunset, and dinner at 20:20. On trips through several cities, 1 plan in 5 had a museum, a park or a
+  // monastery starting after half past seven.
+  it("goes to another day of the city at its own time, and a sight it would push into the evening makes way", () => {
     const merged = trip([firstDay(), secondDay()]);
     expect(timed(merged.days[1])).toEqual(["08:30 Train to Agra", "11:30 Pinch of Spice", "13:30 Agra Fort", "16:30 Mehtab Bagh", "19:00 Esphahan"]);
-    // Lunch keeps its hour: it goes ahead of the tomb that would have pushed it past 13:30.
-    expect(timed(merged.days[2])).toEqual([
-      "08:00 Taj Mahal",
-      "11:30 Joney's Place",
-      "13:20 Itimad-ud-Daulah",
-      "15:40 Kinari Bazaar",
-      "18:00 Akbar's Tomb",
-      "20:20 Dasaprakash",
-    ]);
+    // Lunch keeps its hour: it goes ahead of the tomb that would have pushed it past 13:30. Dinner keeps its own.
+    expect(timed(merged.days[2])).toEqual(["08:00 Taj Mahal", "11:30 Joney's Place", "13:20 Itimad-ud-Daulah", "15:40 Kinari Bazaar", "19:00 Dasaprakash"]);
     expect(merged.days[2].activities[2].time_slot).toBe("afternoon");
+  });
+
+  it("goes to the lighter of two days that both keep their sights in the daytime with it", () => {
+    const fatehpur = [stop("Fatehpur Sikri", "landmark", "10:00", 180)];
+    const evening = [stop("Mehtab Bagh", "park", "15:00", 60)];
+    const merged = trip([firstDay(), fatehpur, evening]);
+    expect(timed(merged.days[3])).toEqual(["08:00 Taj Mahal", "15:00 Mehtab Bagh"]);
+    expect(timed(merged.days[2])).toEqual(["10:00 Fatehpur Sikri"]);
+  });
+
+  it("puts a sight that makes way into another day with room for it at its own time", () => {
+    // A long morning at the bear rescue: the Taj Mahal can't follow it and still end by six.
+    const rescue = [stop("Agra Bear Rescue", "nature", "07:00", 480), stop("Pind Balluchi", "restaurant", "19:00", 90)];
+    const merged = trip([firstDay(), secondDay(), rescue]);
+    expect(timed(merged.days[2])).toEqual(["08:00 Taj Mahal", "11:30 Joney's Place", "13:20 Itimad-ud-Daulah", "15:40 Kinari Bazaar", "19:00 Dasaprakash"]);
+    expect(timed(merged.days[3])).toEqual(["07:00 Agra Bear Rescue", "16:00 Akbar's Tomb", "19:00 Pind Balluchi"]);
+  });
+
+  it("leaves a day as it was when making way for it would still push a meal or a sight too far", () => {
+    // Its morning sight goes on to the evening even with the afternoon's tomb gone: no day takes it.
+    const long = [stop("Fatehpur Sikri", "landmark", "08:00", 420), stop("Pind Balluchi", "restaurant", "19:00", 90)];
+    const merged = trip([firstDay(), long]);
+    expect(timed(merged.days[2])).toEqual(["08:00 Fatehpur Sikri", "19:00 Pind Balluchi"]);
+    expect(merged.days.flatMap((d) => d.activities.map((a) => a.name))).not.toContain("Taj Mahal");
   });
 
   it("goes to the day with the most room when the city has several", () => {
@@ -512,6 +605,43 @@ describe("a sight the arrival day can't hold", () => {
     const merged = trip([firstDay(), secondDay(), light]);
     expect(timed(merged.days[3])).toEqual(["08:00 Taj Mahal", "11:20 Fatehpur Sikri"]);
     expect(merged.days[2].activities.map((a) => a.name)).not.toContain("Taj Mahal");
+  });
+
+  it("goes to another day of the city when the only gap after arriving is in the evening: a fort shuts by then", () => {
+    // The train gets in at 11:00; lunch and the Taj Mahal fill the afternoon, so the fort's gap is 17:00 to 19:00.
+    const arrival = [
+      stop("Agra Fort", "landmark", "09:00", 120),
+      stop("Pinch of Spice", "restaurant", "12:30", 60),
+      stop("Taj Mahal", "landmark", "14:00", 180),
+      stop("Esphahan", "restaurant", "19:00", 90),
+    ];
+    const merged = trip([arrival, [stop("Fatehpur Sikri", "landmark", "10:00", 180)]]);
+    expect(timed(merged.days[1])).toEqual(["08:30 Train to Agra", "12:30 Pinch of Spice", "14:00 Taj Mahal", "19:00 Esphahan"]);
+    expect(timed(merged.days[2])).toEqual(["09:00 Agra Fort", "11:20 Fatehpur Sikri"]);
+  });
+
+  it("stays on the arrival day when a gap after arriving keeps it in the daytime", () => {
+    const arrival = [stop("Agra Fort", "landmark", "09:00", 120), stop("Pinch of Spice", "restaurant", "12:30", 60), stop("Esphahan", "restaurant", "19:00", 90)];
+    const merged = trip([arrival, [stop("Fatehpur Sikri", "landmark", "10:00", 180)]]);
+    expect(timed(merged.days[1])).toEqual(["08:30 Train to Agra", "12:30 Pinch of Spice", "13:30 Agra Fort", "19:00 Esphahan"]);
+    expect(timed(merged.days[2])).toEqual(["10:00 Fatehpur Sikri"]);
+  });
+
+  it("still moves a show, a night out or a shop into the evening gap after arriving", () => {
+    const arrival = [
+      stop("Mohabbat the Taj", "entertainment", "09:00", 120),
+      stop("Pinch of Spice", "restaurant", "12:30", 60),
+      stop("Taj Mahal", "landmark", "14:00", 180),
+      stop("Esphahan", "restaurant", "19:00", 90),
+    ];
+    const merged = trip([arrival, [stop("Fatehpur Sikri", "landmark", "10:00", 180)]]);
+    expect(timed(merged.days[1])).toEqual([
+      "08:30 Train to Agra",
+      "12:30 Pinch of Spice",
+      "14:00 Taj Mahal",
+      "17:00 Mohabbat the Taj",
+      "19:00 Esphahan",
+    ]);
   });
 
   it("is left out when no other day of the city has room, and a meal is never carried", () => {
@@ -531,13 +661,59 @@ describe("dayWithWayBack", () => {
   const stop = (start_time: string, duration_minutes: number) =>
     ({ time_slot: "afternoon", start_time, duration_minutes, name: `Stop at ${start_time}`, type: "attraction" }) as Activity;
 
-  it("leaves after the day's last stop, wherever it sits in the list", () => {
-    const day = dayWithWayBack(back, [stop("19:00", 90), stop("10:00", 60)]);
-    expect(day.at(-1)).toMatchObject({ name: "Flight to Bangkok", start_time: "21:00", time_slot: "evening" });
+  it("leaves after the day's last stop, wherever it sits in the list, when it gets in by ten at night", () => {
+    const day = dayWithWayBack(back, [stop("15:00", 60), stop("10:00", 60)]);
+    expect(day.at(-1)).toMatchObject({ name: "Flight to Bangkok", start_time: "16:30", time_slot: "afternoon" });
+    expect(day).toHaveLength(3);
   });
-  it("leaves at five on a day with no timed stops, and by half past eleven after a late one", () => {
+  it("leaves at five on a day with no timed stops, half an hour after an early last stop", () => {
     expect(dayWithWayBack(back, []).at(-1)).toMatchObject({ start_time: "17:00", time_slot: "evening" });
     expect(dayWithWayBack(back, [stop("12:00", 60)]).at(-1)).toMatchObject({ start_time: "13:30", time_slot: "afternoon" });
-    expect(dayWithWayBack(back, [stop("23:00", 60)]).at(-1)).toMatchObject({ start_time: "23:30" });
+  });
+  // Kept plans, a week: 26 of 34 ways back left after a full last day and got in after midnight ("Train to London"
+  // at 21:05 for 4 h 30). The way back leaves in time to get in by ten; what is still on then gives way.
+  it("leaves in time to get in by ten at night, the day's later stops giving way", () => {
+    const day = dayWithWayBack(back, [stop("10:00", 60), stop("19:00", 90), stop("23:00", 60)]);
+    expect(day.map((a) => `${a.start_time} ${a.name}`)).toEqual(["10:00 Stop at 10:00", "18:40 Flight to Bangkok"]);
+    expect(day.at(-1)?.time_slot).toBe("evening");
+  });
+  it("cuts a visit still on when it must leave, when an hour and half of it remain, else lets it go", () => {
+    const day = dayWithWayBack(back, [stop("16:00", 180), stop("18:00", 90)]);
+    expect(day.map((a) => `${a.start_time} ${a.name} ${a.duration_minutes}`)).toEqual(["16:00 Stop at 16:00 130", "18:40 Flight to Bangkok 200"]);
+    // Half of it wouldn't remain, or less than an hour would: it goes.
+    expect(dayWithWayBack(back, [stop("17:00", 180)]).map((a) => a.name)).toEqual(["Flight to Bangkok"]);
+    expect(dayWithWayBack(back, [stop("17:20", 90)]).map((a) => a.name)).toEqual(["Flight to Bangkok"]);
+    // A stop with no time stays.
+    const untimed = { ...stop("10:00", 60), start_time: undefined, name: "Souvenir shopping" } as unknown as Activity;
+    expect(dayWithWayBack(back, [untimed, stop("19:00", 90)]).map((a) => a.name)).toEqual(["Souvenir shopping", "Flight to Bangkok"]);
+  });
+  it("adds no way back too long to follow a day there", () => {
+    const long = { ...back, duration_minutes: 400 } as Activity;
+    const stops = [stop("10:00", 60), stop("19:00", 90)];
+    expect(dayWithWayBack(long, stops)).toEqual(stops);
+  });
+});
+
+describe("rideIn", () => {
+  const LONDON = { lat: 51.5074, lng: -0.1278 };
+  const EDINBURGH = { lat: 55.9533, lng: -3.1883 };
+  const PARIS = { lat: 48.8566, lng: 2.3522 };
+  const ROME = { lat: 41.9028, lng: 12.4964 };
+  const LISBON = { lat: 38.7223, lng: -9.1393 };
+  const SYDNEY = { lat: -33.8688, lng: 151.2093 };
+
+  it("gets in when the ride that leaves at 08:30 ends, to the quarter hour", () => {
+    // 534 km by rail: 4 h 40 with getting to the station, in at 13:10, so 13:15.
+    expect(rideIn(LONDON, EDINBURGH)).toEqual({ mode: "train", at: "13:15" });
+    // 1,105 km is a flight: 4 h with the airports, in at 12:30.
+    expect(rideIn(PARIS, ROME)).toEqual({ mode: "flight", at: "12:30" });
+    // 580 km where trains aren't the usual way between cities: a flight, 3 h 20 with the airports, in by noon.
+    expect(rideIn({ lat: 13.7563, lng: 100.5018 }, { lat: 18.7883, lng: 98.9853 })).toEqual({ mode: "flight", at: "12:00" });
+  });
+
+  it("gets in by a quarter to midnight at the latest, and has no estimate without both points", () => {
+    expect(rideIn(LISBON, SYDNEY)).toEqual({ mode: "flight", at: "23:45" });
+    expect(rideIn(null, ROME)).toBeNull();
+    expect(rideIn(PARIS, null)).toBeNull();
   });
 });

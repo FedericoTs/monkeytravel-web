@@ -45,12 +45,13 @@ vi.mock("@/lib/ai/observability", () => ({ recordAiOutcome: async () => {} }));
 vi.mock("@/lib/trips/request-validation", () => ({ validateTripParams: () => ({ valid: true }) }));
 vi.mock("@/lib/ai/known-places", () => ({ knownPlacesFor: async () => [] }));
 
-// Saturday 28 to Monday 30 November, the museum on the Monday.
+// Saturday 28 to Monday 30 November, the museum on the Monday, unless a test gives other dates.
+let planDates = ["2026-11-28", "2026-11-29", "2026-11-30"];
 const plan = () => ({
   destination: { name: "Seville", country: "Spain" },
   days: [["Real Alcázar", "attraction"], ["Plaza de España", "landmark"], ["Museo de Bellas Artes", "museum"]].map(([name, type], i) => ({
     day_number: i + 1,
-    date: `2026-11-${28 + i}`,
+    date: planDates[i],
     theme: name,
     activities: [{ name, type, description: "", location: "Seville" }],
   })),
@@ -92,11 +93,18 @@ const shortSeville = () => ({
 let multiCityPlan = route;
 vi.mock("@/lib/gemini", () => ({ generateItinerary: async () => plan() }));
 vi.mock("@/lib/ai/multi-city", () => ({ validateLegs: () => {}, generateMultiCityItinerary: async () => multiCityPlan() }));
+// The place the seasonal question (lib/ai/seasonal-closings.ts) names as shut for the trip, when a test sets one.
+let shutForTheSeason: string | null = null;
 vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/gemini-call")>()),
   genAI: {
     getGenerativeModel: () => ({
       generateContent: async (question: string) => {
+        if (question.includes("can't be visited")) {
+          const line = shutForTheSeason ? question.split("\n").find((one) => one.includes(shutForTheSeason!)) : undefined;
+          const shut = line ? [Number(line.split(".")[0])] : [];
+          return { response: { text: () => JSON.stringify({ shut }), usageMetadata: { promptTokenCount: 40, candidatesTokenCount: 5 } } };
+        }
         const museum = question.split("\n").find((line) => line.includes("Bellas Artes"));
         const places = museum ? [{ n: Number(museum.split(".")[0]), closed: ["Monday"] }] : [];
         return { response: { text: () => JSON.stringify({ places }), usageMetadata: { promptTokenCount: 80, candidatesTokenCount: 20 } } };
@@ -107,7 +115,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
 
 const { POST } = await import("./route");
 
-const themes = async (extra: Record<string, unknown> = {}) => {
+const planOf = async (extra: Record<string, unknown> = {}) => {
   const res = await POST(
     new NextRequest("https://monkeytravel.app/api/ai/generate", {
       method: "POST",
@@ -116,8 +124,9 @@ const themes = async (extra: Record<string, unknown> = {}) => {
     })
   );
   expect(res.status).toBe(200);
-  return ((await res.json()).itinerary.days as Array<{ theme: string }>).map((d) => d.theme);
+  return (await res.json()).itinerary as { days: Array<{ theme: string }>; checked?: unknown };
 };
+const themes = async (extra: Record<string, unknown> = {}) => (await planOf(extra)).days.map((d) => d.theme);
 
 beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
@@ -133,7 +142,7 @@ describe("the JSON route", () => {
     const legs = { destinations: [{ city: "Seville", nights: 2 }, { city: "Granada", nights: 1 }], destination: "Seville & Granada", startDate: "2026-11-29", endDate: "2026-12-01" };
     expect(await themes(legs)).toEqual(["Museo de Bellas Artes", "Plaza de España", "Alhambra"]);
     // The Alhambra is on the checked list (lib/ai/known-closings.ts), open that Tuesday.
-    expect(logged.at(-1)?.closing_days).toEqual({ asked: 3, known: 1, shut_before: 1, shut_after: 0, stops_moved: 0, swapped: 0 });
+    expect(logged.at(-1)?.closing_days).toEqual({ asked: 3, known: 1, shut_before: 1, shut_listed: 0, shut_after: 0, stops_moved: 0, swapped: 0 });
   });
 
   it("never puts a city's day on another city's dates", async () => {
@@ -146,9 +155,48 @@ describe("the JSON route", () => {
     multiCityPlan = route;
   });
 
+  it("tells the plan what was checked, for its screen to say", async () => {
+    expect((await planOf()).checked).toEqual({ sights: 3, shut: 1, fixed: 1, left: 0 });
+  });
+
+  it("tells the plan when a sight is still on a day it's shut", async () => {
+    multiCityPlan = shortSeville;
+    const legs = { destinations: [{ city: "Seville", nights: 1 }, { city: "Granada", nights: 2 }], destination: "Seville & Granada", startDate: "2026-11-30", endDate: "2026-12-02" };
+    try {
+      expect((await planOf(legs)).checked).toMatchObject({ shut: 1, fixed: 0, left: 1 });
+    } finally {
+      multiCityPlan = route;
+    }
+  });
+
   it("logs the closing step of a one-city plan too", async () => {
     logged.length = 0;
     await themes();
     expect(logged.at(-1)?.closing_days).toMatchObject({ asked: 3, shut_before: 1, shut_after: 0 });
+    expect(logged.at(-1)?.closing_days).not.toHaveProperty("seasonal");
+    expect(logged.at(-1)?.closing_days).not.toHaveProperty("holidays");
+  });
+
+  it("logs how many holiday dates a plan has, which tells the plans asked about dates", async () => {
+    logged.length = 0;
+    planDates = ["2026-12-24", "2026-12-25", "2026-12-26"];
+    try {
+      await themes();
+      expect(logged.at(-1)?.closing_days).toMatchObject({ asked: 3, holidays: 3 });
+    } finally {
+      planDates = ["2026-11-28", "2026-11-29", "2026-11-30"];
+    }
+  });
+
+  it("logs a stop shut for the season apart from the closing days", async () => {
+    logged.length = 0;
+    shutForTheSeason = "Plaza de España";
+    try {
+      await themes();
+      // Shut on every date, it has nowhere to go and no swap here: it stays, counted on its own.
+      expect(logged.at(-1)?.closing_days).toMatchObject({ shut_before: 1, seasonal: 1, shut_after: 1 });
+    } finally {
+      shutForTheSeason = null;
+    }
   });
 });

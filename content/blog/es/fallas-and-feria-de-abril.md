@@ -4,7 +4,7 @@ slug: "fallas-and-feria-de-abril"
 description: "Las Fallas 2027 terminan con la cremà del viernes 19 de marzo, festivo en la Comunitat Valenciana; la Feria de Abril de Sevilla se espera del 13 al 18 de abril, tras el alumbrado del lunes 12. Qué está confirmado, horarios de 2026, casetas, trenes, precios de hotel y sus pegas, y otras fiestas de primavera."
 author: "Emanuela P."
 publishedAt: "2026-11-21"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["estacional","viajes de primavera","mejores destinos","planificación de viajes"]
 image: "/images/blog/fallas-and-feria-de-abril.jpg"
@@ -29,7 +29,7 @@ Cada fecha, hora y precio de esta guía se consultó el 21 de noviembre de 2026 
 |---|---|---|---|---|---|
 | Fallas | Valencia | Mascletàs desde el 1 mar.; días grandes del 15 al 19 mar.; cremà el viernes 19 mar. | Monumentos satíricos que plantan las comisiones de cada barrio y luego se queman | Quien va por primera vez, noctámbulos, familias con cascos antirruido | La más ruidosa: una mascletà puede superar los 120 dB; en 2026 el centro se cerró a los coches los cuatro últimos días |
 | Semana Santa | Sevilla | Del Domingo de Ramos, 21 mar., al Domingo de Resurrección, 28 mar. | Procesiones de las hermandades, de día y de noche | Procesiones y arte sacro | El centro se llena a la hora de las procesiones; la Madrugá ocupa la noche del 25 al 26 mar. |
-| Feria de Abril | Sevilla | Prevista: alumbrado el lunes 12 abr. a medianoche; Feria del martes 13 al domingo 18 abr. | Una ciudad de 1.040 casetas (2026), caballos de día y sevillanas de noche | Noctámbulos y quien tenga un amigo sevillano con caseta | 2,4 millones de personas contadas en 2026; el miércoles fue el día de más afluencia |
+| Feria de Abril | Sevilla | Alumbrado el lunes 12 abr. a medianoche; Feria del martes 13 al domingo 18 abr. | Una ciudad de 1.040 casetas (2026), caballos de día y sevillanas de noche | Noctámbulos y quien tenga un amigo sevillano con caseta | 2,4 millones de personas contadas en 2026; el miércoles fue el día de más afluencia |
 
 ## ¿Cuándo son las Fallas 2027?
 
@@ -154,13 +154,13 @@ Las Fallas terminan dos días antes del Domingo de Ramos, así que un mismo viaj
 
 ## ¿Cuándo es la Feria de Abril 2027?
 
-Todavía no está anunciada, pero todo apunta a que será del martes 13 al domingo 18 de abril, tras la cena del pescaíto y el alumbrado de la noche del lunes 12 de abril:
+Del martes 13 al domingo 18 de abril, tras la cena del pescaíto y el alumbrado de la noche del lunes 12 de abril. Visit Sevilla, la web oficial de turismo de la ciudad, [publica esas fechas](https://visitasevilla.es/en/the-april-fair/), y todas las pistas anteriores apuntaban a ellas:
 
 - **El festivo:** las fiestas locales de Sevilla en 2027 son el 14 de abril y el 27 de mayo, publicadas por la Junta de Andalucía en el [BOJA](https://www.juntadeandalucia.es/boja/2026/210/25) del 29 de octubre de 2026. El área de Fiestas Mayores del Ayuntamiento propuso el 14 de abril como «miércoles de Feria» (según [Andalucía Informa](https://andaluciainforma.es/?p=31926)).
 - **El formato:** desde 2025, la Feria arranca con el pescaíto y el alumbrado la noche del lunes y dura de martes a domingo. La ciudad volvió a ese formato tradicional tras una consulta en la que lo eligió el 52 % de los 106.384 votantes (según [Vozpópuli](https://www.vozpopuli.com/espana/andalucia/feria-abril-sevilla-2025-pescaito.html)). En 2026, la Feria fue del martes 21 al domingo 26 de abril ([Visit Sevilla](https://tic.visitasevilla.es/vsev/Web_php/imatges/guias/185069aede903d804058444198.pdf)), tras el pescaíto del lunes 20 de abril ([Renfe](https://www.renfe.com/es/es/inspirate/experiencias/fiestas-populares/feria-abril)).
 - **Lo que da por hecho otro ayuntamiento:** cuando Jerez fijó las fechas de su Feria del Caballo 2027, la Mesa del Turismo municipal las encajó teniendo en cuenta la Feria de Abril de Sevilla, del 13 al 18 de abril ([Ayuntamiento de Jerez](https://www.jerez.es/fileadmin/Documentos/Prensa/ANO_2026/06-JUNIO-2026/19-06-2026/NP_Mesa_del_Turismo_.docx)).
 
-Así que las fechas son previstas, no confirmadas: las [páginas de la Feria del Ayuntamiento](https://www.sevilla.org/fiestas-de-la-ciudad/feria-de-sevilla) no las daban el 21 de noviembre. La portada de 2027 ya está elegida: «Puerta a los sueños 1927», de Hugo Montalbán Ramos (según [El Español](https://www.elespanol.com/sevilla/20260624/sevilla-portada-feria-homenaje-exposicion-generacion/1003744298218_0.html)). Además, será un año de transición para el recinto: el alcalde dijo que la ampliación prevista, con hasta 220 casetas más, no puede estar terminada para 2027 y que 2028 es la meta realista, así que parte de las obras estarán en marcha durante la Feria (según [Vozpópuli](https://www.vozpopuli.com/espana/andalucia/la-ampliacion-definitiva-de-la-feria-de-sevilla-se-traslada-al-2028-habra-un-numero-record-de-casetas.html)).
+Visit Sevilla depende de la empresa municipal de turismo; las [páginas de la Feria del propio Ayuntamiento](https://www.sevilla.org/fiestas-de-la-ciudad/feria-de-sevilla) aún no daban las fechas el 7 de diciembre. La portada de 2027 ya está elegida: «Puerta a los sueños 1927», de Hugo Montalbán Ramos (según [El Español](https://www.elespanol.com/sevilla/20260624/sevilla-portada-feria-homenaje-exposicion-generacion/1003744298218_0.html)). Además, será un año de transición para el recinto: el alcalde dijo que la ampliación prevista, con hasta 220 casetas más, no puede estar terminada para 2027 y que 2028 es la meta realista, así que parte de las obras estarán en marcha durante la Feria (según [Vozpópuli](https://www.vozpopuli.com/espana/andalucia/la-ampliacion-definitiva-de-la-feria-de-sevilla-se-traslada-al-2028-habra-un-numero-record-de-casetas.html)).
 
 ## El alumbrado y la Noche del Pescaíto
 
@@ -235,7 +235,7 @@ Sant Jordi encaja bien con una escapada urbana: mira nuestros [tres días en Bar
 
 **Fallas, del martes 16 al viernes 19 de marzo.** Llega el lunes 15 por la tarde, cuando las fallas se plantan durante la noche. El martes, recorre los monumentos por la mañana, ve la mascletà desde el borde de la plaza y un castillo por la noche. El miércoles es la primera tarde de Ofrenda, desde las 15:30, y el jueves la segunda, seguida de la Nit del Foc. El viernes, festivo, no te pierdas la última mascletà, la Cabalgata del Fuego a las 19:00 y la cremà desde las 20:00. Las horas son las de 2026; revisa el programa de 2027 cuando salga. Si quieres ver la Exposició del Ninot, ven unos días antes: en 2026 cerró el 15 de marzo.
 
-**Feria, del lunes 12 al jueves 15 de abril (fechas previstas).** Llega el lunes, cena en el centro y ve andando a la portada para el alumbrado de medianoche. El martes, ve a primera hora de la tarde para ver los caballos y dar un paseo en coche de caballos, y come en una caseta pública. El miércoles, festivo y en 2026 el día de más afluencia, ve temprano y sal del recinto antes del pico de la tarde. El jueves, recorre la ciudad por la mañana y vuelve para la Feria de noche. Para terminar con los fuegos artificiales, quédate hasta el domingo 18 de abril.
+**Feria, del lunes 12 al jueves 15 de abril.** Llega el lunes, cena en el centro y ve andando a la portada para el alumbrado de medianoche. El martes, ve a primera hora de la tarde para ver los caballos y dar un paseo en coche de caballos, y come en una caseta pública. El miércoles, festivo y en 2026 el día de más afluencia, ve temprano y sal del recinto antes del pico de la tarde. El jueves, recorre la ciudad por la mañana y vuelve para la Feria de noche. Para terminar con los fuegos artificiales, quédate hasta el domingo 18 de abril.
 
 [Organiza tus días de Feria](/trips/new) en el planificador, cámbialos de orden chateando y comparte el plan con tu grupo. El planificador organiza los días; no vende entradas ni habitaciones.
 
@@ -273,11 +273,11 @@ Sí. San José es festivo en 2027 en la Comunitat Valenciana, y también en Gali
 
 ### ¿Qué días es la Feria de Abril 2027?
 
-Está prevista del martes 13 al domingo 18 de abril, con el pescaíto y el alumbrado en la noche del lunes 12 de abril. El Ayuntamiento no ha anunciado las fechas, pero el miércoles 14 de abril, el «miércoles de Feria», ya es una de las dos fiestas locales de Sevilla en 2027.
+Del martes 13 al domingo 18 de abril, con el pescaíto y el alumbrado en la noche del lunes 12 de abril, según Visit Sevilla, la web oficial de turismo de la ciudad. El miércoles 14 de abril, el «miércoles de Feria», ya es una de las dos fiestas locales de Sevilla en 2027.
 
 ### ¿Cuándo es el alumbrado de la Feria 2027?
 
-Previsiblemente a medianoche del lunes 12 de abril, tras la cena del pescaíto, en la portada de la calle Antonio Bienvenida.
+A medianoche del lunes 12 de abril, tras la cena del pescaíto, en la portada de la calle Antonio Bienvenida.
 
 ### ¿Se puede entrar en una caseta sin invitación?
 
@@ -309,6 +309,7 @@ Elige tu fiesta y [organiza los días en torno a ella](/trips/new) en el planifi
 - [Ajuntament de València: consejos para los espectáculos pirotécnicos, Bomberos y Protección Civil (oficial)](https://www.valencia.es/es/-/fallas-recomendaciones-para-acudir-a-los-espectaculos-pirotecnicos-bomberos-y-proteccion-civil)
 - [Turisme Comunitat Valenciana: Moros y Cristianos de Alcoy (oficial)](https://www.comunitatvalenciana.com/en/alacant-alicante/alcoi-alcoy/fiestas/moros-y-cristianos-de-alcoi)
 - [Consejo de Cofradías de Sevilla: orden de paso de 2027 (oficial)](https://www.hermandades-de-sevilla.org/consejo/aprobado-el-orden-de-paso-por-la-carrera-oficial-del-miercoles-santo-jueves-santo-madrugada-y-viernes-santo-de-la-semana-santa-de-2027/)
+- [Visit Sevilla: Feria de Abril 2027, del 13 al 18 de abril (oficial)](https://visitasevilla.es/en/the-april-fair/)
 - [Visit Sevilla: guía de la Feria 2026, casetas, horarios, coches de caballos y transporte (oficial)](https://tic.visitasevilla.es/vsev/Web_php/imatges/guias/185069aede903d804058444198.pdf)
 - [Visit Sevilla: guía de la Feria 2025, historia, pescaíto y Maestranza (oficial)](https://visitasevilla.es/wp-content/uploads/2025/04/Feria-2025_ESP.pptx.pdf)
 - [Ayuntamiento de Sevilla: páginas de la Feria de Sevilla (oficial)](https://www.sevilla.org/fiestas-de-la-ciudad/feria-de-sevilla)

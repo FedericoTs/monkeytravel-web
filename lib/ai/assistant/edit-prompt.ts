@@ -18,6 +18,9 @@ import { ACTIVITY_TYPES } from "@/lib/trip/activity-type";
 import { SHORTEST_STOP_MINUTES } from "./edit-validation";
 import { allowanceRule, type AssistantAllowance } from "./allowance";
 import { IDEAS_RULE, turnedDown } from "./ideas-rule";
+import { tripFactsLines, type TripFacts } from "./trip-facts";
+import { transitDaysOf } from "@/lib/trip/transit-cities";
+import { placeOfDay } from "@/lib/trips/destination";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -80,6 +83,8 @@ export interface AssistInput {
   explainRemovals?: boolean;
   /** The currency the page shows prices in, when it isn't the plan's own. */
   display?: DisplayCurrency;
+  /** Who the trip is for and how it was planned (trip-facts.ts): every edit fits it. */
+  facts?: TripFacts;
   /**
    * A change the last reply prepared that the traveller hasn't saved yet,
    * which `days` already include: one line per day it changes.
@@ -106,7 +111,7 @@ export interface AssistInput {
  * page that can plan one, for a trip with no fixed plans, which a plan made
  * anew could not keep.
  */
-export function canOfferRoute(input: AssistInput): boolean {
+export function canOfferRoute(input: Pick<AssistInput, "canPlanRoute" | "days">): boolean {
   return input.canPlanRoute === true && input.days.every((d) => lockedActivityNames(d).length === 0);
 }
 
@@ -216,6 +221,50 @@ function buildHistory(history: AssistTurn[] | undefined, message: string): strin
   return `${said}\nConversation so far (oldest first):\n${lines.join("\n")}\n${downNote}The itinerary above is the plan as it is now. A change from earlier in the conversation that isn't in it was only offered, skipped or undone: if they ask for it, make it.\n`;
 }
 
+/**
+ * The trip page's switch for how the legs between stops show (components/trip/GettingAroundToggle.tsx), in the
+ * page's own words in each language (messages/<locale>/trips.json detail.gettingAround), so a reply names it as the
+ * traveller sees it.
+ */
+export const GETTING_AROUND_WORDS: Record<string, { label: string; transit: string; car: string }> = {
+  en: { label: "Getting around", transit: "Public transport", car: "Car" },
+  es: { label: "Cómo te mueves", transit: "Transporte público", car: "Coche" },
+  it: { label: "Come ti sposti", transit: "Mezzi pubblici", car: "Auto" },
+  pt: { label: "Como você se locomove", transit: "Transporte público", car: "Carro" },
+};
+
+const WALK = "The page shows walking between stops under about 1 km apart";
+
+/**
+ * How the page draws the way between stops, as the traveller sees it. The planner's screen draws every longer hop
+ * as a ride. The trip page (ownLead) follows the owner's "Getting around" switch: public transport for hops up to
+ * about 15 km, or a drive; with the switch untouched, public transport on a day in a city visitors get around that
+ * way (lib/trip/transit-cities.ts, as the page works it out). Asked for "local transport, no private transfer", the
+ * reply can say what the page shows and where the switch is, which only the owner can turn.
+ */
+export function legsLine(input: Pick<AssistInput, "days" | "destination" | "ownLead" | "facts" | "locale">): string {
+  if (!input.ownLead) return `${WALK} and a ride for longer hops, whatever they do on the day.`;
+  const words = GETTING_AROUND_WORDS[input.locale ?? "en"] ?? GETTING_AROUND_WORDS.en;
+  const toggle = `the page's "${words.label}" switch above the days`;
+  const onlyOwner = "only the trip's owner can change it (you can't)";
+  const choice = input.facts?.gettingAround;
+  if (choice === "car") {
+    return `${WALK} and a drive for longer hops, whatever they do on the day, because ${toggle} is set to "${words.car}". Asked to get around another way, name that switch: "${words.transit}" shows hops up to about 15 km by public transport, for the whole trip; ${onlyOwner}.`;
+  }
+  if (choice === "transit") {
+    return `${WALK}; a longer hop, up to about 15 km, shows by public transport, and a longer one as a drive, whatever they do on the day, because ${toggle} is set to "${words.transit}". Asked to get around another way, name that switch: "${words.car}" shows every longer hop as a drive, for the whole trip; ${onlyOwner}.`;
+  }
+  const transit = new Set(transitDaysOf(input.days, input.destination));
+  const places = [
+    ...new Set(input.days.filter((d) => transit.has(d.day_number)).map((d) => placeOfDay(d, input.destination).split(",")[0].trim())),
+  ];
+  const shown =
+    places.length === 0
+      ? `${WALK} and a drive for longer hops, whatever they do on the day.`
+      : `${WALK}; a longer hop, up to about 15 km, shows by public transport in ${places.join(", ")}, and as a drive elsewhere and for longer hops, whatever they do on the day.`;
+  return `${shown} Asked to get around another way, name ${toggle}: "${words.transit}" or "${words.car}", for the whole trip; ${onlyOwner}.`;
+}
+
 export function buildPrompt(input: AssistInput): string {
   const language = LANGUAGE_NAMES[isSupportedLanguage(input.locale) ? input.locale : DEFAULT_LANGUAGE];
   const cur = planCurrency(input.days);
@@ -236,7 +285,7 @@ Trip: ${input.tripTitle}
 Destination: ${input.destination}
 ${lengthLine}
 Currency: ${cur}
-Itinerary:
+${tripFactsLines(input.facts ?? {})}Itinerary:
 ${buildContext(input.days, input.display, input.startDate)}
 ${costLines(costs)}${unsaved}${buildHistory(input.history, input.message)}
 Traveller's new message: "${input.message}"
@@ -244,6 +293,7 @@ Traveller's new message: "${input.message}"
 First work out what the traveller actually wants, the way a good travel agent would:
 - A statement about their trip asks you to fit the plan to it: "we have a car", "my hotel is near X", "we land at 11:00 on day 1", "my wife is vegetarian", "I'm travelling with my 70-year-old mother". Change every day it affects.
 - A limit on distance or time ("close to the wineries", "walkable", "no more than 20 minutes from the hotel") holds for the whole plan, not just the stop it mentions. Check every stop it touches on your first answer, and move the stay or the stops until they fit. Say in "reply" which stop still can't.
+- How they get from one stop to the next (walking instead of driving, a bus, a tram, a car) is not in the plan, which holds only the stops: no edit can change it, so asking for it, or telling you how they get around ("we don't have a car", "trains and buses only"), is a QUESTION, never a change, even with "instead". Answer it, and never say you'll keep, remember or note it. Write no day for it: no walking stop, no new times. ${legsLine(input)} Give the walking time of the hops they mean (about 12 minutes a km), say which are worth a tram, bus or taxi, and offer to move stops closer together so more of each day is on foot.
 - What they told you about their trip, in this message or earlier in the conversation, still holds unless they changed it: when they arrive and leave, who is travelling, a car, a diet, where they stay. Every day you edit or add must fit it. Their earlier requests were already answered: don't make them again unless asked.
 - ${IDEAS_RULE}
 - The trip's length above is counted from its dates and is always right. Never agree to another count, however sure they are: people often count the nights, or leave out the day they arrive. Say kindly how it's counted, day by day with the dates if they ask. Insisting on a count isn't asking to change it: add or remove days only when they ask for that.
@@ -261,12 +311,12 @@ Then decide:
   - ${allowanceRule(input.allowance)}
 ${
     elsewhere
-      ? `- The WHOLE trip somewhere else ("give me Málaga", "I don't want to visit Mysore", "do Porto instead", "suggest other destinations"): never rewrite the days for another place. Put the place they name in "elsewhere", or 2-3 good places when they name none, and return "edits": []. In "reply", one short line per place says why it fits, as an offer: the page plans the one they pick, for the same dates. A day trip or a stop on the way from ${input.destination} is not this: edit the days for it.
+      ? `- The WHOLE trip somewhere else ("give me Málaga", "let's go to Seville", "I don't want to visit Mysore", "do Porto instead", "suggest other destinations"): never rewrite the days for another place. Put the place they name in "elsewhere", or 2-3 good places when they name none, and return "edits": []. In "reply", one short line per place says why it fits, as an offer: the page plans the one they pick, for the same dates. A place of the same name in another state, region or country ("I meant the Paris in Texas", "not this Springfield, the one in Illinois") is another place too: it goes in "elsewhere" with its state or region in the name ("Paris, Texas"), never into the days. A day trip or a stop on the way from ${input.destination} is not this: edit the days for it.
 `
       : ""
   }${
     route
-      ? `- The trip's ROUTE told anew: the cities in another order, a city added or dropped, days moved to another city, or a return to one ("we go back to Lisbon on the 27th", "Lisbon, then Porto, then Lisbon again", "the last 3 days back in Lisbon", "we fly home from Lisbon", "add 2 days in Sintra"). Never move days between cities for it. Put every stop of the whole trip, in order, in "route", each with its days: they add up to the trip's ${input.days.length} days, and a day they travel counts for the city they arrive in. Return "edits": []. In "reply", one short line gives the stops with their days and says the page can plan the trip that way, for the same dates.
+      ? `- The trip's ROUTE told anew: the cities in another order, a city added or dropped, days moved to another city, or a return to one ("we go back to Lisbon on the 27th", "Lisbon, then Porto, then Lisbon again", "the last 3 days back in Lisbon", "we fly home from Lisbon", "add 2 days in Sintra"). Never move days between cities for it. Put every stop of the whole trip, in order, in "route", each with its days: they add up to the trip's ${input.days.length} days, and a day they travel counts for the city they arrive in. Return "edits": []. In "reply", one short line gives the stops with their days and says the page can plan the trip that way, for the same dates. A trip to a place nearby on one day ("make day 3 a trip to X", "trip to X on day 3") is a day trip and back, not a new stop: edit that day for it. A place asked for as a stop on one day, or on the way between two of the trip's cities ("put X as a stop on day 2", "stop in X on the way to Y", "day 2: X, then Y"), is not a new route either: add it to that day and keep the day's city.
 `
       : ""
   }- A request to CHANGE the plan: return every day that changes, each rewritten in full, in "edits". Change only what was asked: keep every other activity exactly as it is, under its exact name (never translate or rename activities), and leave days that don't need to change alone.
@@ -284,9 +334,9 @@ ${
   - ${
     input.canAddDays === false
       ? `Only the trip's owner can change how many days it has, and this traveller isn't the owner: keep "trip_length" null and add no days. Asked for more days, say that only the owner can add them, and give your ideas for those days in "reply" instead, one short line each.`
-      : `Adding or removing days when asked, or changing how many nights a city gets: set "trip_length" to the new total number of days (1-${maxDays}) and return every day whose content changes, including each NEW day in full. New days come first, before any existing day you also change. New days in the middle of the trip move the later days along, so those days change too, up to the new last day. Days beyond "trip_length" are removed. The trip starts on Day 1${firstDay ? ` (${promptDate(firstDay)})` : ""} and can't start earlier here: if they arrive on an earlier date, change no day for it, and in "reply" tell them they can change the trip's dates to start that day, which moves every day's plan with it.`
+      : `Adding or removing days when asked, or changing how many nights a city gets: set "trip_length" to the new total number of days (1-${maxDays}) and return every day whose content changes, including each NEW day in full. New days come first, before any existing day you also change. ${multiCity ? `On this trip through several cities each city's days stay where they are: new days go after the last day, in the city they ask for (the trip then ends there), never between its cities; say in "reply" where the new days went.` : "New days in the middle of the trip move the later days along, so those days change too, up to the new last day."} Days beyond "trip_length" are removed. The trip starts on Day 1${firstDay ? ` (${promptDate(firstDay)})` : ""} and can't start earlier here: if they arrive on an earlier date, change no day for it, and in "reply" tell them they can change the trip's dates to start that day, which moves every day's plan with it.`
   }${multiCity ? `
-  - This is a multi-city trip: each day is in the city shown in [ ] and its places are in that city. Every change, regrouping or reordering keeps each city's places on that city's days; a place on a day of another city goes back to a day of its own city. ${route ? `Every day keeps its city: a change of where they stay (days moved to another city, a city added or dropped, a return to one) is a new route, and goes in "route" with "edits": []` : "A day changes city only when they ask to change where they stay"}. Give each edited day its "city".` : ""}
+  - This is a multi-city trip: each day is in the city shown in [ ] and its places are in that city. Every change, regrouping or reordering keeps each city's places on that city's days; a place on a day of another city goes back to a day of its own city. A stop they ask for on the way to a day's city is the exception: it stays on that day, before they arrive. ${route ? `Every day keeps its city: a change of where they stay (days moved to another city, a city added or dropped, a return to one) is a new route, and goes in "route" with "edits": []` : "A day changes city only when they ask to change where they stay"}. Give each edited day its "city".` : ""}
   - Hotels in the plan: use only hotel names the traveller gives you or that already appear in the itinerary. If they mention hotels you can't see ("the hotels I added"), ask for the names and return "edits": []. When they name where they're staying for certain nights, add a short "Check in at <place>" activity in the evening of the first of those days. The plan doesn't track hotel prices; give a typical range if they ask.
   - At most ${MAX_DAYS_PER_REPLY} days in "edits". When the change concerns more days, new days included, return the first ${MAX_DAYS_PER_REPLY} and list every other day it concerns in "more_days": those are made right after, the same way, so "reply" describes the whole change for every day it concerns, never only "the first ${MAX_DAYS_PER_REPLY} days".
 - Use only real places, where they really are. If something they ask for doesn't exist nearby, say so and offer the closest real alternative. Give prices and travel times you're unsure of as rough ranges.
@@ -298,7 +348,7 @@ Return STRICT JSON (no markdown) in this EXACT shape:
   "trip_length": null OR <new total number of days, only when adding or removing days>,${
     elsewhere
       ? `
-  "elsewhere": [] OR [{ "name": "city or area", "country": "its country" }] (only for the whole trip somewhere else),`
+  "elsewhere": [] OR [{ "name": "city or area, with its state or region when another place shares its name", "country": "its country" }] (only for the whole trip somewhere else),`
       : ""
   }${
     route
@@ -347,5 +397,6 @@ Rules:
   }
 7. The app shows prices in the traveller's chosen currency by itself. A request to see prices in another currency needs no edits: never rewrite days to change the currency, and don't say which currency the plan is shown in. Prices are per person: asked for a group's costs ("for 2 people"), give that many people's totals in "reply" and change nothing.
 8. Times are "HH:MM" and the plan shows them in 24-hour form. A request for AM/PM times needs no edits: say the plan shows 24-hour times.
-9. "travel_times" lists every time the traveller has said they arrive or leave, in this message or earlier (the latest wins), on the day it happens, whether or not you change that day; "by" is "flight" when they fly or land, or when it's unclear. On those days plan nothing before about 1.5 hours after landing (45 minutes after a train, bus or boat), and end everything by when they must set off: about 3 hours before a flight, 1 hour before a train, bus or boat. Only the arrival, the transfer, the check-in and the way to the airport or station may sit outside those hours.`;
+9. "travel_times" lists every time the traveller has said they arrive or leave, in this message or earlier (the latest wins), on the day it happens, whether or not you change that day; "by" is "flight" when they fly or land, or when it's unclear. On those days plan nothing before about 1.5 hours after landing (45 minutes after a train, bus or boat), and end everything by when they must set off: about 3 hours before a flight, 1 hour before a train, bus or boat. Only the arrival, the transfer, the check-in and the way to the airport or station may sit outside those hours.
+10. A budget the traveller gives is for everyone together unless they say per person or each. Never say the plan fits a budget ("well under", "within your budget") unless "reply" shows the figures: what everyone's activities cost, from the costs above, plus labelled estimates for what the plan leaves out. Asked to keep the trip under a budget, work that out: if it's over, swap the priciest stops for cheaper real ones in "edits" and give the new total; if it's under, say so with those figures.`;
 }

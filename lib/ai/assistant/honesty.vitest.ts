@@ -10,11 +10,11 @@ import {
   claimsLongerTrip,
   claimsToRemember,
   daysLeftNote,
+  handsOverOnSavedTrip,
   honestReply,
   isConfirmation,
   lengthUnchangedNote,
   missingAnswerReply,
-  noProposalNote,
   nothingChangedReply,
   nothingKeptReply,
   notAppliedLead,
@@ -24,6 +24,7 @@ import {
   planCostsReply,
   preparedChangeReply,
   withoutDanglingLead,
+  travelTimesFitNotes,
 } from "./honesty";
 
 /**
@@ -244,6 +245,12 @@ const handedOver = [
   "Aquí tienes 7 días nuevos, listos para guardar.",
   "Ecco un nuovo giorno 6 con un corso di cucina.",
   "Ecco 7 nuovi giorni, pronti da salvare.",
+  // A change shown by its effect, or a plan said to be made for them, with nothing prepared: asked to walk instead
+  // of driving, which no change to the plan can do.
+  "Here's how your switch from driving to walking will affect your days, with shorter hops.",
+  "Here is how this change would shape your trip.",
+  "Here is the plan tailored for walking.",
+  "Here's your itinerary adjusted for a slower pace.",
 ];
 const offers = [
   "Certo, posso rimuovere la cena al Restaurace Mlejnice dal tuo itinerario del Giorno 2.",
@@ -267,6 +274,12 @@ const notOffers = [
   "Sua viagem está pronta para salvar quando quiser.",
   "Here's an extra day trip idea: Howth, 30 minutes by DART.",
   "Here's a new day-trip option if you want one: Glendalough.",
+  // Answers about how things work, and the plan as it is.
+  "Here's how the page shows the way between stops: walking under about 1 km, a ride for longer hops.",
+  "Here's how long the walk takes: about 20 minutes.",
+  "Here's how much walking would affect Day 2: about 10 minutes more.",
+  "Here's how the trip takes shape: the castle on Day 1, the gallery on Day 2.",
+  "Here is the plan for your first day: the castle, then lunch.",
 ];
 
 describe("announcesProposal", () => {
@@ -308,11 +321,6 @@ describe("isConfirmation", () => {
 describe("the replies the server puts in their place", () => {
   const languages = ["en", "es", "it", "pt"];
 
-  it.each(languages)("say a handed-over change isn't ready, without claiming one (%s)", (lng) => {
-    expect(claimsItineraryChange(noProposalNote(lng))).toBe(false);
-    expect(announcesProposal(noProposalNote(lng))).toBe(false);
-  });
-
   it.each(languages)("never claim a change themselves (%s)", (lng) => {
     expect(claimsItineraryChange(nothingChangedReply(lng))).toBe(false);
     expect(claimsItineraryChange(preparedChangeReply(lng))).toBe(false);
@@ -343,6 +351,15 @@ const memoryClaims = [
   "Your flight times for Mexico City on November 23rd and 27th, 2026, have been recorded. I've identified key considerations for your arrival and departure days to ensure smooth travel.",
   "I've noted that you'll be staying in Santa Maria for the entire trip, even though your flight arrives in Espargos.",
   "Noted! I'll keep that in mind.",
+  // A promise about how the plan will be kept, with nothing changed.
+  "Since you don't have a car, I'll keep your itinerary reliant on trains, public transit, and walking.",
+  "I'll make sure your plan stays focused on public transport.",
+  "We will keep the trip car-free.",
+  // "Noted that…" opens a reply the same way, with nothing kept.
+  "Noted that you are starting your trip from Toronto! You can change the trip's dates to match your flights.",
+  "Noted, that you fly in from Toronto.",
+  "Anotado que sales desde Toronto.",
+  "Annotato che parti da Toronto.",
   "He tomado nota de tu hotel en Santa Maria.",
   "Tu vuelo queda anotado.",
   "Ho preso nota del tuo volo.",
@@ -355,6 +372,10 @@ const notMemoryClaims = [
   "I can't keep that here, but you can add it with Edit Trip.",
   "Good to know! Santa Maria has the best beaches on Sal.",
   "Please note the check-in time on your booking.",
+  "Noted for its views, Calton Hill is best at sunset.",
+  "Notedly, the castle closes early in winter.",
+  "I'll keep your plan as it is, since every stop is open that day.",
+  "Without a car, the trip relies on trains: the itinerary is built around the station.",
 ];
 
 describe("claimsToRemember", () => {
@@ -511,6 +532,55 @@ describe("the trip assistant's reply, made honest", () => {
     expect(await honestReply(honest as never, turn(undefined))).toEqual({ guarded: false, pendingNote: undefined });
     expect(honest.summary).toBe("Day 2 is quieter: two museums and a long lunch.");
   });
+
+  it("replaces a change said to be ready to save when nothing came with it", async () => {
+    const reply = {
+      summary: "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!",
+      cards: [],
+    };
+    expect((await honestReply(reply as never, turn(undefined))).guarded).toBe(true);
+    expect(reply.summary).toBe(nothingChangedReply("en"));
+    // With the change attached, the same words are true and stay.
+    const ready = { summary: "Your new Day 3 is ready to save.", cards: [] };
+    expect((await honestReply(ready as never, turn(draft, "Your new Day 3 is ready to save."))).guarded).toBe(false);
+    expect(ready.summary).toBe("Your new Day 3 is ready to save.");
+  });
+});
+
+// On the saved trip's page the trip is already saved, so "ready to save" can only hand a change over. The planner
+// may say "your trip is ready to save" of a new plan, so this is read on the trip page only.
+describe("handsOverOnSavedTrip", () => {
+  it.each([
+    // The kind of reply that went out on the trip page with nothing attached.
+    "I can't create PDF files. Your Lisbon and public transport plan is all set and ready to save!",
+    "Your new Day 3 is ready to save.",
+    "The changes are ready to apply.",
+    "All done, and ready for you to save!",
+    "Your changes are all set.",
+    "Tu nuevo día 3 está listo para guardar.",
+    "Los cambios están listos para aplicar.",
+    "Il tuo nuovo giorno 3 è pronto da salvare.",
+    "Le modifiche sono pronte da applicare.",
+    "O seu novo dia 3 está pronto para salvar.",
+    "As mudanças estão prontas para aplicar.",
+  ])("counts as a change handed over: %s", (text) => {
+    expect(handsOverOnSavedTrip(text)).toBe(true);
+  });
+
+  it.each([
+    "Your trip is saved: it opens on any device.",
+    "You're all set for an early start on Day 2: the castle opens at 9:00.",
+    "Your plan is all set for the castle on Day 1.",
+    "Trains already link every city, and the walks between stops are short.",
+    "Il treno per Monaco parte alle 9:00 dalla stazione centrale.",
+    "",
+  ])("leaves an answer alone: %s", (text) => {
+    expect(handsOverOnSavedTrip(text)).toBe(false);
+  });
+
+  it("is not read in the planner, where a new plan is ready to save", () => {
+    expect(announcesProposal("Your trip is ready to save: tap Save trip to keep it.")).toBe(false);
+  });
 });
 
 describe("announcedButMissing", () => {
@@ -550,7 +620,7 @@ describe("the replies that stand in for a missing answer", () => {
 
   it("gives the plan's activity total in the currency the traveller sees", () => {
     expect(planCostsReply("en", costs)).toBe(
-      "The activities in your plan come to about 12,345 EUR. Hotels and flights aren't in the plan, so add those on top."
+      "The activities in your plan come to about 12,345 EUR per person. Hotels and flights aren't in the plan, so add those on top."
     );
     expect(planCostsReply("it", costs)).toContain("circa 12.345 EUR");
     expect(planCostsReply("es", costs)).toContain("unos 12.345 EUR");
@@ -565,6 +635,40 @@ describe("the replies that stand in for a missing answer", () => {
 });
 
 describe("more claims the guard used to miss", () => {
+  // "I've finalized your trip with the best picks" came with nothing changed, and they left without saving.
+  it.each([
+    "I've finalized your Rome trip with the best picks for every day.",
+    "I have tailored your 5-day itinerary to a slower pace.",
+    "We've optimized the route so you walk less.",
+    "I've finalized Day 3 with a sunset cruise.",
+    "He finalizado tu viaje a Roma con los mejores sitios.",
+    "Personalicé tu itinerario para que sea más tranquilo.",
+    "Ho finalizzato il tuo viaggio a Roma con i posti migliori.",
+    "Ho ottimizzato l'itinerario per camminare meno.",
+    "Finalizei sua viagem a Roma com os melhores lugares.",
+    "Personalizei o roteiro para um ritmo mais calmo.",
+  ])("catches a trip said to be finished or fitted to them: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "I can tailor Day 2 to your budget.",
+    "I've tailored these picks to your love of seafood:",
+    "I've tailored the suggestions for your trip below.",
+    "I've curated a list of the best pizza spots near your hotel.",
+    "Would you like me to finalize your trip?",
+    "I haven't finalized your trip yet.",
+    "Your itinerary is tailored to a relaxed pace already.",
+    "No he finalizado tu viaje todavía.",
+    "He adaptado las sugerencias para tu viaje.",
+    "Non ho finalizzato il tuo viaggio, ma posso farlo.",
+    "Ho migliorato i consigli per il tuo viaggio.",
+    "Não finalizei sua viagem ainda.",
+    "Personalizei as dicas para a sua viagem.",
+  ])("leaves an offer, or picks fitted to them, alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it("catches a day said to be free, in each language", () => {
     expect(claimsItineraryChange("Com certeza! O dia 22 de dezembro e o dia 2 de janeiro estão agora livres para você aproveitar como preferir.")).toBe(true);
     expect(claimsItineraryChange("Day 3 is now free for you to explore.")).toBe(true);
@@ -636,3 +740,38 @@ describe("the notes for a change in parts and for one waiting for the button", (
     expect(lengthUnchangedNote("pt", 1)).toContain("continua com 1 dia:");
   });
 });
+
+describe("travelTimesFitNotes: what holding a day to their times did", () => {
+  const fit = { day: 1, from: "15:30", until: null, moved: [] as string[], shortened: [] as string[], left: [] as string[] };
+
+  it("says what moved after a landing, what was cut before a flight and what came out, one note each", () => {
+    expect(travelTimesFitNotes("en", { ...fit, arrives: "14:00", moved: ["Louvre", "Orsay"] })).toEqual([
+      "(Day 1: you arrive at 14:00, so I moved Louvre, Orsay to after 15:30.)",
+    ]);
+    expect(
+      travelTimesFitNotes("en", { ...fit, day: 5, from: null, until: "11:00", leaves: "14:00", shortened: ["Grand Palace"], left: ["Lunch at Baan Khanitha"] }),
+    ).toEqual([
+      "(Day 5: you leave at 14:00, so I shortened Grand Palace to end by 11:00.)",
+      "(Day 5: there's no time for Lunch at Baan Khanitha around your travel, so I left it out.)",
+    ]);
+  });
+
+  it("names the ride on a day that goes from one place to another", () => {
+    expect(travelTimesFitNotes("en", { ...fit, day: 3, leaves: "10:00", arrives: "13:00", from: "13:20", until: "09:30", journey: true, moved: ["Cathedral"] })).toEqual([
+      "(Day 3: you travel from 10:00 to 13:00, so I moved Cathedral to after 13:20.)",
+    ]);
+  });
+
+  it("counts what came out, in each language", () => {
+    const two = { ...fit, arrives: "22:30", left: ["Museum", "Dinner"] };
+    expect(travelTimesFitNotes("en", two)).toEqual(["(Day 1: there's no time for Museum, Dinner around your travel, so I left them out.)"]);
+    expect(travelTimesFitNotes("es", two)[0]).toContain("los he quitado");
+    expect(travelTimesFitNotes("it", { ...two, left: ["Museo"] })[0]).toContain("l'ho tolto");
+    expect(travelTimesFitNotes("pt", two)[0]).toMatch(/^\(Dia 1: /);
+  });
+
+  it("says nothing when nothing changed", () => {
+    expect(travelTimesFitNotes("en", { ...fit, arrives: "14:00" })).toEqual([]);
+  });
+});
+

@@ -13,6 +13,7 @@ import { computeTripDayState } from "@/lib/trip/live";
 import TripEngagementSection from "@/components/explore/TripEngagementSection";
 import { getTripDestination } from "@/lib/trips/destination";
 import { refreshTripItinerary } from "@/lib/places/refreshItineraryPhotos";
+import { withCurrentClosingNotes } from "@/lib/ai/known-closings";
 import {
   generateTripSchema,
   generateBreadcrumbSchema,
@@ -276,10 +277,11 @@ export default async function PublicTripPage({ params }: PageProps) {
           endDate: trip.end_date,
           timeZone: tripMeta.timezone ?? null,
         })}
-        trip={sharedViewTrip(trip, itinerary)}
+        // The closures its dates meet, from the list as it is now, not as it was when the trip was saved.
+        trip={sharedViewTrip(trip, withCurrentClosingNotes(itinerary, destination))}
         // No share token: anyone can open this page, so it renders read-only
-        // and shares and saves by its own URL and slug.
-        publicPage={{ slug, url: tripUrl }}
+        // and shares by its own URL.
+        publicPage={{ url: tripUrl }}
         dateRange={formatDateRange(trip.start_date, trip.end_date, locale)}
         coverImageUrl={(trip.cover_image_url as string | null) ?? null}
         engagementSlot={

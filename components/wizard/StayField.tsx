@@ -14,6 +14,11 @@ interface StayPlace {
 }
 
 const SEARCH_SETTLE_MS = 350;
+const SEARCH_FROM_LETTERS = 3;
+
+/** The suggestions found, and the destination they were found near. */
+type Found = { near: { latitude: number; longitude: number } | null; places: StayPlace[] };
+const NOTHING_FOUND: Found = { near: null, places: [] };
 
 async function fetchStayPlaces(
   input: string,
@@ -58,19 +63,23 @@ export default function StayField({
   const inputId = useId();
   const [open, setOpen] = useState(Boolean(stay));
   const [text, setText] = useState(stay?.name ?? "");
-  const [places, setPlaces] = useState<StayPlace[]>([]);
+  const [found, setFound] = useState<Found>(NOTHING_FOUND);
   const [active, setActive] = useState(-1);
   // What this field last handed over: leaving the box with those words changes nothing.
   const emitted = useRef<TripStay | null>(stay);
-  const query = useDebounce(text, SEARCH_SETTLE_MS);
+  // The words being typed, which are what is searched. A stay as it arrived,
+  // or the name a pick put in the box, is in the box with nobody asking.
+  const [typed, setTyped] = useState("");
+  const query = useDebounce(typed, SEARCH_SETTLE_MS);
 
-  // A stay set from outside (a restored draft, Start Over, a new destination)
-  // shows in the box, adjusted as the prop changes rather than after.
+  // A stay set from outside (a link, a restored draft, Start Over, a new
+  // destination) shows in the box, adjusted as the prop changes rather than after.
   const [shown, setShown] = useState(stay);
   if (stay !== shown) {
     setShown(stay);
     setText(stay?.name ?? "");
-    setPlaces([]);
+    setTyped("");
+    setFound(NOTHING_FOUND);
     if (stay) setOpen(true);
   }
 
@@ -79,28 +88,28 @@ export default function StayField({
     onChange(next);
   };
 
-  // The name a pick put in the box: it needs no search of its own.
-  const picked = useRef<string | null>(null);
+  // A question: enough letters, typed by someone, with somewhere to search near.
+  const asked = query.trim();
+  const searching = open && near !== null && asked.length >= SEARCH_FROM_LETTERS;
+  // The suggestions on show are the ones found near this destination, while there is a question.
+  const places = searching && found.near === near ? found.places : NOTHING_FOUND.places;
+
   useEffect(() => {
-    const input = query.trim();
-    if (!open || !near || input.length < 3 || input === picked.current) {
-      setPlaces([]);
-      return;
-    }
+    if (!searching || !near) return;
     const controller = new AbortController();
-    void fetchStayPlaces(input, near, locale, controller.signal).then((found) => {
+    void fetchStayPlaces(asked, near, locale, controller.signal).then((places) => {
       if (!controller.signal.aborted) {
-        setPlaces(found);
+        setFound({ near, places });
         setActive(-1);
       }
     });
     return () => controller.abort();
-  }, [query, open, near, locale]);
+  }, [asked, searching, near, locale]);
 
   const pick = (place: StayPlace) => {
-    picked.current = place.name;
     setText(place.name);
-    setPlaces([]);
+    setTyped("");
+    setFound(NOTHING_FOUND);
     emit({ name: cleanStayName(place.name), coordinates: { lat: place.lat, lng: place.lng } });
   };
 
@@ -114,7 +123,8 @@ export default function StayField({
 
   const clear = () => {
     setText("");
-    setPlaces([]);
+    setTyped("");
+    setFound(NOTHING_FOUND);
     emit(null);
   };
 
@@ -149,7 +159,13 @@ export default function StayField({
           maxLength={STAY_NAME_MAX}
           placeholder={t("wizard.step1.stay.placeholder")}
           autoComplete="off"
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            const words = event.target.value;
+            setText(words);
+            setTyped(words);
+            // Too few letters to be a question: what was found for the longer words goes with them.
+            if (words.trim().length < SEARCH_FROM_LETTERS) setFound(NOTHING_FOUND);
+          }}
           onBlur={commitTyped}
           onKeyDown={(event) => {
             if (!listOpen) return;
@@ -163,7 +179,7 @@ export default function StayField({
               event.preventDefault();
               pick(places[active]);
             } else if (event.key === "Escape") {
-              setPlaces([]);
+              setFound(NOTHING_FOUND);
             }
           }}
           className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 focus:border-[var(--secondary-ink)] focus:outline-none focus:ring-1 focus:ring-[var(--secondary-ink)] sm:text-sm"
@@ -180,25 +196,42 @@ export default function StayField({
         )}
       </div>
       {listOpen && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-          {places.map((place, i) => (
-            <li
-              key={`${place.name}-${place.lat}-${place.lng}`}
-              id={`${listId}-${i}`}
-              role="option"
-              aria-selected={i === active}
-              // Before the input's blur, so the pick wins over the typed words.
-              onMouseDown={(event) => {
-                event.preventDefault();
-                pick(place);
-              }}
-              className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-slate-100" : "hover:bg-slate-50"}`}
+        // In the page's flow on a phone: floating, the list ran under the planner's fixed bottom bar with nothing below
+        // it to scroll by. From wider screens up, where no bar covers it, it floats over the page.
+        <div className="relative z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:absolute">
+          <ul id={listId} role="listbox">
+            {places.map((place, i) => (
+              <li
+                key={`${place.name}-${place.lat}-${place.lng}`}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                // Before the input's blur, so the pick wins over the typed words.
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  pick(place);
+                }}
+                className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-slate-100" : "hover:bg-slate-50"}`}
+              >
+                <span className="block font-medium text-slate-900">{place.name}</span>
+                {place.detail && <span className="block text-xs text-slate-500">{place.detail}</span>}
+              </li>
+            ))}
+          </ul>
+          {/* The suggestions are OpenStreetMap's, whose licence asks for this credit where they show. */}
+          <p className="border-t border-slate-100 px-3 py-1.5 text-xs text-slate-500">
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              // Keeps the box in focus, so the suggestions stay while the credit opens.
+              onMouseDown={(event) => event.preventDefault()}
+              className="underline underline-offset-2"
             >
-              <span className="block font-medium text-slate-900">{place.name}</span>
-              {place.detail && <span className="block text-xs text-slate-500">{place.detail}</span>}
-            </li>
-          ))}
-        </ul>
+              {t("wizard.step1.stay.credit")}
+            </a>
+          </p>
+        </div>
       )}
       <p className="mt-1 text-xs text-slate-500">{t("wizard.step1.stay.hint")}</p>
     </div>

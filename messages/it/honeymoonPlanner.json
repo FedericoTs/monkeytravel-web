@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Organizzare il viaggio di nozze: itinerario gratis con l'AI",
+    "description": "Organizza il viaggio di nozze fai da te con l'AI: giornate senza fretta, un tramonto da un bel belvedere e una cena da ricordare, prenotata in anticipo. Gratis."
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "honeymoonPlanner": "Organizzare il viaggio di nozze"
+  },
+  "hero": {
+    "badge": "Pensato per il Viaggio di Nozze — 100% Gratis",
+    "title": "Il Viaggio di Nozze Fai da Te, Pianificato con l'AI e Gratis",
+    "subtitle": "Dicci dove e quando. In un minuto hai il viaggio di nozze giorno per giorno: niente sveglie all'alba, tempo solo per voi due, un tramonto da un bel belvedere e una cena da ricordare, prenotata in anticipo.",
+    "cta": "Pianifica il Nostro Viaggio di Nozze — Gratis",
+    "secondaryCta": "Scopri Come Funziona",
+    "trustSignals": {
+      "free": "Gratis per sempre",
+      "noCard": "Senza carta di credito",
+      "instant": "Risultati istantanei"
+    }
+  },
+  "whatIs": {
+    "heading": "Come si organizza un viaggio di nozze fai da te?",
+    "definition": "Organizzare il viaggio di nozze vuol dire trasformare una meta e le vostre date in giornate da godervi insieme, dopo mesi passati a organizzare un matrimonio per tutti gli altri.",
+    "distinguish": "Trovare cosa vedere è la parte facile. Quella difficile è lasciare spazio: mattine lente, un pranzo lungo e una sera che sia il cuore del viaggio, non qualcosa infilato tra due musei.",
+    "product": "Il pianificatore si apre con Coppia scelta in Chi viene? e Luna di miele in Un viaggio speciale?. Le giornate iniziano tardi e lasciano tempo per voi due (un giardino, un pranzo lungo, una spa o una barca), con un tramonto da un bel belvedere e, verso la fine del viaggio, una cena in un locale rinomato o con vista, segnata da prenotare in anticipo.",
+    "example": "Una colazione tardi, un giardino tranquillo, un pranzo di due ore e un belvedere al tramonto sono una giornata di viaggio di nozze. Cinque monumenti prima di cena sono un giro turistico.",
+    "honest": "È AI e non vi conosce. Controllate ogni tappa, prenotate per tempo quello che conta e cambiate ciò che non fa per voi."
+  },
+  "features": {
+    "title": "Tutto Quello che Serve al Viaggio di Nozze, Niente di Più",
+    "subtitle": "Digli dove e quando, poi cambia quello che non fa per voi. Nessun costo, nessuna registrazione per vedere il piano.",
+    "items": {
+      "unhurried": {
+        "title": "Niente Sveglie all'Alba",
+        "description": "Con Luna di miele scelta in Un viaggio speciale?, le giornate iniziano tardi e lasciano spazio a voi due: un giardino, un pranzo lungo, una spa o una barca."
+      },
+      "sunset": {
+        "title": "Un Tramonto da un Bel Belvedere",
+        "description": "Il piano sa a che ora tramonta il sole dove sarete nelle vostre date, così il belvedere che sceglie per il tramonto arriva al tramonto, non a mezzogiorno."
+      },
+      "specialDinner": {
+        "title": "Una Cena da Ricordare",
+        "description": "Verso la fine del viaggio, una sera in un locale rinomato o con vista, segnata da prenotare in anticipo. Prenotatela appena avete le date."
+      },
+      "checkedDates": {
+        "title": "Controllato per le Vostre Date",
+        "description": "Il piano verifica quali posti sono chiusi nei giorni del viaggio, sposta quello che può a un giorno in cui sono aperti e vi dice cosa ha controllato. Gli orari cambiano: verificateli prima di andare."
+      },
+      "route": {
+        "title": "Una Meta o un Itinerario",
+        "description": "Scrivi un paese o una regione, come Italia, Grecia o Giappone, e il pianificatore propone un itinerario, con il tragitto tra una città e l'altra."
+      },
+      "changeByChat": {
+        "title": "Cambia Tutto Chattando",
+        "description": "Chiedi un corso di cucina, una giornata al mare, meno musei o di iniziare più tardi, e l'assistente cambia le giornate per te."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Organizza il Viaggio di Nozze in 3 Semplici Passaggi",
+    "steps": {
+      "step1": {
+        "title": "Scegli Meta e Date",
+        "description": "Scrivi dove andate e scegli le date. Il pianificatore si apre con Coppia scelta in Chi viene? e Luna di miele in Un viaggio speciale?. Nel passaggio successivo aggiungi quello che non volete perdere e quando arrivate e ripartite."
+      },
+      "step2": {
+        "title": "Il Viaggio di Nozze, Giorno per Giorno",
+        "description": "In un minuto vedi ogni giornata: posti veri con il tempo per spostarsi, dove mangiare, il tramonto e la cena speciale."
+      },
+      "step3": {
+        "title": "Rendetelo Vostro",
+        "description": "Cambiate ciò che non fa per voi, chiedete modifiche all'assistente, poi salvate il viaggio o mandate il piano al partner."
+      }
+    }
+  },
+  "comparison": {
+    "title": "Perché MonkeyTravel vs. Organizzarlo da Soli?",
+    "subtitle": "Avete appena organizzato un matrimonio. Lasciate che il viaggio di nozze si pianifichi da solo, poi rendetelo vostro.",
+    "otherHeader": "Organizzarlo da soli",
+    "items": {
+      "pace": {
+        "label": "Ritmo",
+        "monkey": "Giornate senza fretta, niente sveglie all'alba",
+        "manual": "Liste di monumenti da incastrare da soli"
+      },
+      "sunset": {
+        "label": "Tramonto",
+        "monkey": "Un belvedere al tramonto nelle vostre date",
+        "manual": "Cercare l'ora del tramonto città per città"
+      },
+      "dinner": {
+        "label": "La cena importante",
+        "monkey": "Una sera scelta e segnata da prenotare",
+        "manual": "Ricordarsi di prenotare prima che sia pieno"
+      },
+      "closures": {
+        "label": "Giorni di chiusura",
+        "monkey": "Verificati per le vostre date",
+        "manual": "Scoprirlo davanti alla porta"
+      },
+      "changes": {
+        "label": "Modifiche",
+        "monkey": "Chiedile in una frase",
+        "manual": "Rifare tutto il piano"
+      }
+    }
+  },
+  "faq": {
+    "title": "Domande Frequenti",
+    "items": {
+      "isFree": {
+        "question": "Organizzare il viaggio di nozze con MonkeyTravel è gratis?",
+        "answer": "Sì. Pianificare, cambiare e condividere il vostro viaggio di nozze non costa nulla, e non serve nessuna carta di credito."
+      },
+      "booking": {
+        "question": "Prenota hotel, voli o ristoranti?",
+        "answer": "No. MonkeyTravel pianifica le vostre giornate e la prenotazione la fate voi. Ogni tappa ha un link per cercarla, e la cena speciale è segnata da prenotare in anticipo: prenotatela appena avete le date, perché i tavoli migliori vanno via presto."
+      },
+      "route": {
+        "question": "Possiamo organizzare un viaggio di nozze in più tappe?",
+        "answer": "Sì. Scrivi un paese o una regione, come Italia, Grecia o Giappone, e il pianificatore propone un itinerario, con il tragitto tra una città e l'altra. Un viaggio in più tappe può durare fino a 21 giorni, e uno in una sola meta fino a 14."
+      },
+      "specialEvening": {
+        "question": "Quale sera è la cena speciale?",
+        "answer": "Una verso la fine del viaggio: in un viaggio di tre giorni o più, la sera prima della partenza. Se la volete un'altra sera, chiedete all'assistente di spostarla."
+      },
+      "otherOccasions": {
+        "question": "Possiamo pianificare anche un anniversario o un compleanno?",
+        "answer": "Sì. In Un viaggio speciale?, scegli Anniversario o Compleanno e il giorno in cui cade. Un anniversario ha quella sera un tramonto da un bel belvedere e poi cena in un locale rinomato; un compleanno, una cena di festa e la cosa che amerebbe di più quel giorno, entrambe prenotate in anticipo."
+      },
+      "destinations": {
+        "question": "Quali mete per il viaggio di nozze può pianificare?",
+        "answer": "Qualsiasi posto al mondo, da Bali, Santorini e la Costiera Amalfitana a Tokyo, Parigi o Città del Capo."
+      }
+    }
+  },
+  "cta": {
+    "title": "Pronti a Pianificare il Vostro Viaggio di Nozze?",
+    "subtitle": "Giornate senza fretta per voi due, pianificate in un minuto. Gratis, senza vincoli.",
+    "button": "Pianifica il Nostro Viaggio di Nozze — Gratis"
+  }
+}

@@ -684,6 +684,7 @@ describe("the post-trip follow-ups", () => {
 describe("the copy", () => {
   const reminderSlots = [
     ["pack_early_14d", 14],
+    ["need_10d", 10],
     ["visa_check_7d", 7],
     ["weather_3d", 3],
     ["confirm_1d", 1],
@@ -912,6 +913,51 @@ describe("asking what they still need before the trip", () => {
   });
 });
 
+describe("the question as an email of its own, ten days out", () => {
+  const tenDaysOut = (id: string) => trip(id, { title: "Lisbon Trip", start_date: daysFromNow(10), end_date: daysFromNow(13) });
+
+  it("goes through the cron as the question alone, keyed to the person, and passes the check", async () => {
+    trips = [tenDaysOut("a")];
+    rows = [due("row-a", "a", "need_10d")];
+    expect((await run()).body).toMatchObject({ sent: 1, skipped: 0, failed: 0 });
+    const [sent] = sends();
+    expect(sent.template.props).toMatchObject({
+      slot: "need_10d",
+      questionOnly: true,
+      heading: "What do you still need for your trip to Lisbon?",
+    });
+    expect((sent as unknown as { idempotencyKey: string }).idempotencyKey).toBe(`need_ask:${OWNER}`);
+    expect(row("row-a").status).toBe("sent");
+    const props = { ...sent.template.props, locale: sent.locale as TripReminderEmailProps["locale"] };
+    const html = await render(TripReminderEmail(props));
+    expect(sent.verify({ html, text: tripReminderEmailText(props), subject: tripReminderSubject(props) })).toEqual({ ok: true });
+  });
+
+  it("goes once per person: another trip's row the same morning is held back", async () => {
+    trips = [tenDaysOut("a"), trip("b", { title: "Rome", start_date: daysFromNow(10), end_date: daysFromNow(12) })];
+    rows = [due("row-a", "a", "need_10d"), due("row-b", "b", "need_10d")];
+    expect((await run()).body).toMatchObject({ sent: 1, skipped: 1 });
+    expect(sends()).toHaveLength(1);
+    expect(row("row-a").status).toBe("sent");
+    expect(row("row-b")).toMatchObject({ status: "suppressed", skipped_reason: "already_asked" });
+  });
+
+  it("still goes three days late, while a week is left", async () => {
+    trips = [trip("a", { start_date: daysFromNow(7), end_date: daysFromNow(10) })];
+    rows = [due("row-a", "a", "need_10d")];
+    await run();
+    expect(row("row-a").status).toBe("sent");
+  });
+
+  it("not four days late: the last week's reminders ask it instead", async () => {
+    trips = [trip("a", { start_date: daysFromNow(6), end_date: daysFromNow(9) })];
+    rows = [due("row-a", "a", "need_10d")];
+    await run();
+    expect(sends()).toEqual([]);
+    expect(row("row-a")).toMatchObject({ status: "suppressed", skipped_reason: "stale_need_10d_4d_late" });
+  });
+});
+
 describe("the check on the rendered email, before it goes", () => {
   /** A reminder whose trip has every kind of enrichment, some with quotes in it. */
   const ready = async () => {
@@ -1080,5 +1126,76 @@ describe("on the trip's own clock", () => {
     const select = queries.find((q) => q.table === "scheduled_notifications" && q.op === "select");
     const ahead = select?.filters.find(([op, column]) => op === "lte" && column === "scheduled_for")?.[2];
     expect(Date.parse(String(ahead)) - Date.parse("2027-03-09T12:00:00Z")).toBeGreaterThanOrEqual(13 * 3_600_000);
+  });
+});
+
+// A trip saved before the checked list of closing days held its places can have a stop on the very day it's shut.
+describe("a stop planned on a day it's shut", () => {
+  // The plan's days: Monday 14 to Wednesday 16 December 2026, in Paris. The Louvre shuts on Tuesdays and is planned
+  // on the Tuesday; the Musée d'Orsay shuts on Mondays but is planned on the Wednesday; the café is a meal.
+  const paris = (extra: Record<string, unknown> = {}) =>
+    trip("a", {
+      title: "Our winter break",
+      trip_destination: "Paris",
+      itinerary: [
+        { day_number: 1, date: "2026-12-14", activities: [{ name: "Sainte-Chapelle", type: "landmark", start_time: "10:00" }] },
+        {
+          day_number: 2,
+          date: "2026-12-15",
+          activities: [
+            { name: "Louvre Museum", type: "museum", start_time: "10:00" },
+            { name: "Café du Louvre", type: "restaurant", start_time: "13:00" },
+          ],
+        },
+        { day_number: 3, date: "2026-12-16", activities: [{ name: "Musée d'Orsay", type: "museum", start_time: "10:00" }] },
+      ],
+      ...extra,
+    });
+  const SHUT_ON = { en: "December 15", es: "15 de diciembre", it: "15 dicembre", pt: "15 de dezembro" } as const;
+  /** What the first email sent keeps with its log row. */
+  const logged = () => (dispatchEmail.mock.calls[0][0] as { metadata: Record<string, unknown> }).metadata;
+
+  it.each(["en", "es", "it", "pt"] as const)(
+    "in %s, the week-before reminder names it with its day, first, and the email passes the check",
+    async (locale) => {
+      recipient = { email: "owner@example.com", preferred_language: locale };
+      trips = [paris()];
+      rows = [due("row-a", "a", "visa_check_7d")];
+      await run();
+      const [sent] = sends();
+      expect(sent.template.props.contextBlocks?.[0]).toEqual({
+        label: messages(locale).emailContext.closedThatDay,
+        items: [{ text: "Louvre Museum", meta: SHUT_ON[locale] }],
+      });
+      const props = { ...sent.template.props, locale: sent.locale as TripReminderEmailProps["locale"] };
+      const html = await render(TripReminderEmail(props));
+      expect(html).toContain(SHUT_ON[locale]);
+      expect(sent.verify({ html, text: tripReminderEmailText(props), subject: tripReminderSubject(props) })).toEqual({ ok: true });
+      // Kept with the email's log row, so what these emails do can be read.
+      expect(logged()).toMatchObject({ closed_stops: 1 });
+    }
+  );
+
+  it("is found by where the trip goes: a title that names no place finds nothing without it", async () => {
+    trips = [paris({ trip_destination: null })];
+    rows = [due("row-a", "a", "visa_check_7d")];
+    await run();
+    const labels = (sends()[0].template.props.contextBlocks ?? []).map((b) => b.label);
+    expect(labels).not.toContain(messages("en").emailContext.closedThatDay);
+    expect(logged()).not.toHaveProperty("closed_stops");
+  });
+
+  it("is named three days and one day before too, after what that email shows first", async () => {
+    const closed = messages("en").emailContext.closedThatDay;
+    for (const [slot, startsIn] of [["weather_3d", 3], ["confirm_1d", 1]] as const) {
+      dispatchEmail.mockClear();
+      const day1 = (paris().itinerary as unknown[])[0];
+      trips = [paris({ start_date: daysFromNow(startsIn), end_date: daysFromNow(startsIn + 2), day1 })];
+      rows = [due(`row-${slot}`, "a", slot)];
+      await run();
+      const blocks = sends()[0].template.props.contextBlocks ?? [];
+      expect(blocks.map((b) => b.label).at(-1), slot).toBe(closed);
+      expect(blocks.at(-1)?.items, slot).toEqual([{ text: "Louvre Museum", meta: "December 15" }]);
+    }
   });
 });

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { User } from "@supabase/supabase-js";
@@ -47,6 +48,11 @@ const targets = () => ({
   setTravelStyle: vi.fn(),
   setAnchors: vi.fn(),
   setTripIntent: vi.fn(),
+  setArrival: vi.fn(),
+  setDeparture: vi.fn(),
+  setChildrenAges: vi.fn(),
+  setOccasion: vi.fn(),
+  setOccasionDate: vi.fn(),
   setFlexibleDates: vi.fn(),
   setStay: vi.fn(),
   setGeneratedItinerary: vi.fn(),

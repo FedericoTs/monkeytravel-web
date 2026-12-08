@@ -14,6 +14,11 @@ const answers: WizardAnswers = {
   mustDos: [],
   dietary: [],
   tripIntent: "solo",
+  arrival: null,
+  departure: null,
+  childrenAges: [],
+  occasion: null,
+  occasionDate: null,
   flexibleDates: false,
   stay: null,
 };
@@ -32,6 +37,22 @@ describe("routeLegs", () => {
     ).toEqual([
       { city: "Rome", nights: 3 },
       { city: "Venice", nights: 2 },
+    ]);
+  });
+
+  it("writes a city typed in lower case the way the place is written, and keeps one typed with capitals", () => {
+    expect(
+      routeLegs([
+        { city: "kyoto ", nights: 3 },
+        { city: "monaco di baviera", nights: 2 },
+        { city: "Osaka", nights: 2 },
+        { city: "brigton UK", nights: 1 },
+      ])
+    ).toEqual([
+      { city: "Kyoto", nights: 3 },
+      { city: "Monaco di Baviera", nights: 2 },
+      { city: "Osaka", nights: 2 },
+      { city: "brigton UK", nights: 1 },
     ]);
   });
 });
@@ -66,6 +87,23 @@ describe("generationRequest", () => {
       { ...extra, requirements: "step-free", seasonalContext: season, fresh: true }
     );
     expect(body).toMatchObject({ mustDos: ["Tram 28"], dietary: ["vegan"], requirements: "step-free", seasonalContext: season, fresh: true });
+  });
+
+  // The plan_engine draw (lib/ai/plan-engine.ts): only a trip the days-from-facts way can write asks for it.
+  it("asks for the days from facts on a trip of six days or more to one place, and on nothing else", () => {
+    const sixDays = { ...answers, startDate: "2027-05-10", endDate: "2027-05-15" };
+    expect(generationRequest(sixDays, { ...extra, engine: "facts" }).body.engine).toBe("facts");
+    // Five days are written in one pass; today's arm and no arm ask nothing.
+    expect(generationRequest({ ...sixDays, endDate: "2027-05-14" }, { ...extra, engine: "facts" }).body).not.toHaveProperty("engine");
+    expect(generationRequest(sixDays, { ...extra, engine: "parts" }).body).not.toHaveProperty("engine");
+    expect(generationRequest(sixDays, extra).body).not.toHaveProperty("engine");
+    // Neither a trip around anchors nor one through several cities streams: neither asks.
+    expect(generationRequest({ ...sixDays, anchors: [anchor] }, { ...extra, engine: "facts" }).body).not.toHaveProperty("engine");
+    const legs = [
+      { city: "Rome", nights: 3 },
+      { city: "Venice", nights: 3 },
+    ];
+    expect(generationRequest(sixDays, { ...extra, legs, engine: "facts" }).body).not.toHaveProperty("engine");
   });
 
   it("plans an anchored trip around its anchors, as one JSON body", () => {

@@ -41,13 +41,14 @@ function renderPanel(props: {
   onUndoEdits?: (id: string) => boolean;
   onPlanElsewhere?: (place: string) => void;
   onPlanRoute?: (route: unknown) => void;
+  days?: ItineraryDay[];
 }) {
   const onApplyEdits = vi.fn(props.onApplyEdits ?? (() => "edit-1"));
   const { unmount } = render(
     <AnonAssistantPanel
       destination="Lisbon, Portugal"
       tripTitle="Lisbon"
-      days={days}
+      days={props.days ?? days}
       onApplyEdits={onApplyEdits}
       onUndoEdits={props.onUndoEdits}
       onPlanElsewhere={props.onPlanElsewhere}
@@ -61,6 +62,23 @@ async function ask(text = "make day 2 slower") {
   fireEvent.change(screen.getByPlaceholderText("assistant.placeholder"), { target: { value: text } });
   fireEvent.click(screen.getByRole("button", { name: "assistant.ask" }));
 }
+
+describe("who the trip is for", () => {
+  it("goes with each question, as the planner's answers", async () => {
+    const facts = { tripIntent: "family", childrenAges: ["under3"], pace: "relaxed", budgetTier: "balanced", dietary: ["vegetarian"] };
+    render(<AnonAssistantPanel destination="Lisbon, Portugal" tripTitle="Lisbon" days={days} onApplyEdits={() => "edit-1"} facts={facts} />);
+    await ask("something fun for tonight");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).trip).toEqual(facts);
+  });
+
+  it("is left out when the page has none", async () => {
+    renderPanel({});
+    await ask();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty("trip");
+  });
+});
 
 describe("a question put from elsewhere on the page", () => {
   const panel = (asked: { id: number; message: string } | null) => (
@@ -243,25 +261,49 @@ describe("a new route for the whole trip", () => {
     { name: "Lisboa", country: "Portugal", days: 3 },
   ];
   const offer = { data: { reply: "Your new route: Lisboa (7 days) → Porto (4 days) → Lisboa (3 days).", edits: [], route } };
+  // A trip as long as the route: the route keeps its dates.
+  const fortnight = Array.from({ length: 14 }, (_, i) => ({ day_number: i + 1, theme: `Day ${i + 1}`, activities: [{ name: `Place ${i + 1}` }] })) as unknown as ItineraryDay[];
 
   it("offers it as one button that plans it, changing nothing yet", async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify(offer), { status: 200 }));
     const onPlanRoute = vi.fn();
-    const { onApplyEdits } = renderPanel({ onUndoEdits: () => true, onPlanRoute });
+    const { onApplyEdits } = renderPanel({ onUndoEdits: () => true, onPlanRoute, days: fortnight });
     await ask("the last 3 days back in Lisbon");
     const button = await screen.findByRole("button", { name: "assistant.planRoute" });
     fireEvent.click(button);
     expect(onPlanRoute).toHaveBeenCalledWith(route);
     expect(onApplyEdits).not.toHaveBeenCalled();
-    expect(capture).toHaveBeenCalledWith("anon_assistant_plan_route", { destination: "Lisbon, Portugal", route: "Lisboa → Porto → Lisboa", stops: 3 });
+    // With the days it plans, so a longer route taken can be told from one for the same dates.
+    expect(capture).toHaveBeenCalledWith("anon_assistant_plan_route", {
+      destination: "Lisbon, Portugal",
+      route: "Lisboa → Porto → Lisboa",
+      stops: 3,
+      days: route.reduce((sum, s) => sum + s.days, 0),
+    });
   });
 
   it("shows the answer without the button on a page that can't plan a route", async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify(offer), { status: 200 }));
-    renderPanel({ onUndoEdits: () => true });
+    renderPanel({ onUndoEdits: () => true, days: fortnight });
     await ask("the last 3 days back in Lisbon");
     await screen.findByText("Your new route: Lisboa (7 days) → Porto (4 days) → Lisboa (3 days).");
     expect(screen.queryByRole("button", { name: "assistant.planRoute" })).toBeNull();
+  });
+
+  // "Add a week in X": the route is longer than the trip, so the button can't say "for these dates".
+  it("says on the button how many days a route of another length plans", async () => {
+    const longer = [
+      { name: "Lisboa", country: "Portugal", days: 7 },
+      { name: "Évora", country: "Portugal", days: 7 },
+      { name: "Porto", country: "Portugal", days: 7 },
+    ];
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ data: { reply: "That's 21 days.", edits: [], route: longer } }), { status: 200 }));
+    const onPlanRoute = vi.fn();
+    renderPanel({ onUndoEdits: () => true, onPlanRoute, days: fortnight });
+    await ask("add a week in Évora");
+    fireEvent.click(await screen.findByRole("button", { name: "assistant.planRouteDays" }));
+    expect(screen.queryByRole("button", { name: "assistant.planRoute" })).toBeNull();
+    expect(onPlanRoute).toHaveBeenCalledWith(longer);
   });
 });
 
@@ -270,13 +312,15 @@ describe("the copy exists in every language", () => {
     const messages = (await import(`../../messages/${locale}/trips.json`)).default as {
       assistant: Record<string, string>;
     };
-    for (const key of ["updatedDay", "updatedDays", "undo", "undoGone", "note", "planElsewhere", "planRoute"]) {
+    for (const key of ["updatedDay", "updatedDays", "undo", "undoGone", "note", "planElsewhere", "planRoute", "planRouteDays"]) {
       expect(messages.assistant[key]?.trim(), `${locale} ${key}`).toBeTruthy();
     }
     expect(messages.assistant.updatedDay).toContain("{number}");
     expect(messages.assistant.updatedDays).toContain("{days}");
     expect(messages.assistant.planElsewhere).toContain("{place}");
     expect(messages.assistant.planRoute).toContain("{route}");
+    expect(messages.assistant.planRouteDays).toContain("{route}");
+    expect(messages.assistant.planRouteDays).toContain("{days}");
   });
 });
 
@@ -295,5 +339,98 @@ describe("figures in the answers", () => {
     await ask("what is the total?");
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).display).toBeUndefined();
+  });
+});
+
+describe("its short look, for a phone's rows", () => {
+  const panel = (compact: boolean) =>
+    render(<AnonAssistantPanel destination="Lisbon, Portugal" tripTitle="Lisbon" days={days} onApplyEdits={() => "edit-1"} compact={compact} />);
+
+  it("keeps the title, the ideas and the field, and drops the note", () => {
+    const { unmount } = panel(true);
+    expect(screen.getByRole("heading", { name: "assistant.title" })).toBeTruthy();
+    expect(screen.queryByText("assistant.note")).toBeNull();
+    expect(screen.getByRole("button", { name: "assistant.suggest1" })).toBeTruthy();
+    expect(screen.getByPlaceholderText("assistant.placeholder")).toBeTruthy();
+    unmount();
+  });
+
+  it("puts the ideas in one row that scrolls sideways, each a target a thumb can hit", () => {
+    const { unmount } = panel(true);
+    const idea = screen.getByRole("button", { name: "assistant.suggest1" });
+    expect(idea.parentElement!.className).toContain("overflow-x-auto");
+    expect(idea.parentElement!.className).not.toContain("flex-wrap");
+    expect(idea.className).toContain("min-h-[44px]");
+    expect(idea.className).toContain("whitespace-nowrap");
+    unmount();
+  });
+
+  it("asks an idea on a tap, as the full look does", async () => {
+    const { unmount } = panel(true);
+    fireEvent.click(screen.getByRole("button", { name: "assistant.suggest1" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    unmount();
+  });
+
+  it("is not the look elsewhere: the note is said and the ideas wrap", () => {
+    const { unmount } = panel(false);
+    expect(screen.getByText("assistant.note")).toBeTruthy();
+    const idea = screen.getByRole("button", { name: "assistant.suggest1" });
+    expect(idea.parentElement!.className).toContain("flex-wrap");
+    expect(idea.className).not.toContain("min-h-[44px]");
+    unmount();
+  });
+});
+
+// "Switch it back pls" went to the model, which rebuilt the plan and lost what the change had left alone.
+describe("taking a change back in words", () => {
+  it("takes the newest change back as Undo does, without asking the model", async () => {
+    const onUndoEdits = vi.fn(() => true);
+    renderPanel({ onUndoEdits });
+    await ask();
+    await screen.findByRole("button", { name: "assistant.undo" });
+    fetchMock.mockClear();
+    await ask("switch it back please");
+    expect(onUndoEdits).toHaveBeenCalledWith("edit-1");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByText("assistant.undoneByWords")).toBeTruthy();
+    expect(screen.getByText("switch it back please")).toBeTruthy();
+    expect(screen.getByText("assistant.editPreview")).toBeTruthy();
+    expect(capture).toHaveBeenCalledWith("anon_assistant_edit_undone", expect.objectContaining({ via: "words" }));
+  });
+
+  it("says so when the plan has changed since, and asks nothing", async () => {
+    renderPanel({ onUndoEdits: () => false });
+    await ask();
+    await screen.findByRole("button", { name: "assistant.undo" });
+    fetchMock.mockClear();
+    await ask("undo");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getAllByText("assistant.undoGone").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "assistant.undo" })).toBeNull();
+  });
+
+  it("asks the model when there is no change to take back", async () => {
+    renderPanel({ onUndoEdits: () => true });
+    await ask("undo");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).message).toBe("undo");
+  });
+
+  it("asks the model for anything else after a change", async () => {
+    const onUndoEdits = vi.fn(() => true);
+    renderPanel({ onUndoEdits });
+    await ask();
+    await screen.findByRole("button", { name: "assistant.undo" });
+    await ask("make day 3 slower");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(onUndoEdits).not.toHaveBeenCalled();
+  });
+
+  it("counts the button's undo as the button's", async () => {
+    renderPanel({ onUndoEdits: () => true });
+    await ask();
+    fireEvent.click(await screen.findByRole("button", { name: "assistant.undo" }));
+    expect(capture).toHaveBeenCalledWith("anon_assistant_edit_undone", expect.objectContaining({ via: "button" }));
   });
 });

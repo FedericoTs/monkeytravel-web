@@ -71,7 +71,7 @@ El Planificador deja de ser el cuello de botella y se convierte en lo que siempr
 
 ## Tres reglas para planificar votando
 
-**Vota actividades, no todo.** Las fechas y el destino son decisiones ancla — [tómalas pronto y con firmeza](/blog/how-to-plan-a-group-trip), porque los vuelos no esperan al consenso. La votación es para la capa donde vive el gusto: qué hacer realmente cada día.
+**Vota actividades, no todo.** Las fechas y el destino son decisiones ancla — [tómalas pronto y con firmeza](/blog/how-to-plan-a-group-trip), porque los vuelos no esperan al consenso. La votación es para la capa donde vive el gusto: qué hacer realmente cada día. Para las fechas y el dinero, mira qué herramienta sirve para cada cosa en nuestra [comparativa de apps para organizar viajes en grupo](/blog/best-group-trip-planner-apps).
 
 **Pon una fecha límite.** "Las votaciones cierran el domingo por la noche" convierte la participación de un favor en un juego. El silencio después de la fecha límite cuenta como un sí — anuncia esa regla y mira cómo el Fantasma se materializa.
 

@@ -13,11 +13,15 @@ import TripDetailClient from "./TripDetailClient";
 import { computeTripDayState } from "@/lib/trip/live";
 import TripEngagementSection from "@/components/explore/TripEngagementSection";
 import { refreshTripItinerary } from "@/lib/places/refreshItineraryPhotos";
+import { withCurrentClosingNotes } from "@/lib/ai/known-closings";
+import { getTripDestination } from "@/lib/trips/destination";
 import { publicNameOrNull } from "@/lib/profile/public-name";
 import { TRIP_COLUMNS } from "@/lib/trips/columns";
 import { emailedInviteToken } from "@/lib/invites/emailed-invite";
 import { placesToEatCheckDue } from "@/lib/places/kept-trip";
 import { logReadError } from "@/lib/supabase/log-read-error";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import { flightAirports } from "@/lib/booking/airports";
 
 export async function generateMetadata({
   params,
@@ -37,8 +41,10 @@ export async function generateMetadata({
 
 export default async function TripDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; locale: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id, locale } = await params;
   const { supabase, claimedId, verified } = await createClientWithViewer();
@@ -101,8 +107,11 @@ export default async function TripDetailPage({
       // Back here after signing in (it used to land on /trips and lose the trip).
       // The language goes on the login page and the destination stays
       // unprefixed: the login page's router adds the language itself, so a
-      // prefixed redirect became /it/it/trips/<id>, a 404.
-      redirect(`${localePrefix}/auth/login?redirect=${encodeURIComponent(`/trips/${id}`)}`);
+      // prefixed redirect became /it/it/trips/<id>, a 404. A link that opens the
+      // page on a chip (?open=who, the owner's email about must-dos) keeps it.
+      const open = (await searchParams)?.open;
+      const chip = typeof open === "string" && /^[a-z]{1,20}$/.test(open) ? `?open=${open}` : "";
+      redirect(`${localePrefix}/auth/login?redirect=${encodeURIComponent(`/trips/${id}${chip}`)}`);
     }
     // Invited by email and not in yet: the invite is the way in, and it's theirs.
     const inviteToken = await emailedInviteToken(id, user.email);
@@ -115,11 +124,13 @@ export default async function TripDetailPage({
   // of truth, see lib/places/refreshItineraryPhotos.ts) need only the trip
   // and the viewer, so they go out in one round trip.
   const rawItinerary = (trip.itinerary as ItineraryDay[]) || [];
-  const [{ count: collaboratorCount, error: countError }, viewerRead, itinerary] = await Promise.all([
+  const [{ count: collaboratorCount, error: countError }, viewerRead, refreshed] = await Promise.all([
     supabase.from("trip_collaborators").select("*", { count: "exact", head: true }).eq("trip_id", id),
     supabase.from("users").select("display_name").eq("id", user.id).maybeSingle(),
     refreshTripItinerary(rawItinerary),
   ]);
+  // The closures its dates meet, from the list as it is now, not as it was when the trip was saved.
+  const itinerary = withCurrentClosingNotes(refreshed, getTripDestination(trip));
   // Without the count a group trip would show as a solo one, with no voting.
   if (countError) throw countError;
   const { data: viewerProfile } = logReadError("trip page: viewer name", viewerRead);
@@ -195,6 +206,8 @@ export default async function TripDetailPage({
       collaboratorCount={totalVoters}
       assistantSeen={assistantSeen}
       mapOpenAtFirst={!onPhone}
+      // The airports near the cities its flights go to and home from, found here: the list stays on the server.
+      airports={BOOKING_CARDS_ON.trip ? flightAirports(itinerary, getTripDestination(trip)) : undefined}
       // Only when the bar draws something (its own conditions): the page makes a
       // chip of it, and a chip that opens on nothing is worse than none.
       engagementSlot={

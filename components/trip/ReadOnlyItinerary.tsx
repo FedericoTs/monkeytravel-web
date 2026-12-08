@@ -71,7 +71,8 @@ export default function ReadOnlyItinerary({
 
                 {viewMode === "cards" ? (
                   <>
-                    <div className="grid gap-0">
+                    {/* A phone reads the day's travel once, in the summary at its end; wider screens show each leg. */}
+                    <div className="grid gap-3 sm:gap-0">
                       {day.activities.map((activity, idx) => {
                         const dayTravelData = travelData.get(day.day_number);
                         const segment = segmentBetween(dayTravelData, activity, day.activities[idx + 1]);
@@ -87,7 +88,9 @@ export default function ReadOnlyItinerary({
                             />
                             {extra ? <div className="px-3 sm:px-4 pb-3">{extra}</div> : null}
                             {idx < day.activities.length - 1 && (
-                              <TravelConnector segment={segment} isLoading={travelLoading || dayTravelData?.isLoading} />
+                              <div className="hidden sm:block">
+                                <TravelConnector segment={segment} isLoading={travelLoading || dayTravelData?.isLoading} />
+                              </div>
                             )}
                           </div>
                         );

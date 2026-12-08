@@ -12,6 +12,7 @@ import LandingHero from '@/components/landing/LandingHero';
 import LandingFinalCta from '@/components/landing/LandingFinalCta';
 import LandingStructuredData from '@/components/landing/LandingStructuredData';
 import { landingMetadata } from '@/lib/seo/landing-metadata';
+import { PLANNER_PAGE_LINKS } from '@/lib/seo/planner-pages';
 
 /**
  * Content freshness signal. Bump ONLY when this page's copy actually
@@ -187,7 +188,7 @@ export default async function GroupTripPlannerPage({
       <Navbar />
 
       <main className="min-h-screen">
-        <LandingHero namespace="groupTripPlanner" />
+        <LandingHero namespace="groupTripPlanner" ctaHref={PLANNER_PAGE_LINKS["/group-trip-planner"]} />
 
         <LandingWhatIs namespace="groupTripPlanner" />
 
@@ -305,7 +306,7 @@ export default async function GroupTripPlannerPage({
 
         <LandingFaq title={t('faq.title')} items={faqItems} surface="white" />
 
-        <LandingFinalCta namespace="groupTripPlanner" surface="alt" />
+        <LandingFinalCta namespace="groupTripPlanner" surface="alt" ctaHref={PLANNER_PAGE_LINKS["/group-trip-planner"]} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 text-center">
           <LastUpdated date={CONTENT_UPDATED} />
         </div>

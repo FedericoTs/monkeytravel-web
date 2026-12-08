@@ -10,9 +10,13 @@ import { loadUserContext } from "@/lib/ai/user-context";
 import { requestLocale, type SupportedLanguage } from "@/lib/ai/language";
 import { withTripDiet } from "@/lib/trips/diet";
 import { daylightFor, readCoordinates } from "@/lib/ai/daylight";
+import { whatsOn } from "@/lib/ai/whats-on";
+import { placePointFor } from "@/lib/ai/place-point";
+import { placeAsk } from "@/lib/ai/place-names";
 import { cleanStayName } from "@/lib/trips/stay";
 import type { TripCreationParams, UserProfilePreferences } from "@/types";
-import { isChosenTripIntent } from "@/lib/wizard/answers";
+import { familyAges, isArrival, isChosenTripIntent, isDeparture, isOccasion, occasionEvening } from "@/lib/wizard/answers";
+import { isIsoDate } from "@/lib/trips/anonymous-share";
 
 // Anti-abuse: cap ANONYMOUS generations per IP/day (defense-in-depth on top of
 // the per-cookie limit, which a bot can reset by clearing cookies). Authenticated
@@ -146,7 +150,11 @@ export function tripParamsFromBody(
     // Whitelisted, so untrusted strings can't flow into the AI system prompt.
     travelStyle: body.travelStyle === "backpacker" ? "backpacker" : "classic",
     ...(isChosenTripIntent(body.tripIntent) ? { tripIntent: body.tripIntent } : {}),
+    ...withChildrenAges(body),
+    ...withOccasion(body),
+    ...withTravelDays(body),
     ...withDaylight(body),
+    ...withWhatsOn(body),
     ...withStay(body),
     profilePreferences,
   };
@@ -165,8 +173,73 @@ function withStay(body: Record<string, unknown>): Pick<TripCreationParams, "stay
   return { stay: { name, ...(coordinates ? { coordinates } : {}) } };
 }
 
+/** The children's ages, on a family's trip only, as the fixed bands (never the request's own words). */
+function withChildrenAges(body: Record<string, unknown>): Pick<TripCreationParams, "childrenAges"> {
+  const bands = familyAges(body.tripIntent, body.childrenAges);
+  return bands.length > 0 ? { childrenAges: bands } : {};
+}
+
+/**
+ * A special trip the planner offers, with the day of its evening: the one asked for when it is on the trip, or else
+ * the day before the last (the last, on a trip of one or two days). Fixed here, so each city of a route can tell
+ * whether the evening is its own.
+ */
+function withOccasion(body: Record<string, unknown>): Pick<TripCreationParams, "occasion"> {
+  const { occasion, occasionDate, startDate, endDate } = body;
+  if (!isOccasion(occasion) || !isIsoDate(startDate) || !isIsoDate(endDate) || endDate < startDate) return {};
+  return { occasion: { kind: occasion, date: occasionEvening(occasionDate, startDate, endDate) } };
+}
+
+/**
+ * When they arrive and leave, as the planner's fixed answers on the trip's first and last dates, fixed here before a
+ * route is split into its cities: never the request's own words.
+ */
+function withTravelDays(body: Record<string, unknown>): Pick<TripCreationParams, "arrival" | "departure"> {
+  const { arrival, departure, startDate, endDate } = body;
+  if (!isIsoDate(startDate) || !isIsoDate(endDate) || endDate < startDate) return {};
+  return {
+    ...(isArrival(arrival) ? { arrival: { when: arrival, date: startDate } } : {}),
+    ...(isDeparture(departure) ? { departure: { when: departure, date: endDate } } : {}),
+  };
+}
+
 /** The sun at the destination, when the planner sent where it is. */
 function withDaylight(body: Record<string, unknown>): Pick<TripCreationParams, "daylight"> {
   const daylight = daylightFor(readCoordinates(body.destinationCoords), body.startDate, body.endDate);
   return daylight ? { daylight } : {};
+}
+
+/** What is on at the destination on the trip's dates, when the planner sent where it is. */
+function withWhatsOn(body: Record<string, unknown>): Pick<TripCreationParams, "whatsOn"> {
+  const on = whatsOn(readCoordinates(body.destinationCoords), body.startDate, body.endDate);
+  return on.length > 0 ? { whatsOn: on } : {};
+}
+
+/**
+ * Where a plan's place came from, for its log: picked from the list (its point
+ * sent), a route (each city looked up as it is planned), found by the name
+ * typed, typed and not found, or typed as nothing that can be told apart
+ * ("Paris, Texas").
+ */
+export type PlacePoint = "picked" | "route" | "found" | "missing" | "unclear";
+
+/**
+ * A one-place trip typed and not picked sends no point, so it had no sunrise
+ * and sunset and wasn't told what's on. Its point is the curated destination
+ * that name means, else the cities table's (lib/ai/place-point.ts): "Roma" is
+ * Rome, "Kyoto, Japan" is kept to Japan, and "Paris, Texas" isn't guessed.
+ */
+export async function withTypedPlace(
+  params: TripCreationParams,
+  body: Record<string, unknown>
+): Promise<{ params: TripCreationParams; point: PlacePoint }> {
+  if (readCoordinates(body.destinationCoords)) return { params, point: "picked" };
+  if (Array.isArray(body.destinations) && body.destinations.length > 1) return { params, point: "route" };
+  const name = typeof params.destination === "string" ? params.destination.trim() : "";
+  if (name && !placeAsk(name)) return { params, point: "unclear" };
+  const point = name ? await placePointFor(name) : null;
+  if (!point) return { params, point: "missing" };
+  const daylight = daylightFor(point, params.startDate, params.endDate);
+  const on = whatsOn(point, params.startDate, params.endDate);
+  return { params: { ...params, ...(daylight ? { daylight } : {}), ...(on.length > 0 ? { whatsOn: on } : {}) }, point: "found" };
 }

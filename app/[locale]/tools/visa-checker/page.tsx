@@ -194,7 +194,7 @@ export default async function VisaCheckerPage({
         />
       )}
       <Navbar />
-      <main className="flex-1 max-w-3xl mx-auto px-4 py-8 sm:py-12 w-full">
+      <main className="flex-1 max-w-3xl mx-auto px-4 below-navbar pb-8 sm:pb-12 w-full">
         <nav className="text-sm text-slate-500 mb-4" aria-label={tA11y("breadcrumb")}>
           <Link href="/" className="hover:text-slate-700">
             {tBreadcrumbs("home")}

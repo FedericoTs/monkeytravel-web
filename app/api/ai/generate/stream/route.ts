@@ -13,13 +13,14 @@ import { getModelForPurpose } from "@/lib/ai/model-router";
 import { geminiCostUsd } from "@/lib/ai/gemini-cost";
 import { isAdmin } from "@/lib/admin";
 import { logApiCall } from "@/lib/api-gateway";
+import { isProbeSession } from "@/lib/analytics/telemetry-env";
 import { incrementUsage } from "@/lib/usage-limits";
 import { fetchActivityImages } from "@/lib/images/activity";
 import { sanitizeItinerary } from "@/lib/utils/sanitize";
 import { cacheItinerary, adjustItineraryDates } from "@/lib/ai/cache";
 import { cachePolicy, mayCachePlan, servableCachedPlan } from "@/lib/ai/cache-policy";
 import { generationQuotaReached, readGenerationPreflight } from "@/lib/ai/generation-preflight";
-import { readGenerationCaller, tripParamsFromBody } from "@/lib/ai/generation-caller";
+import { readGenerationCaller, tripParamsFromBody, withTypedPlace } from "@/lib/ai/generation-caller";
 import type { GeneratedItinerary } from "@/types";
 import {
   eventStreamFromGenerator,
@@ -32,17 +33,27 @@ import {
   finalize,
 } from "@/lib/streaming/day-parser";
 import { generateTripOutline } from "@/lib/ai/trip-outline";
-import { PartsError, writeInParts, writesInParts } from "@/lib/ai/plan-in-parts";
+import { PartsError, writeInParts, writesInParts, type MealOutcomes, type PlaceOutcomes } from "@/lib/ai/plan-in-parts";
+import { writeFromFacts } from "@/lib/ai/write-from-facts";
+import { askedEngine } from "@/lib/ai/plan-engine";
 import { generationIdOf, generationOwner, keepGeneration } from "@/lib/ai/generation-result";
 import { knownPlacesFor, knownPlacesUsed, type KnownPlace } from "@/lib/ai/known-places";
-import { keepOffClosingDays } from "@/lib/ai/closing-days";
-import { keepInsideHours } from "@/lib/ai/visit-hours";
-import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/lib/ai/dinners";
+import { keepOffClosingDays, keepVisitsInHours } from "@/lib/ai/closing-days";
+import { planChecks } from "@/lib/ai/plan-checks";
+import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
+import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
+import { withDayTripRides } from "@/lib/ai/day-trips";
+import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
+import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
+import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
+import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
+import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
-import { keepMustDos } from "@/lib/ai/must-dos";
+import { askedByName, keepMustDos } from "@/lib/ai/must-dos";
 import { keepNamesInOneScript } from "@/lib/ai/one-script-names";
 import { tripSpanDays } from "@/lib/dates/iso-date";
+import { fitTravelDays, travelDaysFit, travelHeldLog } from "@/lib/ai/travel-days";
 import { isModelOutOfCredit, MODEL_OUTAGE_MESSAGE } from "@/lib/ai/model-outage";
 
 // Allow the function to run long enough for slow generations. Vercel
@@ -87,6 +98,10 @@ export async function POST(request: NextRequest) {
   // The wizard's id for this request: the plan is kept under it, for a
   // browser that loses the stream (lib/ai/generation-result.ts).
   const generationId = generationIdOf(request);
+  // A live check's own plan (a tagged probe session) says so in every row it logs, so reads of travellers' plans
+  // leave it out. The cookie is read here: inside the stream the request is no longer at hand.
+  const probe = isProbeSession(request.cookies.get("mt_session_id")?.value);
+  const log = (row: Parameters<typeof logApiCall>[0]) => logApiCall(probe ? { ...row, metadata: { ...row.metadata, probe: true } } : row);
 
   // 1. Pre-flight: parse body and run all checks BEFORE opening the SSE
   //    stream. Failures here can return JSON 4xx/5xx normally (better
@@ -95,11 +110,14 @@ export async function POST(request: NextRequest) {
   const caller = await readGenerationCaller(request, generationId);
   if ("refused" in caller) return caller.refused;
   const { supabase, user, isAnonymous, body, access, profilePreferences, userLanguage } = caller;
-  const params = tripParamsFromBody(body, profilePreferences);
+  // A place typed and not picked gets its point from the name it is typed as.
+  const { params, point: placePoint } = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
 
   // "Try Different Version" (the wizard's Regenerate) asks for a NEW plan, not
   // the one on screen (lib/ai/cache-policy).
   const wantsFresh = body.fresh === true;
+  // The plan_engine draw's arm, unless the server's switch is off (lib/ai/plan-engine.ts).
+  const engine = process.env.PLAN_ENGINE === "off" ? "parts" : askedEngine(body.engine);
 
   const validation = validateTripParams(params);
   if (!validation.valid) {
@@ -143,7 +161,12 @@ export async function POST(request: NextRequest) {
     // many were written twice, and when its outline was on screen.
     let parts = 0;
     let partRetries = 0;
+    // A trip written from facts: what became of the meals and the places its outline gave (lib/ai/plan-in-parts.ts).
+    let factsMeals: MealOutcomes | undefined;
+    let factsPlaces: PlaceOutcomes | undefined;
     let outlineMs: number | null = null;
+    // The days were written from facts (the plan_engine draw): the plan says so, and stays out of the cache.
+    let factsWritten = false;
     let knownPlaces: KnownPlace[] = [];
 
     try {
@@ -217,7 +240,9 @@ export async function POST(request: NextRequest) {
         outlineMs = Date.now() - startTime;
         yield { type: "outline", data: { days: outline.days } };
         try {
-          for await (const out of writeInParts(params, totalDays, outline.days, {
+          // The plan_engine draw: the days from facts when the planner asked (lib/ai/plan-engine.ts).
+          const write = engine === "facts" ? writeFromFacts : writeInParts;
+          for await (const out of write(params, totalDays, outline.days, {
             language: userLanguage,
             userId: user?.id,
           })) {
@@ -226,16 +251,19 @@ export async function POST(request: NextRequest) {
               firstDayMs ??= Date.now() - startTime;
               yield { type: "day", data: out.day as unknown as import("@/lib/streaming/sse").SseDayData };
             } else {
-              finalItinerary = out.itinerary;
+              finalItinerary = engine === "facts" ? { ...out.itinerary, engine: "facts" } : out.itinerary;
+              factsWritten = engine === "facts";
               generationCost += out.costUsd;
               parts = out.parts;
               partRetries = out.retries;
+              factsMeals = out.meals;
+              factsPlaces = out.places;
             }
           }
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
           waitUntil(
-            logApiCall({
+            log({
               apiName: "gemini",
               endpoint: "/api/ai/generate/stream",
               status: 500,
@@ -294,7 +322,7 @@ export async function POST(request: NextRequest) {
           // The model answered, so Google billed it: log the failure and
           // its cost (this return used to skip logging altogether).
           waitUntil(
-            logApiCall({
+            log({
               apiName: "gemini",
               endpoint: "/api/ai/generate/stream",
               status: 500,
@@ -365,34 +393,128 @@ export async function POST(request: NextRequest) {
       //       a cached plan's or a must-do's included.
       const longClosed = withoutLongClosures(finalItinerary, params);
       finalItinerary = longClosed.itinerary;
+      // 5a'''. Every price in US dollars before the meals are read against the
+      //        trip's budget below: days written from facts carry each place's
+      //        own local price (lib/ai/plan-currency.ts). 5c converts the rest.
+      finalItinerary = await inPlanCurrency(finalItinerary);
       // 5b. No stop on a day it's shut: the plan's sights are asked about,
       //     and its days ordered around their closing days. A cached plan has
       //     new dates, so it too (lib/ai/closing-days.ts). One shut on every
       //     date it could go to is swapped for an open place (lib/ai/closed-swaps.ts).
       //     A full day the plan left without dinner gets one, asked for meanwhile
       //     so the plan isn't slower (lib/ai/dinners.ts).
-      const dinnersWanted = daysWithoutDinner(finalItinerary.days, params.destination);
-      const dinnersAsked = askForDinners(dinnersWanted, {
+      const dinnersWanted = daysWithoutDinner(finalItinerary.days, params.destination, eatsEarly(params));
+      const mealOptions = {
         budgetTier: params.budgetTier,
         diets: profilePreferences.dietaryPreferences,
         language: userLanguage,
         taken: placesToEat(finalItinerary.days),
+      };
+      const dinnersAsked = askForDinners(dinnersWanted, mealOptions);
+      //     A restaurant named again on a later day gets another, asked
+      //     for meanwhile too, and so does a meal priced past the trip's
+      //     budget, unless the traveller asked for fine dining, named the
+      //     place, or it is the special trip's evening (lib/ai/repeated-meals.ts).
+      const { repeats: repeatsWanted, priced: pricedWanted } = mealsToReplace(finalItinerary.days, params.destination, {
+        budgetTier: params.budgetTier,
+        requirements: params.requirements,
+        keep: { dates: params.occasion ? [params.occasion.date] : [], asked: askedByName(params.mustDos) },
       });
-      const openDays = await keepOffClosingDays(finalItinerary, params.destination, undefined, undefined, (days, stuck) =>
-        swapClosedStops(params.destination, days, stuck, userLanguage)
+      const mealsWanted = [...repeatsWanted, ...pricedWanted];
+      const repeatsAsked = askForReplacements(mealsWanted, mealOptions);
+      //     A sight visited again on another day gets another of its kind,
+      //     asked for meanwhile too (lib/ai/repeated-sights.ts).
+      const sightsWanted = repeatedSights(finalItinerary.days, params.destination, askedByName(params.mustDos));
+      const sightsAsked = askForSights(sightsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
+      //     A full day below its pace with three hours free gets a place near the stop before them, asked for
+      //     meanwhile too (lib/ai/long-gaps.ts), found on the days with their dinners to come.
+      const gapsWanted = longGaps(finalItinerary.days, params.destination, params.pace, {
+        dinners: dinnersWanted,
+        early: eatsEarly(params),
+      });
+      const gapsAsked = askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
+      //     A full day left without lunch gets one after a visit of it,
+      //     asked for meanwhile too (lib/ai/lunches.ts).
+      const lunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination, fullEnds(params));
+      const lunchesAsked = askForLunches(lunchesWanted, mealOptions);
+      const openDays = await keepOffClosingDays(
+        finalItinerary,
+        params.destination,
+        undefined,
+        undefined,
+        (days, stuck) => swapClosedStops(params.destination, days, stuck, userLanguage),
+        undefined,
+        // A must-do keeps a day it is open before a sight nobody asked for does.
+        askedByName(params.mustDos)
       );
       finalItinerary = openDays.itinerary;
       generationCost += openDays.costUsd;
+      //     The days can have moved: a first or last day, planned without lunch or dinner, now in
+      //     the middle of the trip. Its lunch and dinner are asked for now, together; nothing is
+      //     asked when none moved.
+      const movedDinnersWanted = daysWithoutDinner(finalItinerary.days, params.destination, eatsEarly(params)).filter(
+        (day) => !dinnersWanted.some((asked) => asked.after === day.after)
+      );
+      const movedDinnersAsked = askForDinners(movedDinnersWanted, mealOptions);
+      const movedLunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination, fullEnds(params)).filter(
+        (day) => !lunchesWanted.some((asked) => asked.after === day.after)
+      );
+      const movedLunchesAsked = askForLunches(movedLunchesWanted, mealOptions);
+      //     The lunches, after the visits they were chosen near, wherever those
+      //     now are: before the hours step, which then sees the day's times.
+      const lunchAnswer = await lunchesAsked;
+      const lunches = withLunches(finalItinerary.days, lunchesWanted, lunchAnswer.answer);
+      const movedLunchAnswer = await movedLunchesAsked;
+      const movedLunches = withLunches(lunches.days, movedLunchesWanted, movedLunchAnswer.answer);
+      const lunchesLeft = lunchesLeftTogether(lunches.left, movedLunches.left);
+      finalItinerary = { ...finalItinerary, days: movedLunches.days };
+      generationCost += lunchAnswer.costUsd + movedLunchAnswer.costUsd;
       // 5b'. Each visit to a place of known hours inside them: a garden that
       //      shuts at four isn't planned from half past two to half past four
-      //      (lib/ai/visit-hours.ts).
-      const inHours = keepInsideHours(finalItinerary.days, params.destination);
+      //      (lib/ai/visit-hours.ts); one its day can't fit moves to another day of the trip.
+      const inHours = keepVisitsInHours(finalItinerary.days, params.destination, openDays.shut);
       finalItinerary = { ...finalItinerary, days: inHours.days };
       // 5b''. The dinners, after the places they were chosen near, wherever those now are.
       const dinnerAnswer = await dinnersAsked;
       const dinners = withDinners(finalItinerary.days, dinnersWanted, dinnerAnswer.answer);
-      finalItinerary = { ...finalItinerary, days: dinners.days };
-      generationCost += dinnerAnswer.costUsd;
+      const movedDinnerAnswer = await movedDinnersAsked;
+      const movedDinners = withDinners(dinners.days, movedDinnersWanted, movedDinnerAnswer.answer);
+      const dinnersLeft = dinnersLeftTogether(dinners.left, movedDinners.left);
+      finalItinerary = { ...finalItinerary, days: movedDinners.days };
+      generationCost += dinnerAnswer.costUsd + movedDinnerAnswer.costUsd;
+      // 5b'''. Then each repeated restaurant's replacement, in its place.
+      const repeatAnswer = await repeatsAsked;
+      const repeats = withReplacements(finalItinerary.days, mealsWanted, repeatAnswer.answer);
+      finalItinerary = { ...finalItinerary, days: repeats.days };
+      generationCost += repeatAnswer.costUsd;
+      // 5b''''. And each repeated sight's replacement, in its place.
+      const sightAnswer = await sightsAsked;
+      const sights = withSightReplacements(finalItinerary.days, sightsWanted, sightAnswer.answer);
+      finalItinerary = { ...finalItinerary, days: sights.days };
+      // 5b'''''. The plan's own last dinner of a day at the local hour (lib/ai/meal-hours.ts): 19:30 in Cádiz is 20:30.
+      const atHour = atLocalDinnerHour(finalItinerary.days, eatsEarly(params));
+      finalItinerary = { ...finalItinerary, days: atHour.days };
+      generationCost += sightAnswer.costUsd;
+      // 5b'''''''. Each long gap's place, once the day's dinner has its hour.
+      const gapAnswer = await gapsAsked;
+      const gaps = withGapsFilled(finalItinerary.days, gapsWanted, gapAnswer.answer);
+      finalItinerary = { ...finalItinerary, days: gaps.days };
+      generationCost += gapAnswer.costUsd;
+      // 5b''''''. A day trip far from the base gets its way there and back, once the day's meals are in their
+      //          places (lib/ai/day-trips.ts).
+      const dayTrips = withDayTripRides(finalItinerary.days, {
+        destination: params.destination,
+        stay: params.stay?.coordinates ?? null,
+        language: userLanguage,
+        currency: "USD",
+        // A time of leaving on the last day (as lib/ai/plan-from-facts.ts dayWindow reads it): that day may be the way home.
+        leaving: !!params.departure && params.departure.date === params.endDate,
+      });
+      finalItinerary = { ...finalItinerary, days: dayTrips.days };
+      // 5c. A stop the plan put in for the sunset, at the sunset of its own day and pin (lib/ai/sun-stops.ts), once
+      //     the day's other stops have their places.
+      const sunStops = atTheSunset(finalItinerary.days, params.destination);
+      finalItinerary = { ...finalItinerary, days: sunStops.days };
       if (!cacheHit) {
         try {
           // Zero Google at generation: Wikimedia photos and type-relevant stock
@@ -406,12 +528,17 @@ export async function POST(request: NextRequest) {
       }
       // 5c. Every price in one currency, a plan written in parts or cached included.
       finalItinerary = await inPlanCurrency(finalItinerary);
+      // 5d. Held to when they arrive and leave (lib/ai/travel-days.ts), after the model's own fit is measured.
+      const travelDays = travelDaysFit(finalItinerary.days, params);
+      const travelHeld = fitTravelDays(finalItinerary.days, params);
+      if (travelHeld) finalItinerary = { ...finalItinerary, days: travelHeld.days };
 
       // 6b. Cache write — only when we actually generated fresh.
       // Backpacker + classic each have their own cache pool (Tier 1.2
       // migration). Fire-and-forget via waitUntil so it never blocks
-      // the complete event.
-      if (!cacheHit && mayCachePlan(finalItinerary, preflightCachedItinerary, cacheRules)) {
+      // the complete event. A plan written from facts stays out while the draw compares the ways: served from the
+      // cache, it would reach travellers in the other arm.
+      if (!cacheHit && !factsWritten && mayCachePlan(finalItinerary, preflightCachedItinerary, cacheRules)) {
         const cacheWriteItinerary = finalItinerary;
         waitUntil(
           cacheItinerary(
@@ -438,7 +565,7 @@ export async function POST(request: NextRequest) {
       waitUntil(
         (async () => {
           try {
-            await logApiCall({
+            await log({
               apiName: "gemini",
               endpoint: "/api/ai/generate/stream",
               status: 200,
@@ -450,6 +577,8 @@ export async function POST(request: NextRequest) {
                 user_id: user?.id ?? "anonymous",
                 is_anonymous: isAnonymous,
                 destination: params.destination,
+                // Where its place came from: picked, a route, or found by the name typed (lib/ai/generation-caller.ts).
+                place_point: placePoint,
                 vibes: params.vibes,
                 duration: totalDays,
                 generated_days: generatedDays,
@@ -461,11 +590,16 @@ export async function POST(request: NextRequest) {
                 ...(firstDayMs !== null ? { first_day_ms: firstDayMs } : {}),
                 ...(parts > 0 ? { parts, outline_ms: outlineMs } : {}),
                 ...(partRetries > 0 ? { part_retries: partRetries } : {}),
+                ...(factsWritten
+                  ? { engine: "facts", ...(factsMeals ? { facts_meals: factsMeals } : {}), ...(factsPlaces ? { facts_places: factsPlaces } : {}) }
+                  : {}),
                 ...(knownPlaces.length > 0
                   ? { known_places: knownPlaces.length, known_places_used: knownPlacesUsed(sanitized.days, knownPlaces) }
                   : {}),
                 // Must-dos the plan held nowhere, and how many of them went in.
                 ...(mustDosIn.missing > 0 ? { must_dos: { missing: mustDosIn.missing, added: mustDosIn.added } } : {}),
+                // When they arrive and leave, and the stops planned before they're there or after they've gone.
+                ...(travelDays ? { travel_days: { ...travelDays, ...travelHeldLog(travelHeld) } } : {}),
                 ...(namesIn.glued > 0 ? { names: { glued: namesIn.glued, renamed: namesIn.renamed } } : {}),
                 ...(longClosed.removed > 0 ? { long_closures_removed: longClosed.removed } : {}),
                 // Stops on a day they're shut, before and after the days were ordered, and stops moved on their own.
@@ -473,8 +607,13 @@ export async function POST(request: NextRequest) {
                   ? {
                       closing_days: {
                         asked: openDays.asked,
+                        // The plan's holiday dates: the plans whose places were asked about dates.
+                        ...(openDays.holidays > 0 ? { holidays: openDays.holidays } : {}),
                         known: openDays.known,
                         shut_before: openDays.shutBefore,
+                        shut_listed: openDays.shutListed,
+                        // Stops shut on their day for the season alone (lib/ai/seasonal-closings.ts).
+                        ...(openDays.seasonal > 0 ? { seasonal: openDays.seasonal } : {}),
                         shut_after: openDays.shutAfter,
                         stops_moved: openDays.stopsMoved,
                         swapped: openDays.swapped,
@@ -491,12 +630,53 @@ export async function POST(request: NextRequest) {
                         outside: inHours.outside,
                         moved: inHours.moved,
                         shortened: inHours.shortened,
+                        ...(inHours.movedDays > 0 ? { moved_days: inHours.movedDays } : {}),
                         ...(inHours.left.length > 0 ? { left: inHours.left.slice(0, 5) } : {}),
                       },
                     }
                   : {}),
-                // Full days the plan left without dinner, and how many got one.
-                ...(dinnersWanted.length > 0 ? { dinners: { missing: dinnersWanted.length, added: dinners.added } } : {}),
+                // Full days the plan left without dinner, and how many got one; after_move: those found only once
+                // the closing days had moved the days.
+                ...(dinnersWanted.length + movedDinnersWanted.length > 0
+                  ? {
+                      dinners: {
+                        missing: dinnersWanted.length + movedDinnersWanted.length,
+                        added: dinners.added + movedDinners.added,
+                        ...(movedDinnersWanted.length > 0 ? { after_move: movedDinnersWanted.length } : {}),
+                        // Why the days still without one have none (lib/ai/dinners.ts DinnerLeftOut).
+                        ...(Object.keys(dinnersLeft).length > 0 ? { left: dinnersLeft } : {}),
+                      },
+                    }
+                  : {}),
+                // The plan's own dinners moved to the local hour.
+                ...(atHour.moved > 0 ? { dinners_at_hour: atHour.moved } : {}),
+                // Full days the plan left without lunch, and how many got one; after_move: those found only
+                // once the closing days had moved the days.
+                ...(lunchesWanted.length + movedLunchesWanted.length > 0
+                  ? {
+                      lunches: {
+                        missing: lunchesWanted.length + movedLunchesWanted.length,
+                        added: lunches.added + movedLunches.added,
+                        ...(movedLunchesWanted.length > 0 ? { after_move: movedLunchesWanted.length } : {}),
+                        // Why the days still without one have none (lib/ai/lunches.ts LunchLeftOut).
+                        ...(Object.keys(lunchesLeft).length > 0 ? { left: lunchesLeft } : {}),
+                      },
+                    }
+                  : {}),
+                ...(repeatsWanted.length > 0
+                  ? { repeated_restaurants: { found: repeatsWanted.length, replaced: repeats.done.filter((w) => w.why !== "over_budget").length } }
+                  : {}),
+                // Meals priced past the trip's budget, and how many got another.
+                ...(pricedWanted.length > 0
+                  ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
+                  : {}),
+                ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
+                // Full days below their pace with three hours free, and how many got a place.
+                ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
+                // Day trips far from the base with no ride, and how many got a way there and back.
+                ...(dayTrips.found > 0 ? { day_trips: { found: dayTrips.found, added: dayTrips.added } } : {}),
+                // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
+                ...sunStopsLog(sunStops),
                 ...(generationId ? { generation_id: generationId } : {}),
               },
             });
@@ -514,7 +694,14 @@ export async function POST(request: NextRequest) {
       // 9. Terminal complete event.
       // Phase 1.3: the save arms read this into trip_meta.locale.
       // Phase 1.3 language + Phase 3.1 timezone (derived server-side).
-      const completeItinerary = { ...sanitized, language: userLanguage, timezone: deriveTimezoneFromItinerary(sanitized.days) ?? undefined };
+      // What the closing-day check found, for the plan to say to its reader.
+      const checked = planChecks(openDays);
+      const completeItinerary = {
+        ...sanitized,
+        language: userLanguage,
+        timezone: deriveTimezoneFromItinerary(sanitized.days) ?? undefined,
+        ...(checked ? { checked } : {}),
+      };
       const completeMeta = {
         generationTimeMs,
         model: cacheHit ? "cache" : getModelForPurpose("trip-generation"),
@@ -542,7 +729,7 @@ export async function POST(request: NextRequest) {
       console.error("[AI Generate Stream] fatal error:", msg);
       // Best-effort log — don't block the error event.
       waitUntil(
-        logApiCall({
+        log({
           apiName: "gemini",
           endpoint: "/api/ai/generate/stream",
           status: 500,

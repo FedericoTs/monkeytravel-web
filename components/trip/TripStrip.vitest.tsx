@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useEffect, useState } from "react";
 
@@ -78,6 +78,38 @@ describe("the trip page's strip", () => {
     expect(screen.getByText("ticked book")).toBeTruthy();
     expect(mounts.book).toBe(1);
     expect(mounts.ready).toBe(1);
+    expect(screen.queryByTestId("card-ready")).toBeNull();
+  });
+
+  it("leads with a chip that acts on a tap: no card, nothing to open, the others as they were", () => {
+    const send = vi.fn();
+    render(<TripStrip label="Getting ready" items={[{ id: "send", label: "Send it to the people coming", onPress: send }, ...items()]} />);
+    const chips = screen.getAllByRole("button").filter((b) => b.dataset.testid?.startsWith("trip-strip-"));
+    expect(chips[0]).toBe(chip("send"));
+    expect(chip("send").textContent).toBe("Send it to the people coming");
+    expect(chip("send").hasAttribute("aria-expanded")).toBe(false);
+    expect(chip("send").hasAttribute("aria-controls")).toBe(false);
+    fireEvent.click(chip("who"));
+    fireEvent.click(chip("send"));
+    expect(send).toHaveBeenCalledTimes(1);
+    // The open card stays open: the action chip is no card of its own.
+    expect(chip("who").getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("card-who").closest("[hidden]")).toBeNull();
+  });
+
+  it("opens on the card a link names, and from there works as ever", () => {
+    render(<TripStrip label="Getting ready" items={items()} initialOpen="who" />);
+    expect(chip("who").getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("card-who").closest("[hidden]")).toBeNull();
+    expect(chip("ready").getAttribute("aria-expanded")).toBe("false");
+    expect(chip("book").getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(chip("who"));
+    expect(chip("who").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens nothing when the link names no chip on this page", () => {
+    render(<TripStrip label="Getting ready" items={items()} initialOpen="nope" />);
+    for (const id of ["who", "ready", "book"]) expect(chip(id).getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByTestId("card-ready")).toBeNull();
   });
 

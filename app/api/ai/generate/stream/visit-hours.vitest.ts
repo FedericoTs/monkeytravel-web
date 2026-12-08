@@ -46,7 +46,17 @@ vi.mock("@/lib/ai/known-places", () => ({ knownPlacesFor: async () => [], knownP
 
 // Thursday 28 January 2027: the gardens are open, and shut before five.
 let gardenAt = "16:00";
-const plan = () => ({
+// Wednesday 27 and Thursday 28 January 2027: the garden late on a day of meals only, and a morning sight the next day.
+let twoDays = false;
+const stopsOf = (rows: string[][]) =>
+  rows.map(([start_time, name, type]) => ({ name, type, start_time, duration_minutes: 90, description: "", location: "Tokyo" }));
+const plan = () => (twoDays ? {
+  destination: { name: "Tokyo", country: "Japan" },
+  days: [
+    { day_number: 1, date: "2027-01-27", theme: "Ginza", activities: stopsOf([["12:30", "Lunch at Afuri Harajuku", "restaurant"], ["16:00", "Imperial Palace East Gardens", "park"], ["18:00", "Dinner at Uobei Shibuya", "restaurant"]]) },
+    { day_number: 2, date: "2027-01-28", theme: "Harajuku", activities: stopsOf([["09:00", "Yoyogi Park", "park"], ["12:30", "Lunch at Ichiran Shibuya", "restaurant"], ["18:00", "Dinner at Gonpachi", "restaurant"]]) },
+  ],
+} : {
   destination: { name: "Tokyo", country: "Japan" },
   days: [
     {
@@ -90,14 +100,17 @@ const complete = async () => {
     new NextRequest("http://localhost/api/ai/generate/stream", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ destination: "Tokyo, Japan", startDate: "2027-01-28", endDate: "2027-01-28", vibes: ["cultural"] }),
+      body: JSON.stringify({ destination: "Tokyo, Japan", startDate: twoDays ? "2027-01-27" : "2027-01-28", endDate: "2027-01-28", vibes: ["cultural"] }),
     })
   );
   const events = (await res.text()).split("\n\n").filter(Boolean);
   expect(events[events.length - 1].startsWith("event: complete")).toBe(true);
   const done = JSON.parse(events[events.length - 1].split("\ndata: ")[1]);
-  return (done.itinerary.days[0].activities as Array<{ name: string; start_time: string }>).map((a) => `${a.start_time} ${a.name}`);
+  const days = done.itinerary.days as Array<{ activities: Array<{ name: string; start_time: string }> }>;
+  lastDays = days.map((d) => d.activities.map((a) => `${a.start_time} ${a.name}`));
+  return lastDays[0];
 };
+let lastDays: string[][] = [];
 const metadata = async () => {
   await vi.waitFor(() => expect(logged.find((row) => row.status === 200)).toBeTruthy());
   return logged.find((row) => row.status === 200)?.metadata ?? {};
@@ -106,6 +119,7 @@ const metadata = async () => {
 beforeEach(() => {
   logged.length = 0;
   gardenAt = "16:00";
+  twoDays = false;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -125,5 +139,17 @@ describe("a plan with a garden visit after its closing time", () => {
     gardenAt = "14:00";
     expect((await complete())[3]).toBe("14:00 Imperial Palace East Gardens");
     expect((await metadata()).visit_hours).toEqual({ checked: 1, outside: 0, moved: 0, shortened: 0 });
+  });
+});
+
+describe("a garden visit its day can't fit inside its hours", () => {
+  it("goes to the next day, after its morning sight and inside its hours, and the log says it changed days", async () => {
+    twoDays = true;
+    await complete();
+    const hours = (await metadata()).visit_hours as { moved_days?: number; left?: string[] };
+    expect(hours.moved_days).toBe(1);
+    expect(hours.left).toBeUndefined();
+    expect(lastDays[0].some((stop) => stop.includes("Imperial Palace East Gardens"))).toBe(false);
+    expect(lastDays[1]).toEqual(["09:00 Yoyogi Park", "10:50 Imperial Palace East Gardens", "12:40 Lunch at Ichiran Shibuya", "18:00 Dinner at Gonpachi"]);
   });
 });

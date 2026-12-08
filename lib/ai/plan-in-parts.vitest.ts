@@ -17,6 +17,8 @@ type Behaviour = {
   fail?: boolean;
   firstAttempt?: "throws" | "breaks" | "short";
   refusal?: string;
+  /** Where the part's stops are pinned. */
+  pin?: { lat: number; lng: number };
 };
 let behaviour: Record<number, Behaviour> = {};
 let attempts: Record<number, number> = {};
@@ -27,7 +29,7 @@ const itineraryFor = (part: Part, b: Behaviour, attempt: number, days = b.days ?
     day_number: b.numberFromOne ? i + 1 : part.from + i,
     date: "1999-01-01",
     theme: `Theme ${part.from + i}, attempt ${attempt}`,
-    activities: [{ name: `Place ${part.from + i}` }],
+    activities: [{ name: `Place ${part.from + i}`, ...(b.pin ? { coordinates: b.pin } : {}) }],
   })),
   trip_summary: { highlights: [`summary from part ${part.from}`] },
 });
@@ -48,16 +50,20 @@ vi.mock("@/lib/gemini", () => ({
   },
 }));
 vi.mock("@/lib/ai/itinerary-text", () => ({ parseStreamedItinerary: (text: string) => JSON.parse(text) }));
+// Where the cities table puts the destination, asked only when two parts can't tell which of them is turned.
+let destinationPoint: { lat: number; lng: number } | null = null;
+const cityPointsFor = vi.fn(async (cities: string[]) => cities.map(() => destinationPoint));
+vi.mock("@/lib/ai/city-points", () => ({ cityPointsFor }));
 
 const { writeInParts, PartsError } = await import("./plan-in-parts");
 
 const params = { destination: "Rome, Italy", startDate: "2027-05-01", endDate: "2027-05-10" } as TripCreationParams;
 const outline = Array.from({ length: 10 }, (_, i) => ({ day_number: i + 1, theme: "t", area: "a", places: [`p${i}`] }));
 
-async function collect(totalDays = 10) {
+async function collect(totalDays = 10, trip = params) {
   const days: Array<{ day_number: number; date: string }> = [];
   let done: Extract<PartsYield, { type: "done" }> | null = null;
-  for await (const out of writeInParts(params, totalDays, outline, {})) {
+  for await (const out of writeInParts(trip, totalDays, outline, {})) {
     if (out.type === "day") days.push(out.day as { day_number: number; date: string });
     else done = out;
   }
@@ -67,6 +73,8 @@ async function collect(totalDays = 10) {
 beforeEach(() => {
   behaviour = {};
   attempts = {};
+  destinationPoint = null;
+  cityPointsFor.mockClear();
 });
 
 describe("writeInParts", () => {
@@ -144,5 +152,61 @@ describe("writeInParts", () => {
   it("stops when a part comes back short twice", async () => {
     behaviour = { 8: { delayMs: 0, days: 1 } };
     await expect(collect()).rejects.toThrow(/days 8-10 came back with 1 days/);
+  });
+});
+
+// An 11-day trip to a village in Bahia came back with its last part's pins north of the equator and east of
+// Greenwich: three days on the Gulf of Aden, each dinner thousands of kilometres from its day.
+describe("a part written on the far side of the world", () => {
+  const ROME = { lat: 41.9, lng: 12.5 };
+  const MIRRORED = { lat: -41.9, lng: -12.5 };
+  const pinsOf = (done: Extract<PartsYield, { type: "done" }>) =>
+    done.itinerary.days.map((d) => (d.activities[0] as { coordinates?: { lat: number; lng: number } }).coordinates);
+
+  it("is turned back beside the other parts", async () => {
+    behaviour = { 1: { delayMs: 0, pin: ROME }, 5: { delayMs: 0, pin: ROME }, 8: { delayMs: 0, pin: MIRRORED } };
+    const { done } = await collect();
+    expect(pinsOf(done)).toEqual(Array.from({ length: 10 }, () => ROME));
+    expect(cityPointsFor).not.toHaveBeenCalled();
+  });
+
+  it("of two, is the one the destination's place isn't beside", async () => {
+    behaviour = { 1: { delayMs: 0, pin: ROME }, 4: { delayMs: 0, pin: MIRRORED } };
+    destinationPoint = { lat: 41.89, lng: 12.49 };
+    const { done } = await collect(6);
+    expect(pinsOf(done)).toEqual(Array.from({ length: 6 }, () => ROME));
+    // Asked whole, so it is looked for in the country it names.
+    expect(cityPointsFor).toHaveBeenCalledWith(["Rome, Italy"]);
+  });
+
+  it("of two on a route, is the one none of the route's cities is beside", async () => {
+    behaviour = { 1: { delayMs: 0, pin: ROME }, 4: { delayMs: 0, pin: MIRRORED } };
+    // The cities table's place for the route's first city is a namesake on another continent; its second is Rome.
+    cityPointsFor.mockImplementationOnce(async () => [{ lat: -34.6, lng: -58.4 }, { lat: 41.89, lng: 12.49 }]);
+    const route = { ...params, destination: "Naples & Rome", destinations: [{ city: "Naples", nights: 3 }, { city: "Rome", nights: 3 }] };
+    const { done } = await collect(6, route);
+    expect(pinsOf(done)).toEqual(Array.from({ length: 6 }, () => ROME));
+    expect(cityPointsFor).toHaveBeenCalledWith(["Naples", "Rome"]);
+  });
+
+  it("of two, stays when the destination's place isn't known: either could be the turned one", async () => {
+    behaviour = { 1: { delayMs: 0, pin: ROME }, 4: { delayMs: 0, pin: MIRRORED } };
+    const { done } = await collect(6);
+    expect(pinsOf(done)).toEqual([ROME, ROME, ROME, MIRRORED, MIRRORED, MIRRORED]);
+  });
+
+  it("of two, stays when the destination's place is a namesake beside neither", async () => {
+    behaviour = { 1: { delayMs: 0, pin: ROME }, 4: { delayMs: 0, pin: MIRRORED } };
+    // The biggest place of the name on another continent: Rome's mirror lands nearer it than Rome does.
+    destinationPoint = { lat: -34.6, lng: -58.4 };
+    const { done } = await collect(6);
+    expect(pinsOf(done)).toEqual([ROME, ROME, ROME, MIRRORED, MIRRORED, MIRRORED]);
+  });
+
+  it("leaves parts that agree, and asks the cities table nothing", async () => {
+    behaviour = { 1: { delayMs: 0, pin: ROME }, 4: { delayMs: 0, pin: { lat: 41.95, lng: 12.45 } } };
+    const { done } = await collect(6);
+    expect(pinsOf(done)).toEqual([ROME, ROME, ROME, { lat: 41.95, lng: 12.45 }, { lat: 41.95, lng: 12.45 }, { lat: 41.95, lng: 12.45 }]);
+    expect(cityPointsFor).not.toHaveBeenCalled();
   });
 });

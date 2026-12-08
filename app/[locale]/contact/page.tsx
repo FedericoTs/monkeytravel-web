@@ -31,7 +31,7 @@ export default async function ContactPage({ params }: PageProps) {
           back button as a way out. */}
       <Navbar />
       <main className="flex-1">
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-16">
+        <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 below-navbar pb-16">
           <div className="text-center mb-10">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)] mb-3">
               {t("hero.eyebrow")}

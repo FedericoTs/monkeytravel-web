@@ -74,6 +74,8 @@
     "inlineCtaButton": "Generar Mi Itinerario",
     "stickyCtaButton": "Planificar Gratis →",
     "planPlace": "Planifica este viaje para {month}",
+    "planPlaceAnyTime": "Planifica este viaje",
+    "planPlaceDates": "Planifica este viaje para el {dates}",
     "exploreDestinations": "Explora Estos Destinos",
     "moreFromRegion": "Más de {region}",
     "relatedTools": "Planifica Tu Viaje con AI",
@@ -87,7 +89,11 @@
       "aiItineraryGenerator": "Generador de Itinerarios AI",
       "packingList": "Generador de Lista de Equipaje",
       "visaChecker": "Verificador de Visa",
-      "multiCityTripPlanner": "Planificador de Viajes Multiciudad"
+      "multiCityTripPlanner": "Planificador de Viajes Multiciudad",
+      "forHosts": "Enlace gratis con un plan para tus huéspedes",
+      "honeymoonPlanner": "Planificador de luna de miel",
+      "japanTripPlanner": "Planificador de viaje a Japón",
+      "italyTripPlanner": "Ruta por Italia"
     },
     "destinationPicks": {
       "heading": "¿Listo para planificar? Empieza por uno de estos",
@@ -326,6 +332,10 @@
     "best-ai-trip-planners-2026-compared": {
       "title": "Mejor IA para organizar viajes 2026: 8 planificadores comparados",
       "description": "Probamos Mindtrip, Layla, Wonderplan, Gemini, ChatGPT e iPlan.ai en viajes reales. Cuáles te dan un día que puedes caminar de verdad y cuáles solo una lista."
+    },
+    "best-ai-trip-planners-2027-compared": {
+      "title": "Mejores planificadores de viajes con IA 2027: comparamos 11",
+      "description": "Comparamos 11 planificadores de viajes a finales de 2026: precios, límites gratis, reservas, grupos y cuáles detectan sitios cerrados y horarios erróneos."
     },
     "first-trip-to-vietnam-2026": {
       "title": "Primer Viaje a Vietnam: Guía Completa de 10 Días para 2026",
@@ -638,6 +648,46 @@
     "golden-week": {
       "title": "Golden Week 2027 en Japón, China y Corea: fechas y cuándo ir",
       "description": "Golden Week 2027: Japón del 29 de abril al 5 de mayo, China del 1 al 5, Corea 1–3 y 5 de mayo. Días punta del tren, reservas, precios y semanas tranquilas."
+    },
+    "where-to-see-tulips": {
+      "title": "Keukenhof 2027: fechas y campos de tulipanes en Holanda",
+      "description": "Keukenhof 2027: del 18 de marzo al 9 de mayo. Cuándo florecen los tulipanes, entradas desde 21 €, desfile el 17 de abril y festivales de Estambul a Ottawa."
+    },
+    "cherry-blossoms-beyond-japan": {
+      "title": "Cerezos en flor 2027: Valle del Jerte, Corea y Washington",
+      "description": "Cerezos en flor 2027 fuera de Japón: Jinhae y Seúl, Washington (festival del 20 de marzo al 11 de abril), el Valle del Jerte, Bonn, Vancouver y Taiwán."
+    },
+    "ai-trip-plans-closed-days-study": {
+      "title": "Planes de viaje con AI: 1 de cada 4 falla el día de cierre",
+      "description": "Datos de planes reales: el 26% de los primeros borradores de AI ponía un lugar en un día de cierre y el 28% tenía una visita fuera de horario."
+    },
+    "local-recommendations-for-guests": {
+      "title": "Recomendaciones para huéspedes de Airbnb, con un ejemplo",
+      "description": "Recomendaciones para huéspedes de Airbnb que de verdad se usan: cinco sitios cerca, enviados donde leen. Herramientas, precios y un ejemplo de guía."
+    },
+    "qr-codes-for-guests": {
+      "title": "Códigos QR para Airbnb: wifi, guía de la casa y qué hacer",
+      "description": "Qué códigos QR poner para tus huéspedes de Airbnb y cómo crearlos gratis: wifi, guía de la casa, qué hacer. Y los que dejan de funcionar, y las reseñas."
+    },
+    "roadtrippers-alternative": {
+      "title": "Alternativa a Roadtrippers 2027: apps para viajes en coche",
+      "description": "¿Roadtrippers es gratis? Un viaje guardado con 3 paradas; los de pago van de US$ 35,99 a 59,99 al año (3 dic. 2026). Alternativas gratis y sus contras."
+    },
+    "tripit-alternative": {
+      "title": "Alternativa a TripIt 2027: apps gratis para organizar viajes",
+      "description": "¿TripIt es gratis? Sí; Pro cuesta $49 al año (consultado el 5 dic. 2026). Alternativas gratis y de pago para reservas y alertas de vuelos, y sus contras."
+    },
+    "polarsteps-alternatives": {
+      "title": "Alternativa a Polarsteps (2027): apps para registrar viajes",
+      "description": "¿Polarsteps es gratis? Sí; Plus cuesta 29,99 € al año (5 dic. 2026). Apps para registrar, autoalojar, imprimir un libro o planificar, y sus contras."
+    },
+    "best-group-trip-planner-apps": {
+      "title": "Mejores apps para organizar viajes en grupo (2027): gratis",
+      "description": "Apps para viajes en grupo comparadas por tarea: fechas, qué hacer, un plan común, gastos. Cuáles son gratis y quién necesita cuenta o la app (5 dic. 2026)."
+    },
+    "tripsy-alternative": {
+      "title": "Alternativas a Tripsy 2027: Android, gratis y planificación",
+      "description": "¿Hay Tripsy para Android? No hay app; su versión web solo permite ver (consultado el 7 dic. 2026). Alternativas gratis en Android y la web, y sus contras."
     }
   }
 }

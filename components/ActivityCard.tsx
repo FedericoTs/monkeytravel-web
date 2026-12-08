@@ -3,6 +3,8 @@
 import { useState, memo } from "react";
 import { useTranslations } from "next-intl";
 import UnverifiedNote from "@/components/trip/UnverifiedNote";
+import PickedByNote from "@/components/trip/PickedByNote";
+import ClosingNote from "@/components/trip/ClosingNote";
 import { useActivityTypeLabel } from "@/lib/i18n/activity-type";
 import type { Activity } from "@/types";
 import ActivityDetailSheet from "./ui/ActivityDetailSheet";
@@ -184,6 +186,8 @@ function ActivityCard({
                   {activity.description}
                 </p>
                 <UnverifiedNote activity={activity} />
+                <PickedByNote activity={activity} />
+                <ClosingNote activity={activity} className="text-slate-500" />
 
                 {/* Location */}
                 <div className="flex items-start gap-2 mt-2 text-sm text-slate-500">
@@ -246,7 +250,7 @@ function ActivityCard({
               )}
               <button
                 onClick={handleMoreClick}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors ml-auto min-h-[36px]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors ml-auto min-h-[36px] pointer-coarse:min-h-[44px]"
               >
                 {expanded && !isMobile ? (
                   <>

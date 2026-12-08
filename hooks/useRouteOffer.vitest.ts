@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
@@ -109,6 +110,67 @@ describe("useRouteOffer", () => {
     hook.rerender(props({ place: "Thailand", days: 14 }, "2027-07-10", "es"));
     await settle();
     expect(asked.calls.map((c) => `${c.startDate} ${c.locale}`)).toEqual(["2027-01-10 en", "2027-07-10 en", "2027-07-10 es"]);
+  });
+
+  describe("when only the dates change", () => {
+    const CYPRUS: Route = [
+      { city: "Larnaca", nights: 3 },
+      { city: "Nicosia", nights: 3 },
+    ];
+    const DAY_LESS: Route = [
+      { city: "Larnaca", nights: 3 },
+      { city: "Nicosia", nights: 2 },
+    ];
+
+    it("keeps the place's route, fitted to the new length, while it's asked and when the answer is none", async () => {
+      asked.answer = CYPRUS;
+      const hook = offer({ place: "Cyprus", days: 6 });
+      await settle();
+      expect(hook.result.current).toEqual(CYPRUS);
+      asked.answer = [];
+      hook.rerender(props({ place: "Cyprus", days: 5 }));
+      expect(hook.result.current).toEqual(DAY_LESS);
+      await settle();
+      expect(asked.calls.map((c) => c.days)).toEqual([6, 5]);
+      expect(hook.result.current).toEqual(DAY_LESS);
+    });
+
+    it("takes the new length's own route when it has one", async () => {
+      const hook = offer({ place: "Thailand", days: 14 });
+      await settle();
+      const shorter: Route = [
+        { city: "Bangkok", nights: 4 },
+        { city: "Chiang Mai", nights: 6 },
+      ];
+      asked.answer = shorter;
+      hook.rerender(props({ place: "Thailand", days: 10 }));
+      await settle();
+      expect(hook.result.current).toEqual(shorter);
+    });
+
+    it("offers none when the new length can't give every base two days", async () => {
+      const hook = offer({ place: "Thailand", days: 14 });
+      await settle();
+      asked.answer = [];
+      hook.rerender(props({ place: "Thailand", days: 5 }));
+      await settle();
+      expect(hook.result.current).toBeNull();
+    });
+
+    it("doesn't carry a route to another place, month or language", async () => {
+      asked.answer = CYPRUS;
+      const hook = offer({ place: "Cyprus", days: 6 });
+      await settle();
+      asked.answer = [];
+      hook.rerender(props({ place: "Malta", days: 5 }));
+      expect(hook.result.current).toBeNull();
+      hook.rerender(props({ place: "Cyprus", days: 5 }, "2027-07-10"));
+      expect(hook.result.current).toBeNull();
+      hook.rerender(props({ place: "Cyprus", days: 5 }, "2027-01-10", "es"));
+      expect(hook.result.current).toBeNull();
+      await settle();
+      expect(hook.result.current).toBeNull();
+    });
   });
 
   it("drops an answer that comes back after the place changed", async () => {

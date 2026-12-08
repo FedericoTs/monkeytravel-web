@@ -4,7 +4,7 @@ slug: "2027-travel-calendar"
 description: "Dónde viajar cada mes de 2027, con las fechas que marcan el año: el eclipse total de sol del 2 de agosto, el Año Santo Compostelano, el Mundial femenino en Brasil, los Mundiales de rugby y de críquet, y los puentes y festivos de 2027 en Reino Unido, Estados Unidos, España, Italia y Brasil."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["estacional", "guía mensual de viajes", "planificación de viajes"]
 image: "/images/blog/2027-travel-calendar.jpg"
@@ -30,7 +30,7 @@ Cuando una fecha de 2027 no se había anunciado a 5 de octubre de 2026, lo decim
 | Enero | La costa de Andamán de Tailandia, la Patagonia, las islas Canarias | 5–6 ene Reyes; 19 ene Timkat; 22–24 ene inauguración de Liepāja 2027; 23 ene empieza el Carnaval de Venecia |
 | Febrero | Río y Salvador, el Serengueti, Andalucía | 6 feb Año Nuevo Chino, inauguración de Évora 2027; 9 feb martes de Carnaval; 15–17 feb Fasnacht de Basilea; 20 feb Festival de los Faroles |
 | Marzo | Japón, Rajastán, Jordania | 19 mar abre la GREEN×EXPO; 21–27 mar Semana Santa; 22 mar Holi; 26 mar Beethoven 200; 28 mar Domingo de Pascua |
-| Abril | Países Bajos, Sevilla, Tailandia | 13–15 abr Songkran; 13–18 abr Feria (prevista); 27 abr Día del Rey; 29 abr empieza la Golden Week |
+| Abril | Países Bajos, Sevilla, Tailandia | 13–15 abr Songkran; 13–18 abr Feria; 27 abr Día del Rey; 29 abr empieza la Golden Week |
 | Mayo | Grecia, Japón, Perú | 2 may Pascua ortodoxa; 12 may arranca la Primavera de Praga; 15 may Aoi Matsuri; 18–22 may Chelsea Flower Show |
 | Junio | Estocolmo, Lisboa y Oporto, Cusco | 12 jun Santo António; 23–27 jun Glastonbury; 24 jun Inti Raymi, partido inaugural del Mundial femenino; 25 jun víspera de Midsommar |
 | Julio | El Masái Mara, Pamplona y la costa vasca, Kioto | 2 jul el Tour de Francia sale de Edimburgo; 6–14 jul San Fermín; 25 jul Santiago Apóstol, final del Mundial femenino |
@@ -168,21 +168,21 @@ El Domingo de Pascua cae el 28 de marzo, así que la Semana Santa y el Holi coin
 
 Con la Semana Santa en marzo, abril empieza en temporada media; la presión se concentra a mitad de mes y en una última semana que acumula la Semana Santa griega, el Día del Rey y la Golden Week.
 
-**Países Bajos.** Keukenhof abre del 18 de marzo al 9 de mayo, los campos de bulbos suelen estar en su mejor momento desde mediados de abril, y las carrozas de flores del Bloemencorso van de Noordwijk a Haarlem el sábado 17 de abril, con máximas de unos 13 °C.
+**Países Bajos.** Keukenhof abre del 18 de marzo al 9 de mayo, los campos de bulbos suelen estar en su mejor momento desde mediados de abril, y las carrozas de flores del Bloemencorso van de Noordwijk a Haarlem el sábado 17 de abril, con máximas de unos 14 °C.
 **La contrapartida:** el Día del Rey, el martes 27 de abril, llena Ámsterdam, y los días de más afluencia de Keukenhof se agotan.
 
 **Sevilla.** El miércoles 14 de abril, el miércoles de Feria, es una de las dos fiestas locales de Sevilla en 2027, publicadas por la Junta de Andalucía en el BOJA del 29 de octubre de 2026. Con el formato de lunes a domingo que Sevilla recuperó en 2025, eso sitúa la Feria de Abril del 13 al 18 de abril, con el alumbrado en la noche del lunes 12 de abril, cuando las luces se encienden a medianoche (compruébalo antes de reservar), y tardes de unos 23 °C.
 **La contrapartida:** la mayoría de las casetas son privadas, y los precios de la semana de Feria están muy por encima de los de un abril normal.
 
-**Tailandia.** Songkran convierte el país en una batalla de agua del martes 13 al jueves 15 de abril, del foso de Chiang Mai a Silom Road en Bangkok, mientras las islas del golfo viven su tramo más seco.
+**Tailandia.** [Songkran](/blog/songkran-thailand) convierte el país en una batalla de agua del martes 13 al jueves 15 de abril, del foso de Chiang Mai a Silom Road en Bangkok, mientras las islas del golfo viven su tramo más seco.
 **La contrapartida:** es el mes más caluroso, con máximas cercanas a 35 °C en Bangkok, y los autobuses y trenes se llenan con los tailandeses que vuelven a casa.
 
 **Fechas clave de 2027:**
 - 13–15 de abril: Songkran, con fiestas de Año Nuevo en los países vecinos.
-- 13–18 de abril: Feria de Sevilla (prevista), tras el alumbrado en la noche del lunes 12 de abril. Sábado 17 de abril: desfile del Bloemencorso.
+- 13–18 de abril: Feria de Sevilla, tras el alumbrado en la noche del lunes 12 de abril. Sábado 17 de abril: desfile del Bloemencorso.
 - 22–25 de abril y 29 de abril–2 de mayo: New Orleans Jazz Fest.
 - 26 de abril–1 de mayo: Semana Santa griega. Martes 27 de abril: Día del Rey.
-- Jueves 29 de abril: empieza la Golden Week en Japón (hasta el 5 de mayo).
+- Jueves 29 de abril: empieza la [Golden Week](/blog/golden-week) en Japón (hasta el 5 de mayo).
 
 **Evita en abril:** Kenia y Tanzania en las lluvias largas, las llanuras del norte de la India cerca de 40 °C a final de mes, y Japón desde el 29 de abril si no reservaste hace mucho.
 
@@ -378,7 +378,7 @@ El día de Navidad cae en sábado, así que los festivos trasladados caen el vie
 
 ## Puentes y festivos de 2027
 
-Los festivos nacionales mueven los precios, porque los viajes dentro de cada país se disparan en los puentes. Estos son los festivos de 2027 en cinco países, con los días puente que los alargan.
+Los festivos nacionales mueven los precios, porque los viajes dentro de cada país se disparan en los puentes. Estos son los festivos de 2027 en cinco países, con los días puente que los alargan. Si vives en México, Argentina, Colombia o el Perú, mira los [puentes de 2027 en México](/puentes-2027-mexico), los [feriados de 2027 en Argentina](/feriados-2027-argentina), los [festivos de 2027 en Colombia](/festivos-2027-colombia) y los [feriados de 2027 en el Perú](/feriados-2027-peru).
 
 ### Reino Unido
 
@@ -441,7 +441,7 @@ El BOE publicó la lista oficial de 2027 el 13 de octubre de 2026. Ocho festivos
 
 Seis comunidades trasladan la Asunción del domingo 15 al lunes 16 de agosto, Extremadura la sustituye por el lunes 11 de octubre, y Cataluña y la Comunitat Valenciana celebran el Lunes de Pascua en lugar del Jueves Santo. Cada comunidad añade además sus propios festivos, como el 23 de abril en Aragón y en Castilla y León o el 11 de septiembre en Cataluña.
 
-**Mejores puentes:** diciembre es el mejor en todo el país. Un día de vacaciones (el martes 7) da cinco días libres, del 4 al 8 de diciembre, y tres (7, 9 y 10 de diciembre) dan nueve, del 4 al 12 de diciembre. En Galicia, Madrid, Murcia y Navarra, tres días de vacaciones (del 22 al 24 de marzo) unen San José (viernes 19 de marzo) con la Semana Santa y dan diez días libres, del 19 al 28 de marzo, u once en Navarra, hasta el 29; la Comunitat Valenciana necesita cuatro (del 22 al 25 de marzo) para los mismos once. La Semana Santa deja cinco días, del 25 al 29 de marzo, en Baleares, Navarra, el País Vasco y La Rioja, que mantienen el Jueves Santo y el Lunes de Pascua. El viernes 19 de marzo y el lunes 16 de agosto dejan fines de semana de tres días donde son festivos. Pidiendo el lunes 11 de octubre se hace un puente de cuatro días (en Extremadura ya es festivo), y Todos los Santos deja uno de tres.
+**Mejores puentes:** diciembre es el mejor en todo el país. Un día de vacaciones (el martes 7) da cinco días libres, del 4 al 8 de diciembre, y tres (7, 9 y 10 de diciembre) dan nueve, del 4 al 12 de diciembre. En Galicia, Madrid, Murcia y Navarra, tres días de vacaciones (del 22 al 24 de marzo) unen San José (viernes 19 de marzo) con la Semana Santa y dan diez días libres, del 19 al 28 de marzo, u once en Navarra, hasta el 29; la Comunitat Valenciana necesita cuatro (del 22 al 25 de marzo) para los mismos once. La Semana Santa deja cinco días, del 25 al 29 de marzo, en Baleares, Navarra, el País Vasco y La Rioja, que mantienen el Jueves Santo y el Lunes de Pascua. El viernes 19 de marzo y el lunes 16 de agosto dejan fines de semana de tres días donde son festivos. Pidiendo el lunes 11 de octubre se hace un puente de cuatro días (en Extremadura ya es festivo), y Todos los Santos deja uno de tres. Para ver todos los puentes de tu comunidad y los días que conviene pedir, mira los [puentes de 2027](/puentes-2027).
 
 ### Italia
 

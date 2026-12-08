@@ -34,6 +34,20 @@ const COVERAGE: Record<string, string[]> = {
     "components/marketing",
     "messages/en/landing.json",
   ],
+  LASTMOD_LONG_WEEKENDS: [
+    "app/[locale]/ponti-2027",
+    "app/[locale]/puentes-2027",
+    "app/[locale]/puentes-2027-mexico",
+    "app/[locale]/feriados-2027-argentina",
+    "app/[locale]/festivos-2027-colombia",
+    "app/[locale]/feriados-2027-peru",
+    "app/[locale]/pontes-2027",
+    "app/[locale]/feriados-prolongados-2027",
+    "app/[locale]/long-weekends-2027",
+    "app/[locale]/bank-holidays-2027",
+    "components/long-weekends",
+    "lib/long-weekends",
+  ],
   LASTMOD_LANDING: [
     "app/[locale]/free-ai-trip-planner",
     "app/[locale]/backpacker",
@@ -44,6 +58,9 @@ const COVERAGE: Record<string, string[]> = {
     "app/[locale]/weekend-trip-planner",
     "app/[locale]/multi-city-trip-planner",
     "app/[locale]/ai-itinerary-generator",
+    "app/[locale]/honeymoon-planner",
+    "app/[locale]/japan-trip-planner",
+    "app/[locale]/italy-trip-planner",
     "components/landing",
     // The pages' copy, as messages/en/landing.json is the homepage's.
     "messages/en/freeTripPlanner.json",
@@ -55,6 +72,9 @@ const COVERAGE: Record<string, string[]> = {
     "messages/en/weekendTripPlanner.json",
     "messages/en/multiCityTripPlanner.json",
     "messages/en/aiItineraryGenerator.json",
+    "messages/en/honeymoonPlanner.json",
+    "messages/en/japanTripPlanner.json",
+    "messages/en/italyTripPlanner.json",
   ],
   LASTMOD_TOOLS: ["app/[locale]/tools", "app/[locale]/where-should-i-go", "messages/en/match.json"],
   LASTMOD_EXPLORE: ["app/[locale]/(app)/explore"],
@@ -64,6 +84,7 @@ const COVERAGE: Record<string, string[]> = {
     "messages/en/destinations.json",
   ],
   LASTMOD_LEGAL: ["app/[locale]/privacy", "app/[locale]/terms"],
+  LASTMOD_HOSTS: ["app/[locale]/for-hosts", "components/hosts", "messages/en/hosts.json"],
 };
 
 function gitAvailable(): boolean {

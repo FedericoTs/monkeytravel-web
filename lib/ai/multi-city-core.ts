@@ -10,29 +10,52 @@
  * without pulling in lib/gemini (which needs runtime env). The orchestrator that
  * actually calls Gemini lives in lib/ai/multi-city.ts.
  */
-import type { GeneratedItinerary, ItineraryDay } from "@/types";
+import type { Activity, GeneratedItinerary, ItineraryDay } from "@/types";
 import { arrivalDay, buildTransferActivity, buildWayBack, dayWithWayBack, type KnownHop } from "./transfer-legs";
-import { plannedMinutes, withStopAt } from "@/lib/trip/day-room";
-import { flightLink, hotelLinks } from "./booking-links";
+import { isDaytimeSight, keepsToTheDay, plannedMinutes, withStopAt } from "@/lib/trip/day-room";
+import { flightLink, hotelLinks, rideLinks, tourLinks } from "./booking-links";
 import { addIsoDays } from "@/lib/dates/iso-date";
 import { haversineKm } from "@/lib/map/geo";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
+import { isMealStop } from "@/lib/trip/pace";
+import { isSameDestination } from "@/lib/trips/sameDestination";
 
 /**
- * A city's days with each sight its arrival day couldn't hold put into another of its days at the sight's own time,
- * the one with the least planned first; one no day has room for is left out.
+ * A city's days with each sight its arrival day couldn't hold put into another of its days at the sight's own time:
+ * the one with the least planned that keeps its sights in the daytime and its meals near their hours. When none
+ * does, the least planned day that can take it does, and the sights it would push past the late afternoon make way
+ * (a museum at eight in the evening is shut): each goes into another day the same way, or is left out. One no day
+ * has room for is left out.
  */
 function withCarried(days: ItineraryDay[], left: ItineraryDay["activities"]): ItineraryDay[] {
   let out = days;
-  for (const stop of left ?? []) {
-    const options = out
+  const others = (except?: number) =>
+    out
       .map((day, d) => ({ day, d }))
       .slice(1)
+      .filter(({ d }) => d !== except)
       .sort((a, b) => plannedMinutes(a.day) - plannedMinutes(b.day) || a.d - b.d);
-    for (const { day, d } of options) {
-      const room = withStopAt(day, stop);
+  const keptIn = (stop: Activity, except?: number): boolean => {
+    for (const { day, d } of others(except)) {
+      const room = withStopAt(day, stop, { keepShape: true });
       if (!room) continue;
       out = out.map((x, k) => (k === d ? room : x));
+      return true;
+    }
+    return false;
+  };
+  for (const stop of left ?? []) {
+    if (keptIn(stop)) continue;
+    for (const { day, d } of others()) {
+      const pushed = withStopAt(day, stop);
+      if (!pushed) continue;
+      const moved = new Map((pushed.activities ?? []).map((a) => [a.name, a]));
+      const makeWay = (day.activities ?? []).filter((a) => isDaytimeSight(a) && !keepsToTheDay(moved.get(a.name) ?? a));
+      if (makeWay.length === 0) continue;
+      const room = withStopAt({ ...day, activities: (day.activities ?? []).filter((a) => !makeWay.includes(a)) }, stop, { keepShape: true });
+      if (!room) continue;
+      out = out.map((x, k) => (k === d ? room : x));
+      for (const sight of makeWay) keptIn(sight, d);
       break;
     }
   }
@@ -242,6 +265,35 @@ export function mustDosOfOtherCities(mustDos: string[], results: GeneratedItiner
   });
 }
 
+/** Not sights: going back to a restaurant, a ride, the place they stay. */
+const NOT_SIGHTS = new Set(["transport", "accommodation"]);
+
+/**
+ * The stays of a city the route comes back to that repeat a sight of an earlier stay there, each with every sight
+ * the earlier stays hold, for that stay to be asked again without them: the stays of a city are planned at the same
+ * time, so both can come back with the same sights. Two names are one sight when the words that tell it apart, the
+ * city's name aside, are the same either way round. Meals, rides and stays aren't counted. Pure.
+ */
+export function returnStayRepeats(legs: CityLeg[], results: GeneratedItinerary[]): Array<{ index: number; earlier: string[] }> {
+  const sightsOf = (r: GeneratedItinerary | undefined): string[] =>
+    (r?.days ?? [])
+      .flatMap((d) => d.activities ?? [])
+      .filter((a) => a.name?.trim() && !NOT_SIGHTS.has(String(a.type)) && !isMealStop(a))
+      .map((a) => a.name.trim());
+  const out: Array<{ index: number; earlier: string[] }> = [];
+  legs.forEach((leg, i) => {
+    const before = legs.slice(0, i).flatMap((l, j) => (isSameDestination(l.city, leg.city) ? [j] : []));
+    if (before.length === 0) return;
+    const cityWords = new Set(distinctWords(leg.city));
+    const key = (name: string) => distinctWords(name).filter((w) => !cityWords.has(w));
+    const same = (a: string[], b: string[]) => a.length > 0 && a.every((w) => b.includes(w)) && b.every((w) => a.includes(w));
+    const earlier = dedupeStrings(before.flatMap((j) => sightsOf(results[j])));
+    const keys = earlier.map(key);
+    if (sightsOf(results[i]).some((name) => keys.some((k) => same(key(name), k)))) out.push({ index: i, earlier });
+  });
+  return out;
+}
+
 /**
  * Stitch independently-generated single-city itineraries into ONE multi-city
  * itinerary:
@@ -302,8 +354,8 @@ export function mergeCityItineraries(
     // P4 transport spine v1: an estimated inter-city transfer leg on each
     // leg-boundary morning ("otherwise it's just a list of activities"). See
     // lib/ai/transfer-legs.ts. The day's own plan makes room for it
-    // (arrivalDay), and a sight no gap after arriving holds goes to another
-    // day of the same city that has room (withStopAt) rather than out.
+    // (arrivalDay), and a sight no gap after arriving holds in the daytime goes
+    // to another day of the same city that has room (withStopAt) rather than out.
     if (insertTransfers && i > 0 && own.length > 0) {
       const transfer = buildTransferActivity({
         fromCity: legs[i - 1].city.trim(),
@@ -315,7 +367,8 @@ export function mergeCityItineraries(
         known: opts?.hops?.[i - 1],
       });
       if (transfer.estimated_cost?.currency === currency) transfersCost += transfer.estimated_cost.amount;
-      const arrival = arrivalDay(transfer, own[0].activities ?? []);
+      // The city's lunch is the meal on arriving, ahead of the sights the ride pushes on (lib/ai/transfer-legs.ts).
+      const arrival = arrivalDay(transfer, own[0].activities ?? [], { daytime: true, lunchOnArriving: true });
       own[0] = { ...own[0], activities: arrival.activities };
       own = withCarried(own, arrival.left);
     }
@@ -366,10 +419,13 @@ export function mergeCityItineraries(
       ),
     },
     // One way into the first city; a stay per city, to the morning the next
-    // one starts (the last one to the trip's last day).
+    // one starts (the last one to the trip's last day); tours in each city for
+    // the same days; and the way from each city to the next.
     booking_links: {
       flights: stays.length ? [flightLink(stays[0].city, stays[0].first)] : [],
       hotels: stays.flatMap((s, k) => hotelLinks(s.city, s.first, stays[k + 1]?.first ?? s.last, s.city)),
+      tours: stays.flatMap((s, k) => tourLinks(s.city, s.first, stays[k + 1]?.first ?? s.last, s.city)),
+      rides: stays.slice(1).flatMap((s, k) => rideLinks(stays[k].city, s.city)),
     },
   };
 }

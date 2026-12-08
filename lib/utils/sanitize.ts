@@ -192,7 +192,16 @@ export function sanitizeItinerary<T extends object>(itinerary: T): T {
   if (input.booking_links && typeof input.booking_links === "object") {
     const links = input.booking_links as Record<string, unknown>;
     const flightsArr = Array.isArray(links.flights) ? links.flights : [];
-    const hotelsArr = Array.isArray(links.hotels) ? links.hotels : [];
+    // A stay, a tour search and a route's ride each keep what they name: the city, or the pair of cities.
+    const named = (list: unknown[]) =>
+      list.map((link) => {
+        const l = link as Record<string, unknown>;
+        return {
+          provider: sanitizeText(l.provider as string),
+          url: sanitizeUrl(l.url as string),
+          ...(typeof l.city === "string" && l.city ? { city: sanitizeText(l.city) } : {}),
+        };
+      });
 
     sanitized.booking_links = {
       flights: flightsArr.map((link) => {
@@ -202,14 +211,10 @@ export function sanitizeItinerary<T extends object>(itinerary: T): T {
           url: sanitizeUrl(l.url as string),
         };
       }),
-      hotels: hotelsArr.map((link) => {
-        const l = link as Record<string, unknown>;
-        return {
-          provider: sanitizeText(l.provider as string),
-          url: sanitizeUrl(l.url as string),
-          ...(typeof l.city === "string" && l.city ? { city: sanitizeText(l.city) } : {}),
-        };
-      }),
+      hotels: named(Array.isArray(links.hotels) ? links.hotels : []),
+      // Only on a plan that has them: one made before they were offered stays as it was.
+      ...(Array.isArray(links.tours) ? { tours: named(links.tours) } : {}),
+      ...(Array.isArray(links.rides) ? { rides: named(links.rides) } : {}),
     };
   }
 

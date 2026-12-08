@@ -6,6 +6,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { SENTRY_DATA_COLLECTION } from "@/lib/observability/sentry-data-collection";
+import { scrubSentryEvent } from "@/lib/observability/sentry-scrub";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -44,4 +45,13 @@ Sentry.init({
 
   // Attach release version
   release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
+
+  // A shared trip's, an invite's or a day link's address, with its key
+  // replaced (lib/observability/sentry-scrub.ts).
+  beforeSend(event) {
+    return scrubSentryEvent(event);
+  },
+  beforeSendTransaction(event) {
+    return scrubSentryEvent(event);
+  },
 });

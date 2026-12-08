@@ -19,6 +19,10 @@ const signInWithOAuth = vi.fn();
 const push = vi.fn();
 const assign = vi.fn();
 const ui = vi.hoisted(() => ({ locale: "en" }));
+vi.mock("@/lib/referral/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/referral/client")>()),
+  attachStoredReferral: vi.fn(),
+}));
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
@@ -145,6 +149,9 @@ describe("what the field accepts", () => {
     const input = screen.getByLabelText("magicLink.codePrompt") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "Or enter this code: 123456" } });
     expect(input.value).toBe("123456");
+    // A length limit on the field makes a browser cut the paste at six characters ("Or ent") before the digits are
+    // picked out, and a change event set by a test never shows it: the field must carry none.
+    expect(input.hasAttribute("maxlength")).toBe(false);
   });
 
   it("will not submit a half-typed code", async () => {
@@ -338,6 +345,15 @@ describe("what sits above the sign-in buttons", () => {
       <AuthPromptModal isOpen onClose={() => {}} destination="Kutaisi" reason="generation_limit" location="wizard_generation_limit" />
     );
     expect(screen.getByText("benefits.aiPowered")).toBeTruthy();
+  });
+});
+
+/** The box keeping a plan: the sentence naming the two ways in, under the header's icon. */
+describe("the box someone keeping a plan sees", () => {
+  it("says the sentence naming both ways in, under the header's icon", () => {
+    render(<AuthPromptModal isOpen onClose={() => {}} destination="Lisboa" />);
+    expect(screen.getByText("subtitle")).toBeTruthy();
+    expect(screen.getByTestId("auth-header-icon")).toBeTruthy();
   });
 });
 
@@ -584,5 +600,18 @@ describe("what the box tells the funnel", () => {
     await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledTimes(1));
     const pressed = vi.mocked(trackWizardEvent).mock.calls.filter(([step]) => step === "auth_google_pressed");
     expect(pressed).toEqual([["auth_google_pressed", { destination: "Lisbon, Portugal" }]]);
+  });
+});
+
+/**
+ * Google is offered once, by the box's own button. The box loads no Google prompt of its own: one would put a second
+ * "Continue" for the same sign-in on screen and, on a phone, slide over the bottom of the box.
+ */
+describe("Google is offered once, by the box's own button", () => {
+  it("loads no Google prompt when the box opens", async () => {
+    render(<AuthPromptModal isOpen onClose={() => {}} destination="Lisbon" redirectPath="/trips/new" />);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('script[src*="accounts.google.com/gsi"]')).toBeNull();
+    expect(screen.getAllByRole("button", { name: "googleButton" })).toHaveLength(1);
   });
 });

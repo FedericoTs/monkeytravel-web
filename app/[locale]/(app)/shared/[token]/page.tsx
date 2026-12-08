@@ -6,8 +6,8 @@ import { createClient, signedInUserId } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { logSharedTripVisit } from "@/lib/analytics/funnel-events";
-import { classifySharedVisit } from "@/lib/analytics/share-visit-classifier";
+import { logSharedTripVisit, madeThisShareLink } from "@/lib/analytics/funnel-events";
+import { classifySharedVisit, sharedBySomeone } from "@/lib/analytics/share-visit-classifier";
 import { captureServerEvent } from "@/lib/posthog/server";
 import { formatDateRange } from "@/lib/datetime";
 import type { ItineraryDay, TripMeta } from "@/types";
@@ -18,6 +18,7 @@ import { computeTripDayState } from "@/lib/trip/live";
 import TripEngagementSection from "@/components/explore/TripEngagementSection";
 import { getTripDestination } from "@/lib/trips/destination";
 import { refreshTripItinerary } from "@/lib/places/refreshItineraryPhotos";
+import { withCurrentClosingNotes } from "@/lib/ai/known-closings";
 import {
   generateTripSchema,
   generateBreadcrumbSchema,
@@ -25,6 +26,8 @@ import {
 } from "@/lib/seo/structured-data";
 import { publicTripAlternates } from "@/lib/seo/public-trip";
 import { logReadError } from "@/lib/supabase/log-read-error";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import { flightAirports } from "@/lib/booking/airports";
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -175,8 +178,8 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
   // Record a recipient visit, the share loop's first measured hop
   // (funnel_events.share_link_visited + the PostHog crew_link_visited twin
   // below). One verdict feeds both sinks so they stay comparable; it skips
-  // crawlers, prefetches, non-document renders, the ownerless demo trips and
-  // owners. NOT fired in generateMetadata, which runs on the same request and
+  // crawlers, prefetches, non-document renders, the demo trips and owners.
+  // NOT fired in generateMetadata, which runs on the same request and
   // would double-count. Fire-and-forget; never blocks the render.
   const visitHeaders = await headers();
   const visitVerdict = classifySharedVisit({
@@ -185,13 +188,19 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
     purpose: visitHeaders.get("purpose"),
     secPurpose: visitHeaders.get("sec-purpose"),
     isOwner,
-    tripHasOwner: !!trip.user_id,
+    tripWasShared: sharedBySomeone(trip),
   });
+  // A trip a signed-out planner shared has no owner to tell from its
+  // recipients: the browser that made the link is not one of them.
+  const isVisit: Promise<boolean> =
+    visitVerdict !== "counted"
+      ? Promise.resolve(false)
+      : trip.user_id
+        ? Promise.resolve(true)
+        : madeThisShareLink(trip.id as string).then((own) => !own);
   // In waitUntil, not floating: the function can be frozen once the page is
   // sent, and an unfinished write with it.
-  if (visitVerdict === "counted") {
-    waitUntil(logSharedTripVisit(trip.id as string, { crewAsk, day: sentDay }));
-  }
+  waitUntil(isVisit.then((visit) => (visit ? logSharedTripVisit(trip.id as string, { crewAsk, day: sentDay }) : undefined)));
 
   // PostHog twin of the funnel event above, gated by the same verdict.
   // Distinct id: the signed-in user id, else the mt_anon_voter cookie (ties
@@ -208,7 +217,7 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
   //
   // Not awaited, in waitUntil like logSharedTripVisit; never blocks or breaks render.
   waitUntil((async () => {
-    if (visitVerdict !== "counted") return;
+    if (!(await isVisit)) return;
     try {
       const cookieStore = await cookies();
       const anonVoterId = cookieStore.get("mt_anon_voter")?.value;
@@ -272,14 +281,18 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
       <SharedTripView
         viewSource="shared"
         isOwner={isOwner}
+        tabBar={viewerUserId !== null}
         editorHref={isMember ? `/trips/${trip.id}` : undefined}
         liveState={computeTripDayState({
           startDate: trip.start_date,
           endDate: trip.end_date,
           timeZone: tripMeta.timezone ?? null,
         })}
-        trip={sharedViewTrip(trip, itinerary)}
+        // The closures its dates meet, from the list as it is now, not as it was when the trip was saved.
+        trip={sharedViewTrip(trip, withCurrentClosingNotes(itinerary, getTripDestination(trip)))}
         shareToken={token}
+        // The airports near the cities its flights go to and home from, found here: the list stays on the server.
+        airports={BOOKING_CARDS_ON.shared ? flightAirports(itinerary, destination) : undefined}
         dateRange={formatDateRange(trip.start_date, trip.end_date, locale)}
         // The hero makes no Places calls here, so the persisted cover image is
         // its only photo; without it viewers get the gradient fallback.

@@ -13,13 +13,17 @@ import type { AssistTurn } from "./edit-prompt";
 import type { DayEdit } from "./edit-validation";
 import type { AssistantAllowance } from "./allowance";
 import { assistTrip, type Corrected } from "./engine";
+import type { MealRepeats } from "./change-repeats";
 import { lengthUnchangedNote, ownerAddsDaysReply, waitingKeptNote } from "@/lib/ai/assistant/honesty";
 import type { DisplayCurrency } from "@/lib/ai/assistant/plan-costs";
 import { addDaysISO, computeExtendedEndDate } from "@/lib/ai/assistant/structural";
+import { nameTokens } from "@/lib/ai/assistant/saved-activities";
+import { samePlace } from "@/lib/ai/repeated-sights";
 import { validateAndFixCoordinates } from "@/lib/trip/coordinate-fallback";
 import { applyAssistantEdits } from "@/lib/trips/day-edit-merge";
 import { generateActivityId } from "@/lib/utils/activity-id";
 import type { Activity, ItineraryDay, StructuredAssistantResponse } from "@/types";
+import type { TripFacts } from "./trip-facts";
 
 /** The currency the page shows prices in, when the request names a sane one. */
 export function readDisplayCurrency(raw: unknown): DisplayCurrency | undefined {
@@ -108,14 +112,19 @@ export function mergeTripEdits(days: ItineraryDay[], edits: DayEdit[]): Itinerar
 const DAY_LABEL: Record<string, string> = { en: "Day", es: "Día", it: "Giorno", pt: "Dia" };
 const LEAVES_OUT: Record<string, string> = { en: "Leaves out", es: "Deja fuera", it: "Lascia fuori", pt: "Deixa de fora" };
 
-/** Saved activities of the revised days that none of them holds any more. */
+/**
+ * Saved activities of the revised days that none of them holds any more, by id or by name: a place moved to a new
+ * day gets that day's new id, and the model may write it a little differently ("Grafton Street shopping").
+ */
 function leftOut(days: ItineraryDay[], revisedDays: ItineraryDay[]): string[] {
-  const kept = new Set(revisedDays.flatMap((d) => d.activities.map((a) => a.id)));
+  const held = revisedDays.flatMap((d) => d.activities);
+  const kept = new Set(held.map((a) => a.id));
+  const names = held.map((a) => nameTokens(typeof a.name === "string" ? a.name : ""));
   const revised = new Set(revisedDays.map((d) => d.day_number));
   return days
     .filter((d) => revised.has(d.day_number))
     .flatMap((d) => d.activities ?? [])
-    .filter((a) => a?.id && !kept.has(a.id))
+    .filter((a) => a?.id && !kept.has(a.id) && !names.some((name) => samePlace(nameTokens(a.name ?? ""), name)))
     .map((a) => a.name);
 }
 
@@ -183,6 +192,8 @@ export interface TripEditProposal {
   meta: { model: string; costUsd: number; generationTimeMs: number };
   /** The rule the engine's first answer broke, and which answer stood (engine.ts). */
   corrected?: Corrected;
+  /** Restaurants the change put on two days, and how many got another (change-repeats.ts). */
+  mealRepeats?: MealRepeats;
 }
 
 /** Ask the engine. */
@@ -207,6 +218,8 @@ export async function proposeTripEdits(input: {
   waiting?: WaitingChange;
   /** The traveller's own assistant messages, for questions about the assistant itself. */
   allowance?: AssistantAllowance;
+  /** Who the trip is for, from its trip_meta: every edit fits it. */
+  facts?: TripFacts;
 }): Promise<TripEditProposal | null> {
   const { canAddDays, waiting, ...ask } = input;
   const current = input.days.length;
@@ -274,6 +287,7 @@ export async function proposeTripEdits(input: {
     ...(waitingKept ? { waitingKept: true as const } : {}),
     ...(result.currency ? { currency: result.currency } : {}),
     ...(result.corrected ? { corrected: result.corrected } : {}),
+    ...(result.mealRepeats ? { mealRepeats: result.mealRepeats } : {}),
     meta: result.meta,
   };
 }

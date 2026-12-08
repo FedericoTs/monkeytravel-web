@@ -3,8 +3,7 @@
  * is the hero, with a countdown, and what sits under it changes with the distance
  * to departure (DESIGN.md, "The signed-in home").
  *
- * 90% of accounts see it. The other 10% are a holdout and a way to compare, not
- * an A/B test: volumes are too low for one. WAITING_ROOM=off turns it off.
+ * Every account with a trip coming sees it. WAITING_ROOM=off turns it off.
  */
 import { tripDateOnly } from "@/lib/trip/live";
 import { stillPencilled } from "@/lib/trips/pencilled-dates";
@@ -33,16 +32,6 @@ export function homeTrip<T extends HomeTripFields>(trips: readonly T[], today: s
     soonest(dated.filter((t) => tripDateOnly(t.start_date) <= today && tripDateOnly(t.end_date) >= today)) ??
     soonest(dated.filter((t) => tripDateOnly(t.start_date) > today))
   );
-}
-
-/** Which side of the holdout an account is on. The same account always lands on the same side. */
-export function inWaitingRoom(userId: string): boolean {
-  let hash = 2166136261;
-  for (const char of userId) {
-    hash ^= char.charCodeAt(0);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0) % 10 !== 0;
 }
 
 export interface WaitingRoomTrip {

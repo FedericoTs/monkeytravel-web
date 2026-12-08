@@ -29,6 +29,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TripIntent } from "@/lib/posthog/events";
 import type { Diet } from "@/lib/trips/diet";
+import type { ChildAgeBand } from "@/lib/wizard/answers";
 import type { GeneratedItinerary, TripAnchor, TripStay } from "@/types";
 
 const STACK_KEY = "mt_session_trips";
@@ -52,6 +53,13 @@ export interface SessionTripSnapshot {
   mustDos?: string[];
   dietary?: Diet[];
   tripIntent?: TripIntent;
+  /** When they arrive and leave, as the wizard had them (read back with isArrival / isDeparture). */
+  arrival?: string | null;
+  departure?: string | null;
+  childrenAges?: ChildAgeBand[];
+  /** A special trip and its day, as the wizard had them (read back with tripOccasion). */
+  occasion?: string | null;
+  occasionDate?: string | null;
   flexibleDates?: boolean;
   stay?: TripStay | null;
   /**

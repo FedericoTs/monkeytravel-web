@@ -4,7 +4,7 @@ slug: "where-to-go-in-april"
 description: "Em 2027 a Páscoa cai em 28 de março, então abril começa em plena meia-estação e a pressão se desloca para o Songkran (13 a 15 de abril), a Feria de Sevilha (prevista para 13 a 18 de abril) e uma última semana lotada: Semana Santa grega, Dia do Rei e Golden Week japonesa. Doze destinos com custos, clima e contrapartidas reais de abril."
 author: "Emanuela P."
 publishedAt: "2026-05-30"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "guia mensal de viagens", "viagem de primavera", "meia-estação", "melhores destinos"]
 image: "/images/blog/where-to-go-in-april.jpg"
@@ -22,7 +22,7 @@ schema: "Article"
 
 Abril é o mês em que a primavera deixa de ser uma previsão. No Japão as cerejeiras ainda estão em flor, os campos de bulbos holandeses viram faixas de cor, o Mediterrâneo e o Norte da África estão na sua janela amena sem chegar ao calor, e o Sudeste Asiático faz a maior festa do ano. Abril também gira em torno de datas, e elas mudam todo ano.
 
-A versão de 2027 é incomumente generosa. A Páscoa cai em 28 de março, então a Semana Santa e seus preços acabam antes de abril começar, e o mês abre em plena meia-estação. A pressão muda de lugar: o Songkran (13 a 15 de abril) e a Feria de Sevilha (prevista para 13 a 18 de abril) lotam o meio do mês, e a última semana acumula a Semana Santa grega (26 de abril a 1º de maio), o Dia do Rei (27 de abril) e a Golden Week japonesa (a partir de 29 de abril). Planeje em torno dessas datas e abril de 2027 tem ótimo custo-benefício. Doze lugares onde abril é o ponto, com as datas que importam.
+A versão de 2027 é incomumente generosa. A Páscoa cai em 28 de março, então a Semana Santa e seus preços acabam antes de abril começar, e o mês abre em plena meia-estação. A pressão muda de lugar: o Songkran (13 a 15 de abril) e a Feria de Sevilha (13 a 18 de abril) lotam o meio do mês, e a última semana acumula a Semana Santa grega (26 de abril a 1º de maio), o Dia do Rei (27 de abril) e a Golden Week japonesa (a partir de 29 de abril). Planeje em torno dessas datas e abril de 2027 tem ótimo custo-benefício. Doze lugares onde abril é o ponto, com as datas que importam.
 
 ## Comparação rápida: 12 destinos para abril
 
@@ -30,7 +30,7 @@ A versão de 2027 é incomumente generosa. A Páscoa cai em 28 de março, então
 |---|---|---|---|
 | Japão (Quioto, Tóquio, Tohoku) | Floração tardia, depois o norte | $130–210 | Alta (floração, Golden Week) |
 | Países Baixos | Tulipas; Dia do Rei, 27 de abril | $120–190 | Alta (Dia do Rei) |
-| Sevilha e Andaluzia | Feria de Abril, prevista para 13–18 de abril | $75–120 | Extrema (semana da Feria) |
+| Sevilha e Andaluzia | Feria de Abril, 13–18 de abril | $75–120 | Extrema (semana da Feria) |
 | Tailândia | Songkran, 13–15 de abril | $40–80 | Alta (Songkran) |
 | Grécia | Ruínas tranquilas, depois Semana Santa, 26 de abril–1º de maio | $75–125 | Baixa, depois alta (Páscoa) |
 | Istambul | Temporada de tulipas no Bósforo | $70–120 | Média–alta |
@@ -41,6 +41,10 @@ A versão de 2027 é incomumente generosa. A Páscoa cai em 28 de março, então
 | Costa Rica (costa do Pacífico) | Últimas semanas da estação seca | $100–170 | Média |
 | Nova Zelândia (Ilha Sul) | Cores de outono, tempo estável | $120–190 | Baixa–média |
 
+### Os destinos mais baratos para viajar em abril de 2027
+
+Com um orçamento de faixa intermediária, três dos doze destinos custam menos por pessoa por dia: Nepal ($40–70 na trilha, embora a névoa seca da primavera deixe as vistas das montanhas mais apagadas), Tailândia ($40–80, no seu mês mais quente e com o Songkran lotando hotéis e trens de 13 a 15 de abril) e Marrakech e o Atlas ($50–90). Em seguida vêm Istambul e o Algarve, ambos com $70–120, embora o mar do Algarve ainda esteja frio. A passagem aérea é a outra metade da conta: compare as tarifas a partir do seu aeroporto antes de escolher.
+
 ## 1. Japão — O fim da floração, e depois o norte
 
 Abril começa com as cerejeiras ainda em flor no centro do Japão, e depois a frente sobe para o norte. Pelas médias de 1991–2020 da Agência Meteorológica do Japão, [a plena floração chega em 31 de março a Tóquio e em 4 de abril a Quioto e Osaka](https://www.data.jma.go.jp/sakura/data/sakura004_07.html), em 13 de abril a Sendai e em 26 de abril a Aomori, a província do Castelo de Hirosaki; Hokkaido só em maio. Assim, o início de abril pega Quioto no auge ou logo depois, e o fim de abril ainda encontra plena floração em Tohoku. As previsões de 2027 [saem por volta de fevereiro](https://www.japan-guide.com/sakura/); o nosso [guia da época das cerejeiras](/blog/japan-cherry-blossom-season-guide) explica como lê-las.
@@ -50,17 +54,17 @@ Abril começa com as cerejeiras ainda em flor no centro do Japão, e depois a fr
 
 ## 2. Países Baixos — Tulipas, um desfile de flores e o Dia do Rei
 
-[O Keukenhof fica aberto de 18 de março a 9 de maio de 2027](https://keukenhof.nl/en/), mas os campos de bulbos listrados entre Leiden e Haarlem costumam atingir o auge a partir de meados de abril: é o mês para o qual os Países Baixos foram feitos. O [Bloemencorso Bollenstreek](https://bloemencorso-bollenstreek.nl/en/) acontece de 14 a 18 de abril, e seus carros alegóricos cobertos de flores percorrem 42 km de Noordwijk a Haarlem no sábado, 17 de abril. Depois, [o Dia do Rei cai na terça-feira, 27 de abril](https://www.officeholidays.com/countries/netherlands/2027): o país inteiro de laranja, feiras de rua em cada calçada e [Amsterdã](/destinations/amsterdam) na sua versão mais barulhenta. Conte com máximas por volta de 13 °C.
+[O Keukenhof fica aberto de 18 de março a 9 de maio de 2027](https://keukenhof.nl/en/), mas os campos de bulbos listrados entre Leiden e Haarlem costumam atingir o auge a partir de meados de abril: é o mês para o qual os Países Baixos foram feitos. O [Bloemencorso Bollenstreek](https://bloemencorso-bollenstreek.nl/en/) acontece de 14 a 18 de abril, e seus carros alegóricos cobertos de flores percorrem 42 km de Noordwijk a Haarlem no sábado, 17 de abril. Depois, [o Dia do Rei cai na terça-feira, 27 de abril](https://www.officeholidays.com/countries/netherlands/2027): o país inteiro de laranja, feiras de rua em cada calçada e [Amsterdã](/destinations/amsterdam) na sua versão mais barulhenta. Conte com máximas por volta de 14 °C. Nosso [guia da temporada de tulipas](/blog/where-to-see-tulips) traz os preços do Keukenhof por data e as outras regiões de bulbos.
 
 **Custos reais:** $120–190/dia — os hotéis de Amsterdã estão entre os mais caros da Europa; Leiden ou Haarlem são bases mais baratas.
 **A contrapartida:** o Dia do Rei é incrível se você veio para isso e um muro logístico se não veio, e os dias mais cheios do Keukenhof esgotam. Vá num dia útil de manhã, e lembre que os campos são fazendas em produção: olhe da estrada, não entre.
 
 ## 3. Sevilha — A Feria, com a Semana Santa já para trás
 
-Com a Semana Santa encerrada em março, abril de 2027 pertence à outra grande semana de Sevilha: a Feria de Abril. [A quarta-feira da Feria, 14 de abril, é feriado municipal em 2027](https://www.juntadeandalucia.es/boja/2026/210/25), como publicou a Junta de Andalucía no BOJA de 29 de outubro de 2026, o que aponta para a feira de 13 a 18 de abril (confira as datas definitivas antes de reservar): as luzes acendem à meia-noite da segunda-feira, dia 12, depois do jantar do *pescaíto*, e os fogos de encerramento são na noite de domingo. No meio disso, uma cidade efêmera de mais de mil *casetas*, carruagens a cavalo, vestidos de flamenca e *sevillanas* até o amanhecer, com máximas por volta de 23 °C. Antes e depois, a Andaluzia está em plena meia-estação. Nosso [guia das Fallas e da Feira de Abril](/blog/fallas-and-feria-de-abril) lista as casetas públicas e explica como chegar ao recinto.
+Com a Semana Santa encerrada em março, abril de 2027 pertence à outra grande semana de Sevilha: a Feria de Abril, que o site oficial de turismo da cidade [marca para 13 a 18 de abril de 2027](https://visitasevilla.es/en/sevilles-traditions-and-festivals/). [A quarta-feira da Feria, 14 de abril, é feriado municipal](https://www.juntadeandalucia.es/boja/2026/210/25), as luzes acendem à meia-noite da segunda-feira, dia 12, depois do jantar do *pescaíto*, e os fogos de encerramento são na noite de domingo. No meio disso, uma cidade efêmera de mais de mil *casetas*, carruagens a cavalo, vestidos de flamenca e *sevillanas* até o amanhecer, com máximas por volta de 23 °C. Antes e depois, a Andaluzia está em plena meia-estação. Nosso [guia das Fallas e da Feira de Abril](/blog/fallas-and-feria-de-abril) lista as casetas públicas e explica como chegar ao recinto.
 
 **Custos reais:** $75–120/dia numa semana normal de abril; a semana da Feria fica muito acima disso, muitas vezes com estadia mínima.
-**A contrapartida:** a maioria das *casetas* é privada, para sócios e convidados, então sem um contato local você vai ficar nas públicas — divertidas, mas bem menos intimistas. Quer as procissões da Semana Santa? Em 2027 elas caem de 21 a 27 de março; veja o nosso [guia de março](/blog/where-to-go-in-march).
+**A contrapartida:** a maioria das *casetas* é privada, para sócios e convidados, então sem um contato local você vai ficar nas públicas — divertidas, mas bem menos intimistas. Quer as procissões da Semana Santa? Em 2027 elas caem de 21 a 28 de março; veja o nosso [guia de março](/blog/where-to-go-in-march).
 
 ## 4. Tailândia — Songkran no mês mais quente
 
@@ -78,7 +82,7 @@ A Grécia em abril são duas viagens. Na maior parte do mês, a Acrópole, Delfo
 
 ## 6. Istambul — Temporada de tulipas no Bósforo
 
-A tulipa foi otomana muito antes de ser holandesa, e todo mês de abril Istambul enche seus parques com ela para o festival das tulipas. A programação de 2027 ainda não foi anunciada, mas os canteiros florescem durante todo o mês: o [Parque Emirgan](https://goturkiye.com/istanbul/emirgan-park), acima do Bósforo, é a sede principal, e o Parque Gülhane, ao lado do Topkapı, a mais central. O resto da cidade está no seu melhor clima para caminhar, 8–17 °C, e as barcas do Bósforo finalmente fazem sentido no convés aberto.
+A tulipa foi otomana muito antes de ser holandesa, e todo mês de abril Istambul enche seus parques com ela para o festival das tulipas. A programação de 2027 ainda não foi anunciada, mas os canteiros florescem durante todo o mês: o [Parque Emirgan](https://goturkiye.com/istanbul/emirgan-park), acima do Bósforo, é a sede principal, e o Parque Gülhane, ao lado do Topkapı, a mais central. Nosso [guia da temporada de tulipas](/blog/where-to-see-tulips) traz as datas e os parques do festival de 2026. O resto da cidade está no seu melhor clima para caminhar, 8–17 °C, e as barcas do Bósforo finalmente fazem sentido no convés aberto.
 
 **Custos reais:** $70–120/dia; os ingressos dos grandes palácios e museus pesam rápido no orçamento.
 **A contrapartida:** o tempo de abril é instável — depois de uma manhã fria e chuvosa vinda do Mar Negro pode vir uma tarde quente — e Emirgan e Gülhane lotam nos fins de semana. Vá em dias úteis, de manhã; o nosso [roteiro de três dias em Istambul](/blog/istanbul-3-day-itinerary) cobre o resto.
@@ -106,7 +110,7 @@ Se [março](/blog/where-to-go-in-march) abre a temporada de trekking de primaver
 
 ## 10. Nova Orleans — Dois festivais antes do calor
 
-Abril é o mês dos festivais em Nova Orleans e o último ameno antes do bafo do verão. O French Quarter Festival enche o bairro histórico de música local de 8 a 11 de abril de 2027, com entrada gratuita. Depois vem o grande: [o Jazz Fest acontece de 22 a 25 de abril e de 29 de abril a 2 de maio de 2027](https://www.nojazzfest.com/faq/) no Fair Grounds, dois fins de semana prolongados de jazz, gospel, zydeco, brass bands e grandes atrações. No intervalo, a temporada do lagostim está a todo vapor e as tardes ficam por volta de 25 °C.
+Abril é o mês dos festivais em Nova Orleans e o último ameno antes do bafo do verão. O [French Quarter Festival](https://frenchquarterfest.org/) enche o bairro histórico de música local de 8 a 11 de abril de 2027, com entrada gratuita. Depois vem o grande: [o Jazz Fest acontece de 22 a 25 de abril e de 29 de abril a 2 de maio de 2027](https://www.nojazzfest.com/faq/) no Fair Grounds, dois fins de semana prolongados de jazz, gospel, zydeco, brass bands e grandes atrações. No intervalo, a temporada do lagostim está a todo vapor e as tardes ficam por volta de 25 °C.
 
 **Custos reais:** $150–250/dia numa semana normal; os fins de semana do Jazz Fest fazem os hotéis dispararem, muitas vezes com estadia mínima.
 **A contrapartida:** o Jazz Fest é quente, lotado e às vezes enlameado, e os quartos com bom custo-benefício somem com meses de antecedência — se você quer a cidade e não o festival, venha no começo de abril. As tempestades de primavera podem ser violentas, e a umidade já aperta no fim do mês.
@@ -141,11 +145,11 @@ Escolha um destino acima e [crie um roteiro dia a dia para abril](/trips/new) co
 
 ### Qual é o melhor lugar para viajar em abril de 2027?
 
-Para um espetáculo que só acontece uma vez por ano: os campos de bulbos holandeses, a Feria de Sevilha (prevista para 13 a 18 de abril) ou o Songkran (13 a 15 de abril). Para as cerejeiras, Quioto nos primeiros dias de abril ou o norte do Japão mais tarde. Em clima e custo-benefício, Marrakech, o Algarve e Istambul. Para algo diferente, os rododendros do Nepal ou o outono da Nova Zelândia.
+Para um espetáculo que só acontece uma vez por ano: os campos de bulbos holandeses, a Feria de Sevilha (13 a 18 de abril) ou o Songkran (13 a 15 de abril). Para as cerejeiras, Quioto nos primeiros dias de abril ou o norte do Japão mais tarde. Em clima e custo-benefício, Marrakech, o Algarve e Istambul. Para algo diferente, os rododendros do Nepal ou o outono da Nova Zelândia.
 
 ### Quando é a Páscoa de 2027 e como afeta abril?
 
-O Domingo de Páscoa é em [28 de março de 2027](https://www.officeholidays.com/countries/netherlands/2027), então a Semana Santa (21 a 27 de março) e a alta de preços caem em março, e abril é principalmente meia-estação na Europa católica e na América Latina. A Páscoa ortodoxa é em 2 de maio, o que coloca a Semana Santa grega de 26 de abril a 1º de maio.
+O Domingo de Páscoa é em [28 de março de 2027](https://www.officeholidays.com/countries/netherlands/2027), então a Semana Santa (21 a 27 de março) e a alta de preços caem em março, e abril é principalmente meia-estação na Europa católica e na América Latina. A Páscoa ortodoxa é em 2 de maio, o que coloca a Semana Santa grega de 26 de abril a 1º de maio. Onde passá-la, das procissões de Sevilha a fugas mais tranquilas, está no nosso [guia da Páscoa 2027](/blog/where-to-go-at-easter).
 
 ### Onde faz calor em abril?
 
@@ -159,4 +163,4 @@ O Quênia e a Tanzânia estão nas chuvas longas, e alguns acampamentos de safá
 
 *Como ler os números: as temperaturas são médias mensais típicas de cada destino, não previsões — os dias exatos variam muito. Os orçamentos diários são estimativas editoriais de faixa intermediária por pessoa que cobrem hospedagem, comida, transporte local e atividades; são um guia de planejamento, não dados de pesquisa, e mudam com a temporada, a antecedência da reserva e o câmbio. As datas de festivais e temporadas estão citadas abaixo e foram verificadas para 2027.*
 
-*Fontes: [Agência Meteorológica do Japão — médias de plena floração](https://www.data.jma.go.jp/sakura/data/sakura004_07.html), [japan-guide.com — previsão da sakura](https://www.japan-guide.com/sakura/), [Gabinete do Japão — feriados](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Keukenhof](https://keukenhof.nl/en/), [Bloemencorso Bollenstreek](https://bloemencorso-bollenstreek.nl/en/), [BOJA — feriados municipais de Sevilha 2027](https://www.juntadeandalucia.es/boja/2026/210/25), Office Holidays 2027: [Países Baixos](https://www.officeholidays.com/countries/netherlands/2027), [Grécia](https://www.officeholidays.com/countries/greece/2027), [Tailândia](https://www.officeholidays.com/countries/thailand/2027), [Marrocos](https://www.officeholidays.com/countries/morocco/2027), [Vaisakhi no Punjab](https://www.officeholidays.com/holidays/india/punjab/vaisakhi), [Go Türkiye — Parque Emirgan](https://goturkiye.com/istanbul/emirgan-park), [Jazz Fest — FAQ](https://www.nojazzfest.com/faq/), [Arrowtown Autumn Festival](https://www.arrowtownautumnfestival.co.nz/), [National Cherry Blossom Festival](https://nationalcherryblossomfestival.org/), [NPS — Bloom Watch](https://www.nps.gov/subjects/cherryblossom/bloom-watch.htm).*
+*Fontes: [Agência Meteorológica do Japão — médias de plena floração](https://www.data.jma.go.jp/sakura/data/sakura004_07.html), [japan-guide.com — previsão da sakura](https://www.japan-guide.com/sakura/), [Gabinete do Japão — feriados](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Keukenhof](https://keukenhof.nl/en/), [Bloemencorso Bollenstreek](https://bloemencorso-bollenstreek.nl/en/), [BOJA — feriados municipais de Sevilha 2027](https://www.juntadeandalucia.es/boja/2026/210/25), [Visit Sevilla — datas das festas de 2027](https://visitasevilla.es/en/sevilles-traditions-and-festivals/), Office Holidays 2027: [Países Baixos](https://www.officeholidays.com/countries/netherlands/2027), [Grécia](https://www.officeholidays.com/countries/greece/2027), [Tailândia](https://www.officeholidays.com/countries/thailand/2027), [Marrocos](https://www.officeholidays.com/countries/morocco/2027), [Vaisakhi no Punjab](https://www.officeholidays.com/holidays/india/punjab/vaisakhi), [Go Türkiye — Parque Emirgan](https://goturkiye.com/istanbul/emirgan-park), [French Quarter Festival](https://frenchquarterfest.org/), [Jazz Fest — FAQ](https://www.nojazzfest.com/faq/), [Arrowtown Autumn Festival](https://www.arrowtownautumnfestival.co.nz/), [National Cherry Blossom Festival](https://nationalcherryblossomfestival.org/), [NPS — Bloom Watch](https://www.nps.gov/subjects/cherryblossom/bloom-watch.htm).*

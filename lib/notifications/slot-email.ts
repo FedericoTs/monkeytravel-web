@@ -7,7 +7,8 @@ import { getTranslations } from "next-intl/server";
 import { dispatchEmail, type EmailTemplate } from "@/lib/email/send";
 import type { TripReminderSlot } from "@/lib/email/templates/TripReminder";
 import { TERMINAL_FOLLOWUP_SLOTS, type TripFollowupSlot } from "@/lib/email/templates/TripFollowup";
-import { buildContextBlocks, FORECAST_SLOTS, type ContextBlock } from "@/lib/email/trip-context";
+import { buildContextBlocks, FORECAST_SLOTS, shutStopItems, type ContextBlock, type ContextItem } from "@/lib/email/trip-context";
+import { getTripDestination } from "@/lib/trips/destination";
 import {
   getTripForecast,
   forecastMessage,
@@ -15,10 +16,16 @@ import {
   tripLengthDays,
 } from "@/lib/email/trip-forecast";
 import { tripStartCoordinate } from "@/lib/email/trip-coordinates";
-import { verifyRenderedEmail, blockingDefects, summarizeDefects } from "@/lib/email/verify-render";
-import { didNotGoUrl, postTripCtaUrl } from "@/lib/email/followup-cta";
+import {
+  verifyRenderedEmail,
+  blockingDefects,
+  summarizeDefects,
+  escapeHtmlText,
+} from "@/lib/email/verify-render";
+import { didNotGoUrl, nextTripMonth, postTripCtaUrl } from "@/lib/email/followup-cta";
 import { needAnswerUrls, reminderCtaUrl } from "@/lib/email/reminder-cta";
 import { resolveLocale, formatDateRange, formatDayMonth } from "@/lib/email/reminder-locale";
+import { NEED_ANSWERS } from "@/lib/feedback/need";
 import { sharesAsGroup } from "@/lib/wizard/answers";
 import {
   type TripEmailRow,
@@ -27,6 +34,7 @@ import {
   persistOutcome,
   assertTranslated,
 } from "./slot-row";
+import { NEED_EMAIL_SLOT, needEmailKey, needEmailVerdict, tripNeedAnswered } from "./need-email";
 
 /**
  * Where the reminder copy lives in the assembled message tree.
@@ -110,6 +118,8 @@ export async function sendSlotEmail(
 ): Promise<"sent" | "skipped" | "failed"> {
   const followup = isFollowupSlot(row.slot);
   const rootNs = followup ? FOLLOWUP_NS : REMINDER_NS;
+  // need_10d is the one question as an email of its own (./need-email.ts).
+  const questionOnly = row.slot === NEED_EMAIL_SLOT;
 
   let t: Awaited<ReturnType<typeof getTranslations>>;
   let ctaT: Awaited<ReturnType<typeof getTranslations>>;
@@ -138,10 +148,15 @@ export async function sendSlotEmail(
 
   // Where the CTA points: reminderCtaUrl (day 1 without sign-in, or the trip
   // if the link can't be signed) and postTripCtaUrl (return →
-  // the answer "yes, I went", later slots → wizard), shared with the audit script
+  // the answer "yes, I went", later slots → the guide to the next trip's month), shared with the audit script
   // so it vets what ships. `slot`, not `utm_source`: a utm_* param on an internal
   // link overwrites the stored acquisition source.
-  const followupLinks = { tripUrl, appUrl: APP_URL, userId: row.user_id, locale, tripId: trip.id };
+  const now = new Date();
+  const followupLinks = { tripUrl, appUrl: APP_URL, userId: row.user_id, locale, tripId: trip.id, now };
+  // The month that guide is for, in the recipient's words ("January", "enero"), for the copy that names it.
+  const month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2000, nextTripMonth(now), 15)),
+  );
   const ctaUrl = followup
     ? postTripCtaUrl(row.slot as TripFollowupSlot, followupLinks)
     : reminderCtaUrl(row.slot as TripReminderSlot, { appUrl: APP_URL, locale, tripId: trip.id, startDate: trip.start_date });
@@ -155,7 +170,7 @@ export async function sendSlotEmail(
   // supplied. Passing it unconditionally also means a translator moving
   // {destination} into another heading cannot break the mail; unused values
   // are ignored.
-  const heading = t("heading", { destination });
+  const heading = t("heading", { destination, month });
   // The post-trip body states when the trip ended; other bodies ignore it.
   const endDate = formatDayMonth(trip.end_date, locale);
   // A domestic trip reads the slot's bodyDomestic when the copy has one
@@ -163,12 +178,12 @@ export async function sendSlotEmail(
   const body =
     domestic && t.has("bodyDomestic")
       ? t("bodyDomestic", { destination })
-      : t("body", { destination, endDate });
+      : t("body", { destination, endDate, month });
   // The reminder family shares ONE cta across all five slots, so it sits
   // at the namespace root. The followup family needs a different verb per
   // slot ("Open your trip" vs "Plan your next trip"), so its cta lives
   // inside the slot. Hence two different lookups, not an inconsistency.
-  const ctaLabel = followup ? t("cta") : ctaT("cta");
+  const ctaLabel = followup ? t("cta", { month }) : ctaT("cta");
   // The return email asks "did you go?", so it has a button for each answer.
   const noUrl = row.slot === "followup_return_3d" ? didNotGoUrl(followupLinks) : null;
   const secondCta = noUrl ? { label: t("ctaNo"), url: noUrl } : undefined;
@@ -199,16 +214,26 @@ export async function sendSlotEmail(
   // The one question (NEED_ASK_SLOTS), until the trip's owner has answered it.
   // Optional like the group ask: a failed read, or links that can't be signed,
   // leave it out and the reminder goes without it.
+  //
+  // need_10d is that question as the whole email, so it is the opposite: it
+  // goes with its answers or not at all, and needEmailVerdict decides which
+  // (once per person, never once answered, never against a no to marketing).
+  // Its heading asks the question, so the heading is the question here too.
   let needAsk: { question: string; answers: { label: string; url: string }[] } | undefined;
-  if (!followup && NEED_ASK_SLOTS.has(row.slot)) {
-    const { data: answered, error } = await svc
-      .from("user_feedback")
-      .select("id")
-      .eq("extra->>trip_id", trip.id)
-      .not("extra->>need", "is", null)
-      .limit(1);
+  if (questionOnly) {
+    const verdict = await needEmailVerdict(svc, row, trip, { appUrl: APP_URL, locale }, new Date());
+    if (!verdict.send) {
+      await persistOutcome(svc, row.id, verdict.status, verdict.reason, verdict.error);
+      return verdict.status === "failed" ? "failed" : "skipped";
+    }
+    needAsk = {
+      question: heading,
+      answers: verdict.answers.map(({ need, url }) => ({ label: ctaT(`needAsk.${need}`), url })),
+    };
+  } else if (!followup && NEED_ASK_SLOTS.has(row.slot)) {
+    const answered = await tripNeedAnswered(svc, trip.id);
     const urls =
-      !error && (answered ?? []).length === 0
+      !answered.error && !answered.answered
         ? needAnswerUrls(row.slot as TripReminderSlot, { appUrl: APP_URL, locale, tripId: trip.id, userId: row.user_id })
         : null;
     if (urls) {
@@ -228,10 +253,20 @@ export async function sendSlotEmail(
   // Every failure path returns null and the block is simply omitted.
   let forecastLine: string | undefined;
   let weatherLabel: string | undefined;
+  // The stops planned on a day their official page says they're shut, from
+  // the trip's own days: their dates, written here, are this trip's too.
+  let shutStops: ContextItem[] = [];
+  let closedLabel: string | undefined;
 
   let contextBlocks: ContextBlock[] = [];
   try {
     const ctxT = await getTranslations({ locale, namespace: CONTEXT_NS });
+    closedLabel = ctxT("closedThatDay");
+    shutStops = shutStopItems(
+      trip.itinerary,
+      getTripDestination({ title: trip.title, trip_meta: { destination: trip.trip_destination ?? undefined } }),
+      (date) => formatDayMonth(date, locale)
+    );
 
     // Only two slots render a weather block, so only those two pay for the
     // lookup. Gated on the exported set rather than a local list, so it cannot
@@ -267,6 +302,7 @@ export async function sendSlotEmail(
         packingSuggestions: trip.packing_suggestions,
         day1: trip.day1,
         itinerary: trip.itinerary,
+        shutStops,
       },
       {
         weather: weatherLabel ?? ctxT("weather"),
@@ -276,6 +312,7 @@ export async function sendSlotEmail(
         today: ctxT("today"),
         tomorrow: ctxT("tomorrow"),
         yourHighlights: ctxT("yourHighlights"),
+        closedThatDay: closedLabel,
       }
     );
     // A label that fell back to its key path would render as
@@ -298,6 +335,8 @@ export async function sendSlotEmail(
     });
     contextBlocks = [];
   }
+  // How many stops shut on their day the email named, kept with its log row so their effect can be read.
+  const closedShown = contextBlocks.find((b) => b.label === closedLabel)?.items?.length ?? 0;
 
   const unresolved = assertTranslated({
     heading,
@@ -357,6 +396,7 @@ export async function sendSlotEmail(
           contextBlocks,
           ...(groupAsk ? { groupAsk } : {}),
           ...(needAsk ? { needAsk } : {}),
+          ...(questionOnly ? { questionOnly: true } : {}),
         },
       };
 
@@ -366,8 +406,9 @@ export async function sendSlotEmail(
     // Per-(trip, slot) idempotency — covers the (rare) case of two
     // overlapping cron runs grabbing the same row before status flips.
     // Prefixed by family so a reminder and a followup on the same trip
-    // can never collide on the same key.
-    idempotencyKey: `${template.id}:${row.trip_id}:${slot}`,
+    // can never collide on the same key. need_10d is keyed per person
+    // instead: one in a lifetime, whichever trip asks.
+    idempotencyKey: questionOnly ? needEmailKey(row.user_id) : `${template.id}:${row.trip_id}:${slot}`,
     // Already resolved above for the translated body — pass it so the shared
     // shell (header/footer) renders in the same language.
     locale,
@@ -376,6 +417,7 @@ export async function sendSlotEmail(
       scheduled_notification_id: row.id,
       slot,
       trip_id: row.trip_id,
+      ...(closedShown > 0 ? { closed_stops: closedShown } : {}),
     },
     // Last-line gate, run on the rendered output before anything leaves.
     // Shared with scripts/audit-queued-emails.mts so the pre-deploy audit and
@@ -387,8 +429,9 @@ export async function sendSlotEmail(
           html,
           destination,
           // The real CTA target: the trip or its day 1 for reminders, the
-          // answer link for followup_return_3d, the wizard after it.
-          ctaUrl,
+          // answer link for followup_return_3d, the wizard after it. need_10d
+          // has no button: its answers are its links, checked below.
+          ctaUrl: questionOnly ? "" : ctaUrl,
           contextBlocks,
           // This trip's own enrichment values — the corpus containment is
           // checked against. Anything rendered that is not in here came from
@@ -400,9 +443,21 @@ export async function sendSlotEmail(
           ownStrings: [
             ...ownEnrichmentStrings(trip),
             ...(forecastLine ? [forecastLine] : []),
+            ...shutStops.flatMap((item) => (item.meta ? [item.meta] : [])),
           ],
         })
       );
+      // need_10d is nothing without its answers: every one must reach the reader.
+      if (questionOnly) {
+        const shown = (needAsk?.answers ?? []).filter((a) => html.includes(escapeHtmlText(a.url))).length;
+        if (shown < NEED_ANSWERS.length) {
+          defects.push({
+            check: "need_answers_missing",
+            detail: `${shown} of ${NEED_ANSWERS.length} answers in the body`,
+            severity: "block",
+          });
+        }
+      }
       return defects.length
         ? { ok: false, reason: summarizeDefects(defects) }
         : { ok: true };

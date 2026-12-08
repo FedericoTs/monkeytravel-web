@@ -8,7 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { TRIP_CARD_COLUMNS } from "@/lib/trips/columns";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { isValidTimeZone, todayInTimeZone } from "@/lib/trip/live";
-import { homeTrip, inWaitingRoom, waitingRoomTrip } from "@/lib/trips/waiting-room";
+import { homeTrip, waitingRoomTrip } from "@/lib/trips/waiting-room";
 
 // Locale-aware <title>.
 export async function generateMetadata({
@@ -42,7 +42,7 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
       .order("created_at", { ascending: false }),
     supabase
       .from("users")
-      .select("display_name, avatar_url, lifetime_referral_conversions")
+      .select("display_name, avatar_url")
       .eq("id", userId)
       .single(),
     // Trips someone invited this user to, so accepting an invite isn't the
@@ -110,7 +110,6 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
   const { data: profile } = logReadError("my trips: profile", profileResult);
 
   const displayName = profile?.display_name || user.email?.split("@")[0] || "Traveler";
-  const lifetimeConversions = profile?.lifetime_referral_conversions || 0;
 
   // Fetch latest 3 blog posts for Travel Guides section. Uses
   // getAllFrontmatter — the Travel Guides strip only renders title/cover/
@@ -134,11 +133,10 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
   const serverToday = todayInTimeZone(isValidTimeZone(visitorZone) ? visitorZone : "UTC");
 
   // The home's trip, and only for it what the cards don't read. A failed read
-  // leaves the countdown without its details. The holdout pays for no read.
+  // leaves the countdown without its details.
   const nextTrip = process.env.WAITING_ROOM === "off" ? null : homeTrip(trips ?? [], serverToday);
-  const holdout = !inWaitingRoom(user.id);
   const nextTripRead =
-    nextTrip && !holdout
+    nextTrip
       ? logReadError(
           "my trips: next trip",
           await supabase
@@ -151,11 +149,10 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
 
   return (
     <TripsPageClient
-      waitingRoom={nextTrip ? { trip: waitingRoomTrip(nextTrip, nextTripRead), holdout } : null}
+      waitingRoom={nextTrip ? { trip: waitingRoomTrip(nextTrip, nextTripRead) } : null}
       trips={trips || []}
       sharedTrips={sharedTrips}
       displayName={displayName}
-      lifetimeConversions={lifetimeConversions}
       blogTips={blogTips}
       serverToday={serverToday}
     />

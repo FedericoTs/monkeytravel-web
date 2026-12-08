@@ -3,10 +3,11 @@ import type { SupportedLanguage } from "@/lib/ai/language";
 import type { OutlineDay } from "@/lib/ai/trip-outline";
 import type { KnownPlace } from "@/lib/ai/known-places";
 import { closuresFor, isClosedPlace, longClosuresLine } from "@/lib/ai/long-closures";
+import { altitudeLine } from "@/lib/ai/altitude";
 import { paceBudgetPromptClause } from "@/lib/trip/pace";
 import { ACTIVITY_TYPES } from "@/lib/trip/activity-type";
 import { addIsoDays, tripSpanDays } from "@/lib/dates/iso-date";
-import type { ChosenTripIntent } from "@/lib/wizard/answers";
+import type { Arrival, ChildAgeBand, ChosenTripIntent, Departure } from "@/lib/wizard/answers";
 
 /**
  * The prompt a trip is generated with: the shared chat prefix every
@@ -14,6 +15,15 @@ import type { ChosenTripIntent } from "@/lib/wizard/answers";
  * (buildUserPrompt), and the profile, scheduling and language sections they
  * and the day and activity regenerations include.
  */
+
+/** How the plan names each diet; the assistant that edits a plan uses the same words. */
+const DIET_LABELS: Record<string, string> = {
+  "vegetarian": "Vegetarian (no meat or fish)",
+  "vegan": "Vegan (no animal products)",
+  "halal": "Halal (Islamic dietary laws)",
+  "kosher": "Kosher (Jewish dietary laws)",
+  "gluten-free": "Gluten-Free",
+};
 
 /**
  * Build profile preferences section for the prompt
@@ -26,14 +36,7 @@ function buildProfilePreferencesSection(profilePreferences?: UserProfilePreferen
 
   // Dietary preferences - CRITICAL for food recommendations
   if (profilePreferences.dietaryPreferences && profilePreferences.dietaryPreferences.length > 0) {
-    const dietLabels: Record<string, string> = {
-      "vegetarian": "Vegetarian (no meat or fish)",
-      "vegan": "Vegan (no animal products)",
-      "halal": "Halal (Islamic dietary laws)",
-      "kosher": "Kosher (Jewish dietary laws)",
-      "gluten-free": "Gluten-Free",
-    };
-    const formatted = profilePreferences.dietaryPreferences.map(d => dietLabels[d] || d).join(", ");
+    const formatted = profilePreferences.dietaryPreferences.map(d => DIET_LABELS[d] || d).join(", ");
     sections.push(`- Dietary Requirements: ${formatted}
   IMPORTANT: every place to eat or drink (restaurants, cafés, bars, markets, food tours) MUST suit these needs. Choose real, named, long-established places well known for these options, not new or little-known ones; a popular restaurant with clearly marked dishes for these needs is a good choice. In each one's description, say what the traveller can eat there.`);
   }
@@ -255,8 +258,9 @@ Rules:
 8. Write "booking_required": true only on an activity that must be booked ahead; leave the field out on every other activity
 9. An activity's "type" says what the place is, and is one of: ${ACTIVITY_TYPES.join(", ")}. Never a travel vibe such as foodie, cultural, urban or romantic
 10. Every price is per person, and every price and the trip total is in US dollars ("currency": "USD") whatever the destination: the app shows prices in the traveller's own currency
-11. Every full day has lunch, and dinner in the evening, at real named places, on top of the day's sights and activities
-12. Place every sight, museum, church and market on a day and at a time it is open, using the weekday the request gives for each day: many museums close one day a week (often Monday), churches and cathedrals limit visits around services, and markets often trade only in the morning. Start a stop no earlier than the place opens`;
+11. Every full day has lunch, and dinner in the evening, at real named places, on top of the day's sights and activities. Dinner is at the local hour, at a place that serves it then: from about 20:30 in Spain, and from about 19:30 in Italy, France, Portugal and Greece (young children: earlier, at a place open then)
+12. Place every sight, museum, church and market on a day and at a time it is open, using the weekday the request gives for each day: many museums close one day a week (often Monday), churches and cathedrals limit visits around services, and markets often trade only in the morning. Start a stop no earlier than the place opens
+13. Places to eat fit the request's budget tier: on a budget trip, places where locals eat (most meals about $10-30 a person); on a balanced trip, mid-priced restaurants (most meals about $20-50 a person). On a budget or balanced trip never a Michelin-starred, tasting-menu or fine-dining restaurant, unless the request asks for one or gives a special evening`;
 
 // Shared chat prefix for BOTH trip-generation call sites (blocking +
 // streaming). Byte-identical history across requests is what makes Gemini's
@@ -288,8 +292,110 @@ const TRAVELLERS: Record<ChosenTripIntent, string> = {
   group: "friends travelling together. Favour places that suit a group: tables for several, shared dishes, activities that are fun together. Say when a group should book ahead. Show this in what you choose, and mention it only where it helps.",
 };
 
-function travellersLine({ tripIntent }: Pick<TripCreationParams, "tripIntent">): string {
-  return tripIntent ? `Travellers: ${TRAVELLERS[tripIntent]}` : "";
+/** What a family's children need, by the ages it gave. Only ever these fixed words. */
+const CHILDREN: Record<ChildAgeBand, string> = {
+  under3:
+    "under 3: keep a free stretch after lunch for a nap (about 13:30 to 15:30) and dinner by 18:30; choose places and routes that work with a stroller, and say when one has many steps or no lift.",
+  "3to6": "3 to 6: a playground or a park near each long visit, museums with something to touch or try, and dinner by 19:00.",
+  "7to12": "7 to 12: hands-on museums, zoos and aquariums, easy outdoor adventures; mention age or height limits where they apply.",
+  teen: "teenagers: no rest after lunch and dinner at the local time; at least one active or social thing a day (a bike ride, climbing, a food market, a show or a match) and some evenings out together.",
+};
+
+/** A family that gave its children's ages: the ages, not a toddler's day for everyone, set the pace. */
+const FAMILY_BY_AGE =
+  "a family with children. Plan for their ages, below. Don't plan bars or late nights as stops. Show this in what you choose, and mention it only where it helps.";
+
+function travellersLine({ tripIntent, childrenAges }: Pick<TripCreationParams, "tripIntent" | "childrenAges">): string {
+  if (!tripIntent) return "";
+  if (tripIntent === "family" && childrenAges?.length) {
+    return `Travellers: ${FAMILY_BY_AGE} Children's ages: ${childrenAges.map((band) => CHILDREN[band]).join(" ")}`;
+  }
+  return `Travellers: ${TRAVELLERS[tripIntent]}`;
+}
+
+/**
+ * A special trip: a honeymoon's days, and the evening of any occasion in the city whose days hold it (on a trip
+ * through several, each city has its own dates). Only ever these fixed words.
+ */
+function occasionLine({ occasion, startDate, endDate }: Pick<TripCreationParams, "occasion" | "startDate" | "endDate">): string {
+  if (!occasion) return "";
+  const here = occasion.date >= startDate && occasion.date <= endDate;
+  const day = `day ${tripSpanDays(startDate, occasion.date)} (${occasion.date})`;
+  switch (occasion.kind) {
+    case "honeymoon":
+      return `Occasion: a honeymoon. Unhurried, romantic days: no early starts, time for the two of them (a garden, a long lunch, a spa or a boat), a sunset at a fine viewpoint.${here ? ` On ${day}, a special dinner at a celebrated table or one with a view, booked ahead.` : ""} Show this in what you choose.`;
+    case "anniversary":
+      return here
+        ? `Occasion: an anniversary on ${day}. That evening, a sunset at a fine viewpoint, then dinner at a celebrated table, booked ahead. Keep the other days as you would plan them, and mention the anniversary only that evening.`
+        : "";
+    case "birthday":
+      return here
+        ? `Occasion: a birthday on ${day}. That evening, a celebration dinner somewhere memorable, booked ahead, and that day one thing they would love most on this trip. Mention the birthday only that day.`
+        : "";
+  }
+}
+
+/** The first day, by when they arrive. Only ever these fixed words. */
+const ARRIVING: Record<Arrival, string> = {
+  morning: "They arrive on day 1 in the morning: start that day from about 11:00, after the arrival, close to where they're staying.",
+  afternoon:
+    "They arrive on day 1 in the afternoon: plan nothing before about 15:30 that day, then a light start close to where they're staying, and dinner.",
+  evening: "They arrive on day 1 in the evening: plan only dinner that day, from about 19:30, close to where they're staying.",
+  night: "They arrive on day 1 late at night: plan nothing that day but the arrival and the check-in.",
+};
+
+/** The last day, by when they leave. Only ever these fixed words. */
+const LEAVING: Record<Departure, string> = {
+  morning: "They leave on the last day in the morning: plan only breakfast and the way to the airport or station that day, nothing after about 09:30.",
+  afternoon: "They leave on the last day in the afternoon: plan that morning only, done by about 12:30 and on the way out.",
+  evening: "They leave on the last day in the evening: plan that day until about 16:00, ending on the way out.",
+};
+
+/** How a ride gets there, in the arrival's words. */
+const BY_RIDE: Record<NonNullable<TripCreationParams["arrivesBy"]>["mode"], string> = {
+  train: "by train",
+  flight: "by plane",
+  bus: "by bus",
+  ferry: "by ferry",
+  ground: "by road",
+};
+
+/**
+ * A later city of a route: its first day begins when the ride from the city before gets in, and the day from half an
+ * hour after it: lunch near where they arrive when that is by half past two, as late as a lunch starts
+ * (lib/ai/lunches.ts). Only ever these fixed words.
+ */
+function rideInLine(destination: string, arrivesBy: NonNullable<TripCreationParams["arrivesBy"]>): string {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(arrivesBy.at);
+  if (!m) return "";
+  const start = Number(m[1]) * 60 + Number(m[2]) + 30;
+  const startText = `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
+  const head = `They reach ${destination} on day 1 ${BY_RIDE[arrivesBy.mode] ?? "by road"} from ${arrivesBy.from}, in at about ${arrivesBy.at}:`;
+  if (start <= 14 * 60 + 30) return `${head} plan nothing that day before about ${startText}, then lunch near where they arrive, and the afternoon.`;
+  if (start <= 17 * 60) return `${head} plan nothing that day before about ${startText}, then a light afternoon, and dinner.`;
+  if (start <= 20 * 60 + 30) return `${head} plan only dinner that day, close to where they're staying.`;
+  return `${head} plan nothing that day but the arrival and the check-in.`;
+}
+
+/**
+ * When they arrive and leave, on the trip's first and last days. On a trip through several cities each city has its
+ * own dates: the arrival goes to the city that starts the trip, the leaving to the one that ends it, and each later
+ * city begins when the ride from the one before gets in.
+ */
+function travelDaysLine({
+  arrival,
+  departure,
+  startDate,
+  endDate,
+  destination,
+  arrivesBy,
+}: Pick<TripCreationParams, "arrival" | "departure" | "startDate" | "endDate" | "destination" | "arrivesBy">): string {
+  const said = [
+    arrival && arrival.date === startDate ? ARRIVING[arrival.when] : "",
+    arrivesBy ? rideInLine(destination, arrivesBy) : "",
+    departure && departure.date === endDate ? LEAVING[departure.when] : "",
+  ].filter(Boolean);
+  return said.length > 0 ? `Travel days: ${said.join(" ")}` : "";
 }
 
 function daylightLine({ daylight }: Pick<TripCreationParams, "daylight">): string {
@@ -313,6 +419,16 @@ function routeLine({ destination, destinations }: Pick<TripCreationParams, "dest
   const after = cities[at + 1];
   const where = before && after ? `between ${before} and ${after}` : after ? `where it starts, before ${after}` : `where it ends, after ${before}`;
   return `Route: ${cities.join(" → ")}. These days are in ${destination} only: the ${destination} on this route, ${where}. A name that fits several places, or a misspelled one, means the place that fits the route.`;
+}
+
+/**
+ * A second stay in a city the route comes back to: the places the first stay there holds, so this one plans others.
+ * Both stays were planned at the same time and came back with the same sights.
+ */
+function alreadyPlannedLine({ destination, alreadyPlanned }: Pick<TripCreationParams, "destination" | "alreadyPlanned">): string {
+  const names = (alreadyPlanned ?? []).map((n) => n.trim()).filter(Boolean);
+  if (names.length === 0) return "";
+  return `An earlier stay in ${destination} on this trip already has: ${names.join(", ")}. These days are another stay there: plan other places, none of these.`;
 }
 
 /** Where they're staying, so each day starts near it and ends a short ride from it. */
@@ -356,6 +472,13 @@ function buildUserPrompt(params: TripCreationParams, options?: BuildPromptOption
     retro: "Retro Time Travel - vintage cafes, historic districts, nostalgia",
   };
 
+  // What the place is known for stays whatever the vibes: a "nature" trip to Agra still sees the Taj Mahal, and a week
+  // at a beach town has its sea when the season suits it. A trip led by hidden gems is the exception.
+  const signatureLine =
+    params.vibes?.[0] === "offbeat"
+      ? ""
+      : `The vibes shape the trip around what ${params.destination} is known for, never instead of it: include its signature sights, the one or two places nearly every visitor comes to see (as the Taj Mahal is in Agra, or the Acropolis in Athens), each on a sensible day, unless the traveller asked to skip them. Where people come to ${params.destination} mostly for its beaches and sea (a beach town, an island), that is what it is known for too: on most full days of a stay of three days or more, give a morning or an afternoon to it whatever the vibes (a beach, a swim or snorkel, a boat, or its best-known day out by the sea) and fit the vibes around it; but not when the trip's dates fall in a season when the sea there is too cold or rough for it. The vibes choose everything else.
+`;
   const vibeSection = params.vibes && params.vibes.length > 0
     ? `## Travel Vibes (${params.vibes.length} selected - PRIORITIZE THESE)
 ${params.vibes.map((v, i) => {
@@ -364,7 +487,7 @@ ${params.vibes.map((v, i) => {
 }).join("\n")}
 
 IMPORTANT: Blend these vibes throughout the itinerary. For fantasy vibes (wonderland, movie-magic, fairytale, retro), seek out unusual, photogenic, and story-worthy locations that match that aesthetic.
-`
+${signatureLine}`
     : "";
 
   // Backpacker Mode: when the traveller picked it in the wizard, inject a
@@ -425,10 +548,10 @@ ${
     : 'Another part fills the trip-level fields: give "destination" only its name and country, and leave "trip_summary" out.'
 }
 
-The whole trip, day by day (theme, area, the places it is built around):
-${part.outline.map((d) => `- Day ${d.day_number}: ${d.theme} (${d.area}): ${d.places.join("; ")}`).join("\n")}
+The whole trip, day by day (theme, area, the places it is built around, where it has lunch and dinner):
+${part.outline.map((d) => `- Day ${d.day_number}: ${d.theme} (${d.area}): ${[d.places.join("; "), d.lunch ? `lunch at ${d.lunch}` : "", d.dinner ? `dinner at ${d.dinner}` : ""].filter(Boolean).join("; ")}`).join("\n")}
 
-Build each of your days around its own places, at the pace asked for above. Never use a place listed for another day.
+Build each of your days around its own places, at the pace asked for above, with lunch and dinner where the day has them. Never use a place or a restaurant listed for another day.
 
 `
     : "";
@@ -445,9 +568,15 @@ ${knownPlaces.map((p) => `- ${p.name} (${p.type})`).join("\n")}
     : "";
 
   const travellers = travellersLine(params);
+  const occasion = occasionLine(params);
+  const travelDays = travelDaysLine(params);
+  const altitude = altitudeLine(params);
   const daylight = daylightLine(params);
+  // What is on there on these dates (lib/ai/whats-on.ts), one line each.
+  const whatsOnLines = (params.whatsOn ?? []).map((line) => `- ${line}\n`).join("");
   const stay = stayLine(params);
   const route = routeLine(params);
+  const planned = alreadyPlannedLine(params);
   const closed = longClosuresLine(params);
   const days = daysLine(params.startDate, duration);
   // One city of a trip through several (lib/ai/multi-city): the must-dos are the
@@ -477,10 +606,10 @@ ${params.mustDos.map((m) => `- ${m}`).join("\n")}
 
 ## Travel Details
 - Dates: ${params.startDate} to ${params.endDate}
-${days ? `- ${days}\n` : ""}${route ? `- ${route}\n` : ""}- Duration: ${duration} days
+${days ? `- ${days}\n` : ""}${route ? `- ${route}\n` : ""}${planned ? `- ${planned}\n` : ""}- Duration: ${duration} days
 - Budget Tier: ${params.budgetTier}
 - Travel Pace: ${params.pace} — ${paceBudgetPromptClause(params.pace)}
-${travellers ? `- ${travellers}\n` : ""}${daylight ? `- ${daylight}\n` : ""}${stay ? `- ${stay}\n` : ""}${closed ? `- ${closed}\n` : ""}
+${travellers ? `- ${travellers}\n` : ""}${occasion ? `- ${occasion}\n` : ""}${travelDays ? `- ${travelDays}\n` : ""}${altitude ? `- ${altitude}\n` : ""}${daylight ? `- ${daylight}\n` : ""}${whatsOnLines}${stay ? `- ${stay}\n` : ""}${closed ? `- ${closed}\n` : ""}
 ${travelStyleSection}${vibeSection}${seasonalSection}## Traveler Preferences
 - Interests: ${params.interests.length > 0 ? params.interests.join(", ") : "general sightseeing"}
 ${params.requirements ? `- Special Requirements: ${params.requirements}` : ""}
@@ -492,5 +621,19 @@ ${
 ${anchorSection}${partSection}Generate the itinerary now, following the system rules and the Required Output schema exactly.${languageSection}`;
 }
 
-export { buildProfilePreferencesSection, buildSchedulingPreferencesSection, buildUserPrompt, daylightLine, routeLine, stayLine, travellersLine };
+export {
+  ARRIVING,
+  DIET_LABELS,
+  LEAVING,
+  alreadyPlannedLine,
+  buildProfilePreferencesSection,
+  buildSchedulingPreferencesSection,
+  buildUserPrompt,
+  daylightLine,
+  occasionLine,
+  routeLine,
+  stayLine,
+  travelDaysLine,
+  travellersLine,
+};
 export type { BuildPromptOptions };

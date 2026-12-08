@@ -103,7 +103,7 @@ export default function DaySlider({
           className={`
             relative flex-shrink-0 sm:flex-1
             snap-center
-            min-h-[40px] min-w-[52px]
+            min-h-[40px] pointer-coarse:min-h-[44px] min-w-[52px]
             px-4 sm:px-3
             flex items-center justify-center
             font-semibold text-sm
@@ -131,7 +131,7 @@ export default function DaySlider({
               className={`
                 relative flex-shrink-0 sm:flex-1
                 snap-center
-                min-h-[40px] min-w-[60px]
+                min-h-[40px] pointer-coarse:min-h-[44px] min-w-[60px]
                 px-3 sm:px-2
                 flex flex-col items-center justify-center
                 font-semibold text-sm

@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, it, expect } from "vitest";
-import { classifySharedVisit, CRAWLER_UA_RE } from "./share-visit-classifier";
+import { classifySharedVisit, CRAWLER_UA_RE, sharedBySomeone } from "./share-visit-classifier";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1";
@@ -13,7 +13,7 @@ const recipient = {
   purpose: null,
   secPurpose: null,
   isOwner: false,
-  tripHasOwner: true,
+  tripWasShared: true,
 };
 
 describe("shared-visit classifier", () => {
@@ -42,24 +42,40 @@ describe("shared-visit classifier", () => {
   });
 
   it("does not treat a chat app's in-app browser as a crawler", () => {
-    // The preview crawler says "WhatsApp/2.x"; the human who taps the link
-    // arrives with a normal mobile UA. Neither string is in the pattern.
+    // The human who taps the link arrives with a normal mobile browser, even one that names the app.
     expect(classifySharedVisit({ ...recipient, userAgent: IN_APP_ANDROID })).toBe("counted");
-    expect(CRAWLER_UA_RE.test("WhatsApp/2.24.10.85 A")).toBe(false);
+    expect(classifySharedVisit({ ...recipient, userAgent: `${IN_APP_ANDROID} WhatsApp/2.24.10.85`, secFetchDest: null })).toBe("counted");
+    expect(CRAWLER_UA_RE.test("Mozilla/5.0 (Linux; Android 14) Chrome/125.0 Mobile Safari/537.36 Telegram-Android/11.2")).toBe(false);
+  });
+
+  it("skips the preview WhatsApp fetches when a link is pasted into a chat", () => {
+    // Its user agent starts with the app's name, on a phone, on a computer and in the business app.
+    for (const userAgent of ["WhatsApp/2.24.10.85 A", "WhatsApp/2.23.20.0", "WhatsApp/2.2412.54 W", "whatsapp/2.24.9.78 i"]) {
+      expect(classifySharedVisit({ ...recipient, userAgent, secFetchDest: null })).toBe("skip:crawler");
+    }
   });
 
   it("skips the owner opening their own link", () => {
     expect(classifySharedVisit({ ...recipient, isOwner: true })).toBe("skip:owner");
   });
 
-  it("skips the ownerless demo trips, whoever opens them", () => {
-    expect(classifySharedVisit({ ...recipient, tripHasOwner: false })).toBe("skip:no-owner");
-    expect(classifySharedVisit({ ...recipient, tripHasOwner: false, isOwner: true })).toBe("skip:no-owner");
+  it("skips the demo trips, which nobody shared, whoever opens them", () => {
+    expect(classifySharedVisit({ ...recipient, tripWasShared: false })).toBe("skip:demo");
+    expect(classifySharedVisit({ ...recipient, tripWasShared: false, isOwner: true })).toBe("skip:demo");
+  });
+
+  it("takes a trip as shared by someone when it has an owner, or the claim of the signed-out planner who sent it", () => {
+    expect(sharedBySomeone({ user_id: "owner-1", claim_token: null })).toBe(true);
+    // A signed-out planner's share: no owner yet, a claim their browser holds.
+    expect(sharedBySomeone({ user_id: null, claim_token: "a-claim" })).toBe(true);
+    // A demo trip: neither.
+    expect(sharedBySomeone({ user_id: null, claim_token: null })).toBe(false);
+    expect(sharedBySomeone({})).toBe(false);
   });
 
   it("reports the crawler verdict before any other", () => {
     expect(
-      classifySharedVisit({ ...recipient, userAgent: "Googlebot/2.1", secFetchDest: "empty", isOwner: true, tripHasOwner: false })
+      classifySharedVisit({ ...recipient, userAgent: "Googlebot/2.1", secFetchDest: "empty", isOwner: true, tripWasShared: false })
     ).toBe("skip:crawler");
   });
 });

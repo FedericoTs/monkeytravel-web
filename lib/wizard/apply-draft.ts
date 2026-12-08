@@ -6,7 +6,7 @@ import { dietsFrom, type Diet } from "@/lib/trips/diet";
 import { readStay } from "@/lib/trips/stay";
 import type { GeneratedItinerary, TripAnchor, TripStay, TripVibe, BudgetTier, TripPace } from "@/types";
 import { FRESH_ANSWERS, type WizardAnswers } from "./answers";
-import { isChosenTripIntent } from "./answers";
+import { childAgeBands, isArrival, isChosenTripIntent, isDeparture, tripOccasion, type Arrival, type ChildAgeBand, type Departure, type Occasion } from "./answers";
 
 /** Where a restored draft goes: the wizard's fields, and the session tray. */
 export interface DraftTargets {
@@ -21,6 +21,11 @@ export interface DraftTargets {
   setTravelStyle: (value: "classic" | "backpacker") => void;
   setAnchors: (value: TripAnchor[]) => void;
   setTripIntent: (value: TripIntent) => void;
+  setArrival: (value: Arrival | null) => void;
+  setDeparture: (value: Departure | null) => void;
+  setChildrenAges: (value: ChildAgeBand[]) => void;
+  setOccasion: (value: Occasion | null) => void;
+  setOccasionDate: (value: string | null) => void;
   setFlexibleDates: (value: boolean) => void;
   setStay: (value: TripStay | null) => void;
   setGeneratedItinerary: (value: GeneratedItinerary) => void;
@@ -44,6 +49,11 @@ export function applyAnswers(answers: WizardAnswers, to: AnswerTargets): void {
   to.setMustDos(answers.mustDos);
   to.setDietary(answers.dietary);
   to.setTripIntent(answers.tripIntent);
+  to.setArrival(answers.arrival);
+  to.setDeparture(answers.departure);
+  to.setChildrenAges(answers.childrenAges);
+  to.setOccasion(answers.occasion);
+  to.setOccasionDate(answers.occasionDate);
   to.setFlexibleDates(answers.flexibleDates);
   to.setStay(answers.stay);
 }
@@ -66,6 +76,15 @@ export function applyDraft(draft: ItineraryDraft, to: DraftTargets): void {
   if (draft.travelStyle === "backpacker") to.setTravelStyle("backpacker");
   if (draft.anchors && draft.anchors.length > 0) to.setAnchors(draft.anchors);
   if (isChosenTripIntent(draft.tripIntent)) to.setTripIntent(draft.tripIntent);
+  if (isArrival(draft.arrival)) to.setArrival(draft.arrival);
+  if (isDeparture(draft.departure)) to.setDeparture(draft.departure);
+  const childrenAges = childAgeBands(draft.childrenAges);
+  if (childrenAges.length > 0) to.setChildrenAges(childrenAges);
+  const occasion = tripOccasion(draft.tripIntent, draft.occasion, draft.occasionDate);
+  if (occasion) {
+    to.setOccasion(occasion.occasion);
+    to.setOccasionDate(occasion.occasionDate ?? null);
+  }
   if (draft.flexibleDates) to.setFlexibleDates(true);
   const stay = readStay(draft.stay);
   if (stay) to.setStay(stay);
@@ -85,6 +104,10 @@ export function applyDraft(draft: ItineraryDraft, to: DraftTargets): void {
       ...(Array.isArray(draft.mustDos) ? { mustDos: draft.mustDos } : {}),
       dietary: dietsFrom(draft.dietary),
       ...(isChosenTripIntent(draft.tripIntent) ? { tripIntent: draft.tripIntent } : {}),
+      ...(isArrival(draft.arrival) ? { arrival: draft.arrival } : {}),
+      ...(isDeparture(draft.departure) ? { departure: draft.departure } : {}),
+      ...(childrenAges.length > 0 ? { childrenAges } : {}),
+      ...(occasion ?? {}),
       ...(draft.flexibleDates ? { flexibleDates: true } : {}),
       ...(stay ? { stay } : {}),
     });
@@ -101,10 +124,10 @@ export interface KeptPlanTargets extends DraftTargets {
  * Put a kept plan opened from its link or step 1's list into the wizard, in
  * place of what is there. Unlike a draft, which fills a fresh wizard, a kept
  * plan replaces the trip on screen: a field it does not carry is reset (no
- * anchors, no coordinates, one city, classic style, fixed dates, no wishes or
- * diets) instead of kept. Pace, vibes, budget and who's coming keep the
- * wizard's values when the plan has none; `current` holds them for the tray
- * entry.
+ * anchors, no coordinates, one city, classic style, fixed dates, no wishes,
+ * diets or children's ages) instead of kept. Pace, vibes, budget and who's
+ * coming keep the wizard's values when the plan has none; `current` holds
+ * them for the tray entry.
  */
 export function applyKeptPlan(
   plan: KeptPlan,
@@ -119,6 +142,11 @@ export function applyKeptPlan(
   if (plan.budgetTier) to.setBudgetTier(plan.budgetTier);
   to.setTravelStyle(plan.travelStyle === "backpacker" ? "backpacker" : "classic");
   if (plan.tripIntent) to.setTripIntent(plan.tripIntent);
+  to.setArrival(plan.arrival ?? null);
+  to.setDeparture(plan.departure ?? null);
+  to.setChildrenAges(plan.childrenAges ?? []);
+  to.setOccasion(plan.occasion ?? null);
+  to.setOccasionDate(plan.occasionDate ?? null);
   to.setFlexibleDates(plan.flexibleDates === true);
   to.setMustDos(plan.mustDos ?? []);
   to.setDietary(plan.dietary ?? []);
@@ -141,35 +169,51 @@ export function applyKeptPlan(
     mustDos: plan.mustDos ?? [],
     dietary: plan.dietary ?? [],
     tripIntent: plan.tripIntent ?? current.tripIntent,
+    arrival: plan.arrival ?? null,
+    departure: plan.departure ?? null,
+    childrenAges: plan.childrenAges ?? [],
+    occasion: plan.occasion ?? null,
+    occasionDate: plan.occasionDate ?? null,
     flexibleDates: plan.flexibleDates === true,
     stay: plan.stay ?? null,
   });
 }
 
 /**
+ * A session tray plan's answers: every answer the entry holds, a fresh wizard's value for those an older entry
+ * lacks.
+ */
+export function sessionTripAnswers(trip: SessionTripSnapshot): WizardAnswers {
+  const occasion = tripOccasion(trip.tripIntent, trip.occasion, trip.occasionDate);
+  return {
+    destination: trip.destination,
+    startDate: trip.startDate,
+    endDate: trip.endDate,
+    pace: trip.pace as WizardAnswers["pace"],
+    vibes: trip.vibes as TripVibe[],
+    budgetTier: trip.budgetTier as WizardAnswers["budgetTier"],
+    travelStyle: trip.travelStyle === "backpacker" ? "backpacker" : "classic",
+    anchors: trip.anchors ?? FRESH_ANSWERS.anchors,
+    mustDos: trip.mustDos ?? FRESH_ANSWERS.mustDos,
+    dietary: dietsFrom(trip.dietary),
+    tripIntent: trip.tripIntent ?? FRESH_ANSWERS.tripIntent,
+    childrenAges: childAgeBands(trip.childrenAges),
+    arrival: isArrival(trip.arrival) ? trip.arrival : null,
+    departure: isDeparture(trip.departure) ? trip.departure : null,
+    occasion: occasion?.occasion ?? null,
+    occasionDate: occasion?.occasionDate ?? null,
+    flexibleDates: trip.flexibleDates === true,
+    stay: readStay(trip.stay),
+  };
+}
+
+/**
  * Put a plan from the session tray back on screen, in place of the one there:
- * every answer the entry holds, a fresh wizard's value for those an older entry
- * lacks, no coordinates and one city. The tray has already made it current.
+ * its answers (sessionTripAnswers), no coordinates and one city. The tray has
+ * already made it current.
  */
 export function applySessionTrip(trip: SessionTripSnapshot, to: KeptPlanTargets): void {
-  applyAnswers(
-    {
-      destination: trip.destination,
-      startDate: trip.startDate,
-      endDate: trip.endDate,
-      pace: trip.pace as WizardAnswers["pace"],
-      vibes: trip.vibes as TripVibe[],
-      budgetTier: trip.budgetTier as WizardAnswers["budgetTier"],
-      travelStyle: trip.travelStyle === "backpacker" ? "backpacker" : "classic",
-      anchors: trip.anchors ?? FRESH_ANSWERS.anchors,
-      mustDos: trip.mustDos ?? FRESH_ANSWERS.mustDos,
-      dietary: dietsFrom(trip.dietary),
-      tripIntent: trip.tripIntent ?? FRESH_ANSWERS.tripIntent,
-      flexibleDates: trip.flexibleDates === true,
-      stay: readStay(trip.stay),
-    },
-    to
-  );
+  applyAnswers(sessionTripAnswers(trip), to);
   to.setDestinationCoords(null);
   to.setMultiCityMode(false);
   to.setGeneratedItinerary(trip.itinerary);

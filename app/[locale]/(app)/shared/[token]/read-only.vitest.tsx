@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type { TripDayState } from "@/lib/trip/live";
 import SharedTripView from "./SharedTripView";
@@ -9,7 +9,7 @@ import SharedTripView from "./SharedTripView";
  * The public trip page renders this view without the share token. Joining,
  * votes, Today's actions and expenses all go through the share link, which
  * belongs to the group it was sent to, so none of them may appear or call
- * out there. Sharing and saving use the public URL and slug instead.
+ * out there. Sharing uses the public URL instead.
  */
 
 const TOKEN = "11111111-2222-4333-8444-555555555555";
@@ -18,7 +18,6 @@ const PUBLIC_URL = `https://monkeytravel.app/trip/${SLUG}`;
 
 const state = vi.hoisted(() => ({
   viewer: null as { id: string } | null,
-  pending: null as Record<string, unknown> | null,
   prefsSet: [] as Array<[string, string]>,
   // Props given to the view's lazily loaded components (rendered as nothing).
   lazyProps: [] as Array<Record<string, unknown>>,
@@ -28,6 +27,10 @@ const state = vi.hoisted(() => ({
   tabBar: null as Record<string, unknown> | null,
   // The page's exchange rates, null until they load.
   rates: null as { base: string; rates: Record<string, number> } | null,
+  // Where the router was sent.
+  pushed: [] as string[],
+  // The days the legs between stops go by public transport, as the view asked for them.
+  transitDays: undefined as number[] | undefined,
 }));
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key, useLocale: () => "en" }));
@@ -40,6 +43,7 @@ vi.mock("next/dynamic", () => ({
   },
 }));
 vi.mock("@/lib/i18n/routing", () => ({
+  useRouter: () => ({ push: (href: string) => state.pushed.push(href) }),
   Link: ({ href, children, onClick }: { href: string; children: ReactNode; onClick?: () => void }) => (
     <a
       href={href}
@@ -72,7 +76,10 @@ vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: state
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ addToast: () => {} }) }));
 vi.mock("@/lib/native/haptics", () => ({ hapticMedium: () => {}, hapticError: () => {} }));
 vi.mock("@/hooks/useTravelDistances", () => ({
-  useTravelDistances: () => ({ travelData: new Map(), isLoading: false }),
+  useTravelDistances: (_days: unknown, options?: { transitDays?: number[] }) => {
+    state.transitDays = options?.transitDays;
+    return { travelData: new Map(), isLoading: false };
+  },
   segmentBetween: () => undefined,
 }));
 vi.mock("@/lib/locale", () => ({
@@ -124,12 +131,6 @@ vi.mock("@/components/trip/TodayView", () => ({
   default: ({ apiBase }: { apiBase?: string }) => <div data-testid="today-view" data-api-base={apiBase ?? "none"} />,
 }));
 vi.mock("@/components/ShareRow", () => ({ default: ({ url }: { url: string }) => <div data-testid="share-row" data-url={url} /> }));
-vi.mock("@/components/ui/SaveTripModal", () => ({
-  default: ({ isOpen, shareToken, publicSlug }: { isOpen: boolean; shareToken?: string; publicSlug?: string }) => (
-    <div data-testid="save-modal" data-open={String(isOpen)} data-token={shareToken ?? "none"} data-slug={publicSlug ?? "none"} />
-  ),
-  usePendingSaveTripAction: () => ({ getPending: async () => state.pending, clearPending: async () => {} }),
-}));
 
 const day = (isLive: boolean): TripDayState => ({
   phase: isLive ? "live" : "upcoming",
@@ -170,12 +171,14 @@ function renderView({
   isOwner = false,
   state,
   shown = trip,
+  tabBar,
 }: {
   token?: string;
   live?: boolean;
   isOwner?: boolean;
   state?: TripDayState;
   shown?: typeof trip;
+  tabBar?: boolean;
 }) {
   return render(
     <SharedTripView
@@ -183,21 +186,22 @@ function renderView({
       dateRange="Oct 10 – 11"
       viewSource={token ? "shared" : "public"}
       isOwner={isOwner}
+      {...(tabBar === undefined ? {} : { tabBar })}
       liveState={state ?? day(live)}
-      {...(token ? { shareToken: token } : { publicPage: { slug: SLUG, url: PUBLIC_URL } })}
+      {...(token ? { shareToken: token } : { publicPage: { url: PUBLIC_URL } })}
     />,
   );
 }
 
 beforeEach(() => {
   state.viewer = null;
-  state.pending = null;
   state.prefsSet = [];
   state.lazyProps = [];
+  state.tabBar = null;
+  state.hero = null;
+  state.pushed = [];
   fetched = [];
   funnel = [];
-  // Saving a copy is switched off in production; the tests that save switch it on.
-  vi.stubEnv("NEXT_PUBLIC_SAVE_COPY_ENABLED", "true");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -215,7 +219,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
 });
 
 // Each test renders the whole view: give it room when the suite runs at once.
@@ -244,44 +247,23 @@ describe("the public page's view is read-only", { timeout: 20_000 }, () => {
     expect(exportSurface()).toBe("shared_view");
   });
 
-  it("offers sharing and planning their own, and no copy, with saving a copy switched off", () => {
-    vi.stubEnv("NEXT_PUBLIC_SAVE_COPY_ENABLED", "false");
+  it("offers sharing and planning their own, and no copy", () => {
     renderView({});
     const actions = screen.getByTestId("public-trip-actions");
     expect(within(actions).getByTestId("share-row")).toBeTruthy();
-    expect(within(actions).queryByText("share.participants.saveForLater")).toBeNull();
+    expect(within(actions).queryByRole("button")).toBeNull();
     expect(within(actions).getByText("share.planLikeThis.short")).toBeTruthy();
   });
 
-  it("shares the public URL and saves by the slug", () => {
+  it("shares the public URL", () => {
     renderView({});
     expect(screen.getByTestId("share-row").getAttribute("data-url")).toBe(PUBLIC_URL);
-    const modal = screen.getByTestId("save-modal");
-    expect(modal.getAttribute("data-token")).toBe("none");
-    expect(modal.getAttribute("data-slug")).toBe(SLUG);
-    fireEvent.click(within(screen.getByTestId("public-trip-actions")).getByText("share.participants.saveForLater"));
-    expect(screen.getByTestId("save-modal").getAttribute("data-open")).toBe("true");
   });
 
   it("does not mark a signed-out visitor as a guest who may have joined or paid", async () => {
     renderView({});
     await waitFor(() => expect(fetched).toContain("/api/trips/trip-1/view"));
     expect(state.prefsSet).toEqual([]);
-  });
-
-  it("resumes a save started on this page, and only that one", async () => {
-    state.viewer = { id: "viewer-1" };
-    state.pending = { tripTitle: "Somewhere else", templateId: "template-1", timestamp: Date.now() };
-    renderView({});
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    });
-    expect(screen.getByTestId("save-modal").getAttribute("data-open")).toBe("false");
-    cleanup();
-
-    state.pending = { tripTitle: "Lisbon Trip", publicSlug: SLUG, startDate: "2026-11-01", timestamp: Date.now() };
-    renderView({});
-    await waitFor(() => expect(screen.getByTestId("save-modal").getAttribute("data-open")).toBe("true"));
   });
 
   it("still shows the owner who is going", () => {
@@ -292,18 +274,32 @@ describe("the public page's view is read-only", { timeout: 20_000 }, () => {
 });
 
 describe("the share link keeps the group's controls", { timeout: 20_000 }, () => {
-  it("joins, votes and saves through the token", async () => {
+  it("joins and votes through the token", async () => {
     renderView({ token: TOKEN });
     expect(screen.getByTestId("participants-bar").getAttribute("data-token")).toBe(TOKEN);
     expect(screen.getByTestId("vote-bar")).toBeTruthy();
     expect(screen.queryByTestId("share-row")).toBeNull();
-    expect(screen.getByTestId("save-modal").getAttribute("data-token")).toBe(TOKEN);
     await waitFor(() => expect(fetched).toContain(`/api/shared/${TOKEN}/votes`));
   });
 
   it("acts on Today through the share link's routes", () => {
     renderView({ token: TOKEN, live: true });
     expect(screen.getByTestId("today-view").getAttribute("data-api-base")).toBe(`/api/shared/${TOKEN}`);
+  });
+});
+
+describe("the legs between stops", { timeout: 20_000 }, () => {
+  it("go by public transport in a city visitors get around that way, unless the owner drives", () => {
+    renderView({});
+    expect(state.transitDays).toEqual([1]);
+    cleanup();
+    renderView({ shown: { ...trip, meta: { destination: "Lisbon", getting_around: "car" } as typeof trip.meta } });
+    expect(state.transitDays).toEqual([]);
+  });
+
+  it("go by public transport where the owner takes it, off the list too", () => {
+    renderView({ shown: { ...trip, meta: { destination: "Ubud, Indonesia", getting_around: "transit" } as typeof trip.meta } });
+    expect(state.transitDays).toEqual([1]);
   });
 });
 
@@ -374,6 +370,34 @@ describe("the page's header", { timeout: 20_000 }, () => {
   it.each([["a share link", "tok-1"], ["the public page", undefined]])("lights no tab of the phone tab bar on %s", (_page, token) => {
     renderView({ token });
     expect(state.tabBar?.activePage).toBe("shared-trip");
+  });
+
+  // A friend who opens a share link signed out has no trips or profile here, and none of them pressed the bar.
+  it("leaves the phone tab bar out when the page says so, as for someone signed out on a share link", () => {
+    renderView({ token: "tok-1", tabBar: false });
+    expect(state.tabBar).toBeNull();
+  });
+
+  // Two arrows stood on the page: the hero's went back, and did nothing for a link opened from a chat; one in the
+  // controls row went home.
+  it("has one Back, the hero's: to the page before, or home when the visit began here", () => {
+    renderView({ token: "tok-1" });
+    expect(screen.queryByText("buttons.back")).toBeNull();
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const length = vi.spyOn(window.history, "length", "get");
+    const onBack = state.hero?.onBack as () => void;
+
+    length.mockReturnValue(1);
+    onBack();
+    expect(state.pushed).toEqual(["/"]);
+    expect(back).not.toHaveBeenCalled();
+
+    length.mockReturnValue(3);
+    onBack();
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(state.pushed).toEqual(["/"]);
+    back.mockRestore();
+    length.mockRestore();
   });
 
   it("shows no total for a plan that prices nothing", () => {

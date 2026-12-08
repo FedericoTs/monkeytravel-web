@@ -114,7 +114,7 @@ Você não precisa de uma planilha. Existem vários apps feitos especificamente 
 
 **Para o orçamento da viagem como um todo:** [O planejador de viagens com AI gratuito da MonkeyTravel](/) gera roteiros com três faixas de orçamento — Econômico, Equilibrado e Premium — com um custo estimado para cada atividade e restaurante. Todo mundo no grupo consegue ver mais ou menos quanto cada dia vai custar antes de se comprometer.
 
-**Para total transparência:** Uma planilha do Google compartilhada com três colunas (data, despesa, quem pagou) funciona bem se o seu grupo preferir algo manual. Atualizem todas as noites no jantar.
+**Para total transparência:** Uma planilha do Google compartilhada com três colunas (data, despesa, quem pagou) funciona bem se o seu grupo preferir algo manual. Atualizem todas as noites no jantar. Para saber como uma planilha compartilhada se compara ao Splitwise e ao Tricount, e quem precisa de conta ou do app em cada um, veja a nossa [comparação de apps para planejar viagem em grupo](/blog/best-group-trip-planner-apps).
 
 ## A conversa sobre dinheiro antes da viagem (modelo)
 
@@ -148,7 +148,7 @@ A Fodor's Travel recomenda tratar dessas conversas dentro da primeira semana ap�
 
 Planejar uma viagem em grupo já é difícil o suficiente. Descobrir quanto cada dia realmente custa — entre cidades, moedas e níveis de atividade diferentes — não deveria exigir horas de pesquisa.
 
-[O planejador de viagens em grupo da MonkeyTravel](/group-trip-planner) gera roteiros de grupo com três faixas de orçamento e um custo estimado para cada atividade. Todo mundo vê os custos antes de se comprometer. Votem nas atividades, troquem por alternativas e saibam mais ou menos quanto vão gastar antes de partir. Sem planilha nenhuma.
+O [MonkeyTravel para grupos](/group-trip-planner) gera roteiros de grupo com três faixas de orçamento e um custo estimado para cada atividade. Todo mundo vê os custos antes de se comprometer. Votem nas atividades, troquem por alternativas e saibam mais ou menos quanto vão gastar antes de partir. Sem planilha nenhuma.
 
 [Planeje uma viagem em grupo — Grátis](/group-trip-planner)
 

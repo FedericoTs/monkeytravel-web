@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Planificador de luna de miel con IA — itinerario gratis para dos",
+    "description": "Planifica tu luna de miel con IA: días sin prisas y sin madrugar, un atardecer en un buen mirador y una cena para recordar, reservada con antelación. Gratis."
+  },
+  "breadcrumbs": {
+    "home": "Inicio",
+    "honeymoonPlanner": "Planificador de luna de miel"
+  },
+  "hero": {
+    "badge": "Hecho para Lunas de Miel — 100% Gratis",
+    "title": "El Planificador de Luna de Miel con IA, Gratis y para Dos",
+    "subtitle": "Dinos adónde y cuándo. En un minuto tienes tu luna de miel día a día: sin madrugones, con tiempo solo para los dos, un atardecer en un buen mirador y una cena para recordar, reservada con antelación.",
+    "cta": "Planifica Nuestra Luna de Miel — Gratis",
+    "secondaryCta": "Mira Cómo Funciona",
+    "trustSignals": {
+      "free": "Gratis para siempre",
+      "noCard": "Sin tarjeta de crédito",
+      "instant": "Resultados al instante"
+    }
+  },
+  "whatIs": {
+    "heading": "¿Qué es un planificador de luna de miel?",
+    "definition": "Un planificador de luna de miel convierte un destino y vuestras fechas en días para disfrutar juntos, después de meses organizando una boda para todos los demás.",
+    "distinguish": "Encontrar qué ver es lo fácil. Lo difícil es dejar espacio: mañanas tranquilas, una comida larga y una noche que sea el centro del viaje, no algo encajado entre dos museos.",
+    "product": "El planificador se abre con Pareja elegida en ¿Quién viene? y Luna de miel en ¿Un viaje especial?. Los días empiezan tarde y dejan tiempo para los dos (un jardín, una comida larga, un spa o un barco), con un atardecer en un buen mirador y, cerca del final del viaje, una cena en una mesa célebre o con vistas, marcada para reservar con antelación.",
+    "example": "Un desayuno tardío, un jardín tranquilo, una comida de dos horas y un mirador al atardecer es un día de luna de miel. Cinco monumentos antes de cenar es una excursión.",
+    "honest": "Es IA y no os conoce. Revisa cada parada, reserva pronto lo importante y cambia lo que no vaya con vosotros."
+  },
+  "features": {
+    "title": "Todo lo que Necesita una Luna de Miel, y Nada que Sobre",
+    "subtitle": "Dile adónde y cuándo, y luego cambia lo que no os encaje. Sin costes y sin registro para ver tu plan.",
+    "items": {
+      "unhurried": {
+        "title": "Sin Madrugones",
+        "description": "Con Luna de miel elegida en ¿Un viaje especial?, los días empiezan tarde y dejan espacio para los dos: un jardín, una comida larga, un spa o un barco."
+      },
+      "sunset": {
+        "title": "Un Atardecer en un Buen Mirador",
+        "description": "El plan sabe a qué hora se pone el sol donde estaréis en vuestras fechas, así que el mirador que elige para el atardecer llega al atardecer, no a mediodía."
+      },
+      "specialDinner": {
+        "title": "Una Cena para Recordar",
+        "description": "Cerca del final del viaje, una noche en una mesa célebre o con vistas, marcada para reservar con antelación. Resérvala en cuanto tengas las fechas."
+      },
+      "checkedDates": {
+        "title": "Comprobado para Tus Fechas",
+        "description": "El plan mira qué lugares cierran en los días de tu viaje, mueve lo que puede a un día en que abren y te dice qué ha comprobado. Los horarios cambian: confírmalos antes de ir."
+      },
+      "route": {
+        "title": "Un Destino o una Ruta",
+        "description": "Escribe un país o una región, como Italia, Grecia o Japón, y el planificador te propone una ruta, con el trayecto entre cada ciudad."
+      },
+      "changeByChat": {
+        "title": "Cambia lo que Quieras Chateando",
+        "description": "Pide una clase de cocina, un día de playa, menos museos o empezar más tarde, y el asistente cambia los días por ti."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Planifica Tu Luna de Miel en 3 Simples Pasos",
+    "steps": {
+      "step1": {
+        "title": "Elige el Destino y las Fechas",
+        "description": "Escribe adónde vais y elige las fechas. El planificador se abre con Pareja elegida en ¿Quién viene? y Luna de miel en ¿Un viaje especial?. En el paso siguiente, añade lo que no os podéis perder y cuándo llegáis y os vais."
+      },
+      "step2": {
+        "title": "Tu Luna de Miel, Día a Día",
+        "description": "En un minuto ves todos los días: lugares reales con el tiempo entre ellos, dónde comer, el atardecer y la cena especial."
+      },
+      "step3": {
+        "title": "Hazla Vuestra",
+        "description": "Cambia lo que no os encaje, pide cambios al asistente y luego guarda el viaje o envía el plan a tu pareja."
+      }
+    }
+  },
+  "comparison": {
+    "title": "¿Por Qué MonkeyTravel vs. Planificarlo Tú?",
+    "subtitle": "Acabas de organizar una boda. Deja que la luna de miel se planifique sola y luego hazla vuestra.",
+    "otherHeader": "Planificarlo tú",
+    "items": {
+      "pace": {
+        "label": "Ritmo",
+        "monkey": "Días sin prisas y sin madrugones",
+        "manual": "Listas de monumentos que encajas tú"
+      },
+      "sunset": {
+        "label": "Atardecer",
+        "monkey": "Un mirador al atardecer en tus fechas",
+        "manual": "Buscar la hora del atardecer ciudad por ciudad"
+      },
+      "dinner": {
+        "label": "La gran cena",
+        "monkey": "Una noche elegida y marcada para reservar",
+        "manual": "Acordarte de reservar antes de que se llene"
+      },
+      "closures": {
+        "label": "Días de cierre",
+        "monkey": "Comprobados para tus fechas",
+        "manual": "Descubrirlo en la puerta"
+      },
+      "changes": {
+        "label": "Cambios",
+        "monkey": "Pídelos en una frase",
+        "manual": "Rehacer todo el plan"
+      }
+    }
+  },
+  "faq": {
+    "title": "Preguntas Frecuentes",
+    "items": {
+      "isFree": {
+        "question": "¿El planificador de luna de miel es gratis?",
+        "answer": "Sí. Planificar, cambiar y compartir vuestra luna de miel no cuesta nada, y no hay que poner ninguna tarjeta."
+      },
+      "booking": {
+        "question": "¿Reserva el hotel, los vuelos o los restaurantes?",
+        "answer": "No. MonkeyTravel planifica vuestros días y la reserva la haces tú. Cada parada tiene un enlace para buscarla, y la cena especial va marcada para reservar con antelación: resérvala en cuanto tengas las fechas, porque las mejores mesas vuelan."
+      },
+      "route": {
+        "question": "¿Podemos planificar una luna de miel por varios destinos?",
+        "answer": "Sí. Escribe un país o una región, como Italia, Grecia o Japón, y el planificador te propone una ruta, con el trayecto entre cada ciudad. Un viaje por varios destinos puede durar hasta 21 días, y uno a un solo destino hasta 14."
+      },
+      "specialEvening": {
+        "question": "¿Qué noche es la cena especial?",
+        "answer": "Una cerca del final del viaje: en un viaje de tres días o más, la víspera de la vuelta. Si la preferís otra noche, pídele al asistente que la cambie."
+      },
+      "otherOccasions": {
+        "question": "¿Podemos planificar también un aniversario o un cumpleaños?",
+        "answer": "Sí. En ¿Un viaje especial?, elige Aniversario o Cumpleaños y el día en que cae. Un aniversario tiene esa tarde un atardecer en un buen mirador y después cena en una mesa célebre; un cumpleaños, una cena de celebración y lo que más le gustaría hacer ese día, ambas reservadas con antelación."
+      },
+      "destinations": {
+        "question": "¿Qué destinos de luna de miel puede planificar?",
+        "answer": "Cualquier lugar del mundo, desde Bali, Santorini o la Costa Amalfitana hasta Tokio, París o Ciudad del Cabo."
+      }
+    }
+  },
+  "cta": {
+    "title": "¿Listos para Planificar Vuestra Luna de Miel?",
+    "subtitle": "Días sin prisas para los dos, planificados en un minuto. Gratis, sin compromisos.",
+    "button": "Planifica Nuestra Luna de Miel — Gratis"
+  }
+}

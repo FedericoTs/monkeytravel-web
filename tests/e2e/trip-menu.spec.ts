@@ -1,7 +1,7 @@
 /**
  * What the trip page's More menu offers the owner. A calendar comes one way:
- * Export's calendar file, made in the browser. The server's "Add to Calendar"
- * is switched off in production, and the suite builds with production's switches.
+ * Export's calendar file, made in the browser. The old server "Add to Calendar"
+ * button is gone; the test keeps it from coming back.
  *
  * Every test gets a trip of its own, removed afterwards. Needs the fixture
  * owner's session and service credentials:
@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { envVar } from "./env";
+import { removeTrip } from "./remove-trip";
 
 const SUPA_URL = envVar("NEXT_PUBLIC_SUPABASE_URL");
 const SERVICE_KEY = envVar("SUPABASE_SERVICE_ROLE_KEY");
@@ -85,7 +86,7 @@ test.describe("the trip's More menu", () => {
   });
 
   test.afterEach(async () => {
-    if (tripId) await admin.from("trips").delete().eq("id", tripId);
+    await removeTrip(admin, tripId);
   });
 
   test("offers the calendar once, as Export's calendar file, and the file holds the trip", async ({ page }) => {

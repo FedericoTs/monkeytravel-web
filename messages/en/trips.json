@@ -19,11 +19,13 @@
     "discard": "Keep original",
     "planElsewhere": "Plan {place} for these dates",
     "planRoute": "Plan {route} for these dates",
+    "planRouteDays": "Plan {route}: {days} days",
     "applied": "Applied",
     "updatedDay": "Day {number} updated",
     "updatedDays": "Days {days} updated",
     "undo": "Undo",
     "undoGone": "Can't undo: the plan has changed since.",
+    "undoneByWords": "Done: the plan is back as it was before that change.",
     "editPreview": "Update Day {number}?",
     "editPreviewDays": "Update days {days}?",
     "tripLength": "Your trip becomes {count, plural, one {# day} other {# days}}, ending {date}.",
@@ -83,7 +85,9 @@
     "usageLimitDefault": "You've used your free AI generations.",
     "yourTripTo": "Your trip to",
     "kept": {
-      "yourPlans": "Your plans",
+      "planFor": "Your {place} plan",
+      "open": "Open my plan",
+      "otherPlans": "Your other plans",
       "days": "{count, plural, one {# day} other {# days}}",
       "changed": "With your changes",
       "copyLink": "Copy link",
@@ -94,6 +98,7 @@
       "gone": "That plan's link has expired. Plans are kept for 30 days after they were last opened.",
       "emailAction": "Email me this plan",
       "emailPill": "Email it",
+      "emailMain": "Email me this plan",
       "emailOffer": "Not ready for an account? We can email you the link to this plan.",
       "emailNote": "No account needed. We'll only send this one email.",
       "emailLabel": "Your email",
@@ -103,7 +108,13 @@
       "emailSent": "Sent to {email}. The link opens this plan on any device.",
       "emailInvalid": "That address doesn't look right. Check it and try again.",
       "emailLimited": "Too many emails for now. Try again later, or copy the link instead.",
-      "emailFailed": "That didn't send. Try again, or copy the link instead."
+      "emailFailed": "That didn't send. Try again, or copy the link instead.",
+      "emailOfferRemind": "Not ready for an account? We can email you this plan, and remind you before the trip.",
+      "emailNoteRemind": "No account needed.",
+      "remindWeek": "Also remind me before the trip: one email a week before and one the day before. Unsubscribe anytime.",
+      "remindDay": "Also remind me the day before the trip. Unsubscribe anytime.",
+      "remindPrivacy": "Privacy",
+      "remindSent": "Sent to {email}. We'll remind you before the trip."
     },
     "draftRecovery": {
       "title": "Unsaved trip found",
@@ -128,7 +139,7 @@
       "removeCityAria": "Remove city {number}",
       "addCity": "+ Add city",
       "startDateAria": "Trip start date",
-      "nightsTotal": "{count, plural, one {# night} other {# nights}} total across your cities",
+      "daysTotal": "{count, plural, one {# day} other {# days}} across your cities",
       "endsOn": "ends {date}",
       "longTripNudge": "Planning {days} days? Trips this long usually work better as multiple stops — tap to split your route into cities."
     },
@@ -180,6 +191,30 @@
       "family": "Family",
       "withFriends": "With friends",
       "withFriendsHint": "You'll be able to invite friends to vote after we generate the trip.",
+      "ages": {
+        "label": "How old are the children?",
+        "optional": "(optional)",
+        "under3": "Under 3",
+        "3to6": "3 to 6",
+        "7to12": "7 to 12",
+        "teen": "Teens",
+        "hint": "You can pick more than one. Each day will fit their ages."
+      },
+      "occasion": {
+        "label": "A special trip?",
+        "optional": "(optional)",
+        "honeymoon": "Honeymoon",
+        "anniversary": "Anniversary",
+        "birthday": "Birthday",
+        "day": "On which day?",
+        "anyDay": "Let the plan choose",
+        "dayOption": "Day {n}, {date}",
+        "hint": {
+          "honeymoon": "Unhurried days for the two of you, a sunset at a fine view, and one dinner to remember, booked ahead.",
+          "anniversary": "That evening: a sunset at a fine view, then dinner at a celebrated table, booked ahead.",
+          "birthday": "That evening: a celebration dinner somewhere memorable, booked ahead, and the one thing they'd love most."
+        }
+      },
       "destinationLabel": "Destination",
       "travelDatesLabel": "Travel dates",
       "checkin": "CHECK-IN",
@@ -236,7 +271,8 @@
         "optional": "(optional)",
         "placeholder": "Hotel, address or area",
         "clear": "Clear where you’re staying",
-        "hint": "Each day will start and end near it."
+        "hint": "We plan your days around it.",
+        "credit": "Places © OpenStreetMap contributors"
       }
     },
     "express": {
@@ -268,6 +304,24 @@
         "hint": "Name the exact places or dishes — we'll fit each one into the right day.",
         "placeholder": "e.g. Great Wall, Peking duck — press Enter to add",
         "remove": "Remove {item}"
+      },
+      "travelDays": {
+        "title": "Your first and last day",
+        "hint": "Day 1 starts when you get there, and the last day ends when you leave.",
+        "arriving": "Arriving",
+        "leaving": "Leaving",
+        "anyTime": "Any time",
+        "arrive": {
+          "morning": "In the morning",
+          "afternoon": "In the afternoon",
+          "evening": "In the evening",
+          "night": "Late at night"
+        },
+        "depart": {
+          "morning": "In the morning",
+          "afternoon": "In the afternoon",
+          "evening": "In the evening"
+        }
       }
     },
     "step3": {
@@ -285,8 +339,18 @@
       "bookYourTravel": "Book Your Travel",
       "flights": "Flights",
       "hotels": "Hotels",
+      "tours": "Tours & tickets",
+      "rides": "Between cities",
       "aiVerifiedTitle": "AI-Generated Itinerary",
       "aiVerifiedBody": "This itinerary was created by AI. Click \"More\" on any activity to see Google's photos, ratings, and price levels. We recommend double-checking opening hours before your trip.",
+      "aiVerifiedBodyRows": "This plan was created by AI. Tap a stop for its details and photos, and check opening hours before you go.",
+      "checked": {
+        "lead": "{count, plural, one {Closing days checked for your dates: # sight.} other {Closing days checked for your dates: # sights.}}",
+        "noneShut": "We found none planned on a closing day.",
+        "fixed": "{count, plural, one {# was planned on a closing day and has been fixed.} other {# were planned on a closing day and have been fixed.}}",
+        "left": "{count, plural, one {# is still on a closing day: see its note.} other {# are still on a closing day: see their notes.}}",
+        "fixedAndLeft": "{fixed, plural, one {# was planned on a closing day and has been fixed;} other {# were planned on a closing day and have been fixed;}} {left, plural, one {# still is: see its note.} other {# still are: see their notes.}}"
+      },
       "notQuiteRight": "Not quite right?",
       "viewCards": "Cards",
       "viewTimeline": "Timeline",
@@ -301,19 +365,6 @@
       "activities": "Activities",
       "pace": "Pace",
       "days": "{count, plural, one {# day} other {# days}}",
-      "sky": {
-        "about": "about {cost}",
-        "days": "Days",
-        "map": "Map",
-        "sunLine": "Sun up {sunrise}, down {sunset}.",
-        "sunUpAllDay": "The sun doesn't set today.",
-        "sunDownAllDay": "The sun doesn't rise today.",
-        "sunsetAt": "The sun sets at {time}",
-        "sunriseAt": "The sun rises at {time}",
-        "toNext": "{distance} to the next stop",
-        "bookAhead": "book ahead",
-        "endOfTrip": "That's the whole trip."
-      },
       "dayLabel": "Day {n}",
       "packingSuggestions": "Packing Suggestions",
       "dailyBudget": "Est. per person",
@@ -326,6 +377,7 @@
       "shareAnonCreating": "Creating link...",
       "shareAnonCopy": "Copy",
       "shareAnonCopied": "Copied",
+      "shareAnonCopiedLine": "Link copied. Paste it in a chat or an email.",
       "shareAnonError": "Couldn't create the link. Please try again.",
       "shareAnonHint": "Anyone with the link can view and vote.",
       "shareAnonKeepPrompt": "Want to keep editing it?",
@@ -335,6 +387,11 @@
       "shareCrewVotes": "{count, plural, =1 {# vote so far — see what they picked} other {# votes so far — see what they picked}}",
       "shareCrewMessage": "I planned our trip to {destination}. Vote on what we should do, no account needed: {url}",
       "shareAnonMessage": "Here's the plan for my trip to {destination}: {url}",
+      "shareCrewMessageDays": "I planned our trip to {destination}:\n{days}\nVote on what we should do, no account needed: {url}",
+      "shareAnonMessageDays": "Here's the plan for my trip to {destination}:\n{days}\nSee it on the map, and vote: {url}",
+      "shareDay": "Day {n}: {places}",
+      "shareDayInCity": "Day {n}, {city}: {places}",
+      "shareMoreDays": "{count, plural, one {and # more day} other {and # more days}}",
       "shareSendWhatsapp": "Send on WhatsApp",
       "shareSendNative": "Share",
       "twinTitle": "You already have “{title}” for these dates",
@@ -383,6 +440,8 @@
       },
       "lodgingHint": "Overnight: that day's plan will end near this place.",
       "allDayHint": "Nothing else will be planned on this day.",
+      "time": "At (optional)",
+      "checkInTime": "Check-in time (optional)",
       "add": "Add fixed plan",
       "remove": "Remove",
       "limit": "Maximum {max} fixed plans",
@@ -678,34 +737,31 @@
     "crewCtaButton": "Send it to the people coming",
     "crewCtaDismiss": "Dismiss",
     "editWithAi": "Edit with AI",
-    "more": "More"
+    "more": "More",
+    "gettingAround": {
+      "label": "Getting around",
+      "transit": "Public transport",
+      "car": "Car",
+      "saveFailed": "Couldn't save how you get around. Try again."
+    }
   },
   "editActivity": {
     "moveToDay": "Move to day",
-
     "moveToAnotherDay": "Move to another day…",
-
     "moveSheetTitle": "Move to which day?",
-
     "currentDay": "Current day",
-
+    "moveSheetClosed": "Closed",
     "emptyDay": "Nothing planned yet",
-
     "activityCount": "{count, plural, one {# activity} other {# activities}}",
-
     "movedToDay": "Moved to Day {day}",
     "removed": "Removed \"{name}\"",
     "regenerated": "Replaced with \"{name}\"",
     "madeRoom": "{count, plural, one {The stop after it now starts later} other {# stops after it now start later}}, to make room",
     "overlap": "Overlaps “{name}” by {duration}",
     "makeRoom": "Make room",
-
     "dropHere": "Drop here → start of Day {day}",
-
     "dropIntoEmptyDay": "Drop an activity here",
-
     "dropAtEnd": "Drop here → end of the day",
-
     "moreActions": "More actions",
     "editActivity": "Edit activity",
     "regenerateWithAI": "Regenerate with AI",
@@ -777,7 +833,15 @@
     "subtitle": "Create an account to save and access your trip anytime",
     "saving": "Saving your trip...",
     "success": "Trip saved successfully!",
-    "error": "Failed to save trip. Please try again."
+    "error": "Failed to save trip. Please try again.",
+    "keptToo": "Also kept in My Trips: {places}"
+  },
+  "keepBoth": {
+    "titleTwo": "Keep both trips",
+    "titleMany": "Keep all {count} trips",
+    "body": "Sign in free and every place you planned today stays in My Trips.",
+    "signIn": "Sign in free",
+    "notNow": "Not now"
   },
   "startOver": {
     "title": "Start Over?",
@@ -845,21 +909,9 @@
       "low": "Low Season"
     },
     "expectedWeather": "Expected Weather",
-    "liveData": "Live Data",
+    "pastYearData": "{year} data",
     "rainyDays": "~{count, plural, one {# rainy day} other {# rainy days}} expected",
     "holidaysAndEvents": "Holidays & Events",
-    "suggestedVibes": "Suggested vibes for this season",
-    "vibesHint": "These are suggestions based on the season. Select your vibes in the next step.",
-    "vibeReasons": {
-      "christmas": "Perfect for Christmas markets and winter wonderland vibes",
-      "festival": "Experience local festivals and celebrations",
-      "valentine": "Ideal for romantic getaways",
-      "spring": "Cherry blossoms and spring blooms await",
-      "summer": "Great weather for outdoor activities",
-      "autumnFoodie": "Harvest season with amazing local produce",
-      "autumnRetro": "Cozy vintage cafes and autumn colors",
-      "winter": "Perfect for spa retreats and cozy escapes"
-    },
     "weatherFallback": {
       "tropicalWet": "Wet season with afternoon showers, humid",
       "tropicalDry": "Dry season with warm temperatures",
@@ -867,6 +919,42 @@
       "summer": "Warm to hot, long days, peak sunshine",
       "autumn": "Cool temperatures, crisp air, colorful foliage",
       "winter": "Cold temperatures, possible snow, shorter days"
+    },
+    "weatherWords": {
+      "frequentRain": "Frequent rain expected",
+      "occasionalRain": "Occasional rain possible",
+      "hotDry": "Hot and mostly dry",
+      "coldSnow": "Cold, possible snow",
+      "warmPleasant": "Warm and pleasant",
+      "mild": "Mild temperatures",
+      "cool": "Cool weather expected"
+    },
+    "holidays": {
+      "newYearsDay": "New Year's Day",
+      "threeKingsDay": "Three Kings Day",
+      "valentinesDay": "Valentine's Day",
+      "stPatricksDay": "St. Patrick's Day",
+      "kingsDay": "King's Day (Netherlands)",
+      "songkran": "Songkran (Thai New Year)",
+      "cincoDeMayo": "Cinco de Mayo",
+      "laborDay": "Labor Day",
+      "summerSolstice": "Summer Solstice",
+      "midsummer": "Midsummer",
+      "saoJoao": "São João (Portugal)",
+      "independenceDay": "Independence Day",
+      "bastilleDay": "Bastille Day",
+      "ferragosto": "Ferragosto",
+      "halloween": "Halloween",
+      "republicDayPortugal": "Republic Day (Portugal)",
+      "spanishNationalDay": "Day of the Spanish Nation",
+      "dayOfTheDead": "Day of the Dead",
+      "guyFawkesNight": "Guy Fawkes Night",
+      "allSaintsDay": "All Saints' Day",
+      "singlesDay": "Singles' Day",
+      "bonfireNight": "Bonfire Night",
+      "christmas": "Christmas",
+      "newYearsEve": "New Year's Eve",
+      "boxingDay": "Boxing Day"
     }
   },
   "unavailable": {
@@ -874,5 +962,40 @@
     "body": "It may have been deleted, or it hasn’t been shared with this account yet. If someone sent you the link, ask them to invite you with the Share button on the trip.",
     "myTrips": "My Trips",
     "planTrip": "Plan your own trip"
+  },
+  "bookingCards": {
+    "chip": "Book your trip",
+    "flights": "Flights",
+    "stays": "Where to stay",
+    "out": "Out",
+    "back": "Back",
+    "to": "To {city}",
+    "homeFrom": "Home from {city}",
+    "airports": "Airports near your stops",
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "adults": "{count, plural, one {# adult} other {# adults}}",
+    "children": "{count, plural, one {# child} other {# children}}",
+    "babies": "{count, plural, one {# baby} other {# babies}}",
+    "planTimes": "Your first day starts at {start} and your last day ends at {end}.",
+    "planStarts": "Your first day starts at {start}.",
+    "planEnds": "Your last day ends at {end}.",
+    "flightAria": "Search flights to {city} on {partner}, in a new tab",
+    "flightHomeAria": "Search flights home from {city} on {partner}, in a new tab",
+    "stayAria": "Search stays in {city} on {partner}, in a new tab",
+    "note": "Each button opens that site's own search, filled in for your trip.",
+    "rides": "Between cities",
+    "fromTo": "From {from} to {to}",
+    "mode": {
+      "train": "Train",
+      "flight": "Flight",
+      "bus": "Bus",
+      "ferry": "Ferry",
+      "ground": "Transfer"
+    },
+    "about": "{mode}, about {time}",
+    "trainsAndBuses": "Trains and buses",
+    "rideAria": "Trains and buses from {from} to {to} on {partner}, in a new tab",
+    "flightBetweenAria": "Search flights from {from} to {to} on {partner}, in a new tab",
+    "ridesNote": "Times are the plan's estimate. Google Maps shows today's departures: pick your day there."
   }
 }

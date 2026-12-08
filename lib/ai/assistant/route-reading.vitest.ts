@@ -3,8 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ItineraryDay } from "@/types";
 
 const generateContent = vi.fn();
+const modelAsked = vi.fn();
 vi.mock("@/lib/ai/gemini-call", () => ({
-  genAI: { getGenerativeModel: () => ({ generateContent: (prompt: unknown) => generateContent(prompt) }) },
+  genAI: {
+    getGenerativeModel: (params: unknown) => {
+      modelAsked(params);
+      return { generateContent: (prompt: unknown) => generateContent(prompt) };
+    },
+  },
   withTimeout: <T,>(p: Promise<T>) => p,
 }));
 vi.mock("@/lib/ai/gemini-cost", () => ({ geminiCostUsd: () => 0.0004, recordGeminiUsage: () => {} }));
@@ -18,12 +24,14 @@ const trip = Array.from({ length: 14 }, (_, i) => ({
   city: i < 7 ? "Lisboa" : "Porto",
   activities: [],
 })) as unknown as ItineraryDay[];
-const answer = (days: unknown) => ({ response: { text: () => JSON.stringify({ days }), usageMetadata: {} } });
+/** The model's answer: what the message is about (nights that change, unless said otherwise), then the days. */
+const answer = (days: unknown, about: unknown = "stays") => ({ response: { text: () => JSON.stringify({ about, days }), usageMetadata: {} } });
 const each = (...runs: Array<[string, number]>) => runs.flatMap(([city, n]) => Array.from({ length: n }, () => city));
 
 beforeEach(() => {
   process.env.GOOGLE_AI_API_KEY = "test-key";
   generateContent.mockReset();
+  modelAsked.mockReset();
 });
 afterEach(() => {
   delete process.env.GOOGLE_AI_API_KEY;
@@ -36,6 +44,31 @@ describe("the question about the route", () => {
     expect(q).toContain("voltamos para lisboa em 18/03");
     expect(q).toContain("from day 1 to day 14");
     expect(q).toContain("Google Maps names it in Portuguese");
+  });
+
+  // A stop, a visit or a day trip asked for on one day came back as a new route with the place as a city of the
+  // trip, and the whole plan was offered anew. Asked only for each day's city, a day with a stop in a place read as
+  // a night there: the question says first what the message is about, and a stop is not a night.
+  it("asks first what the message is about: nights that change, a place for a day, or anything else", () => {
+    const q = routeQuestion("aggiungi una tappa a Pisa il giorno 2", trip, "2027-03-10", "it");
+    expect(q).toContain("The city they sleep in on each day now:");
+    expect(q).toContain('First say what the message is about ("about"):');
+    expect(q).toContain('- "stays": the message itself says the nights change.');
+    expect(q).toContain(
+      '- "visit": it names a place for a day with none of that: something to see, visit, pass through or stop at ("a stop in X on day 2", "visit X on day 3", "stop in X on the way to Y", "day 2: X, then Y"), or a day trip ("make day 3 a trip to X"). A stop is not a night: they go there and sleep where they did.',
+    );
+    expect(q).toContain('- "other": anything else. Sights, meals, times, the hour they arrive or leave, a question.');
+    // The days come after, and only for nights that change.
+    expect(q.indexOf('Then "days": for "stays"')).toBeGreaterThan(q.indexOf('- "other"'));
+    expect(q).toContain('For "visit" and "other", no days.');
+  });
+
+  // A city of the trip written the message's way ("Florencia" for the plan's Florence) read as a city gone and
+  // another one come.
+  it("asks for the trip's cities as the plan writes them, whatever the message calls them", () => {
+    expect(routeQuestion("una noche menos en Lisboa", trip, "2027-03-10", "es")).toContain(
+      "write a city of the trip the way the list above does, whatever the message calls it",
+    );
   });
 
   it("dates days from the trip's start when they carry none", () => {
@@ -68,6 +101,48 @@ describe("askForRoute", () => {
     expect(out.costUsd).toBeGreaterThan(0);
   });
 
+  // The model that tells a place asked for on a day from a night there, saying which it is before any day.
+  it("asks the route-reading model, which says what the message is about before the days", async () => {
+    generateContent.mockResolvedValueOnce(answer([]));
+    await askForRoute({ message: "add Sintra to day 3", days: trip });
+    const asked = modelAsked.mock.calls[0][0] as { model: string; generationConfig: { temperature: number; responseSchema: { required: string[]; propertyOrdering: string[]; properties: { about: { enum: string[] } } } } };
+    expect(asked.model).toBe("gemini-3.6-flash");
+    expect(asked.generationConfig.temperature).toBe(0);
+    expect(asked.generationConfig.responseSchema.propertyOrdering).toEqual(["about", "days"]);
+    expect(asked.generationConfig.responseSchema.required).toEqual(["about", "days"]);
+    expect(asked.generationConfig.responseSchema.properties.about.enum).toEqual(["stays", "visit", "other"]);
+  });
+
+  // Days written for a message the model itself calls a visit: a stop on a day, with the place put on that day.
+  it("offers a route only for a message about nights that change, whatever days come with it", async () => {
+    const withSintra = each(["Lisboa, Portugal", 2], ["Sintra, Portugal", 1], ["Lisboa, Portugal", 4], ["Porto, Portugal", 7]);
+    generateContent.mockResolvedValueOnce(answer(withSintra, "visit"));
+    expect((await askForRoute({ message: "add a stop in Sintra on day 3", days: trip })).route).toEqual([]);
+    generateContent.mockResolvedValueOnce(answer(withSintra, "other"));
+    expect((await askForRoute({ message: "we land at 2am on the first day", days: trip })).route).toEqual([]);
+    // An answer that doesn't say is not one about nights.
+    generateContent.mockResolvedValueOnce({ response: { text: () => JSON.stringify({ days: withSintra }), usageMetadata: {} } });
+    expect((await askForRoute({ message: "add a stop in Sintra on day 3", days: trip })).route).toEqual([]);
+    generateContent.mockResolvedValueOnce(answer(withSintra, "stays"));
+    const told = await askForRoute({ message: "we sleep in Sintra on day 3", days: trip });
+    expect(told.route.map((s) => [s.name, s.days])).toEqual([["Lisboa", 2], ["Sintra", 1], ["Lisboa", 4], ["Porto", 7]]);
+  });
+
+  // A stop asked for on day 2 of Florence and Bologna, when the model still reads it as nights that change.
+  it("offers nothing when the route it reads drops a city the traveller never named", async () => {
+    const tuscany = [
+      { day_number: 1, date: "2027-04-10", city: "Florence", activities: [] },
+      { day_number: 2, date: "2027-04-11", city: "Bologna", activities: [] },
+    ] as unknown as ItineraryDay[];
+    const toPisa = answer(["Florence, Italia", "Pisa, Italia"]);
+    generateContent.mockResolvedValueOnce(toPisa);
+    expect((await askForRoute({ message: "Aggiungi una tappa a Pisa il giorno 2", days: tuscany })).route).toEqual([]);
+    // Named, it is theirs to drop.
+    generateContent.mockResolvedValueOnce(toPisa);
+    const told = await askForRoute({ message: "Il giorno 2 dormiamo a Pisa invece che a Bologna", days: tuscany });
+    expect(told.route.map((s) => [s.name, s.days])).toEqual([["Florence", 1], ["Pisa", 1]]);
+  });
+
   it("offers nothing for the plan's own route, no days, or an answer it can't read", async () => {
     generateContent.mockResolvedValueOnce(answer(each(["Lisboa, Portugal", 7], ["Porto, Portugal", 7])));
     expect((await askForRoute({ message: "make day 9 relaxed", days: trip })).route).toEqual([]);
@@ -86,6 +161,106 @@ describe("askForRoute", () => {
   });
 });
 
+/**
+ * "Add a week in X" on a trip through several cities: the route as it was read had to keep the trip's days, so it
+ * took them from another city ("Busan 6 days, Seoul 2") or was no route, and the reply's own edits, made in parts,
+ * lost the later city. Asked for more days, the question lets the trip grow, and the offer says it ends later.
+ */
+describe("a longer trip asked for", () => {
+  const longer = each(["Lisboa, Portugal", 7], ["Évora, Portugal", 7], ["Porto, Portugal", 7]);
+
+  it("asks for every day of the longer trip, up to the longest it may be, only with room to grow", () => {
+    const q = routeQuestion("add a week in Évora", trip, "2027-03-10", "en", { longest: 21 });
+    expect(q).toContain("write one entry for every day of the longer trip (at most 21)");
+    expect(q).toContain("the days after them moved along");
+    expect(q).not.toContain("shorter trip");
+    expect(routeQuestion("add a week in Évora", trip, "2027-03-10", "en")).not.toContain("longer trip");
+    expect(routeQuestion("add a week in Évora", trip, "2027-03-10", "en", { longest: 14 })).not.toContain("longer trip");
+  });
+
+  it("makes stops of a longer answer within the longest, and never of a shorter one", () => {
+    expect(stopsOfDays(longer, 14, { longest: 21 })?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 7], ["Évora", 7], ["Porto", 7]]);
+    expect(stopsOfDays([...longer, "Porto, Portugal"], 14, { longest: 21 })).toBeNull();
+    expect(stopsOfDays(longer, 14)).toBeNull();
+    expect(stopsOfDays(each(["Lisboa, Portugal", 13]), 14, { longest: 21 })).toBeNull();
+  });
+
+  it("offers the longer route a message asks for, and none without room to grow", async () => {
+    generateContent.mockResolvedValueOnce(answer(longer));
+    const out = await askForRoute({ message: "add a week in Évora between Lisbon and Porto", days: trip, startDate: "2027-03-10", span: { longest: 21 } });
+    expect(out.route.map((s) => [s.name, s.days])).toEqual([["Lisboa", 7], ["Évora", 7], ["Porto", 7]]);
+    expect(generateContent.mock.calls[0][0]).toContain("(at most 21)");
+    generateContent.mockResolvedValueOnce(answer(longer));
+    expect((await askForRoute({ message: "add a week in Évora between Lisbon and Porto", days: trip, startDate: "2027-03-10" })).route).toEqual([]);
+  });
+
+  it("says how long the trip becomes and how much later it ends, in the planner's language", () => {
+    const now = [{ name: "Lisboa", days: 7 }, { name: "Porto", days: 7 }];
+    const next = [
+      { name: "Lisboa", country: "Portugal", days: 7 },
+      { name: "Évora", country: "Portugal", days: 7 },
+      { name: "Porto", country: "Portugal", days: 7 },
+    ];
+    expect(routeOfferReply("en", next, now, 14)).toBe(
+      "Your route now: Lisboa (7 days) → Porto (7 days). New route: Lisboa (7 days) → Évora (7 days) → Porto (7 days). That's 21 days, so the trip ends 7 days later. Tap the button below and I'll plan the whole trip that way.",
+    );
+    expect(routeOfferReply("es", next, now, 14)).toContain("Son 21 días, así que el viaje termina 7 días más tarde.");
+    expect(routeOfferReply("it", next, now, 14)).toContain("Sono 21 giorni, quindi il viaggio finisce 7 giorni più tardi.");
+    expect(routeOfferReply("pt", next, now, 14)).toContain("São 21 dias, então a viagem termina 7 dias depois.");
+    expect(routeOfferReply("en", [{ ...next[0], days: 8 }, next[2]], now, 14)).toContain("That's 15 days, so the trip ends 1 day later.");
+    // The same length keeps the same dates, and so does an offer that doesn't know the trip's length.
+    expect(routeOfferReply("en", [{ ...next[0], days: 8 }, { ...next[2], days: 6 }], now, 14)).toContain("for the same dates");
+    expect(routeOfferReply("en", next, now)).toContain("for the same dates");
+  });
+});
+
+/**
+ * "One night less in Lisbon" on Lisbon then Porto: the route as it was read had to keep the trip's days, so the night
+ * went to Porto ("Lisboa 6, Porto 8, for the same dates") while the reply's own edits wanted 13 days. Asked for fewer
+ * days, the question lets the trip shrink, and the offer says it ends earlier.
+ */
+describe("a shorter trip asked for", () => {
+  const shorter = each(["Lisboa, Portugal", 6], ["Porto, Portugal", 7]);
+
+  it("asks for every day of the shorter trip, down to the shortest it may be, only with room to shrink", () => {
+    const q = routeQuestion("one night less in Lisbon", trip, "2027-03-10", "en", { shortest: 2 });
+    expect(q).toContain("write one entry for every day of the shorter trip (at least 2)");
+    expect(q).toContain("the days after the ones taken out moved earlier");
+    expect(q).not.toContain("longer trip");
+    expect(routeQuestion("one night less in Lisbon", trip, "2027-03-10", "en")).not.toContain("shorter trip");
+  });
+
+  it("makes stops of a shorter answer within the shortest, and never of a longer one", () => {
+    expect(stopsOfDays(shorter, 14, { shortest: 2 })?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 6], ["Porto", 7]]);
+    expect(stopsOfDays(shorter, 14)).toBeNull();
+    expect(stopsOfDays(["Lisboa, Portugal"], 14, { shortest: 2 })).toBeNull();
+    expect(stopsOfDays(each(["Lisboa, Portugal", 15]), 14, { shortest: 2 })).toBeNull();
+  });
+
+  it("offers the shorter route a message asks for, and none without room to shrink", async () => {
+    generateContent.mockResolvedValueOnce(answer(shorter));
+    const out = await askForRoute({ message: "one night less in Lisbon", days: trip, startDate: "2027-03-10", span: { shortest: 2 } });
+    expect(out.route.map((s) => [s.name, s.days])).toEqual([["Lisboa", 6], ["Porto", 7]]);
+    generateContent.mockResolvedValueOnce(answer(shorter));
+    expect((await askForRoute({ message: "one night less in Lisbon", days: trip, startDate: "2027-03-10" })).route).toEqual([]);
+  });
+
+  it("says how long the trip becomes and how much earlier it ends, in the planner's language", () => {
+    const now = [{ name: "Lisboa", days: 7 }, { name: "Porto", days: 7 }];
+    const next = [
+      { name: "Lisboa", country: "Portugal", days: 6 },
+      { name: "Porto", country: "Portugal", days: 7 },
+    ];
+    expect(routeOfferReply("en", next, now, 14)).toBe(
+      "Your route now: Lisboa (7 days) → Porto (7 days). New route: Lisboa (6 days) → Porto (7 days). That's 13 days, so the trip ends 1 day earlier. Tap the button below and I'll plan the whole trip that way.",
+    );
+    expect(routeOfferReply("es", next, now, 14)).toContain("Son 13 días, así que el viaje termina 1 día antes.");
+    expect(routeOfferReply("it", next, now, 14)).toContain("Sono 13 giorni, quindi il viaggio finisce 1 giorno prima.");
+    expect(routeOfferReply("pt", next, now, 14)).toContain("São 13 dias, então a viagem termina 1 dia antes.");
+    expect(routeOfferReply("en", [{ ...next[0], days: 4 }, { ...next[1], days: 3 }], now, 14)).toContain("That's 7 days, so the trip ends 7 days earlier.");
+  });
+});
+
 describe("routeOfferReply", () => {
   const route = [
     { name: "Lisboa", country: "Portugal", days: 7 },
@@ -99,5 +274,25 @@ describe("routeOfferReply", () => {
     expect(routeOfferReply("pt", route)).toContain("Lisboa (7 dias) → Porto (1 dia)");
     expect(routeOfferReply("es", route)).toContain("Lisboa (7 días) → Porto (1 día)");
     expect(routeOfferReply("it", route)).toContain("Lisboa (7 giorni) → Porto (1 giorno)");
+  });
+
+  // A route offered with a city gone read "Florence, then Pisa" and nothing more: the traveller pressed the button
+  // and lost Bologna. The route as it is stands beside the new one.
+  it("says the route as it is beside the new one, so a city the new one leaves out is in sight", () => {
+    const now = [{ name: "Florence", days: 1 }, { name: "Bologna", days: 1 }];
+    const next = [
+      { name: "Florence", country: "Italia", days: 1 },
+      { name: "Pisa", country: "Italia", days: 1 },
+    ];
+    expect(routeOfferReply("en", next, now)).toBe(
+      "Your route now: Florence (1 day) → Bologna (1 day). New route: Florence (1 day) → Pisa (1 day). Tap the button below and I'll plan the whole trip that way, for the same dates.",
+    );
+    expect(routeOfferReply("it", next, now)).toContain("Il tuo percorso adesso: Florence (1 giorno) → Bologna (1 giorno). Nuovo percorso: Florence (1 giorno) → Pisa (1 giorno).");
+    expect(routeOfferReply("es", next, now)).toContain("Tu ruta ahora: Florence (1 día) → Bologna (1 día). Nueva ruta: Florence (1 día) → Pisa (1 día).");
+    expect(routeOfferReply("pt", next, now)).toContain("Seu roteiro agora: Florence (1 dia) → Bologna (1 dia). Novo roteiro: Florence (1 dia) → Pisa (1 dia).");
+  });
+
+  it("keeps the short offer when the plan's days name no city", () => {
+    expect(routeOfferReply("en", route, [])).toBe(routeOfferReply("en", route));
   });
 });

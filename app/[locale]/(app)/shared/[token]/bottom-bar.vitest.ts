@@ -12,13 +12,17 @@ describe("shared page fixed bars", () => {
     join(process.cwd(), "components", "trip", "SharedTripAsks.tsx"),
     "utf8",
   );
+  const bar = source.match(/const BOTTOM_BAR =\s+"([^"]*)"/)?.[1] ?? "";
 
   it("are offset by the mobile nav's published height", () => {
-    const bars = [...source.matchAll(/data-testid="trip-bottom-bar"\s+className="([^"]*)"/g)].map((m) => m[1]);
-    expect(bars.length).toBe(2);
-    for (const bar of bars) {
-      expect(bar).not.toContain("bottom-0");
-      expect(bar).toContain("bottom-[var(--mt-nav-h,0px)]");
-    }
+    expect(source.match(/data-testid="trip-bottom-bar"\s+className=\{BOTTOM_BAR\}/g)?.length).toBe(2);
+    expect(bar).not.toContain("bottom-0");
+    expect(bar).toContain("bottom-[var(--mt-nav-h,0px)]");
+  });
+
+  // A signed-out friend's page has no nav: the bar is then the last thing on the screen.
+  it("keep clear of a phone's home indicator when no nav is under them", () => {
+    expect(bar).toContain("pb-[max(1rem,calc(env(safe-area-inset-bottom)_-_var(--mt-nav-h,0px)))]");
+    expect(bar).not.toMatch(/(^| )p-4( |$)/);
   });
 });

@@ -13,6 +13,9 @@ import { CalendarDays, Pencil, Sparkles, Trash2 } from "lucide-react";
 import TripActionsMenu, { TripActionsMenuItem } from "./TripActionsMenu";
 import MoveToDaySheet, { type MoveToDayOption } from "./MoveToDaySheet";
 import UnverifiedNote from "./UnverifiedNote";
+import PickedByNote from "./PickedByNote";
+import ClosingNote from "./ClosingNote";
+import { capture } from "@/lib/posthog/events";
 import DurationSelect from "./DurationSelect";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 import { ActivityCardDetails, ActivityKindIcon } from "./ActivityCardParts";
@@ -120,6 +123,15 @@ function EditableActivityCard({
   const [expanded, setExpanded] = useState(false);
   const [showMoveSheet, setShowMoveSheet] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const currentDayNumber = availableDays[currentDayIndex] ?? currentDayIndex + 1;
+  // Whether the stop is planned on one of the days its place is shut: only then does its note offer a move.
+  const currentDate = dayOptions?.find((d) => d.dayNumber === currentDayNumber)?.date;
+  const onShutDay = !!currentDate && !!activity.closing?.dates?.includes(currentDate);
+  // The closing note's way to a day the place is open: the same sheet as the ⋯ menu's, counted to read its use.
+  const moveFromClosingNote = () => {
+    capture("closing_note_move_opened", { days_shut: activity.closing?.dates?.length ?? 0 });
+    setShowMoveSheet(true);
+  };
   const [editValues, setEditValues] = useState(() => editValuesOf(activity));
   const canSave = canSaveEdit(editValues);
 
@@ -243,7 +255,8 @@ function EditableActivityCard({
         onClose={() => setShowMoveSheet(false)}
         activityName={activity.name}
         days={dayOptions ?? availableDays.map((dayNumber) => ({ dayNumber }))}
-        currentDayNumber={availableDays[currentDayIndex] ?? currentDayIndex + 1}
+        currentDayNumber={currentDayNumber}
+        closedOn={activity.closing?.dates}
         onPick={(dayNumber) => {
           setShowMoveSheet(false);
           const idx = availableDays.indexOf(dayNumber);
@@ -401,6 +414,12 @@ function EditableActivityCard({
                   </p>
                 )}
                 <UnverifiedNote activity={activity} />
+                <PickedByNote activity={activity} />
+                <ClosingNote
+                  activity={activity}
+                  className="text-slate-500"
+                  onMove={isEditMode && !isEditing && onShutDay ? moveFromClosingNote : undefined}
+                />
 
                 {/* Location */}
                 <div className="flex items-start gap-2 mt-2 text-sm text-slate-500">

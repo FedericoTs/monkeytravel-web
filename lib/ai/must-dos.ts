@@ -4,8 +4,8 @@
  * Tokyo trip, the pandas on a trip through Chengdu, Lake Como. Once a plan is
  * written, the must-dos it doesn't hold get one short question: on which day
  * each goes, as what, and in place of which activity when the day is full. An
- * answer goes in only when it fits its day; one the model leaves out (a place
- * hours away) stays out.
+ * answer goes in on its day when it fits there, else on the nearest day with
+ * room for it; one the model leaves out (a place hours away) stays out.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -14,65 +14,17 @@ import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
 import { isLockedActivity } from "@/lib/ai/anchors-core";
 import { placesInOtherCities } from "@/lib/ai/multi-city-core";
-import { nameTokens, sameWord } from "@/lib/ai/assistant/saved-activities";
+import { nameTokens } from "@/lib/ai/assistant/saved-activities";
+import { askedByName, held, missingMustDos } from "@/lib/ai/must-do-match";
 import { determineTimeSlot } from "@/lib/utils/activity-id";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
+import { isMealStop } from "@/lib/trip/pace";
+import { haversineKm } from "@/lib/map/geo";
 import type { Activity } from "@/types";
 
 type Day = { day_number: number; date?: string; city?: string; activities: Activity[] };
 
-// What kind of thing a must-do is, not which one: "Ichiran ramen" is Ichiran, "Lake Como" is Como.
-const KINDS = new Set(
-  (
-    "temple palace park market museum tower bridge beach castle church cathedral garden village street square lake " +
-    "mount mountain island waterfall falls glacier national cave river hill viewpoint observatory building site area " +
-    "district center centre old town city quarter shopping shop store mall ramen sushi pizza restaurant cafe coffee bar " +
-    "pub bakery hike hiking trek trekking ride boat cruise show concert mercado mercato marche museo museu musee playa " +
-    "praia spiaggia plage iglesia chiesa igreja eglise catedral cattedrale parque parco jardin giardino castillo castello " +
-    "castelo chateau plaza piazza praca calle rua puente ponte pont torre lago lac monte isla isola ilha"
-  ).split(" ")
-);
-// Words of a wish rather than of a name: "eat good food", "take cute pics".
-const NOT_A_NAME = new Set(
-  (
-    "eat eating good best great nice food foods take cute pics pictures photos photo learn local culture cultural group " +
-    "activities activity nature relax relaxing fun nightlife night kids kid family romantic views view sunset sunrise " +
-    "sightseeing history historic art arts see try things places place experience experiences authentic traditional " +
-    "hidden gems drinks drink party adventure outdoor outdoors day days some lots more many from for into"
-  ).split(" ")
-);
-const isKind = (word: string) =>
-  KINDS.has(word) || (word.endsWith("es") && KINDS.has(word.slice(0, -2))) || (word.endsWith("s") && KINDS.has(word.slice(0, -1)));
-const notAName = (word: string) => NOT_A_NAME.has(word) || (word.endsWith("s") && NOT_A_NAME.has(word.slice(0, -1)));
-
-/** One must-do per thing: "Buda, temple, capybara cafe" is three. */
-function items(mustDos: string[]): string[] {
-  return [...new Set(mustDos.flatMap((m) => m.split(/[,;/]|\s[-–]\s/)).map((m) => m.trim()).filter(Boolean))];
-}
-
-/** The words that tell a must-do apart; none for a wish ("eat good food") or a kind alone ("museums"). */
-function tellingWords(mustDo: string): string[] {
-  return nameTokens(mustDo).filter((word) => !isKind(word) && !notAName(word));
-}
-
-/** Whether one of these names has every one of the words, a letter off allowed. */
-export function held(words: string[], names: string[][]): boolean {
-  return names.some((name) => words.every((word) => name.some((n) => sameWord(word, n))));
-}
-
-/**
- * The must-dos no activity of the plan holds. One is held when an activity's
- * name has every word that tells it apart, a letter off allowed: "gyeongbukgung
- * palace" is Gyeongbokgung Palace. A wish has no such word and is never
- * missing. Pure; unit-tested.
- */
-export function missingMustDos(mustDos: string[], days: Array<{ activities?: Array<{ name?: string } | null> }>): string[] {
-  const names = days.flatMap((d) => d.activities ?? []).map((a) => nameTokens(a?.name ?? ""));
-  return items(mustDos).filter((mustDo) => {
-    const words = tellingWords(mustDo);
-    return words.length > 0 && !held(words, names);
-  });
-}
+export { askedByName, held, missingMustDos } from "@/lib/ai/must-do-match";
 
 const minutesOf = (time: unknown): number | null => {
   const m = typeof time === "string" ? /^(\d{1,2}):(\d{2})$/.exec(time.trim()) : null;
@@ -246,53 +198,204 @@ const WHOLE_DAY_MINUTES = 240;
 function mayTakeWholeDay(days: Day[], at: number): boolean {
   if (at <= 0 || at >= days.length - 1) return false;
   const day = days[at];
-  if (day.activities.some((a) => a.type === "transport" || Boolean((a as { transport_mode?: string }).transport_mode))) return false;
+  if (day.activities.some(isRide)) return false;
   return days.some((d, i) => i !== at && d.city === day.city);
 }
 
+const isRide = (a: Activity) => a.type === "transport" || Boolean((a as { transport_mode?: string }).transport_mode);
+
 /**
- * The plan's days with the answer's activities in. Each is checked first: on
- * a day of the plan, a real place with a time, not one the plan already has,
- * in its day's city on a trip through several, and clear of that day's other
- * activities, give or take half an hour, but the one it replaces (never a
- * fixed one or a transfer). Pure; unit-tested.
+ * The hours of day `at` the traveller spends where the day is, around its ride: after one that brings them (the trip's
+ * first day, or a day reaching another city), before one that takes them away (the trip's last day, or the day before
+ * another city), between the two on a day that does both. A day with no ride, or one out and back (a day trip by
+ * train), is whole.
  */
-export function withMustDos<D extends Day>(days: D[], missing: string[], answer: MustDoAnswer): { days: D[]; added: string[] } {
+function hoursThere(days: Day[], at: number): { from: number; to: number } {
+  const whole = { from: 0, to: 24 * 60 };
+  const rides = days[at].activities.filter(isRide).flatMap((a) => {
+    const start = minutesOf(a.start_time);
+    return start === null ? [] : [{ start, end: start + (a.duration_minutes || 60) }];
+  });
+  if (rides.length === 0) return whole;
+  const city = days[at].city;
+  const elsewhere = (i: number) => city !== undefined && days[i]?.city !== undefined && days[i].city !== city;
+  const arriving = at === 0 || elsewhere(at - 1);
+  const leaving = at === days.length - 1 || elsewhere(at + 1);
+  const from = arriving ? Math.min(...rides.map((r) => r.end)) : 0;
+  const to = leaving ? Math.max(...rides.map((r) => r.start)) : 24 * 60;
+  return from < to ? { from, to } : whole;
+}
+
+/** Whether the activity's time on day `at` falls in the hours spent there (hoursThere). */
+function inHoursThere(days: Day[], at: number, activity: Activity): boolean {
+  const start = minutesOf(activity.start_time);
+  if (start === null) return false;
+  const { from, to } = hoursThere(days, at);
+  return start >= from && start + (activity.duration_minutes || 60) <= to;
+}
+
+/** How far from a day's places a must-do may go to that day when its own has no room: a day's return trip. */
+const DAY_TRIP_KM = 150;
+/** How far from its own time a must-do may move: a meal within its meal's hours, anything else within its part of the day. */
+const MEAL_SHIFT_MINUTES = 60;
+const SHIFT_MINUTES = 180;
+/** Nothing put in starts earlier, but a meal (a breakfast). */
+const EARLIEST_START = 8 * 60;
+const EARLIEST_MEAL = 7 * 60;
+/** A meal this close to another is a second one (two lunches). */
+const MEAL_GAP_MINUTES = 120;
+
+/** What a must-do may never take the place of: a fixed plan, a ride, one put in already, one asked for by name. */
+type Fixed = (activity: Activity) => boolean;
+
+/** The day with the activity in, in time order, or null when that puts it in another city's area on a trip through several. */
+function put<D extends Day>(days: D[], at: number, rest: Activity[], activity: Activity): D[] | null {
+  const activities = [...rest, activity].sort((a, b) => (minutesOf(a.start_time) ?? 0) - (minutesOf(b.start_time) ?? 0));
+  if (days[at].city) {
+    // On a trip through several cities, in its day's city (lib/ai/multi-city-core).
+    const places = days.flatMap((d, i) =>
+      d.city
+        ? (i === at ? activities : d.activities)
+            .filter((a) => a.type !== "transport" && isRealPoint(a.coordinates))
+            .map((a) => ({ city: d.city as string, point: a.coordinates as { lat: number; lng: number }, mine: a === activity }))
+        : []
+    );
+    if (placesInOtherCities(places).has(places.findIndex((p) => p.mine))) return null;
+  }
+  return days.map((d, i) => (i === at ? { ...d, activities } : d));
+}
+
+/** A day trip on day `at` in its own hours: the day's other stops in those hours make way, but a fixed one keeps it out. */
+function asWholeDay<D extends Day>(days: D[], at: number, activity: Activity, fixed: Fixed): D[] | null {
+  const rest = days[at].activities.filter((a) => fixed(a) || overlap(a, activity) <= 0);
+  return rest.some((a) => overlap(a, activity) > 30) ? null : put(days, at, rest, activity);
+}
+
+/**
+ * Where the model put it: on its day, at its time, in place of the one it names (never a fixed one or a ride), clear
+ * of the rest give or take half an hour, and in the hours spent there on a day with a ride. A long one takes the whole
+ * day where it may; one marked as a day trip, only there.
+ */
+function onItsDay<D extends Day>(days: D[], at: number, activity: Activity, entry: NonNullable<MustDoAnswer["added"]>[number], fixed: Fixed): D[] | null {
+  if ((activity.duration_minutes || 0) >= WHOLE_DAY_MINUTES && mayTakeWholeDay(days, at)) return asWholeDay(days, at, activity, fixed);
+  if (entry.whole_day === true || !inHoursThere(days, at, activity)) return null;
+  const gone = typeof entry.replaces === "string" ? entry.replaces.trim().toLowerCase() : "";
+  const replaced = gone ? days[at].activities.find((a) => a.name?.trim().toLowerCase() === gone && !fixed(a) && a.type !== "transport") : undefined;
+  const rest = days[at].activities.filter((a) => a !== replaced);
+  return rest.some((a) => overlap(a, activity) > 30) ? null : put(days, at, rest, activity);
+}
+
+/** How far a day's places are from a point, from their middle; null for a day with none. */
+function kmFrom(day: Day, point: { lat: number; lng: number }): number | null {
+  const pins = day.activities.filter((a) => a.type !== "transport" && isRealPoint(a.coordinates)).map((a) => a.coordinates as { lat: number; lng: number });
+  if (pins.length === 0) return null;
+  const middle = { lat: pins.reduce((s, p) => s + p.lat, 0) / pins.length, lng: pins.reduce((s, p) => s + p.lng, 0) / pins.length };
+  return haversineKm(middle, point);
+}
+
+/** The start times to try for it, nearest its own first: a meal within its meal's hours, anything else within its part of the day. */
+function startsNear(activity: Activity): number[] {
+  const own = minutesOf(activity.start_time) ?? 0;
+  const meal = isMealStop(activity);
+  const shift = meal ? MEAL_SHIFT_MINUTES : SHIFT_MINUTES;
+  const earliest = meal ? EARLIEST_MEAL : EARLIEST_START;
+  const starts: number[] = [];
+  for (let step = 0; step <= shift; step += 15) {
+    for (const start of step === 0 ? [own] : [own + step, own - step]) {
+      if (start >= earliest && start + (activity.duration_minutes || 60) < 24 * 60) starts.push(start);
+    }
+  }
+  return starts;
+}
+
+/**
+ * When its own day has no room: the nearest day it fits, a day's return trip from that day's places at most. A day
+ * trip takes the whole of a day it may take; anything shorter goes in at the free time nearest its own, beside no
+ * other stop, and a meal never a second one. Nothing is taken out for it. The day and the activity as it went in, or
+ * null.
+ */
+function onAnotherDay<D extends Day>(days: D[], activity: Activity, fixed: Fixed): { days: D[]; activity: Activity } | null {
+  const point = activity.coordinates as { lat: number; lng: number };
+  const near = days
+    .map((day, i) => ({ i, km: kmFrom(day, point) }))
+    .filter((c): c is { i: number; km: number } => c.km !== null && c.km <= DAY_TRIP_KM)
+    .sort((a, b) => a.km - b.km || a.i - b.i);
+  const long = (activity.duration_minutes || 0) >= WHOLE_DAY_MINUTES;
+  for (const { i } of near) {
+    if (long) {
+      const next = mayTakeWholeDay(days, i) ? asWholeDay(days, i, activity, fixed) : null;
+      if (next) return { days: next, activity };
+      continue;
+    }
+    for (const start of startsNear(activity)) {
+      const moved = { ...activity, start_time: clock(start), time_slot: determineTimeSlot(clock(start)) };
+      const day = days[i].activities;
+      if (!inHoursThere(days, i, moved) || day.some((a) => overlap(a, moved) > 0)) continue;
+      if (isMealStop(moved) && day.some((a) => isMealStop(a) && Math.abs((minutesOf(a.start_time) ?? -999) - start) < MEAL_GAP_MINUTES)) continue;
+      const next = put(days, i, day, moved);
+      if (next) return { days: next, activity: moved };
+    }
+  }
+  return null;
+}
+
+/**
+ * When no day has room for it: on its own day at its own time, with the plan's own picks in those hours making way,
+ * as the question asks of them. Never a fixed plan, a ride or a stop asked for by name, and a meal only for a meal.
+ */
+function makingWay<D extends Day>(days: D[], at: number, activity: Activity, fixed: Fixed): D[] | null {
+  if (!inHoursThere(days, at, activity)) return null;
+  const meal = isMealStop(activity);
+  const inTheWay = days[at].activities.filter((a) => overlap(a, activity) > 30);
+  if (inTheWay.some((a) => fixed(a) || a.type === "transport" || isMealStop(a) !== meal)) return null;
+  return put(days, at, days[at].activities.filter((a) => !inTheWay.includes(a)), activity);
+}
+
+/** Where it goes: its own day, else the nearest day with room, else its own day with the plan's picks making way. */
+function place<D extends Day>(days: D[], at: number, activity: Activity, entry: NonNullable<MustDoAnswer["added"]>[number], fixed: Fixed): { days: D[]; activity: Activity } | null {
+  const there = at >= 0 ? onItsDay(days, at, activity, entry, fixed) : null;
+  if (there) return { days: there, activity };
+  const elsewhere = onAnotherDay(days, activity, fixed);
+  if (elsewhere) return elsewhere;
+  // Only on a day it's a day's return trip from: the picks don't make way for a place in another part of the country.
+  const reach = at >= 0 ? kmFrom(days[at], activity.coordinates as { lat: number; lng: number }) : null;
+  const long = (activity.duration_minutes || 0) >= WHOLE_DAY_MINUTES;
+  const made = reach !== null && reach <= DAY_TRIP_KM && !long ? makingWay(days, at, activity, fixed) : null;
+  return made ? { days: made, activity } : null;
+}
+
+/**
+ * The plan's days with the answer's activities in. Each is checked first: a
+ * real place with a time, not one the plan already has. It goes on the day the
+ * model chose when it fits there, else on the nearest day with room for it (a
+ * day's return trip at most), else in place of the plan's own picks at its
+ * time; in its day's city on a trip through several, and never in place of a
+ * fixed plan, a ride, one put in before it, or a stop the traveller asked for
+ * by name (`asked`). Pure; unit-tested.
+ */
+export function withMustDos<D extends Day>(
+  days: D[],
+  missing: string[],
+  answer: MustDoAnswer,
+  asked: (stop: { name?: string }) => boolean = () => false
+): { days: D[]; added: string[] } {
   let out = days;
   const added: string[] = [];
+  const placed = new Set<Activity>();
+  const fixed: Fixed = (a) => isLockedActivity(a) || placed.has(a) || asked(a);
   for (const entry of answer.added ?? []) {
     const mustDo = typeof entry.must_do === "number" ? missing[entry.must_do - 1] : undefined;
-    const at = out.findIndex((d) => d.day_number === entry.day_number);
     const activity = activityOf(entry.activity);
-    if (!mustDo || added.includes(mustDo) || at < 0 || !activity) continue;
+    if (!mustDo || added.includes(mustDo) || !activity) continue;
     const words = nameTokens(activity.name);
     if (words.length === 0 || held(words, out.flatMap((d) => d.activities ?? []).map((a) => nameTokens(a?.name ?? "")))) continue;
-    const day = out[at];
-    const gone = typeof entry.replaces === "string" ? entry.replaces.trim().toLowerCase() : "";
-    const replaced = gone
-      ? day.activities.find((a) => a.name?.trim().toLowerCase() === gone && !isLockedActivity(a) && a.type !== "transport")
-      : undefined;
-    // A day trip (marked, or long) takes its day where it may; one marked for a day it may not take stays out.
-    const wholeDay = (activity.duration_minutes || 0) >= WHOLE_DAY_MINUTES && mayTakeWholeDay(out, at);
-    if (entry.whole_day === true && !wholeDay) continue;
-    // A whole day: the day's other stops in the trip's hours make way, but a fixed one (which then keeps it out).
-    const rest = wholeDay
-      ? day.activities.filter((a) => isLockedActivity(a) || overlap(a, activity) <= 0)
-      : day.activities.filter((a) => a !== replaced);
-    if (rest.some((a) => overlap(a, activity) > 30)) continue;
-    const activities = [...rest, activity].sort((a, b) => (minutesOf(a.start_time) ?? 0) - (minutesOf(b.start_time) ?? 0));
-    if (day.city) {
-      // On a trip through several cities, in its day's city (lib/ai/multi-city-core).
-      const places = out.flatMap((d, i) =>
-        d.city
-          ? (i === at ? activities : d.activities)
-              .filter((a) => a.type !== "transport" && isRealPoint(a.coordinates))
-              .map((a) => ({ city: d.city as string, point: a.coordinates as { lat: number; lng: number }, mine: a === activity }))
-          : []
-      );
-      if (placesInOtherCities(places).has(places.findIndex((p) => p.mine))) continue;
-    }
-    out = out.map((d, i) => (i === at ? { ...d, activities } : d));
+    // Marked as a day trip but short: the answer contradicts itself.
+    if (entry.whole_day === true && (activity.duration_minutes || 0) < WHOLE_DAY_MINUTES) continue;
+    const at = out.findIndex((d) => d.day_number === entry.day_number);
+    const next = place(out, at, activity, entry, fixed);
+    if (!next) continue;
+    out = next.days;
+    placed.add(next.activity);
     added.push(mustDo);
   }
   return { days: out, added };
@@ -309,6 +412,6 @@ export async function keepMustDos<T extends { days: D[] }, D extends Day>(
   const missing = missingMustDos(mustDos ?? [], itinerary.days);
   if (missing.length === 0) return { itinerary, costUsd: 0, missing: 0, added: 0 };
   const { answer, costUsd } = await ask(destination, itinerary.days, missing, language);
-  const { days, added } = withMustDos(itinerary.days, missing, answer);
+  const { days, added } = withMustDos(itinerary.days, missing, answer, askedByName(mustDos));
   return { itinerary: added.length > 0 ? { ...itinerary, days } : itinerary, costUsd, missing: missing.length, added: added.length };
 }

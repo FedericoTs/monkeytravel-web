@@ -325,6 +325,7 @@ async function processRow(
         "highlights:trip_meta->highlights, " +
         "packing_suggestions:trip_meta->packing_suggestions, " +
         "trip_locale:trip_meta->>locale, " +
+        "trip_destination:trip_meta->>destination, " +
         "trip_intent:trip_meta->>trip_intent, " +
         "dates_pencilled:trip_meta->dates_pencilled, " +
         "day1:itinerary->0"

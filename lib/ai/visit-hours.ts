@@ -9,6 +9,7 @@
 import { hoursOn, knownClosingFor, type OpenHours } from "@/lib/ai/known-closings";
 import { determineTimeSlot } from "@/lib/utils/activity-id";
 import { isMealStop } from "@/lib/trip/pace";
+import { notBefore, shortenedToFit } from "@/lib/trip/day-room";
 
 type Stop = {
   name?: string;
@@ -106,12 +107,14 @@ export interface InsideHours<T> {
   checked: number;
   /** Of those, the ones the plan had outside their place's hours. */
   outside: number;
-  /** Visits that traded slots with another sight of their day. */
+  /** Visits that waited for their opening, or traded slots with another sight of their day. */
   moved: number;
   /** Visits cut to end at closing. */
   shortened: number;
   /** The visits still outside their hours, as "name (date time)": what a miss was. */
   left: string[];
+  /** The same visits, by place name and date: what a later step may move to another day. */
+  stuck: Array<{ name: string; date: string }>;
 }
 
 /** The days with each visit to a place of known hours kept inside them where the day allows it. */
@@ -121,14 +124,16 @@ export function keepInsideHours<T extends Day>(days: T[], destination: string, h
   let moved = 0;
   let shortened = 0;
   const left: string[] = [];
+  const stuck: Array<{ name: string; date: string }> = [];
   const out = days.map((day) => {
     const date = day.date;
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !day.activities?.length) return day;
     // A multi-city trip's day names its own city: a "Pantheon" in Paris isn't Rome's.
     const place = day.city || destination;
-    // A meal is never the place it is named after ("Armando al Pantheon" is a restaurant), and a booked commitment
-    // or a stop named for its hour keeps its time.
-    const checkedHere = (stop: Stop) => !stop.locked && !isMealStop(stop) && !TIED_TO_HOUR.test(stop.name ?? "");
+    // A meal is never the place it is named after ("Armando al Pantheon" is a restaurant), and a booked commitment, a
+    // dated event (New Year's Eve at a tower that shuts at ten) or a stop named for its hour keeps its time.
+    const checkedHere = (stop: Stop) =>
+      !stop.locked && stop.type !== "event" && !isMealStop(stop) && !TIED_TO_HOUR.test(stop.name ?? "");
     for (const stop of day.activities) {
       const hours = checkedHere(stop) ? hoursFor(stop.name, place, date) : null;
       const start = minutesOf(stop.start_time);
@@ -144,6 +149,21 @@ export function keepInsideHours<T extends Day>(days: T[], destination: string, h
       const hours = hoursFor(stop.name, place, date);
       const start = minutesOf(stop.start_time);
       if (!hours || start === null || insideHours(start, lengthOf(stop), hours)) continue;
+      // Planned before its place opens: it waits for the opening, the least change to the day, when its visit, whole or
+      // cut to fit, still ends a walk before the next stop and no stop of the day comes in between.
+      if (start < hours.open) {
+        const others = stops.filter((_, k) => k !== i);
+        const between = others.some((other) => {
+          const at = minutesOf(other.start_time);
+          return at !== null && at >= start && at < hours.open;
+        });
+        const waited = between ? null : shortenedToFit(notBefore(stop, hours.open), others, hours.close);
+        if (waited) {
+          stops[i] = waited;
+          moved++;
+          continue;
+        }
+      }
       const j = tradeFor(stops, i, hours, place, date, hoursFor);
       if (j !== null) {
         stops = traded(stops, i, j);
@@ -158,8 +178,9 @@ export function keepInsideHours<T extends Day>(days: T[], destination: string, h
         continue;
       }
       left.push(`${stop.name} (${date} ${stop.start_time})`);
+      if (stop.name) stuck.push({ name: stop.name, date });
     }
     return stops.every((stop, k) => stop === day.activities?.[k]) ? day : { ...day, activities: stops };
   });
-  return { days: out, checked, outside, moved, shortened, left };
+  return { days: out, checked, outside, moved, shortened, left, stuck };
 }

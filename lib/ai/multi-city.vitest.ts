@@ -11,14 +11,32 @@ const routes: Array<TripCreationParams["destinations"]> = [];
 let placesFor: ((p: TripCreationParams, call: number) => Array<Array<[string, number, number]>>) | null = null;
 /** The sunrise and sunset each city was planned with. */
 const daylights: Array<{ destination: string; daylight: TripCreationParams["daylight"] }> = [];
-/** Where the cities table puts each city, when a test says. */
-let pointsByCity: Record<string, { lat: number; lng: number }> = {};
+/** What each city was told is on there. */
+const whatsOns: Array<{ destination: string; whatsOn: TripCreationParams["whatsOn"] }> = [];
+/** How each city was told its first day begins. */
+const arrivals: Array<{ destination: string; arrivesBy: TripCreationParams["arrivesBy"] }> = [];
+/** What each stay was told an earlier stay in its city already has. */
+const alreadyPlannedAsks: Array<{ destination: string; startDate: string; alreadyPlanned: TripCreationParams["alreadyPlanned"] }> = [];
+/** Where the cities table puts each city, when a test says, and each list of names asked of it. */
+let pointsByCity: Record<string, { lat: number; lng: number; country?: string }> = {};
+const citiesAsked: string[][] = [];
 vi.mock("./city-points", () => ({
-  cityPointsFor: async (cities: string[]) => cities.map((c) => pointsByCity[c] ?? null),
+  cityPointsFor: async (cities: string[]) => {
+    citiesAsked.push(cities);
+    return cities.map((c) => pointsByCity[c] ?? null);
+  },
+}));
+/** The curated destinations' points (lib/ai/place-point.ts), when a test says. */
+let curatedByCity: Record<string, { lat: number; lng: number }> = {};
+vi.mock("./place-point", () => ({
+  curatedPointFor: async (name: string) => curatedByCity[name] ?? null,
 }));
 vi.mock("@/lib/gemini", () => ({
   generateItinerary: async (p: TripCreationParams, options: { knownPlaces?: unknown }) => {
     daylights.push({ destination: p.destination, daylight: p.daylight });
+    whatsOns.push({ destination: p.destination, whatsOn: p.whatsOn });
+    arrivals.push({ destination: p.destination, arrivesBy: p.arrivesBy });
+    alreadyPlannedAsks.push({ destination: p.destination, startDate: p.startDate, alreadyPlanned: p.alreadyPlanned });
     events.push(`plan ${p.destination}`);
     generated.push({ destination: p.destination, knownPlaces: options.knownPlaces });
     asked.push({ destination: p.destination, mustDos: p.mustDos });
@@ -74,6 +92,52 @@ describe("generateMultiCityItinerary", () => {
     expect(of("Nowhere")).toBeUndefined();
     pointsByCity = {};
     for (const list of [generated, asked, routes, events, daylights] as unknown[][]) list.length = 0;
+  });
+
+  // The cities table has no "Santorini" (an island) and its biggest "Bali" is a town in India: a curated
+  // destination's point comes first, and the table is asked only for the other cities.
+  it("takes a curated destination's point before the cities table's", async () => {
+    pointsByCity = { Athens: { lat: 37.98, lng: 23.73 }, Santorini: { lat: 0.1, lng: 0.1 } };
+    curatedByCity = { Santorini: { lat: 36.39, lng: 25.46 } };
+    citiesAsked.length = 0;
+    daylights.length = 0;
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    await generateMultiCityItinerary(base, [{ city: "Athens", nights: 2 }, { city: "Santorini", nights: 3 }], "2027-06-01");
+    const of = (city: string) => daylights.find((d) => d.destination.trim() === city)?.daylight;
+    expect(of("Santorini")).toEqual(daylightFor({ lat: 36.39, lng: 25.46 }, "2027-06-03", "2027-06-05"));
+    expect(of("Athens")).toEqual(daylightFor({ lat: 37.98, lng: 23.73 }, "2027-06-01", "2027-06-02"));
+    expect(citiesAsked).toEqual([["Athens", ""]]);
+    pointsByCity = {};
+    curatedByCity = {};
+    for (const list of [generated, asked, routes, events, daylights, citiesAsked] as unknown[][]) list.length = 0;
+  });
+
+  it("tells each later city when the ride from the one before gets in, so its first day begins then", async () => {
+    pointsByCity = { London: { lat: 51.5074, lng: -0.1278 }, Edinburgh: { lat: 55.9533, lng: -3.1883 } };
+    arrivals.length = 0;
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    await generateMultiCityItinerary(base, [{ city: "London", nights: 2 }, { city: " Edinburgh ", nights: 2 }, { city: "Nowhere", nights: 1 }], "2027-03-10");
+    const of = (city: string) => arrivals.find((a) => a.destination.trim() === city)?.arrivesBy;
+    // The first city is where the trip begins; a city with no point gets no estimate.
+    expect(of("London")).toBeUndefined();
+    expect(of("Edinburgh")).toEqual({ from: "London", mode: "train", at: "13:15" });
+    expect(of("Nowhere")).toBeUndefined();
+    pointsByCity = {};
+    for (const list of [generated, asked, routes, events, daylights, arrivals] as unknown[][]) list.length = 0;
+  });
+
+  it("tells each city what's on there, on its own dates", async () => {
+    pointsByCity = { Prague: { lat: 50.0755, lng: 14.4378 }, Bangkok: { lat: 13.7563, lng: 100.5018 } };
+    whatsOns.length = 0;
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    // Prague 20-22 December, then Bangkok 23-25 December.
+    await generateMultiCityItinerary(base, [{ city: "Prague", nights: 3 }, { city: "Bangkok", nights: 3 }, { city: "Nowhere", nights: 1 }], "2026-12-20");
+    const of = (city: string) => whatsOns.find((w) => w.destination === city)?.whatsOn;
+    expect(of("Prague")).toEqual([expect.stringMatching(/Christmas markets are open/)]);
+    expect(of("Bangkok")).toEqual([]);
+    expect(of("Nowhere")).toEqual([]);
+    pointsByCity = {};
+    for (const list of [generated, asked, routes, events, daylights, whatsOns] as unknown[][]) list.length = 0;
   });
 
   it("offers each city its own known places, for its own nights", async () => {
@@ -181,6 +245,91 @@ describe("generateMultiCityItinerary", () => {
     events.length = 0;
     await generateMultiCityItinerary(base, [{ city: "Brussels", nights: 1 }, { city: "Paris", nights: 1 }, { city: "brussels ", nights: 1 }], "2027-05-01");
     expect(events[0]).toBe("hops Brussels > Paris > brussels");
+    placesFor = null;
+  });
+
+  // A city written at its longitude's mirror, in China: the card from the city before was a day-long flight that took
+  // its first day, and the trip closed with a flight back.
+  it("puts a city whose stops came back on the far side of the world back on the route before the cards between are made", async () => {
+    pointsByCity = { Flagstaff: { lat: 35.1983, lng: -111.6513 } };
+    placesFor = (p) =>
+      p.destination === "Sedona"
+        ? [[["Cathedral Rock", 34.82, -111.793], ["Chapel of the Holy Cross", 34.8325, -111.7667]]]
+        : [[["Lowell Observatory", 35.2029, 111.6646], ["Museum of Northern Arizona", 35.2347, 111.6655]]];
+    hopsAnswer = [{ mode: "car", minutes: 45 }, { mode: "car", minutes: 45 }];
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    const plan = await generateMultiCityItinerary(base, [{ city: "Sedona", nights: 1 }, { city: "Flagstaff", nights: 1 }], "2027-05-01");
+    expect(plan.days[1].activities[0]).toMatchObject({ name: "Transfer to Flagstaff", transport_mode: "ground", duration_minutes: 80 });
+    // Its stops keep their day, and Flagstaff is under an hour from where the trip began: no way back after them.
+    expect(plan.days[1].activities.slice(1).map((a) => [a.name, a.coordinates?.lng])).toEqual([
+      ["Lowell Observatory", -111.6646],
+      ["Museum of Northern Arizona", -111.6655],
+    ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Flagstaff"));
+    warn.mockRestore();
+    pointsByCity = {};
+    placesFor = null;
+    hopsAnswer = [];
+  });
+
+  // A route back to a city planned both stays at the same time, and the second came back with the first's sights.
+  // A Kochi-and-Munnar trip had all three Kochi days in Kochi, Japan: each city's plan knew the route and still chose
+  // the namesake. The route's points know which Kochi it is: that city is asked again with its country named.
+  it("plans again, with its country named, a city planned at a namesake on another continent", async () => {
+    pointsByCity = { kochi: { lat: 9.93, lng: 76.26, country: "IN" }, munnar: { lat: 10.09, lng: 77.06, country: "IN" } };
+    placesFor = (p) =>
+      p.destination === "kochi"
+        ? [[["Kochi Castle", 33.56, 133.53]], [["Hirome Market", 33.56, 133.54]]]
+        : p.destination === "kochi, India"
+          ? [[["Fort Kochi Beach", 9.96, 76.24]], [["Mattancherry Palace", 9.96, 76.26]]]
+          : [[["Tea Museum", 10.09, 77.06]], [["Echo Point", 10.12, 77.08]]];
+    for (const list of [generated, asked, routes, events, daylights] as unknown[][]) list.length = 0;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    const trip = await generateMultiCityItinerary(base, [{ city: "kochi", nights: 2 }, { city: "munnar", nights: 2 }], "2027-01-10");
+    expect(asked.map((a) => a.destination).sort()).toEqual(["kochi", "kochi, India", "munnar"]);
+    const stops = trip.days.flatMap((d) => d.activities.map((a) => a.name));
+    expect(stops).toEqual(expect.arrayContaining(["Fort Kochi Beach", "Mattancherry Palace", "Tea Museum"]));
+    expect(stops).not.toContain("Kochi Castle");
+    expect(trip.days.map((d) => d.city)).toEqual(["kochi", "kochi", "munnar", "munnar"]);
+    warn.mockRestore();
+    pointsByCity = {};
+    placesFor = null;
+    for (const list of [generated, asked, routes, events, daylights] as unknown[][]) list.length = 0;
+  });
+
+  it("asks a later stay that repeats an earlier stay in its city once more, told what that stay has", async () => {
+    alreadyPlannedAsks.length = 0;
+    placesFor = (p) => {
+      if (p.destination === "Porto") return [[["Livraria Lello", 41.1469, -8.6149]]];
+      if (p.startDate === "2027-05-01") return [[["Belém Tower", 38.6916, -9.216]], [["Alfama walk", 38.7114, -9.13]]];
+      return p.alreadyPlanned ? [[["Oceanário de Lisboa", 38.7635, -9.0938]]] : [[["Belém Tower", 38.6916, -9.216]]];
+    };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    const plan = await generateMultiCityItinerary(
+      base,
+      [{ city: "Lisbon", nights: 2 }, { city: "Porto", nights: 1 }, { city: "Lisbon", nights: 1 }],
+      "2027-05-01",
+    );
+    // Each stay once, then the later Lisbon stay again, told the earlier one's sights.
+    expect(alreadyPlannedAsks.map((a) => [a.destination, a.alreadyPlanned])).toEqual([
+      ["Lisbon", undefined],
+      ["Porto", undefined],
+      ["Lisbon", undefined],
+      ["Lisbon", ["Belém Tower", "Alfama walk"]],
+    ]);
+    expect(plan.days.at(-1)?.activities.filter((a) => a.type !== "transport").map((a) => a.name)).toEqual(["Oceanário de Lisboa"]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("asked again: Lisbon"));
+    // Lisbon twice is one city, not a city missing from the plan.
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("city-count mismatch"));
+    // Stays with sights of their own are asked once each.
+    alreadyPlannedAsks.length = 0;
+    placesFor = (p) => (p.destination === "Porto" ? [[["Livraria Lello", 41.1469, -8.6149]]] : p.startDate === "2027-05-01" ? [[["Belém Tower", 38.6916, -9.216]]] : [[["Oceanário de Lisboa", 38.7635, -9.0938]]]);
+    await generateMultiCityItinerary(base, [{ city: "Lisbon", nights: 1 }, { city: "Porto", nights: 1 }, { city: "Lisbon", nights: 1 }], "2027-05-01");
+    expect(alreadyPlannedAsks).toHaveLength(3);
+    warn.mockRestore();
     placesFor = null;
   });
 });

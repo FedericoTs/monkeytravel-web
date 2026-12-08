@@ -7,6 +7,7 @@ import { competitorSlugs } from "@/lib/comparison/competitors";
 import { allPassportSlugs } from "@/lib/visa/passport-pages";
 import { SITE_URL } from "@/lib/seo/canonical";
 import { PLANNER_PAGES } from "@/lib/seo/planner-pages";
+import { LONG_WEEKEND_SLUGS, longWeekendsUrl } from "@/lib/long-weekends/pages";
 
 const locales = ["en", "es", "it", "pt"] as const;
 const defaultLocale = "en";
@@ -27,12 +28,14 @@ const defaultLocale = "en";
 // behind the newest commit touching the files it covers, so the rot cannot
 // happen silently. Update the constant AND the path list together when
 // content moves.
-const LASTMOD_HOMEPAGE = "2026-11-10";
-const LASTMOD_LANDING = "2026-11-18";
-const LASTMOD_TOOLS = "2026-11-21";
+const LASTMOD_HOMEPAGE = "2026-11-26";
+const LASTMOD_LANDING = "2026-12-04";
+const LASTMOD_TOOLS = "2026-12-04";
 const LASTMOD_EXPLORE = "2026-10-28";
-const LASTMOD_DESTINATIONS = "2026-11-07";
-const LASTMOD_LEGAL = "2026-11-07";
+const LASTMOD_DESTINATIONS = "2026-12-04";
+const LASTMOD_LEGAL = "2026-11-26";
+const LASTMOD_HOSTS = "2026-12-01";
+const LASTMOD_LONG_WEEKENDS = "2026-12-07";
 
 // The pt content only exists from LASTMOD_PT_CONTENT on. pt pages must NEVER
 // carry an en/es/it date that PRE-DATES that (Google discounts pre-creation
@@ -118,6 +121,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     });
   }
+
+  // The page where a host makes the link they give their guests. The guests'
+  // own pages are one host's each and stay out of search.
+  const hostPages: MetadataRoute.Sitemap = locales.map((locale) => ({
+    url: `${SITE_URL}${locale === defaultLocale ? "" : `/${locale}`}/for-hosts`,
+    lastModified: LASTMOD_HOSTS,
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
+
+  // The long-weekend pages are each written in one language, for one country: one address each, never one per locale.
+  const longWeekendPages: MetadataRoute.Sitemap = LONG_WEEKEND_SLUGS.map((slug) => ({
+    url: longWeekendsUrl(slug),
+    lastModified: LASTMOD_LONG_WEEKENDS,
+    changeFrequency: "monthly",
+    priority: PRIORITY_LANDING,
+  }));
 
   // SEO landing pages (× 3 locales)
   const landingPages: MetadataRoute.Sitemap = [];
@@ -323,5 +343,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  return [...staticPages, ...contactPages, ...landingPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
+  return [...staticPages, ...contactPages, ...hostPages, ...landingPages, ...longWeekendPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
 }

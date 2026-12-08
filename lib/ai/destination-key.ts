@@ -8,11 +8,14 @@
 // matches one built in SQL (supabase/migrations: known_places).
 const FOLD: Record<string, string> = { ł: "l", ø: "o", æ: "ae", œ: "oe", ß: "ss", đ: "d", ı: "i", þ: "th" };
 
+/** Lowercase, the letters NFD leaves whole in plain letters ("Sacré-Cœur" to "sacré-coeur", "Topkapı" to "topkapi"). */
+export function plainLetters(s: string): string {
+  return s.toLowerCase().replace(/[łøæœßđıþ]/g, (c) => FOLD[c]);
+}
+
 /** Lowercase, accents folded, spaces collapsed. */
 export function foldText(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[łøæœßđıþ]/g, (c) => FOLD[c])
+  return plainLetters(s)
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/\s+/g, " ")
@@ -29,6 +32,9 @@ const ALIASES: Record<string, string> = {
   "u s": "US",
   "united states of america": "US",
   "stati uniti d america": "US",
+  eua: "US",
+  "ee uu": "US",
+  eeuu: "US",
   uk: "GB",
   "u k": "GB",
   "great britain": "GB",
@@ -44,10 +50,14 @@ const ALIASES: Record<string, string> = {
   holland: "NL",
   "the netherlands": "NL",
   "czech republic": "CZ",
+  "repubblica ceca": "CZ",
+  "republica checa": "CZ",
+  "republica tcheca": "CZ",
   turkey: "TR",
   "viet nam": "VN",
   korea: "KR",
   uae: "AE",
+  eau: "AE",
   "hong kong": "HK",
   macau: "MO",
   macao: "MO",

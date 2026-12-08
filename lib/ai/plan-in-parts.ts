@@ -15,11 +15,14 @@ import { getModelForPurpose } from "@/lib/ai/model-router";
 import { isModelOutOfCredit } from "@/lib/ai/model-outage";
 import { placeDays } from "@/lib/ai/server-fields";
 import { splitIntoParts, type OutlineDay } from "@/lib/ai/trip-outline";
+import { apartFromTheRest, besideOneOf, unmirroredCities } from "@/lib/ai/mirrored-cities";
+import { cityPointsFor } from "@/lib/ai/city-points";
+import { PARTS_FROM_DAYS } from "@/lib/ai/plan-engine";
 import type { SupportedLanguage } from "@/lib/ai/language";
 import type { GeneratedItinerary, ItineraryDay, TripCreationParams } from "@/types";
 
-/** Trips this long or longer are written in parts. */
-export const PARTS_FROM_DAYS = 6;
+/** Trips this long or longer are written in parts (or from facts: lib/ai/plan-engine.ts). */
+export { PARTS_FROM_DAYS };
 
 export function writesInParts(totalDays: number): boolean {
   return totalDays >= PARTS_FROM_DAYS && process.env.PLAN_IN_PARTS !== "off";
@@ -41,9 +44,45 @@ interface PartRun {
   waiters: Array<() => void>;
 }
 
+/**
+ * What became of the meals an outline gave the days the traveller is there for, in a trip written from facts
+ * (lib/ai/write-from-facts.ts): eaten at the listed place, at a stand-in, lost (no place open for it), not placed
+ * (a place, and no room in the day), or at a place to eat the day listed among its places.
+ */
+export interface MealOutcomes {
+  listed: number;
+  stand_in: number;
+  lost: number;
+  unplaced: number;
+  from_places: number;
+}
+
+/**
+ * What became of the places an outline gave the days the traveller is there for, in a trip written from facts: put in
+ * a day (on theirs or a later one), left out for no facts in the day's answer, shut on their day and every later one,
+ * or with no room; the spare sights that filled free time; and the full days left with fewer than two sights.
+ */
+export interface PlaceOutcomes {
+  listed: number;
+  placed: number;
+  no_facts: number;
+  shut: number;
+  no_room: number;
+  spares: number;
+  thin: number;
+}
+
 export type PartsYield =
   | { type: "day"; day: Record<string, unknown> }
-  | { type: "done"; itinerary: GeneratedItinerary; costUsd: number; parts: number; retries: number };
+  | {
+      type: "done";
+      itinerary: GeneratedItinerary;
+      costUsd: number;
+      parts: number;
+      retries: number;
+      meals?: MealOutcomes;
+      places?: PlaceOutcomes;
+    };
 
 /** Thrown when a part fails; carries what the parts that answered cost. */
 export class PartsError extends Error {
@@ -135,9 +174,26 @@ export async function* writeInParts(
     }
   }
 
+  // A part can come back with its pins' signs left out: its days on the far side of the world. The other parts say
+  // where the trip is; of two, where the cities table puts the destination says which (lib/ai/mirrored-cities.ts).
+  const parts: GeneratedItinerary[] = runs.map((run) => ({
+    ...run.itinerary!,
+    days: placeDays<ItineraryDay>(run.itinerary!.days, run.range, params.startDate),
+  }));
+  let placed = unmirroredCities(parts, parts.map(() => null));
+  if (placed.turned.length === 0 && apartFromTheRest(parts)) {
+    // Only a place beside one of them can say which: the biggest place of the name may be a namesake far away. A
+    // route's label names no one place ("Florence, Rome & Naples"), so each of its cities is asked for.
+    const route = params.destinations && params.destinations.length > 1 ? params.destinations.map((stop) => stop.city) : [params.destination];
+    const point = (await cityPointsFor(route)).find((found) => found !== null && besideOneOf(parts, found));
+    if (point) placed = unmirroredCities(parts, parts.map(() => point));
+  }
+  if (placed.turned.length > 0) {
+    console.warn(`[plan-in-parts] turned back from the far side of the world: days ${placed.turned.map((i) => `${runs[i].range.from}-${runs[i].range.to}`).join(", ")}`);
+  }
   const itinerary: GeneratedItinerary = {
     ...runs[0].itinerary!,
-    days: runs.flatMap((run) => placeDays<ItineraryDay>(run.itinerary!.days, run.range, params.startDate)),
+    days: placed.results.flatMap((part) => part.days),
   };
   yield { type: "done", itinerary, costUsd: spent(), parts: runs.length, retries: runs.filter((run) => run.retried).length };
 }

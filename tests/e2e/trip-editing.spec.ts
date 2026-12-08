@@ -24,6 +24,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { envVar } from "./env";
+import { removeTrip } from "./remove-trip";
 
 const SUPA_URL = envVar("NEXT_PUBLIC_SUPABASE_URL");
 const SERVICE_KEY = envVar("SUPABASE_SERVICE_ROLE_KEY");
@@ -172,7 +173,7 @@ test.describe("Editing a saved trip by hand", () => {
   });
 
   test.afterEach(async () => {
-    if (tripId) await admin.from("trips").delete().eq("id", tripId);
+    await removeTrip(admin, tripId);
   });
 
   test("tapping a stop opens its editor; a longer stop makes room after it, and Undo puts the times back", async ({ page }) => {
@@ -292,7 +293,10 @@ test.describe("Editing a saved trip by hand", () => {
 
   test("new dates move the days, add empty ones, and the assistant opens asking for them", async ({ page }) => {
     await openTrip(page, tripId);
-    await page.getByRole("button", { name: /^change dates:/i }).click();
+    // The dates say in words that they can be changed: travellers rebuilt saved trips to move them by a few days.
+    const dates = page.getByRole("button", { name: /^change dates:/i });
+    await expect(dates).toContainText("Change dates");
+    await dates.click();
     await page.getByLabel("End", { exact: true }).fill(iso(34));
     await saved(page, tripId, () => page.getByRole("button", { name: "Change dates", exact: true }).click());
 

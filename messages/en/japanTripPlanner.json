@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Japan Trip Planner — A Free AI Itinerary, Checked for Your Dates",
+    "description": "Plan Japan with AI: a route through Tokyo, Kyoto and Osaka with the train between cities, and sights checked for the days they're closed. Free, in a minute."
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "japanTripPlanner": "Japan Trip Planner"
+  },
+  "hero": {
+    "badge": "Made for Japan — 100% Free",
+    "title": "The Free AI Japan Trip Planner, Checked for Your Dates",
+    "subtitle": "Pick your dates. Get Japan day by day in about a minute: a route through Tokyo, Kyoto and Osaka or wherever you're going, the train between cities, and sights checked for the days they're closed.",
+    "cta": "Plan My Japan Trip — Free",
+    "secondaryCta": "See How It Works",
+    "trustSignals": {
+      "free": "Free forever",
+      "noCard": "No credit card",
+      "instant": "Instant results"
+    }
+  },
+  "whatIs": {
+    "heading": "What is a Japan trip planner?",
+    "definition": "A Japan trip planner turns your dates into days that work: which cities, in what order, how long the trains take, and what to see when it's actually open.",
+    "distinguish": "Japan's catch is the calendar. Many museums and gardens close on Mondays, open when a Monday is a national holiday and close the next day instead, and around New Year a lot shuts for several days. A plan that doesn't know sends you to a closed gate.",
+    "product": "The planner opens with Japan typed in. From 5 days it offers a route through the bases most travellers use, like Tokyo, Kyoto and Osaka, with the train between each city. For the most-planned sights in Tokyo, Kyoto, Osaka and Nara, we keep their closed days from their official pages, holiday Mondays and New Year included, and the plan moves what it can to a day they're open.",
+    "example": "The Tokyo National Museum on a Monday is a closed gate. On a Monday that's a national holiday it's open, and the Tuesday after it isn't.",
+    "honest": "It's AI. Look over each stop, book what sells out (the Ghibli Museum, teamLab), and check opening times before you go."
+  },
+  "features": {
+    "title": "Everything a Japan Trip Needs, Planned in a Minute",
+    "subtitle": "Pick your dates, then change whatever isn't you. No fees, no sign-up to see your plan.",
+    "items": {
+      "route": {
+        "title": "A Route Through Japan",
+        "description": "From 5 days the planner offers a route through the cities most travellers use, like Tokyo, Kyoto and Osaka, with the train between each one and how long it takes."
+      },
+      "closedDays": {
+        "title": "Closed Days, Checked for Your Dates",
+        "description": "Monday closures, the day after a holiday Monday, the New Year break: the most-planned sights are checked against their official pages for your dates."
+      },
+      "newYear": {
+        "title": "Planned Around New Year",
+        "description": "Around New Year many sights close for several days, each on its own dates (the Imperial Palace East Gardens, Shinjuku Gyoen and the Kyoto Imperial Palace among them). A winter trip is planned around them."
+      },
+      "transit": {
+        "title": "By Metro and Train",
+        "description": "On your saved trip, the way between stops in Tokyo, Kyoto, Osaka and Japan's other big cities is on foot for short hops and by public transport for longer ones."
+      },
+      "food": {
+        "title": "Where to Eat, Near Each Day",
+        "description": "Lunch and dinner near where each day goes, at your budget, and halal, vegetarian or other diets if you say so."
+      },
+      "changeByChat": {
+        "title": "Change Anything by Chatting",
+        "description": "Ask for a day trip to Nara, fewer temples, a slower pace or more food, and the assistant changes the days for you."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Plan Japan in 3 Simple Steps",
+    "steps": {
+      "step1": {
+        "title": "Pick Your Dates",
+        "description": "The planner opens with Japan typed in. Pick your dates: from 5 days it offers a route through several cities, which you can take or change. In the next step, add anything you must see, do or eat."
+      },
+      "step2": {
+        "title": "Get Japan, Day by Day",
+        "description": "In about a minute you see every day: real places with the time between them, the train between cities, where to eat, and sights checked for the days they're closed."
+      },
+      "step3": {
+        "title": "Make It Yours",
+        "description": "Swap what isn't you, ask the assistant for changes, then save the trip or share it with whoever's coming."
+      }
+    }
+  },
+  "comparison": {
+    "title": "Why MonkeyTravel vs. Planning It Yourself?",
+    "subtitle": "Japan rewards planning and punishes guessing. Let the calendar be checked for you.",
+    "otherHeader": "Planning it yourself",
+    "items": {
+      "closedDays": {
+        "label": "Closed days",
+        "monkey": "Checked against official pages for your dates",
+        "manual": "Finding the gate shut on a Monday"
+      },
+      "holidays": {
+        "label": "Holidays",
+        "monkey": "Holiday Mondays and New Year planned around",
+        "manual": "Each museum's calendar, one by one"
+      },
+      "route": {
+        "label": "The route",
+        "monkey": "Offered from 5 days, with the trains between cities",
+        "manual": "Working out the order of the cities"
+      },
+      "food": {
+        "label": "Places to eat",
+        "monkey": "Near each day, at your budget",
+        "manual": "Searching after a long day"
+      },
+      "changes": {
+        "label": "Changes",
+        "monkey": "Ask in a sentence",
+        "manual": "Rework the whole plan"
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "items": {
+      "isFree": {
+        "question": "Is the Japan trip planner free?",
+        "answer": "Yes. Planning, changing and sharing your Japan trip costs nothing, and there's no credit card to enter."
+      },
+      "booking": {
+        "question": "Does it book trains, hotels or tickets?",
+        "answer": "No. MonkeyTravel plans your days and you book. Stops that need a ticket ahead are marked, and every stop has a link to look it up: book places that sell out, like the Ghibli Museum, as soon as your dates are set."
+      },
+      "route": {
+        "question": "How many days do I need for a route through several cities?",
+        "answer": "From 5 days the planner offers a route; under that it plans one place. A trip through several places can run up to 21 days, and one place up to 14."
+      },
+      "closedDays": {
+        "question": "How does it know what's closed?",
+        "answer": "For the most-planned sights in Tokyo, Kyoto, Osaka and Nara, we keep their closed days from their official pages, Japan's holiday Mondays and New Year closures included, and the plan asks about the rest for your dates. Hours change, so check before you go."
+      },
+      "dayTrips": {
+        "question": "Can it plan day trips, like Nara or Nikko?",
+        "answer": "Yes. Name them as a must-do or ask the assistant for a day trip, and that day gets the way there and back."
+      },
+      "destinations": {
+        "question": "Which places in Japan can it plan?",
+        "answer": "Anywhere: Tokyo, Kyoto, Osaka, Hiroshima, Hokkaido, Okinawa or a town off the usual route."
+      }
+    }
+  },
+  "cta": {
+    "title": "Ready to Plan Japan?",
+    "subtitle": "A route, the trains and the closed days, planned in about a minute. Free, no strings attached.",
+    "button": "Plan My Japan Trip — Free"
+  }
+}

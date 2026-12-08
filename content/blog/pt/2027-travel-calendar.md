@@ -4,7 +4,7 @@ slug: "2027-travel-calendar"
 description: "Onde viajar em cada mês de 2027, com as datas que marcam o ano: o eclipse solar total de 2 de agosto, o Ano Santo de Santiago de Compostela, a Copa do Mundo Feminina no Brasil, as Copas do Mundo de rúgbi e de críquete e os feriados prolongados de 2027 no Reino Unido, nos Estados Unidos, na Espanha, na Itália e no Brasil."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["sazonal", "guia mensal de viagens", "planejamento de viagem"]
 image: "/images/blog/2027-travel-calendar.jpg"
@@ -30,7 +30,7 @@ Quando uma data de 2027 ainda não tinha sido anunciada até 5 de outubro de 202
 | Janeiro | O litoral de Andamão da Tailândia, a Patagônia, as Ilhas Canárias | 5–6 jan Dia de Reis; 19 jan Timkat; 22–24 jan abertura de Liepāja 2027; 23 jan começa o Carnaval de Veneza |
 | Fevereiro | Rio e Salvador, o Serengeti, a Andaluzia | 6 fev Ano-Novo Chinês, abertura de Évora 2027; 9 fev terça-feira de Carnaval; 15–17 fev Fasnacht da Basileia; 20 fev Festival das Lanternas |
 | Março | Japão, Rajastão, Jordânia | 19 mar abre a GREEN×EXPO; 21–27 mar Semana Santa; 22 mar Holi; 26 mar Beethoven 200; 28 mar Páscoa |
-| Abril | Holanda, Sevilha, Tailândia | 13–15 abr Songkran; 13–18 abr Feria (prevista); 27 abr Dia do Rei; 29 abr começa a Golden Week |
+| Abril | Holanda, Sevilha, Tailândia | 13–15 abr Songkran; 13–18 abr Feria; 27 abr Dia do Rei; 29 abr começa a Golden Week |
 | Maio | Grécia, Japão, Peru | 2 mai Páscoa ortodoxa; 12 mai abre a Primavera de Praga; 15 mai Aoi Matsuri; 18–22 mai Chelsea Flower Show |
 | Junho | Estocolmo, Lisboa e Porto, Cusco | 12 jun Santo Antônio; 23–27 jun Glastonbury; 24 jun Inti Raymi, abertura da Copa do Mundo Feminina; 25 jun véspera do Midsommar |
 | Julho | Masai Mara, Pamplona e o litoral basco, Kyoto | 2 jul largada do Tour de France em Edimburgo; 6–14 jul San Fermín; 25 jul Dia de Santiago, final da Copa do Mundo Feminina |
@@ -168,21 +168,21 @@ O Domingo de Páscoa cai em 28 de março, então a Semana Santa e o Holi dividem
 
 Com a Páscoa em março, abril começa em média temporada; a pressão fica no meio do mês e numa última semana que junta a Semana Santa grega, o Dia do Rei e a Golden Week.
 
-**Holanda.** O Keukenhof abre de 18 de março a 9 de maio, os campos de bulbos costumam atingir o auge a partir de meados de abril, e os carros alegóricos de flores do Bloemencorso vão de Noordwijk a Haarlem no sábado, 17 de abril, com máximas de cerca de 13 °C.
+**Holanda.** O Keukenhof abre de 18 de março a 9 de maio, os campos de bulbos costumam atingir o auge a partir de meados de abril, e os carros alegóricos de flores do Bloemencorso vão de Noordwijk a Haarlem no sábado, 17 de abril, com máximas de cerca de 14 °C.
 **A contrapartida:** o Dia do Rei, na terça-feira, 27 de abril, lota Amsterdã, e os dias mais movimentados do Keukenhof esgotam.
 
 **Sevilha.** A quarta-feira, 14 de abril, a quarta-feira da Feria, é um dos dois feriados municipais de Sevilha em 2027, publicados pela Junta de Andalucía no BOJA de 29 de outubro de 2026. Com o formato de segunda a domingo que Sevilha retomou em 2025, isso coloca a Feria de Abril de 13 a 18 de abril, com o alumbrado na noite da segunda-feira, 12 de abril, quando as luzes se acendem à meia-noite (confira antes de reservar), e tardes de cerca de 23 °C.
 **A contrapartida:** a maioria das casetas é privada, e os preços na semana da Feria ficam muito acima de um abril normal.
 
-**Tailândia.** O Songkran transforma o país numa guerra de água da terça-feira, 13, à quinta-feira, 15 de abril, do fosso de Chiang Mai à Silom Road, em Bangkok, enquanto as ilhas do Golfo vivem seu período mais seco.
+**Tailândia.** O [Songkran](/blog/songkran-thailand) transforma o país numa guerra de água da terça-feira, 13, à quinta-feira, 15 de abril, do fosso de Chiang Mai à Silom Road, em Bangkok, enquanto as ilhas do Golfo vivem seu período mais seco.
 **A contrapartida:** é o mês mais quente, com máximas perto de 35 °C em Bangkok, e ônibus e trens lotam com os tailandeses voltando para casa.
 
 **Datas-chave de 2027:**
 - 13–15 de abril: Songkran, com festas de Ano-Novo nos países vizinhos.
-- 13–18 de abril: Feria de Sevilha (prevista), depois do alumbrado na noite da segunda-feira, 12 de abril. Sábado, 17 de abril: desfile do Bloemencorso.
+- 13–18 de abril: Feria de Sevilha, depois do alumbrado na noite da segunda-feira, 12 de abril. Sábado, 17 de abril: desfile do Bloemencorso.
 - 22–25 de abril e 29 de abril–2 de maio: New Orleans Jazz Fest.
 - 26 de abril–1º de maio: Semana Santa grega. Terça-feira, 27 de abril: Dia do Rei.
-- Quinta-feira, 29 de abril: começa a Golden Week no Japão (até 5 de maio).
+- Quinta-feira, 29 de abril: começa a [Golden Week](/blog/golden-week) no Japão (até 5 de maio).
 
 **Evite em abril:** Quênia e Tanzânia nas chuvas longas, as planícies do norte da Índia perto de 40 °C no fim do mês e o Japão a partir de 29 de abril, a não ser que você tenha reservado há muito tempo.
 
@@ -482,7 +482,7 @@ A lista federal de 2027 ainda não tinha saído até 5 de outubro de 2026 (a de 
 | Sáb 20 nov | Consciência Negra | Feriado nacional |
 | Sáb 25 dez | Natal | Feriado nacional |
 
-A lista de 2026 também deu aos servidores federais o 28 de outubro (Dia do Servidor Público) e as tardes de 24 e 31 de dezembro. **Melhores emendas:** emendar a segunda-feira antes dos feriados de terça de 7 de setembro, 12 de outubro e 2 de novembro rende três feriadões de quatro dias, e a segunda-feira, 15 de novembro, já garante um de três. Em 2026, o governo decretou ponto facultativo em duas emendas (20 de abril e 5 de junho).
+A lista de 2026 também deu aos servidores federais o 28 de outubro (Dia do Servidor Público) e as tardes de 24 e 31 de dezembro. **Melhores emendas:** emendar a segunda-feira antes dos feriados de terça de 7 de setembro, 12 de outubro e 2 de novembro rende três feriadões de quatro dias, e a segunda-feira, 15 de novembro, já garante um de três. Em 2026, o governo decretou ponto facultativo em duas emendas (20 de abril e 5 de junho). Para ver todos os feriados prolongados e as emendas que valem a pena, veja os [feriados prolongados de 2027](/feriados-prolongados-2027); em Portugal, as [pontes de 2027](/pontes-2027).
 
 ## Dicas práticas para planejar 2027
 

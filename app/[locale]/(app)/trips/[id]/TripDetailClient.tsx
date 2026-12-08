@@ -3,10 +3,13 @@
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { CrewShareNudge, CrewVotesSummary, useCrewVotes } from "@/components/trip/CrewVotes";
-import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType } from "@/types";
+import { CrewShareNudge, CrewVotesSummary, useCrewVotes, useSendAskDismissed } from "@/components/trip/CrewVotes";
+import { leadsWithSendAsk } from "@/lib/trips/crew-share";
+import type { ItineraryDay, Activity, TripMeta, CachedDayTravelData, CollaboratorRole, VoteType, GettingAround } from "@/types";
 import { ROLE_PERMISSIONS } from "@/types";
-import { getTripDestination } from "@/lib/trips/destination";
+import { getTripDestination, placeOfDay } from "@/lib/trips/destination";
+import { transitDaysOf, wayShown } from "@/lib/trip/transit-cities";
+import { GettingAroundToggle } from "@/components/trip/GettingAroundToggle";
 import { shownTripStatus } from "@/lib/trips/status";
 import { localTodayISO, toLocalISODate } from "@/lib/utils/date-local";
 import { hasCoordinates } from "@/lib/trips/has-coordinates";
@@ -27,7 +30,7 @@ import { computeTripDayState, type TripDayState } from "@/lib/trip/live";
 import { EditModeNotice, SaveSuccessToast } from "@/components/trip/TripNotices";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
 import { isLiveTripParticipantsEnabled } from "@/lib/participants/flag";
-// TravelAdvisoryBanner / ExpenseLedger / TripConciergeChat are loaded with
+// TravelAdvisoryBanner is loaded with
 // next/dynamic further down, which keeps the initial trip-page chunk lean.
 import { useActivityVotes } from "@/hooks/useActivityVotes";
 import { useProposals } from "@/hooks/useProposals";
@@ -39,6 +42,9 @@ import { dayTimeline } from "@/lib/proposals/timeline";
 import DestinationHero from "@/components/DestinationHero";
 import ShareButton from "@/components/trip/ShareButton";
 import { BookingPanel, EnhancedBookingPanel, PostConfirmationBanner } from "@/components/booking";
+import TripBookingCards from "@/components/booking/TripBookingCards";
+import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
+import { hasBookingCards, type NearAirport } from "@/lib/booking/trip-cards";
 import { useFlag } from "@/lib/posthog/hooks";
 import { FLAG_ENHANCED_BOOKING } from "@/lib/posthog/flags";
 import TripEditControls from "@/components/trip/TripEditControls";
@@ -50,8 +56,7 @@ import RegenerateDayDialog, { type DayRegenerationPrompt } from "@/components/tr
 // Affiliate booking surfaces stay hidden behind a default-off env gate; they
 // are not the current focus. NEXT_PUBLIC_BOOKINGS_ENABLED=true shows them.
 const BOOKINGS_ENABLED = process.env.NEXT_PUBLIC_BOOKINGS_ENABLED === "true";
-import {
-} from "@/lib/posthog/events";
+import { captureGettingAroundSet } from "@/lib/posthog/events";
 import TripPackingEssentials from "@/components/trip/TripPackingEssentials";
 import MobileBottomNav from "@/components/ui/MobileBottomNav";
 import DaySlider from "@/components/ui/DaySlider";
@@ -65,9 +70,7 @@ import {
   PreTripChecklist,
 } from "@/components/timeline";
 import { useChecklist } from "@/hooks/useChecklist";
-import BookAheadList from "@/components/trip/BookAheadList";
 import TripStrip, { type TripStripItem } from "@/components/trip/TripStrip";
-import { bookAheadStops, readBookedIds } from "@/lib/trips/book-ahead";
 import { useToast } from "@/components/ui/Toast";
 import { trackTripViewed } from "@/lib/analytics";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
@@ -148,30 +151,6 @@ const TravelAdvisoryBanner = dynamic(
   { ssr: false }
 );
 
-// Expense ledger — flag-gated (renders null when off) and renders below
-// the booking panel, well below the fold for first paint.
-const ExpenseLedger = dynamic(
-  () => import("@/components/trip/ExpenseLedger"),
-  { ssr: false }
-);
-// Opened from Today's expense panel; loaded only when someone opens it.
-const SettleUpView = dynamic(() => import("@/components/trip/SettleUpView"), { ssr: false });
-const expenseLedgerEnabled = process.env.NEXT_PUBLIC_EXPENSE_LEDGER_ENABLED === "true";
-
-// Concierge chat — flag-gated, its own chunk. Server-rendered: the trigger
-// pill sits above the plan, and arriving after hydration it pushed the
-// whole page down.
-const TripConciergeChat = dynamic(
-  () => import("@/components/trip/TripConciergeChat")
-);
-
-// Concierge conversation history: a collapsible list of past Q+A pairs for
-// this trip. Server-rendered like the launcher, for the same reason; the
-// history fetch still waits for the expand click.
-const ConciergeHistory = dynamic(
-  () => import("@/components/trip/ConciergeHistory")
-);
-
 interface TripDetailClientProps {
   trip: {
     id: string;
@@ -222,6 +201,8 @@ interface TripDetailClientProps {
   assistantSeen?: boolean;
   /** Server-read: the map starts open. On a phone it starts closed, leaving the first screen to the plan. */
   mapOpenAtFirst?: boolean;
+  /** Server-found: the airports near the cities the trip flies to and home from (lib/booking/airports.ts). */
+  airports?: Record<string, NearAirport[]>;
 }
 
 export default function TripDetailClient({
@@ -236,6 +217,7 @@ export default function TripDetailClient({
   liveState,
   assistantSeen = false,
   mapOpenAtFirst = true,
+  airports,
 }: TripDetailClientProps) {
   const t = useTranslations('trips');
   // A live trip opens on Today, for the owner too.
@@ -245,9 +227,6 @@ export default function TripDetailClient({
   );
   const dayState = useLiveTripState(fallbackDayState, trip.startDate, trip.endDate);
   const [todayMode, setTodayMode] = useState(true);
-  // Settle Up from Today's expense panel: the ledger with it sits in the
-  // planning view, which a live trip hides.
-  const [settleFromToday, setSettleFromToday] = useState(false);
   // A separate translator for the 'common' namespace (activity.*,
   // addFromEmail.*, today.*).
   const tCommon = useTranslations('common');
@@ -255,6 +234,8 @@ export default function TripDetailClient({
   // Check for share query param (used to auto-open share modal after trip save)
   const searchParams = useSearchParams();
   const shareParam = searchParams.get("share");
+  // The chip a link opens the page on: the owner's email about must-dos sends ?open=who.
+  const openParam = searchParams.get("open");
   const shouldAutoOpenShareModal = shareParam === "invite";
 
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
@@ -269,7 +250,7 @@ export default function TripDetailClient({
   const participantsEnabled = isLiveTripParticipantsEnabled();
   // The counts the strip's chips show, told by their cards.
   const [goingCount, setGoingCount] = useState<number | null>(null);
-  const [bookedCount, setBookedCount] = useState<number | null>(null);
+  const [picksWaiting, setPicksWaiting] = useState(0);
   // The hero's cover: the stored one, else one the hero looks up, which the
   // owner's visit stores on the trip.
   const { coverImageUrl, handleCoverImageFetched } = useTripCover({
@@ -281,6 +262,7 @@ export default function TripDetailClient({
   // Crew Loop: for the owner, whether the trip is shared and the votes
   // friends cast through the link with no account.
   const { sharingEnabled: crewSharingEnabled, votes: crewVotes } = useCrewVotes(trip.id, isOwner);
+  const [sendAskDismissed] = useSendAskDismissed(trip.id);
   // Each increment remounts ShareButton (via key) with autoOpen on the SHARE
   // tab — the same autoOpen/initialTab prop mechanism the ?share=invite deep
   // link uses, without modifying ShareButton itself.
@@ -877,6 +859,36 @@ export default function TripDetailClient({
   // Fetch travel distances between activities
   // Uses local Haversine calculation - NO external API calls!
   // Cached results from trip_meta are used if available and hash matches
+  // Legs of more than a walk go by public transport on days in a city visitors get around that way, unless the
+  // owner chose how they get around.
+  const [gettingAround, setGettingAround] = useState<GettingAround | undefined>(trip.meta?.getting_around);
+  const [savingGettingAround, setSavingGettingAround] = useState(false);
+  const transitDays = useMemo(
+    () => transitDaysOf(displayItinerary, destination, gettingAround),
+    [displayItinerary, destination, gettingAround]
+  );
+  const shownWay = wayShown(displayItinerary, transitDays);
+  // Saved first, then drawn: the legs' cache is written after the change, so it lands beside the saved choice.
+  const chooseGettingAround = useCallback(
+    async (way: GettingAround) => {
+      setSavingGettingAround(true);
+      try {
+        const res = await fetch(`/api/trips/${trip.id}/getting-around`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ getting_around: way }),
+        });
+        if (!res.ok) throw new Error(`Getting around not saved (${res.status})`);
+        void captureGettingAroundSet({ trip_id: trip.id, way, was: shownWay ?? "mixed" });
+        setGettingAround(way);
+      } catch {
+        addToast(t("detail.gettingAround.saveFailed"), "error");
+      } finally {
+        setSavingGettingAround(false);
+      }
+    },
+    [trip.id, shownWay, addToast, t]
+  );
   const { travelData, isLoading: travelLoading } = useTravelDistances(displayItinerary, {
     // tripId turns on persisting the cache, which /travel-cache allows only
     // for the owner. Distances are computed locally either way; a
@@ -884,6 +896,7 @@ export default function TripDetailClient({
     tripId: isOwner ? trip.id : undefined,
     cachedTravelData: trip.cachedTravelDistances,
     cachedHash: trip.cachedTravelHash,
+    transitDays,
   });
 
 
@@ -892,7 +905,6 @@ export default function TripDetailClient({
   // What sits beside the plan, as the chips of the row under the header
   // (TripStrip). Each card tells its chip the count it shows.
   const stripItems: TripStripItem[] = [];
-  const stopsToBook = bookAheadStops(editedItinerary).length;
   // First in the row, where it is seen; as a chip, its late arrival moves only
   // the other chips, never the plan.
   if (!isActiveTripPhase && advisory && !advisoryCoversCountry) {
@@ -904,13 +916,43 @@ export default function TripDetailClient({
       content: <TravelAdvisoryBanner advisory={advisory} />,
     });
   }
+  // The way to send the plan, in sight without moving it: the card that asks sits under the days.
+  if (
+    leadsWithSendAsk({
+      isOwner,
+      editing: isEditMode,
+      shared: crewSharingEnabled,
+      intent: trip.meta?.trip_intent,
+      dismissed: sendAskDismissed,
+    })
+  ) {
+    stripItems.push({ id: "send", label: t("detail.crewCtaButton"), onPress: openCrewShareModal });
+  }
   if (isOwner && participantsEnabled && !isEditMode) {
     stripItems.push({
       id: "who",
       label: tCommon("share.participants.whoIsGoing"),
-      detail: goingCount === null ? null : tCommon("share.participants.going", { count: goingCount }),
+      // With the must-dos people going sent that the plan doesn't hold yet.
+      detail:
+        goingCount === null
+          ? null
+          : [
+              tCommon("share.participants.going", { count: goingCount }),
+              ...(picksWaiting > 0 ? [tCommon("share.participants.fit.waiting", { count: picksWaiting })] : []),
+            ].join(" · "),
       // The share ask is "send it to the people coming", not "get votes".
-      content: <WhoIsGoingCard tripId={trip.id} onShare={openCrewShareModal} onCount={setGoingCount} />,
+      // With the plan and its write queue: the card adds what people going don't want to miss.
+      content: (
+        <WhoIsGoingCard
+          tripId={trip.id}
+          onShare={openCrewShareModal}
+          onCount={setGoingCount}
+          onPicksWaiting={setPicksWaiting}
+          itinerary={editedItinerary}
+          runItineraryWrite={runItineraryWrite}
+          onItineraryChange={adoptStoredItinerary}
+        />
+      ),
       keepMounted: true,
     });
   }
@@ -926,6 +968,26 @@ export default function TripDetailClient({
           updating={isUpdatingStatus}
           onConfirm={() => handleStatusUpdate("confirmed")}
           onCancel={() => setConfirmCancelTrip(true)}
+        />
+      ),
+    });
+  }
+  // The flights, beds and rides between cities still to book, before the trip.
+  // A chip, not a block above the days: the cards are taller than a phone's screen.
+  if (BOOKING_CARDS_ON.trip && hasBookingCards(displayItinerary, destination, new Date().toISOString().slice(0, 10))) {
+    stripItems.push({
+      id: "travel",
+      label: t("bookingCards.chip"),
+      content: (
+        <TripBookingCards
+          days={displayItinerary}
+          destination={destination}
+          tripIntent={trip.meta?.trip_intent}
+          childrenAges={trip.meta?.children_ages}
+          surface="trip"
+          tripId={trip.id}
+          airports={airports}
+          className=""
         />
       ),
     });
@@ -971,23 +1033,6 @@ export default function TripDetailClient({
       ),
     });
   }
-  // The stops the plan says need a booking, with a Booked tick.
-  if (isPreTripPhase && isOwner && stopsToBook > 0) {
-    stripItems.push({
-      id: "book",
-      label: tCommon("bookAhead.title"),
-      detail: bookedCount === null ? null : tCommon("bookAhead.progress", { booked: bookedCount, total: stopsToBook }),
-      content: (
-        <BookAheadList
-          tripId={trip.id}
-          itinerary={editedItinerary}
-          initialBooked={readBookedIds(trip.meta)}
-          onProgress={setBookedCount}
-        />
-      ),
-      keepMounted: true,
-    });
-  }
   // The owner's /explore counts and the publish switch, rendered by the server
   // page. Kept mounted: its buttons hold what the viewer pressed.
   if (engagementSlot) {
@@ -1008,7 +1053,6 @@ export default function TripDetailClient({
       onViewFullItinerary={() => setTodayMode(false)}
       tripId={trip.id}
       apiBase={`/api/trips/${trip.id}/today`}
-      onSettleUp={expenseLedgerEnabled ? () => setSettleFromToday(true) : undefined}
       className="mb-6"
     />
   ) : null;
@@ -1037,6 +1081,7 @@ export default function TripDetailClient({
           dateRange={dateRange}
           onEditDates={ambientEdit ? () => setShowChangeDates(true) : undefined}
           editDatesLabel={t("wizard.changeDates.button")}
+          editDatesText={t("wizard.changeDates.button")}
           budget={planTotal ? { total: planTotal.total, currency: planTotal.currency } : undefined}
           budgetNote={tCommon("tripTotal.perPerson")}
           budgetHint={tCommon("tripTotal.hint")}
@@ -1089,7 +1134,7 @@ export default function TripDetailClient({
       >
         {/* The plan comes first: what sits beside it is a row of chips. On a phone the gaps
             above the days are a little tighter, so the first stop clears the tab bar. */}
-        <TripStrip label={tCommon("tripStrip.label")} items={stripItems} className="mb-4 sm:mb-6" />
+        <TripStrip label={tCommon("tripStrip.label")} items={stripItems} initialOpen={openParam} className="mb-4 sm:mb-6" />
         {/* Backpacker Mode — Hostelworld CTA. Renders only when the
             trip was generated as backpacker (trip_meta.travel_style).
             Placed near the top of the page, because that's the surface
@@ -1110,23 +1155,6 @@ export default function TripDetailClient({
           <CancelledTripNote updating={isUpdatingStatus} onRestore={() => handleStatusUpdate("planning")} />
         )}
 
-        {/* In-trip Concierge. Rendered in EVERY phase, outside the
-            !isActiveTripPhase branch, so the chat is there while the user
-            is ON the trip. Flag-gated; renders null when the env flag is
-            off. Apply is offered to the owner only; canEdit gates just the
-            UI (the /apply route checks access itself). */}
-        <div className="mb-4 space-y-2">
-          <TripConciergeChat
-            tripId={trip.id}
-            canEdit={isOwner}
-            runItineraryWrite={runItineraryWrite}
-            onItineraryChange={adoptStoredItinerary}
-          />
-          {/* Past Q+A pairs for THIS trip. Lazy expand-to-fetch; renders
-              nothing when the Concierge env-flag is off. */}
-          <ConciergeHistory tripId={trip.id} />
-        </div>
-
         {/* Active Trip Phase - Today, else the Ongoing Trip View */}
         {isActiveTripPhase && (todayView ?? (
           <>
@@ -1141,6 +1169,7 @@ export default function TripDetailClient({
               budget={trip.budget}
               cachedTravelDistances={trip.cachedTravelDistances}
               cachedTravelHash={trip.cachedTravelHash}
+              gettingAround={gettingAround}
             />
           </>
         ))}
@@ -1165,7 +1194,10 @@ export default function TripDetailClient({
             isOpen={proposeModalState.isOpen}
             onClose={handleCloseProposeModal}
             tripId={trip.id}
-            destination={destination}
+            destination={placeOfDay(
+              displayItinerary.find((day) => day.day_number === proposeModalState.targetDay),
+              destination
+            )}
             targetDay={proposeModalState.targetDay}
             targetTimeSlot={proposeModalState.targetTimeSlot}
             targetActivityId={proposeModalState.targetActivityId}
@@ -1312,15 +1344,6 @@ export default function TripDetailClient({
             />
           ))}
 
-        {/* Post-booking expense tracking. Behind the
-            NEXT_PUBLIC_EXPENSE_LEDGER_ENABLED flag — renders null when off,
-            so the layout is unchanged where it isn't enabled. */}
-        <ExpenseLedger
-          tripId={trip.id}
-          defaultCurrency={trip.budget?.currency || "EUR"}
-          className="mb-8"
-        />
-
         {todayView}
 
         {!showToday && (
@@ -1335,6 +1358,15 @@ export default function TripDetailClient({
         />
 
         <PlacesCheckedNote note={placesJustChecked ?? placesToEatNote(trip.meta)} className="mb-4" />
+
+        {isOwner && displayItinerary.length > 0 && (
+          <GettingAroundToggle
+            value={shownWay}
+            onChange={chooseGettingAround}
+            saving={savingGettingAround}
+            className="mb-4"
+          />
+        )}
 
         <TripDayList
           days={displayItinerary}
@@ -1420,8 +1452,6 @@ export default function TripDetailClient({
         {isEditMode && <EditModeNotice />}
           </>
         )}
-        {/* Outside both phases: Today shows during the trip and before it. */}
-        {settleFromToday && <SettleUpView tripId={trip.id} isOpen onClose={() => setSettleFromToday(false)} />}
       </main>
 
       {/* Edit Mode Undo/Redo Bar - Minimal, with status indicator */}

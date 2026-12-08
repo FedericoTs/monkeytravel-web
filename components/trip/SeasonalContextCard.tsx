@@ -4,35 +4,27 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale as useNextIntlLocale } from "next-intl";
 import { sentryException } from "@/lib/observability/sentry";
 import { SeasonalContext } from "@/types";
-import {
-  buildSeasonalContext,
-  SEASON_EMOJI,
-  getSeasonalVibeSuggestions,
-  SeasonalVibeSuggestion,
-} from "@/lib/seasonal";
+import { buildSeasonalContext, holidayKey, SEASON_EMOJI } from "@/lib/seasonal";
 import { useLocale, formatTemperatureRange } from "@/lib/locale";
 import { isPlausibleTripRange } from "@/lib/dates/iso-date";
 import { formatDateRange } from "@/lib/datetime";
-
-// The seasonal lib emits English `reason` strings (it's a pure-data lib with
-// no i18n coupling). We map those well-known strings back to translation keys
-// so the displayed tooltip respects the active locale. Mirrors the same
-// pattern used elsewhere when localizing strings produced by data-only libs.
-const VIBE_REASON_KEY_BY_ENGLISH: Record<string, string> = {
-  "Perfect for Christmas markets and winter wonderland vibes": "christmas",
-  "Experience local festivals and celebrations": "festival",
-  "Ideal for romantic getaways": "valentine",
-  "Cherry blossoms and spring blooms await": "spring",
-  "Great weather for outdoor activities": "summer",
-  "Harvest season with amazing local produce": "autumnFoodie",
-  "Cozy vintage cafes and autumn colors": "autumnRetro",
-  "Perfect for spa retreats and cozy escapes": "winter",
-};
+import { weatherWordsOf } from "@/lib/weather/conditions";
+import { getHistoricalDateRange } from "@/lib/weather/historical-range";
 
 // One weather request per settled edit, not one per keystroke. The day digits
 // of a valid date are valid dates too (2026-10-03 on the way to 2026-10-30);
 // the plausibility guard in the effect only removes the impossible ones.
 const WEATHER_FETCH_DEBOUNCE_MS = 400;
+
+/**
+ * The year the weather shown was recorded in, by the endpoint's own rule (the same dates in a past year: an archive,
+ * not a forecast), or both years for dates across New Year: the first in full, then the second's last two digits.
+ */
+function recordedYears(startDate: string, endDate: string): string {
+  const { start, end } = getHistoricalDateRange(startDate, endDate);
+  const [from, to] = [start.slice(0, 4), end.slice(0, 4)];
+  return from === to ? from : `${from}–${to.slice(2)}`;
+}
 
 interface WeatherData {
   temperature: {
@@ -65,13 +57,14 @@ export default function SeasonalContextCard({
   className = "",
 }: SeasonalContextCardProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
+  // Worked out from the dates the weather was asked for, so a year being typed doesn't change it.
+  const [weatherYears, setWeatherYears] = useState<string | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
 
   // Get user's temperature preference (Celsius or Fahrenheit)
   const { preferences } = useLocale();
   // next-intl translator + active locale for date formatting.
   const t = useTranslations("trips.seasonalContext");
-  const tVibes = useTranslations("common.vibes.types");
   const locale = useNextIntlLocale();
 
   // Fetch weather data from API.
@@ -112,6 +105,7 @@ export default function SeasonalContextCard({
           const data = await response.json();
           if (cancelled || controller.signal.aborted) return;
           setWeatherData(data.weather);
+          setWeatherYears(recordedYears(startDate, endDate));
         }
       } catch (error) {
         // AbortError fires when a newer fetch supersedes this one — expected,
@@ -139,41 +133,19 @@ export default function SeasonalContextCard({
     };
   }, [coordinates, startDate, endDate]);
 
-  const { seasonalContext, vibeSuggestions } = useMemo<{
-    seasonalContext: SeasonalContext | null;
-    vibeSuggestions: SeasonalVibeSuggestion[];
-  }>(() => {
-    if (!destination || !startDate) return { seasonalContext: null, vibeSuggestions: [] };
-
-    // Build seasonal context with latitude for accurate hemisphere detection.
-    // endDate keeps the holidays to the ones inside the trip.
-    const context = buildSeasonalContext(
-      destination,
-      startDate,
-      coordinates?.latitude, // Pass latitude for correct hemisphere (fixes Southern Hemisphere bug)
-      endDate || undefined
-    );
-
-    // Get vibe suggestions based on season and holidays.
-    // Parse YYYY-MM-DD as local: `new Date(iso)` is UTC midnight, which west
-    // of UTC is the day before, so the 1st would count in the previous month.
-    const localStart = (() => {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startDate);
-      if (!m) return new Date(startDate);
-      return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
-    })();
-    const month = localStart.getMonth() + 1;
-    const suggestions = getSeasonalVibeSuggestions(
-      context.season,
-      context.holidays,
-      month
-    );
-    return { seasonalContext: context, vibeSuggestions: suggestions };
+  // The season, crowds and holidays of the trip's dates. Styles are suggested on step 2 only, which offers them.
+  const seasonalContext = useMemo<SeasonalContext | null>(() => {
+    if (!destination || !startDate) return null;
+    // Latitude for the right hemisphere; endDate keeps the holidays to the ones inside the trip.
+    return buildSeasonalContext(destination, startDate, coordinates?.latitude, endDate || undefined);
   }, [destination, startDate, endDate, coordinates]);
 
   if (!seasonalContext || !destination || !startDate) {
     return null;
   }
+
+  // Which of the weather's few phrases the endpoint used, when it is one this page has words for.
+  const saidAs = weatherData ? weatherWordsOf(weatherData.conditions) : null;
 
   const getSeasonLabel = () => {
     // "Spring Season" / "Stagione Primavera" / "Temporada de Primavera"
@@ -247,9 +219,9 @@ export default function SeasonalContextCard({
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <div className="text-sm font-semibold text-slate-900">{t("expectedWeather")}</div>
-              {weatherData && (
+              {weatherData && weatherYears && (
                 <span className="text-[10px] px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full font-medium">
-                  {t("liveData")}
+                  {t("pastYearData", { year: weatherYears })}
                 </span>
               )}
             </div>
@@ -260,7 +232,10 @@ export default function SeasonalContextCard({
                     {formatTemperatureRange(weatherData.temperature.min, weatherData.temperature.max, preferences.temperatureUnit)}
                   </span>
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5">{weatherData.conditions}</div>
+                <div className="text-xs text-slate-500 mt-0.5">
+                  {/* The endpoint's words are English for everyone: said here in the page's language. */}
+                  {saidAs ? t(`weatherWords.${saidAs}`) : weatherData.conditions}
+                </div>
                 {weatherData.precipitation.rainyDays > 0 && (
                   <div className="text-xs text-blue-500 mt-0.5 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,61 +293,20 @@ export default function SeasonalContextCard({
             <div>
               <div className="text-sm font-medium text-slate-900">{t("holidaysAndEvents")}</div>
               <div className="flex flex-wrap gap-1 mt-1">
-                {seasonalContext.holidays.map((holiday) => (
-                  <span
-                    key={holiday}
-                    className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100"
-                  >
-                    {holiday}
-                  </span>
-                ))}
+                {seasonalContext.holidays.map((holiday) => {
+                  // The list names its holidays in English; the page says them in its own language.
+                  const key = holidayKey(holiday);
+                  return (
+                    <span
+                      key={holiday}
+                      className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100"
+                    >
+                      {key ? t(`holidays.${key}`) : holiday}
+                    </span>
+                  );
+                })}
               </div>
             </div>
-          </div>
-        )}
-
-        {/* Vibe Suggestions - Non-clickable informational chips */}
-        {vibeSuggestions.length > 0 && (
-          <div className="pt-3 border-t border-slate-100">
-            <div className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-2">
-              {t("suggestedVibes")}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {vibeSuggestions.map((suggestion) => {
-                // Reuse the canonical localized vibe label from common.vibes.types
-                // (the same labels the wizard chip-picker shows) instead of
-                // building a label from the raw vibeId. Fallback to a humanized
-                // vibeId if the catalog ever drifts ahead of translations.
-                let vibeLabel: string;
-                try {
-                  vibeLabel = tVibes(`${suggestion.vibeId}.label`);
-                } catch {
-                  vibeLabel =
-                    suggestion.vibeId.charAt(0).toUpperCase() +
-                    suggestion.vibeId.slice(1).replace("-", " ");
-                }
-                const reasonKey = VIBE_REASON_KEY_BY_ENGLISH[suggestion.reason];
-                const reasonText = reasonKey
-                  ? t(`vibeReasons.${reasonKey}`)
-                  : suggestion.reason; // safety net for future reasons
-                return (
-                  <div
-                    key={suggestion.vibeId}
-                    className="group relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-50 to-violet-50 border border-purple-100 cursor-default"
-                  >
-                    <span className="text-sm font-medium text-purple-700">{vibeLabel}</span>
-                    {/* Tooltip on hover */}
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
-                      {reasonText}
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[10px] text-slate-500 mt-2 italic">
-              {t("vibesHint")}
-            </p>
           </div>
         )}
       </div>

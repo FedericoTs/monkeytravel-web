@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "title": "Ruta por Italia con IA: tu itinerario gratis día a día",
+    "description": "Planifica Italia con IA: una ruta por Roma, Florencia y Venecia con el tren entre ciudades, y museos comprobados para los días en que cierran. Gratis, en un minuto."
+  },
+  "breadcrumbs": {
+    "home": "Inicio",
+    "italyTripPlanner": "Ruta por Italia"
+  },
+  "hero": {
+    "badge": "Hecho para Italia — 100% Gratis",
+    "title": "Tu Ruta por Italia con IA, Gratis y Comprobada para Tus Fechas",
+    "subtitle": "Elige tus fechas. En un minuto tienes Italia día a día: una ruta por Roma, Florencia y Venecia o adonde vayas, el tren entre ciudades y los museos comprobados para los días en que cierran.",
+    "cta": "Planifica Mi Viaje a Italia — Gratis",
+    "secondaryCta": "Mira Cómo Funciona",
+    "trustSignals": {
+      "free": "Gratis para siempre",
+      "noCard": "Sin tarjeta de crédito",
+      "instant": "Resultados al instante"
+    }
+  },
+  "whatIs": {
+    "heading": "¿Cómo se planifica una ruta por Italia?",
+    "definition": "Planificar una ruta por Italia es convertir tus fechas en días que funcionan: qué ciudades, en qué orden, cuánto tardan los trenes y qué ver cuando de verdad está abierto.",
+    "distinguish": "La trampa de Italia es el calendario. Muchos de sus museos estatales cierran los lunes, entre ellos los Uffizi y la Galería de la Academia con el David de Miguel Ángel, los Museos Vaticanos cierran los domingos salvo el último del mes, y la mayoría cierra el día de Navidad y el de Año Nuevo. Un plan que no lo sabe te lleva a una puerta cerrada.",
+    "product": "El planificador se abre con Italia ya elegida como destino. Desde 5 días te propone una ruta por las bases que usan la mayoría de los viajeros, como Roma, Florencia y Venecia, con el tren entre cada ciudad. Para los monumentos más planificados de Roma, Florencia, Venecia y Milán guardamos sus días de cierre según sus páginas oficiales, festivos del Vaticano incluidos, y el plan mueve lo que puede a un día en que abren.",
+    "example": "Los Uffizi un lunes son una puerta cerrada. Los Museos Vaticanos un domingo también, salvo el último domingo del mes.",
+    "honest": "Es IA. Revisa cada parada, reserva lo que se agota (La Última Cena en Milán, la Galería Borghese, los Museos Vaticanos) y confirma los horarios antes de ir."
+  },
+  "features": {
+    "title": "Todo lo que Necesita un Viaje a Italia, Planificado en un Minuto",
+    "subtitle": "Elige tus fechas y luego cambia lo que no te encaje. Sin costes y sin registro para ver tu plan.",
+    "items": {
+      "route": {
+        "title": "Una Ruta por Italia",
+        "description": "Desde 5 días el planificador te propone una ruta por las ciudades que usan la mayoría de los viajeros, como Roma, Florencia y Venecia, con el tren entre cada una y cuánto tarda."
+      },
+      "closedDays": {
+        "title": "Días de Cierre, Comprobados para Tus Fechas",
+        "description": "Cierres de los lunes, Navidad y Año Nuevo: los monumentos más planificados de Roma, Florencia, Venecia y Milán se comprueban con sus páginas oficiales para tus fechas."
+      },
+      "vatican": {
+        "title": "El Calendario Propio del Vaticano",
+        "description": "Los Museos Vaticanos y la Capilla Sixtina cierran los domingos, salvo el último domingo del mes, y en los festivos del Vaticano, como el 8 de diciembre y el lunes de Pascua. Un viaje a Roma se planifica teniéndolos en cuenta."
+      },
+      "transit": {
+        "title": "A Pie o en Transporte Público",
+        "description": "En tu viaje guardado, el camino entre paradas en Roma, Milán, Florencia, Venecia, Nápoles y las otras grandes ciudades de Italia es a pie para tramos cortos y en transporte público para los más largos."
+      },
+      "food": {
+        "title": "Dónde Comer, Cerca de Cada Día",
+        "description": "Comida y cena cerca de por donde va cada día, a tu presupuesto, y halal, vegetariana u otras dietas si lo dices."
+      },
+      "changeByChat": {
+        "title": "Cambia lo que Quieras Chateando",
+        "description": "Pide una excursión a Pompeya, menos museos, un ritmo más lento o el coche en vez del tren, y el asistente cambia los días por ti."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Planifica Italia en 3 Simples Pasos",
+    "steps": {
+      "step1": {
+        "title": "Elige Tus Fechas",
+        "description": "El planificador se abre con Italia ya elegida como destino. Elige tus fechas: desde 5 días te propone una ruta por varias ciudades, que puedes aceptar o cambiar. En el paso siguiente, añade lo que no te puedes perder."
+      },
+      "step2": {
+        "title": "Italia, Día a Día",
+        "description": "En un minuto ves todos los días: lugares reales con el tiempo entre ellos, el tren entre ciudades, dónde comer y los museos comprobados para los días en que cierran."
+      },
+      "step3": {
+        "title": "Hazlo Tuyo",
+        "description": "Cambia lo que no te encaje, pide cambios al asistente y luego guarda el viaje o compártelo con quien venga."
+      }
+    }
+  },
+  "comparison": {
+    "title": "¿Por Qué MonkeyTravel vs. Planificarlo Tú?",
+    "subtitle": "Italia premia la planificación y castiga las suposiciones. Deja que se compruebe el calendario por ti.",
+    "otherHeader": "Planificarlo tú",
+    "items": {
+      "closedDays": {
+        "label": "Días de cierre",
+        "monkey": "Comprobados con páginas oficiales para tus fechas",
+        "manual": "Encontrar la puerta cerrada un lunes"
+      },
+      "holidays": {
+        "label": "Domingos y festivos",
+        "monkey": "Los domingos y festivos del Vaticano tenidos en cuenta",
+        "manual": "El calendario de cada museo, uno por uno"
+      },
+      "route": {
+        "label": "La ruta",
+        "monkey": "Propuesta desde 5 días, con los trenes entre ciudades",
+        "manual": "Decidir el orden de las ciudades"
+      },
+      "food": {
+        "label": "Dónde comer",
+        "monkey": "Cerca de cada día, a tu presupuesto",
+        "manual": "Buscar después de un día largo"
+      },
+      "changes": {
+        "label": "Cambios",
+        "monkey": "Pídelos en una frase",
+        "manual": "Rehacer todo el plan"
+      }
+    }
+  },
+  "faq": {
+    "title": "Preguntas Frecuentes",
+    "items": {
+      "isFree": {
+        "question": "¿El planificador de viaje a Italia es gratis?",
+        "answer": "Sí. Planificar, cambiar y compartir tu viaje a Italia no cuesta nada, y no hay que poner ninguna tarjeta."
+      },
+      "booking": {
+        "question": "¿Reserva trenes, hoteles o entradas?",
+        "answer": "No. MonkeyTravel planifica tus días y la reserva la haces tú. Las paradas que necesitan entrada anticipada van marcadas y cada parada tiene un enlace para buscarla: reserva lo que se agota, como La Última Cena y la Galería Borghese, en cuanto tengas las fechas."
+      },
+      "route": {
+        "question": "¿Cuántos días necesito para una ruta por varias ciudades?",
+        "answer": "Desde 5 días el planificador te propone una ruta; con menos, planifica un solo lugar. Un viaje por varios destinos puede durar hasta 21 días, y uno a un solo destino hasta 14."
+      },
+      "closedDays": {
+        "question": "¿Cómo sabe qué está cerrado?",
+        "answer": "Para los monumentos más planificados de Roma, Florencia, Venecia y Milán guardamos sus días de cierre según sus páginas oficiales, festivos del Vaticano incluidos, y el plan pregunta por los demás para tus fechas. Los horarios cambian: confírmalos antes de ir."
+      },
+      "byCar": {
+        "question": "¿Puedo hacer la ruta por Italia en coche?",
+        "answer": "Sí. Cuando tengas tu plan, dile al asistente “vamos en coche todo el viaje”, y cada trayecto entre ciudades pasa a ser en coche. Un tramo sin carretera, como el ferri a Cerdeña, mantiene su trayecto."
+      },
+      "dayTrips": {
+        "question": "¿Puede planificar excursiones de un día, como Pompeya o Pisa?",
+        "answer": "Sí. Ponlas como algo que no te puedes perder o pídele al asistente una excursión, y ese día lleva la ida y la vuelta."
+      },
+      "destinations": {
+        "question": "¿Qué lugares de Italia puede planificar?",
+        "answer": "Cualquiera: Roma, Florencia, Venecia, la Costa Amalfitana, Sicilia, los Dolomitas o un pueblo fuera de la ruta habitual."
+      }
+    }
+  },
+  "cta": {
+    "title": "¿Listo para Planificar Italia?",
+    "subtitle": "Una ruta, los trenes y los días de cierre, planificados en un minuto. Gratis, sin compromisos.",
+    "button": "Planifica Mi Viaje a Italia — Gratis"
+  }
+}
