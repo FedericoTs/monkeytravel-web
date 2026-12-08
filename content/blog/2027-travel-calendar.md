@@ -19,7 +19,7 @@ schema: "Article"
 
 # The 2027 Travel Calendar: Where to Go Every Month, and the Dates That Matter
 
-This calendar puts 2027 on one page: where to go in each month, the dated events worth building a trip around, and the public holidays and bridge days in five countries. The destination picks and weather figures come from our month-by-month guides, whose January to September editions are already written for 2027. Every 2027 event and holiday date was checked again on 5 October 2026, on the organiser's, government's or scientific agency's own page wherever one exists.
+This calendar puts 2027 on one page: where to go in each month, the dated events worth building a trip around, and the public holidays and bridge days in ten countries. The destination picks and weather figures come from our month-by-month guides, whose January to September editions are already written for 2027. Every 2027 event and holiday date was checked again on 5 October 2026, on the organiser's, government's or scientific agency's own page wherever one exists.
 
 Where a 2027 date had not been announced by 5 October 2026, we say so instead of guessing. Temperatures are long-term monthly averages, not forecasts. The Brazilian holiday table is marked as derived, because its official 2027 list was not out yet; the Spanish table follows the official 2027 list the BOE published on 13 October 2026. For the rest of this year, see the [2026 travel calendar](/blog/2026-travel-calendar).
 
@@ -378,7 +378,7 @@ Christmas Day falls on a Saturday, so the substitute holidays land on Friday 24 
 
 ## Long weekends and public holidays in 2027
 
-National holidays move prices, because domestic travel spikes on long weekends. These are the 2027 holidays in six countries, with the bridge days that stretch them.
+National holidays move prices, because domestic travel spikes on long weekends. These are the 2027 holidays in ten countries, with the bridge days that stretch them.
 
 ### United Kingdom
 
@@ -443,6 +443,109 @@ Central government offices across India close on 14 compulsory holidays, and the
 | Sat 25 Dec | Christmas Day | All India |
 
 **Best bridges:** Good Friday, Mahavir Jayanti (Monday 19 April), Id-ul-Zuha (Monday 17 May) and Diwali (Friday 29 October) make three-day weekends with no leave, and one day of leave (Monday 25 January) turns Republic Day into four days off, 23–26 January. Three days of leave on 18, 19 and 21 May join Id-ul-Zuha and Buddha Purnima (Thursday 20) into nine days off, 15–23 May, if the moon keeps Id-ul-Zuha on the Monday. In Delhi and Uttarakhand, one day of leave (Friday 16 April) joins Ram Navami to Mahavir Jayanti for five days off, 15–19 April, and three (22, 24 and 25 March) join Holi to Good Friday for nine, 20–28 March. For every long weekend and the leave to take, see [long weekends 2027 in India](/long-weekends-2027-india).
+
+### Canada
+
+Each province and territory sets its own statutory holidays. Four fall everywhere: New Year's Day, Canada Day, Labour Day and Christmas Day. Good Friday does too, though in Quebec the employer may give Easter Monday instead. Christmas Day and New Year's Day 2028 fall on a Saturday: most provinces then give another day off, set with the employer, and in Manitoba it's the Monday after. Workplaces under federal rules, such as banks, airlines and telecoms, follow the Canada Labour Code instead. Yukon's days aren't listed yet.
+
+| Date | Holiday | Where |
+|---|---|---|
+| Fri 1 Jan | New Year's Day | Everywhere |
+| Mon 15 Feb | Family Day (Louis Riel Day in Manitoba, Heritage Day in Nova Scotia, Islander Day in Prince Edward Island) | Ontario, British Columbia, Alberta, Saskatchewan, New Brunswick, Manitoba, Nova Scotia, Prince Edward Island |
+| Fri 26 Mar | Good Friday (in Quebec, Good Friday or Easter Monday, as the employer chooses) | Everywhere |
+| Mon 24 May | Victoria Day (National Patriots' Day in Quebec) | All but the four Atlantic provinces |
+| Mon 21 Jun | National Indigenous Peoples Day | Northwest Territories |
+| Thu 24 Jun | National Holiday (St. John the Baptist Day) | Quebec |
+| Thu 1 Jul | Canada Day | Everywhere |
+| Fri 9 Jul | Nunavut Day | Nunavut |
+| Mon 2 Aug | B.C. Day, Saskatchewan Day, New Brunswick Day, Civic Holiday | British Columbia, Saskatchewan, New Brunswick, Northwest Territories, Nunavut |
+| Mon 6 Sep | Labour Day | Everywhere |
+| Thu 30 Sep | National Day for Truth and Reconciliation | British Columbia, Manitoba, Prince Edward Island, Northwest Territories, Nunavut |
+| Mon 11 Oct | Thanksgiving | All but the four Atlantic provinces |
+| Thu 11 Nov | Remembrance Day | All but Ontario, Quebec, Manitoba and Nova Scotia |
+| Sat 25 Dec | Christmas Day (Manitoba: Monday 27 off) | Everywhere |
+| Sun 26 Dec | Boxing Day | Ontario |
+| Sat 1 Jan 2028 | New Year's Day (Manitoba: Monday 3 January off) | Everywhere |
+
+**Best bridges:** New Year's Day, Family Day, Good Friday, Victoria Day, Labour Day and Thanksgiving make three-day weekends where they're holidays, and one day of leave (Friday 2 July) turns Canada Day into four days off, 1–4 July. Where Truth and Reconciliation Day (Thursday 30 September) or Remembrance Day (Thursday 11 November) is a holiday, the Friday after does the same. In Quebec, five days of leave (25, 28, 29 and 30 June and 2 July) join St-Jean-Baptiste Day and Canada Day into eleven days off, 24 June–4 July. For every long weekend and the vacation days to take, province by province, see [long weekends 2027 in Canada](/long-weekends-2027-canada).
+
+### Australia
+
+Each state and territory sets its own public holidays. New Year's Day, Australia Day, Good Friday, Easter Sunday, Easter Monday and Christmas Day fall everywhere, and because Christmas and Boxing Day fall on a weekend, Monday 27 and Tuesday 28 December are holidays everywhere too.
+
+| Date | Public holiday | Where |
+|---|---|---|
+| Fri 1 Jan | New Year's Day | Everywhere |
+| Tue 26 Jan | Australia Day | Everywhere |
+| Mon 1 Mar | Labour Day | Western Australia |
+| Mon 8 Mar | Labour Day (Victoria), Adelaide Cup Day (South Australia), Eight Hours Day (Tasmania), Canberra Day (ACT) | Victoria, South Australia, Tasmania, ACT |
+| Fri 26 Mar | Good Friday | Everywhere |
+| Sat 27 Mar | Easter Saturday | All but Western Australia and Tasmania |
+| Sun 28 Mar | Easter Sunday | Everywhere |
+| Mon 29 Mar | Easter Monday | Everywhere |
+| Sun 25 Apr | Anzac Day | All but Queensland and the Northern Territory |
+| Mon 26 Apr | Anzac Day, or an additional day for it | Queensland, Northern Territory (Anzac Day itself); New South Wales, Western Australia, ACT (additional day) |
+| Mon 3 May | Labour Day (Queensland), May Day (Northern Territory) | Queensland, Northern Territory |
+| Mon 31 May | Reconciliation Day | ACT |
+| Mon 7 Jun | Western Australia Day | Western Australia |
+| Mon 14 Jun | King's Birthday | All but Queensland and Western Australia |
+| Mon 2 Aug | Picnic Day | Northern Territory |
+| Mon 27 Sep | King's Birthday | Western Australia |
+| Mon 4 Oct | Labour Day (New South Wales, South Australia, ACT), King's Birthday (Queensland) | New South Wales, South Australia, ACT, Queensland |
+| Tue 2 Nov | Melbourne Cup | Victoria |
+| Sat 25 Dec | Christmas Day | Everywhere |
+| Sun 26 Dec | Boxing Day (Proclamation Day in South Australia) | All but Tasmania |
+| Mon 27 Dec | Christmas Day (additional day) | Everywhere |
+| Tue 28 Dec | Boxing Day (Tasmania), or an additional day for it | Everywhere |
+| Sat 1 Jan 2028 | New Year's Day | All but Tasmania |
+| Mon 3 Jan 2028 | New Year's Day (Tasmania), or an additional day for it | Everywhere |
+
+**Best bridges:** Easter gives four days off everywhere, 26–29 March; one day of leave (Tuesday 30) makes it five, and four (30 March–2 April) make it ten, to 4 April. Australia Day, a Tuesday, takes one day of leave (Monday 25) for four days off, 23–26 January. Christmas gives four days off with no leave, 25–28 December, and three days of leave (29–31 December) make it ten, to Monday 3 January 2028. For every long weekend and the annual leave to take, state by state, see [long weekends 2027 in Australia](/long-weekends-2027-australia).
+
+### Singapore
+
+Singapore has 11 public holidays in 2027. When one falls on a Sunday, the Monday after is a holiday; Chinese New Year's first day, Labour Day and Christmas Day fall on a Saturday, and no weekday replaces them.
+
+| Date | Public holiday |
+|---|---|
+| Fri 1 Jan | New Year's Day |
+| Sat 6 Feb | Chinese New Year |
+| Sun 7 Feb | Chinese New Year (second day; Monday 8 off) |
+| Wed 10 Mar | Hari Raya Puasa |
+| Fri 26 Mar | Good Friday |
+| Sat 1 May | Labour Day |
+| Mon 17 May | Hari Raya Haji |
+| Thu 20 May | Vesak Day |
+| Mon 9 Aug | National Day |
+| Thu 28 Oct | Deepavali |
+| Sat 25 Dec | Christmas Day |
+
+**Best bridges:** New Year's Day, Chinese New Year (6–8 February), Good Friday, Hari Raya Haji (Monday 17 May) and National Day (Monday 9 August) make three-day weekends with no leave. Three days of leave (18, 19 and 21 May) join Hari Raya Haji and Vesak Day into nine days off, 15–23 May; two (11 and 12 March) turn Hari Raya Puasa into five, 10–14 March; and one (Friday 29 October) turns Deepavali into four, 28–31 October. For every long weekend and the leave to take, see [long weekends 2027 in Singapore](/long-weekends-2027-singapore).
+
+### Malaysia
+
+The federal government lists 12 national holidays, and each state and federal territory adds its own. When a national holiday falls on a Sunday, the law gives the next day that isn't already a holiday: Monday 8 February (Tuesday 9 in Johor), Tuesday 8 June (not in Sarawak) and Monday 16 August. Hari Raya Puasa, Hari Raya Haji and Deepavali may move by a day. Kedah, Kelantan and Terengganu, whose weekend is Friday and Saturday, aren't listed.
+
+| Date | Holiday | Where |
+|---|---|---|
+| Sat 6 Feb | Chinese New Year | Everywhere |
+| Sun 7 Feb | Chinese New Year (second day) | Everywhere |
+| Wed 10 Mar | Hari Raya Puasa | Everywhere |
+| Thu 11 Mar | Hari Raya Puasa (second day) | Everywhere |
+| Sat 1 May | Labour Day | Everywhere |
+| Mon 17 May | Hari Raya Haji | Everywhere |
+| Thu 20 May | Wesak Day | Everywhere |
+| Sun 6 Jun | Awal Muharam | Everywhere |
+| Mon 7 Jun | Official Birthday of the Yang di-Pertuan Agong | Everywhere |
+| Sun 15 Aug | Prophet Muhammad's Birthday | Everywhere |
+| Tue 31 Aug | National Day | Everywhere |
+| Thu 16 Sep | Malaysia Day | Everywhere |
+| Thu 28 Oct | Deepavali | All but Sarawak |
+| Sat 25 Dec | Christmas Day | Everywhere |
+
+Among the states' own: New Year's Day everywhere but Johor and Perlis; Thaipusam (Friday 22 January) in Kuala Lumpur, Putrajaya, Johor, Negeri Sembilan, Penang, Perak and Selangor; Federal Territory Day (Monday 1 February) in Kuala Lumpur, Labuan and Putrajaya; Nuzul Al-Quran (Wednesday 24 February) in Kuala Lumpur, Labuan, Putrajaya, Pahang, Penang, Perak, Perlis and Selangor; Good Friday in Sabah and Sarawak; Kaamatan (30 and 31 May) in Sabah and Labuan; and Gawai Dayak (1 and 2 June) in Sarawak.
+
+**Best bridges:** in Kuala Lumpur, 5–8 June gives four days off with no leave (Awal Muharam on the Sunday, the Agong's birthday on Monday, its replacement day on Tuesday), and New Year's Day, Thaipusam, Federal Territory Day, Chinese New Year, Hari Raya Haji and the Prophet's Birthday each give a three-day weekend. One day of leave (Friday 12 March) turns Hari Raya Puasa into five days off, 10–14 March, and three (18, 19 and 21 May) join Hari Raya Haji and Wesak Day into nine, 15–23 May. National Day (Tuesday 31 August), Malaysia Day (Thursday 16 September) and Deepavali (Thursday 28 October) each take one day of leave for four days off. In Sarawak, one day of leave (Monday 31 May) before Gawai Dayak gives five, 29 May–2 June. For every long weekend and the annual leave to take, state by state, see [long weekends 2027 in Malaysia](/long-weekends-2027-malaysia).
 
 ### Spain
 
@@ -537,7 +640,7 @@ In Spain, from Ceuta, Melilla, almost all of Cádiz province and parts of Málag
 
 ### What are the best long weekends in 2027?
 
-Spain's 4–12 December (nine days off for three days of leave), 19–28 March in Galicia, Madrid, Murcia and Navarre (ten days for three), the UK's 25 December–3 January (ten days for three) and Easter in England, Wales and Northern Ireland (ten days for four). Italy's San Francesco holiday falls on Monday 4 October, Brazil has three Tuesday holidays that invite Monday bridges, and in the US Veterans Day and Thanksgiving both fall on Thursdays. In India, three days of leave on 18, 19 and 21 May give nine days off, 15–23 May.
+Spain's 4–12 December (nine days off for three days of leave), 19–28 March in Galicia, Madrid, Murcia and Navarre (ten days for three), the UK's 25 December–3 January (ten days for three) and Easter in England, Wales and Northern Ireland (ten days for four). Italy's San Francesco holiday falls on Monday 4 October, Brazil has three Tuesday holidays that invite Monday bridges, and in the US Veterans Day and Thanksgiving both fall on Thursdays. In India, Singapore and Malaysia, three days of leave on 18, 19 and 21 May give nine days off, 15–23 May; in Australia, four around Easter give ten, 26 March–4 April; and in Quebec, five give eleven, 24 June–4 July.
 
 ### When is the Santiago de Compostela Holy Year?
 
@@ -581,6 +684,11 @@ For Northern Hemisphere city breaks, January after Epiphany, when holiday prices
 - [GOV.UK: UK bank holidays](https://www.gov.uk/bank-holidays)
 - [US Office of Personnel Management: Federal holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/)
 - [Department of Personnel and Training: Holidays in central government offices, 2027 (PDF)](https://dopt.gov.in/static/uploads/2026/08/2ffd159748162a48c025f7e6ca5807d5.pdf)
+- [Government of Canada: General holidays in federally regulated workplaces](https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html)
+- [Ministry of Manpower, Singapore: Public holidays for 2027](https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027)
+- [Prime Minister's Department, Malaysia: Federal and state public holidays 2027 (PDF)](https://www.kabinet.gov.my/storage/2026/08/HKA_2027.pdf)
+- [Holidays Act 1951 (Malaysia), section 3: a holiday on a Sunday (PDF)](https://www.kabinet.gov.my/storage/2024/11/1951_12_31_act369.pdf)
+- Each Canadian province's and territory's, and each Australian state's and territory's, own government page, linked on our [Canada](/long-weekends-2027-canada) and [Australia](/long-weekends-2027-australia) long-weekend pages
 - [BOE: Fiestas laborales 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
 - [Normattiva: Legge 260/1949, art. 2](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1949-05-27;260~art2)
 - [Normattiva: Legge 151/2025](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025;151)

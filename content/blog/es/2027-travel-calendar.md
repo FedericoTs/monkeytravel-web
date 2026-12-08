@@ -378,7 +378,7 @@ El día de Navidad cae en sábado, así que los festivos trasladados caen el vie
 
 ## Puentes y festivos de 2027
 
-Los festivos nacionales mueven los precios, porque los viajes dentro de cada país se disparan en los puentes. Estos son los festivos de 2027 en cinco países, con los días puente que los alargan. Si vives en México, Argentina, Colombia o el Perú, mira los [puentes de 2027 en México](/puentes-2027-mexico), los [feriados de 2027 en Argentina](/feriados-2027-argentina), los [festivos de 2027 en Colombia](/festivos-2027-colombia) y los [feriados de 2027 en el Perú](/feriados-2027-peru).
+Los festivos nacionales mueven los precios, porque los viajes dentro de cada país se disparan en los puentes. Estos son los festivos de 2027 en cinco países, con los días puente que los alargan. Si vives en México, Argentina, Colombia, el Perú o Chile, mira los [puentes de 2027 en México](/puentes-2027-mexico), los [feriados de 2027 en Argentina](/feriados-2027-argentina), los [festivos de 2027 en Colombia](/festivos-2027-colombia), los [feriados de 2027 en el Perú](/feriados-2027-peru) y los [feriados de 2027 en Chile](/feriados-2027-chile).
 
 ### Reino Unido
 

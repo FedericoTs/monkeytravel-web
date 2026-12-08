@@ -381,6 +381,74 @@ describe("planLeave", () => {
     }
   });
 
+  it("finds the long weekends the 2027 calendar post names for Canada, Australia, Singapore and Malaysia", () => {
+    const runs = (code: "CA" | "AU" | "SG" | "MY", place: string | null) =>
+      bridgesIn(2027, holidaysFor(CALENDARS_2027[code].holidays, place));
+    const free = (bridges: Bridge[]) => readyMade(bridges).map((b) => `${b.start} ${b.end}`);
+    const run = (start: string, end: string, daysOff: number, leave: string[]) =>
+      expect.objectContaining({ start, end, daysOff, leave });
+
+    // Canada: the Monday and Friday holidays make three-day weekends; one Friday turns a Thursday holiday into four.
+    expect(free(runs("CA", "ON"))).toEqual([
+      "2027-01-01 2027-01-03",
+      "2027-02-13 2027-02-15",
+      "2027-03-26 2027-03-28",
+      "2027-05-22 2027-05-24",
+      "2027-09-04 2027-09-06",
+      "2027-10-09 2027-10-11",
+    ]);
+    expect(runs("CA", "ON")).toContainEqual(run("2027-07-01", "2027-07-04", 4, ["2027-07-02"]));
+    expect(runs("CA", "BC")).toContainEqual(run("2027-09-30", "2027-10-03", 4, ["2027-10-01"]));
+    expect(runs("CA", "BC")).toContainEqual(run("2027-11-11", "2027-11-14", 4, ["2027-11-12"]));
+    // Quebec: St-Jean-Baptiste Day and Canada Day, a week apart, joined by five days of leave.
+    expect(runs("CA", "QC")).toContainEqual(
+      run("2027-06-24", "2027-07-04", 11, ["2027-06-25", "2027-06-28", "2027-06-29", "2027-06-30", "2027-07-02"]),
+    );
+
+    // Australia, in every state and territory: Easter, Australia Day and Christmas into the new year.
+    for (const state of ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]) {
+      const au = runs("AU", state);
+      expect(free(au), state).toEqual(expect.arrayContaining(["2027-03-26 2027-03-29", "2027-12-25 2027-12-28"]));
+      expect(au, state).toContainEqual(run("2027-03-26", "2027-03-30", 5, ["2027-03-30"]));
+      expect(au, state).toContainEqual(
+        run("2027-03-26", "2027-04-04", 10, ["2027-03-30", "2027-03-31", "2027-04-01", "2027-04-02"]),
+      );
+      expect(au, state).toContainEqual(run("2027-01-23", "2027-01-26", 4, ["2027-01-25"]));
+      expect(au, state).toContainEqual(run("2027-12-25", "2028-01-03", 10, ["2027-12-29", "2027-12-30", "2027-12-31"]));
+    }
+
+    // Singapore: five three-day weekends for no leave, then Hari Raya Haji to Vesak Day, Hari Raya Puasa, Deepavali.
+    const sg = runs("SG", null);
+    expect(free(sg)).toEqual([
+      "2027-01-01 2027-01-03",
+      "2027-02-06 2027-02-08",
+      "2027-03-26 2027-03-28",
+      "2027-05-15 2027-05-17",
+      "2027-08-07 2027-08-09",
+    ]);
+    expect(sg).toContainEqual(run("2027-05-15", "2027-05-23", 9, ["2027-05-18", "2027-05-19", "2027-05-21"]));
+    expect(sg).toContainEqual(run("2027-03-10", "2027-03-14", 5, ["2027-03-11", "2027-03-12"]));
+    expect(sg).toContainEqual(run("2027-10-28", "2027-10-31", 4, ["2027-10-29"]));
+
+    // Kuala Lumpur: four days in June for no leave, beside six three-day weekends; Sarawak's Gawai Dayak.
+    const kl = runs("MY", "KUL");
+    expect(free(kl)).toEqual([
+      "2027-01-01 2027-01-03",
+      "2027-01-22 2027-01-24",
+      "2027-01-30 2027-02-01",
+      "2027-02-06 2027-02-08",
+      "2027-05-15 2027-05-17",
+      "2027-06-05 2027-06-08",
+      "2027-08-14 2027-08-16",
+    ]);
+    expect(kl).toContainEqual(run("2027-03-10", "2027-03-14", 5, ["2027-03-12"]));
+    expect(kl).toContainEqual(run("2027-05-15", "2027-05-23", 9, ["2027-05-18", "2027-05-19", "2027-05-21"]));
+    expect(kl).toContainEqual(run("2027-08-28", "2027-08-31", 4, ["2027-08-30"]));
+    expect(kl).toContainEqual(run("2027-09-16", "2027-09-19", 4, ["2027-09-17"]));
+    expect(kl).toContainEqual(run("2027-10-28", "2027-10-31", 4, ["2027-10-29"]));
+    expect(runs("MY", "SWK")).toContainEqual(run("2027-05-29", "2027-06-02", 5, ["2027-05-31"]));
+  });
+
   it("plans Italy's five days of leave as the calendar would", () => {
     const plan = planLeave(bridgesIn(2027, ITALY), 5);
     expect(plan.daysOff).toBe(18);
