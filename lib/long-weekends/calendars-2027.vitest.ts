@@ -151,6 +151,29 @@ describe("the 2027 calendars", () => {
     expect(CALENDARS_2027.PE.holidays.filter((h) => h.date.startsWith("2027-"))).toHaveLength(16);
   });
 
+  it("keeps India's central government holidays on their dates, with no day standing in for a weekend one", () => {
+    const india = CALENDARS_2027.IN;
+    const national = india.holidays.filter((h) => h.scope === "national");
+    // The memorandum's fourteen compulsory holidays: Independence Day and Milad-un-Nabi share Sunday 15 August.
+    expect(national).toHaveLength(14);
+    expect(new Set(national.map((h) => h.date)).size).toBe(13);
+    expect(national.filter((h) => ![0, 6].includes(weekday(h.date)))).toHaveLength(8);
+    expect(dateOf("IN", "Independence Day")).toEqual(["2027-08-15"]);
+    expect(dateOf("IN", "Milad-un-Nabi (Prophet Mohammad's Birthday)")).toEqual(["2027-08-15"]);
+    expect(dateOf("IN", "Good Friday")).toEqual([fromEaster(-2)]);
+    expect(dateOf("IN", "Diwali (Deepavali)")).toEqual(["2027-10-29"]);
+    expect(india.holidays.filter((h) => h.substituteFor || h.optional)).toEqual([]);
+    // Offices in each state add three of their own; Uttarakhand's committee chose Delhi's three.
+    const own = (code: string) =>
+      india.holidays.filter((h) => h.scope !== "national" && h.scope.includes(code)).map((h) => `${h.date} ${h.name}`);
+    expect(own("DL")).toEqual(["2027-03-23 Holi", "2027-04-15 Ram Navami", "2027-08-25 Janmashtami (Vaishnav)"]);
+    expect(own("UT")).toEqual(own("DL"));
+    expect(india.regions.map((r) => r.name)).toEqual(["Delhi", "Uttarakhand"]);
+    expect(india.regionSources?.UT?.url).toMatch(/^https:\/\/surveyofindia\.gov\.in\//);
+    // No 2028 list is out yet.
+    expect(india.holidays.every((h) => h.date.startsWith("2027-"))).toBe(true);
+  });
+
   it("puts the US and UK days fixed by weekday on theirs", () => {
     expect(dateOf("US", "Martin Luther King Jr. Day")).toEqual([nthWeekday(2027, 1, 1, 3)]);
     expect(dateOf("US", "Presidents' Day (Washington's Birthday)")).toEqual([nthWeekday(2027, 2, 1, 3)]);

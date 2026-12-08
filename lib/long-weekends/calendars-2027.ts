@@ -5,7 +5,7 @@ import type { Calendar } from "./pages";
  * where a run can reach them. Substitute days (a UK bank holiday moved off a weekend, a US holiday observed on the
  * Friday) are days of their own. Optional days are ones many but not all get off.
  */
-export const CALENDARS_2027: Record<"IT" | "ES" | "MX" | "AR" | "CO" | "PE" | "PT" | "BR" | "GB" | "US", Calendar> = {
+export const CALENDARS_2027: Record<"IT" | "ES" | "MX" | "AR" | "CO" | "PE" | "PT" | "BR" | "GB" | "US" | "IN", Calendar> = {
   IT: {
     year: 2027,
     // The cities' own patron days, each from its Comune. A city whose patron day is already everyone's adds none.
@@ -390,6 +390,42 @@ export const CALENDARS_2027: Record<"IT" | "ES" | "MX" | "AR" | "CO" | "PE" | "P
       { date: "2027-12-09", name: "Batalla de Ayacucho", scope: "national" },
       { date: "2027-12-25", name: "Navidad del Señor", scope: "national" },
       { date: "2028-01-01", name: "Año Nuevo", scope: "national" },
+    ],
+  },
+  // Central government offices: the 14 compulsory holidays everywhere, and the three each state's committee adds.
+  // Offices work Monday to Friday, and no day replaces a holiday on a weekend (DoPT memorandum, para 3.2).
+  IN: {
+    year: 2027,
+    regions: [
+      { code: "DL", name: "Delhi" },
+      { code: "UT", name: "Uttarakhand" },
+    ],
+    regionRequired: false,
+    defaultRegion: null,
+    optionalOn: false,
+    sources: [{ name: "Department of Personnel and Training – Holidays in central government offices, 2027 (PDF)", url: "https://dopt.gov.in/static/uploads/2026/08/2ffd159748162a48c025f7e6ca5807d5.pdf" }],
+    regionSources: {
+      UT: { name: "Central Government Employees Welfare Coordination Committee, Dehradun – Holidays 2027 (PDF)", url: "https://surveyofindia.gov.in/UserFiles/files/List%20of%20Holidays-2027.pdf" },
+    },
+    checked: "2026-12-07",
+    holidays: [
+      { date: "2027-01-26", name: "Republic Day", scope: "national" },
+      { date: "2027-03-10", name: "Id-ul-Fitr", scope: "national" },
+      { date: "2027-03-23", name: "Holi", scope: ["DL", "UT"] },
+      { date: "2027-03-26", name: "Good Friday", scope: "national" },
+      { date: "2027-04-15", name: "Ram Navami", scope: ["DL", "UT"] },
+      { date: "2027-04-19", name: "Mahavir Jayanti", scope: "national" },
+      { date: "2027-05-17", name: "Id-ul-Zuha (Bakrid)", scope: "national" },
+      { date: "2027-05-20", name: "Buddha Purnima", scope: "national" },
+      { date: "2027-06-16", name: "Muharram", scope: "national" },
+      { date: "2027-08-15", name: "Independence Day", scope: "national" },
+      { date: "2027-08-15", name: "Milad-un-Nabi (Prophet Mohammad's Birthday)", scope: "national" },
+      { date: "2027-08-25", name: "Janmashtami (Vaishnav)", scope: ["DL", "UT"] },
+      { date: "2027-10-02", name: "Mahatma Gandhi's Birthday", scope: "national" },
+      { date: "2027-10-09", name: "Dussehra (Vijaya Dashmi)", scope: "national" },
+      { date: "2027-10-29", name: "Diwali (Deepavali)", scope: "national" },
+      { date: "2027-11-14", name: "Guru Nanak's Birthday", scope: "national" },
+      { date: "2027-12-25", name: "Christmas Day", scope: "national" },
     ],
   },
 };

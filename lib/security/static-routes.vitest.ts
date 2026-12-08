@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 vi.mock("@/lib/i18n/routing", () => ({ routing: { locales: ["en", "es", "it", "pt"], defaultLocale: "en" } }));
 
 import { isStaticPagePath, STATIC_ROUTES } from "./static-routes";
+import { LONG_WEEKEND_SLUGS, longWeekendsPath } from "@/lib/long-weekends/pages";
 
 describe("isStaticPagePath: the paths middleware serves from the CDN", () => {
   it("matches the locale homepages", () => {
@@ -55,6 +56,10 @@ describe("isStaticPagePath: the paths middleware serves from the CDN", () => {
     expect(isStaticPagePath("/destinations/paris/extra")).toBe(false);
     // "en" carries no prefix, so an explicit /en path is a redirect, never a page.
     expect(isStaticPagePath("/en/blog")).toBe(false);
+  });
+
+  it("matches every long-weekend page, at its one address", () => {
+    for (const slug of LONG_WEEKEND_SLUGS) expect(isStaticPagePath(longWeekendsPath(slug)), slug).toBe(true);
   });
 
   it("keeps the list in Next's route syntax", () => {
