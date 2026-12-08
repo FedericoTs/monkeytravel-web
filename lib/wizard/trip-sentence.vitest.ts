@@ -33,7 +33,55 @@ describe("readTripSentence", () => {
 
   it("keeps the length the wizard accepts", () => {
     expect(read("1 day in Rome").days).toBe(2);
-    expect(read("3 weeks in Thailand").days).toBe(14);
+  });
+
+  // The card would show fewer days than asked, without a word. The request reader says how long a trip can be, and
+  // keeps the words for the planner.
+  it("is no sentence when it asks for more days than a trip may have: the reader takes it", () => {
+    for (const [request, days] of [
+      ["3 weeks in Thailand", 21],
+      ["three weeks in Japan", 21],
+      ["25 day trip to Chile", 25],
+      ["a month in Bali", 30],
+      ["2 months in South America", 60],
+      ["un mese in Australia", 30],
+      ["um mês no Brasil", 30],
+      ["15 días en Perú", 15],
+    ] as const) {
+      expect(read(request).days, request).toBe(days);
+      expect(isTripSentence(read(request)), request).toBe(false);
+      expect(looksLikeRequest(request), request).toBe(true);
+    }
+    // The longest a trip may be is still a one-sentence trip (the card wins over the reader's offer).
+    for (const sentence of ["two weeks in Japan", "14 days in Peru"]) {
+      expect(read(sentence).days, sentence).toBe(14);
+      expect(isTripSentence(read(sentence)), sentence).toBe(true);
+    }
+    expect(looksLikeRequest("two weeks in Japan")).toBe(false);
+  });
+
+  // A word for how the trip is made would be read as part of the place's name ("Scotland motorhome"). The request
+  // reader takes the sentence, and keeps the words for the planner.
+  it("is no sentence when it says how the trip is made: the reader takes it", () => {
+    for (const request of [
+      "10 day Scotland motorhome trip",
+      "Scotland motorhome trip",
+      "Norway road trip",
+      "Iceland road trip 10 days",
+      "10 day campervan Scotland",
+      "5 days Alaska cruise",
+      "Sardegna in camper 7 giorni",
+      "10 días en autocaravana por Portugal",
+      "mochilão pela Europa 12 dias",
+    ]) {
+      expect(isTripSentence(read(request)), request).toBe(false);
+      expect(looksLikeRequest(request), request).toBe(true);
+    }
+    // A place's name with "road" in it is still a place.
+    expect(isTripSentence(read("Great Ocean Road 5 days"))).toBe(true);
+    for (const place of ["Great Ocean Road", "Road Town", "Abbey Road, London"]) {
+      expect(looksLikeRequest(place), place).toBe(false);
+    }
   });
 
   it("reads the people a trip is for", () => {
