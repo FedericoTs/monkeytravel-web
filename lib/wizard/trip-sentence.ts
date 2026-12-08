@@ -12,7 +12,10 @@ import { DESTINATION_ALLOWLIST, DESTINATION_MAX_LENGTH, VIBES_MAX } from "@/lib/
 export interface TripSentence {
   /** The place, as typed; several places are joined with " & ". "" when none. */
   destination: string;
-  /** Trip length in days, 2..MAX_DAYS, or null when not said. */
+  /**
+   * Trip length in days as asked, at least 2, or null when not said. More than MAX_DAYS is no one-sentence trip
+   * (isTripSentence): the request reader says how long a trip can be.
+   */
   days: number | null;
   /** 1..12, or null when not said. */
   month: number | null;
@@ -115,7 +118,11 @@ function numberOf(word: string): number | null {
   return NUMBER_WORDS[word] ?? null;
 }
 
-const clampDays = (n: number) => Math.min(MAX_DAYS, Math.max(2, n));
+/** A trip is at least two days. The most it may have is not cut here: a longer ask is the request reader's. */
+const atLeastTwo = (n: number) => Math.max(2, n);
+
+/** "a month", "2 months", "un mese", "um mês": read as 30 days each, longer than a trip may be. */
+const MONTH_LENGTH_WORDS = new Set(["month", "months", "mese", "mesi", "mes", "meses"]);
 
 function readDays(tokens: Token[]): number | null {
   for (let i = 0; i < tokens.length; i++) {
@@ -127,17 +134,21 @@ function readDays(tokens: Token[]): number | null {
     const glued = /^(\d{1,2})-?([a-z]+)$/.exec(t.word);
     if (glued && (DAY_WORDS.has(glued[2]) || NIGHT_WORDS.has(glued[2]))) {
       t.used = true;
-      return clampDays(Number(glued[1]) + (NIGHT_WORDS.has(glued[2]) ? 1 : 0));
+      return atLeastTwo(Number(glued[1]) + (NIGHT_WORDS.has(glued[2]) ? 1 : 0));
     }
     const n = numberOf(t.word);
+    if ((n !== null || t.word === "a" || t.word === "an") && next && MONTH_LENGTH_WORDS.has(next.word)) {
+      t.used = next.used = true;
+      return (n ?? 1) * 30;
+    }
     if (n !== null && next && !next.sep) {
       if (DAY_WORDS.has(next.word) || NIGHT_WORDS.has(next.word)) {
         t.used = next.used = true;
-        return clampDays(n + (NIGHT_WORDS.has(next.word) ? 1 : 0));
+        return atLeastTwo(n + (NIGHT_WORDS.has(next.word) ? 1 : 0));
       }
       if (WEEK_WORDS.has(next.word) || WEEKS_WORDS.has(next.word)) {
         t.used = next.used = true;
-        return clampDays(n * 7);
+        return atLeastTwo(n * 7);
       }
     }
     // "weekend", "long weekend", "fine settimana", "fin de semana", "fim de semana"
@@ -217,7 +228,8 @@ function trimToPlace(run: Token[]): string {
 
 /** The trip a sentence describes, as far as it says. */
 export function readTripSentence(text: string): TripSentence {
-  const tokens = tokenize(text.trim());
+  // "road trip" as one word, so the place keeps it and says how the trip is made (namesAPlace).
+  const tokens = tokenize(text.trim().replace(/\broad[\s-]+trip(s?)\b/gi, "roadtrip$1"));
   const days = readDays(tokens);
   const month = readMonth(tokens);
   const vibes = new Set<TripVibe>();
@@ -311,27 +323,47 @@ const saysWhenOrWho = (piece: string) => {
 };
 
 /**
+ * Words for how a trip is made, not where: in "10 days Scotland motorhome" the place isn't "Scotland motorhome".
+ * The request reader reads them, and keeps them for the planner with the rest of the words.
+ */
+const TRAVEL_STYLE = new Set([
+  "motorhome", "motorhomes", "campervan", "campervans", "camper", "campers", "caravan", "caravans", "rv", "rvs",
+  "roadtrip", "roadtrips", "cruise", "cruises", "backpacking", "interrail", "eurail",
+  "camperizzato", "crociera", "crociere",
+  "autocaravana", "autocaravanas", "caravana", "caravanas", "crucero", "cruceros", "mochilero", "mochilera", "mochileros",
+  "cruzeiro", "cruzeiros", "mochilao", "mochileiro", "mochileira",
+]);
+/** "road trip" in two words too; the road of "Great Ocean Road" is a place's. */
+const saysHowTheTripIsMade = (piece: string) => {
+  const words = fold(piece).split(/[\s\-–—]+/).filter(Boolean);
+  return words.some((word, i) => TRAVEL_STYLE.has(word) || (word === "road" && /^trips?$/.test(words[i + 1] ?? "")));
+};
+
+/**
  * A place's name as far as words can tell: a few words, no numbers, the
- * characters a destination may hold, none that asks for a place unnamed, and
- * not only words of when or who.
+ * characters a destination may hold, none that asks for a place unnamed or
+ * says how the trip is made, and not only words of when or who.
  */
 const namesAPlace = (place: string) =>
   wordsOf(place).length <= PLACE_WORDS_MAX &&
   !/\d/.test(place) &&
   DESTINATION_ALLOWLIST.test(place) &&
   !wordsOf(fold(place)).some((word) => UNNAMED_PLACE.has(word)) &&
+  !saysHowTheTripIsMade(place) &&
   !saysWhenOrWho(place);
 
 /**
  * A sentence, not a place name: it says how long or when, and where, in words
  * that can be one place's name. Several places are the words of a longer
  * request more often than a list ("Bali & with 4 & two families"): that is
- * read whole by the request reader, which also makes a list a route.
+ * read whole by the request reader, which also makes a list a route. So is a
+ * trip longer than a trip may be: the card would show fewer days than asked.
  */
 export function isTripSentence(s: TripSentence): boolean {
   return (
     s.destination.length >= 2 &&
     (s.days !== null || s.month !== null) &&
+    (s.days === null || s.days <= MAX_DAYS) &&
     !s.destination.includes(" & ") &&
     namesAPlace(s.destination)
   );
@@ -342,13 +374,15 @@ const LIST_SEPARATOR = /[,;&+]|\s(?:and|e|y|et)\s/i;
 
 /**
  * Whether the destination field holds a request rather than a place or a list
- * of places: a few words or more, with numbers, long runs of words, or more
- * than a destination may hold.
+ * of places: a few words or more, with numbers, long runs of words, more than
+ * a destination may hold, or a trip longer than a trip may be.
  */
 export function looksLikeRequest(text: string): boolean {
   const trimmed = text.trim();
   if (wordsOf(trimmed).length < 3) return false;
   if (trimmed.length > DESTINATION_MAX_LENGTH || !DESTINATION_ALLOWLIST.test(trimmed)) return true;
+  const asked = readTripSentence(trimmed).days;
+  if (asked !== null && asked > MAX_DAYS) return true;
   return trimmed
     .split(LIST_SEPARATOR)
     .map((part) => part.trim())
