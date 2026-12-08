@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { CALENDARS_2027 } from "@/lib/long-weekends/calendars-2027";
 import { COPY } from "@/lib/long-weekends/copy";
 import LongWeekendsExplorer, { monthGuideHref, plannerHref } from "./LongWeekendsExplorer";
 
@@ -73,6 +74,31 @@ describe("LongWeekendsExplorer", () => {
     expect(row("Viernes Santo")).not.toContain("festivo autonómico");
     // Holy Thursday and Good Friday make a four-day Easter for no leave.
     expect(screen.getAllByRole("link", { name: "Planifica un viaje para 25–28 mar" }).length).toBeGreaterThan(0);
+  });
+
+  it("adds an Italian city's patron day when it is chosen, with a link to where the date comes from", () => {
+    render(<LongWeekendsExplorer slug="ponti-2027" />);
+    const list = () => screen.getByRole("heading", { name: COPY["ponti-2027"].holidaysTitle }).parentElement!;
+    expect(screen.queryByRole("link", { name: /^Fonte per / })).toBeNull();
+    expect(list().textContent).not.toContain("Sant'Ambrogio");
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "MI" } });
+    expect(within(list()).getByText("Sant'Ambrogio").closest("li")!.textContent).toContain("(a Milano)");
+    expect(screen.getByRole("link", { name: "Fonte per Milano" }).getAttribute("href")).toBe(CALENDARS_2027.IT.regionSources!.MI.url);
+    // Tuesday's patron day beside Wednesday's Immacolata: a ponte for one day of leave, and a better plan.
+    expect(plan().textContent).toBe("Con 5 giorni di ferie: 21 giorni liberi");
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "" } });
+    expect(screen.queryByRole("link", { name: /^Fonte per / })).toBeNull();
+    expect(plan().textContent).toBe("Con 5 giorni di ferie: 18 giorni liberi");
+  });
+
+  it("lists Santo Stefano once for Prato, whose patron it is, and marks a city's day that falls on a weekend", () => {
+    render(<LongWeekendsExplorer slug="ponti-2027" />);
+    const list = () => screen.getByRole("heading", { name: COPY["ponti-2027"].holidaysTitle }).parentElement!;
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "PO" } });
+    expect(within(list()).getAllByText("Santo Stefano")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Fonte per Prato" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "NA" } });
+    expect(within(list()).getByText("San Gennaro").closest("li")!.textContent).toContain("(nel weekend, a Napoli)");
   });
 
   it("offers the UK's nations with no list of their own, and opens on England and Wales", () => {
