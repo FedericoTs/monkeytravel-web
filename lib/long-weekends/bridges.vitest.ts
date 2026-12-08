@@ -364,6 +364,22 @@ describe("planLeave", () => {
     expect(plan.bridges.map((b) => b.start)).toEqual(["2027-01-01", "2027-03-27", "2027-10-02", "2027-10-30"]);
   });
 
+  it("gives Gondomar four days in October for no leave, its own day beside the Republic's, and Funchal Madeira's days", () => {
+    const portugal = (place: string | null) => bridgesIn(2027, holidaysFor(CALENDARS_2027.PT.holidays, place));
+    const runs = (bridges: Bridge[]) => readyMade(bridges).map((b) => `${b.start} ${b.end}`);
+    expect(runs(portugal("GDM"))).toContain("2027-10-02 2027-10-05");
+    expect(runs(portugal(null))).not.toContain("2027-10-02 2027-10-05");
+    // A week of leave: one more day off in Gondomar, the October run now five days for one.
+    expect(planLeave(portugal(null), 5).daysOff).toBe(20);
+    const gondomar = planLeave(portugal("GDM"), 5);
+    expect(gondomar.daysOff).toBe(21);
+    expect(gondomar.bridges.map((b) => `${b.start} ${b.end}`)).toContain("2027-10-02 2027-10-06");
+    // Madeira's Dia da Autonomia is a long weekend of its own, and its July day takes seven days of leave further.
+    expect(runs(portugal("FNC"))).toContain("2027-04-02 2027-04-04");
+    expect(planLeave(portugal(null), 7).daysOff).toBe(25);
+    expect(planLeave(portugal("FNC"), 7).daysOff).toBe(28);
+  });
+
   it("takes no runs with no leave, a negative amount or a fraction rounded down", () => {
     const bridges = bridgesIn(2027, ITALY);
     expect(planLeave(bridges, -3).bridges).toEqual([]);

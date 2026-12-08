@@ -7,8 +7,11 @@ import { COPY } from "./copy";
 export interface Calendar {
   year: number;
   holidays: Holiday[];
-  /** Places with holidays of their own (a Spanish community, a UK nation, a city), in the page's language. */
-  regions: ReadonlyArray<{ code: string; name: string }>;
+  /**
+   * Places with holidays of their own (a Spanish community, a UK nation, a city), in the page's language. Places with
+   * a group are listed under its heading in the picker, the groups in the order they first come.
+   */
+  regions: ReadonlyArray<{ code: string; name: string; group?: string }>;
   /** A place must be chosen, as in the UK, where no list is everyone's. Otherwise "national only" is offered first. */
   regionRequired: boolean;
   /** The place the page opens on; null for the national days alone. */

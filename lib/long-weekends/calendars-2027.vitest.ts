@@ -230,10 +230,53 @@ describe("the 2027 calendars", () => {
     for (const h of italy.holidays) if (h.scope !== "national") expect(h.optional ?? false, h.name).toBe(false);
   });
 
+  it("gives each Portuguese town its feriado municipal, and a town in the Açores or Madeira its region's days too", () => {
+    const portugal = CALENDARS_2027.PT;
+    const own = (code: string) =>
+      portugal.holidays.filter((h) => h.scope !== "national" && h.scope.includes(code)).map((h) => `${h.date} ${h.name}`);
+    const towns = portugal.regions.filter((r) => r.group === "Municípios");
+    const regions = portugal.regions.filter((r) => r.group === "Regiões autónomas");
+    expect(towns).toHaveLength(30);
+    expect(regions.map((r) => r.name)).toEqual(["Açores", "Madeira"]);
+    // The towns, then the two regions, the towns sorted by name.
+    expect(portugal.regions).toEqual([...towns, ...regions]);
+    const names = towns.map((r) => r.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "pt")));
+    for (const { code, name } of portugal.regions) expect(portugal.regionSources?.[code]?.url, name).toMatch(/^https:\/\//);
+    // One feriado municipal each, marked as the town's own; a region's days are not, and reach only its town on the list.
+    for (const { code, name } of towns) {
+      const days = portugal.holidays.filter((h) => h.scope !== "national" && h.scope.includes(code));
+      expect(days.filter((h) => h.local), name).toHaveLength(1);
+      expect(days.filter((h) => !h.local).length, name).toBe(code === "FNC" ? 3 : code === "PDL" ? 1 : 0);
+    }
+    for (const code of ["AC", "MA"]) expect(portugal.holidays.filter((h) => h.scope !== "national" && h.scope.includes(code) && h.local)).toEqual([]);
+    expect(own("LIS")).toEqual(["2027-06-13 Santo António"]);
+    expect(own("PRT")).toEqual(["2027-06-24 São João"]);
+    expect(own("AC")).toEqual(["2027-05-17 Dia da Região Autónoma dos Açores"]);
+    expect(own("PDL")).toEqual(["2027-05-03 Senhor Santo Cristo dos Milagres", "2027-05-17 Dia da Região Autónoma dos Açores"]);
+    expect(own("MA")).toEqual(["2027-04-02 Dia da Autonomia", "2027-07-01 Dia da Região e das Comunidades Madeirenses", "2027-12-26 Primeira Oitava"]);
+    expect(own("FNC")).toEqual([
+      "2027-04-02 Dia da Autonomia",
+      "2027-07-01 Dia da Região e das Comunidades Madeirenses",
+      "2027-08-21 Dia da Cidade",
+      "2027-12-26 Primeira Oitava",
+    ]);
+    // The days that move: Ascension Thursday, 51 days after Easter, Whit Monday, the Monday after Easter's fifth Sunday,
+    // and the Mondays after July's third Sunday and October's first.
+    const dateIn = (code: string) => own(code).map((d) => d.slice(0, 10));
+    expect(dateIn("VFX")).toEqual([fromEaster(39)]);
+    expect(dateIn("LLE")).toEqual([fromEaster(39)]);
+    expect(dateIn("MTS")).toEqual([fromEaster(51)]);
+    expect(dateIn("AC")).toEqual([fromEaster(50)]);
+    expect(dateIn("PDL")[0]).toBe(fromEaster(36));
+    expect(dateIn("PRD")).toEqual([addIsoDaysOrThrow(nthWeekday(2027, 7, 0, 3), 1)]);
+    expect(dateIn("GDM")).toEqual([addIsoDaysOrThrow(nthWeekday(2027, 10, 0, 1), 1)]);
+  });
+
   it("counts a city's own holiday for whoever picks the city, and only the national days as optional", () => {
     for (const calendar of Object.values(CALENDARS_2027)) {
       for (const h of calendar.holidays) if (h.optional) expect(h.scope).toBe("national");
     }
-    expect(CALENDARS_2027.PT.holidays.find((h) => h.name === "São João")).toMatchObject({ date: "2027-06-24", scope: ["PRT"] });
+    expect(CALENDARS_2027.PT.holidays.find((h) => h.name === "São João")).toMatchObject({ date: "2027-06-24", local: true });
   });
 });

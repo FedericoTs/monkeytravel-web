@@ -43,6 +43,8 @@ export interface PageCopy {
   onWeekend: string;
   /** Beside a holiday of the chosen place's own, named: "in Scotland". Not "only": others may have it too. */
   regional: (place: string) => string;
+  /** Beside a town's own day where the page's places also have a region's days: "feriado municipal". */
+  local?: string;
   /** Under the place picker, the link to where the chosen place's own days come from: "Fonte per Milano". */
   regionSource?: (place: string) => string;
   /** Beside a day many but not all get off. */
@@ -240,7 +242,8 @@ const PORTUGAL: PageCopy = {
   breadcrumb: "Pontes 2027",
   h1: "Pontes 2027 em Portugal",
   intro: (holidays, onWorkdays) =>
-    `Em 2027 Portugal tem ${holidays} feriados nacionais e ${onWorkdays} calham em dia útil. Aqui estão todas as pontes que dão e a melhor forma de usar as suas férias.`,
+    `Em 2027 Portugal tem ${holidays} feriados nacionais e ${onWorkdays} calham em dia útil. Aqui estão todas as pontes que dão e a melhor forma de usar as suas férias. Escolha onde trabalha para juntar o feriado municipal do seu concelho e, na Madeira e nos Açores, os feriados regionais.`,
+  note: "O feriado municipal não é obrigatório por lei: aplica-se quando a convenção coletiva ou o contrato de trabalho o prevê, por isso confirme o seu. As datas vêm das câmaras municipais e, na Madeira e nos Açores, dos decretos regionais.",
   leaveQuestion: "Quantos dias de férias quer usar em pontes?",
   fewer: "Menos um dia",
   more: "Mais um dia",
@@ -258,10 +261,12 @@ const PORTUGAL: PageCopy = {
   columns: { leave: "Férias", daysOff: "Dias livres", dates: "Datas" },
   holidaysTitle: "Os feriados de 2027",
   onWeekend: "ao fim de semana",
-  regional: () => "feriado municipal",
+  regional: () => "feriado regional",
+  local: "feriado municipal",
+  regionSource: (place) => `Fonte: ${place}`,
   optionalNote: "tolerância de ponto, não para todos",
-  regionLabel: "Feriado municipal",
-  noRegion: "Nenhum",
+  regionLabel: "Onde trabalha",
+  noRegion: "Só feriados nacionais",
   optionalLabel: "Contar o Carnaval (tolerância de ponto)",
   share: "Envie a quem vai consigo",
   shareText: (summary) => `${summary}. As pontes de 2027:`,
