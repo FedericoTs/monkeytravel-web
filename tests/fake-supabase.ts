@@ -10,9 +10,10 @@ export interface FakeQuery {
   /** What `.select()` named, when it was called. */
   columns?: string;
   filters: Array<[op: "eq" | "neq" | "is" | "not" | "in" | "lt" | "lte" | "gt" | "gte" | "like" | "ilike", column: string, value: unknown]>;
-  /** What `.limit()` and `.order()` asked for. */
+  /** What `.limit()` and `.order()` asked for, and the columns ordered biggest first. */
   limitTo?: number;
   orderBy?: string[];
+  descending?: string[];
   /** What `.or()` was given, when it was called. */
   or?: string;
   /** How the query was awaited: a single row, or the whole list. */
@@ -51,7 +52,11 @@ export function fakeSupabase(answer: FakeAnswer = () => ({ data: null, error: nu
       like: (c: string, v: unknown) => (q.filters.push(["like", c, v]), chain),
       ilike: (c: string, v: unknown) => (q.filters.push(["ilike", c, v]), chain),
       or: (filter: string) => ((q.or = filter), chain),
-      order: (c: string) => ((q.orderBy = [...(q.orderBy ?? []), c]), chain),
+      order: (c: string, o?: { ascending?: boolean }) => {
+        q.orderBy = [...(q.orderBy ?? []), c];
+        if (o?.ascending === false) q.descending = [...(q.descending ?? []), c];
+        return chain;
+      },
       limit: (n: number) => ((q.limitTo = n), chain),
       single: async () => done("single"),
       maybeSingle: async () => done("maybeSingle"),

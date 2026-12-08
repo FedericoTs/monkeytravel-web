@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { fakeSupabase, type FakeQuery } from "@/tests/fake-supabase";
+import { eqOf, fakeSupabase, type FakeQuery } from "@/tests/fake-supabase";
 
 /**
  * The wizard's first field. The real route runs, with only Supabase and the open
@@ -38,6 +38,12 @@ const s = vi.hoisted(() => ({
   listError: null as unknown,
   geocoder: [] as Array<Record<string, unknown>>,
   geocoderCalls: 0,
+  // The city table's rows as a test sets them, with their state (admin1) and the text its search reads.
+  cities: [] as Array<Record<string, unknown>>,
+  // The city table can't be read beyond search_geo_cities.
+  cityReadFails: false,
+  // Curated places one test adds to the list.
+  places: [] as Array<{ id: string; name: string; country: string; city: string; latitude: number | null; longitude: number | null; rating: number }>,
 }));
 
 // The curated query as the real one reads it: each "column.ilike.%term%" in its or() is a column holding the term.
@@ -47,14 +53,44 @@ const holds = (place: (typeof PLACES)[number], or: string) =>
     return column !== undefined && String(place[column as keyof typeof place] ?? "").toLowerCase().includes(term.toLowerCase());
   });
 
+const filterOf = (q: FakeQuery, op: string, column: string) => q.filters.find(([o, c]) => o === op && c === column)?.[2];
+const term = (pattern: unknown) => String(pattern ?? "").replace(/^%|%$/g, "").toLowerCase();
+// A LIKE pattern as the database reads it: % is any text, and the rest must match as written.
+const likes = (pattern: unknown, text: string) =>
+  new RegExp(`^${String(pattern).split("%").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`).test(text);
+
+// The city table read beyond search_geo_cities, as the real one answers: the states of places by id, or a state's
+// places whose text holds a name, in the order asked for.
+const cityTable = (q: FakeQuery) => {
+  if (s.cityReadFails) return { data: null, error: { message: "timeout" } };
+  const ids = filterOf(q, "in", "id");
+  if (Array.isArray(ids)) {
+    return { data: s.cities.filter((c) => ids.includes(c.id)).map(({ id, admin1 }) => ({ id, admin1 })), error: null };
+  }
+  const rows = s.cities
+    .filter((c) => c.country_code === eqOf(q, "country_code") && c.admin1 === eqOf(q, "admin1"))
+    .filter((c) => likes(filterOf(q, "like", "search_text"), String(c.search ?? c.name).toLowerCase()));
+  if (q.orderBy?.includes("population")) {
+    const biggestFirst = q.descending?.includes("population") ? -1 : 1;
+    rows.sort((a, b) => biggestFirst * (Number(a.population ?? 0) - Number(b.population ?? 0)));
+  }
+  return { data: rows.slice(0, q.limitTo), error: null };
+};
+
 const client = fakeSupabase((q: FakeQuery) => {
   if (q.table === "search_geo_cities") {
     const { q: name, lim } = q.value as { q: string; lim: number };
     return { data: (s.geoFor[name] ?? s.geo).slice(0, lim), error: null };
   }
+  if (q.table === "geo_cities") return cityTable(q);
   if (q.table !== "destinations") return { data: null, error: null };
-  if (q.limitTo === undefined) return { data: s.listError ? null : PLACES, error: s.listError };
-  return { data: PLACES.filter((p) => holds(p, q.or ?? "")), error: null };
+  const places = [...PLACES, ...s.places];
+  if (q.limitTo === undefined) return { data: s.listError ? null : places, error: s.listError };
+  const named = filterOf(q, "ilike", "name");
+  if (named !== undefined) {
+    return { data: places.filter((p) => p.country === eqOf(q, "country") && p.name.toLowerCase().includes(term(named))), error: null };
+  }
+  return { data: places.filter((p) => holds(p, q.or ?? "")), error: null };
 });
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => client.client }));
 
@@ -69,7 +105,8 @@ const search = async (input: string) => {
     })
   );
   const body = await res.json();
-  return { status: res.status, found: (body.predictions as Array<{ mainText: string; secondaryText: string }>).map((p) => `${p.mainText}, ${p.secondaryText}`) };
+  const predictions = body.predictions as Array<{ mainText: string; secondaryText: string; fullText: string }>;
+  return { status: res.status, found: predictions.map((p) => `${p.mainText}, ${p.secondaryText}`), full: predictions.map((p) => p.fullText) };
 };
 const GEO_TAILANDIA = { id: 77, name: "Tailândia", country_code: "BR", latitude: -2.9, longitude: -48.9 };
 const GEO_PARMA = { id: 78, name: "Parma", country_code: "IT", latitude: 44.8, longitude: 10.3 };
@@ -80,6 +117,9 @@ beforeEach(() => {
   s.listError = null;
   s.geocoder = [];
   s.geocoderCalls = 0;
+  s.cities = [];
+  s.cityReadFails = false;
+  s.places = [];
   client.log.length = 0;
   vi.stubGlobal("fetch", async () => {
     s.geocoderCalls++;
@@ -436,6 +476,203 @@ describe("a country with no curated place", () => {
     s.geoFor["banja luka"] = [city(263, "Banja Luka", "BA", 221106)];
     const bosnia = ["Sarajevo, Bosnia and Herzegovina", "Mostar, Bosnia and Herzegovina", "Banja Luka, Bosnia and Herzegovina"];
     for (const name of ["Bosnia", "Bosnia and Herzegovina", "Bosnia y Herzegovina"]) expect((await search(name)).found).toEqual(bosnia);
+  });
+});
+
+// The United States has many towns of one name: "Jackson" listed one, labelled like any other, and a plan picked from it
+// was for Mississippi's when Wyoming's was meant. Typing the state after it found nothing.
+const US = {
+  jacksonMS: { id: 301, name: "Jackson", country_code: "US", admin1: "MS", latitude: 32.3, longitude: -90.18, population: 153701 },
+  jacksonTN: { id: 302, name: "Jackson", country_code: "US", admin1: "TN", latitude: 35.61, longitude: -88.81, population: 66975 },
+  jacksonvilleFL: { id: 303, name: "Jacksonville", country_code: "US", admin1: "FL", latitude: 30.33, longitude: -81.66, population: 1009833 },
+  jacksonWY: { id: 304, name: "Jackson", country_code: "US", admin1: "WY", latitude: 43.48, longitude: -110.76, population: 10523, search: "jackson jackson hole" },
+  northJacksonWY: { id: 305, name: "North Jackson", country_code: "US", admin1: "WY", latitude: 43.6, longitude: -110.7, population: 20000 },
+  portlandME: { id: 306, name: "Portland", country_code: "US", admin1: "ME", latitude: 43.66, longitude: -70.26, population: 66881 },
+  southPortlandME: { id: 307, name: "South Portland", country_code: "US", admin1: "ME", latitude: 43.64, longitude: -70.24, population: 25556 },
+  portlandOR: { id: 308, name: "Portland", country_code: "US", admin1: "OR", latitude: 45.52, longitude: -122.68, population: 652503 },
+  losAngelesCA: { id: 309, name: "Los Angeles", country_code: "US", admin1: "CA", latitude: 34.05, longitude: -118.24, population: 3971883 },
+  losAngelesTX: { id: 310, name: "Los Angeles", country_code: "US", admin1: "TX", latitude: 26.9, longitude: -97.9, population: 6000 },
+  honoluluHI: { id: 311, name: "Honolulu", country_code: "US", admin1: "HI", latitude: 21.31, longitude: -157.86, population: 371657 },
+  sausalitoCA: { id: 312, name: "Sausalito", country_code: "US", admin1: "CA", latitude: 37.86, longitude: -122.49, population: 7000 },
+};
+// What search_geo_cities answers for a row: no state, which the route reads by id.
+const rpcRow = ({ admin1: _state, search: _text, ...row }: Record<string, unknown>) => row;
+
+describe("a place in the United States", () => {
+  it("names its state, so places of one name stay apart", async () => {
+    s.cities = [US.jacksonvilleFL, US.jacksonMS, US.jacksonTN];
+    s.geo = s.cities.map(rpcRow);
+    const { found, full } = await search("Jackson");
+    expect(found).toEqual(["Jackson, Mississippi, United States", "Jackson, Tennessee, United States", "Jacksonville, Florida, United States"]);
+    // The text a pick puts in the box, which the plan is made from.
+    expect(full[1]).toBe("Jackson, Tennessee, United States");
+  });
+
+  it("reads the states of the places found in one read, and none for a place elsewhere", async () => {
+    s.cities = [US.jacksonMS, US.jacksonTN];
+    s.geo = [...s.cities.map(rpcRow), { id: 9, name: "Jackson", country_code: "AU", latitude: 0, longitude: 0, population: 900 }];
+    await search("Jackson");
+    const reads = client.log.filter((q) => q.table === "geo_cities");
+    expect(reads.map((q) => filterOf(q, "in", "id"))).toEqual([[301, 302]]);
+  });
+
+  it("keeps a curated city once, as it is, beside a place of that name far from it", async () => {
+    s.cities = [US.losAngelesCA, US.losAngelesTX];
+    s.geo = s.cities.map(rpcRow);
+    const { found, full } = await search("Los Angeles");
+    expect(found).toEqual(["Los Angeles, United States", "Los Angeles, Texas, United States"]);
+    expect(full[0]).toBe("Los Angeles, United States");
+  });
+
+  it("tells two towns of one name apart across a state line, however near", async () => {
+    s.cities = [
+      { id: 318, name: "Kansas City", country_code: "US", admin1: "MO", latitude: 39.1, longitude: -94.58, population: 508090 },
+      { id: 319, name: "Kansas City", country_code: "US", admin1: "KS", latitude: 39.11, longitude: -94.63, population: 156607 },
+    ];
+    s.geo = s.cities.map(rpcRow);
+    expect((await search("Kansas City")).found).toEqual(["Kansas City, Missouri, United States", "Kansas City, Kansas, United States"]);
+  });
+
+  it("reads no states when no place found is in the United States", async () => {
+    s.geo = [GEO_PARMA];
+    await search("Parma");
+    expect(client.log.filter((q) => q.table === "geo_cities")).toEqual([]);
+  });
+
+  it("keeps the capital's name as it is, which already says its district", async () => {
+    s.cities = [{ id: 314, name: "Washington, D.C.", country_code: "US", admin1: "DC", latitude: 38.9, longitude: -77.04, population: 689545 }];
+    s.geo = s.cities.map(rpcRow);
+    expect((await search("Washington")).full).toEqual(["Washington, D.C., United States"]);
+  });
+
+  it("is the curated city when only the punctuation of its name differs", async () => {
+    s.places = [{ id: "20", name: "Washington DC", country: "United States", city: "Washington", latitude: 38.9, longitude: -77.04, rating: 5 }];
+    s.cities = [{ id: 314, name: "Washington, D.C.", country_code: "US", admin1: "DC", latitude: 38.91, longitude: -77.03, population: 689545 }];
+    s.geo = s.cities.map(rpcRow);
+    expect((await search("Washington")).found).toEqual(["Washington DC, United States"]);
+  });
+
+  it("is the curated city of its name when it has no point to tell them apart, as before", async () => {
+    s.cities = [{ ...US.losAngelesTX, latitude: null, longitude: null }];
+    s.geo = [...s.cities.map(rpcRow), { id: 400, name: "Los Ángeles", country_code: "CL", latitude: -37.47, longitude: -72.35, population: 202331 }];
+    expect((await search("Los Angeles")).found).toEqual(["Los Angeles, United States", "Los Ángeles, Chile"]);
+  });
+
+  it("is the curated place when the curated one has no point, written with or without its accent", async () => {
+    s.places = [{ id: "21", name: "Cordoba", country: "Argentina", city: "Cordoba", latitude: null, longitude: null, rating: 4 }];
+    s.geo = [
+      { id: 401, name: "Córdoba", country_code: "AR", latitude: -31.41, longitude: -64.18, population: 1428214 },
+      { id: 402, name: "Córdoba", country_code: "ES", latitude: 37.88, longitude: -4.77, population: 325708 },
+    ];
+    expect((await search("Cordoba")).found).toEqual(["Cordoba, Argentina", "Córdoba, Spain"]);
+  });
+
+  it("isn't a curated city of its name in another country, point or not", async () => {
+    s.cities = [{ id: 315, name: "Paris", country_code: "US", admin1: "TX", latitude: null, longitude: null, population: 24782 }];
+    s.geo = s.cities.map(rpcRow);
+    expect((await search("Paris")).found).toEqual(["Paris, France", "Paris, Texas, United States"]);
+  });
+
+  it("names its state when an alias names it and the city table finds it by that name", async () => {
+    const newYork = { id: 25, name: "New York City", country_code: "US", admin1: "NY", latitude: 40.71, longitude: -74.01, population: 8804190 };
+    s.geoFor["new york city"] = [rpcRow(newYork)];
+    s.cities = [newYork];
+    expect((await search("NYC")).found).toEqual(["New York City, New York, United States"]);
+  });
+
+  it("is shown as before when its state can't be read", async () => {
+    s.cities = [US.jacksonMS, US.jacksonTN];
+    s.geo = s.cities.map(rpcRow);
+    s.cityReadFails = true;
+    expect((await search("Jackson")).found).toEqual(["Jackson, United States"]);
+  });
+
+  it("stays among its country's places when an alias names the country", async () => {
+    s.geoFor["new york city"] = [{ id: 25, name: "New York City", country_code: "US", latitude: 0, longitude: 0, population: 8804190 }];
+    // Found by another of its names, so it stays only as one of the country's places.
+    const austin = { id: 313, name: "Austin", country_code: "US", admin1: "TX", latitude: 30.27, longitude: -97.74, population: 961855 };
+    s.cities = [US.sausalitoCA, austin];
+    s.geo = s.cities.map(rpcRow);
+    expect((await search("USA")).found).toEqual([
+      "New York City, United States", "Los Angeles, United States", "Honolulu, United States",
+      "Sausalito, California, United States", "Austin, Texas, United States",
+    ]);
+  });
+
+  it("names its state when the open geocoder finds it, so its places of one name stay apart", async () => {
+    const town = (osm_id: number, state?: string) => ({
+      properties: { osm_id, osm_type: "N", osm_key: "place", osm_value: "town", name: "Zzyzx", country: "United States", countrycode: "US", state },
+      geometry: { coordinates: [-116.1, 35.1] },
+    });
+    s.geocoder = [town(3, "California"), town(5, "Nevada"), town(6)];
+    const { found, full } = await search("Zzyzx");
+    expect(found).toEqual(["Zzyzx, California, United States", "Zzyzx, Nevada, United States", "Zzyzx, United States"]);
+    expect(full[0]).toBe("Zzyzx, California, United States");
+  });
+});
+
+describe("a town with its state typed after it", () => {
+  beforeEach(() => {
+    s.cities = Object.values(US);
+  });
+
+  it("finds the town in that state, however the state is written", async () => {
+    for (const typed of ["jackson wy", "Jackson, WY", "jackson wyoming", "Jackson, Wyoming, United States", "jackson hole wy"]) {
+      s.cities = [US.jacksonMS, US.jacksonTN, US.jacksonWY];
+      const { found, full } = await search(typed);
+      expect(found, typed).toEqual(["Jackson, Wyoming, United States"]);
+      expect(full, typed).toEqual(["Jackson, Wyoming, United States"]);
+    }
+  });
+
+  it("puts the town named just that ahead of a bigger one whose name goes on", async () => {
+    expect((await search("jackson wy")).found).toEqual(["Jackson, Wyoming, United States", "North Jackson, Wyoming, United States"]);
+    // Then those whose name starts with it, biggest first, ahead of one that only holds it.
+    s.cities = [
+      ...s.cities,
+      { id: 316, name: "Jacksonburg", country_code: "US", admin1: "WY", latitude: 43, longitude: -110, population: 15000 },
+      { id: 320, name: "Jackson Lake", country_code: "US", admin1: "WY", latitude: 43.9, longitude: -110.6, population: 30000 },
+    ];
+    expect((await search("jackson wy")).found).toEqual([
+      "Jackson, Wyoming, United States", "Jackson Lake, Wyoming, United States", "Jacksonburg, Wyoming, United States",
+      "North Jackson, Wyoming, United States",
+    ]);
+    expect((await search("portland maine")).found).toEqual(["Portland, Maine, United States", "South Portland, Maine, United States"]);
+    expect((await search("Portland, OR")).found).toEqual(["Portland, Oregon, United States"]);
+  });
+
+  it("answers a curated city as itself", async () => {
+    // Once, though the city table has it twice.
+    s.cities = [...s.cities, { ...US.honoluluHI, id: 317, latitude: 21.32, population: 1000 }];
+    const { found, full } = await search("Honolulu, Hawaii");
+    expect(found).toEqual(["Honolulu, United States"]);
+    expect(full).toEqual(["Honolulu, United States"]);
+    // Read as a misspelling of the curated name before any state is looked for, as it was.
+    expect((await search("los angeles ca")).found).toEqual(["Los Angeles, United States"]);
+  });
+
+  it("lists a curated city once when it was read as a misspelling and the city table found it too", async () => {
+    s.geoFor["honolulu hi"] = [rpcRow(US.honoluluHI)];
+    expect((await search("honolulu hi")).found).toEqual(["Honolulu, United States"]);
+  });
+
+  it("is looked up only when the whole text found nothing", async () => {
+    s.geoFor["sausalito ca"] = [rpcRow(US.sausalitoCA)];
+    expect((await search("sausalito ca")).found).toEqual(["Sausalito, California, United States"]);
+    expect(client.log.filter((q) => q.table === "geo_cities" && eqOf(q, "admin1") !== undefined)).toEqual([]);
+  });
+
+  it("goes on to the open geocoder when the state has no town of that name", async () => {
+    // A state elsewhere isn't named: only the United States has so many towns of one name.
+    s.geocoder = [{ properties: { osm_id: 4, osm_type: "R", osm_key: "place", osm_value: "city", name: "Rio de Janeiro", country: "Brazil", countrycode: "BR", state: "Rio de Janeiro" }, geometry: { coordinates: [-43.2, -22.9] } }];
+    expect((await search("rio de")).found).toEqual(["Rio de Janeiro, Brazil"]);
+  });
+
+  it("finds nothing more when the city table can't be read", async () => {
+    s.cityReadFails = true;
+    const { status, found } = await search("jackson wy");
+    expect(status).toBe(200);
+    expect(found).toEqual([]);
   });
 });
 
