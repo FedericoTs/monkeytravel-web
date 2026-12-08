@@ -61,6 +61,11 @@ describe("the long-weekend pages", () => {
     expect(introCounts("ponti-2027")).toEqual({ holidays: 12, onWorkdays: 7 });
     expect(introCounts("puentes-2027")).toEqual({ holidays: 10, onWorkdays: 7 });
     expect(introCounts("pontes-2027")).toEqual({ holidays: 13, onWorkdays: 8 });
+    // Portugal's first line says how a town's and a region's days come in, and its note that a town's isn't the law's.
+    expect(COPY["pontes-2027"].intro(13, 8)).toMatch(
+      /^Em 2027 Portugal tem 13 feriados nacionais e 8 calham em dia útil\..* Escolha onde trabalha para juntar o feriado municipal do seu concelho e, na Madeira e nos Açores, os feriados regionais\.$/,
+    );
+    expect(COPY["pontes-2027"].note).toMatch(/^O feriado municipal não é obrigatório por lei: aplica-se quando a convenção coletiva ou o contrato de trabalho o prevê/);
     expect(introCounts("feriados-prolongados-2027")).toEqual({ holidays: 10, onWorkdays: 7 });
     // OPM's eleven, each with its observed weekday; next year's New Year's Day, observed in this one, isn't this year's.
     expect(introCounts("long-weekends-2027")).toEqual({ holidays: 11, onWorkdays: 11 });
