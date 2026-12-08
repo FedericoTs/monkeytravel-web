@@ -47,7 +47,7 @@ const s = vi.hoisted(() => ({
 }));
 
 // The curated query as the real one reads it: each "column.ilike.%term%" in its or() is a column holding the term.
-const holds = (place: (typeof PLACES)[number], or: string) =>
+const holds = (place: (typeof s.places)[number], or: string) =>
   or.split(",").some((condition) => {
     const [, column, term] = condition.match(/^(\w+)\.ilike\.%(.*)%$/) ?? [];
     return column !== undefined && String(place[column as keyof typeof place] ?? "").toLowerCase().includes(term.toLowerCase());
