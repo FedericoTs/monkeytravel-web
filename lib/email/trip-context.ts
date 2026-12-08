@@ -401,31 +401,42 @@ const isRecord = (value: unknown): value is Record<string, unknown> => !!value &
 /**
  * The stops a trip has on a day their official page says they're shut, from
  * the checked list of closing days (lib/ai/known-closings.ts) as it is now:
- * a trip saved before the list held its places is covered too. In plan order,
- * each place once, with the date of its first such day as `formatDate` writes
- * it.
+ * a trip saved before the list held its places is covered too. In plan order:
+ * each stop's name as the plan writes it, and the date of that day.
  */
-export function shutStopItems(itinerary: unknown, destination: string, formatDate: (date: string) => string): ContextItem[] {
+export function shutStopDays(itinerary: unknown, destination: string): Array<{ name: string; date: string }> {
   if (!Array.isArray(itinerary)) return [];
   const days = itinerary.filter(isRecord).map((day) => ({
     date: typeof day.date === "string" ? day.date : undefined,
     city: typeof day.city === "string" ? day.city : undefined,
     activities: (Array.isArray(day.activities) ? day.activities : []).filter(isRecord).map((stop) => ({
-      name: typeof stop.name === "string" ? stop.name : undefined,
+      name: typeof stop.name === "string" ? stop.name.trim() : undefined,
       type: typeof stop.type === "string" ? stop.type : undefined,
     })),
   }));
-  const items: ContextItem[] = [];
-  const named = new Set<string>();
+  const shut: Array<{ name: string; date: string }> = [];
   for (const day of withClosingNotes(days, destination)) {
     for (const stop of day.activities) {
       const closing = (stop as { closing?: ClosingNote }).closing;
-      const text = str(stop.name, MAX_ITEM);
-      if (!text || !day.date || !closing?.dates.includes(day.date) || named.has(text)) continue;
-      named.add(text);
-      const meta = str(formatDate(day.date), MAX_META);
-      items.push(meta ? { text, meta } : { text });
+      if (stop.name && day.date && closing?.dates.includes(day.date)) shut.push({ name: stop.name, date: day.date });
     }
+  }
+  return shut;
+}
+
+/**
+ * `shutStopDays` as lines for a block: each place once, with the date of its
+ * first such day as `formatDate` writes it.
+ */
+export function shutStopItems(itinerary: unknown, destination: string, formatDate: (date: string) => string): ContextItem[] {
+  const items: ContextItem[] = [];
+  const named = new Set<string>();
+  for (const { name, date } of shutStopDays(itinerary, destination)) {
+    const text = str(name, MAX_ITEM);
+    if (!text || named.has(text)) continue;
+    named.add(text);
+    const meta = str(formatDate(date), MAX_META);
+    items.push(meta ? { text, meta } : { text });
   }
   return items;
 }
