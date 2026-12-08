@@ -403,6 +403,23 @@ describe("planLeave", () => {
     expect(planLeave(portugal("FNC"), 7).daysOff).toBe(28);
   });
 
+  it("gives Madrid the Almudena's bridge on top of its Comunidad's days, and Navarra a December long weekend", () => {
+    const spain = (place: string | null) => bridgesIn(2027, holidaysFor(CALENDARS_2027.ES.holidays, place));
+    const runs = (bridges: Bridge[]) => readyMade(bridges).map((b) => `${b.start} ${b.end}`);
+    // San Francisco Javier on Friday 3 December and the Constitution's Monday: four days off in Navarra for no leave.
+    expect(runs(spain("NC"))).toContain("2027-12-03 2027-12-06");
+    expect(runs(spain(null))).not.toContain("2027-12-03 2027-12-06");
+    // The Almudena on Tuesday 9 November: the Monday's leave makes four days off, in the city and not its Comunidad.
+    expect(run(spain("MAD"), "2027-11-06", "2027-11-09")?.leave).toEqual(["2027-11-08"]);
+    expect(run(spain("MD"), "2027-11-06", "2027-11-09")).toBeUndefined();
+    // Eight days of leave reach it: two more days off in the city than in its Comunidad.
+    expect(planLeave(spain("MD"), 8).daysOff).toBe(32);
+    const madrid = planLeave(spain("MAD"), 8);
+    expect(madrid.daysOff).toBe(34);
+    expect(madrid.bridges.map((b) => `${b.start} ${b.end}`)).toContain("2027-11-06 2027-11-09");
+    expect(planLeave(spain("NC"), 5).daysOff).toBe(24);
+  });
+
   it("takes no runs with no leave, a negative amount or a fraction rounded down", () => {
     const bridges = bridgesIn(2027, ITALY);
     expect(planLeave(bridges, -3).bridges).toEqual([]);

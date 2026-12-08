@@ -131,6 +131,30 @@ describe("LongWeekendsExplorer", () => {
     expect(screen.getByRole("link", { name: "Fonte: Madeira" }).getAttribute("href")).toBe(CALENDARS_2027.PT.regionSources!.MA.url);
   });
 
+  it("lists Spain's cities before its communities, and gives a city its community's days and its own", () => {
+    render(<LongWeekendsExplorer slug="puentes-2027" />);
+    const picker = screen.getByRole("combobox", { name: /^Dónde trabajas/ });
+    const groups = [...picker.querySelectorAll("optgroup")];
+    expect(groups.map((g) => g.getAttribute("label"))).toEqual(["Ciudades", "Comunidades autónomas"]);
+    expect(within(groups[0]).getAllByRole("option")).toHaveLength(28);
+    expect(within(groups[1]).getAllByRole("option")).toHaveLength(19);
+    expect(picker.firstElementChild?.textContent).toBe("Solo festivos nacionales");
+    const list = () => screen.getByRole("heading", { name: COPY["puentes-2027"].holidaysTitle }).parentElement!;
+    const row = (name: string) => within(list()).getByText(name).closest("li")!.textContent!;
+    fireEvent.change(picker, { target: { value: "MAD" } });
+    expect(row("Nuestra Señora de la Almudena")).toContain("festivo local");
+    expect(row("Jueves Santo")).toContain("festivo autonómico");
+    expect(row("Jueves Santo")).not.toContain("festivo local");
+    expect(screen.getByRole("link", { name: "Fuente: Madrid" }).getAttribute("href")).toBe(CALENDARS_2027.ES.regionSources!.MAD.url);
+    // The community alone: its days, none of the city's, and no city's source.
+    fireEvent.change(picker, { target: { value: "MD" } });
+    expect(within(list()).queryByText("Nuestra Señora de la Almudena")).toBeNull();
+    expect(row("Jueves Santo")).toContain("festivo autonómico");
+    expect(screen.queryByRole("link", { name: /^Fuente: / })).toBeNull();
+    fireEvent.change(picker, { target: { value: "NC" } });
+    expect(row("San Francisco Javier")).toContain("festivo local");
+  });
+
   it("counts Brazil's Carnaval unless the reader takes it out", () => {
     render(<LongWeekendsExplorer slug="feriados-prolongados-2027" />);
     const toggle = screen.getByRole("checkbox", { name: COPY["feriados-prolongados-2027"].optionalLabel });
