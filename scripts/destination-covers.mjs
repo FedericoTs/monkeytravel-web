@@ -5,10 +5,13 @@
  *
  * MODES
  *   --check     Assert every destination in data.ts has a cover at
- *               public/images/destinations/<slug>.jpg. Exits 1 (and names the
- *               gaps + the fix) if any are missing. Pure filesystem — no
- *               network, no sharp — so it is safe + fast as a `prebuild` guard
- *               on Vercel. A coverless destination therefore CANNOT ship.
+ *               public/images/destinations/<slug>.jpg, and that every picture
+ *               in that folder has a Pexels record in CREDITS.json: the covers
+ *               show no visible credit, which only the Pexels licence allows.
+ *               Exits 1 (and names the gaps + the fix) otherwise. Pure
+ *               filesystem — no network, no sharp — so it is safe + fast as a
+ *               `prebuild` guard on Vercel. A coverless destination, or a
+ *               picture with no recorded licence, therefore CANNOT ship.
  *   --list      Print the slugs parsed from data.ts (debug).
  *   (default)   Backfill: fetch a real photo (Pexels) for every slug with no
  *               cover yet, crop to 1200x630 progressive JPEG, write it, and
@@ -19,7 +22,7 @@
  * Adding a destination to data.ts is the only manual step. `--check` fails the
  * build until its cover exists; `npm run covers:backfill` fetches it.
  */
-import { readFileSync, existsSync, writeFileSync, statSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.cwd();
@@ -33,14 +36,21 @@ const H = 630;
 // NOT a source of truth — slugs always come from data.ts. Anything not listed
 // falls back to a derived `"<name> <country> skyline cityscape"` query.
 const QUERY_OVERRIDES = {
+  amsterdam: "Amsterdam canal houses bridge bicycles",
+  barcelona: "Barcelona Sagrada Familia city view",
   benidorm: "Benidorm Spain skyline beach skyscrapers",
   bordeaux: "Bordeaux France place de la bourse river",
   budapest: "Budapest parliament Danube river",
   "hong-kong": "Hong Kong skyline Victoria Harbour",
   houston: "Houston Texas downtown skyline golden hour",
+  istanbul: "Istanbul Hagia Sophia Bosphorus skyline",
   lima: "Lima Peru Miraflores coast cliffs",
+  marrakech: "Marrakech Koutoubia mosque medina",
   nairobi: "Nairobi Kenya city skyline",
+  "new-york": "New York Manhattan skyline Empire State Building",
+  paris: "Paris Eiffel Tower Seine river",
   taipei: "Taipei Taiwan skyline Taipei 101",
+  vienna: "Vienna St Stephen's Cathedral rooftops city",
   xiamen: "Xiamen China coast city skyline",
 };
 
@@ -117,7 +127,48 @@ function check() {
     );
     process.exit(1);
   }
-  console.log(`✓ destination covers: ${dests.length}/${dests.length} present`);
+
+  let credits;
+  try {
+    const arr = JSON.parse(readFileSync(join(COVER_DIR, "CREDITS.json"), "utf8"));
+    credits = Object.fromEntries(arr.map((c) => [c.slug, c]));
+  } catch (e) {
+    console.error(`\n✗ destination covers: CREDITS.json is missing or unreadable (${e.message})\n`);
+    process.exit(1);
+  }
+  const pictures = readdirSync(COVER_DIR)
+    .filter((f) => f.endsWith(".jpg"))
+    .map((f) => f.slice(0, -".jpg".length));
+  const unlicensed = pictures
+    .map((slug) => [slug, licenceProblem(credits[slug])])
+    .filter(([, problem]) => problem);
+  if (unlicensed.length) {
+    console.error(
+      `\n✗ destination covers: ${unlicensed.length} of ${pictures.length} without a recorded Pexels licence\n`
+    );
+    for (const [slug, problem] of unlicensed) console.error(`  • ${slug}: ${problem}`);
+    console.error(
+      `\n  The covers show no credit, which only the Pexels licence allows.\n` +
+        `  Fix: node scripts/destination-covers.mjs <slug>   (fetches a Pexels photo and records it; then commit both)\n`
+    );
+    process.exit(1);
+  }
+  console.log(
+    `✓ destination covers: ${dests.length}/${dests.length} present, each with a recorded Pexels licence`
+  );
+}
+
+// A Pexels photo page ends in the photo's id: https://www.pexels.com/photo/<words>-<id>/
+const PEXELS_PHOTO = /^https:\/\/www\.pexels\.com\/photo\/(?:[a-z0-9-]+-)?(\d+)\/?$/;
+
+/** Why a CREDITS.json record doesn't show a Pexels licence for its picture, or null when it does. */
+function licenceProblem(record) {
+  if (!record) return "no entry in CREDITS.json";
+  if (typeof record.photographer !== "string" || !record.photographer.trim()) return "no photographer";
+  const page = typeof record.url === "string" ? record.url.match(PEXELS_PHOTO) : null;
+  if (!page) return "url is not a Pexels photo page";
+  if (String(record.pexels_id) !== page[1]) return "pexels_id does not match the url";
+  return null;
 }
 
 function readCredits() {
