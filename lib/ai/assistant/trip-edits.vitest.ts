@@ -81,6 +81,8 @@ describe("a correction the engine made", () => {
     const out = await proposeTripEdits({ message: "add a coffee", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
     expect(out).not.toHaveProperty("corrected");
     expect(out).not.toHaveProperty("mealRepeats");
+    expect(out).not.toHaveProperty("sunStops");
+    expect(out).not.toHaveProperty("visitHours");
   });
 });
 
@@ -89,6 +91,17 @@ describe("restaurants a change put on two days", () => {
     assistTrip.mockResolvedValue({ reply: "Done.", edits: [], mealRepeats: { found: 2, replaced: 1 }, meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
     const out = await proposeTripEdits({ message: "lunch every day", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
     expect(out?.mealRepeats).toEqual({ found: 2, replaced: 1 });
+  });
+});
+
+describe("sunset stops and opening hours a change touched", () => {
+  it("come back with the proposal, for the message the thread keeps", async () => {
+    const sunStops = { found: 1, onTime: 0, moved: 1, left: { closesFirst: 0, noRoom: 0 } };
+    const visitHours = { checked: 2, outside: 1, moved: 1, shortened: 0, left: [] };
+    assistTrip.mockResolvedValue({ reply: "Done.", edits: [], sunStops, visitHours, meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
+    const out = await proposeTripEdits({ message: "the castle at sunset", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
+    expect(out?.sunStops).toEqual(sunStops);
+    expect(out?.visitHours).toEqual(visitHours);
   });
 });
 
