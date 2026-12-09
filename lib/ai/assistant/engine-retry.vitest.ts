@@ -144,6 +144,21 @@ describe("assistTrip records the correction it made", () => {
     expect((await run(onDay1)).corrected).toBeUndefined();
   });
 
+  // Asked to add a place the plan has under its English name, the answer gave it the French one: nothing went.
+  it("records nothing when the answer gave a saved stop its name in another language", async () => {
+    const paris = {
+      ...input,
+      destination: "Paris, France",
+      tripTitle: "Paris",
+      message: "add the Jardin du Luxembourg and a crêpe stop on day 1",
+      days: [{ day_number: 1, date: "2027-11-11", activities: [{ name: "Luxembourg Gardens", time_slot: "morning" }] }, day(2)] as unknown as ItineraryDay[],
+    };
+    generateContent.mockResolvedValueOnce(edited(1, ["Jardin du Luxembourg", "Crêpes at Breizh Café"]));
+    const out = await run(paris);
+    expect(out.corrected).toBeUndefined();
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Luxembourg Gardens", "Crêpes at Breizh Café"]);
+  });
+
   // A first answer that stood took something out: the logs name it, so whether that was fair can be read.
   it("names what the first answer took out when the rule is about keeping it, whichever answer stood", async () => {
     const swapped = edited(1, ["Gelato at Giolitti"]);
