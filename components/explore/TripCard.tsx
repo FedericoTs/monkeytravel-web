@@ -4,6 +4,7 @@ import { Link } from "@/lib/i18n/routing";
 import type { ExploreTripCard } from "@/lib/explore/types";
 import { cardSizedSrc, isApiImageSrc, proxyImageUrl } from "@/lib/img/proxyUrl";
 import { BUDGET_TIER_LABEL } from "@/lib/explore/budget-tier";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 interface TripCardProps {
   trip: ExploreTripCard;
@@ -107,6 +108,7 @@ export default function TripCard({ trip, variant = "grid" }: TripCardProps) {
             {BUDGET_TIER_LABEL[trip.budgetTier]}
           </div>
         )}
+        <PhotoCredit src={trip.coverImage} />
       </div>
 
       {/* Body */}

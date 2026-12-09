@@ -731,6 +731,10 @@
     "hotelsLabel": "Hotel",
     "flightsLabel": "Voli"
   },
+  "photoCredit": {
+    "text": "Foto: {author} · {license}",
+    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>"
+  },
   "destination": {
     "back": "Indietro",
     "activities": "{count} attività",

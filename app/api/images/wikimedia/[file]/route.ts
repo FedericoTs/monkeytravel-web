@@ -6,6 +6,7 @@ import {
   commonsPhotoUrl,
   DESTINATION_IMAGES_BUCKET,
 } from "@/lib/images/wikimedia";
+import { withdrawnStandIn } from "@/lib/images/wikimedia-credit";
 import { cacheAdminDb } from "@/lib/supabase/cache-admin";
 
 /**
@@ -15,6 +16,8 @@ import { cacheAdminDb } from "@/lib/supabase/cache-admin";
  * the id in the path. A stored copy of an older photo stands in when Commons
  * can't serve it; with none, it asks again, because Commons limits a burst of
  * fresh photos for a moment. The ".jpg" path also keeps the middleware off it.
+ * A photo the site no longer shows gets the local photo that stands in for it
+ * (lib/images/wikimedia-credit.ts), or none.
  */
 
 const FILE = /^([0-9a-f]{20})-(330|500|960|1280|1920)\.jpg$/;
@@ -48,6 +51,17 @@ async function fromCommons(name: string, width: number): Promise<FromCommons> {
   }
 }
 
+async function withdrawn(standIn: string | null, request: NextRequest): Promise<Response> {
+  if (standIn) {
+    const res = await fetch(new URL(standIn, request.nextUrl.origin), {
+      signal: AbortSignal.timeout(COMMONS_TIMEOUT_MS),
+    }).catch(() => null);
+    if (res?.ok && res.body) return photo(res.body);
+    await res?.body?.cancel();
+  }
+  return new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
+}
+
 export async function GET(request: NextRequest, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
   const match = FILE.exec(file);
@@ -55,6 +69,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const { allowed } = await limiter.check(request);
   if (!allowed) return new Response("Too many requests", { status: 429, headers: { "Cache-Control": "no-store" } });
+
+  const standIn = withdrawnStandIn(match[1], request.nextUrl.searchParams.get("a") ?? "");
+  if (standIn !== undefined) return withdrawn(standIn, request);
 
   const name = request.nextUrl.searchParams.get("f");
   const known = name !== null && commonsPhotoId(name) === match[1];

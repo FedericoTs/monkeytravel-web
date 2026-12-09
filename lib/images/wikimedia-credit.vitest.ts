@@ -1,6 +1,19 @@
+import { existsSync } from "fs";
+import { join } from "path";
 import { describe, expect, it } from "vitest";
 import { cardSizedSrc } from "@/lib/img/proxyUrl";
-import { atStoredWidth, commonsPage, readCredit, wikimediaCardSrc, wikimediaSheetSrc, wikimediaSrcSet, withCredit } from "./wikimedia-credit";
+import {
+  atStoredWidth,
+  authorKey,
+  commonsPage,
+  isWithdrawnUrl,
+  readCredit,
+  wikimediaCardSrc,
+  wikimediaSheetSrc,
+  wikimediaSrcSet,
+  withCredit,
+  withdrawnStandIn,
+} from "./wikimedia-credit";
 
 /**
  * A stored Wikimedia photo carries its credit in its URL, so every place that
@@ -49,5 +62,36 @@ describe("stored sizes", () => {
     expect(wikimediaCardSrc(thumb)).toBe(thumb);
     expect(wikimediaSrcSet(thumb)).toBeUndefined();
     expect(wikimediaSrcSet("/api/places/photo?name=x&w=1920&h=1200")).toBeUndefined();
+  });
+});
+
+describe("photos the site no longer shows", () => {
+  const withdrawn = withCredit("/api/images/wikimedia/5aaefd053513ea3039ee-1920.jpg", credit);
+  const other = "0123456789abcdef0123";
+
+  it("carry no credit, at any of their widths, where a stored row or a saved trip still names one", () => {
+    expect(isWithdrawnUrl(withdrawn)).toBe(true);
+    expect(readCredit(withdrawn)).toBeNull();
+    expect(readCredit(atStoredWidth(withdrawn, 960))).toBeNull();
+    expect(isWithdrawnUrl(cover)).toBe(false);
+    expect(isWithdrawnUrl("https://images.pexels.com/photos/1/a.jpeg")).toBe(false);
+    expect(isWithdrawnUrl(null)).toBe(false);
+  });
+
+  it("are served as a licensed local photo where there is one, else as none", () => {
+    const standIn = withdrawnStandIn("5aaefd053513ea3039ee", "");
+    expect(standIn).toBe("/images/destinations/lisbon.jpg");
+    expect(existsSync(join(process.cwd(), "public", standIn ?? "-"))).toBe(true);
+    expect(withdrawnStandIn("aa88985714eee8246b9d", "")).toBeNull();
+    expect(withdrawnStandIn(other, credit.author)).toBeUndefined();
+  });
+
+  it("take in every photo by an author named, whatever the case and spacing of the name", () => {
+    const authors = new Set([authorKey("Ana Silva")]);
+    expect(withdrawnStandIn(other, "ana  SILVA ", authors)).toBeNull();
+    expect(withdrawnStandIn(other, "Ana Silveira", authors)).toBeUndefined();
+    const byHer = withCredit(`/api/images/wikimedia/${other}-500.jpg`, { ...credit, author: "Ana Silva" });
+    expect(isWithdrawnUrl(byHer, authors)).toBe(true);
+    expect(isWithdrawnUrl(byHer)).toBe(false);
   });
 });
