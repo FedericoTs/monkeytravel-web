@@ -23,6 +23,7 @@ import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { placeOfDay } from "@/lib/trips/destination";
 import { daylightFor } from "@/lib/ai/daylight";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
+import { listedHoursLines } from "./listed-hours";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -290,6 +291,10 @@ export function buildPrompt(input: AssistInput): string {
   const multiCity = input.days.some((d) => d.city);
   const elsewhere = canOfferElsewhere(input);
   const route = canOfferRoute(input);
+  const listedHours = listedHoursLines(
+    input.message,
+    input.days.map((d) => ({ day: d.day_number, place: d.city || input.destination, date: dateOf(d, input.startDate) })),
+  );
   const unsaved = input.unsaved?.length
     ? `Not saved yet: your last reply prepared this change, the traveller hasn't saved it, and the itinerary above already includes it. Saving your reply saves it too.\n${input.unsaved.map((l) => `- ${l}`).join("\n")}\nIf they turn it down, undo it in your edits: take out what it added and put back what it took out.\n`
     : "";
@@ -303,7 +308,7 @@ ${tripFactsLines(input.facts ?? {})}Itinerary:
 ${buildContext(input.days, input.display, input.startDate)}
 ${costLines(costs)}${unsaved}${buildHistory(input.history, input.message)}
 Traveller's new message: "${input.message}"
-
+${listedHours}
 First work out what the traveller actually wants, the way a good travel agent would:
 - A statement about their trip asks you to fit the plan to it: "we have a car", "my hotel is near X", "we land at 11:00 on day 1", "my wife is vegetarian", "I'm travelling with my 70-year-old mother". Change every day it affects.
 - A limit on distance or time ("close to the wineries", "walkable", "no more than 20 minutes from the hotel") holds for the whole plan, not just the stop it mentions. Check every stop it touches on your first answer, and move the stay or the stops until they fit. Say in "reply" which stop still can't.
