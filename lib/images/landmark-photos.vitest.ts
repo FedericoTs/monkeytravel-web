@@ -84,6 +84,15 @@ describe("landmarkPhotos", () => {
     expect(photos.get("piazza navona|rome")).toBe(url("c"));
   });
 
+  it("looks a place cached with a photo the site no longer shows up again, and stores what it finds", async () => {
+    rows = [{ place_id: hash("rossio|lisbon"), data: { url: "/api/images/wikimedia/5aaefd053513ea3039ee-500.jpg?a=X&l=CC+BY-SA+2.0&f=X.jpg" } }];
+    build.mockResolvedValue(url("c"));
+    const photos = await landmarkPhotos([lookup("rossio|lisbon")], { waitMs: 5000, maxNew: 12 });
+    expect(build).toHaveBeenCalledTimes(1);
+    expect(photos.get("rossio|lisbon")).toBe(url("c"));
+    expect(upserts.map((r) => r.data)).toEqual([{ url: url("c") }]);
+  });
+
   it("for a plan being generated, answers from the cache now and looks up the rest afterwards", async () => {
     build.mockResolvedValue(url("c"));
     const photos = await landmarkPhotos([lookup("trevi fountain|rome")], { waitMs: 0, maxNew: 12 });

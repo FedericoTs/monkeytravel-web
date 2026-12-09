@@ -20,9 +20,55 @@ export function withCredit(path: string, credit: PhotoCredit): string {
   return `${path}?${q.toString()}`;
 }
 
-/** The credit of a stored Wikimedia photo URL, or null for any other URL. */
+/**
+ * Photos the site no longer shows, though a stored row or a saved trip may still
+ * name one: by the id in their served path, with the licensed local photo served
+ * in place of it (null: none); and every photo by an author, by authorKey of the
+ * name Commons credits.
+ */
+const WITHDRAWN = new Map<string, string | null>([
+  ["5aaefd053513ea3039ee", "/images/destinations/lisbon.jpg"],
+  ["aa88985714eee8246b9d", null],
+  ["a21158be61caeef01471", null],
+  ["dcb700ac562cfdb0909b", null],
+  ["4cfc3c2d5c281c944b99", null],
+  ["764eee482c9b18780044", null],
+]);
+const WITHDRAWN_AUTHORS: ReadonlySet<string> = new Set(["9a5917dc"]);
+
+/** A short fingerprint of an author's name, whatever its case and spacing. */
+export function authorKey(author: string): string {
+  const s = author.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * For a photo the site no longer shows, by its served id or its author: the
+ * local photo that stands in for it, or null for none. Undefined for any other.
+ */
+export function withdrawnStandIn(
+  id: string,
+  author: string,
+  authors: ReadonlySet<string> = WITHDRAWN_AUTHORS,
+): string | null | undefined {
+  if (WITHDRAWN.has(id)) return WITHDRAWN.get(id) ?? null;
+  return authors.has(authorKey(author)) ? null : undefined;
+}
+
+const SERVED_ID = /\/([0-9a-f]{20})-\d+\.jpg(?=\?|$)/;
+
+/** Whether a served photo's URL names one the site no longer shows. */
+export function isWithdrawnUrl(url: string | null | undefined, authors: ReadonlySet<string> = WITHDRAWN_AUTHORS): boolean {
+  if (!url?.startsWith(WIKIMEDIA_IMAGE_PATH)) return false;
+  const author = new URLSearchParams(url.split("?")[1] ?? "").get("a") ?? "";
+  return withdrawnStandIn(SERVED_ID.exec(url)?.[1] ?? "", author, authors) !== undefined;
+}
+
+/** The credit of a stored Wikimedia photo URL; null for any other URL, and for one the site no longer shows. */
 export function readCredit(url: string | null | undefined): PhotoCredit | null {
-  if (!url?.startsWith(WIKIMEDIA_IMAGE_PATH)) return null;
+  if (!url?.startsWith(WIKIMEDIA_IMAGE_PATH) || isWithdrawnUrl(url)) return null;
   const q = new URLSearchParams(url.split("?")[1] ?? "");
   const file = q.get("f");
   const license = q.get("l");

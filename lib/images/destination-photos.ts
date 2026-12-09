@@ -4,6 +4,7 @@ import { waitUntil } from "@vercel/functions";
 import { createRateLimiter } from "@/lib/api/rate-limit";
 import { logApiCall } from "@/lib/api-gateway";
 import { buildDestinationPhotos, isNear, type DestinationPhotos, type NearPoint } from "@/lib/images/wikimedia";
+import { isWithdrawnUrl } from "@/lib/images/wikimedia-credit";
 import { cacheAdminDb } from "@/lib/supabase/cache-admin";
 import { logWriteError } from "@/lib/supabase/log-write-error";
 import { logReadError } from "@/lib/supabase/log-read-error";
@@ -30,7 +31,7 @@ function asPhotos(data: unknown): DestinationPhotos | null {
   const d = data as Partial<DestinationPhotos> | null;
   if (typeof d?.cover !== "string") return null;
   const at = typeof d.at?.lat === "number" && typeof d.at?.lng === "number" ? { at: { lat: d.at.lat, lng: d.at.lng } } : {};
-  return { cover: d.cover, gallery: Array.isArray(d.gallery) ? d.gallery : [], ...at };
+  return { cover: d.cover, gallery: Array.isArray(d.gallery) ? d.gallery.filter((g) => !isWithdrawnUrl(g)) : [], ...at };
 }
 
 /** A trip's place from a query value "lat,lng,km" (lib/trips/persistTrip.ts), or undefined. */
@@ -61,7 +62,8 @@ function log(startedAt: number, cacheHit: boolean, error?: string) {
  * Asked for a trip (`near`: where its stops are), the photos must show a
  * place near it. A stored photo of another place of the same name gives the
  * trip none and stays stored; one stored before places were kept is looked up
- * again for the trip, and what that finds is stored.
+ * again for the trip, and what that finds is stored. A stored cover the site no
+ * longer shows is looked up again, as if never stored.
  */
 export async function destinationPhotos(destination: string, request: NextRequest, near?: NearPoint): Promise<DestinationPhotos | null> {
   const db = cacheAdminDb();
@@ -69,12 +71,13 @@ export async function destinationPhotos(destination: string, request: NextReques
   const startedAt = Date.now();
   const key = cacheKey(destination);
 
-  const { data: row } = logReadError("destination photos: cache", await db
+  const { data: found } = logReadError("destination photos: cache", await db
     .from("google_places_cache")
     .select("data")
     .eq("place_id", key)
     .gt("expires_at", new Date().toISOString())
     .maybeSingle());
+  const row = found && !isWithdrawnUrl(asPhotos(found.data)?.cover) ? found : null;
   const stored = row ? asPhotos(row.data) : null;
   if (row && (!near || !stored || stored.at)) {
     log(startedAt, true);

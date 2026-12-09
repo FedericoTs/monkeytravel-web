@@ -9,6 +9,15 @@ import { readCredit } from "./wikimedia-credit";
  * rather than a map, a flag or an airport.
  */
 
+// The real list of photos the site no longer shows names no one; these stand in for it.
+vi.mock("./wikimedia-credit", async (importOriginal) => {
+  const m = await importOriginal<typeof import("./wikimedia-credit")>();
+  const { createHash } = await import("crypto");
+  const withdrawnId = createHash("sha1").update("Withdrawn_view.jpg").digest("hex").slice(0, 20);
+  const authors = new Set([m.authorKey("Withdrawn Author")]);
+  return { ...m, withdrawnStandIn: (id: string, author: string) => (id === withdrawnId ? null : m.withdrawnStandIn(id, author, authors)) };
+});
+
 const file = (name: string, extra: Partial<CommonsFile> = {}): CommonsFile => ({
   name,
   width: 4000,
@@ -33,6 +42,13 @@ describe("isUsablePhoto", () => {
     expect(isUsablePhoto(file("Lisboa837.png", { mime: "image/png" }))).toBe(false);
     expect(isUsablePhoto(file("Poster.jpg", { license: "Fair use" }))).toBe(false);
     expect(isUsablePhoto(file("Logo.jpg", { restrictions: "trademarked" }))).toBe(false);
+  });
+
+  it("leaves out a photo the site no longer shows, by its file or by its author", () => {
+    expect(isUsablePhoto(file("Withdrawn view.jpg"))).toBe(false);
+    expect(isUsablePhoto(file("Cathedral Rock.jpg", { artist: "Withdrawn Author" }))).toBe(false);
+    expect(isUsableView(file("Withdrawn view.jpg"), 500, 1)).toBe(false);
+    expect(isUsablePhoto(file("Cathedral Rock.jpg"))).toBe(true);
   });
 
   it("takes a square photo only when asked to, and a portrait never", () => {
