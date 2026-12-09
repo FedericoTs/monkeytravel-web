@@ -5,6 +5,7 @@ import { useChanged } from "@/hooks/useChanged";
 import { useImageLoaded } from "@/hooks/useImageLoaded";
 import { placesPhotoSrcSet, proxyImageUrl } from "@/lib/img/proxyUrl";
 import { commonsPage, readCredit, wikimediaSrcSet } from "@/lib/images/wikimedia-credit";
+import { CreditLinks } from "@/components/ui/PhotoCredit";
 import { useTranslations } from "next-intl";
 import { useCurrency } from "@/lib/locale";
 import { weatherCondition } from "@/lib/trips/weather-note";
@@ -282,14 +283,9 @@ export default function DestinationHero({
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
             {coverCredit && (
-              <a
-                href={commonsPage(coverCredit.file)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute top-2 right-2 z-10 min-h-0! min-w-0! max-w-[70%] truncate rounded bg-black/30 px-1.5 py-0.5 text-[10px] leading-tight text-white/80 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                {creditText(coverCredit)}
-              </a>
+              <span className="absolute top-2 right-2 z-10 max-w-[70%] rounded bg-black/30 px-1.5 py-0.5 text-[10px] leading-tight text-white/80">
+                <CreditLinks credit={coverCredit} />
+              </span>
             )}
           </>
         ) : (

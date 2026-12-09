@@ -1,4 +1,4 @@
-import { tripCardUrl } from "@/lib/seo/og-image";
+import { bareCoverImage, ogImages, tripCardUrl } from "@/lib/seo/og-image";
 import { getTripDestination } from "@/lib/trips/destination";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -240,6 +240,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  const bareCover = bareCoverImage(data.trip.coverImageUrl);
   return {
     title: t("gate.title", { trip: data.trip.title }),
     description: t("meta.description", { destination: data.trip.destination || data.trip.title }),
@@ -247,11 +248,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: "MonkeyTravel",
       title: t("gate.title", { trip: data.trip.title }),
       description: t("meta.ogDescription", { name: data.inviter?.displayName || data.owner.displayName }),
+      // The trip card draws the cover's credit; a bare cover can't carry one.
       images: data.trip.shareToken
         ? [tripCardUrl({ token: data.trip.shareToken }, { locale })]
-        : data.trip.coverImageUrl
-          ? [data.trip.coverImageUrl]
-          : [],
+        : bareCover
+          ? [bareCover]
+          : ogImages(t("gate.title", { trip: data.trip.title })),
     },
   };
 }
