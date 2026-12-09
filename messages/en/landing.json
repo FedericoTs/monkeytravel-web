@@ -73,6 +73,51 @@
       }
     }
   },
+  "proof": {
+    "title": "A plan that knows when places are closed",
+    "intro": "An AI writes each plan. Before it reaches you, we check the sights in it against their closing days and public holidays, and move the ones that would be shut.",
+    "firstDraft": {
+      "term": "The AI's first draft",
+      "detail": "of plans put a famous sight on a day it is closed."
+    },
+    "afterCheck": {
+      "term": "After our check",
+      "detail": "of plans may still have one."
+    },
+    "counted": "Counted in our own plans, November 2026.",
+    "studyLink": "How we counted",
+    "day": {
+      "title": "Sample day: a Tuesday in Paris",
+      "stops": {
+        "sainteChapelle": {
+          "name": "Sainte-Chapelle"
+        },
+        "notreDame": {
+          "name": "Notre-Dame Cathedral"
+        },
+        "lunch": {
+          "name": "Lunch in Saint-Germain"
+        },
+        "orsay": {
+          "name": "Musée d'Orsay",
+          "note": "Closed on Mondays, open today."
+        },
+        "tuileries": {
+          "name": "Tuileries Garden"
+        }
+      },
+      "moved": {
+        "name": "Louvre",
+        "note": "closed on Tuesdays, so the plan puts it on another day of your trip."
+      },
+      "rideNote": "Times between stops are estimates, as in your plan."
+    },
+    "ride": {
+      "walk": "~{minutes} min on foot",
+      "transit": "~{minutes} min by metro or bus",
+      "car": "~{minutes} min by car"
+    }
+  },
   "problem": {
     "title": "Planning a trip still takes 47 browser tabs",
     "subtitle": "Sound familiar? You're not alone.",
