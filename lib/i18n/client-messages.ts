@@ -16,6 +16,7 @@ export const MARKETING_CLIENT_NAMESPACES = [
   "common.keptPlan",
   "common.pageShare",
   "common.curatedEscapes",
+  "common.photoCredit",
   "common.errorPage",
   "common.notFoundPage",
   "consent",

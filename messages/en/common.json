@@ -731,6 +731,10 @@
     "hotelsLabel": "Hotels",
     "flightsLabel": "Flights"
   },
+  "photoCredit": {
+    "text": "Photo: {author} · {license}",
+    "linked": "Photo: <source>{author}</source> · <deed>{license}</deed>"
+  },
   "destination": {
     "back": "Back",
     "activities": "{count} activities",

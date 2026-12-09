@@ -8,6 +8,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { AppleLogo, GoogleLogo } from "@/components/auth/ProviderLogos";
 import { ROLE_INFO, type CollaboratorRole } from "@/types";
 import { proxyImageUrl } from "@/lib/img/proxyUrl";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { formatDateRange } from "@/lib/datetime";
 import { classifyOtpError } from "@/lib/auth/otp-code";
 import { Spinner } from "@/components/ui/Spinner";
@@ -249,6 +250,7 @@ export default function InviteAcceptClient({
               <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+            <PhotoCredit src={trip.coverImageUrl} />
           </div>
 
           {/* Inviter */}
