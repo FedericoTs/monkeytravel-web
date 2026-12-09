@@ -22,6 +22,7 @@ import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isMealStop } from "@/lib/trip/pace";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
+import { isRide } from "@/lib/trip/far-pins";
 import { haversineKm } from "@/lib/map/geo";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import type { Activity, BudgetTier } from "@/types";
@@ -120,8 +121,8 @@ export function daysWithoutDinner(days: Day[], destination: string, early = fals
     const stops = day.activities ?? [];
     if (i === 0 || i === days.length - 1 || !day.date || stops.length === 0 || stops.some(isEveningMeal) || stops.some(isFixedEvening)) return [];
     const placed = [...stops]
-      // Dinner goes near a place that is where its pin says: not the placeholder of a stop with no location.
-      .filter((s) => s.name && minutesOf(s.start_time) !== null && s.type !== "transport" && isRealPoint(s.coordinates))
+      // Dinner goes near a place where its pin says: not a ride, nor the placeholder of a stop with no location.
+      .filter((s) => s.name && minutesOf(s.start_time) !== null && !isRide(s) && isRealPoint(s.coordinates))
       .sort((a, b) => (minutesOf(a.start_time) ?? 0) - (minutesOf(b.start_time) ?? 0));
     const last = placed.at(-1);
     if (!last?.name || !last.coordinates) return [];
@@ -314,12 +315,13 @@ export function withDinners<D extends Day>(
     const stops = out[at].activities ?? [];
     const anchor = stops.find((s) => s.name === want.after)!;
     const evening = want.before && stops.find((s) => s.name === want.before?.name);
-    // The day's other stops from the place dinner follows on, up to the evening's place: a ride, a stop with no pin.
+    // The day's other stops from the place dinner follows on: up to the evening's place, any (a ride there, a stop with
+    // no pin); after the day's last place, its rides, the day going on elsewhere.
     const begins = minutesOf(anchor.start_time) ?? 0;
     const until = evening ? (minutesOf(evening.start_time) ?? 0) : 24 * 60;
     const between = stops.filter((s) => {
       const starts = minutesOf(s.start_time);
-      return s !== anchor && s !== evening && starts !== null && starts >= begins && starts < until;
+      return s !== anchor && s !== evening && starts !== null && starts >= begins && starts < until && (!!evening || isRide(s));
     });
     // Before the evening's place, dinner comes after them too: the ride there.
     const ends = Math.max(endOf(anchor), ...(evening ? between.map(endOf) : []));

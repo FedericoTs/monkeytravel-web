@@ -337,6 +337,26 @@ describe("a dinner on a day that rides on after its last place", () => {
   };
   const dinner = (p: ReturnType<typeof plan>) => withDinners(p, daysWithoutDinner(p, "Kyoto"), { dinners: [gionDinner] });
 
+  it("counts as a ride a stop with a way of travelling, pin or none, after that place only; not a stop with no pin that stays", () => {
+    // A train by its way of travelling, from 18:00: dinner from 18:30 would be after leaving.
+    const train = plan();
+    train[1].activities.push({ ...stop("18:00", "Shinkansen to Tokyo", "activity", 140), coordinates: undefined, transport_mode: "train" } as Stop);
+    expect(dinner(train)).toMatchObject({ added: 0, left: { late: 1 } });
+    // A ride with a pin and a way of travelling after Gion is a ride too, not the place dinner follows.
+    const ferry = plan();
+    ferry[1].activities.push({ ...stop("18:00", "Ferry to Osaka", "activity", 60, at(34.69, 135.5)), transport_mode: "ferry" } as Stop);
+    expect(daysWithoutDinner(ferry, "Kyoto")).toMatchObject([{ after: "Gion" }]);
+    expect(dinner(ferry)).toMatchObject({ added: 0, left: { late: 1 } });
+    // The morning's ride is the way there: dinner as on any day.
+    const morning = plan();
+    morning[1].activities.unshift(stop("08:00", "Train to Kyoto", "transport", 45));
+    expect(names(dinner(morning).days[1]).at(-1)).toBe("18:30 Gion Karyo");
+    // Checking in from 17:00, with no pin: dinner from 18:30 as on any day.
+    const checkIn = plan();
+    checkIn[1].activities.push({ ...stop("17:00", "Check in", "activity", 30), coordinates: undefined });
+    expect(names(dinner(checkIn).days[1]).slice(-2)).toEqual(["17:00 Check in", "18:30 Gion Karyo"]);
+  });
+
   it("is had near that place before the ride leaves, and is late when the ride leaves before an hour of it", () => {
     // To the airport at 18:00, or at 19:00: dinner from 18:30 would be after leaving, or half an hour.
     expect(dinner(riding("18:00", "Kansai Airport"))).toMatchObject({ added: 0, left: { late: 1 } });
@@ -425,6 +445,10 @@ describe("a dinner before the evening's place", () => {
     const out = withDinners(bus, daysWithoutDinner(bus, "Kyoto"), { dinners: [byTheShow] });
     expect(names(out.days[1]).slice(3)).toEqual(["17:15 Bus to Pontocho", "18:15 Pontocho Robin", "20:00 Kamogawa Odori"]);
     expect(out.days[1].activities[4]).toMatchObject({ name: "Pontocho Robin", duration_minutes: 90 });
+    // Anything between the two, not only a ride: a tea ceremony with no pin until 19:00 leaves half an hour too.
+    const tea = evening();
+    tea[1].activities.splice(3, 0, { ...stop("17:30", "Tea ceremony", "experience", 90), coordinates: undefined });
+    expect(withDinners(tea, daysWithoutDinner(tea, "Kyoto"), { dinners: [byTheShow] })).toMatchObject({ added: 0, left: { late: 1 } });
     // A taxi back after the show is none of dinner's business.
     const home = evening();
     home[1].activities.push(stop("22:15", "Taxi back", "transport", 20));
