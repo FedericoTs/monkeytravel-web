@@ -10,6 +10,7 @@
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
+import { inParts, numberedAsOne } from "@/lib/ai/in-parts";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
@@ -182,8 +183,9 @@ export function sightQuestion(wanted: SightRepeat[], opts: SightOptions): string
 }
 
 /**
- * Another place for each repeat, as the model sees them. No answer when there is nothing to ask, no key, or the
- * question fails or takes too long: the repeats then stay.
+ * Another place for each repeat, as the model sees them, asked about a few repeats at a time (lib/ai/in-parts.ts).
+ * No answer when there is nothing to ask or no key, and none for a part whose question fails or takes too long:
+ * its repeats then stay.
  */
 export async function askForSights(wanted: SightRepeat[], opts: SightOptions): Promise<{ answer: SightAnswer; costUsd: number }> {
   if (wanted.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { answer: {}, costUsd: 0 };
@@ -197,15 +199,23 @@ export async function askForSights(wanted: SightRepeat[], opts: SightOptions): P
       thinkingConfig: thinkingConfigFor(modelName),
     },
   });
-  try {
-    const result = await withTimeout(model.generateContent(sightQuestion(wanted, opts)), TIMEOUT_MS, "Repeated sights");
-    const usage = result.response.usageMetadata;
-    recordGeminiUsage(modelName, usage);
-    return { answer: JSON.parse(result.response.text()) as SightAnswer, costUsd: geminiCostUsd(modelName, usage) };
-  } catch (err) {
-    console.warn("[repeated-sights] not asked:", err instanceof Error ? err.message : String(err));
-    return { answer: {}, costUsd: 0 };
-  }
+  const askOnce = async (part: SightRepeat[]): Promise<{ answer: SightAnswer; costUsd: number }> => {
+    try {
+      const result = await withTimeout(model.generateContent(sightQuestion(part, opts)), TIMEOUT_MS, "Repeated sights");
+      const usage = result.response.usageMetadata;
+      recordGeminiUsage(modelName, usage);
+      return { answer: JSON.parse(result.response.text()) as SightAnswer, costUsd: geminiCostUsd(modelName, usage) };
+    } catch (err) {
+      console.warn("[repeated-sights] not asked:", err instanceof Error ? err.message : String(err));
+      return { answer: {}, costUsd: 0 };
+    }
+  };
+  const parts = inParts(wanted);
+  const answers = await Promise.all(parts.map((part) => askOnce(part)));
+  return {
+    answer: { replacements: numberedAsOne(parts, answers.map((a) => a.answer.replacements)) },
+    costUsd: answers.reduce((sum, a) => sum + a.costUsd, 0),
+  };
 }
 
 /** The names of the plan's sights, for the question's "none the plan already has". */
