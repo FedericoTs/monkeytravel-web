@@ -73,6 +73,51 @@
       }
     }
   },
+  "proof": {
+    "title": "Un plan que sabe cuándo cierran los lugares",
+    "intro": "Cada plan lo escribe una AI. Antes de que te llegue, comprobamos los días de cierre y los festivos de los lugares que incluye, y movemos los que estarían cerrados.",
+    "firstDraft": {
+      "term": "El primer borrador de la AI",
+      "detail": "de los planes ponía un lugar famoso en un día en que cierra."
+    },
+    "afterCheck": {
+      "term": "Tras nuestra comprobación",
+      "detail": "de los planes aún puede tener uno."
+    },
+    "counted": "Contado en nuestros propios planes, noviembre de 2026.",
+    "studyLink": "Cómo lo contamos",
+    "day": {
+      "title": "Día de ejemplo: un martes en París",
+      "stops": {
+        "sainteChapelle": {
+          "name": "Sainte-Chapelle"
+        },
+        "notreDame": {
+          "name": "Catedral de Notre-Dame"
+        },
+        "lunch": {
+          "name": "Almuerzo en Saint-Germain"
+        },
+        "orsay": {
+          "name": "Museo d'Orsay",
+          "note": "Cierra los lunes; hoy abre."
+        },
+        "tuileries": {
+          "name": "Jardín de las Tullerías"
+        }
+      },
+      "moved": {
+        "name": "Museo del Louvre",
+        "note": "cierra los martes, así que el plan lo pone en otro día de tu viaje."
+      },
+      "rideNote": "Los tiempos entre paradas son estimaciones, como en tu plan."
+    },
+    "ride": {
+      "walk": "~{minutes} min a pie",
+      "transit": "~{minutes} min en metro o autobús",
+      "car": "~{minutes} min en coche"
+    }
+  },
   "problem": {
     "title": "Planificar un viaje sigue costando 47 pestañas",
     "subtitle": "¿Te suena? No estás solo.",
