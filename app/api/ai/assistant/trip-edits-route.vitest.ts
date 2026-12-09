@@ -211,6 +211,15 @@ describe("trip-page assistant: free-form edits", () => {
     expect(savedAssistantMessage().mealRepeats).toEqual({ found: 1, replaced: 1 });
   });
 
+  it("keeps on the saved message the sunset stops and opening hours the change touched, so the rates can be read back", async () => {
+    const sunStops = { found: 1, onTime: 0, moved: 1, left: { closesFirst: 0, noRoom: 0 } };
+    const visitHours = { checked: 2, outside: 1, moved: 1, shortened: 0, left: [] };
+    proposeTripEdits.mockResolvedValue({ reply: "Ready.", revisedDays: [wigwamDay3], summary: "", sunStops, visitHours, meta });
+    await send("Wigwam for the sunset on Day 3");
+    expect(savedAssistantMessage().sunStops).toEqual(sunStops);
+    expect(savedAssistantMessage().visitHours).toEqual(visitHours);
+  });
+
   it("hands the engine a change still waiting on its card, and says when the new one keeps it", async () => {
     proposeTripEdits.mockResolvedValue({ reply: "Ready: Wigwam on Day 3.", revisedDays: [wigwamDay3], summary: "", waitingKept: true, meta });
     const waiting = { days: [wigwamDay3], reason: "Day 3: Wigwam." };

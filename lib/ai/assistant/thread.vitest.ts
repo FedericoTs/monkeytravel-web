@@ -81,6 +81,19 @@ describe("restaurants a change put on two days", () => {
   });
 });
 
+describe("sunset stops and opening hours a change touched", () => {
+  it("are counted on the reply's message, so the rates can be read back", () => {
+    const sunStops = { found: 1, onTime: 0, moved: 1, left: { closesFirst: 0, noRoom: 0 } };
+    const visitHours = { checked: 3, outside: 1, moved: 1, shortened: 0, left: [] };
+    const message = assistantMessage({ summary: "Ready.", cards: [] }, { guarded: false, sunStops, visitHours });
+    expect(message.sunStops).toEqual(sunStops);
+    expect(message.visitHours).toEqual(visitHours);
+    const plain = assistantMessage({ summary: "Ready.", cards: [] }, { guarded: false });
+    expect(plain).not.toHaveProperty("sunStops");
+    expect(plain).not.toHaveProperty("visitHours");
+  });
+});
+
 describe("a trip's threads", () => {
   const rows = (result: { data: unknown[] | null; error: unknown }) => {
     const filters: unknown[][] = [];

@@ -12,7 +12,7 @@
 import type { AssistTurn } from "./edit-prompt";
 import type { DayEdit } from "./edit-validation";
 import type { AssistantAllowance } from "./allowance";
-import { assistTrip, type Corrected } from "./engine";
+import { assistTrip, type AssistResult, type Corrected } from "./engine";
 import type { MealRepeats } from "./change-repeats";
 import { lengthUnchangedNote, ownerAddsDaysReply, waitingKeptNote } from "@/lib/ai/assistant/honesty";
 import type { DisplayCurrency } from "@/lib/ai/assistant/plan-costs";
@@ -194,6 +194,10 @@ export interface TripEditProposal {
   corrected?: Corrected;
   /** Restaurants the change put on two days, and how many got another (change-repeats.ts). */
   mealRepeats?: MealRepeats;
+  /** Stops for the sunset on the changed days, and what became of them (engine.ts). */
+  sunStops?: AssistResult["sunStops"];
+  /** Visits to places of known hours on the changed days, and what became of them (engine.ts). */
+  visitHours?: AssistResult["visitHours"];
 }
 
 /** Ask the engine. */
@@ -288,6 +292,8 @@ export async function proposeTripEdits(input: {
     ...(result.currency ? { currency: result.currency } : {}),
     ...(result.corrected ? { corrected: result.corrected } : {}),
     ...(result.mealRepeats ? { mealRepeats: result.mealRepeats } : {}),
+    ...(result.sunStops ? { sunStops: result.sunStops } : {}),
+    ...(result.visitHours ? { visitHours: result.visitHours } : {}),
     meta: result.meta,
   };
 }
