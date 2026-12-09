@@ -120,19 +120,19 @@ export function PlaceCacheProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function usePlaceCache() {
-  const context = useContext(PlaceCacheContext);
-  if (!context) {
-    // Return no-op implementation for components outside provider
-    // This allows PlaceGallery to work without the provider (with no caching)
-    return {
-      getPlace: () => null,
-      setPlace: () => {},
-      hasPlace: () => false,
-      getCacheStats: () => ({ size: 0, hits: 0, misses: 0 }),
-    };
-  }
-  return context;
+/**
+ * Outside the provider nothing is kept, and the functions are the same on every render: an effect that
+ * lists them (PlaceGallery's fetch) then runs once, not again after each answer.
+ */
+const NO_CACHE: PlaceCacheContextType = {
+  getPlace: () => null,
+  setPlace: () => {},
+  hasPlace: () => false,
+  getCacheStats: () => ({ size: 0, hits: 0, misses: 0 }),
+};
+
+export function usePlaceCache(): PlaceCacheContextType {
+  return useContext(PlaceCacheContext) ?? NO_CACHE;
 }
 
 /**
