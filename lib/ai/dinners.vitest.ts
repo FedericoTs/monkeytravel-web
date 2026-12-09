@@ -305,6 +305,116 @@ describe("a dinner after a day out of town", () => {
   });
 });
 
+// A day that ended at a bar or a show from 20:00 had no dinner: one after it would start past the last dinner hour,
+// and the answer was turned away as late. It now goes before that place, when an hour fits before it.
+describe("a dinner before the evening's place", () => {
+  const show = at(35.0069, 135.7713);
+  // Kyoto: Gion until 17:00, then a show in Pontocho.
+  const evening = (starts = "20:00", minutes = 120, type = "entertainment", name = "Kamogawa Odori") => {
+    const p = plan();
+    p[1].activities.push(stop(starts, name, type, minutes, show));
+    return p;
+  };
+  const byTheShow = { ...gionDinner, name: "Pontocho Robin", location: "Pontocho", coordinates: { lat: 35.0062, lng: 135.7709 } };
+  const before = { from: 18 * 60, by: 21 * 60 };
+
+  it("goes before it when one after it would start past the last dinner hour, near it, from half an hour before the hour", () => {
+    expect(daysWithoutDinner(evening(), "Kyoto")).toEqual([
+      { after: "Gion", at: show, date: "2027-04-06", city: "Kyoto", hours: before, before: { name: "Kamogawa Odori", starts: 20 * 60 } },
+    ]);
+  });
+
+  it("ends as that place starts: an hour and a half, or the hour there is", () => {
+    const out = withDinners(evening(), daysWithoutDinner(evening(), "Kyoto"), { dinners: [byTheShow] });
+    expect(out).toMatchObject({ added: 1, left: {} });
+    expect(names(out.days[1])).toEqual(["09:00 Fushimi Inari", "12:30 Lunch", "15:00 Gion", "18:00 Pontocho Robin", "20:00 Kamogawa Odori"]);
+    expect(out.days[1].activities[3]).toMatchObject({ type: "restaurant", duration_minutes: 90 });
+    const sooner = evening("19:15");
+    const fit = withDinners(sooner, daysWithoutDinner(sooner, "Kyoto"), { dinners: [byTheShow] });
+    expect(names(fit.days[1]).slice(3)).toEqual(["18:00 Pontocho Robin", "19:15 Kamogawa Odori"]);
+    expect(fit.days[1].activities[3].duration_minutes).toBe(75);
+    // An hour exactly: from 18:00 to the show at 19:00.
+    const hour = evening("19:00");
+    expect(withDinners(hour, daysWithoutDinner(hour, "Kyoto"), { dinners: [byTheShow] }).days[1].activities[3]).toMatchObject({
+      name: "Pontocho Robin",
+      start_time: "18:00",
+      duration_minutes: 60,
+    });
+  });
+
+  it("is not asked for with less than an hour before it, nor when dinner after it starts by the last hour", () => {
+    // From 18:45 to 20:45: dinner after it would start at 21:15, and 18:00 leaves 45 minutes before it.
+    expect(daysWithoutDinner(evening("18:45"), "Kyoto")).toEqual([
+      { after: "Kamogawa Odori", at: show, date: "2027-04-06", city: "Kyoto", hours: { from: 18 * 60 + 30, by: 21 * 60 } },
+    ]);
+    // An hour from 19:30: dinner after it, at 21:00.
+    expect(daysWithoutDinner(evening("19:30", 60), "Kyoto")[0]).toMatchObject({ after: "Kamogawa Odori" });
+    expect(daysWithoutDinner(evening("19:30", 60), "Kyoto")[0].before).toBeUndefined();
+    // A club from 23:30 after Gion until 21:00: dinner before it would start at 21:30, past the last dinner hour.
+    const club = evening("23:30", 120, "nightlife", "Club Metro");
+    club[1].activities[2] = { ...club[1].activities[2], start_time: "19:00" };
+    expect(daysWithoutDinner(club, "Kyoto")[0]).toMatchObject({ after: "Club Metro" });
+    expect(daysWithoutDinner(club, "Kyoto")[0].before).toBeUndefined();
+    // Gion until 19:15: dinner from 19:45 leaves a quarter of an hour before the show at 20:00.
+    const busy = evening();
+    busy[1].activities[2] = { ...busy[1].activities[2], duration_minutes: 255 };
+    expect(daysWithoutDinner(busy, "Kyoto")[0]).toMatchObject({ after: "Kamogawa Odori" });
+    expect(daysWithoutDinner(busy, "Kyoto")[0].before).toBeUndefined();
+  });
+
+  it("goes after the place before, wherever that ends: not before half an hour after it", () => {
+    const longer = evening();
+    longer[1].activities[2] = { ...longer[1].activities[2], duration_minutes: 180 };
+    // Gion until 18:00: dinner from 18:30, an hour and a half to the show at 20:00.
+    expect(names(withDinners(longer, daysWithoutDinner(longer, "Kyoto"), { dinners: [byTheShow] }).days[1]).slice(3)).toEqual([
+      "18:30 Pontocho Robin",
+      "20:00 Kamogawa Odori",
+    ]);
+  });
+
+  it("is left out as late when that place now starts too soon for an hour, as gone when it left the day, and as far away from it", () => {
+    const wanted = daysWithoutDinner(evening(), "Kyoto");
+    expect(withDinners(evening("18:45"), wanted, { dinners: [byTheShow] })).toMatchObject({ added: 0, left: { late: 1 } });
+    expect(withDinners(plan(), wanted, { dinners: [byTheShow] })).toMatchObject({ added: 0, left: { gone: 1 } });
+    // By Gion, 650 m from the show: near enough. In Arashiyama, 8 km away: far.
+    expect(withDinners(evening(), wanted, { dinners: [gionDinner] })).toMatchObject({ added: 1 });
+    const arashiyama = { ...byTheShow, coordinates: { lat: 35.0094, lng: 135.6668 } };
+    expect(withDinners(evening(), wanted, { dinners: [arashiyama] })).toMatchObject({ added: 0, left: { far: 1 } });
+  });
+
+  it("is asked for as one before that place, near it", () => {
+    expect(dinnerQuestion(daysWithoutDinner(evening(), "Kyoto"), { language: "en" })).toContain(
+      "1. Kyoto, 2027-04-06, dinner from 18:00: before Kamogawa Odori at 20:00, near it (35.00690, 135.77130)"
+    );
+  });
+
+  it("in Spain, from 20:00: before a show at 21:30, none before one at 20:00", () => {
+    const madrid = (showAt: string) => [
+      day("2027-04-05", [stop("10:00", "Royal Palace", "attraction", 90, at(40.418, -3.7143))]),
+      day("2027-04-06", [
+        stop("10:00", "Retiro Park", "park", 90, at(40.4153, -3.6845)),
+        stop("15:00", "Prado Museum", "museum", 120, at(40.4138, -3.6921)),
+        stop(showAt, "Corral de la Moreria", "entertainment", 120, at(40.4133, -3.7146)),
+      ]),
+      day("2027-04-07", [stop("10:00", "Reina Sofia", "museum", 90, at(40.4086, -3.6943))]),
+    ];
+    expect(daysWithoutDinner(madrid("21:30"), "Madrid")[0]).toMatchObject({ after: "Prado Museum", hours: { from: 20 * 60, by: 22 * 60 } });
+    expect(daysWithoutDinner(madrid("20:00"), "Madrid")[0]).toMatchObject({ after: "Corral de la Moreria", hours: { from: 20 * 60 + 30, by: 22 * 60 } });
+  });
+
+  it("is not wanted when the evening is at a night market or a food hall, where dinner is had; a Christmas market is no dinner", () => {
+    expect(daysWithoutDinner(evening("19:00", 120, "market", "Nishiki Night Market"), "Kyoto")).toEqual([]);
+    for (const name of ["Mercado de San Fernando", "Mercat de Sant Antoni", "Lau Pa Sat Hawker Centre", "Eataly Food Hall", "Old Town Street Food Walk"]) {
+      expect(daysWithoutDinner(evening("19:30", 90, "attraction", name), "Kyoto")).toEqual([]);
+    }
+    expect(daysWithoutDinner(evening("18:00", 90, "market", "Mercado de Navidad"), "Kyoto")).toHaveLength(1);
+    // A market at lunch is no dinner either.
+    const midday = plan();
+    midday[1].activities.push(stop("12:00", "Nishiki Food Market", "market", 60));
+    expect(daysWithoutDinner(midday, "Kyoto")).toHaveLength(1);
+  });
+});
+
 // The model named a restaurant the plan already has, or one too far away, and those evenings stayed without dinner.
 // The question's answers vary, so it is asked twice at once.
 describe("the dinner question, asked", () => {
