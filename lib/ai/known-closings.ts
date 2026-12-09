@@ -355,7 +355,7 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
   { names: /\bgrand palace\b|\bwat phra kaew\b|\bemerald buddha\b|\bgran palacio\b|\bgrande? palazzo reale\b|\bgrande pal[aá]cio\b/i, city: BANGKOK, rules: OPEN_EVERY_DAY, hours: [{ from: "01-01", to: "12-31", open: "08:30", close: "16:30", lastEntry: "15:30" }], source: "https://www.royalgrandpalace.th/en/visit/practical-information" },
   // Paris
   {
-    names: /\bmus[eé]e d.orsay\b|\borsay museum\b|\bmuseo d.orsay\b|\bmuseu d.orsay\b/i,
+    names: /\bmus[eé]e d.orsay\b|\borsay museum\b|\bmuse[ou] d(?:e |.)orsay\b/i,
     city: PARIS,
     rules: [{ weekly: ["Monday"] }, yearly("05-01"), yearly("12-25")],
     hours: [
@@ -397,7 +397,7 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     source: "https://www.paris.fr/lieux/marche-couvert-des-enfants-rouges-5461",
   },
   { names: /\bsacr[eé][- ]c(?:œ|oe|o)ur\b/i, city: PARIS, rules: OPEN_EVERY_DAY, hours: [{ from: "01-01", to: "12-31", open: "06:30", close: "22:30" }], source: "https://www.sacre-coeur-montmartre.com/en/info-and-visits/practical-information/hours-and-directions/" },
-  { names: /\bmus[eé]e de montmartre\b|\bjardins? renoir\b/i, city: PARIS, rules: OPEN_EVERY_DAY, hours: [{ from: "03-01", to: "09-30", open: "10:00", close: "19:00", lastEntry: "18:15" }, { from: "10-01", to: "02-29", open: "10:00", close: "18:00", lastEntry: "17:15" }], source: "https://www.museedemontmartre.fr/en/practical-informations" },
+  { names: /\bmus[eé]e de montmartre\b|\bmuse[ou] d[ei] montmartre\b|\bjardins? renoir\b/i, city: PARIS, rules: OPEN_EVERY_DAY, hours: [{ from: "03-01", to: "09-30", open: "10:00", close: "19:00", lastEntry: "18:15" }, { from: "10-01", to: "02-29", open: "10:00", close: "18:00", lastEntry: "17:15" }], source: "https://www.museedemontmartre.fr/en/practical-informations" },
   // Rome
   {
     names: /\bcastel sant.?angelo\b|\bcastillo de sant.?angelo\b|\bcastelo de sant.?angelo\b|\bmausoleum of hadrian\b/i,

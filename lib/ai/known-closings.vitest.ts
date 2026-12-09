@@ -300,6 +300,15 @@ describe("which stop is a listed place", () => {
     expect(knownClosingFor("Louvre Museum", "London")).toBeUndefined();
     expect(knownClosingFor(undefined, "Paris")).toBeUndefined();
   });
+
+  it("knows the Orsay and the Musée de Montmartre by the names a plan in each language gives them", () => {
+    for (const name of ["Musée d'Orsay", "Orsay Museum", "Museo de Orsay", "Museo d'Orsay", "Museu d'Orsay", "Museu de Orsay"]) {
+      expect(knownClosingFor(name, "París, Francia")?.source, name).toContain("musee-d-orsay");
+    }
+    for (const name of ["Musée de Montmartre", "Museo de Montmartre", "Museo di Montmartre", "Museu de Montmartre"]) {
+      expect(knownClosingFor(name, "Paris")?.source, name).toContain("museedemontmartre");
+    }
+  });
 });
 
 describe("the list decides its places over the model's answer", () => {
