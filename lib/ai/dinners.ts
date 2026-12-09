@@ -6,9 +6,11 @@
  * goes in once the days are final, after the day's last place: half an hour after its visit ends (and the ride back,
  * for a dinner in town after a day out), not before dinner starts there (from 18:30, later in Spain and southern
  * Europe: lib/ai/meal-hours.ts). A day that ends at a bar or a show past the dinner hours has it before that place,
- * when an hour fits; a night market or a food hall in the evening is the day's dinner. A restaurant that isn't a real
- * place near where it was looked for, one the plan already holds, or one that would start after the latest dinner
- * hour there is left out, and the day stays as it was.
+ * when an hour fits, after any ride there; a night market or a food hall in the evening is the day's dinner. A day
+ * that rides on after its last place (the way back to town, the airport) has dinner near that place only when it is
+ * over before the ride leaves, and back in town once the ride is in. A restaurant that isn't a real place near where
+ * it was looked for, one the plan already holds, or one that would start after the latest dinner hour there (or have
+ * no hour before the day's next stop) is left out, and the day stays as it was.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -259,9 +261,9 @@ export async function askForDinners(wanted: DinnerWanted[], opts: DinnerOptions)
 
 /**
  * Why a day asked about still has no dinner: no answer named it, the place it follows is gone from the plan, the
- * dinner would start after the latest dinner hour there, the answer is no real place (no name, no pin), is farther
- * than 5 km from that place (and, after a day out of town, not back in town either), or is a place the plan already
- * holds.
+ * dinner would start after the latest dinner hour there or have no hour before the day's next stop (late), the answer
+ * is no real place (no name, no pin), is farther than 5 km from that place (and, after a day out of town, not back in
+ * town either), or is a place the plan already holds.
  */
 export type DinnerLeftOut = "unanswered" | "gone" | "late" | "unreal" | "far" | "taken";
 
@@ -279,10 +281,11 @@ export function dinnersLeftTogether(...lefts: DinnersLeft[]): DinnersLeft {
 
 /**
  * The days with each answered dinner after the place it follows, wherever that place now is: half an hour after its
- * visit ends, and after the ride back for a dinner back in town after a day out, not before dinner starts there, as a
- * restaurant. Left out when it isn't a real place within 5 km of that place (or, after a day out of town, back in
- * town), the plan already holds it, it would start after the latest dinner hour there, or the day has an evening meal
- * by now. `left` says, for the days asked about that still have none, why. Pure.
+ * visit ends, and after the ride back for a dinner back in town after a day out (and the day's own, when it has
+ * one), not before dinner starts there, as a restaurant; near that place, over before the day's next stop. Left out
+ * when it isn't a real place within 5 km of that place (or, after a day out of town, back in town), the plan already
+ * holds it, it would start after the latest dinner hour there or have no hour before the next stop, or the day has
+ * an evening meal by now. `left` says, for the days asked about that still have none, why. Pure.
  */
 export function withDinners<D extends Day>(
   days: D[],
@@ -308,20 +311,29 @@ export function withDinners<D extends Day>(
       fed.add(n);
       continue;
     }
-    const anchor = (out[at].activities ?? []).find((s) => s.name === want.after)!;
-    const ends = (minutesOf(anchor.start_time) ?? 0) + (anchor.duration_minutes || 60);
+    const stops = out[at].activities ?? [];
+    const anchor = stops.find((s) => s.name === want.after)!;
+    const evening = want.before && stops.find((s) => s.name === want.before?.name);
+    // The day's other stops from the place dinner follows on, up to the evening's place: a ride, a stop with no pin.
+    const begins = minutesOf(anchor.start_time) ?? 0;
+    const until = evening ? (minutesOf(evening.start_time) ?? 0) : 24 * 60;
+    const between = stops.filter((s) => {
+      const starts = minutesOf(s.start_time);
+      return s !== anchor && s !== evening && starts !== null && starts >= begins && starts < until;
+    });
+    // Before the evening's place, dinner comes after them too: the ride there.
+    const ends = Math.max(endOf(anchor), ...(evening ? between.map(endOf) : []));
     const startAfter = (ride: number) => dinnerStart(want.hours.from, ends, ride);
     if (startAfter(0) > want.hours.by) {
       turnedAway("late");
       continue;
     }
     // Before the evening's place, wherever it starts now: done as it starts, after an hour at least.
-    const evening = want.before && (out[at].activities ?? []).find((s) => s.name === want.before?.name);
     if (want.before && !evening) {
       turnedAway("gone");
       continue;
     }
-    const room = evening ? (minutesOf(evening.start_time) ?? 0) - startAfter(0) : DINNER_MINUTES;
+    const room = evening ? until - startAfter(0) : DINNER_MINUTES;
     if (room < SHORT_DINNER_MINUTES) {
       turnedAway("late");
       continue;
@@ -347,8 +359,14 @@ export function withDinners<D extends Day>(
       turnedAway("far");
       continue;
     }
-    const start = startAfter(inTown ? Math.round(haversineKm(want.at, activity.coordinates) * BACK_MINUTES_PER_KM) : 0);
-    if (start > want.hours.by) {
+    // After the day's last place, the stops after it are the day going on (the way back to town, a ride to the
+    // airport): dinner back in town comes once they're done, and near that place it is over before the first leaves.
+    const next = evening ? until : Math.min(until, ...between.map((s) => minutesOf(s.start_time) ?? 0));
+    const back = !evening && between.length > 0 ? dinnerStart(want.hours.from, Math.max(...between.map(endOf))) : 0;
+    const start = inTown
+      ? Math.max(startAfter(Math.round(haversineKm(want.at, activity.coordinates) * BACK_MINUTES_PER_KM)), back)
+      : startAfter(0);
+    if (start > want.hours.by || (!inTown && next - start < SHORT_DINNER_MINUTES)) {
       turnedAway("late");
       continue;
     }
@@ -357,7 +375,12 @@ export function withDinners<D extends Day>(
       turnedAway("taken");
       continue;
     }
-    const dinner = { ...activity, type: "restaurant", start_time: formatMinutesToTime(start) } as Activity;
+    const dinner = {
+      ...activity,
+      type: "restaurant",
+      start_time: formatMinutesToTime(start),
+      duration_minutes: inTown ? DINNER_MINUTES : Math.min(DINNER_MINUTES, next - start),
+    } as Activity;
     out = out.map((d, i) =>
       i === at
         ? {
