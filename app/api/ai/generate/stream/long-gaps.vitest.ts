@@ -111,7 +111,9 @@ describe("a plan with three free hours on a full day below its pace", () => {
   it("goes out with a place in them, after the stop before, and says so in the log", async () => {
     const days = await complete();
     expect(days[1]).toEqual(["09:00 Fushimi Inari", "12:00 Vermillion Cafe", "14:00 Gion", "16:00 Yasaka Shrine", "19:00 Kikunoi"]);
-    expect(gapQuestions).toHaveLength(1);
+    // Asked twice at once (ASKS in lib/ai/in-parts.ts).
+    expect(gapQuestions).toHaveLength(2);
+    expect(gapQuestions[1]).toBe(gapQuestions[0]);
     expect(gapQuestions[0]).toMatch(/1\. Kyoto, Japan, Tuesday 2027-04-06, free from 15:30 to 19:00 \(the sun sets at 18:\d\d\), near Gion \(35\.00370, 135\.77880\)/);
     await vi.waitFor(() => expect(logged.find((row) => row.status === 200)).toBeTruthy());
     expect(logged.find((row) => row.status === 200)?.metadata?.long_gaps).toEqual({ found: 1, filled: 1 });

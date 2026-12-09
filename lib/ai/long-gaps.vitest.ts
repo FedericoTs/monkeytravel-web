@@ -269,6 +269,21 @@ describe("withGapsFilled", () => {
     expect(again.days[1].activities.map((s) => s.name)).not.toContain("Tokyo National Museum");
   });
 
+  it("takes a second answer's place for a stretch the first couldn't fill, and keeps the first's when it went in", () => {
+    const twice = (first: unknown[], second: unknown[]) => {
+      const days = trip();
+      return withGapsFilled(days, longGaps(days, "Tokyo, Japan", "moderate"), { gaps: [{ n: 1, places: first }, { n: 1, places: second }] });
+    };
+    // The first answer named a place too far from the stop before: the second's goes in.
+    const far = twice([offer("Yokohama Chinatown", 35.4437, 139.6455)], [offer("Ameyoko", 35.7101, 139.7745)]);
+    expect(far.filled).toBe(1);
+    expect(far.days[1].activities.map((s) => s.name)).toContain("Ameyoko");
+    // Both could: the first's stays, and the stretch is filled once.
+    const both = twice([offer("Ameyoko", 35.7101, 139.7745)], [offer("Akihabara Electric Town", 35.6984, 139.7731, { type: "shopping" })]);
+    expect(both.filled).toBe(1);
+    expect(both.days[1].activities.map((s) => s.name)).toEqual(["Senso-ji", "Asakusa Imahan", "Ueno Park", "Ameyoko", "Isegen"]);
+  });
+
   it("passes over a listed place shut that day or open too short for the visit", () => {
     const museum = (minutes: number) => offer("Tokyo National Museum", 35.7188, 139.7765, { type: "museum", minutes });
     // Tuesday: open to 17:00, so 15:30 to 17:00 fits and 15:30 to 17:30 doesn't.

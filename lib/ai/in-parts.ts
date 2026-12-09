@@ -3,10 +3,14 @@
  * asked about a few items at a time, all at once: the answer for many runs past the length an answer may have, and
  * an answer cut off there can't be read at all, so none of its items would change. Each part numbers its items from
  * one, as a question about them alone would; numberedAsOne puts the parts' answers back in the whole list's numbers.
+ * Each part is asked ASKS times: the answers vary, and an item no place in one answer can go in takes another's.
  */
 
 /** At most this many items in one question. */
 export const PART = 4;
+
+/** How many times each part is asked, all at once (lib/ai/dinners.ts asks its question twice the same way). */
+export const ASKS = 2;
 
 /** The items in order, in parts of at most PART. */
 export function inParts<T>(items: T[]): T[][] {

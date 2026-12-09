@@ -10,7 +10,7 @@
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
-import { inParts, numberedAsOne } from "@/lib/ai/in-parts";
+import { ASKS, inParts, numberedAsOne } from "@/lib/ai/in-parts";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
@@ -184,9 +184,10 @@ export function sightQuestion(wanted: SightRepeat[], opts: SightOptions): string
 }
 
 /**
- * Another place for each repeat, as the model sees them, asked about a few repeats at a time (lib/ai/in-parts.ts).
- * No answer when there is nothing to ask or no key, and none for a part whose question fails or takes too long:
- * its repeats then stay.
+ * Another place for each repeat, as the model sees them, asked about a few repeats at a time and each part ASKS
+ * times at once (lib/ai/in-parts.ts): every first answer's places, then every second's, so a repeat no place in
+ * the first answer could replace takes the second's. No answer when there is nothing to ask or no key, and none
+ * from a question that fails or takes too long.
  */
 export async function askForSights(wanted: SightRepeat[], opts: SightOptions): Promise<{ answer: SightAnswer; costUsd: number }> {
   if (wanted.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { answer: {}, costUsd: 0 };
@@ -212,10 +213,10 @@ export async function askForSights(wanted: SightRepeat[], opts: SightOptions): P
     }
   };
   const parts = inParts(wanted);
-  const answers = await Promise.all(parts.map((part) => askOnce(part)));
+  const rounds = await Promise.all(Array.from({ length: ASKS }, () => Promise.all(parts.map((part) => askOnce(part)))));
   return {
-    answer: { replacements: numberedAsOne(parts, answers.map((a) => a.answer.replacements)) },
-    costUsd: answers.reduce((sum, a) => sum + a.costUsd, 0),
+    answer: { replacements: rounds.flatMap((answers) => numberedAsOne(parts, answers.map((a) => a.answer.replacements))) },
+    costUsd: rounds.flat().reduce((sum, a) => sum + a.costUsd, 0),
   };
 }
 
