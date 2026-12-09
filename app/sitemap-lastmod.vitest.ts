@@ -31,9 +31,11 @@ const COVERAGE: Record<string, string[]> = {
   // dead-path assertion below caught that when this list first claimed one.
   LASTMOD_HOMEPAGE: [
     "app/[locale]/page.tsx",
+    "components/home",
     "components/marketing",
     "messages/en/landing.json",
   ],
+  LASTMOD_AUTHORS: ["app/[locale]/about/authors", "lib/blog/authors.ts"],
   LASTMOD_LONG_WEEKENDS: [
     "app/[locale]/ponti-2027",
     "app/[locale]/puentes-2027",
