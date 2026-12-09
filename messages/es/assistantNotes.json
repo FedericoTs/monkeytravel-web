@@ -27,6 +27,7 @@
   "travelTimesMovedBetween": "(Día {day}: viajas de {leaves} a {arrives}, así que he movido {names} a después de las {from}.)",
   "travelTimesShortened": "(Día {day}: sales a las {leaves}, así que he acortado {names} para que termine antes de las {until}.)",
   "travelTimesLeftOut": "(Día {day}: con tu viaje no queda tiempo para {names}, así que {count, plural, =1 {lo he quitado} other {los he quitado}}.)",
+  "sunsetMoved": "(Día {day}: el sol se pone hacia las {sunset}, así que he movido {name} a las {start}.)",
   "ownerAddsDays": "Solo el propietario del viaje puede añadir días, así que el viaje sigue teniendo {days, plural, =1 {# día} other {# días}}.",
   "ownerAddsDaysIdeas": "Ideas para esos días, para proponérselas:{list}",
   "pendingChangeNote": "Aún no guardado: toca \"{button}\" abajo para actualizar tu viaje.",

@@ -27,6 +27,7 @@
   "travelTimesMovedBetween": "(Day {day}: you travel from {leaves} to {arrives}, so I moved {names} to after {from}.)",
   "travelTimesShortened": "(Day {day}: you leave at {leaves}, so I shortened {names} to end by {until}.)",
   "travelTimesLeftOut": "(Day {day}: there's no time for {names} around your travel, so I left {count, plural, =1 {it} other {them}} out.)",
+  "sunsetMoved": "(Day {day}: the sun sets about {sunset}, so I moved {name} to {start}.)",
   "ownerAddsDays": "Only the trip owner can add days, so the trip stays at {days, plural, =1 {# day} other {# days}}.",
   "ownerAddsDaysIdeas": "Ideas for those days, to suggest to them:{list}",
   "pendingChangeNote": "Not saved yet: tap \"{button}\" below to update your trip.",

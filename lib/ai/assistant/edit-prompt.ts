@@ -21,6 +21,8 @@ import { IDEAS_RULE, turnedDown } from "./ideas-rule";
 import { tripFactsLines, type TripFacts } from "./trip-facts";
 import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { placeOfDay } from "@/lib/trips/destination";
+import { daylightFor } from "@/lib/ai/daylight";
+import { isRealPoint } from "@/lib/trip/placeholder-point";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -154,6 +156,18 @@ export function tripSpan(days: ItineraryDay[], startDate?: string): TripSpan | n
   return from && to ? { from, to, days: days.length } : null;
 }
 
+/**
+ * When the sun sets that day, in local time, where its first stop with a pin is: told nothing, a reply put a stop for
+ * the sunset an hour after dark in winter. Nothing without a pin.
+ */
+function sunsetWords(day: ItineraryDay, date: string): string {
+  const pin = (Array.isArray(day.activities) ? day.activities : []).map((a) => a?.coordinates).find(isRealPoint);
+  const sun = pin ? daylightFor({ lat: pin.lat, lng: pin.lng }, date, date)?.first : undefined;
+  if (sun?.polar === "day") return ", the sun doesn't set";
+  if (sun?.polar === "night") return ", the sun doesn't rise";
+  return sun?.sunset ? `, sunset ${sun.sunset}` : "";
+}
+
 const PROMPT_DATE = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const promptDate = (iso: string) => PROMPT_DATE.format(new Date(`${iso}T00:00:00Z`));
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -190,7 +204,7 @@ function buildContext(days: ItineraryDay[], display?: DisplayCurrency, startDate
       const label = d.theme || d.title || "";
       const city = d.city ? ` [${d.city}]` : "";
       const date = dateOf(d, startDate);
-      return `Day ${d.day_number}${date ? ` (${promptDate(date)})` : ""}${city}${label ? ` — ${label}` : ""}: ${acts}`;
+      return `Day ${d.day_number}${date ? ` (${promptDate(date)}${sunsetWords(d, date)})` : ""}${city}${label ? ` — ${label}` : ""}: ${acts}`;
     })
     .join("\n");
 }
@@ -324,6 +338,7 @@ ${
   - A change about the whole trip ("every day", "all the dinners", "cheaper", "less packed", a car, a diet) applies to every day it concerns, not just one.
   - A day the traveller names is the day to change. If that clashes with the day's plan, still make the change there and note the trade-off in "reply".
   - Something already in the plan: say on which day. If they want it on another day or at another time, move it there instead of adding it twice.
+  - A stop for the sunset (to watch it, "at sunset", a sunset cruise) is under way when the sun sets on its day: each day's sunset is on its line above, in local time. A place that closes before then can't be one: say so, keep the visit inside its opening hours, and offer a spot nearby to watch the sunset from.
   - Moving or swapping activities between days changes BOTH days: return both.
   - Something to add with no day named ("add a cooking class", "suggest a restaurant to add"): pick the day with the most room where it fits, add it there without removing anything, and name that day in "reply". Don't ask which day.
   - Adding never removes an activity unless the day can't fit both. When a change leaves an activity already in the plan without room (what they add, a late arrival, a closure, a long drive), move that activity to another day with room rather than dropping it, and say where it went.

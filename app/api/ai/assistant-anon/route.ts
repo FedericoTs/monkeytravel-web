@@ -19,6 +19,7 @@ import { assistTrip } from "@/lib/ai/assistant/engine";
 import { readTripFacts } from "@/lib/ai/assistant/trip-facts";
 import { MAX_TRIP_DAYS_MULTI } from "@/lib/ai/assistant/structural";
 import { placeLabel } from "@/lib/ai/assistant/elsewhere";
+import { sunStopsLog } from "@/lib/ai/sun-stops";
 import { GeminiCostMeter } from "@/lib/ai/gemini-cost";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { signedInUserId } from "@/lib/supabase/server";
@@ -236,6 +237,7 @@ export async function POST(request: NextRequest) {
               ...(result.route ? { route: result.route.map((s) => `${placeLabel(s)}: ${s.days}`) } : {}),
               ...(result.corrected ? { corrected: result.corrected } : {}),
               ...(result.mealRepeats ? { meal_repeats: result.mealRepeats } : {}),
+              ...(result.sunStops ? sunStopsLog(result.sunStops) : {}),
               ...(body.autoApply && (result.edits.length > 0 || result.tripLength !== undefined) ? { auto_applied: true } : {}),
             }
           : undefined,
