@@ -175,6 +175,15 @@ describe("withSightReplacements", () => {
     expect(out[0]).toBe(days[0]);
   });
 
+  it("finds the repeat on its day wherever the closing-day order has put that day", () => {
+    // The two days swap dates, as lib/ai/closing-days.ts orders days.
+    const moved = [{ ...days[1], day_number: 1, date: days[0].date }, { ...days[0], day_number: 2, date: days[1].date }];
+    const { days: out, replaced } = withSightReplacements(moved, wanted, offers(place("Tai Kwun")));
+    expect(replaced).toBe(1);
+    expect(out[0].activities.map((a) => a.name)).toEqual(["Lan Fong Yuen", "Tai Kwun"]);
+    expect(out[1]).toBe(moved[1]);
+  });
+
   it("takes the first offer that can go in, of three at most", () => {
     const pick = (...places: unknown[]) => withSightReplacements(days, wanted, offers(...places)).days[1].activities[1].name;
     // The plan has it, then too far: the third goes in.
