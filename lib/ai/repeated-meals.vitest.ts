@@ -6,6 +6,7 @@ import {
   overBudgetMeals,
   repeatQuestion,
   repeatedRestaurants,
+  repeatsLeft,
   withReplacements,
   type RepeatAnswer,
 } from "@/lib/ai/repeated-meals";
@@ -126,6 +127,50 @@ describe("the replacements", () => {
     expect(names(days[0])).toEqual(["09:00 Kinkaku-ji", "19:00 Gion Karyo"]);
   });
 
+  it("take the repeat's place on its day wherever the closing-day order has put that day", () => {
+    const wanted = repeatedRestaurants(plan(), "Kyoto");
+    // The first and third days swap dates, as lib/ai/closing-days.ts orders days: Gion Karyo at 19:00 is on both.
+    const [first, second, third] = plan();
+    const { days, replaced } = withReplacements([{ ...third, date: first.date }, second, { ...first, date: third.date }], wanted, {
+      replacements: [another],
+    });
+    expect(replaced).toBe(1);
+    expect(names(days[0])).toEqual(["09:00 Nijo Castle", "17:00 Pontocho Alley", "19:00 Pontocho Kappa"]);
+    expect(names(days[2])).toEqual(["09:00 Kinkaku-ji", "19:00 Gion Karyo"]);
+    // The first at another hour: the repeat is still found, where its day is now.
+    const later = plan();
+    later[0].activities[1].start_time = "20:00";
+    const swapped = [{ ...later[2], date: later[0].date }, later[1], { ...later[0], date: later[2].date }];
+    expect(names(withReplacements(swapped, repeatedRestaurants(later, "Kyoto"), { replacements: [another] }).days[0]).at(-1)).toBe(
+      "19:00 Pontocho Kappa"
+    );
+    // Neither on its date, the first earlier in the trip: the day with the place it was chosen near, not the first.
+    const [a, b, c] = plan();
+    const fourth = day("2027-04-08", [stop("10:00", "Arashiyama", "attraction")]);
+    const order = [a, { ...fourth, date: b.date }, { ...b, date: c.date }, { ...c, date: fourth.date }];
+    const four = withReplacements(order, repeatedRestaurants([a, b, c, fourth], "Kyoto"), { replacements: [another] });
+    expect(names(four.days[3]).at(-1)).toBe("19:00 Pontocho Kappa");
+    expect(names(four.days[0]).at(-1)).toBe("19:00 Gion Karyo");
+    // The first beside the same place at another hour, neither on its date: the visit at the repeat's own hour.
+    const twice = plan();
+    twice[0].activities = [stop("17:00", "Pontocho Alley", "attraction", at(35.0045, 135.7708)), stop("18:30", "Gion Karyo", "restaurant")];
+    const [d0, d1, d2] = twice;
+    const fifth = day("2027-04-08", [stop("10:00", "Arashiyama", "attraction")]);
+    const reordered = [d0, { ...fifth, date: d1.date }, { ...d1, date: d2.date }, { ...d2, date: fifth.date }];
+    const kept = withReplacements(reordered, repeatedRestaurants([d0, d1, d2, fifth], "Kyoto"), { replacements: [another] });
+    expect(kept.replaced).toBe(1);
+    expect(names(kept.days[3]).at(-1)).toBe("19:00 Pontocho Kappa");
+    expect(names(kept.days[0])).toEqual(["17:00 Pontocho Alley", "18:30 Gion Karyo"]);
+  });
+
+  it("keep to the repeat's date when the place it was chosen near has gone from the plan", () => {
+    const wanted = repeatedRestaurants(plan(), "Kyoto");
+    // Pontocho Alley swapped for an open place on its day.
+    const open = plan();
+    open[2].activities[1] = stop("17:00", "Nishiki Market", "market", at(35.005, 135.765));
+    expect(names(withReplacements(open, wanted, { replacements: [another] }).days[2]).at(-1)).toBe("19:00 Pontocho Kappa");
+  });
+
   it("leave the repeat when the answer is far away, already in the plan, or no real place", () => {
     const wanted = repeatedRestaurants(plan(), "Kyoto");
     const bad: RepeatAnswer[] = [
@@ -140,6 +185,30 @@ describe("the replacements", () => {
       expect(replaced).toBe(0);
       expect(names(days[2])).toContain("19:00 Gion Karyo");
     }
+  });
+
+  it("say why each meal asked about keeps its place: the first answer turned away for it, or none", () => {
+    const wanted = repeatedRestaurants(plan(), "Kyoto");
+    const left = (answer: RepeatAnswer, days = plan()) => repeatsLeft(wanted, withReplacements(days, wanted, answer));
+    expect(left({})).toEqual({ unanswered: 1 });
+    expect(left({ replacements: [{ ...another, n: 2 }] })).toEqual({ unanswered: 1 });
+    expect(left({ replacements: [{ ...another, coordinates: undefined }] })).toEqual({ unreal: 1 });
+    // A name of words any place could have names nowhere.
+    expect(left({ replacements: [{ ...another, name: "dinner" }] })).toEqual({ unreal: 1 });
+    const osaka = { ...another, coordinates: { lat: 34.6937, lng: 135.5023 } };
+    expect(left({ replacements: [osaka] })).toEqual({ far: 1 });
+    expect(left({ replacements: [{ ...another, name: "Kinkaku-ji" }] })).toEqual({ taken: 1 });
+    // Gone from its day by now: another restaurant there since it was asked about.
+    const changed = plan();
+    changed[2].activities[2] = stop("19:00", "Gion Karyo Honten", "restaurant");
+    expect(left({ replacements: [another] }, changed)).toEqual({ gone: 1 });
+    // The first answer turned away for a meal is its reason; one that goes in after it leaves nothing to say.
+    expect(left({ replacements: [osaka, { ...another, name: "Kinkaku-ji" }] })).toEqual({ far: 1 });
+    expect(left({ replacements: [{ ...another, name: "Kinkaku-ji" }, another] })).toEqual({});
+    // Each meal left is counted.
+    const again = [...plan(), day("2027-04-08", [stop("10:00", "Arashiyama", "attraction"), stop("19:00", "Gion Karyo", "restaurant")])];
+    const both = repeatedRestaurants(again, "Kyoto");
+    expect(repeatsLeft(both, withReplacements(again, both, {}))).toEqual({ unanswered: 2 });
   });
 });
 
@@ -210,6 +279,7 @@ describe("the meals priced past a trip's budget", () => {
     // An answer as dear as the ceiling is no fix: the meal stays as it was.
     const dear = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 }, cost_per_person_usd: 140 }] });
     expect(dear.replaced).toBe(0);
+    expect(repeatsLeft(wanted, dear)).toEqual({ pricey: 1 });
     expect(names(dear.days[0])).toContain("19:00 Kitcho Arashiyama");
     // One priced right at the ceiling is no fix either; one a dollar under it is.
     const at100 = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 }, cost_per_person_usd: 100 }] });

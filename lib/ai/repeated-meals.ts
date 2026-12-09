@@ -262,27 +262,77 @@ export async function askForReplacements(wanted: RepeatWanted[], opts: RepeatOpt
 }
 
 /**
- * The days with each answered restaurant in its repeat's place, at the repeat's time and length. Left out when it
- * isn't a real place within 5 km of the place it was chosen near, the plan already holds it, the repeat is gone from
- * its day by now, or, for a meal priced past the budget, it costs as much. Pure. `done`: the meals replaced.
+ * Where a repeat asked about before the closing days ordered the days is now (lib/ai/closing-days.ts gives each day's
+ * stops another date): the day with it at its time and the place it was chosen near, on its date or wherever that
+ * order has put it since; else the day on its date. -1 when there is none.
+ */
+export function dayOfRepeat(
+  days: Array<{ date?: string; activities?: Array<{ name?: string; start_time?: string }> }>,
+  want: { name: string; date: string; start_time: string; near: string }
+): number {
+  const holds = (d: (typeof days)[number]) =>
+    (d.activities ?? []).some((s) => s.name === want.name && s.start_time === want.start_time) &&
+    (d.activities ?? []).some((s) => s.name === want.near);
+  const onDate = days.findIndex((d) => d.date === want.date && holds(d));
+  const moved = onDate >= 0 ? onDate : days.findIndex(holds);
+  return moved >= 0 ? moved : days.findIndex((d) => d.date === want.date);
+}
+
+/**
+ * Why a meal asked about keeps its place: no answer for it, it is gone from its day by now, the answer costs as much
+ * as the meal priced past the budget, is no real place (no name, no pin, or only words any place could have), is
+ * farther than 5 km from the place it was chosen near, or is a place the plan already holds.
+ */
+export type RepeatLeftOut = "unanswered" | "gone" | "pricey" | "unreal" | "far" | "taken";
+
+/** How many meals asked about keep their place, by why: the first answer turned away for each, or no answer. */
+export type RepeatsLeft = Partial<Record<RepeatLeftOut, number>>;
+
+/** Of these meals asked about, the ones withReplacements left in their place, by why. */
+export function repeatsLeft(
+  wanted: RepeatWanted[],
+  out: { done: RepeatWanted[]; reasons: Map<RepeatWanted, RepeatLeftOut> }
+): RepeatsLeft {
+  const left: RepeatsLeft = {};
+  for (const want of wanted) {
+    if (out.done.includes(want)) continue;
+    const reason = out.reasons.get(want) ?? "unanswered";
+    left[reason] = (left[reason] ?? 0) + 1;
+  }
+  return left;
+}
+
+/**
+ * The days with each answered restaurant in its repeat's place (dayOfRepeat), at the repeat's time and length. Left
+ * out when it isn't a real place within 5 km of the place it was chosen near, the plan already holds it, the repeat is
+ * gone from its day by now, or, for a meal priced past the budget, it costs as much. Pure. `done`: the meals replaced;
+ * `reasons`: for each meal an answer was turned away for, the first reason (repeatsLeft counts them).
  */
 export function withReplacements<D extends Day>(
   days: D[],
   wanted: RepeatWanted[],
   answer: RepeatAnswer
-): { days: D[]; replaced: number; done: RepeatWanted[] } {
+): { days: D[]; replaced: number; done: RepeatWanted[]; reasons: Map<RepeatWanted, RepeatLeftOut> } {
   let out = days;
   let replaced = 0;
   const done: RepeatWanted[] = [];
+  const reasons = new Map<RepeatWanted, RepeatLeftOut>();
   for (const entry of answer.replacements ?? []) {
     const want = typeof entry.n === "number" ? wanted[entry.n - 1] : undefined;
     if (!want) continue;
-    const at = out.findIndex((d) => d.date === want.date);
+    const turnedAway = (reason: RepeatLeftOut) => void (reasons.has(want) || reasons.set(want, reason));
+    const at = dayOfRepeat(out, want);
     const index = at < 0 ? -1 : (out[at].activities ?? []).findIndex((s) => s.name === want.name && s.start_time === want.start_time);
-    if (index < 0) continue;
+    if (index < 0) {
+      turnedAway("gone");
+      continue;
+    }
     const repeat = out[at].activities![index];
     const cost = Number(entry.cost_per_person_usd);
-    if (want.under !== undefined && Number.isFinite(cost) && cost >= want.under) continue;
+    if (want.under !== undefined && Number.isFinite(cost) && cost >= want.under) {
+      turnedAway("pricey");
+      continue;
+    }
     const activity = activityOf({
       ...entry,
       type: "restaurant",
@@ -290,14 +340,24 @@ export function withReplacements<D extends Day>(
       duration_minutes: repeat.duration_minutes || 90,
       ...(Number.isFinite(cost) && cost > 0 ? { estimated_cost: { amount: Math.round(cost), currency: "USD", tier: "moderate" } } : {}),
     });
-    if (!activity || !activity.coordinates || haversineKm(activity.coordinates, want.at) > NEAR_KM) continue;
+    const words = activity ? nameTokens(activity.name) : [];
+    if (!activity?.coordinates || words.length === 0) {
+      turnedAway("unreal");
+      continue;
+    }
+    if (haversineKm(activity.coordinates, want.at) > NEAR_KM) {
+      turnedAway("far");
+      continue;
+    }
     const names = out.flatMap((d) => d.activities ?? []).map((s) => nameTokens(s.name ?? ""));
-    const words = nameTokens(activity.name);
-    if (words.length === 0 || held(words, names)) continue;
+    if (held(words, names)) {
+      turnedAway("taken");
+      continue;
+    }
     const restaurant = { ...activity, type: "restaurant" } as Activity;
     out = out.map((d, i) => (i === at ? { ...d, activities: (d.activities ?? []).map((s, j) => (j === index ? restaurant : s)) } : d));
     replaced++;
     done.push(want);
   }
-  return { days: out, replaced, done };
+  return { days: out, replaced, done, reasons };
 }

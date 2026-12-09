@@ -18,6 +18,7 @@ import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { haversineKm } from "@/lib/map/geo";
+import { dayOfRepeat } from "@/lib/ai/repeated-meals";
 import type { Activity } from "@/types";
 
 type Stop = Partial<Activity> & { name?: string; type?: string; start_time?: string; duration_minutes?: number };
@@ -214,9 +215,10 @@ export function sightNames(days: Day[]): string[] {
 }
 
 /**
- * The days with each visit's first offered place that can go in, in the repeat's place, at its time, length and
- * kind. An offer can't go in when it isn't a real place within 5 km of the place it was chosen near or the plan
- * already holds it; a visit keeps its repeat when none can, or when the repeat is gone from its day by now. Pure.
+ * The days with each visit's first offered place that can go in, in the repeat's place (on its day wherever the
+ * closing days have put it: dayOfRepeat), at its time, length and kind. An offer can't go in when it isn't a real
+ * place within 5 km of the place it was chosen near or the plan already holds it; a visit keeps its repeat when none
+ * can, or when the repeat is gone from its day by now. Pure.
  */
 export function withSightReplacements<D extends Day>(days: D[], wanted: SightRepeat[], answer: SightAnswer): { days: D[]; replaced: number } {
   let out = days;
@@ -224,7 +226,7 @@ export function withSightReplacements<D extends Day>(days: D[], wanted: SightRep
   for (const entry of answer.replacements ?? []) {
     const want = typeof entry.n === "number" ? wanted[entry.n - 1] : undefined;
     if (!want || !Array.isArray(entry.places)) continue;
-    const at = out.findIndex((d) => d.date === want.date);
+    const at = dayOfRepeat(out, want);
     const index = at < 0 ? -1 : (out[at].activities ?? []).findIndex((s) => s.name === want.name && s.start_time === want.start_time);
     if (index < 0) continue;
     const repeat = out[at].activities![index];

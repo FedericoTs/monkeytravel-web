@@ -43,7 +43,7 @@ import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { withDayTripRides } from "@/lib/ai/day-trips";
-import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
+import { askForReplacements, mealsToReplace, repeatsLeft, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
 import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
@@ -663,12 +663,25 @@ export async function POST(request: NextRequest) {
                       },
                     }
                   : {}),
+                // Restaurants named again on a later day, how many got another, why the rest didn't (RepeatLeftOut).
                 ...(repeatsWanted.length > 0
-                  ? { repeated_restaurants: { found: repeatsWanted.length, replaced: repeats.done.filter((w) => w.why !== "over_budget").length } }
+                  ? {
+                      repeated_restaurants: {
+                        found: repeatsWanted.length,
+                        replaced: repeats.done.filter((w) => w.why !== "over_budget").length,
+                        left: repeatsLeft(repeatsWanted, repeats),
+                      },
+                    }
                   : {}),
-                // Meals priced past the trip's budget, and how many got another.
+                // Meals priced past the trip's budget, how many got another, why the rest didn't.
                 ...(pricedWanted.length > 0
-                  ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
+                  ? {
+                      over_budget_meals: {
+                        found: pricedWanted.length,
+                        replaced: repeats.done.filter((w) => w.why === "over_budget").length,
+                        left: repeatsLeft(pricedWanted, repeats),
+                      },
+                    }
                   : {}),
                 ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
                 // Full days below their pace with three hours free, and how many got a place.
