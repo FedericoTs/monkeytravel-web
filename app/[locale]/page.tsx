@@ -5,6 +5,7 @@ import CuratedEscapes from '@/components/templates/CuratedEscapes';
 import { Link } from '@/lib/i18n/routing';
 import { generateFAQSchema, jsonLdScriptProps } from '@/lib/seo/structured-data';
 import HeroTripInput from '@/components/home/HeroTripInput';
+import ProofSection from '@/components/home/ProofSection';
 import DestinationLeaderboard from '@/components/home/DestinationLeaderboard';
 import { getDestinationLeaderboard } from '@/lib/leaderboard/destinations';
 import HeroDoodleBackground from '@/components/marketing/HeroDoodleBackground';
@@ -314,6 +315,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </dl>
           </div>
         </section>
+
+        {/* What a checked plan looks like, beside the study's figures */}
+        <ProofSection t={t} locale={locale} />
 
         {/* ================================================================
             3. PROBLEM SECTION - Group-specific Pain Points

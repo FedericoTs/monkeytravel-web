@@ -73,6 +73,51 @@
       }
     }
   },
+  "proof": {
+    "title": "Um plano que sabe quando os lugares fecham",
+    "intro": "Cada plano é escrito por uma AI. Antes de ele chegar até você, verificamos os dias de fechamento e os feriados dos lugares que ele inclui, e mudamos de dia os que estariam fechados.",
+    "firstDraft": {
+      "term": "O primeiro rascunho da AI",
+      "detail": "dos planos colocava um lugar famoso em um dia em que ele fecha."
+    },
+    "afterCheck": {
+      "term": "Depois da nossa verificação",
+      "detail": "dos planos ainda pode ter um."
+    },
+    "counted": "Contado em nossos próprios planos, novembro de 2026.",
+    "studyLink": "Como contamos",
+    "day": {
+      "title": "Dia de exemplo: uma terça-feira em Paris",
+      "stops": {
+        "sainteChapelle": {
+          "name": "Sainte-Chapelle"
+        },
+        "notreDame": {
+          "name": "Catedral de Notre-Dame"
+        },
+        "lunch": {
+          "name": "Almoço em Saint-Germain"
+        },
+        "orsay": {
+          "name": "Museu d'Orsay",
+          "note": "Fecha às segundas; hoje abre."
+        },
+        "tuileries": {
+          "name": "Jardim das Tulherias"
+        }
+      },
+      "moved": {
+        "name": "Museu do Louvre",
+        "note": "fecha às terças, então o plano o coloca em outro dia da sua viagem."
+      },
+      "rideNote": "Os tempos entre as paradas são estimativas, como no seu plano."
+    },
+    "ride": {
+      "walk": "~{minutes} min a pé",
+      "transit": "~{minutes} min de metrô ou ônibus",
+      "car": "~{minutes} min de carro"
+    }
+  },
   "problem": {
     "title": "Planejar uma viagem ainda leva 47 abas abertas",
     "subtitle": "Soa familiar? Você não está sozinho.",
