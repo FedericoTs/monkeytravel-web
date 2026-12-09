@@ -3,12 +3,15 @@
  * Replaces placeholder gradient images (< 60KB) with real photos.
  * Resizes to 1200x630 using sharp.
  *
+ * Records each photo it saves (Pexels page, id, photographer) in public/images/blog/CREDITS.json: the covers show no
+ * credit, which only the Pexels licence allows, and the build fails on a picture without a record.
+ *
  * Usage: PEXELS_API_KEY=xxx node scripts/fetch-blog-images.mjs
  *   or: source .env.local && node scripts/fetch-blog-images.mjs
  */
 
 import { mkdir, stat } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 
@@ -164,7 +167,17 @@ async function fetchPexels(query) {
   const top = candidates.slice(0, 3);
   const pick = top[Math.floor(Math.random() * top.length)];
 
-  return pick.src.large2x || pick.src.large || pick.src.original;
+  return { src: pick.src.large2x || pick.src.large || pick.src.original, id: pick.id, photographer: pick.photographer, url: pick.url };
+}
+
+/** The cover's Pexels record, beside it in CREDITS.json (one per file, sorted). */
+function recordCredit(file, photo) {
+  const path = join(OUT_DIR, "CREDITS.json");
+  const list = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : [];
+  const next = list.filter((r) => r.file !== file);
+  next.push({ file, photographer: photo.photographer, url: photo.url, pexels_id: photo.id });
+  next.sort((a, b) => a.file.localeCompare(b.file));
+  writeFileSync(path, JSON.stringify(next, null, 2) + "\n");
 }
 
 async function downloadAndResize(imageUrl, outputPath) {
@@ -211,15 +224,16 @@ async function main() {
     console.log(`📥 ${slug} — searching "${query}"...`);
 
     try {
-      const imageUrl = await fetchPexels(query);
+      const photo = await fetchPexels(query);
 
-      if (!imageUrl) {
+      if (!photo) {
         console.log(`   ❌ No results for "${query}"`);
         failed++;
         continue;
       }
 
-      await downloadAndResize(imageUrl, outPath);
+      await downloadAndResize(photo.src, outPath);
+      recordCredit(`${slug}.jpg`, photo);
 
       const stats = await stat(outPath);
       const sizeKB = Math.round(stats.size / 1024);

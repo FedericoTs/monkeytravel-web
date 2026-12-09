@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/destination-covers.mjs --check",
+    "prebuild": "node scripts/destination-covers.mjs --check && node scripts/public-images.mjs --check",
     "build": "next build",
     "postbuild": "node scripts/check-static-routes.mjs",
     "start": "next start",
     "covers:check": "node scripts/destination-covers.mjs --check",
+    "pictures:check": "node scripts/public-images.mjs --check",
     "covers:backfill": "node scripts/destination-covers.mjs",
     "seo:indexnow": "tsx scripts/indexnow-submit.mts",
     "lint": "eslint",
