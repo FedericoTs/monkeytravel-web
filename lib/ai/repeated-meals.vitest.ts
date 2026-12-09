@@ -151,6 +151,16 @@ describe("the replacements", () => {
     const four = withReplacements(order, repeatedRestaurants([a, b, c, fourth], "Kyoto"), { replacements: [another] });
     expect(names(four.days[3]).at(-1)).toBe("19:00 Pontocho Kappa");
     expect(names(four.days[0]).at(-1)).toBe("19:00 Gion Karyo");
+    // The first beside the same place at another hour, neither on its date: the visit at the repeat's own hour.
+    const twice = plan();
+    twice[0].activities = [stop("17:00", "Pontocho Alley", "attraction", at(35.0045, 135.7708)), stop("18:30", "Gion Karyo", "restaurant")];
+    const [d0, d1, d2] = twice;
+    const fifth = day("2027-04-08", [stop("10:00", "Arashiyama", "attraction")]);
+    const reordered = [d0, { ...fifth, date: d1.date }, { ...d1, date: d2.date }, { ...d2, date: fifth.date }];
+    const kept = withReplacements(reordered, repeatedRestaurants([d0, d1, d2, fifth], "Kyoto"), { replacements: [another] });
+    expect(kept.replaced).toBe(1);
+    expect(names(kept.days[3]).at(-1)).toBe("19:00 Pontocho Kappa");
+    expect(names(kept.days[0])).toEqual(["17:00 Pontocho Alley", "18:30 Gion Karyo"]);
   });
 
   it("keep to the repeat's date when the place it was chosen near has gone from the plan", () => {
