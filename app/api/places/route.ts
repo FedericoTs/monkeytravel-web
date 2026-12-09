@@ -14,6 +14,7 @@ import { checkUsageLimit, incrementUsage } from "@/lib/usage-limits";
 import { getAuthenticatedUser } from "@/lib/api/auth";
 import { errors, apiSuccess } from "@/lib/api/response-wrapper";
 import { withPhotoIndex } from "@/lib/places/heal-dedupe";
+import { googlePhotoCredit } from "@/lib/places/photo-credit";
 import { destinationPhotos } from "@/lib/images/destination-photos";
 import { readJsonBody } from "@/lib/api/json-body";
 
@@ -24,6 +25,7 @@ interface PlacePhoto {
   widthPx: number;
   heightPx: number;
   authorAttributions: { displayName: string; uri: string }[];
+  googleMapsUri?: string;
 }
 
 interface PlaceResult {
@@ -182,7 +184,7 @@ export async function POST(request: NextRequest) {
         thumbnailUrl: placePhotoUrl(photo.name, 300, 200),
         width: photo.widthPx,
         height: photo.heightPx,
-        attribution: photo.authorAttributions?.[0]?.displayName || "Google",
+        ...googlePhotoCredit(photo),
       })) || [];
 
     // Convert price level to symbols

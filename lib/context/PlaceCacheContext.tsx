@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import type { PhotoAuthor } from "@/lib/places/photo-credit";
 
 /**
  * Client-side cache for place data to prevent redundant API calls
@@ -13,6 +14,9 @@ interface PlacePhoto {
   width: number;
   height: number;
   attribution: string;
+  authors?: PhotoAuthor[];
+  /** The photo on Google Maps. */
+  mapsUri?: string;
 }
 
 export interface CachedPlaceData {
