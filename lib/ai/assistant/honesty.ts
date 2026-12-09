@@ -713,6 +713,11 @@ export function travelTimesFitNotes(
   return notes;
 }
 
+/** Appended when a changed day's stop for the sunset moved to that day's sunset (lib/ai/assistant/sunset-edits.ts). */
+export function sunsetMovedNote(language: string | undefined, move: { day: number; name: string; sunset: string; start: string }): string {
+  return note(language, "sunsetMoved", { day: String(move.day), name: move.name, sunset: move.sunset, start: move.start });
+}
+
 export function travelTimesNote(
   language: string | undefined,
   v: { day: number; arrives?: string; leaves?: string; from: string | null; until: string | null; journey?: true; names: string[] },

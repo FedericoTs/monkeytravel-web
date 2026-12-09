@@ -123,6 +123,8 @@ export interface SunStops<D> {
   /** Of those, the ones the sun already set in. */
   onTime: number;
   moved: number;
+  /** Each stop moved: its day's place in `days`, its name, the sunset it moved for and when it starts now. */
+  moves: { day: number; name: string; sunset: string; start: string }[];
   left: { closesFirst: number; noRoom: number };
 }
 
@@ -145,8 +147,9 @@ export function atTheSunset<D extends Day>(days: D[], destination: string): SunS
   let found = 0;
   let onTime = 0;
   let moved = 0;
+  const moves: SunStops<D>["moves"] = [];
   const left = { closesFirst: 0, noRoom: 0 };
-  const out = days.map((day) => {
+  const out = days.map((day, index) => {
     const date = day.date ?? "";
     const stops = day.activities ?? [];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || stops.some((s) => minutesOf(s.start_time) === null)) return day;
@@ -181,8 +184,9 @@ export function atTheSunset<D extends Day>(days: D[], destination: string): SunS
       }
       current = next;
       moved++;
+      moves.push({ day: index, name: stop.name ?? "", sunset: formatMinutesToTime(sunset), start: formatMinutesToTime(target) });
     }
     return current === stops ? day : { ...day, activities: current };
   });
-  return { days: moved > 0 ? out : days, found, onTime, moved, left };
+  return { days: moved > 0 ? out : days, found, onTime, moved, moves, left };
 }

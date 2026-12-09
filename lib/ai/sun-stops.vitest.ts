@@ -65,6 +65,13 @@ describe("a stop the plan put in for the sunset", () => {
       "19:30 Osteria di Trastevere",
     ]);
     expect(out).toMatchObject({ found: 1, onTime: 0, moved: 1, left: { closesFirst: 0, noRoom: 0 } });
+    // What moved, for a reply to say: its day, the sunset it moved for, and when it starts now.
+    expect(out.moves).toEqual([{ day: 0, name: "Colina del Gianicolo", sunset: clock(Math.round(set)), start: clock(round5(set - 45)) }]);
+  });
+
+  it("says which day a moved stop is on by its place among the days", () => {
+    const first = { date: "2026-12-05", activities: [stop("Pantheon", "landmark", "10:00", 60, ROME)] };
+    expect(atTheSunset([first, romeDecember()], "Roma").moves).toMatchObject([{ day: 1, name: "Colina del Gianicolo" }]);
   });
 
   it("keeps a stop the sun already sets in", () => {
@@ -74,6 +81,7 @@ describe("a stop the plan put in for the sunset", () => {
     const out = atTheSunset([day], "Roma");
     expect(out.days[0]).toBe(day);
     expect(out).toMatchObject({ found: 1, onTime: 1, moved: 0 });
+    expect(out.moves).toEqual([]);
   });
 
   it("counts a stop on time up to half an hour either side of it", () => {
