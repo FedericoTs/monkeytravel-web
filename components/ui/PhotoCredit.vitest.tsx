@@ -1,59 +1,94 @@
 /** @vitest-environment jsdom */
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import enCommon from "@/messages/en/common.json";
+import itCommon from "@/messages/it/common.json";
 import { CreditedThumb, PhotoCredit } from "./PhotoCredit";
 import { withCredit } from "@/lib/images/wikimedia-credit";
 
-/** A Wikimedia photo shows its author and licence, linked to its Commons page; other photos show nothing. */
+/**
+ * A Wikimedia photo shows its author, linked to its Commons page, and its
+ * licence, linked to the licence itself; other photos show nothing.
+ */
 
-vi.mock("next-intl", () => ({
-  useTranslations: () => (_key: string, v: { author: string; license: string }) => `Photo: ${v.author} · ${v.license}`,
-}));
-
-const photo = withCredit("/api/images/wikimedia/0123456789abcdef0123-500.jpg", { author: "A. Photographer", license: "CC BY-SA 4.0", file: "Belém Tower.jpg" });
+const photo = withCredit("/api/images/wikimedia/0123456789abcdef0123-500.jpg", { author: "A. Photographer", license: "CC BY-SA 2.0", file: "Belém Tower.jpg" });
 const page = "https://commons.wikimedia.org/wiki/File:Bel%C3%A9m_Tower.jpg";
+const deed = "https://creativecommons.org/licenses/by-sa/2.0/";
+
+const inEnglish = (ui: ReactNode) => render(<NextIntlClientProvider locale="en" messages={{ common: enCommon }}>{ui}</NextIntlClientProvider>);
 
 describe("PhotoCredit", () => {
-  it("credits a Wikimedia photo, without the click reaching the card", () => {
+  it("credits a Wikimedia photo: its author linked to its page, its licence to the licence", () => {
+    const { container, getByRole } = inEnglish(<PhotoCredit src={photo} />);
+    expect(container.textContent).toBe("Photo: A. Photographer · CC BY-SA 2.0");
+    expect(getByRole("link", { name: "A. Photographer" }).getAttribute("href")).toBe(page);
+    expect(getByRole("link", { name: "CC BY-SA 2.0" }).getAttribute("href")).toBe(deed);
+  });
+
+  it("says it in the page's language", () => {
+    const { container } = render(
+      <NextIntlClientProvider locale="it" messages={{ common: itCommon }}>
+        <PhotoCredit src={photo} />
+      </NextIntlClientProvider>,
+    );
+    expect(container.textContent).toBe("Foto: A. Photographer · CC BY-SA 2.0");
+  });
+
+  it("names a licence it can't link without a link, and an unnamed author as Wikimedia Commons", () => {
+    const pd = withCredit("/api/images/wikimedia/0123456789abcdef0123-500.jpg", { author: "", license: "Public domain", file: "Belém Tower.jpg" });
+    const { container, getAllByRole } = inEnglish(<PhotoCredit src={pd} />);
+    expect(container.textContent).toBe("Photo: Wikimedia Commons · Public domain");
+    expect(getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([page]);
+  });
+
+  it("doesn't let a click on either link reach the card underneath", () => {
     const onCard = vi.fn();
-    const { getByRole } = render(
+    const { getAllByRole } = inEnglish(
       <div onClick={onCard}>
         <PhotoCredit src={photo} />
       </div>,
     );
-    const link = getByRole("link");
-    expect(link.textContent).toBe("Photo: A. Photographer · CC BY-SA 4.0");
-    expect(link.getAttribute("href")).toBe(page);
-    fireEvent.click(link);
+    for (const link of getAllByRole("link")) fireEvent.click(link);
     expect(onCard).not.toHaveBeenCalled();
   });
 
+  it("keeps the licence in view: a long credit wraps rather than being cut off", () => {
+    const { container } = inEnglish(<PhotoCredit src={photo} />);
+    const box = container.firstElementChild as HTMLElement;
+    expect(box.className).not.toContain("truncate");
+    expect(box.className).toContain("max-w-[85%]");
+  });
+
   it("stays the size of its words on a phone, whatever the page's rule for tap targets", () => {
-    const { getByRole } = render(<PhotoCredit src={photo} />);
-    expect(getByRole("link").className).toContain("min-h-0!");
-    expect(getByRole("link").className).toContain("min-w-0!");
+    const { getAllByRole } = inEnglish(<PhotoCredit src={photo} />);
+    for (const link of getAllByRole("link")) {
+      expect(link.className).toContain("min-h-0!");
+      expect(link.className).toContain("min-w-0!");
+    }
   });
 
   it("shows nothing for a Google or stock photo", () => {
     for (const src of ["/api/places/photo?name=places%2FX%2Fphotos%2FY&w=600&h=400", "https://images.pexels.com/photos/1/a.jpeg", undefined]) {
-      expect(render(<PhotoCredit src={src} />).container.innerHTML).toBe("");
+      expect(inEnglish(<PhotoCredit src={src} />).container.innerHTML).toBe("");
     }
   });
 });
 
 describe("CreditedThumb", () => {
   it("links a small Wikimedia photo to its page, the credit in its title", () => {
-    const { getByRole } = render(
+    const { getByRole } = inEnglish(
       <CreditedThumb src={photo}>
         <span>Belém Tower</span>
       </CreditedThumb>,
     );
-    expect(getByRole("link").getAttribute("title")).toBe("Photo: A. Photographer · CC BY-SA 4.0");
+    expect(getByRole("link").getAttribute("title")).toBe("Photo: A. Photographer · CC BY-SA 2.0");
     expect(getByRole("link").getAttribute("href")).toBe(page);
   });
 
   it("leaves any other photo as it is", () => {
-    const { container } = render(
+    const { container } = inEnglish(
       <CreditedThumb src="/api/places/photo?name=x&w=600&h=400">
         <span>x</span>
       </CreditedThumb>,

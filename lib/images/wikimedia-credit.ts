@@ -34,6 +34,18 @@ export function commonsPage(file: string): string {
   return `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, "_"))}`;
 }
 
+const CC_LICENCE = /^cc (by(?:-sa)?) (\d)(?:\.(\d))?(?: ([a-z]{2,3}))?$/i;
+
+/** The licence itself on creativecommons.org, from its short name on Commons; null for public domain and any other. */
+export function licenceUrl(license: string): string | null {
+  const name = license.trim();
+  if (/^cc0\b/i.test(name)) return "https://creativecommons.org/publicdomain/zero/1.0/";
+  const m = CC_LICENCE.exec(name);
+  if (!m) return null;
+  const port = m[4] ? `${m[4].toLowerCase()}/` : "";
+  return `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}.${m[3] ?? "0"}/${port}`;
+}
+
 const STORED_WIDTH = /-(\d+)\.jpg(?=\?|$)/;
 
 /** The same stored photo at another of its stored widths. */

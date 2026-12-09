@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/routing";
 import { cardSizedSrc, isApiImageSrc, proxyImageUrl } from "@/lib/img/proxyUrl";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 /**
  * A single published trip belonging to a creator, in the shape the profile
@@ -122,11 +123,13 @@ export default async function CreatorProfile({
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {creator.trips.map((trip) => (
-            <Link
+            // The whole card opens the trip through a link stretched over it,
+            // so the photo's credit can link out from above it.
+            <div
               key={trip.id}
-              href={`/trip/${trip.publicSlug}`}
-              className="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[var(--primary)]/40 hover:shadow-xl transition-all"
+              className="group relative block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[var(--primary)]/40 hover:shadow-xl transition-all"
             >
+              <Link href={`/trip/${trip.publicSlug}`} className="absolute inset-0 z-[1]" aria-label={trip.title} />
               <div className="relative h-44 overflow-hidden bg-gradient-to-br from-[var(--primary)]/15 to-[var(--accent)]/15">
                 {trip.coverImage ? (
                   <Image
@@ -140,6 +143,7 @@ export default async function CreatorProfile({
                     }
                   />
                 ) : null}
+                <PhotoCredit src={trip.coverImage} />
               </div>
               <div className="p-5">
                 <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-[var(--primary-ink)] transition-colors line-clamp-1 text-lg">
@@ -170,7 +174,7 @@ export default async function CreatorProfile({
                   </span>
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       )}

@@ -32,6 +32,15 @@ export function ogImages(alt: string) {
   return [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt }];
 }
 
+/**
+ * A trip's cover as a link-preview image, which shows with no credit beside
+ * it: only a stock photo whose licence asks for none. A Commons or Google
+ * photo needs its credit where it shows.
+ */
+export function bareCoverImage(url: string | null | undefined): string | null {
+  return url?.startsWith("https://images.pexels.com/") ? url : null;
+}
+
 /** `twitter.images` — same asset; 1200x630 satisfies summary_large_image. */
 export const twitterImages = [OG_IMAGE_PATH];
 
