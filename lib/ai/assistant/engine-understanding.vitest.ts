@@ -786,6 +786,14 @@ describe("correctionFor", () => {
     expect(correctionFor({ message: "add a beer spa on day 2", days }, { reply: "Here's the proposal.", edits: [edit(2, ["B", "Beer spa"])] })).toBeNull();
   });
 
+  it("asks for the change when a reply says days were left free with no edits", () => {
+    const told = { message: "the last two days are already full for us", days };
+    expect(correctionWithRule(told, { reply: "He dejado los dos últimos días libres para que descanséis.", edits: [] })?.rule).toBe("claimed_change");
+    expect(correctionWithRule(told, { reply: "Ho lasciato liberi gli ultimi due giorni.", edits: [] })?.rule).toBe("claimed_change");
+    // With the days emptied in "edits", the words are true.
+    expect(correctionWithRule(told, { reply: "He dejado los dos últimos días libres.", edits: [edit(4, []), edit(5, [])] })).toBeNull();
+  });
+
   // The saved trip's page: a yes got "…your plan is all set and ready to save!" with no change. On that page "ready
   // to save" can only hand a change over; in the planner a new plan is.
   it("on the saved trip's page, asks for the change a reply says is ready to save", () => {

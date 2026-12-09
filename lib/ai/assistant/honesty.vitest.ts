@@ -188,6 +188,34 @@ describe("claimsItineraryChange", () => {
     expect(claimsItineraryChange(text)).toBe(true);
   });
 
+  // Several days, and in Spanish, Italian and Portuguese the word for free before them too.
+  it.each([
+    "I've left the last two days free for shopping.",
+    "I have kept Days 5 and 6 open.",
+    "We've left both days empty, as you asked.",
+    "I've left the arrival day clear.",
+    "He dejado los dos últimos días libres para que descanséis.",
+    "He dejado libres los días 5 y 6.",
+    "Hemos dejado el último día vacío.",
+    "Ho lasciato gli ultimi due giorni liberi.",
+    "Ho lasciato liberi i giorni 5 e 6.",
+    "Ho lasciato l'ultimo giorno libero.",
+    "Deixei os dois últimos dias livres.",
+    "Deixei livres os dias 5 e 6.",
+  ])("catches days said to be left empty: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "I can leave the last two days free if you like.",
+    "He dejado intactos los días libres que ya tenías.",
+    "Puedo dejar los dos últimos días libres si quieres.",
+    "Ho lasciato invariati i giorni liberi.",
+    "Deixei intactos os dias livres.",
+  ])("leaves free days kept as they were, or an offer, alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it.each([
     "I've left your plan as it is.",
     "I've left Day 1 as it was.",
