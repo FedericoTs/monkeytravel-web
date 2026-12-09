@@ -121,8 +121,8 @@ export function daysWithoutDinner(days: Day[], destination: string, early = fals
     const stops = day.activities ?? [];
     if (i === 0 || i === days.length - 1 || !day.date || stops.length === 0 || stops.some(isEveningMeal) || stops.some(isFixedEvening)) return [];
     const placed = [...stops]
-      // Dinner goes near a place where its pin says: not a ride, nor the placeholder of a stop with no location.
-      .filter((s) => s.name && minutesOf(s.start_time) !== null && !isRide(s) && isRealPoint(s.coordinates))
+      // Dinner goes near a place that is where its pin says: not the placeholder of a stop with no location.
+      .filter((s) => s.name && minutesOf(s.start_time) !== null && s.type !== "transport" && isRealPoint(s.coordinates))
       .sort((a, b) => (minutesOf(a.start_time) ?? 0) - (minutesOf(b.start_time) ?? 0));
     const last = placed.at(-1);
     if (!last?.name || !last.coordinates) return [];

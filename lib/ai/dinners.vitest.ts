@@ -337,16 +337,18 @@ describe("a dinner on a day that rides on after its last place", () => {
   };
   const dinner = (p: ReturnType<typeof plan>) => withDinners(p, daysWithoutDinner(p, "Kyoto"), { dinners: [gionDinner] });
 
-  it("counts as a ride a stop with a way of travelling, pin or none, after that place only; not a stop with no pin that stays", () => {
+  it("counts as a ride after that place a stop with a way of travelling, and not a stop with no pin that stays", () => {
     // A train by its way of travelling, from 18:00: dinner from 18:30 would be after leaving.
     const train = plan();
     train[1].activities.push({ ...stop("18:00", "Shinkansen to Tokyo", "activity", 140), coordinates: undefined, transport_mode: "train" } as Stop);
     expect(dinner(train)).toMatchObject({ added: 0, left: { late: 1 } });
-    // A ride with a pin and a way of travelling after Gion is a ride too, not the place dinner follows.
+    // One of another kind with a pin ends the day, as before: dinner near it once it's done, not cut short by itself.
     const ferry = plan();
     ferry[1].activities.push({ ...stop("18:00", "Ferry to Osaka", "activity", 60, at(34.69, 135.5)), transport_mode: "ferry" } as Stop);
-    expect(daysWithoutDinner(ferry, "Kyoto")).toMatchObject([{ after: "Gion" }]);
-    expect(dinner(ferry)).toMatchObject({ added: 0, left: { late: 1 } });
+    expect(daysWithoutDinner(ferry, "Kyoto")).toMatchObject([{ after: "Ferry to Osaka" }]);
+    const osaka = { ...gionDinner, name: "Dotonbori Kushikatsu", location: "Dotonbori", coordinates: { lat: 34.6687, lng: 135.5013 } };
+    const byTheFerry = withDinners(ferry, daysWithoutDinner(ferry, "Kyoto"), { dinners: [osaka] });
+    expect(names(byTheFerry.days[1]).slice(-2)).toEqual(["18:00 Ferry to Osaka", "19:30 Dotonbori Kushikatsu"]);
     // The morning's ride is the way there: dinner as on any day.
     const morning = plan();
     morning[1].activities.unshift(stop("08:00", "Train to Kyoto", "transport", 45));
