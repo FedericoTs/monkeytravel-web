@@ -768,7 +768,8 @@
     "previousImage": "Previous image",
     "nextImage": "Next image",
     "viewPhoto": "View photo {index}",
-    "photoBy": "Photo: {attribution}",
+    "photoBy": "Photo: <author>{attribution}</author>",
+    "originalPhoto": "Original photo",
     "thumbnail": "Thumbnail {index}",
     "photosUnavailable": "Sign in to load Google Photos"
   },
