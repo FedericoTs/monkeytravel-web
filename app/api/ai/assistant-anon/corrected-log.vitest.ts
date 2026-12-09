@@ -74,6 +74,7 @@ describe("the log row of a corrected answer", () => {
     expect(rows[0]?.edit).not.toHaveProperty("corrected");
     expect(rows[0]?.edit).not.toHaveProperty("meal_repeats");
     expect(rows[0]?.edit).not.toHaveProperty("sun_stops");
+    expect(rows[0]?.edit).not.toHaveProperty("visit_hours");
   });
 
   it("counts the restaurants the change put on two days, and how many got another", async () => {
@@ -97,5 +98,19 @@ describe("the log row of a corrected answer", () => {
     await ask();
     expect(rows[0]?.edit).toMatchObject({ days: [2], sun_stops: { found: 2, on_time: 1, moved: 1 } });
     expect((rows[0]?.edit as { sun_stops: object }).sun_stops).not.toHaveProperty("closes_first");
+  });
+
+  it("counts the visits to places of known hours on the changed days, and names the ones left outside them", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      edits: [{ day_number: 2, summary: "", activities: [{ name: "Colosseum" }] }],
+      visitHours: { checked: 2, outside: 1, moved: 0, shortened: 0, left: ["Colosseum (2026-12-16 17:30)"] },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({
+      days: [2],
+      visit_hours: { checked: 2, outside: 1, moved: 0, shortened: 0, left: ["Colosseum (2026-12-16 17:30)"] },
+    });
   });
 });

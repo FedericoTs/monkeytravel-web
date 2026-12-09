@@ -25,6 +25,7 @@ import {
   travelTimesNote,
   travelTimesFitNotes,
   sunsetMovedNote,
+  hoursNote,
   notAppliedLead,
   claimsItineraryChange,
   handsOverOnSavedTrip,
@@ -53,6 +54,7 @@ import { nameTokens, ownWords, sameWord } from "./saved-activities";
 import { TELLS_TIME } from "./message-asks";
 import type { OutsideTravelTimes, TravelTimesFit } from "./travel-times";
 import type { SunsetMove } from "./sunset-edits";
+import type { HoursChange } from "./hours-edits";
 
 // "Moved", "updated", "aggiornato", "cambiado", "alterado": the words a reply says a thing changed with.
 const CHANGED_WORDS =
@@ -136,6 +138,8 @@ export function composeReply(p: {
   notAdded?: number[];
   /** Changed days that still plan past an arrival or a departure. */
   outsideTimes?: OutsideTravelTimes[];
+  /** Visits kept inside their places' hours in code, or named outside them (hours-edits.ts). */
+  hoursChanges?: HoursChange[];
   /** Stops for the sunset moved to their day's sunset in code (sunset-edits.ts). */
   sunsetMoves?: SunsetMove[];
   /** Changed days held to an arrival or a departure in code: what moved, was cut or came out. */
@@ -265,6 +269,7 @@ export function composeReply(p: {
   if (left.length > 0) text = `${text} ${daysLeftNote(locale, left)}`;
   if (notAdded.length > 0) text = `${text} ${daysNotAddedNote(locale, notAdded)}`;
   for (const move of p.sunsetMoves ?? []) text = `${text} ${sunsetMovedNote(locale, move)}`;
+  for (const change of p.hoursChanges ?? []) text = `${text} ${hoursNote(locale, change)}`;
   for (const fit of p.timesFitted ?? []) for (const line of travelTimesFitNotes(locale, fit)) text = `${text} ${line}`;
   for (const v of p.outsideTimes ?? []) text = `${text} ${travelTimesNote(locale, v)}`;
   // A reply that gives the trip more days than the change leaves it ("I've

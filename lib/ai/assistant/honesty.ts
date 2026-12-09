@@ -23,6 +23,7 @@ import { resolveAiLanguage, type SupportedLanguage } from "@/lib/ai/language";
 import { note } from "./notes";
 import { SHORTEST_STOP_MINUTES } from "./edit-validation";
 import { applyButtonLabel } from "./apply-button";
+import type { HoursChange } from "./hours-edits";
 import type { StructuredAssistantResponse } from "@/types";
 
 const L = "\\p{L}";
@@ -716,6 +717,25 @@ export function travelTimesFitNotes(
 /** Appended when a changed day's stop for the sunset moved to that day's sunset (lib/ai/assistant/sunset-edits.ts). */
 export function sunsetMovedNote(language: string | undefined, move: { day: number; name: string; sunset: string; start: string }): string {
   return note(language, "sunsetMoved", { day: String(move.day), name: move.name, sunset: move.sunset, start: move.start });
+}
+
+/** Appended for each visit on a changed day kept inside its place's hours, or left outside them (hours-edits.ts). */
+export function hoursNote(language: string | undefined, change: HoursChange): string {
+  const values = {
+    day: String(change.day),
+    name: change.name,
+    start: change.start,
+    open: change.open,
+    close: change.close,
+    // Said only when the visit was planned after the last entry, the reason a place still open turned it away.
+    last: change.last ?? "none",
+    other: change.with ?? "",
+    sunset: change.sunset ?? "",
+  };
+  if (change.done === "opens") return note(language, "hoursOpens", values);
+  if (change.done === "swapped") return note(language, change.sunset ? "hoursSwappedSunset" : "hoursSwapped", values);
+  if (change.done === "shortened") return note(language, change.sunset ? "hoursShortenedSunset" : "hoursShortened", values);
+  return note(language, change.sunset ? "hoursLeftSunset" : "hoursLeft", values);
 }
 
 export function travelTimesNote(

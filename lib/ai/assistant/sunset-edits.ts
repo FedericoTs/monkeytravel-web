@@ -18,15 +18,27 @@ function dateOfDay(days: ItineraryDay[], dayNumber: number, startDate?: string):
   return addDaysISO(day?.date, 0) ?? addDaysISO(startDate, dayNumber - 1) ?? undefined;
 }
 
+/**
+ * Each changed day with the date it falls on, for the steps that keep its times (here, and hours-edits.ts): none on a
+ * day they travel, which the times they gave hold.
+ */
+export function datedEdits<E extends Pick<DayEdit, "day_number">>(
+  edits: E[],
+  plan: { days: ItineraryDay[]; startDate?: string },
+  travelDays: number[] = [],
+): (E & { date: string | undefined })[] {
+  return edits.map((e) => ({
+    ...e,
+    date: travelDays.includes(e.day_number) ? undefined : dateOfDay(plan.days, e.day_number, plan.startDate),
+  }));
+}
+
 export function sunsetOnEdits<E extends Pick<DayEdit, "day_number" | "activities" | "city">>(
   edits: E[],
   plan: { days: ItineraryDay[]; startDate?: string; destination: string },
   travelDays: number[] = [],
 ): SunStops<E> {
-  const dated = edits.map((e) => ({
-    ...e,
-    date: travelDays.includes(e.day_number) ? undefined : dateOfDay(plan.days, e.day_number, plan.startDate),
-  }));
+  const dated = datedEdits(edits, plan, travelDays);
   const out = atTheSunset(dated, plan.destination);
   return {
     ...out,

@@ -51,6 +51,7 @@ import {
 } from "./edit-prompt";
 import { type DayEdit, SHORTEST_STOP_MINUTES, validateEdits, plainText, str, num } from "./edit-validation";
 import { sunsetOnEdits } from "./sunset-edits";
+import { hoursOnEdits, type HoursOnEdits } from "./hours-edits";
 import type { SunStops } from "@/lib/ai/sun-stops";
 import { keepSavedActivities, nameTokens, sameWord, takenOut } from "./saved-activities";
 import {
@@ -117,6 +118,8 @@ export interface AssistResult {
   mealRepeats?: MealRepeats;
   /** Stops for the sunset on the changed days, and what became of them (sunset-edits.ts); only when it found some. */
   sunStops?: Pick<SunStops<unknown>, "found" | "onTime" | "moved" | "left">;
+  /** Visits to places of known hours on the changed days, and what became of them (hours-edits.ts); only when it checked some. */
+  visitHours?: Pick<HoursOnEdits<unknown>, "checked" | "outside" | "moved" | "shortened" | "left">;
 }
 
 type Outcome = ReturnType<typeof validateEdits> & {
@@ -1198,12 +1201,16 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // came out. The plan's own way home is only its guess at when they leave: a
   // day that still plans past it, or anything else that can't fit, is named,
   // rather than left for the airport.
-  // A stop for the sunset the change put at another hour goes to its day's sunset, as the plan's own do, unless the
-  // message gives a time: theirs keeps the last word, as do the times they travel at, held next.
-  const sun = TELLS_TIME.test(input.message)
-    ? null
-    : sunsetOnEdits(edits, input, outcome.travelTimes.map((t) => t.day));
+  // A stop for the sunset the change put at another hour goes to its day's sunset, then a visit it put outside its
+  // place's listed hours goes inside them, as the plan's own do, unless the message gives a time: theirs keeps the
+  // last word, as do the times they travel at, held next. The sunset step moves a stop only to a time inside its
+  // place's hours, and the hours step leaves alone a stop for the sunset that keeps them: neither undoes the other.
+  const timeGiven = TELLS_TIME.test(input.message);
+  const travelDays = outcome.travelTimes.map((t) => t.day);
+  const sun = timeGiven ? null : sunsetOnEdits(edits, input, travelDays);
   if (sun) edits = sun.days;
+  const inHours = timeGiven ? null : hoursOnEdits(edits, input, travelDays);
+  if (inHours) edits = inHours.days;
   const held = fitTravelTimes(edits, outcome.travelTimes);
   edits = held.edits;
   const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days));
@@ -1240,6 +1247,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     daysLeft,
     notAdded,
     outsideTimes,
+    hoursChanges: inHours?.changes,
     sunsetMoves: sun?.moves,
     timesFitted: held.fits,
     askedForMoreDays: asksForMoreDays(input.message, input.days.length),
@@ -1274,6 +1282,9 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ...(corrected ? { corrected } : {}),
     ...(mealsWanted.length > 0 ? { mealRepeats: { found: mealsWanted.length, replaced: mealsDone.length } } : {}),
     ...(sun && sun.found > 0 ? { sunStops: { found: sun.found, onTime: sun.onTime, moved: sun.moved, left: sun.left } } : {}),
+    ...(inHours && inHours.checked > 0
+      ? { visitHours: { checked: inHours.checked, outside: inHours.outside, moved: inHours.moved, shortened: inHours.shortened, left: inHours.left } }
+      : {}),
     meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
   };
 }
