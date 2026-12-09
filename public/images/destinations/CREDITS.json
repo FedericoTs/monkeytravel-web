@@ -1,9 +1,44 @@
 [
   {
+    "slug": "amsterdam",
+    "photographer": "Hans",
+    "url": "https://www.pexels.com/photo/charming-amsterdam-canal-scene-with-bicycles-34757846/",
+    "pexels_id": 34757846,
+    "query": "Amsterdam canal houses bridge bicycles"
+  },
+  {
+    "slug": "bali",
+    "photographer": "Max Statnykh",
+    "url": "https://www.pexels.com/photo/drone-shot-of-buildings-near-a-beach-10472242/",
+    "pexels_id": 10472242,
+    "query": "Bali Indonesia skyline cityscape"
+  },
+  {
+    "slug": "bangkok",
+    "photographer": "Vuong",
+    "url": "https://www.pexels.com/photo/bangkok-skyline-with-ferris-wheel-at-dusk-39383263/",
+    "pexels_id": 39383263,
+    "query": "Bangkok Thailand skyline cityscape"
+  },
+  {
+    "slug": "barcelona",
+    "photographer": "AXP Photography",
+    "url": "https://www.pexels.com/photo/the-view-from-the-top-of-the-sagrada-familia-in-barcelona-27348447/",
+    "pexels_id": 27348447,
+    "query": "Barcelona Sagrada Familia city view"
+  },
+  {
     "slug": "benidorm",
     "photographer": "Emilio Sánchez  Hernández",
     "url": "https://www.pexels.com/photo/benidorm-skyline-with-intempo-building-33739349/",
     "pexels_id": 33739349
+  },
+  {
+    "slug": "berlin",
+    "photographer": "Jasper Kortmann",
+    "url": "https://www.pexels.com/photo/berlin-skyline-dotted-with-landmarks-19284574/",
+    "pexels_id": 19284574,
+    "query": "Berlin Germany skyline cityscape"
   },
   {
     "slug": "bordeaux",
@@ -18,6 +53,20 @@
     "pexels_id": 18815996
   },
   {
+    "slug": "cancun",
+    "photographer": "Israel Torres",
+    "url": "https://www.pexels.com/photo/hotels-on-foreland-on-sea-coast-in-cancun-in-mexico-20210506/",
+    "pexels_id": 20210506,
+    "query": "Cancun Mexico skyline cityscape"
+  },
+  {
+    "slug": "dubai",
+    "photographer": "AJ  Ahamad",
+    "url": "https://www.pexels.com/photo/vibrant-dubai-marina-skyline-at-night-30554306/",
+    "pexels_id": 30554306,
+    "query": "Dubai UAE skyline cityscape"
+  },
+  {
     "slug": "hong-kong",
     "photographer": "John Benedict Malong",
     "url": "https://www.pexels.com/photo/hong-kong-skyline-with-buildings-and-water-26970225/",
@@ -28,6 +77,13 @@
     "photographer": "Trace Hudson",
     "url": "https://www.pexels.com/photo/an-aerial-photography-of-city-buildings-at-night-near-the-road-7142456/",
     "pexels_id": 7142456
+  },
+  {
+    "slug": "istanbul",
+    "photographer": "Tuğçe Ayten",
+    "url": "https://www.pexels.com/photo/istanbul-landscape-with-bosphorus-at-sunset-31256089/",
+    "pexels_id": 31256089,
+    "query": "Istanbul Hagia Sophia Bosphorus skyline"
   },
   {
     "slug": "kyoto",
@@ -43,6 +99,20 @@
     "pexels_id": 7332783
   },
   {
+    "slug": "lisbon",
+    "photographer": "Guilherme Marques",
+    "url": "https://www.pexels.com/photo/cityscape-of-lisbon-26288655/",
+    "pexels_id": 26288655,
+    "query": "Lisbon Portugal skyline cityscape"
+  },
+  {
+    "slug": "london",
+    "photographer": "Chengxin Zhao",
+    "url": "https://www.pexels.com/photo/the-city-of-london-from-the-air-28288859/",
+    "pexels_id": 28288859,
+    "query": "London United Kingdom skyline cityscape"
+  },
+  {
     "slug": "madrid",
     "photographer": "Emilio Garcia",
     "url": "https://www.pexels.com/photo/cityscape-of-madrid-22922043/",
@@ -50,10 +120,24 @@
     "query": "Madrid Spain skyline cityscape"
   },
   {
+    "slug": "marrakech",
+    "photographer": "Valentin Vesa",
+    "url": "https://www.pexels.com/photo/sunset-at-koutoubia-mosque-in-marrakesh-36595610/",
+    "pexels_id": 36595610,
+    "query": "Marrakech Koutoubia mosque medina"
+  },
+  {
     "slug": "nairobi",
     "photographer": "Mukula Igavinchi",
     "url": "https://www.pexels.com/photo/clouds-over-city-15496531/",
     "pexels_id": 15496531
+  },
+  {
+    "slug": "new-york",
+    "photographer": "Ira D-k",
+    "url": "https://www.pexels.com/photo/stunning-night-view-of-new-york-city-skyline-38963892/",
+    "pexels_id": 38963892,
+    "query": "New York Manhattan skyline Empire State Building"
   },
   {
     "slug": "osaka",
@@ -63,6 +147,34 @@
     "query": "Osaka Japan skyline cityscape"
   },
   {
+    "slug": "paris",
+    "photographer": "Mario Caliaro",
+    "url": "https://www.pexels.com/photo/eiffel-tower-view-from-seine-riverbank-33118399/",
+    "pexels_id": 33118399,
+    "query": "Paris Eiffel Tower Seine river"
+  },
+  {
+    "slug": "prague",
+    "photographer": "Diego F. Parra",
+    "url": "https://www.pexels.com/photo/a-view-of-prague-16922421/",
+    "pexels_id": 16922421,
+    "query": "Prague Czech Republic skyline cityscape"
+  },
+  {
+    "slug": "rio-de-janeiro",
+    "photographer": "Danilo Marcelino",
+    "url": "https://www.pexels.com/photo/seaside-city-architecture-11051182/",
+    "pexels_id": 11051182,
+    "query": "Rio de Janeiro Brazil skyline cityscape"
+  },
+  {
+    "slug": "rome",
+    "photographer": "AXP Photography",
+    "url": "https://www.pexels.com/photo/scenic-view-of-ponte-sant-angelo-in-rome-33008929/",
+    "pexels_id": 33008929,
+    "query": "Rome Italy skyline cityscape"
+  },
+  {
     "slug": "santorini",
     "photographer": "Evangelos Bountaniotis",
     "url": "https://www.pexels.com/photo/cascade-buildings-on-steep-slope-of-seashore-10613271/",
@@ -70,10 +182,38 @@
     "query": "Santorini Greece skyline cityscape"
   },
   {
+    "slug": "seoul",
+    "photographer": "studio sol",
+    "url": "https://www.pexels.com/photo/breathtaking-seoul-cityscape-at-twilight-40246636/",
+    "pexels_id": 40246636,
+    "query": "Seoul South Korea skyline cityscape"
+  },
+  {
+    "slug": "singapore",
+    "photographer": "Christian  Alemu",
+    "url": "https://www.pexels.com/photo/aerial-view-of-singapore-skyline-with-marina-bay-38283961/",
+    "pexels_id": 38283961,
+    "query": "Singapore Singapore skyline cityscape"
+  },
+  {
     "slug": "taipei",
     "photographer": "Ehsan Haque",
     "url": "https://www.pexels.com/photo/illuminated-skyline-of-taipei-taiwan-at-night-23106806/",
     "pexels_id": 23106806
+  },
+  {
+    "slug": "tokyo",
+    "photographer": "Pierre Blaché",
+    "url": "https://www.pexels.com/photo/view-of-the-city-from-above-6058051/",
+    "pexels_id": 6058051,
+    "query": "Tokyo Japan skyline cityscape"
+  },
+  {
+    "slug": "vienna",
+    "photographer": "Valentin Ivantsov",
+    "url": "https://www.pexels.com/photo/panoramic-view-of-vienna-cityscape-from-above-33432868/",
+    "pexels_id": 33432868,
+    "query": "Vienna St Stephen's Cathedral rooftops city"
   },
   {
     "slug": "xiamen",
