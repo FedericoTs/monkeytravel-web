@@ -7,10 +7,11 @@
  * never a sight past the afternoon, a booked stop or a dated event. A restaurant that isn't a real place near that
  * visit, or one the plan already holds, is left out, and the day stays as it was. A day that eats at a food market at
  * midday, or spends it on one long visit (a day trip, a theme park), has its lunch; the first and last days are left as
- * they are, and so is a day with a ride, unless its one ride gets in by one o'clock: a route's ride to the next city
- * gets in at lunchtime, so lunch follows it there (or the stop where it gets in, its station), looked for near the first
- * place visited on arriving. That afternoon is already planned: when making room would push one of its sights out of
- * it, the first place visited on arriving is cut instead.
+ * they are, and so is a day with a ride, unless its one ride gets in by one o'clock (a ride leaving once lunch would be
+ * over, an evening train or the way back from a day out, doesn't count): a route's ride to the next city gets in at
+ * lunchtime, so lunch follows it there (or the stop where it gets in, its station), looked for near the first place
+ * visited on arriving. That afternoon is already planned: when making room would push one of its sights out of it,
+ * the first place visited on arriving is cut instead.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -56,6 +57,8 @@ const NEAR_KM = 3;
 const RIDE_IN_BY = 13 * 60;
 /** A stop of the ride kind starting this soon after a ride ends is where it gets in (its station), not another ride. */
 const GETS_IN_WITHIN = 45;
+/** A ride leaving once the latest lunch would be over (an evening train, the way back from a day out) is none at midday. */
+const AFTER_LUNCH = LATEST + LUNCH_MINUTES;
 /** At most this many days in one question. */
 const MAX_DAYS = 10;
 const TIMEOUT_MS = 8000;
@@ -156,9 +159,9 @@ export interface LunchWanted {
 /**
  * The full days (not the plan's first or last) that don't eat at midday, each with the stop lunch follows: of those
  * that leave room for it, the one it comes nearest one o'clock after. A day with a ride counts only when its one ride
- * gets in by one o'clock (the stop where it gets in, its station, is part of it), and then only what comes after
- * arriving: the visits there, and the ride itself or that stop, after which lunch is looked for near the first place
- * visited on arriving.
+ * gets in by one o'clock (the stop where it gets in, its station, is part of it; a ride leaving from half past three
+ * doesn't count), and then only what comes after arriving: the visits there, and the ride itself or that stop, after
+ * which lunch is looked for near the first place visited on arriving.
  */
 /** Which of the plan's first and last days count as full days: those the traveller gave no time of arriving or leaving for. */
 export interface FullEnds {
@@ -196,7 +199,8 @@ export function daysWithoutLunch(days: Day[], destination: string, ends: FullEnd
         return !stop.transport_mode && ends !== null && starts !== null && starts >= ends && starts <= ends + GETS_IN_WITHIN;
       };
       const stations = rides.filter((stop, k) => k > 0 && getsIn(rides[k - 1], stop));
-      const moves = rides.filter((stop) => !stations.includes(stop));
+      // A ride leaving after lunch would be over doesn't move the midday: lunch is had where the day is then.
+      const moves = rides.filter((stop) => !stations.includes(stop) && (minutesOf(stop.start_time) ?? 0) < AFTER_LUNCH);
       const ride = moves.length === 1 ? moves[0] : undefined;
       const arrives = ride ? endsAt(ride) : null;
       if (moves.length > 0 && (arrives === null || arrives > RIDE_IN_BY)) return [];

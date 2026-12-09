@@ -166,8 +166,12 @@ describe("the full days without lunch", () => {
       stop("19:00", "Hartwood", "restaurant", 90, at(20.1534, -87.4651)),
     ]);
     expect(daysWithoutLunch(late, "Cancun")).toEqual([]);
-    const back = withArrival([...arrivalDay(), { ...stop("17:00", "Bus back to Cancun", "transport", 120), coordinates: undefined }]);
-    expect(daysWithoutLunch(back, "Cancun")).toEqual([]);
+    // Away again before lunch would be over: which place lunch is in isn't settled.
+    const onwards = withArrival([...arrivalDay(), { ...stop("15:15", "Colectivo to Coba", "transport", 60), coordinates: undefined }]);
+    expect(daysWithoutLunch(onwards, "Cancun")).toEqual([]);
+    // A ride with no time given could be at midday.
+    const untimed = withArrival([...arrivalDay(), { ...stop("", "Bus back to Cancun", "transport", 120), coordinates: undefined }]);
+    expect(daysWithoutLunch(untimed, "Cancun")).toEqual([]);
     expect(daysWithoutLunch(withArrival([arrivalDay()[0], arrivalDay()[3]]), "Cancun")).toEqual([]);
     const fed = withArrival([...arrivalDay(), stop("12:45", "El Camello Jr.", "restaurant", 60, at(20.2085, -87.4652))]);
     expect(daysWithoutLunch(fed, "Cancun")).toEqual([]);
@@ -197,11 +201,9 @@ describe("the full days without lunch", () => {
       "15:45 Gran Cenote",
       "19:30 Hartwood",
     ]);
-    // A stop of the ride kind long after it, or a ride of its own way of travelling, is another ride: the day goes
-    // somewhere again, and is left alone.
-    const later = withArrival([...arrivalDay(), { ...stop("17:00", "Tulum ADO bus station", "transport", 30), coordinates: undefined }]);
-    expect(daysWithoutLunch(later, "Cancun")).toEqual([]);
-    // An hour after the ride is too long for its station; three quarters of an hour isn't.
+    // A stop of the ride kind an hour after it, or a ride of its own way of travelling, is another ride: the day goes
+    // somewhere again, and is left alone. An hour after the ride is too long for its station; three quarters of an
+    // hour isn't.
     const hourLater = withArrival([
       { ...stop("08:30", "Bus to Tulum", "transport", 210), coordinates: undefined },
       { ...stop("13:00", "Tulum ADO bus station", "transport", 30), coordinates: undefined },
@@ -218,6 +220,35 @@ describe("the full days without lunch", () => {
       ...rest,
     ]);
     expect(daysWithoutLunch(connecting, "Cancun")).toEqual([]);
+  });
+
+  // Read in real plans: a train gets in before one, the afternoon's sights follow, and the station it got in at comes
+  // again at half past five as a stop of its own; that counted as a second ride, and the day had no lunch.
+  it("leave out a ride that leaves once lunch would be over: the station again in the evening, the way back from a day out", () => {
+    const wanted = [{ after: "Bus to Tulum", near: "Tulum Ruins", at: TULUM_RUINS, date: "2027-03-11", city: "Cancun", time: "12:30" }];
+    const station = withArrival([...arrivalDay(), { ...stop("17:30", "Tulum ADO bus station", "transport", 30), coordinates: undefined }]);
+    expect(daysWithoutLunch(station, "Cancun")).toEqual(wanted);
+    const out = withLunches(station, wanted, { lunches: [aluxes] });
+    expect(outcome(out)).toEqual({ added: 1, left: {} });
+    expect(names(out.days[1])).toEqual([
+      "08:30 Bus to Tulum",
+      "12:30 Taqueria Los Aluxes",
+      "13:35 Tulum Ruins",
+      "15:55 Gran Cenote",
+      "17:45 Tulum ADO bus station",
+      "19:00 Hartwood",
+    ]);
+    const back = withArrival([...arrivalDay(), { ...stop("17:00", "Bus back to Cancun", "transport", 120), coordinates: undefined }]);
+    expect(daysWithoutLunch(back, "Cancun")).toEqual(wanted);
+    // From half past three on, when the latest lunch would be over; a quarter of an hour sooner is another ride.
+    back[1].activities[4] = { ...back[1].activities[4], start_time: "15:30" };
+    expect(daysWithoutLunch(back, "Cancun")).toEqual(wanted);
+    // A day with no ride till the evening has its lunch as any day.
+    const ferry = plan();
+    middle(ferry).push({ ...stop("19:30", "Ferry to Isla Mujeres", "transport", 30), coordinates: undefined, transport_mode: "ferry" });
+    expect(daysWithoutLunch(ferry, "Cancun")).toEqual([
+      { after: "MUSA Underwater Museum", at: MUSA, date: "2027-03-11", city: "Cancun", time: "12:30" },
+    ]);
   });
 
   // Read in real plans: "Flight to Perugia" gets in at 13:00, the gallery follows at 14:15 and the square at 16:15; a
@@ -295,11 +326,12 @@ describe("the full days without lunch", () => {
     ends[0].activities = middle(plan());
     ends[2].activities = middle(plan());
     expect(daysWithoutLunch(ends, "Cancun").map((w) => w.date)).toEqual(["2027-03-11"]);
+    // A ride by mid-afternoon (one leaving once lunch would be over doesn't count).
     const ride = plan();
-    middle(ride).push(stop("16:30", "Ferry to Cancun", "transport", 30));
+    middle(ride)[2] = stop("14:30", "Ferry to Isla Mujeres", "transport", 30);
     expect(daysWithoutLunch(ride, "Cancun")).toEqual([]);
     const card = plan();
-    middle(card).push({ ...stop("16:30", "To Tulum", "attraction", 30), transport_mode: "bus" } as Stop);
+    middle(card)[2] = { ...stop("14:30", "To Tulum", "attraction", 30), transport_mode: "bus" } as Stop;
     expect(daysWithoutLunch(card, "Cancun")).toEqual([]);
     // A pin far from its day becomes the placeholder of no location (lib/trip/coordinate-fallback.ts).
     const noPin = plan();
