@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atTheSunset, isForTheSunset, sunStopsLog } from "./sun-stops";
+import { atTheSunset, isForTheSunset, sunStopsLog, withoutTheSunset } from "./sun-stops";
 import { sunTimes } from "@/lib/sky/sun";
 
 type Stop = {
@@ -306,5 +306,29 @@ describe("what makes a stop one for the sunset", () => {
     ["a stop that says nothing of it", { name: "Pantheon", type: "landmark", description: "Rome's best-kept ancient temple." }],
   ])("not %s", (_label, s) => {
     expect(isForTheSunset(s)).toBe(false);
+  });
+});
+
+describe("a description for a stop that no longer holds the sunset", () => {
+  it.each([
+    [
+      "the sentence that makes the sunset its point, keeping the rest",
+      "The amphitheatre of ancient Rome. Watch the sunset over the Colosseum. Book ahead.",
+      "The amphitheatre of ancient Rome. Book ahead.",
+    ],
+    ["all of it when that is all it says", "Watch the sunset over the Colosseum.", ""],
+    ["a sentence with a place's name that has a full stop in it, whole", "The dome of St. Peter's at sunset. Climb early.", "Climb early."],
+    ["it in Italian", "L'anfiteatro più grande di Roma. Ammira il tramonto sul Colosseo.", "L'anfiteatro più grande di Roma."],
+    ["it in Spanish", "El anfiteatro de Roma. Contempla el atardecer desde sus arcos.", "El anfiteatro de Roma."],
+    ["it in Portuguese", "O anfiteatro de Roma. Um passeio para assistir ao pôr do sol.", "O anfiteatro de Roma."],
+  ])("loses %s", (_label, description, left) => {
+    expect(withoutTheSunset(description)).toBe(left);
+  });
+
+  it.each([
+    ["one that says nothing of it, line breaks and all", "Rome's best-kept ancient temple.\nFree to enter."],
+    ["one that says the place is known for it", "Famous for its sunsets over the river."],
+  ])("keeps %s as it was written", (_label, description) => {
+    expect(withoutTheSunset(description)).toBe(description);
   });
 });

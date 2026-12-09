@@ -103,6 +103,16 @@ describe("assistTrip on a visit outside its place's hours", () => {
     expect(out.visitHours).toEqual({ checked: 2, outside: 1, moved: 1, shortened: 0, left: [] });
   });
 
+  it("takes the sunset out of what the moved visit says, and keeps the rest of it", async () => {
+    generateContent.mockResolvedValue(
+      answer("Added the Colosseum for sunset on Day 2.", "The amphitheatre of ancient Rome. Watch the sunset over the Colosseum."),
+    );
+    const out = await assistTrip(input);
+    const colosseum = out.edits.find((e) => e.day_number === 2)!.activities.find((a) => a.name === "Colosseum")!;
+    expect(`${colosseum.start_time} ${colosseum.description}`).toBe("12:00 The amphitheatre of ancient Rome.");
+    expect(out.reply).toContain(`before the sun sets about ${sunset}`);
+  });
+
   it("puts a visit the reply timed to the sunset inside the hours when the place shuts first", async () => {
     // The sun sets inside the visit, so the sunset step keeps it; the Colosseum's last entry is long past by then.
     generateContent.mockResolvedValue(
