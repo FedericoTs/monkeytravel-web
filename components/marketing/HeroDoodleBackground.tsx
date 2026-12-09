@@ -24,6 +24,10 @@ import styles from "./HeroDoodleBackground.module.css";
  */
 
 const HERO = "/images/brand/hero";
+// Where the stylesheet shows the mascot (it hides it below 1024 px).
+const MASCOT_SCREENS = "(min-width: 1024px)";
+// A transparent pixel: what screens without the mascot get, so they fetch nothing.
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 export default function HeroDoodleBackground({
   layout = "split",
@@ -100,23 +104,33 @@ export default function HeroDoodleBackground({
       <img src={`${HERO}/sparkle-2.webp`} width={31} height={33} alt="" className={`${styles.sprite} ${styles.sp2}`} draggable={false} loading="lazy" />
       <img src={`${HERO}/sparkle-3.webp`} width={25} height={26} alt="" className={`${styles.sprite} ${styles.sp3}`} draggable={false} loading="lazy" />
 
-      {/* mascot: desktop only (hidden <768px via CSS), AVIF with WebP fallback */}
-      <picture>
-        <source
-          type="image/avif"
-          srcSet={`${HERO}/mascot-480.avif 480w, ${HERO}/mascot-645.avif 645w`}
-          sizes="300px"
-        />
-        <img
-          src={`${HERO}/mascot-480.webp`} width={480} height={997}
-          srcSet={`${HERO}/mascot-480.webp 480w, ${HERO}/mascot-645.webp 645w`}
-          sizes="300px"
-          alt=""
-          className={styles.mascot}
-          draggable={false}
-          decoding="async"
-        />
-      </picture>
+      {/* mascot: shown from 1024 px up (hidden below via CSS), AVIF with WebP
+          fallback. Its files are named only for those screens: an eager <img>
+          is downloaded even when hidden. Left out of the centred hero, where
+          it is always hidden. */}
+      {layout === "split" && (
+        <picture>
+          <source
+            media={MASCOT_SCREENS}
+            type="image/avif"
+            srcSet={`${HERO}/mascot-480.avif 480w, ${HERO}/mascot-645.avif 645w`}
+            sizes="300px"
+          />
+          <source
+            media={MASCOT_SCREENS}
+            type="image/webp"
+            srcSet={`${HERO}/mascot-480.webp 480w, ${HERO}/mascot-645.webp 645w`}
+            sizes="300px"
+          />
+          <img
+            src={BLANK} width={480} height={997}
+            alt=""
+            className={styles.mascot}
+            draggable={false}
+            decoding="async"
+          />
+        </picture>
+      )}
     </div>
   );
 }
