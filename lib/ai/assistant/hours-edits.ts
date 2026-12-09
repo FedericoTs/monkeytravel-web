@@ -6,10 +6,10 @@
  * This runs after the sunset step (sunset-edits.ts) and dates the days as it does: a day with no date, or one they
  * travel on, stays as it came. A stop for the sunset that keeps its place's hours keeps its slot, where that step put
  * or found it. Each change says what it did and, for a stop meant for the sunset at a place that shuts before the sun
- * sets, when it sets. Pure.
+ * sets, when it sets: inside its place's hours that stop can't hold the sunset, so it no longer says it does. Pure.
  */
 import { daylightFor } from "@/lib/ai/daylight";
-import { isForTheSunset } from "@/lib/ai/sun-stops";
+import { isForTheSunset, withoutTheSunset } from "@/lib/ai/sun-stops";
 import { insideHours, keepInsideHours, knownHoursFor, type HoursFor, type InsideHours } from "@/lib/ai/visit-hours";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
@@ -134,7 +134,17 @@ export function hoursOnEdits<E extends Pick<DayEdit, "day_number" | "activities"
       if (kept[i] === held[i]) return e;
       // A stop held for the sunset comes back as it came, with no hold of its own.
       const asCame = new Map(held[i].activities.map((s, k): [Stop, Stop] => [s, e.activities[k]]));
-      return { ...e, activities: kept[i].activities.map((s) => asCame.get(s) ?? s) };
+      // A stop meant for the sunset at a place that shuts before the sun sets, now inside its hours, misses the sunset.
+      const missesIt = new Set(
+        changes.filter((c) => c.day === e.day_number && c.sunset && c.done !== "left").map((c) => c.name),
+      );
+      return {
+        ...e,
+        activities: kept[i].activities.map((s) => {
+          const stop = asCame.get(s) ?? s;
+          return missesIt.has(stop.name) ? { ...stop, description: withoutTheSunset(stop.description) } : stop;
+        }),
+      };
     }),
     changes,
   };

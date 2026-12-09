@@ -75,6 +75,21 @@ export function isForTheSunset(stop: { name?: string; type?: string; description
   return NAMED_FOR_IT.test(stop.name ?? "") || DESCRIBED_FOR_IT.test(stop.description ?? "");
 }
 
+/** Where a sentence ends: not at the full stop of "St." or "Mt.", which a place's name goes on after. */
+const SENTENCE_END = /(?<!\b(?:St|Mt|Ste|Sta|Sto|Dr|Av|Ave)\.)(?<=[.!?])\s+/;
+
+/**
+ * A description without its sentences that make watching the sunset the point, for a stop now at an hour the sun
+ * doesn't set in. The rest of what it says about the place stays as it was written.
+ */
+export function withoutTheSunset(description: string): string {
+  if (!DESCRIBED_FOR_IT.test(description)) return description;
+  return description
+    .split(SENTENCE_END)
+    .filter((sentence) => !DESCRIBED_FOR_IT.test(sentence))
+    .join(" ");
+}
+
 /** A stop this step may move: for the sunset, out in the open (or the sunset tour), and not a fixed plan. */
 const movable = (stop: Stop) =>
   isForTheSunset(stop) &&

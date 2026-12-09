@@ -106,6 +106,79 @@ describe("a changed day's visits kept inside their places' hours", () => {
     expect(out.changes).toMatchObject([{ name: "Colosseum", done: "swapped", last: "15:30", sunset: sunsetOn("2026-12-16", COLOSSEUM) }]);
   });
 
+  it("takes the sunset out of what that stop says, once inside the hours, and keeps the rest", () => {
+    const edit = day(2, [
+      stop("Trevi Fountain", "landmark", "12:00", 45, TREVI, "The city's grandest fountain."),
+      stop("Colosseum", "landmark", "16:00", 60, COLOSSEUM, "The amphitheatre of ancient Rome. Watch the sunset over the Colosseum."),
+    ]);
+    const out = hoursOnEdits([edit], plan);
+    expect(out.days[0].activities.map((a) => `${a.start_time} ${a.name}: ${a.description}`)).toEqual([
+      "12:00 Colosseum: The amphitheatre of ancient Rome.",
+      "16:00 Trevi Fountain: The city's grandest fountain.",
+    ]);
+  });
+
+  it("takes it out of one cut to end at closing too: the sun sets after the place shuts", () => {
+    const edit = day(2, [stop("Colosseum", "landmark", "15:00", 120, COLOSSEUM, "Watch the sunset over the Colosseum.")]);
+    const out = hoursOnEdits([edit], plan);
+    expect(out.days[0].activities.map((a) => `${a.start_time} ${a.name} ${a.duration_minutes}: ${a.description}`)).toEqual(["15:00 Colosseum 90: "]);
+  });
+
+  it("leaves what a stop says when its day can't fit it inside the hours: it is still there at the sunset", () => {
+    const hoursFor = (name: string | undefined) =>
+      name === "Colosseum"
+        ? { open: 8 * 60 + 30, close: 16 * 60 + 30, lastEntry: 15 * 60 + 30 }
+        : name === "Museum"
+          ? { open: 9 * 60, close: 13 * 60 }
+          : null;
+    const edit = day(2, [
+      stop("Museum", "museum", "08:00", 60, PANTHEON),
+      stop("Colosseum", "landmark", "16:00", 60, COLOSSEUM, "Watch the sunset over the Colosseum."),
+    ]);
+    const out = hoursOnEdits([edit], plan, [], hoursFor);
+    expect(out.changes).toMatchObject([{ name: "Museum", done: "opens" }, { name: "Colosseum", done: "left" }]);
+    expect(out.days[0].activities.map((a) => `${a.start_time} ${a.name}: ${a.description}`)).toEqual([
+      "09:00 Museum: ",
+      "16:00 Colosseum: Watch the sunset over the Colosseum.",
+    ]);
+  });
+
+  it("leaves what a stop says when its place is open at sunset: cut to end at closing, it still holds the sunset", () => {
+    const hoursFor = (name: string | undefined) => (name === "Tower" ? { open: 9 * 60, close: 19 * 60 + 30 } : null);
+    const edit = day(2, [stop("Tower", "landmark", "16:00", 240, COLOSSEUM, "Watch the sunset from the top.")]);
+    const out = hoursOnEdits([edit], plan, [], hoursFor);
+    expect(out.changes).toMatchObject([{ name: "Tower", done: "shortened" }]);
+    expect(out.days[0].activities.map((a) => `${a.start_time} ${a.name} ${a.duration_minutes}: ${a.description}`)).toEqual([
+      "16:00 Tower 210: Watch the sunset from the top.",
+    ]);
+  });
+
+  it("takes the sunset only out of the stop on the day it was moved", () => {
+    const hoursFor = (name: string | undefined) =>
+      name === "Colosseum"
+        ? { open: 8 * 60 + 30, close: 16 * 60 + 30, lastEntry: 15 * 60 + 30 }
+        : name === "Museum"
+          ? { open: 9 * 60, close: 13 * 60 }
+          : null;
+    const one = day(1, [
+      stop("Museum", "museum", "08:00", 60, PANTHEON),
+      stop("Colosseum", "landmark", "14:30", 60, COLOSSEUM, "Watch the sunset over the Colosseum."),
+    ]);
+    const two = day(2, [
+      stop("Trevi Fountain", "landmark", "12:00", 45, TREVI),
+      stop("Colosseum", "landmark", "16:00", 60, COLOSSEUM, "Watch the sunset over the Colosseum."),
+    ]);
+    const out = hoursOnEdits([one, two], plan, [], hoursFor);
+    expect(out.changes).toMatchObject([
+      { day: 1, name: "Museum", done: "opens" },
+      { day: 2, name: "Colosseum", done: "swapped" },
+    ]);
+    expect(out.days.map((d) => d.activities.find((a) => a.name === "Colosseum")!.description)).toEqual([
+      "Watch the sunset over the Colosseum.",
+      "",
+    ]);
+  });
+
   it("gives no sunset for a visit that isn't meant for it", () => {
     const edit = colosseumAtDusk();
     edit.activities[2] = stop("Colosseum", "landmark", "17:30", 90, COLOSSEUM, "The arena of ancient Rome.");
