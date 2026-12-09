@@ -90,6 +90,7 @@ const COVERAGE: Record<string, string[]> = {
     "lib/destinations/data.ts",
     "app/[locale]/destinations",
     "messages/en/destinations.json",
+    "public/images/destinations",
   ],
   LASTMOD_LEGAL: ["app/[locale]/privacy", "app/[locale]/terms"],
   LASTMOD_HOSTS: ["app/[locale]/for-hosts", "components/hosts", "messages/en/hosts.json"],
