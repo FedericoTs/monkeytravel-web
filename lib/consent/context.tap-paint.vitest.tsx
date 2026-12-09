@@ -29,11 +29,13 @@ type Choice = "acceptAll" | "acceptEssentialOnly";
 
 const heard: ConsentState[] = [];
 const listen = (e: Event) => heard.push((e as CustomEvent<ConsentState>).detail);
-let banner = "";
+// Every banner state the card rendered with; the last is what shows.
+const banners: string[] = [];
+const banner = () => banners[banners.length - 1];
 
 function Card({ choice }: { choice: Choice }) {
   const consent = useConsent();
-  banner = consent.bannerStatus;
+  banners.push(consent.bannerStatus);
   return <button onClick={() => consent[choice]("card")}>tap</button>;
 }
 
@@ -47,7 +49,7 @@ async function tap(choice: Choice, userId: string | null = null) {
   await act(async () => {
     for (let i = 0; i < 10; i++) await Promise.resolve();
   });
-  expect(banner).toBe("visible");
+  expect(banner()).toBe("visible");
   act(() => view.getByText("tap").click());
 }
 
@@ -61,6 +63,7 @@ const paint = () =>
 beforeEach(() => {
   localStorage.clear();
   heard.length = 0;
+  banners.length = 0;
   vi.mocked(sendConsentEvent).mockClear();
   vi.mocked(syncConsentToSupabase).mockClear();
   window.addEventListener(CONSENT_CHANGE_EVENT, listen);
@@ -79,7 +82,7 @@ describe("a consent tap paints first", () => {
     ["acceptEssentialOnly", DEFAULT_CONSENT_STATE, "essential_only"],
   ] as const)("%s: the card goes and the choice is kept in the tap; the rest after the frame", async (choice, state, kind) => {
     await tap(choice);
-    expect(banner).toBe("hidden");
+    expect(banner()).toBe("hidden");
     expect(loadLocalConsent()?.consent).toEqual(state);
     expect(heard).toEqual([]);
     expect(sendConsentEvent).not.toHaveBeenCalled();
