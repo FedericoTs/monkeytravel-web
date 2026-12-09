@@ -1,9 +1,21 @@
 [
   {
+    "file": "2026-travel-calendar.jpg",
+    "photographer": "RDNE Stock project",
+    "url": "https://www.pexels.com/photo/person-writing-on-paper-calendar-6170652/",
+    "pexels_id": 6170652
+  },
+  {
     "file": "2027-travel-calendar.jpg",
     "photographer": "Atlantic Ambience",
     "url": "https://www.pexels.com/photo/hand-with-loop-looking-at-map-with-pins-12932264/",
     "pexels_id": 12932264
+  },
+  {
+    "file": "3-day-paris-itinerary.jpg",
+    "photographer": "Hans D.",
+    "url": "https://www.pexels.com/photo/city-buildings-near-the-river-10930112/",
+    "pexels_id": 10930112
   },
   {
     "file": "5-day-italy-itinerary.jpg",
@@ -12,10 +24,44 @@
     "pexels_id": 32472809
   },
   {
+    "file": "ai-travel-planning-2026.jpg",
+    "photographer": "Jessica Lewis 🦋 thepaintedsquare",
+    "url": "https://www.pexels.com/photo/notebook-and-smartphone-on-a-table-10024579/",
+    "pexels_id": 10024579
+  },
+  {
     "file": "ai-trip-planner-vs-travel-agent.jpg",
     "photographer": "cottonbro studio",
     "url": "https://www.pexels.com/photo/person-using-macbook-pro-on-white-table-5077049/",
     "pexels_id": 5077049
+  },
+  {
+    "file": "ai-vs-travel-agent.jpg",
+    "own": "Two Pexels photos side by side, joined by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Gustavo Fring",
+        "url": "https://www.pexels.com/photo/smiling-female-passenger-with-suitcase-messaging-on-mobile-phone-in-street-3885587/",
+        "pexels_id": 3885587
+      },
+      {
+        "photographer": "Shantae Shaffer",
+        "url": "https://www.pexels.com/photo/cozy-home-office-with-globe-and-laptop-29517644/",
+        "pexels_id": 29517644
+      }
+    ]
+  },
+  {
+    "file": "bachelorette-trip-planning.jpg",
+    "photographer": "Denys Gromov",
+    "url": "https://www.pexels.com/photo/friends-clinking-their-glasses-at-the-table-6427715/",
+    "pexels_id": 6427715
+  },
+  {
+    "file": "bali-7-day-itinerary.jpg",
+    "photographer": "Tom Fisk",
+    "url": "https://www.pexels.com/photo/stunning-aerial-view-of-bali-rice-terraces-36828569/",
+    "pexels_id": 36828569
   },
   {
     "file": "bali-vs-thailand.jpg",
@@ -48,6 +94,30 @@
     "pexels_id": 29866028
   },
   {
+    "file": "best-digital-nomad-destinations-2026.jpg",
+    "photographer": "Atlantic Ambience",
+    "url": "https://www.pexels.com/photo/woman-working-on-laptop-sitting-on-balcony-14681562/",
+    "pexels_id": 14681562
+  },
+  {
+    "file": "best-fall-foliage-destinations.jpg",
+    "photographer": "Phil Evenden",
+    "url": "https://www.pexels.com/photo/wooden-covered-bridge-in-conway-on-swift-river-18667461/",
+    "pexels_id": 18667461
+  },
+  {
+    "file": "best-food-destinations-2026.jpg",
+    "photographer": "Anthony Rahayel",
+    "url": "https://www.pexels.com/photo/delicious-mediterranean-feast-spread-on-table-32592712/",
+    "pexels_id": 32592712
+  },
+  {
+    "file": "best-group-trip-destinations-2026.jpg",
+    "photographer": "cottonbro studio",
+    "url": "https://www.pexels.com/photo/men-looking-at-a-map-using-magnifying-glass-5302817/",
+    "pexels_id": 5302817
+  },
+  {
     "file": "best-group-trip-planner-apps-wide.jpg",
     "photographer": "Yan Krukau",
     "url": "https://www.pexels.com/photo/friends-looking-at-a-cellphone-8199189/",
@@ -76,6 +146,27 @@
     "photographer": "Elizabeth Olson",
     "url": "https://www.pexels.com/photo/total-lunar-eclipse-21298469/",
     "pexels_id": 21298469
+  },
+  {
+    "file": "best-summer-destinations-2026.jpg",
+    "own": "Three Pexels photos side by side, joined by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Jess Loiterton",
+        "url": "https://www.pexels.com/photo/person-walking-on-beach-sand-4784347/",
+        "pexels_id": 4784347
+      },
+      {
+        "photographer": "Waldemar Brandt",
+        "url": "https://www.pexels.com/photo/brown-wooden-house-near-lake-and-mountains-13447868/",
+        "pexels_id": 13447868
+      },
+      {
+        "photographer": "Efrem  Efre",
+        "url": "https://www.pexels.com/photo/waterfront-in-valletta-17583396/",
+        "pexels_id": 17583396
+      }
+    ]
   },
   {
     "file": "best-wellness-retreats-2026.jpg",
@@ -132,6 +223,12 @@
     "pexels_id": 21911392
   },
   {
+    "file": "cheapest-flights-2026-when-and-where-to-book.jpg",
+    "photographer": "Markus McMarquez",
+    "url": "https://www.pexels.com/photo/a-gray-airplane-flying-under-blue-sky-8032136/",
+    "pexels_id": 8032136
+  },
+  {
     "file": "cheapest-southeast-asia-backpackers-2026.jpg",
     "photographer": "Quang Nguyen Vinh",
     "url": "https://www.pexels.com/photo/woman-sitting-at-bazaar-in-vietnam-26729573/",
@@ -186,10 +283,22 @@
     "pexels_id": 12153268
   },
   {
+    "file": "first-trip-japan.jpg",
+    "photographer": "Gu Bra",
+    "url": "https://www.pexels.com/photo/entrance-to-park-7532498/",
+    "pexels_id": 7532498
+  },
+  {
     "file": "first-trip-to-japan-what-you-need-to-know.jpg",
     "photographer": "David Tran",
     "url": "https://www.pexels.com/photo/cherry-blossoms-at-senso-ji-temple-with-tokyo-skytree-34644895/",
     "pexels_id": 34644895
+  },
+  {
+    "file": "first-trip-to-vietnam-2026.jpg",
+    "photographer": "Hugo Heimendinger",
+    "url": "https://www.pexels.com/photo/boats-on-body-of-water-2984555/",
+    "pexels_id": 2984555
   },
   {
     "file": "golden-week.jpg",
@@ -216,10 +325,40 @@
     "pexels_id": 5225274
   },
   {
+    "file": "group-travel-mistakes.jpg",
+    "photographer": "Ketut Subiyanto",
+    "url": "https://www.pexels.com/photo/photo-of-women-with-sunglasses-looking-at-a-map-4880997/",
+    "pexels_id": 4880997
+  },
+  {
     "file": "group-trip-budget-how-to-split-costs.jpg",
     "photographer": "kaboompics",
     "url": "https://www.pexels.com/photo/person-getting-money-out-of-a-wallet-4968499/",
     "pexels_id": 4968499
+  },
+  {
+    "file": "group-trip-destinations-2026.jpg",
+    "photographer": "Thomas Boehi",
+    "url": "https://www.pexels.com/photo/men-and-women-sitting-on-concrete-bench-1685371/",
+    "pexels_id": 1685371
+  },
+  {
+    "file": "group-trip-itinerary-template.jpg",
+    "photographer": "Vlada Karpovich",
+    "url": "https://www.pexels.com/photo/a-person-holding-a-pen-7368308/",
+    "pexels_id": 7368308
+  },
+  {
+    "file": "group-trip-planning.jpg",
+    "photographer": "Ivan S",
+    "url": "https://www.pexels.com/photo/group-of-friends-looking-on-a-map-9630184/",
+    "pexels_id": 9630184
+  },
+  {
+    "file": "group-trip-split-costs.jpg",
+    "photographer": "SpotOn POS",
+    "url": "https://www.pexels.com/photo/contactless-payment-at-restaurant-bar-counter-37594390/",
+    "pexels_id": 37594390
   },
   {
     "file": "honeymoon-planning-guide.jpg",
@@ -264,10 +403,22 @@
     "pexels_id": 32642490
   },
   {
+    "file": "is-it-safe-to-travel-to-the-us-2026.jpg",
+    "photographer": "MINEIA  MARTINS",
+    "url": "https://www.pexels.com/photo/aerial-series-28310522/",
+    "pexels_id": 28310522
+  },
+  {
     "file": "istanbul-3-day-itinerary.jpg",
     "photographer": "Mathias Reding",
     "url": "https://www.pexels.com/photo/illuminated-city-with-mosques-at-waterfront-12625341/",
     "pexels_id": 12625341
+  },
+  {
+    "file": "italy-budget-travel.jpg",
+    "photographer": "Duc Tinh Ngo",
+    "url": "https://www.pexels.com/photo/colorful-buildings-on-manarola-coast-at-sunset-29941517/",
+    "pexels_id": 29941517
   },
   {
     "file": "itinerario-puglia-5-giorni.jpg",
@@ -336,6 +487,12 @@
     "pexels_id": 31090063
   },
   {
+    "file": "midnight-sun-best-destinations.jpg",
+    "photographer": "Raul Ling",
+    "url": "https://www.pexels.com/photo/golden-reflections-on-lofoten-eyed-coastal-village-29002548/",
+    "pexels_id": 29002548
+  },
+  {
     "file": "monsoon-season-where-to-go-and-avoid.jpg",
     "photographer": "\"Beyond India stories || ˢʰᵘᵇʰᵃᵐ ᵗʰᵃᵏᵘʳ",
     "url": "https://www.pexels.com/photo/rainy-day-in-nawagaon-dayali-s-lush-fields-33159443/",
@@ -354,10 +511,32 @@
     "pexels_id": 10970238
   },
   {
+    "file": "new-york-5-day-itinerary.jpg",
+    "photographer": "Andras Stefuca",
+    "url": "https://www.pexels.com/photo/skyscrapers-in-new-york-at-dusk-17568713/",
+    "pexels_id": 17568713
+  },
+  {
     "file": "paris-vs-barcelona.jpg",
     "photographer": "Rajeev  Singh",
     "url": "https://www.pexels.com/photo/la-sagrada-familia-in-sunlit-glory-28785385/",
     "pexels_id": 28785385
+  },
+  {
+    "file": "paris-vs-rome.jpg",
+    "own": "Two Pexels photos side by side, joined by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Stephen Leonardi",
+        "url": "https://www.pexels.com/photo/eiffel-tower-in-paris-under-a-clear-sky-29667766/",
+        "pexels_id": 29667766
+      },
+      {
+        "photographer": "Görkem Özdemir",
+        "url": "https://www.pexels.com/photo/the-colosseum-rome-italy-15562413/",
+        "pexels_id": 15562413
+      }
+    ]
   },
   {
     "file": "passport-power-index-2026.jpg",
@@ -370,6 +549,12 @@
     "photographer": "Vlada Karpovich",
     "url": "https://www.pexels.com/photo/a-woman-checking-a-world-map-7368311/",
     "pexels_id": 7368311
+  },
+  {
+    "file": "plan-trip-with-ai.jpg",
+    "photographer": "Ingo Joseph",
+    "url": "https://www.pexels.com/photo/person-using-google-maps-application-through-black-android-smartphone-35969/",
+    "pexels_id": 35969
   },
   {
     "file": "plan-weekend-getaway-with-ai.jpg",
@@ -394,6 +579,12 @@
     "photographer": "aidin gheshlaghi",
     "url": "https://www.pexels.com/photo/mountains-seen-from-highway-16605191/",
     "pexels_id": 16605191
+  },
+  {
+    "file": "seoul-5-day-itinerary.jpg",
+    "photographer": "Hyeok Jang",
+    "url": "https://www.pexels.com/photo/gyeongbokgung-palace-in-seoul-under-clear-sky-31664628/",
+    "pexels_id": 31664628
   },
   {
     "file": "solar-eclipse-2027-path-en.svg",
@@ -440,6 +631,12 @@
     "pexels_id": 12932190
   },
   {
+    "file": "solo-travel-ai.jpg",
+    "photographer": "Nguyen Khuong",
+    "url": "https://www.pexels.com/photo/adventurer-enjoying-a-sunset-mountain-view-30796779/",
+    "pexels_id": 30796779
+  },
+  {
     "file": "solo-travel-planning-with-ai.jpg",
     "photographer": "Diego Girón",
     "url": "https://www.pexels.com/photo/solo-backpacker-hiking-lush-trail-in-guatemala-35578271/",
@@ -458,6 +655,18 @@
     "pexels_id": 31343388
   },
   {
+    "file": "spring-summer-travel-guide.jpg",
+    "photographer": "Doğan Alpaslan  Demir",
+    "url": "https://www.pexels.com/photo/umbrellas-on-a-beach-18502317/",
+    "pexels_id": 18502317
+  },
+  {
+    "file": "sustainable-travel-guide-2026.jpg",
+    "photographer": "shubhankar saha",
+    "url": "https://www.pexels.com/photo/serene-misty-forest-with-mountain-backdrop-36836530/",
+    "pexels_id": 36836530
+  },
+  {
     "file": "tokyo-4-day-itinerary.jpg",
     "photographer": "Timo Volz",
     "url": "https://www.pexels.com/photo/crowds-of-pedestrians-at-tokyo-famous-shibuya-crossing-18413827/",
@@ -474,6 +683,18 @@
     "photographer": "Zişan  Özdemir",
     "url": "https://www.pexels.com/photo/beautiful-mosque-at-sunset-in-cityscape-28775220/",
     "pexels_id": 28775220
+  },
+  {
+    "file": "travel-packing-checklist.jpg",
+    "photographer": "Vlada Karpovich",
+    "url": "https://www.pexels.com/photo/white-suitcase-on-the-bed-7368198/",
+    "pexels_id": 7368198
+  },
+  {
+    "file": "travel-planning-stress.jpg",
+    "photographer": "Ron Lach",
+    "url": "https://www.pexels.com/photo/tired-woman-sleeping-on-desk-8086364/",
+    "pexels_id": 8086364
   },
   {
     "file": "trending-destinations-may-2026.jpg",
@@ -500,6 +721,12 @@
     "pexels_id": 4880993
   },
   {
+    "file": "trust-ai-itinerary.jpg",
+    "photographer": "Gustavo Fring",
+    "url": "https://www.pexels.com/photo/young-confident-woman-reading-documents-while-standing-near-airport-terminal-3885492/",
+    "pexels_id": 3885492
+  },
+  {
     "file": "us-tariffs-impact-travel-costs-2026.jpg",
     "photographer": "Atlantic Ambience",
     "url": "https://www.pexels.com/photo/airport-departures-board-12940608/",
@@ -524,6 +751,12 @@
     "pexels_id": 4922356
   },
   {
+    "file": "weekend-getaway-ai.jpg",
+    "photographer": "Andrea Piacquadio",
+    "url": "https://www.pexels.com/photo/couple-with-suitcase-walking-along-city-street-3756158/",
+    "pexels_id": 3756158
+  },
+  {
     "file": "where-to-celebrate-holi.jpg",
     "photographer": "saikat ghosh",
     "url": "https://www.pexels.com/photo/crowd-of-people-having-fun-at-the-hindu-holi-festival-11511275/",
@@ -536,10 +769,34 @@
     "pexels_id": 2910085
   },
   {
+    "file": "where-to-go-in-april.jpg",
+    "photographer": "Sonny Vermeer",
+    "url": "https://www.pexels.com/photo/rows-of-pink-tulips-in-the-netherlands-during-spring-16528451/",
+    "pexels_id": 16528451
+  },
+  {
+    "file": "where-to-go-in-august.jpg",
+    "photographer": "Andrea barsali",
+    "url": "https://www.pexels.com/photo/aerial-photography-of-a-mountain-lake-under-the-cloudy-sky-11756134/",
+    "pexels_id": 11756134
+  },
+  {
     "file": "where-to-go-in-december.jpg",
     "photographer": "Anton Massalov",
     "url": "https://www.pexels.com/photo/enchanting-aerial-view-of-tallinn-s-christmas-market-29845109/",
     "pexels_id": 29845109
+  },
+  {
+    "file": "where-to-go-in-february.jpg",
+    "photographer": "Valerie Sutton",
+    "url": "https://www.pexels.com/photo/a-herd-of-wildebeests-on-a-grassy-field-7113489/",
+    "pexels_id": 7113489
+  },
+  {
+    "file": "where-to-go-in-january.jpg",
+    "photographer": "Alejandro Mallea",
+    "url": "https://www.pexels.com/photo/a-snow-capped-rocky-mountain-near-lake-4599300/",
+    "pexels_id": 4599300
   },
   {
     "file": "where-to-go-in-july.jpg",
@@ -558,6 +815,30 @@
     "photographer": "Evgeny Tchebotarev",
     "url": "https://www.pexels.com/photo/black-wooden-railing-2187320/",
     "pexels_id": 2187320
+  },
+  {
+    "file": "where-to-go-in-may.jpg",
+    "photographer": "Le sixième rêve",
+    "url": "https://www.pexels.com/photo/vibrant-lavender-fields-at-sunset-in-provence-33486886/",
+    "pexels_id": 33486886
+  },
+  {
+    "file": "where-to-go-in-november.jpg",
+    "photographer": "Alex Hussein",
+    "url": "https://www.pexels.com/photo/flying-lanterns-at-night-2797789/",
+    "pexels_id": 2797789
+  },
+  {
+    "file": "where-to-go-in-october.jpg",
+    "photographer": "Liz Yang",
+    "url": "https://www.pexels.com/photo/japanese-temple-gate-with-vibrant-fall-foliage-29811129/",
+    "pexels_id": 29811129
+  },
+  {
+    "file": "where-to-go-in-september.jpg",
+    "photographer": "Efrem  Efre",
+    "url": "https://www.pexels.com/photo/picturesque-view-of-naxos-island-coastline-30306029/",
+    "pexels_id": 30306029
   },
   {
     "file": "where-to-see-tulips.jpg",
