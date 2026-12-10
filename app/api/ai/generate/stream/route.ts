@@ -50,6 +50,7 @@ import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
+import { stepTimes } from "@/lib/ai/step-times";
 import { askedByName, keepMustDos } from "@/lib/ai/must-dos";
 import { keepNamesInOneScript } from "@/lib/ai/one-script-names";
 import { tripSpanDays } from "@/lib/dates/iso-date";
@@ -153,6 +154,8 @@ export async function POST(request: NextRequest) {
     let generatedDays = 0;
     // When the planner could show day 1 of a fresh plan.
     let firstDayMs: number | null = null;
+    // When each step after the writing was done (lib/ai/step-times.ts).
+    const steps = stepTimes(startTime);
     let cacheHit = false;
     let finalItinerary: GeneratedItinerary | null = null;
     // What the model call cost, from its token counts (set once it answers).
@@ -379,16 +382,19 @@ export async function POST(request: NextRequest) {
         };
         return;
       }
+      steps.done("model");
       // 5a. A must-do the plan holds nowhere gets one short question, and goes
       //     in where it fits (lib/ai/must-dos.ts).
       const mustDosIn = await keepMustDos(finalItinerary, params.destination, params.mustDos, userLanguage);
       finalItinerary = mustDosIn.itinerary;
       generationCost += mustDosIn.costUsd;
+      steps.done("must_dos");
       // 5a'. A name with two writing systems in one word ("Green波
       //      Restaurant") gets its usual name (lib/ai/one-script-names.ts).
       const namesIn = await keepNamesInOneScript(finalItinerary, params.destination, userLanguage);
       finalItinerary = namesIn.itinerary;
       generationCost += namesIn.costUsd;
+      steps.done("names");
       // 5a''. No stop at a place shut for the whole trip (lib/ai/long-closures.ts),
       //       a cached plan's or a must-do's included.
       const longClosed = withoutLongClosures(finalItinerary, params);
@@ -397,6 +403,7 @@ export async function POST(request: NextRequest) {
       //        trip's budget below: days written from facts carry each place's
       //        own local price (lib/ai/plan-currency.ts). 5c converts the rest.
       finalItinerary = await inPlanCurrency(finalItinerary);
+      steps.done("currency");
       // 5b. No stop on a day it's shut: the plan's sights are asked about,
       //     and its days ordered around their closing days. A cached plan has
       //     new dates, so it too (lib/ai/closing-days.ts). One shut on every
@@ -449,6 +456,7 @@ export async function POST(request: NextRequest) {
       );
       finalItinerary = openDays.itinerary;
       generationCost += openDays.costUsd;
+      steps.done("closing_days");
       //     The days can have moved: a first or last day, planned without lunch or dinner, now in
       //     the middle of the trip. Its lunch and dinner are asked for now, together; nothing is
       //     asked when none moved.
@@ -469,6 +477,7 @@ export async function POST(request: NextRequest) {
       const lunchesLeft = lunchesLeftTogether(lunches.left, movedLunches.left);
       finalItinerary = { ...finalItinerary, days: movedLunches.days };
       generationCost += lunchAnswer.costUsd + movedLunchAnswer.costUsd;
+      steps.done("lunches");
       // 5b'. Each visit to a place of known hours inside them: a garden that
       //      shuts at four isn't planned from half past two to half past four
       //      (lib/ai/visit-hours.ts); one its day can't fit moves to another day of the trip.
@@ -482,13 +491,16 @@ export async function POST(request: NextRequest) {
       const dinnersLeft = dinnersLeftTogether(dinners.left, movedDinners.left);
       finalItinerary = { ...finalItinerary, days: movedDinners.days };
       generationCost += dinnerAnswer.costUsd + movedDinnerAnswer.costUsd;
+      steps.done("dinners");
       // 5b'''. Then each repeated restaurant's replacement, in its place.
       const repeatAnswer = await repeatsAsked;
       const repeats = withReplacements(finalItinerary.days, mealsWanted, repeatAnswer.answer);
       finalItinerary = { ...finalItinerary, days: repeats.days };
       generationCost += repeatAnswer.costUsd;
+      steps.done("repeats");
       // 5b''''. And each repeated sight's replacement, in its place.
       const sightAnswer = await sightsAsked;
+      steps.done("sights");
       const sights = withSightReplacements(finalItinerary.days, sightsWanted, sightAnswer.answer);
       finalItinerary = { ...finalItinerary, days: sights.days };
       // 5b'''''. The plan's own last dinner of a day at the local hour (lib/ai/meal-hours.ts): 19:30 in Cádiz is 20:30.
@@ -500,6 +512,7 @@ export async function POST(request: NextRequest) {
       const gaps = withGapsFilled(finalItinerary.days, gapsWanted, gapAnswer.answer);
       finalItinerary = { ...finalItinerary, days: gaps.days };
       generationCost += gapAnswer.costUsd;
+      steps.done("gaps");
       // 5b''''''. A day trip far from the base gets its way there and back, once the day's meals are in their
       //          places (lib/ai/day-trips.ts).
       const dayTrips = withDayTripRides(finalItinerary.days, {
@@ -526,8 +539,10 @@ export async function POST(request: NextRequest) {
           console.error("[AI Generate Stream] image fetch error:", imgErr);
         }
       }
+      steps.done("photos");
       // 5c. Every price in one currency, a plan written in parts or cached included.
       finalItinerary = await inPlanCurrency(finalItinerary);
+      steps.done("currency_last");
       // 5d. Held to when they arrive and leave (lib/ai/travel-days.ts), after the model's own fit is measured.
       const travelDays = travelDaysFit(finalItinerary.days, params);
       const travelHeld = fitTravelDays(finalItinerary.days, params);
@@ -588,6 +603,8 @@ export async function POST(request: NextRequest) {
                 fresh: wantsFresh,
                 ...(profilePreferences.dietaryPreferences?.length ? { dietary: profilePreferences.dietaryPreferences } : {}),
                 ...(firstDayMs !== null ? { first_day_ms: firstDayMs } : {}),
+                // When each step after the writing was done: the step before a long gap is what the plan waited on.
+                steps_ms: steps.ms(),
                 ...(parts > 0 ? { parts, outline_ms: outlineMs } : {}),
                 ...(partRetries > 0 ? { part_retries: partRetries } : {}),
                 ...(factsWritten
