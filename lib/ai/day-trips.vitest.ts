@@ -32,6 +32,10 @@ const RAMA_II = at(13.4133, 99.9839);
 const NOODLES = at(13.41, 99.999);
 const away = (start: string, name: string, coordinates: { lat: number; lng: number }, type = "attraction", minutes = 60) =>
   stop(start, name, type, coordinates, minutes, "Samut Songkhram");
+// The day's own rides, as a reply writes them: out of town in the morning, back in the afternoon.
+const MINIVAN_THERE = { ...stop("07:30", "Minivan to Maeklong", "transport", at(13.7, 100.5), 90), transport_mode: "bus" };
+const MINIVAN_BACK = { ...away("14:00", "Minivan to Bangkok", NOODLES, "transport", 90), transport_mode: "bus" };
+const DINNER_IN_TOWN = stop("18:30", "Err Urban Local Thai", "restaurant", at(13.7445, 100.493), 90);
 
 // Five days in Bangkok; the third goes to the Maeklong railway market, about 68 km out, and back for dinner.
 const trip = (third: Stop[] = [away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("11:00", "King Rama II Memorial Park", RAMA_II, "park"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant"), stop("18:30", "Err Urban Local Thai", "restaurant", at(13.7445, 100.493), 90)]) => [
@@ -100,6 +104,44 @@ describe("a day trip far from the base", () => {
     days[1] = day(2, [away("09:30", "Wat Phai Lom", at(13.9902, 100.5636), "landmark"), away("12:30", "Pak Kret riverside", at(13.9131, 100.4985), "restaurant")]);
     expect(withDayTripRides(days, opts)).toMatchObject({ found: 1, added: 1 });
   });
+
+  // A reply that adds a day trip writes the ride there and leaves dinner back in town with no way back between.
+  it("with a ride there and none back, gets the ride back after its last stop out there", () => {
+    const there = trip([MINIVAN_THERE, away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant"), DINNER_IN_TOWN]);
+    const out = withDayTripRides(there, opts);
+    expect(names(out.days[2])).toEqual([
+      "07:30 Minivan to Maeklong",
+      "09:30 Maeklong Railway Market",
+      "12:30 Mae Klong Boat Noodle",
+      "13:45 Transfer to Bangkok",
+      "18:30 Err Urban Local Thai",
+    ]);
+    expect(out).toMatchObject({ found: 1, added: 1 });
+    // A day that ends out there too: the next is back in town.
+    const ends = trip([MINIVAN_THERE, away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant")]);
+    expect(names(withDayTripRides(ends, opts).days[2]).at(-1)).toBe("13:45 Transfer to Bangkok");
+    // A tour out there after their own ride doesn't bring them back either.
+    const tour = trip([MINIVAN_THERE, away("09:30", "Maeklong Railway Market Walking Tour", MAEKLONG, "tour", 120), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant"), DINNER_IN_TOWN]);
+    expect(names(withDayTripRides(tour, opts).days[2])).toContain("13:45 Transfer to Bangkok");
+  });
+
+  it("with a ride back and none there, gets the ride there before its first stop out there", () => {
+    const back = trip([away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant"), MINIVAN_BACK, DINNER_IN_TOWN]);
+    const out = withDayTripRides(back, opts);
+    expect(names(out.days[2])).toEqual([
+      "07:40 Transfer to Samut Songkhram",
+      "09:30 Maeklong Railway Market",
+      "12:30 Mae Klong Boat Noodle",
+      "14:00 Minivan to Bangkok",
+      "18:30 Err Urban Local Thai",
+    ]);
+    expect(out).toMatchObject({ found: 1, added: 1 });
+  });
+
+  it("changes and counts only the days it is given, by number, all of them telling the base", () => {
+    expect(withDayTripRides(trip(), { ...opts, only: [2, 4] })).toEqual({ days: trip(), found: 0, added: 0 });
+    expect(withDayTripRides(trip(), { ...opts, only: [3] })).toMatchObject({ found: 1, added: 1 });
+  });
 });
 
 describe("what is left as it is", () => {
@@ -138,9 +180,13 @@ describe("what is left as it is", () => {
     expect(withDayTripRides(days, opts).added).toBe(0);
   });
 
-  it("a day with a ride already, a tour from the city, and a place under 40 km out", () => {
-    const ridden = trip([{ ...stop("07:30", "Minivan to Maeklong", "transport", at(13.7, 100.5), 90), transport_mode: "bus" }, away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant")]);
-    expect(withDayTripRides(ridden, opts).added).toBe(0);
+  it("a day with its rides there and back, one with a ride between its stops out there, a tour from the city, and a place under 40 km out", () => {
+    const ridden = trip([MINIVAN_THERE, away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), away("12:30", "Mae Klong Boat Noodle", NOODLES, "restaurant"), MINIVAN_BACK]);
+    expect(withDayTripRides(ridden, opts)).toMatchObject({ found: 0, added: 0 });
+    expect(withDayTripRides(ridden, opts).days[2]).toEqual(ridden[2]);
+    const boat = { ...away("11:00", "Boat to Amphawa", at(13.42, 99.98), "transport", 30), transport_mode: "boat" };
+    const between = trip([away("09:30", "Maeklong Railway Market", MAEKLONG, "market"), boat, away("12:30", "Baan Amphawa", at(13.4253, 99.9561), "restaurant")]);
+    expect(withDayTripRides(between, opts)).toMatchObject({ found: 0, added: 0 });
     const tour = trip([away("08:00", "Maeklong Railway & Floating Market Tour", MAEKLONG, "tour", 360), away("14:30", "Mae Klong Boat Noodle", NOODLES, "restaurant")]);
     expect(withDayTripRides(tour, opts)).toMatchObject({ found: 1, added: 0 });
     // Ayutthaya's outskirts at about 30 km: an outing, not a trip out.

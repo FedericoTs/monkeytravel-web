@@ -241,6 +241,7 @@ export async function POST(request: NextRequest) {
               ...(result.longerDinners ? { longer_dinners: result.longerDinners } : {}),
               ...(result.sunStops ? sunStopsLog(result.sunStops) : {}),
               ...(result.visitHours ? visitHoursLog(result.visitHours) : {}),
+              ...(result.dayTrips ? { day_trips: result.dayTrips } : {}),
               ...(body.autoApply && (result.edits.length > 0 || result.tripLength !== undefined) ? { auto_applied: true } : {}),
             }
           : undefined,
