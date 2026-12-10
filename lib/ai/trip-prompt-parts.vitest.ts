@@ -32,4 +32,12 @@ describe("a part of a long trip", () => {
   it("builds its days with their lunch and dinner, and never uses another day's place or restaurant", () => {
     expect(prompt).toContain("with lunch and dinner where the day has them. Never use a place or a restaurant listed for another day.");
   });
+
+  // The plan_engine draw compares the two ways a long trip is written (lib/ai/plan-engine.ts): a part keeps the pace
+  // line it was drawn with, the whole day's hours with the meals in, until the draw is decided.
+  it("keeps the whole day's hours with the meals in while its way of writing is in the draw", () => {
+    expect(prompt).toContain(
+      "- Travel Pace: moderate — aim for ~3 sights and activities a day besides lunch and dinner, and keep each day's total time (sum of duration_minutes, meals included) under 8 hours\n"
+    );
+  });
 });

@@ -476,3 +476,27 @@ describe("a first day high up", () => {
     expect(buildUserPrompt(trip("Lisbon, Portugal"))).not.toContain("Altitude:");
   });
 });
+
+describe("the pace a plan is asked for", () => {
+  const spec = buildStaticChatHistory("system")[0].parts[0].text;
+  const lisbon = {
+    destination: "Lisbon, Portugal",
+    startDate: "2027-03-02",
+    endDate: "2027-03-05",
+    budgetTier: "balanced",
+    pace: "moderate",
+    vibes: [],
+    interests: [],
+  } as unknown as TripCreationParams;
+
+  it("gives the day's sights their own hours, lunch and dinner on top", () => {
+    expect(buildUserPrompt(lisbon)).toContain(
+      "- Travel Pace: moderate — aim for ~3 sights and activities a day besides lunch and dinner, and keep their own time (sum of their duration_minutes, lunch and dinner not counted) under 6 hours\n"
+    );
+  });
+
+  it("asks every plan for the pace as its request gives it, not for the whole day's time", () => {
+    expect(spec).toContain("3. Match the requested travel pace as the request quantifies it, on every full day");
+    expect(spec).not.toMatch(/total scheduled activity time/);
+  });
+});

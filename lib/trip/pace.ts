@@ -94,15 +94,26 @@ export function lightenDayRequest(dayNumber: number, activities: ReadonlyArray<T
   return `Day ${dayNumber} has ${(activities ?? []).filter(isDayStop).length} stops and about ${hours} hours planned, which feels packed. Make it more relaxed.`;
 }
 
+/** The hours the pace line gives each sight or activity it asks for, lunch and dinner on top: plans take about two. */
+const HOURS_A_SIGHT = 2;
+
 /**
- * Human sentence quantifying a pace for generation prompts, e.g. "aim for ~3
- * sights and activities a day besides lunch and dinner, and keep each day's
- * total time under 8 hours".
- * Accepts the raw (possibly legacy) pace string so prompt call sites don't
- * each re-normalize.
+ * Human sentence quantifying a pace for generation prompts, e.g. "aim for ~3 sights and activities a day besides
+ * lunch and dinner, and keep their own time (sum of their duration_minutes, lunch and dinner not counted) under 6
+ * hours": two hours for each sight it asks for, so they fit, and not read from the day summary's budget
+ * (maxActivityMinutes), which counts the meals. Told the whole day's hours with the meals in, a plan couldn't fit
+ * three sights of two hours and two meals in eight: it kept the meals, dropped a sight and left the afternoon empty.
+ * `mealsIn` still gives the whole day's hours with the meals in, as a long trip's parts are told while the
+ * plan_engine draw compares the two ways those are written (lib/ai/plan-engine.ts).
+ * Accepts the raw (possibly legacy) pace string so prompt call sites don't each re-normalize.
  */
-export function paceBudgetPromptClause(pace: string): string {
+export function paceBudgetPromptClause(pace: string, { mealsIn = false }: { mealsIn?: boolean } = {}): string {
   const budget = PACE_BUDGETS[normalizePace(pace)];
-  const hours = Math.round(budget.maxActivityMinutes / 60);
-  return `aim for ~${budget.targetActivities} sights and activities a day besides lunch and dinner, and keep each day's total time (sum of duration_minutes, meals included) under ${hours} hours`;
+  const sights = `aim for ~${budget.targetActivities} sights and activities a day besides lunch and dinner`;
+  if (mealsIn) {
+    const hours = Math.round(budget.maxActivityMinutes / 60);
+    return `${sights}, and keep each day's total time (sum of duration_minutes, meals included) under ${hours} hours`;
+  }
+  const hours = budget.targetActivities * HOURS_A_SIGHT;
+  return `${sights}, and keep their own time (sum of their duration_minutes, lunch and dinner not counted) under ${hours} hours`;
 }

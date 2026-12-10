@@ -250,7 +250,7 @@ Generate a complete day-by-day itinerary in JSON format with this exact structur
 Rules:
 1. Return ONLY valid JSON, no markdown or extra text
 2. All dates must be in YYYY-MM-DD format starting from the trip start date given in the request
-3. Match the requested travel pace: the request quantifies it as a target activities-per-day and a daily time budget — keep every day's total scheduled activity time (sum of duration_minutes) within that budget
+3. Match the requested travel pace as the request quantifies it, on every full day
 4. Use REAL place names that exist on Google Maps
 5. INCLUDE official_website for major attractions, museums, restaurants, and hotels (they almost always have websites!). Only use null for small local shops/street vendors
 6. Activities should flow logically through each day
@@ -539,6 +539,9 @@ ${options.anchorBrief}
     : "";
 
   const part = options?.part;
+  // A long trip's part keeps the pace line its way of writing was drawn with, the whole day's hours with the meals
+  // in, while the plan_engine draw compares the two ways (lib/ai/plan-engine.ts).
+  const paceLine = paceBudgetPromptClause(params.pace, { mealsIn: Boolean(part) });
   const partSection = part
     ? `## This Request: Days ${part.from}–${part.to} of ${duration}
 The trip is written in parts at the same time. Write ONLY days ${part.from} to ${part.to}: the "days" array holds exactly those days, numbered ${part.from} to ${part.to}, dated ${addIsoDays(params.startDate, part.from - 1)} to ${addIsoDays(params.startDate, part.to - 1)}.
@@ -608,7 +611,7 @@ ${params.mustDos.map((m) => `- ${m}`).join("\n")}
 - Dates: ${params.startDate} to ${params.endDate}
 ${days ? `- ${days}\n` : ""}${route ? `- ${route}\n` : ""}${planned ? `- ${planned}\n` : ""}- Duration: ${duration} days
 - Budget Tier: ${params.budgetTier}
-- Travel Pace: ${params.pace} — ${paceBudgetPromptClause(params.pace)}
+- Travel Pace: ${params.pace} — ${paceLine}
 ${travellers ? `- ${travellers}\n` : ""}${occasion ? `- ${occasion}\n` : ""}${travelDays ? `- ${travelDays}\n` : ""}${altitude ? `- ${altitude}\n` : ""}${daylight ? `- ${daylight}\n` : ""}${whatsOnLines}${stay ? `- ${stay}\n` : ""}${closed ? `- ${closed}\n` : ""}
 ${travelStyleSection}${vibeSection}${seasonalSection}## Traveler Preferences
 - Interests: ${params.interests.length > 0 ? params.interests.join(", ") : "general sightseeing"}

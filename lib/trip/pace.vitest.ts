@@ -121,12 +121,34 @@ describe("the time a day is busy", () => {
 });
 
 describe("paceBudgetPromptClause", () => {
-  it("quantifies each pace with its target count and hour budget", () => {
+  it("quantifies each pace with its target count and the hours of its sights, lunch and dinner on top", () => {
     for (const pace of ["relaxed", "moderate", "active"] as const) {
       const clause = paceBudgetPromptClause(pace);
       expect(clause).toContain(`~${PACE_BUDGETS[pace].targetActivities} sights and activities a day besides lunch and dinner`);
-      expect(clause).toContain(`${Math.round(PACE_BUDGETS[pace].maxActivityMinutes / 60)} hours`);
+      expect(clause).toContain("(sum of their duration_minutes, lunch and dinner not counted)");
+      expect(clause).not.toContain("meals included");
     }
+    expect(paceBudgetPromptClause("relaxed")).toMatch(/ under 4 hours$/);
+    expect(paceBudgetPromptClause("moderate")).toMatch(/ under 6 hours$/);
+    expect(paceBudgetPromptClause("active")).toMatch(/ under 8 hours$/);
+  });
+
+  // Told eight hours with the meals in, a moderate plan couldn't fit its three sights of two hours and two meals: it
+  // kept the meals, dropped a sight and left the afternoon empty.
+  it("leaves the sights it asks for their time: two hours each, and lunch and dinner on top when they count", () => {
+    for (const pace of ["relaxed", "moderate", "active"] as const) {
+      const clause = paceBudgetPromptClause(pace);
+      const hours = Number(/ under (\d+) hours/.exec(clause)?.[1]);
+      const meals = clause.includes("meals included") ? 2.5 : 0;
+      expect(PACE_BUDGETS[pace].targetActivities * 2 + meals).toBeLessThanOrEqual(hours);
+    }
+  });
+
+  it("can still give the whole day's hours with the meals in, as a long trip's parts are told", () => {
+    expect(paceBudgetPromptClause("moderate", { mealsIn: true })).toBe(
+      "aim for ~3 sights and activities a day besides lunch and dinner, and keep each day's total time (sum of duration_minutes, meals included) under 8 hours"
+    );
+    expect(paceBudgetPromptClause("relaxed", { mealsIn: true })).toMatch(/meals included\) under 6 hours$/);
   });
 
   it("normalizes unknown input instead of throwing", () => {
