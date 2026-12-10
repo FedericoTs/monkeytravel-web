@@ -169,6 +169,15 @@ describe("assistTrip records the correction it made", () => {
     generateContent.mockResolvedValueOnce(swapped).mockRejectedValueOnce(overloaded());
     expect((await run(onDay1)).corrected).toEqual({ rule: "only_add", answer: "none", takenOut: ["Day 1 thing"] });
   });
+
+  // Asked to take a stop out with remove mistyped, the swap was made, then undone as if they had only asked to add.
+  it("lets a swap stand when remove was mistyped", async () => {
+    generateContent.mockResolvedValueOnce(edited(1, ["Gelato at Giolitti"]));
+    const out = await run({ ...input, message: "the day 1 thing, removw it and add a gelato stop" });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(out.corrected).toBeUndefined();
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Gelato at Giolitti"]);
+  });
 });
 
 // The reply says the change is made while "edits" is empty.
