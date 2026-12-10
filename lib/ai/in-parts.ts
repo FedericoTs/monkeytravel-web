@@ -1,8 +1,9 @@
 /**
- * A question that asks for three places for each item it lists (lib/ai/repeated-sights.ts, lib/ai/long-gaps.ts) is
- * asked about a few items at a time, all at once: the answer for many runs past the length an answer may have, and
- * an answer cut off there can't be read at all, so none of its items would change. Each part numbers its items from
- * one, as a question about them alone would; numberedAsOne puts the parts' answers back in the whole list's numbers.
+ * A question that asks for three places for each item it lists (lib/ai/repeated-sights.ts, lib/ai/long-gaps.ts,
+ * lib/ai/repeated-meals.ts) is asked about a few items at a time, all at once: the answer for many runs past the
+ * length an answer may have, and an answer cut off there can't be read at all, so none of its items would change.
+ * Each part numbers its items from one, as a question about them alone would; numberedAsOne puts the parts' answers
+ * back in the whole list's numbers.
  * Each part is asked ASKS times: the answers vary, and an item no place in one answer can go in takes another's.
  */
 
