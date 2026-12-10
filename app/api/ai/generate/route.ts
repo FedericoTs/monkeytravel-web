@@ -28,7 +28,7 @@ import {
 } from "@/lib/ai/multi-city";
 import { generateAnchoredItinerary, validateAnchors } from "@/lib/ai/anchored";
 import { knownPlacesFor } from "@/lib/ai/known-places";
-import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours } from "@/lib/ai/closing-days";
+import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours, type SwapStuck } from "@/lib/ai/closing-days";
 import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
@@ -272,13 +272,21 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       taken: placesToEat(itinerary.days),
     };
     const lunchesAsked = askForLunches(lunchesWanted, lunchOptions);
+    // When a question about a place shut on every date was asked and answered (steps_ms): the plan waits on it. Each
+    // city of a route asks its own, all at once, and the last answer is the one the plan waited on.
+    const swapIn =
+      (city: string): SwapStuck =>
+      (days, stuck) => {
+        steps.done("swaps_asked");
+        return steps.answered("swaps", swapClosedStops(city, days, stuck, userLanguage));
+      };
     const closing = isMultiCity
       ? await keepOffClosingDaysByCity(
           itinerary,
           params.destination,
           undefined,
           undefined,
-          (city) => (days, stuck) => swapClosedStops(city, days, stuck, userLanguage),
+          swapIn,
           undefined,
           named
         )
@@ -288,7 +296,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
             params.destination,
             undefined,
             undefined,
-            (days, stuck) => swapClosedStops(params.destination, days, stuck, userLanguage),
+            swapIn(params.destination),
             undefined,
             named
           )

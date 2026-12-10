@@ -4,7 +4,8 @@
  * closing-day check has ordered the days and moved what it could
  * (lib/ai/closing-days.ts), a sight still shut on its day gets one short
  * question: up to three places to go instead, best first, open that date, near
- * that day's other places. Each is put to the closing-day question on its date,
+ * that day's other places. It is asked twice at once, and the plan goes on with
+ * the first answer that offers a place. Each is put to the closing-day question on its date,
  * and the first open one goes in, in the closed place's time and length, when
  * it is a real place the plan doesn't already hold; otherwise the closed place
  * stays. One offer often isn't enough: on a Monday in Rome the museums a model
@@ -107,10 +108,17 @@ function dayLine(day: Day): string {
 }
 
 /**
- * Places to go instead of each closed one, as the model sees them. No answer
- * when there is no key, or the question fails or takes too long: the plan then
- * stays as it was. The cost goes to the running request's meter, and is
- * returned for a route that sums its own.
+ * How many times the question is asked, all at once. The plan waits on its answer, and the same question takes far
+ * longer some times than others: the first answer that offers a place is the one used (firstOffering).
+ */
+const ASKS = 2;
+
+/**
+ * Places to go instead of each closed one, as the model sees them: the first
+ * answer back that offers one. No answer when there is no key, or every
+ * question fails, takes too long or offers nothing: the plan then stays as it
+ * was. The cost goes to the running request's meter, and the cost of the
+ * answers back by then is returned for a route that sums its own.
  */
 export async function askForSwaps(
   destination: string,
@@ -139,15 +147,40 @@ export async function askForSwaps(
     "For each, give up to three places to go instead, best first, each at that time on that day and open to visitors on that date: of the same kind when one is open then (a museum for a museum, a garden or park for a garden), otherwise anything worth that time nearby (a church, a park, a market, a viewpoint); near that day's other places, and not one the plan already has. Give none when there is no such place.",
     `Write each name as Google Maps shows it, and the description (about 20 words) in ${LANGUAGE_NAMES[language]}.`,
   ].join("\n");
-  try {
-    const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, "Closed swaps");
-    const usage = result.response.usageMetadata;
-    recordGeminiUsage(modelName, usage);
-    return { answer: JSON.parse(result.response.text()) as SwapAnswer, costUsd: geminiCostUsd(modelName, usage) };
-  } catch (err) {
-    console.warn("[closed-swaps] not asked:", err instanceof Error ? err.message : String(err));
-    return { answer: {}, costUsd: 0 };
-  }
+  const askOnce = async (): Promise<{ answer: SwapAnswer; costUsd: number }> => {
+    try {
+      const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, "Closed swaps");
+      const usage = result.response.usageMetadata;
+      recordGeminiUsage(modelName, usage);
+      return { answer: JSON.parse(result.response.text()) as SwapAnswer, costUsd: geminiCostUsd(modelName, usage) };
+    } catch (err) {
+      console.warn("[closed-swaps] not asked:", err instanceof Error ? err.message : String(err));
+      return { answer: {}, costUsd: 0 };
+    }
+  };
+  return firstOffering(Array.from({ length: ASKS }, askOnce), stuck);
+}
+
+/**
+ * The first answer back that offers a real place (offersOf), with what the answers back by then cost; when none
+ * does, no answer once all are back. A later answer isn't waited for. Unit-tested.
+ */
+export function firstOffering(
+  asked: Array<Promise<{ answer: SwapAnswer; costUsd: number }>>,
+  stuck: StuckStop[]
+): Promise<{ answer: SwapAnswer; costUsd: number }> {
+  return new Promise((resolve) => {
+    let costUsd = 0;
+    let left = asked.length;
+    if (left === 0) resolve({ answer: {}, costUsd });
+    const take = (got: { answer: SwapAnswer; costUsd: number }) => {
+      costUsd += got.costUsd;
+      left--;
+      if (offersOf(got.answer, stuck).length > 0) resolve({ answer: got.answer, costUsd });
+      else if (left === 0) resolve({ answer: {}, costUsd });
+    };
+    for (const ask of asked) ask.then(take, () => take({ answer: {}, costUsd: 0 }));
+  });
 }
 
 /** The real places an answer offers, best first for each closed place, at most three each. Pure; unit-tested. */

@@ -123,7 +123,9 @@ describe("a sight shut on every date of the trip", () => {
     const first = done.itinerary.days[0].activities[0];
     expect(first).toMatchObject({ name: "Mori Art Museum", start_time: "10:00", duration_minutes: 120, location: "Roppongi" });
     expect(JSON.stringify(done.itinerary)).not.toContain("Tokyo National Museum");
-    expect(asked.filter((q) => q.includes("to go instead"))).toHaveLength(1);
+    // Asked twice at once, the same question: the plan goes on with the first answer that offers a place.
+    expect(asked.filter((q) => q.includes("to go instead"))).toHaveLength(2);
+    expect(new Set(asked.filter((q) => q.includes("to go instead"))).size).toBe(1);
     expect(asked.find((q) => q.includes("to go instead"))).toContain("Day 1 (Thursday 2027-12-30), 10:00-12:00: Tokyo National Museum");
     // The swap itself was asked about on its date before it went in.
     expect(asked.some((q) => q.includes("1. Mori Art Museum") && q.includes("2027-12-30 (Thursday)"))).toBe(true);

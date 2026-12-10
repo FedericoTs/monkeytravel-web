@@ -72,6 +72,11 @@ vi.mock("@/lib/gemini", () => ({
 }));
 vi.mock("@/lib/ai/itinerary-text", () => ({ parseStreamedItinerary: (text: string) => JSON.parse(text) }));
 const dinnerAsked = vi.fn();
+// With `shut`, the Real Alcázar is closed on every day of the trip, and an open place is asked for instead: slowly.
+let shut = false;
+const swapAsked = vi.fn();
+const PILATOS = { name: "Casa de Pilatos", type: "museum", description: "A palace of tiles and patios.", location: "San Bartolomé", coordinates: { lat: 37.3904, lng: -5.9867 } };
+const said = (value: unknown) => ({ response: { text: () => JSON.stringify(value), usageMetadata: { promptTokenCount: 80, candidatesTokenCount: 20 } } });
 vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/gemini-call")>()),
   genAI: {
@@ -81,7 +86,16 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
           dinnerAsked();
           await slow();
         }
-        return { response: { text: () => JSON.stringify({ places: [] }), usageMetadata: { promptTokenCount: 80, candidatesTokenCount: 20 } } };
+        const alcazar = /(\d+)\. Real Alcázar/.exec(question)?.[1];
+        if (shut && alcazar && question.startsWith("On which days of the week")) {
+          return said({ places: [{ n: Number(alcazar), closed: ["Friday", "Saturday", "Sunday"] }] });
+        }
+        if (question.startsWith("In this 3-day plan for")) {
+          swapAsked();
+          await slow();
+          return said({ swaps: [{ n: 1, places: [PILATOS] }] });
+        }
+        return said({ places: [] });
       },
     }),
   },
@@ -106,6 +120,8 @@ const steps = async () => {
 beforeEach(() => {
   logged.length = 0;
   dinnerAsked.mockClear();
+  shut = false;
+  swapAsked.mockClear();
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -144,5 +160,17 @@ describe("the times of a plan's steps, on the stream", () => {
     // The dinner question is asked once the prices are in dollars, and the plan waits for its answer.
     expect(ms.dinners - ms.currency).toBeGreaterThanOrEqual(SLOW_MS - 5);
     expect(ms.photos - ms.gaps).toBeGreaterThanOrEqual(SLOW_MS - 5);
+  });
+
+  it("shows when the question about a place shut on every date was asked, and the wait for its answer", async () => {
+    shut = true;
+    const ms = await steps();
+    // Asked twice at once (lib/ai/closed-swaps.ts), once the plan's places were asked about and its days ordered.
+    expect(swapAsked).toHaveBeenCalledTimes(2);
+    expect(ms.swaps_asked).toBeGreaterThanOrEqual(ms.currency);
+    expect(ms.swaps - ms.swaps_asked).toBeGreaterThanOrEqual(SLOW_MS - 5);
+    expect(ms.closing_days).toBeGreaterThanOrEqual(ms.swaps);
+    const closing = logged.find((row) => row.status === 200)?.metadata?.closing_days as { swapped?: number };
+    expect(closing.swapped).toBe(1);
   });
 });
