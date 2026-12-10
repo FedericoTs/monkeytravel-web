@@ -75,7 +75,17 @@ import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
 import { asksAboutGettingAround } from "./getting-around";
 import { tellsChildrenComing } from "./children-coming";
 import { dropLeftoverMeals } from "./leftover-meals";
-import { type TravelTime, readTravelTimes, toldTravelTimes, outsideTravelTimes, fitTravelTimes, minutesOf, keepDepartureTime, withPlanDeparture } from "./travel-times";
+import {
+  type TravelTime,
+  readTravelTimes,
+  toldTravelTimes,
+  outsideTravelTimes,
+  fitTravelTimes,
+  minutesOf,
+  keepDepartureTime,
+  planDeparture,
+  withPlanDeparture,
+} from "./travel-times";
 import { composeReply, withoutFixedPlanClaims, type PlaceOnDay } from "./edit-reply";
 import { maxTripDays } from "./structural";
 import { offeredAgain } from "./ideas-rule";
@@ -84,6 +94,7 @@ import { resolveAiLanguage } from "@/lib/ai/language";
 import { askForReplacements } from "@/lib/ai/repeated-meals";
 import { placesToEat } from "@/lib/ai/dinners";
 import { changeRepeats, withChangeReplacements, type ChangeRepeat, type MealRepeats } from "./change-repeats";
+import { leavingDay } from "./leaving-day";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY || "");
 /** A change about more days asks for the rest at once, if it can start by now… */
@@ -507,6 +518,7 @@ export type CorrectionRule =
   | "longer_unasked"
   | "trip_length"
   | "longer_incomplete"
+  | "longer_last_day"
   | "no_change"
   | "kept_everything"
   | "only_add"
@@ -618,7 +630,7 @@ export function correctionWithRule(
   // The days this reply changes, and every day when the message gives a time:
   // that is when the plan must first be fitted to it.
   const timed = TELLS_TIME.test(input.message) ? withEdits(input.days, o.edits) : o.edits;
-  const outside = outsideTravelTimes(timed, withPlanDeparture(o.travelTimes ?? [], input.days))[0];
+  const outside = outsideTravelTimes(timed, withPlanDeparture(o.travelTimes ?? [], input.days, o.tripLength))[0];
   if (outside) {
     const late = outside.from !== null && minutesOf(outside.from) >= 22 * 60;
     // A day that leaves one place for another has its plans before the ride and after it.
@@ -655,6 +667,15 @@ export function correctionWithRule(
       ? "new days go after the last day, each city's days staying where they are"
       : "new days in the middle of the trip move the later days along";
     return said("longer_incomplete", `The longer trip didn't come back whole. The trip has ${current} days. Set "trip_length" to the new total, and return every day from the first new one to the new last day, in "edits" or listed in "more_days": ${where}. If you can't, change nothing and say why in "reply".`);
+  }
+  // New days after a last day planned as the one they leave kept it so, mid-trip: ending early with no dinner, or
+  // still holding its way home.
+  const leaving = input.canAddDays !== false && o.tripLength !== undefined && o.tripLength > current ? leavingDay(input.days) : null;
+  const back = leaving ? o.edits.find((e) => e.day_number === leaving) : undefined;
+  const home = back ? planDeparture(input.days) : null;
+  const goesHomeStill = !!home && !!back?.activities.some((a) => a.name === home.name || (!!home.id && a.id === home.id));
+  if (leaving && !(o.moreDays ?? []).includes(leaving) && (!back || leavesDayAsItWas(input.days, back) || goesHomeStill)) {
+    return said("longer_last_day", `Day ${leaving} was planned as the day they leave, and with the new days after it, it no longer is. Return Day ${leaving} too: its morning as it is, its afternoon and evening planned like the other days, with dinner; the way out (to the airport or station, the check-out) goes on the new last day, now the day they leave.`);
   }
   if (o.edits.length > 0 && o.tripLength === undefined && o.edits.every((e) => leavesDayAsItWas(input.days, e))) {
     return said("no_change", `Your edits left every day as it was. Make the change the traveller asked for, or say plainly in "reply" that you didn't.`);
@@ -1213,7 +1234,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   if (inHours) edits = inHours.days;
   const held = fitTravelTimes(edits, outcome.travelTimes);
   edits = held.edits;
-  const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days));
+  const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days, tripLength));
   // A list that still came back short says what's missing, whatever the reply claims.
   const listMissing = daysLeft.length === 0 ? missingFromList(input, edits) : [];
 
