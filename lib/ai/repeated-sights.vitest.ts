@@ -193,6 +193,17 @@ describe("withSightReplacements", () => {
     expect(pick(place("Peak Tram"), place("Peak Tram"), place("Peak Tram"), place("PMQ"))).toBe("Hong Kong Museum of History");
   });
 
+  it("takes a second answer's place for a repeat the first couldn't replace, and keeps the first's when it went in", () => {
+    const twice = (first: unknown[], second: unknown[]) =>
+      withSightReplacements(days, wanted, { replacements: [{ n: 1, places: first }, { n: 1, places: second }] });
+    // The first answer named only a place the plan has: the second's goes in.
+    expect(twice([place("Peak Tram")], [place("Tai Kwun")]).days[1].activities[1].name).toBe("Tai Kwun");
+    // Both could: the first's stays, and the repeat is replaced once.
+    const both = twice([place("Tai Kwun")], [place("PMQ")]);
+    expect(both.days[1].activities.map((a) => a.name)).toEqual(["Lan Fong Yuen", "Tai Kwun"]);
+    expect(both.replaced).toBe(1);
+  });
+
   it("leaves the repeat when no offer can go in, the visit is unnumbered, or the repeat is gone", () => {
     const keep = (answer: unknown, from = days) => withSightReplacements(from, wanted, answer as never).replaced;
     expect(keep(offers(place("Tai Kwun", 22.6, 114.4)))).toBe(0);

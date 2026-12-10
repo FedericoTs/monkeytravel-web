@@ -107,7 +107,9 @@ describe("the JSON route", () => {
     expect(res.status).toBe(200);
     const days = (await res.json()).itinerary.days as Array<{ activities: Array<{ name: string; start_time: string }> }>;
     expect(days[1].activities.map((a) => `${a.start_time} ${a.name}`)).toEqual(["09:00 Fushimi Inari", "12:00 Vermillion Cafe", "14:00 Gion", "16:00 Yasaka Shrine", "19:00 Kikunoi"]);
-    expect(gapQuestions).toHaveLength(1);
+    // Asked twice at once (ASKS in lib/ai/in-parts.ts).
+    expect(gapQuestions).toHaveLength(2);
+    expect(gapQuestions[1]).toBe(gapQuestions[0]);
     expect(gapQuestions[0]).toContain("1. Kyoto, Tuesday 2027-04-06, free from 15:30 to 19:00");
     expect(logged.find((row) => row.status === 200)?.metadata?.long_gaps).toEqual({ found: 1, filled: 1 });
   });
