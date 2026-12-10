@@ -153,11 +153,17 @@ export function asksToAdd(message: string): boolean {
   return ADD_ASK.test(message);
 }
 
+/**
+ * Remove in a pattern's list of words, also with its last key slipped or left out ("removw", "removr", "remov").
+ * Not "removed" or "removal": what has already gone isn't asked to go.
+ */
+export const REMOVE = "remov[ewr]?";
+
 // Everything already planned stays: "não remova nada", "somente adicione",
 // "don't remove anything", "just add", "sin quitar nada", "non togliere niente".
 const KEEP_ALL = new RegExp(
   [
-    "(?:don['’]?t|do\\s+not|never|without)\\s+(?:remove|removing|take\\s+out|taking\\s+out|delete|deleting|drop|dropping|replace|replacing|change|changing|touch|touching)\\s+(?:anything|any\\s+of)",
+    "(?:don['’]?t|do\\s+not|never|without)\\s+(?:" + REMOVE + "|removing|take\\s+out|taking\\s+out|delete|deleting|drop|dropping|replace|replacing|change|changing|touch|touching)\\s+(?:anything|any\\s+of)",
     "(?:only|just)\\s+add",
     "keep\\s+(?:everything|all\\s+(?:of\\s+)?(?:the|what|my))",
     "(?:não|nao|nunca|sem)\\s+(?:\\p{L}+\\s+){0,3}?(?:remova|remover|tire|tirar|retire|retirar|exclua|excluir|substitua|substituir|apague|apagar|mexa|mexer)\\s+(?:nada|em\\s+nada|nenhum)",

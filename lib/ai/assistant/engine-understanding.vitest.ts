@@ -227,6 +227,21 @@ describe("what must stay", () => {
     expect(asksToRemove("No, cambia el museo por un parque")).toBe(true);
   });
 
+  // A slip on remove's last key still asks for it to go: read as "only add", the place stayed.
+  it("asks for a removal however its last key was hit", () => {
+    expect(asksToRemove("the night market, removw it and add a boat tour")).toBe(true);
+    expect(asksToRemove("removr the night market")).toBe(true);
+    expect(asksToRemove("remov the night market and add a boat tour")).toBe(true);
+    expect(asksToTakeOut("removw the night market")).toBe(true);
+    // Something already gone isn't asked to go, and a remote place is no removal.
+    expect(asksToRemove("you removed the night market, add it back")).toBe(false);
+    expect(asksToRemove("its removal was a mistake, add it back")).toBe(false);
+    expect(asksToRemove("add a remote beach on day 2")).toBe(false);
+    // Nor is what must stay, however it's typed.
+    expect(asksToRemove("add a boat tour but don't removw anything")).toBe(false);
+    expect(keepsEverything("add a boat tour, dont removw anything")).toBe(true);
+  });
+
   // From a real conversation: a regroup asked "instead of jumping around".
   it("nor is how to plan it", () => {
     expect(asksToRemove("cluster the itinerary by areas to explore instead of jumping around different areas")).toBe(false);
