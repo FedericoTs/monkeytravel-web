@@ -10,6 +10,7 @@ import {
   returnStayRepeats,
   placesInOtherCities,
   withoutOtherCitiesPlaces,
+  routeCountry,
   type CityLeg,
 } from "./multi-city-core";
 import { buildJourneyStops } from "./transfer-legs";
@@ -61,6 +62,60 @@ describe("joinCities", () => {
   });
   it("trims + drops blanks", () => {
     expect(joinCities([" Rome ", "", "  ", "Paris"])).toBe("Rome & Paris");
+  });
+});
+
+describe("routeCountry", () => {
+  const country = (cities: string[], countries: string[]) => routeCountry(joinCities(cities), cities, countries);
+
+  it("names the one country a route stays in, however each city's plan writes it", () => {
+    expect(country(["Kyoto", "Osaka"], ["Japan", "Japan"])).toBe("Japan");
+    expect(country(["Denver", "Boulder"], ["United States", "USA"])).toBe("United States");
+    expect(country(["Kyoto", "Osaka"], ["", " Japan "])).toBe("Japan");
+    expect(country(["Kyoto", "Osaka"], [" Japan ", "Japan"])).toBe("Japan");
+    expect(country(["Kyoto", "Osaka"], ["", ""])).toBe("");
+    // One that is a stop as well: the country is all there is to say.
+    expect(country(["Singapore", "Sentosa"], ["Singapore", "Singapore"])).toBe("Singapore");
+  });
+
+  it("names every country a route crosses, once each, in the order it gets there", () => {
+    expect(country(["Vienna", "Budapest"], ["Austria", "Hungary"])).toBe("Austria & Hungary");
+    expect(country(["Vienna", "Budapest", "Graz"], ["Austria", "Hungary", "Österreich"])).toBe("Austria & Hungary");
+    const north = country(["Seattle", "Vancouver", "Whistler"], ["United States", "Canada", "Canada"]);
+    expect(north).toBe("United States & Canada");
+    const central = country(["Prague", "Vienna", "Budapest"], ["Czechia", "Austria", "Hungary"]);
+    expect(central).toBe("Czechia, Austria & Hungary");
+    // A place the names don't know as a country still counts once, by its words.
+    expect(country(["Prague", "Vienna"], ["Atlantis", "atlantis"])).toBe("Atlantis");
+  });
+
+  it("leaves out a country that is itself one of the stops", () => {
+    expect(country(["Lisbon", "Spain", "Morocco"], ["Portugal", "Spain", "Morocco"])).toBe("Portugal");
+    expect(country(["Edinburgh", "Ireland"], ["Scotland", "Ireland"])).toBe("Scotland");
+    expect(country(["Johor Bahru", "Singapur"], ["Malaysia", "Singapore"])).toBe("Malaysia");
+  });
+
+  it("keeps the first country when no other is left to add or the label would grow too long", () => {
+    expect(country(["Portugal", "Spain"], [" Portugal ", "Spain"])).toBe("Portugal");
+    expect(country(["Scotland", "Norway"], ["United Kingdom", "Norway"])).toBe("United Kingdom");
+    const far = ["Santiago de Compostela", "Saint-Jean-Pied-de-Port", "Rio de Janeiro", "Ho Chi Minh City", "Lima"];
+    expect(country(far, ["Spain", "France", "Brazil", "Vietnam", "Peru"])).toBe("Spain");
+    // A city whose plan named no country is passed over.
+    expect(country(far, ["", "France", "Brazil", "Vietnam", "Peru"])).toBe("France");
+    // Exactly as long as the destination field takes is still short enough.
+    const city = "A".repeat(100 - ", Spain & France".length - " & B".length);
+    expect(routeCountry(`${city} & B`, [city, "B"], ["Spain", "France"])).toBe("Spain & France");
+    expect(routeCountry(`${city}A & B`, [`${city}A`, "B"], ["Spain", "France"])).toBe("Spain");
+  });
+
+  it("gives the merged route its countries", () => {
+    const vienna = cityResult("Vienna", 2);
+    vienna.destination.country = "Austria";
+    const budapest = cityResult("Budapest", 2);
+    budapest.destination.country = "Hungary";
+    const legs = [{ city: "Vienna", nights: 2 }, { city: "Budapest", nights: 2 }];
+    const merged = mergeCityItineraries(legs, [vienna, budapest], "2026-05-10");
+    expect(merged.destination).toMatchObject({ name: "Vienna & Budapest", country: "Austria & Hungary" });
   });
 });
 

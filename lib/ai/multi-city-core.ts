@@ -19,6 +19,8 @@ import { haversineKm } from "@/lib/map/geo";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { isMealStop } from "@/lib/trip/pace";
 import { isSameDestination } from "@/lib/trips/sameDestination";
+import { DESTINATION_MAX_LENGTH } from "@/lib/trips/request-limits";
+import { countryCode, foldText } from "./destination-key";
 
 /**
  * A city's days with each sight its arrival day couldn't hold put into another of its days at the sight's own time:
@@ -86,6 +88,29 @@ export function joinCities(cities: string[]): string {
   if (c.length === 1) return c[0];
   if (c.length === 2) return `${c[0]} & ${c[1]}`;
   return `${c.slice(0, -1).join(", ")} & ${c[c.length - 1]}`;
+}
+
+/** Two names of one country ("USA", "Stati Uniti"), or the same words when either isn't a country's name. */
+function sameCountry(a: string, b: string): boolean {
+  const codes = [countryCode(a), countryCode(b)];
+  return codes[0] !== null && codes[1] !== null ? codes[0] === codes[1] : foldText(a) === foldText(b);
+}
+
+/**
+ * The country a route's label (`label`, its cities joined) is shown with, from each city's plan (`countries`). A route
+ * in one country names it ("Kyoto & Osaka, Japan"). One across borders names each country once, in the order the route
+ * gets there ("Vienna & Budapest, Austria & Hungary"): the first city's country alone put every city in it. A country
+ * that is itself a stop is named already ("Lisbon, Spain & Morocco, Portugal"). When none is left to add, or the label
+ * would grow longer than the destination field takes, the first country stands.
+ */
+export function routeCountry(label: string, cities: string[], countries: string[]): string {
+  const named: string[] = [];
+  for (const country of countries.map((c) => c.trim()).filter(Boolean)) {
+    if (!named.some((n) => sameCountry(n, country))) named.push(country);
+  }
+  const unsaid = named.filter((country) => !cities.some((city) => sameCountry(city, country)));
+  const joined = joinCities(unsaid);
+  return unsaid.length > 0 && `${label}, ${joined}`.length <= DESTINATION_MAX_LENGTH ? joined : (named[0] ?? "");
 }
 
 // Inverse of joinCities. Only labels containing " & " are treated as routes —
@@ -408,7 +433,7 @@ export function mergeCityItineraries(
     destination: {
       // Combined label so the auto-generated title reads "A, B & C Trip".
       name: label,
-      country: first.destination?.country ?? "",
+      country: routeCountry(label, legs.map((l) => l.city), results.map((r) => r.destination?.country ?? "")),
       description: first.destination?.description ?? "",
       best_for: dedupeStrings(results.flatMap((r) => r.destination?.best_for ?? [])),
       weather_note: first.destination?.weather_note ?? "",
