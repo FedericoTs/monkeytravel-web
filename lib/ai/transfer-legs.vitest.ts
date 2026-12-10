@@ -457,7 +457,33 @@ describe("dayWithTransfer", () => {
 
     it("leaves by noon, when rooms are given back, however late the day begins", () => {
       const hop = { ...milan, name: "Flight to Naples", duration_minutes: 60 } as Activity;
-      expect(times(written(hop, [timed("Dinner at Da Michele", "19:00", 60)]))).toEqual(["12:00 Flight to Naples", "19:00 Dinner at Da Michele"]);
+      const lateLunch = { ...timed("Lunch at Da Michele", "14:30", 60), type: "restaurant" } as Activity;
+      expect(times(written(hop, [lateLunch]))).toEqual(["12:00 Flight to Naples", "14:30 Lunch at Da Michele"]);
+    });
+
+    it("on a day with no lunch of its own, still gets in by one o'clock, so lunch follows it there (lib/ai/lunches.ts)", () => {
+      expect(times(written(milan, [timed("Duomo di Milano", "15:00", 90)]))).toEqual(["11:30 Train to Milan", "15:00 Duomo di Milano"]);
+      const hop = { ...milan, name: "Flight to Naples", duration_minutes: 90 } as Activity;
+      expect(times(written(hop, [timed("Dinner at Da Michele", "19:00", 60)]))[0]).toBe("11:30 Flight to Naples");
+      // A coffee at half past three is no lunch, as the lunch step counts it.
+      const coffee = { ...timed("Caffè Cova", "15:30", 45), type: "cafe" } as Activity;
+      expect(times(written(milan, [coffee]))[0]).toBe("11:30 Train to Milan");
+      // Nor is the plan's own trip from the last city, which the ride stands for, a visit over midday.
+      const own = { ...timed("Train from Florence to Milan", "10:00", 240), type: "transport" } as Activity;
+      expect(times(written(milan, [own, timed("Duomo di Milano", "15:00", 90)]))[0]).toBe("11:30 Train to Milan");
+      // In at one o'clock at its own time: it keeps it.
+      const slow = { ...milan, duration_minutes: 270 } as Activity;
+      expect(times(written(slow, [timed("Duomo di Milano", "15:00", 90)]))[0]).toBe("08:30 Train to Milan");
+    });
+
+    it("on a day with a lunch of its own, or one it can't get in by one o'clock for, is timed to the day", () => {
+      expect(times(written(milan, [lunch("14:00"), timed("Duomo di Milano", "15:30", 90)]))[0]).toBe("12:00 Train to Milan");
+      // A food market by half past two is where the day eats.
+      const market = { ...timed("Mercato Centrale", "14:30", 90), type: "market" } as Activity;
+      expect(times(written(milan, [market]))[0]).toBe("12:00 Train to Milan");
+      // In at half past one at its own time: no lunch follows it there, however it's timed.
+      const slower = { ...milan, duration_minutes: 300 } as Activity;
+      expect(times(written(slower, [timed("Duomo di Milano", "15:00", 90)]))[0]).toBe("09:30 Train to Milan");
     });
 
     it("keeps its time when a stop is in its way or before it, the day has none, or the day isn't being written", () => {

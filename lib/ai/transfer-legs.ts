@@ -21,6 +21,7 @@ import { isPlaceholderPoint } from "@/lib/trip/placeholder-point";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import { isDaytimeSight, keepsToTheDay } from "@/lib/trip/day-room";
 import { isRide } from "@/lib/trip/far-pins";
+import { eatsAtMidday, LUNCH_FOLLOWS_RIDE_IN_BY } from "@/lib/trip/midday";
 
 /**
  * "ground" names no mode: a car, or a hop estimated from distance where trains aren't the usual way. A bus or a
@@ -463,7 +464,9 @@ export function dayWithTransfer(transfer: Activity, activities: Activity[]): Act
  * leaves as late as gets it in half an hour before the day's first stop, on the
  * quarter hour and by noon, when rooms are given back: the plan was written to
  * begin when it gets in, and the morning before a ride is the traveller's own.
- * A day with no stop, or with one in the ride's way, keeps the ride's time.
+ * On a day with no lunch of its own, a ride that could get in by one o'clock
+ * still does, so lunch follows it there (lib/ai/lunches.ts). A day with no
+ * stop, or with one in the ride's way, keeps the ride's time.
  */
 export function arrivalDay(
   transfer: Activity,
@@ -485,7 +488,10 @@ export function arrivalDay(
       !(noStationStop && getsIn(a, minutesOf(a.start_time), leaves, leaves + ride))
   );
   const starts = own.map((a) => minutesOf(a.start_time)).filter((at): at is number => at !== null);
-  const latest = Math.floor((Math.min(...starts) - ARRIVAL_BUFFER_MINUTES - ride) / 15) * 15;
+  // A day with no lunch of its own is given one after a ride getting in by one o'clock (lib/ai/lunches.ts).
+  const lunchFollows = leaves + ride <= LUNCH_FOLLOWS_RIDE_IN_BY && !eatsAtMidday(own);
+  const getsInBy = Math.min(Math.min(...starts) - ARRIVAL_BUFFER_MINUTES, lunchFollows ? LUNCH_FOLLOWS_RIDE_IN_BY : Infinity);
+  const latest = Math.floor((getsInBy - ride) / 15) * 15;
   const leave = timedToTheDay && starts.length > 0 ? Math.max(leaves, Math.min(LEAVES_BY, latest)) : leaves;
   const leaving = leave === leaves ? transfer : { ...transfer, start_time: formatMinutesToTime(leave), time_slot: slotOf(leave) };
   const arrive = leave + ride + ARRIVAL_BUFFER_MINUTES;

@@ -176,15 +176,21 @@ describe("mergeCityItineraries", () => {
     expect(arrival.filter((a) => !a.transport_mode).map((a) => `${a.start_time} ${a.name}`)).toEqual(["13:00 Duomo di Milano"]);
   });
 
-  it("times the ride into a city to get in half an hour before its day's first stop", () => {
-    const milan = cityResult("Milan", 2);
-    milan.days[0].activities = [
-      { name: "Duomo di Milano", type: "landmark", start_time: "14:00", duration_minutes: 90, time_slot: "afternoon" } as Activity,
-    ];
-    // No stop has a point, so the ride takes three hours.
-    const route = mergeCityItineraries([{ city: "Florence", nights: 2 }, { city: "Milan", nights: 2 }], [cityResult("Florence", 2), milan], "2026-05-10");
-    const arrival = route.days[2].activities;
-    expect(arrival.map((a) => `${a.start_time} ${a.transport_mode ? "ride" : a.name}`)).toEqual(["10:30 ride", "14:00 Duomo di Milano"]);
+  it("times the ride into a city to the day it begins, in by one o'clock on a day with no lunch of its own", () => {
+    const duomo = { name: "Duomo di Milano", type: "landmark", start_time: "14:00", duration_minutes: 90, time_slot: "afternoon" } as Activity;
+    const lunch = { name: "Lunch at Luini", type: "restaurant", start_time: "13:00", duration_minutes: 60, time_slot: "afternoon" } as Activity;
+    const arrival = (stops: Activity[]) => {
+      const milan = cityResult("Milan", 2);
+      milan.days[0].activities = stops;
+      // No stop has a point, so the ride takes three hours.
+      const legs = [{ city: "Florence", nights: 2 }, { city: "Milan", nights: 2 }];
+      const route = mergeCityItineraries(legs, [cityResult("Florence", 2), milan], "2026-05-10");
+      return route.days[2].activities.map((a) => `${a.start_time} ${a.transport_mode ? "ride" : a.name}`);
+    };
+    // In at one o'clock, an hour before the Duomo: lunch goes between (lib/ai/lunches.ts).
+    expect(arrival([duomo])).toEqual(["10:00 ride", "14:00 Duomo di Milano"]);
+    // Half an hour before the day's own lunch.
+    expect(arrival([lunch, duomo])).toEqual(["09:30 ride", "13:00 Lunch at Luini", "14:00 Duomo di Milano"]);
   });
 
   it("searches a stay per city, to the morning the next city starts, and flies one way into the first", () => {
