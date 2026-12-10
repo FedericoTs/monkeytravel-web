@@ -313,6 +313,78 @@ describe("dayWithTransfer", () => {
     expect(near.map((a) => `${a.start_time} ${a.name}`)).toEqual(["08:30 Flight to Hoi An", "12:20 Lunch at Banh Mi Phuong", "14:00 Bridge"]);
   });
 
+  // Seen on real trips through several cities: "Train to Milan", then a stop of its own at "Milano Centrale Railway
+  // Station" for an hour, and "Train to Kyoto" with an hour and a half at "Kyoto Station".
+  describe("on a plan being written, the plan's own stop at the station the ride gets in to", () => {
+    const milan = { ...transfer, name: "Train to Milan", location: "Florence", duration_minutes: 120 } as Activity;
+    const station = (name: string, at: string, more: Partial<Activity> = {}) =>
+      ({ ...timed(name, at, 60), type: "transport", ...more }) as Activity;
+    const written = (ride: Activity, stops: Activity[]) =>
+      arrivalDay(ride, stops, { daytime: true, lunchOnArriving: true, noStationStop: true }).activities.map((a) => `${a.start_time} ${a.name}`);
+    const rest = [timed("Duomo di Milano", "12:15", 90), { ...timed("Lunch at Luini", "13:45", 45), type: "restaurant" } as Activity];
+
+    it("goes: the ride stands for it", () => {
+      // In at 10:30, planned from 11:00: a stop there at 11:00, or put while the ride still runs, or up to two hours
+      // on (the plan was told a slower ride's arrival).
+      for (const at of ["11:00", "10:00", "11:15", "12:00", "12:30"]) {
+        expect(written(milan, [station("Milano Centrale Railway Station", at), ...rest])).toEqual([
+          "08:30 Train to Milan",
+          "12:15 Duomo di Milano",
+          "13:45 Lunch at Luini",
+        ]);
+      }
+      for (const name of ["Stazione di Milano Porta Garibaldi", "Arrival at Milano Centrale", "Roma Termini", "Zürich HB", "Hauptbahnhof"]) {
+        expect(written(milan, [station(name, "11:00"), ...rest])).toHaveLength(3);
+      }
+      for (const name of ["Estación de Sevilla-Santa Justa", "Estação do Oriente", "Gare de Strasbourg", "京都駅", "Ferry Terminal"]) {
+        expect(written(milan, [station(name, "11:00"), ...rest])).toHaveLength(3);
+      }
+      expect(written(milan, [station("Aeroporto di Linate", "11:00"), station("Narita Airport", "10:45"), ...rest])).toHaveLength(3);
+      expect(written(milan, [station("Milano Centrale", "11:00", { type: "transfer" }), ...rest])).toHaveLength(3);
+    });
+
+    it("stays when it is a sight, a way somewhere, a ride of its own, a plan they fixed, or away from getting in", () => {
+      const kyoto = { ...transfer, name: "Train to Kyoto", location: "Tokyo", duration_minutes: 150 } as Activity;
+      // In at 11:00, planned from 11:30.
+      expect(
+        written(kyoto, [
+          { ...timed("Kyoto Station Building", "11:30", 45), type: "landmark" } as Activity,
+          { ...timed("Subway from Kyoto Station", "11:35", 20), type: "transport" } as Activity,
+          { ...timed("Shinkansen Kyoto Station", "11:40", 20), type: "transport", transport_mode: "train" } as Activity,
+          { ...timed("Kyoto Station", "11:42", 30), type: "transport", locked: true } as Activity,
+          { ...timed("Ryokan pickup", "11:45", 20), type: "transport" } as Activity,
+          { ...timed("Kyoto Station", "18:00", 30), type: "transport" } as Activity,
+        ])
+      ).toEqual([
+        "08:30 Train to Kyoto",
+        "11:30 Kyoto Station Building",
+        "11:35 Subway from Kyoto Station",
+        "11:40 Shinkansen Kyoto Station",
+        "11:42 Kyoto Station",
+        "11:45 Ryokan pickup",
+        "18:00 Kyoto Station",
+      ]);
+      for (const name of ["Metro: Milano Centrale → Duomo", "Tram via Stazione Centrale", "Bus para la Estación"]) {
+        expect(written(milan, [station(name, "11:00"), ...rest])).toHaveLength(4);
+      }
+      // More than two hours after getting in (10:30), and before the ride leaves (08:30).
+      expect(written(milan, [station("Milano Centrale", "12:35")])).toEqual(["08:30 Train to Milan", "12:35 Milano Centrale"]);
+      expect(written(milan, [station("Firenze Santa Maria Novella Station", "07:00", { duration_minutes: 30 })])).toEqual([
+        "07:00 Firenze Santa Maria Novella Station",
+        "08:30 Train to Milan",
+      ]);
+    });
+
+    it("stays on a day the trip page's assistant changes: there every stop of the day stays, the ride added", () => {
+      expect(dayWithTransfer(milan, [station("Milano Centrale", "11:00"), ...rest]).map((a) => a.name)).toEqual([
+        "Train to Milan",
+        "Milano Centrale",
+        "Duomo di Milano",
+        "Lunch at Luini",
+      ]);
+    });
+  });
+
   // Seen on real trips through several cities: a bus in at 13:00 over a morning of sights and a lunch, the sights
   // took the gaps after arriving, the lunch went past its hour and out, and the afternoon left no room for one.
   it("moves the day's meals ahead of the sights the ride pushes on", () => {
