@@ -32,7 +32,7 @@ import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours } from 
 import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
-import { askForReplacements, mealsToReplace, repeatsLeft, withReplacements } from "@/lib/ai/repeated-meals";
+import { askForReplacements, leftOut, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
 import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
@@ -467,7 +467,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
               repeated_restaurants: {
                 found: repeatsWanted.length,
                 replaced: repeats.done.filter((w) => w.why !== "over_budget").length,
-                left: repeatsLeft(repeatsWanted, repeats),
+                left: leftOut(repeatsWanted, repeats),
               },
             }
           : {}),
@@ -477,14 +477,17 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
               over_budget_meals: {
                 found: pricedWanted.length,
                 replaced: repeats.done.filter((w) => w.why === "over_budget").length,
-                left: repeatsLeft(pricedWanted, repeats),
+                left: leftOut(pricedWanted, repeats),
               },
             }
           : {}),
-        // Sights visited again on another day, and how many got another place.
-        ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
-        // Full days below their pace with three hours free, and how many got a place.
-        ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
+        // Sights visited again on another day, how many got another place, why the rest didn't (SightLeftOut).
+        ...(sightsWanted.length > 0
+          ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced, left: leftOut(sightsWanted, sights) } }
+          : {}),
+        // Full days below their pace with three hours free, how many got a place,
+        // and why the rest didn't (GapLeftOut).
+        ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled, left: leftOut(gapsWanted, gaps) } } : {}),
         // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
         ...sunStopsLog(sunStops),
         // Stops on a day they're shut before and after the closing step, as the stream logs them.

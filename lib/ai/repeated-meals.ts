@@ -285,18 +285,19 @@ export function dayOfRepeat(
  */
 export type RepeatLeftOut = "unanswered" | "gone" | "pricey" | "unreal" | "far" | "taken";
 
-/** How many meals asked about keep their place, by why: the first answer turned away for each, or no answer. */
-export type RepeatsLeft = Partial<Record<RepeatLeftOut, number>>;
-
-/** Of these meals asked about, the ones withReplacements left in their place, by why. */
-export function repeatsLeft(
-  wanted: RepeatWanted[],
-  out: { done: RepeatWanted[]; reasons: Map<RepeatWanted, RepeatLeftOut> }
-): RepeatsLeft {
-  const left: RepeatsLeft = {};
+/**
+ * Of the items a step asked about (this file's meals, the visits of lib/ai/repeated-sights.ts, the gaps of
+ * lib/ai/long-gaps.ts), how many it left as they were, by why: the first reason an answer for each was turned away
+ * for, or "unanswered" when no answer came for it.
+ */
+export function leftOut<W, R extends string>(
+  wanted: W[],
+  out: { done: W[]; reasons: Map<W, R> }
+): Partial<Record<R | "unanswered", number>> {
+  const left: Partial<Record<R | "unanswered", number>> = {};
   for (const want of wanted) {
     if (out.done.includes(want)) continue;
-    const reason = out.reasons.get(want) ?? "unanswered";
+    const reason: R | "unanswered" = out.reasons.get(want) ?? "unanswered";
     left[reason] = (left[reason] ?? 0) + 1;
   }
   return left;
@@ -306,7 +307,7 @@ export function repeatsLeft(
  * The days with each answered restaurant in its repeat's place (dayOfRepeat), at the repeat's time and length. Left
  * out when it isn't a real place within 5 km of the place it was chosen near, the plan already holds it, the repeat is
  * gone from its day by now, or, for a meal priced past the budget, it costs as much. Pure. `done`: the meals replaced;
- * `reasons`: for each meal an answer was turned away for, the first reason (repeatsLeft counts them).
+ * `reasons`: for each meal an answer was turned away for, the first reason (leftOut counts them).
  */
 export function withReplacements<D extends Day>(
   days: D[],

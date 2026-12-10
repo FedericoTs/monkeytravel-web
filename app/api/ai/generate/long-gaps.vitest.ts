@@ -54,11 +54,11 @@ const stop = (start_time: string, name: string, type: string, lat = 35.0, lng = 
   coordinates: { lat, lng },
 });
 // Kyoto and Osaka, Monday 5 to Wednesday 7 April 2027: the Tuesday in Kyoto has two sights, and nothing from 15:30
-// to dinner at 19:00.
+// to dinner at 19:00. Its Fushimi Inari is a second visit: the Monday went there first.
 const plan = () => ({
   destination: { name: "Kyoto & Osaka", country: "Japan" },
   days: [
-    [stop("09:00", "Kinkaku-ji", "attraction"), stop("19:00", "Gion Karyo", "restaurant")],
+    [stop("09:00", "Kinkaku-ji", "attraction"), stop("14:00", "Fushimi Inari", "attraction"), stop("19:00", "Gion Karyo", "restaurant")],
     [stop("09:00", "Fushimi Inari", "attraction"), stop("12:00", "Vermillion Cafe", "cafe"), stop("14:00", "Gion", "attraction", 35.0037, 135.7788), stop("19:00", "Kikunoi", "restaurant", 35.0006, 135.7812)],
     [stop("09:00", "Osaka Castle", "landmark", 34.6873, 135.5262)],
   ].map((activities, i) => ({ day_number: i + 1, date: `2027-04-0${5 + i}`, theme: "t", city: i < 2 ? "Kyoto" : "Osaka", activities })),
@@ -111,6 +111,8 @@ describe("the JSON route", () => {
     expect(gapQuestions).toHaveLength(2);
     expect(gapQuestions[1]).toBe(gapQuestions[0]);
     expect(gapQuestions[0]).toContain("1. Kyoto, Tuesday 2027-04-06, free from 15:30 to 19:00");
-    expect(logged.find((row) => row.status === 200)?.metadata?.long_gaps).toEqual({ found: 1, filled: 1 });
+    expect(logged.find((row) => row.status === 200)?.metadata?.long_gaps).toEqual({ found: 1, filled: 1, left: {} });
+    // The Tuesday's Fushimi Inari, asked about twice: no answer named another place for it.
+    expect(logged.find((row) => row.status === 200)?.metadata?.repeated_sights).toEqual({ found: 1, replaced: 0, left: { unanswered: 1 } });
   });
 });

@@ -267,31 +267,55 @@ function openFor(stop: Activity, date: string, where: string): boolean {
 }
 
 /**
+ * Why a gap asked about keeps its free hours: no answer for it, the gap is gone (its stop no longer on a full day of
+ * the trip, or no stop after it), it is under three hours by now, or the answer's first offer is no real place, is
+ * farther than 5 km from the stop before, is one the plan already holds, or is a listed place shut then.
+ */
+export type GapLeftOut = "unanswered" | "gone" | "short" | "unreal" | "far" | "taken" | "shut";
+
+/**
  * The days with each gap's first offered place that can go in, half an hour after the stop before it ends, for the
  * minutes a visit takes (45 to 120), ending half an hour before the next stop at the latest. The day is found by that
  * stop, on its date or wherever the closing-day order has put it since; a gap now on the trip's first or last day, or
- * under three hours by now, stays as it is. Pure.
+ * under three hours by now, stays as it is. Pure. `done`: the gaps filled; `reasons`: for each gap an answer was
+ * turned away for, the first reason (leftOut in lib/ai/repeated-meals.ts counts them).
  */
-export function withGapsFilled<D extends Day>(days: D[], wanted: LongGap[], answer: GapAnswer): { days: D[]; filled: number } {
+export function withGapsFilled<D extends Day>(
+  days: D[],
+  wanted: LongGap[],
+  answer: GapAnswer
+): { days: D[]; filled: number; done: LongGap[]; reasons: Map<LongGap, GapLeftOut> } {
   let out = days;
   let filled = 0;
+  const done: LongGap[] = [];
+  const reasons = new Map<LongGap, GapLeftOut>();
   for (const entry of answer.gaps ?? []) {
     const want = typeof entry.n === "number" ? wanted[entry.n - 1] : undefined;
     if (!want || !Array.isArray(entry.places)) continue;
+    const turnedAway = (reason: GapLeftOut) => void (reasons.has(want) || reasons.set(want, reason));
     const holds = (d: Day) => (d.activities ?? []).some((s) => s.name === want.after);
     const onDate = out.findIndex((d) => d.date === want.date && holds(d));
     const at = onDate >= 0 ? onDate : out.findIndex(holds);
-    if (at <= 0 || at === out.length - 1) continue;
+    if (at <= 0 || at === out.length - 1) {
+      turnedAway("gone");
+      continue;
+    }
     const day = out[at];
     const stops = timed(day);
     const k = stops.findIndex((s) => s.name === want.after);
     const before = stops[k];
     const next = stops[k + 1];
     const length = before ? lengthOf(before) : null;
-    if (!next || length === null) continue;
+    if (!next || length === null) {
+      turnedAway("gone");
+      continue;
+    }
     const end = minutesOf(before.start_time)! + length;
     const nextStart = minutesOf(next.start_time)!;
-    if (nextStart - end < LONG_GAP_MINUTES) continue;
+    if (nextStart - end < LONG_GAP_MINUTES) {
+      turnedAway("short");
+      continue;
+    }
     const start = Math.ceil((end + ROOM_MINUTES) / 5) * 5;
     const room = Math.floor((nextStart - ROOM_MINUTES - start) / 5) * 5;
     const date = day.date ?? want.date;
@@ -299,7 +323,7 @@ export function withGapsFilled<D extends Day>(days: D[], wanted: LongGap[], answ
     const names = out.flatMap((d) => d.activities ?? []).map((s) => s.name ?? "");
     const planned = names.map((name) => nameTokens(name));
     const plannedOwn = names.map((name) => ownWords(name, want.city));
-    const place = (entry.places as unknown[])
+    const offers = (entry.places as unknown[])
       .slice(0, MAX_OFFERS)
       .map((offer) => {
         if (!offer || typeof offer !== "object") return null;
@@ -309,19 +333,28 @@ export function withGapsFilled<D extends Day>(days: D[], wanted: LongGap[], answ
         const minutes = Math.min(asked > 0 ? Math.max(SHORTEST_VISIT, Math.min(LONGEST_VISIT, asked)) : USUAL_VISIT, room);
         const type = typeof raw.type === "string" && SIGHT_KINDS.includes(raw.type) ? raw.type : "attraction";
         return activityOf({ ...raw, type, start_time: clock(start), duration_minutes: minutes });
-      })
-      .find((stop): stop is Activity => {
-        if (!stop?.coordinates || haversineKm(stop.coordinates, want.at) > NEAR_KM) return false;
-        const words = nameTokens(stop.name);
-        const own = ownWords(stop.name, want.city);
-        if (words.length === 0 || planned.some((name) => samePlace(words, name)) || plannedOwn.some((name) => samePlace(own, name))) return false;
-        return openFor(stop, date, want.city);
       });
-    if (!place) continue;
+    // Why an offer can't go in, in the order it is checked; null when it can.
+    const whyNot = (stop: (typeof offers)[number]): GapLeftOut | null => {
+      if (!stop?.coordinates) return "unreal";
+      if (haversineKm(stop.coordinates, want.at) > NEAR_KM) return "far";
+      const words = nameTokens(stop.name);
+      const own = ownWords(stop.name, want.city);
+      if (words.length === 0) return "unreal";
+      if (planned.some((name) => samePlace(words, name)) || plannedOwn.some((name) => samePlace(own, name))) return "taken";
+      return openFor(stop, date, want.city) ? null : "shut";
+    };
+    const place = offers.find((stop): stop is Activity => whyNot(stop) === null);
+    if (!place) {
+      // The first offer's reason: the place the answer put first.
+      if (offers.length > 0) turnedAway(whyNot(offers[0])!);
+      continue;
+    }
     const list = day.activities ?? [];
     const index = list.indexOf(before);
     out = out.map((d, i) => (i === at ? { ...d, activities: [...list.slice(0, index + 1), place, ...list.slice(index + 1)] } : d));
     filled++;
+    done.push(want);
   }
-  return { days: out, filled };
+  return { days: out, filled, done, reasons };
 }

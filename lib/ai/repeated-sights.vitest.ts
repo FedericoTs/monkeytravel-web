@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { repeatedSights, samePlace, sightQuestion, withSightReplacements, type SightRepeat } from "./repeated-sights";
+import { leftOut } from "./repeated-meals";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 
 /** A long plan visits a sight once: a later day's visit to a place it already has gets another place of its kind. */
@@ -215,7 +216,28 @@ describe("withSightReplacements", () => {
     expect(keep(offers(place("Tai Kwun")), moved)).toBe(0);
   });
 
-  it("never puts a place where a fixed plan is, even asked to", () => {
+  it("says why each repeat asked about keeps its place: its first answer's first offer turned away, or none", () => {
+    const left = (answer: unknown, from = days) => leftOut(wanted, withSightReplacements(from, wanted, answer as never));
+    expect(left({})).toEqual({ unanswered: 1 });
+    expect(left({ replacements: [{ n: 7, places: [place("Tai Kwun")] }] })).toEqual({ unanswered: 1 });
+    expect(left(offers())).toEqual({ unanswered: 1 });
+    expect(left(offers({ name: "Tai Kwun", description: "" }))).toEqual({ unreal: 1 });
+    // A name of words any place could have names nowhere.
+    expect(left(offers(place("free time")))).toEqual({ unreal: 1 });
+    expect(left(offers(place("Tai Kwun", 22.6, 114.4)))).toEqual({ far: 1 });
+    expect(left(offers(place("Victoria Peak Tram")))).toEqual({ taken: 1 });
+    // The answer's first offer is its reason, whatever the others were.
+    expect(left(offers(place("Peak Tram"), place("Tai Kwun", 22.6, 114.4)))).toEqual({ taken: 1 });
+    // Gone from its day by now: the repeat moved to another hour since it was asked about.
+    const moved = [days[0], day(2, [days[1].activities[0], { ...days[1].activities[1], start_time: "15:00" }])];
+    expect(left(offers(place("Tai Kwun")), moved)).toEqual({ gone: 1 });
+    // The first answer turned away for a repeat is its reason; one that goes in after it leaves nothing to say.
+    const twice = (first: unknown[], second: unknown[]) => left({ replacements: [{ n: 1, places: first }, { n: 1, places: second }] });
+    expect(twice([place("Tai Kwun", 22.6, 114.4)], [place("Peak Tram")])).toEqual({ far: 1 });
+    expect(twice([place("Peak Tram")], [place("Tai Kwun")])).toEqual({});
+  });
+
+  it("never puts a place where a fixed plan is, even asked to, and says so", () => {
     const tour = { ...stop("14:00", "Miramare Castle tour", "activity"), locked: true, anchor_id: "tour" };
     const fixed = [day(1, [stop("09:00", "Caffè San Marco", "cafe"), tour])];
     const asked: SightRepeat[] = [
@@ -224,5 +246,6 @@ describe("withSightReplacements", () => {
     const out = withSightReplacements(fixed, asked, offers(place("Faro della Vittoria", 22.3, 114.17)));
     expect(out.replaced).toBe(0);
     expect(out.days[0].activities[1]).toBe(tour);
+    expect(leftOut(asked, out)).toEqual({ fixed: 1 });
   });
 });
