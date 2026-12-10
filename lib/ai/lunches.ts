@@ -24,6 +24,7 @@ import { isMealStop } from "@/lib/trip/pace";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { isRide } from "@/lib/trip/far-pins";
 import { shortenedToFit, withStopAt } from "@/lib/trip/day-room";
+import { eatsAtMidday, LUNCH_FOLLOWS_RIDE_IN_BY } from "@/lib/trip/midday";
 import { haversineKm } from "@/lib/map/geo";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import type { Activity, BudgetTier } from "@/types";
@@ -31,15 +32,6 @@ import type { Activity, BudgetTier } from "@/types";
 type Stop = Partial<Activity> & { name?: string; type?: string; start_time?: string; duration_minutes?: number; locked?: boolean };
 type Day = { day_number?: number; date?: string; city?: string; activities?: Stop[] };
 
-/** A meal by three that is still on at half past eleven is lunch: a brunch, a lunch, a late lunch. */
-const MEAL_BY = 15 * 60;
-const MEAL_ON_AT = 11 * 60 + 30;
-/** A food market, hall or tour by half past two that is still on at noon is where the day eats. */
-const FOOD_PLACE = /\bmarket|mercad|mercat|march[eé]|hawker|\bfood\b/i;
-const FOOD_PLACE_BY = 14 * 60 + 30;
-/** One visit from noon to two (a day trip, a theme park) has its lunch there. */
-const NOON = 12 * 60;
-const TWO = 14 * 60;
 /** The earliest a lunch goes in, the hour it is best at, and the latest it may start. */
 const EARLIEST = 12 * 60;
 const BEST = 13 * 60;
@@ -53,8 +45,8 @@ const ARRIVAL_LUNCH_MINUTES = 45;
 const DEFAULT_MINUTES = 90;
 /** How far from the visit before it a lunch may be. */
 const NEAR_KM = 3;
-/** A day's one ride getting in by then leaves lunch to the new place. */
-const RIDE_IN_BY = 13 * 60;
+/** A day's one ride getting in by then leaves lunch to the new place; a ride timed to the day keeps to it. */
+const RIDE_IN_BY = LUNCH_FOLLOWS_RIDE_IN_BY;
 /** A stop of the ride kind starting this soon after a ride ends is where it gets in (its station), not another ride. */
 const GETS_IN_WITHIN = 45;
 /** A ride leaving once the latest lunch would be over (an evening train, the way back from a day out) is none at midday. */
@@ -75,17 +67,6 @@ const endsAt = (stop: Stop): number | null => {
   return start === null ? null : endOf(stop, start);
 };
 const byTime = (stops: Stop[]) => [...stops].sort((a, b) => (minutesOf(a.start_time) ?? 24 * 60) - (minutesOf(b.start_time) ?? 24 * 60));
-
-/** Whether a day eats at midday: a meal around then, a food market by half past two, or one visit from noon to two. */
-function eatsAtMidday(stops: Stop[]): boolean {
-  return stops.some((stop) => {
-    const start = minutesOf(stop.start_time);
-    if (start === null) return false;
-    if (isMealStop(stop)) return start <= MEAL_BY && endOf(stop, start) > MEAL_ON_AT;
-    if (FOOD_PLACE.test(`${stop.name ?? ""} ${stop.type ?? ""}`) && start <= FOOD_PLACE_BY && endOf(stop, start) > NOON) return true;
-    return start <= NOON && endOf(stop, start) >= TWO;
-  });
-}
 
 /**
  * When lunch would start after a visit: twenty minutes after it ends, from noon, in whole quarter hours. On a packed
