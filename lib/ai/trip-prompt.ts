@@ -360,10 +360,19 @@ const BY_RIDE: Record<NonNullable<TripCreationParams["arrivesBy"]>["mode"], stri
   ground: "by road",
 };
 
+/** Where each way of riding gets in, for the words that say the plan needs no stop there. */
+const GETS_IN_AT: Partial<Record<NonNullable<TripCreationParams["arrivesBy"]>["mode"], string>> = {
+  train: "the station",
+  flight: "the airport",
+  bus: "the bus station",
+  ferry: "the port",
+};
+
 /**
  * A later city of a route: its first day begins when the ride from the city before gets in, and the day from half an
  * hour after it: lunch near where they arrive when that is by half past two, as late as a lunch starts
- * (lib/ai/lunches.ts). Only ever these fixed words.
+ * (lib/ai/lunches.ts). The ride is put on the day (lib/ai/transfer-legs.ts arrivalDay), so the plan gives no stop of
+ * its own to it or to getting in. Only ever these fixed words.
  */
 function rideInLine(destination: string, arrivesBy: NonNullable<TripCreationParams["arrivesBy"]>): string {
   const m = /^(\d{1,2}):(\d{2})$/.exec(arrivesBy.at);
@@ -371,10 +380,14 @@ function rideInLine(destination: string, arrivesBy: NonNullable<TripCreationPara
   const start = Number(m[1]) * 60 + Number(m[2]) + 30;
   const startText = `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
   const head = `They reach ${destination} on day 1 ${BY_RIDE[arrivesBy.mode] ?? "by road"} from ${arrivesBy.from}, in at about ${arrivesBy.at}:`;
-  if (start <= 14 * 60 + 30) return `${head} plan nothing that day before about ${startText}, then lunch near where they arrive, and the afternoon.`;
-  if (start <= 17 * 60) return `${head} plan nothing that day before about ${startText}, then a light afternoon, and dinner.`;
-  if (start <= 20 * 60 + 30) return `${head} plan only dinner that day, close to where they're staying.`;
-  return `${head} plan nothing that day but the arrival and the check-in.`;
+  const at = GETS_IN_AT[arrivesBy.mode];
+  const own = at
+    ? `The ride and getting in at ${at} are already on the day: plan no stop for either.`
+    : "The ride is already on the day: plan no stop for it.";
+  if (start <= 14 * 60 + 30) return `${head} plan nothing that day before about ${startText}, then lunch near where they arrive, and the afternoon. ${own}`;
+  if (start <= 17 * 60) return `${head} plan nothing that day before about ${startText}, then a light afternoon, and dinner. ${own}`;
+  if (start <= 20 * 60 + 30) return `${head} plan only dinner that day, close to where they're staying. ${own}`;
+  return `${head} plan nothing that day but the arrival and the check-in. ${own}`;
 }
 
 /**

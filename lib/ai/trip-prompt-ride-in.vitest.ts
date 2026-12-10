@@ -32,6 +32,25 @@ describe("a route city's first day", () => {
     expect(edinburgh("21:30", "ferry")).toContain("by ferry from London, in at about 21:30: plan nothing that day but the arrival and the check-in.");
   });
 
+  // Seen on real trips through several cities: "Train to Milan", then a stop of its own at "Milano Centrale Railway
+  // Station" for an hour, the time the plan had for the way on to where they stay.
+  it("says the ride and getting in are already on the day, so the plan gives neither a stop", () => {
+    expect(edinburgh("13:15")).toContain(
+      "then lunch near where they arrive, and the afternoon. The ride and getting in at the station are already on the day: plan no stop for either."
+    );
+    expect(edinburgh("15:00", "flight")).toContain(
+      "then a light afternoon, and dinner. The ride and getting in at the airport are already on the day: plan no stop for either."
+    );
+    expect(edinburgh("19:00", "bus")).toContain(
+      "close to where they're staying. The ride and getting in at the bus station are already on the day: plan no stop for either."
+    );
+    expect(edinburgh("21:30", "ferry")).toContain(
+      "but the arrival and the check-in. The ride and getting in at the port are already on the day: plan no stop for either."
+    );
+    expect(edinburgh("13:15", "ground")).toContain("and the afternoon. The ride is already on the day: plan no stop for it.");
+    expect(edinburgh("13:15", "ground")).not.toContain("getting in at");
+  });
+
   it("says nothing of a ride to a city the trip begins in", () => {
     const first = buildUserPrompt({
       destination: "London",

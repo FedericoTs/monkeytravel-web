@@ -367,8 +367,9 @@ export function mergeCityItineraries(
         known: opts?.hops?.[i - 1],
       });
       if (transfer.estimated_cost?.currency === currency) transfersCost += transfer.estimated_cost.amount;
-      // The city's lunch is the meal on arriving, ahead of the sights the ride pushes on (lib/ai/transfer-legs.ts).
-      const arrival = arrivalDay(transfer, own[0].activities ?? [], { daytime: true, lunchOnArriving: true });
+      // The city's lunch is the meal on arriving, ahead of the sights the ride pushes on, and the ride stands for
+      // the plan's own stop at the station it gets in to (lib/ai/transfer-legs.ts).
+      const arrival = arrivalDay(transfer, own[0].activities ?? [], { daytime: true, lunchOnArriving: true, noStationStop: true });
       own[0] = { ...own[0], activities: arrival.activities };
       own = withCarried(own, arrival.left);
     }
