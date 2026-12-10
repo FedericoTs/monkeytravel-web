@@ -20,6 +20,7 @@ import type { Activity, ItineraryDay } from "@/types";
 import { isPlaceholderPoint } from "@/lib/trip/placeholder-point";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import { isDaytimeSight, keepsToTheDay } from "@/lib/trip/day-room";
+import { isRide } from "@/lib/trip/far-pins";
 
 /**
  * "ground" names no mode: a car, or a hop estimated from distance where trains aren't the usual way. A bus or a
@@ -398,6 +399,36 @@ const LUNCH_UNTIL = 16 * 60;
 const LUNCH_LATEST = 14 * 60 + 30;
 const MEAL = /\b(?:restaurant|cafe|food\w*|bar|dining|meal|breakfast|brunch|lunch|dinner|colazione|pranzo|cena|desayuno|almuerzo|almoco|jantar)\b/;
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** A station, a terminal or an airport by its name. */
+const STATION =
+  /\b(?:station|stazione|estacion|estacao|gare|hbf|hb|terminal|terminus|termini|centrale|centraal|central|railway|airport|aeroporto|aeropuerto|aeroport|flughafen)\b|bahnhof|駅|空港/;
+/** Words that make a name a way somewhere ("Subway from Kyoto Station"), not a place. */
+const WAY = /\b(?:to|from|towards?|via|into|per|verso|nach|vers|para|hacia|desde)\b|→|->|から/;
+/**
+ * How long after the ride gets in the plan's own stop there can start. The plan was told an arrival worked out from the
+ * distance (lib/ai/trip-prompt.ts), while the ride takes the time travellers gave where it can be right (fromAnswer),
+ * asked as the cities are planned: on a faster ride, the plan's day and its stop at the station come well after it.
+ */
+const GETS_IN_WITHIN = 120;
+
+/**
+ * The plan's own stop for getting in where the ride ends ("Train to Milan", then an hour at "Milano Centrale Railway
+ * Station"): of the ride's kind with no way of travelling of its own, named for a station and not a way somewhere, from
+ * the ride leaving to two hours after it gets in, and not a plan the traveller fixed. A taxi to where they stay isn't.
+ */
+function getsIn(a: Activity, at: number | null, leave: number, getsInAt: number): boolean {
+  const name = plain(a.name ?? "");
+  return (
+    at !== null &&
+    at >= leave &&
+    at <= getsInAt + GETS_IN_WITHIN &&
+    !a.transport_mode &&
+    !a.locked &&
+    isRide(a) &&
+    STATION.test(name) &&
+    !WAY.test(name)
+  );
+}
 
 /**
  * The next city's first day with the transfer in it. What overlaps the
@@ -421,12 +452,19 @@ export function dayWithTransfer(transfer: Activity, activities: Activity[]): Act
  * `lunchOnArriving` (a plan being written), the day's lunch moves to arriving
  * while it can start by half past two, however far that is from its time: the
  * plan's lunch is the meal on arriving. An edit the traveller timed keeps the
- * hour and a half.
+ * hour and a half. With `noStationStop` (a plan being written, told the ride
+ * and getting in are on its day: lib/ai/trip-prompt.ts), the plan's own stop
+ * for getting in at the station the ride ends at goes too: its time is the way
+ * on to where they stay.
  */
 export function arrivalDay(
   transfer: Activity,
   activities: Activity[],
-  { daytime = false, lunchOnArriving = false }: { daytime?: boolean; lunchOnArriving?: boolean } = {}
+  {
+    daytime = false,
+    lunchOnArriving = false,
+    noStationStop = false,
+  }: { daytime?: boolean; lunchOnArriving?: boolean; noStationStop?: boolean } = {}
 ): { activities: Activity[]; left: Activity[] } {
   const leave = minutesOf(transfer.start_time) ?? 8 * 60 + 30;
   const arrive = leave + (transfer.duration_minutes || 0) + ARRIVAL_BUFFER_MINUTES;
@@ -437,6 +475,7 @@ export function arrivalDay(
   for (const a of activities) {
     if (lastCity && a.type === "transport" && plain(a.name ?? "").includes(lastCity)) continue;
     const at = minutesOf(a.start_time);
+    if (noStationStop && getsIn(a, at, leave, leave + (transfer.duration_minutes || 0))) continue;
     if (at === null || at >= arrive || at + length(a) <= leave) kept.push(a);
     else overlapping.push(a);
   }

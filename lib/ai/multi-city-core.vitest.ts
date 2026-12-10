@@ -163,6 +163,19 @@ describe("mergeCityItineraries", () => {
     expect(merged.trip_summary.packing_suggestions).toEqual(["shoes", "umbrella"]);
     expect(merged.trip_summary.highlights).toEqual(["Colosseum", "Louvre"]);
   });
+  // Seen on real trips through several cities: the ride in, then the plan's own hour at "Milano Centrale".
+  it("lets the ride into a city stand for the plan's own stop at the station it gets in to", () => {
+    const milan = cityResult("Milan", 2);
+    milan.days[0].activities = [
+      { name: "Milano Centrale", type: "transport", start_time: "11:45", duration_minutes: 60, time_slot: "morning" } as Activity,
+      { name: "Duomo di Milano", type: "landmark", start_time: "13:00", duration_minutes: 90, time_slot: "afternoon" } as Activity,
+    ];
+    const route = mergeCityItineraries([{ city: "Florence", nights: 2 }, { city: "Milan", nights: 2 }], [cityResult("Florence", 2), milan], "2026-05-10");
+    const arrival = route.days[2].activities;
+    expect(arrival.filter((a) => a.transport_mode)).toHaveLength(1);
+    expect(arrival.filter((a) => !a.transport_mode).map((a) => `${a.start_time} ${a.name}`)).toEqual(["13:00 Duomo di Milano"]);
+  });
+
   it("searches a stay per city, to the morning the next city starts, and flies one way into the first", () => {
     const hotels = merged.booking_links?.hotels ?? [];
     expect(hotels.map((h) => `${h.provider} · ${h.city}`)).toEqual([
