@@ -672,6 +672,21 @@ describe("buildPrompt", () => {
     expect(one).toContain("New days in the middle of the trip move the later days along");
   });
 
+  // New days after the last kept that day as the one they leave, ending early with no dinner, mid-trip.
+  it("names the day a longer trip was planned to leave on, so its evening is planned too", () => {
+    const at = (name: string, start_time: string, type = "attraction") => ({ name, start_time, type, time_slot: "morning", duration_minutes: 90 });
+    const dined = (n: number) => ({ day_number: n, date: `2027-05-0${n}`, activities: [at("Belém Tower", "10:00"), at("Taberna da Rua das Flores", "19:30", "restaurant")] });
+    const out = { day_number: 4, date: "2027-05-04", activities: [at("LX Factory", "09:00"), at("Transfer to the airport", "13:00", "transport")] };
+    const lisbon = [dined(1), dined(2), dined(3), out] as unknown as ItineraryDay[];
+    const ask = (days: ItineraryDay[], canAddDays?: boolean) =>
+      buildPrompt({ message: "add 2 more days", destination: "Lisbon", tripTitle: "Lisbon", days, locale: "en", canAddDays });
+    expect(ask(lisbon)).toContain("Day 4, the last day now, is planned as the day they leave");
+    expect(ask(lisbon)).toContain("the way out (to the airport or station, the check-out) on the new last day");
+    // A last day with dinner like the others has nothing to say; nor a traveller who can't add days.
+    expect(ask([dined(1), dined(2), dined(3), dined(4)] as unknown as ItineraryDay[])).not.toContain("planned as the day they leave");
+    expect(ask(lisbon, false)).not.toContain("planned as the day they leave");
+  });
+
   // A late arrival said early on still shapes Day 1 several messages later.
   it("keeps what the traveller said before the last six turns, in their words only", () => {
     const history = [

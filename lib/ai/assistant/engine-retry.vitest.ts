@@ -894,6 +894,42 @@ describe("assistTrip adding more days than one reply holds", () => {
   });
 });
 
+// New days after a last day planned as the one they leave: that day comes back with its evening, and the way to the
+// airport goes on the new last day. The old day's way home no longer holds it.
+describe("assistTrip making a trip longer after the day it was planned to leave on", () => {
+  const at = (name: string, start_time: string, type = "attraction") => ({ name, start_time, type, time_slot: "morning", duration_minutes: 90 });
+  const dined = (n: number) => ({ day_number: n, date: `2027-05-0${n}`, activities: [at("Belém Tower", "10:00"), at("Taberna da Rua das Flores", "19:30", "restaurant")] });
+  const lisbon = [
+    dined(1),
+    dined(2),
+    dined(3),
+    { day_number: 4, date: "2027-05-04", activities: [at("LX Factory", "09:00"), at("Transfer to the airport", "13:00", "transport")] },
+  ] as unknown as ItineraryDay[];
+  const longer = { ...input, message: "add 2 more days", destination: "Lisbon, Portugal", tripTitle: "Lisbon", days: lisbon };
+
+  it("takes the old last day planned through the evening, with no note that they leave on it", async () => {
+    generateContent.mockResolvedValueOnce({
+      response: {
+        text: () =>
+          JSON.stringify({
+            reply: "Here are two more days, and Day 4 now goes on into the evening.",
+            trip_length: 6,
+            edits: [
+              { day_number: 4, summary: "Day 4", activities: [at("LX Factory", "09:00"), at("Gulbenkian Museum", "14:00"), at("Cervejaria Ramiro", "19:30", "restaurant")] },
+              { day_number: 5, summary: "Day 5", activities: [at("Pena Palace", "10:00"), at("Tascantiga", "19:30", "restaurant")] },
+              { day_number: 6, summary: "Day 6", activities: [at("Cascais", "10:00"), at("Transfer to the airport", "15:00", "transport")] },
+            ],
+          }),
+      },
+    });
+    const out = await run(longer);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(out.tripLength).toBe(6);
+    expect(out.edits.find((e) => e.day_number === 4)?.activities.map((a) => a.name)).toContain("Cervejaria Ramiro");
+    expect(out.reply).not.toContain("you leave at 13:00");
+  });
+});
+
 // "Acrescentar dia 15 em dublin" on a 14-day trip: the reply handed over a new
 // Day 15, "pronto para salvar", four times, and each came with no change.
 describe("assistTrip on a trip at its longest", () => {

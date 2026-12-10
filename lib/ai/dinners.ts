@@ -27,6 +27,7 @@ import { haversineKm } from "@/lib/map/geo";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import type { Activity, BudgetTier } from "@/types";
 import { dinnerHours, type DinnerHours } from "./meal-hours";
+import { isEveningMeal } from "./evening-meal";
 
 type Stop = Partial<Activity> & { name?: string; type?: string; start_time?: string; duration_minutes?: number };
 type Day = { day_number?: number; date?: string; city?: string; activities?: Stop[] };
@@ -85,11 +86,6 @@ export interface DinnerWanted {
   before?: { name: string; starts: number };
 }
 
-/** A night market or a food hall is where dinner is had (Raohe Night Market, Mercado de San Fernando); a Christmas one isn't. */
-const EATS_THERE = /night ?market|hawker|food (?:court|hall|market|street|tour)|street food|mercado|\bmercat\b/i;
-const CHRISTMAS = /christmas|xmas|navidad|natal\b|weihnacht|christkind|no[eë]l\b/i;
-const eatsThere = (stop: Stop) => EATS_THERE.test(`${stop.name ?? ""} ${stop.type ?? ""}`) && !CHRISTMAS.test(stop.name ?? "");
-const isEveningMeal = (stop: Stop) => (isMealStop(stop) || eatsThere(stop)) && (minutesOf(stop.start_time) ?? 0) >= 17 * 60;
 const endOf = (stop: Stop) => (minutesOf(stop.start_time) ?? 0) + (stop.duration_minutes || 60);
 const STAY = /^(accommodation|hotel|lodging)$/;
 /** A fixed plan from 17:00 takes the evening: it is the traveller's own. Their stay is where the day ends, not that. */

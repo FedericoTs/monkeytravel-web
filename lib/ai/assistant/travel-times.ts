@@ -79,10 +79,14 @@ export function planDeparture(days: ItineraryDay[]): (TravelTime & { id?: string
   return { day: last.day_number, leaves, by, id: leaving.id, name: leaving.name };
 }
 
-/** The times they told, with the plan's own way home on its last day unless they told when they leave then. */
-export function withPlanDeparture(told: TravelTime[], days: ItineraryDay[]): TravelTime[] {
+/**
+ * The times they told, with the plan's own way home on its last day unless they told when they leave then, or the
+ * change makes the trip longer (`tripLength`): the way home then goes on the new last day, and the old one is a day
+ * like the others.
+ */
+export function withPlanDeparture(told: TravelTime[], days: ItineraryDay[], tripLength?: number): TravelTime[] {
   const home = planDeparture(days);
-  if (!home || told.some((t) => t.day === home.day && t.leaves)) return told;
+  if (!home || (tripLength ?? 0) > days.length || told.some((t) => t.day === home.day && t.leaves)) return told;
   const { id: _id, name: _name, ...time } = home;
   return [...told, time];
 }
