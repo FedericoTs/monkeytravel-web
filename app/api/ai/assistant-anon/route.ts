@@ -238,6 +238,7 @@ export async function POST(request: NextRequest) {
               ...(result.route ? { route: result.route.map((s) => `${placeLabel(s)}: ${s.days}`) } : {}),
               ...(result.corrected ? { corrected: result.corrected } : {}),
               ...(result.mealRepeats ? { meal_repeats: result.mealRepeats } : {}),
+              ...(result.longerDinners ? { longer_dinners: result.longerDinners } : {}),
               ...(result.sunStops ? sunStopsLog(result.sunStops) : {}),
               ...(result.visitHours ? visitHoursLog(result.visitHours) : {}),
               ...(body.autoApply && (result.edits.length > 0 || result.tripLength !== undefined) ? { auto_applied: true } : {}),

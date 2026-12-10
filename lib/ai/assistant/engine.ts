@@ -92,7 +92,8 @@ import { offeredAgain } from "./ideas-rule";
 import { askForNames, gluedNames, renamesOf, withNames } from "@/lib/ai/one-script-names";
 import { resolveAiLanguage } from "@/lib/ai/language";
 import { askForReplacements } from "@/lib/ai/repeated-meals";
-import { placesToEat } from "@/lib/ai/dinners";
+import { askForDinners, placesToEat } from "@/lib/ai/dinners";
+import { longerTripDinners, withLongerTripDinners } from "./longer-dinners";
 import { changeRepeats, withChangeReplacements, type ChangeRepeat, type MealRepeats } from "./change-repeats";
 import { leavingDay } from "./leaving-day";
 
@@ -127,6 +128,8 @@ export interface AssistResult {
   corrected?: Corrected;
   /** Restaurants the change put on two days, and how many got another (change-repeats.ts); only when it found some. */
   mealRepeats?: MealRepeats;
+  /** A longer trip's days with no dinner asked about, and how many got one (longer-dinners.ts); only when it asked. */
+  longerDinners?: { asked: number; added: number };
   /** Stops for the sunset on the changed days, and what became of them (sunset-edits.ts); only when it found some. */
   sunStops?: Pick<SunStops<unknown>, "found" | "onTime" | "moved" | "left">;
   /** Visits to places of known hours on the changed days, and what became of them (hours-edits.ts); only when it checked some. */
@@ -1217,6 +1220,29 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
       console.warn("assistant-anon: asking for other restaurants than the repeated ones failed:", err instanceof Error ? err.message : err);
     }
   }
+  // A longer trip's days that came back with no dinner get one from the plan's own dinner step, near each day's last
+  // place (longer-dinners.ts), asked once while there's time.
+  const newDayDinners = longerTripDinners({ ...input, said: askedNow(input) }, withEdits(input.days, edits), edits, tripLength);
+  let longerDinners: AssistResult["longerDinners"];
+  if (newDayDinners.wanted.length > 0 && Date.now() - startedAt < FILL_START_MS) {
+    try {
+      const dinners = await within(
+        askForDinners(newDayDinners.wanted, {
+          budgetTier: input.facts?.budgetTier,
+          diets: input.facts?.dietary,
+          language: resolveAiLanguage(input.locale),
+          taken: placesToEat(newDayDinners.days),
+        }),
+        MORE_DAYS_DEADLINE_MS - (Date.now() - startedAt),
+      );
+      costUsd += dinners.costUsd;
+      const fed = withLongerTripDinners(edits, newDayDinners, dinners.answer);
+      edits = fed.edits;
+      longerDinners = { asked: newDayDinners.wanted.length, added: fed.added };
+    } catch (err) {
+      console.warn("assistant-anon: asking for dinners on a longer trip's days failed:", err instanceof Error ? err.message : err);
+    }
+  }
   // A changed day that still plans past a time the traveller gave, after the
   // correction, is held to it here, and the reply says what moved, was cut or
   // came out. The plan's own way home is only its guess at when they leave: a
@@ -1302,6 +1328,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ...(outcome.elsewhere.length > 0 ? { elsewhere: outcome.elsewhere } : {}),
     ...(corrected ? { corrected } : {}),
     ...(mealsWanted.length > 0 ? { mealRepeats: { found: mealsWanted.length, replaced: mealsDone.length } } : {}),
+    ...(longerDinners ? { longerDinners } : {}),
     ...(sun && sun.found > 0 ? { sunStops: { found: sun.found, onTime: sun.onTime, moved: sun.moved, left: sun.left } } : {}),
     ...(inHours && inHours.checked > 0
       ? { visitHours: { checked: inHours.checked, outside: inHours.outside, moved: inHours.moved, shortened: inHours.shortened, left: inHours.left } }
