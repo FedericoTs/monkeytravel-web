@@ -43,7 +43,7 @@ import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { withDayTripRides } from "@/lib/ai/day-trips";
-import { askForReplacements, mealsToReplace, repeatsLeft, withReplacements } from "@/lib/ai/repeated-meals";
+import { askForReplacements, leftOut, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
 import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
@@ -669,7 +669,7 @@ export async function POST(request: NextRequest) {
                       repeated_restaurants: {
                         found: repeatsWanted.length,
                         replaced: repeats.done.filter((w) => w.why !== "over_budget").length,
-                        left: repeatsLeft(repeatsWanted, repeats),
+                        left: leftOut(repeatsWanted, repeats),
                       },
                     }
                   : {}),
@@ -679,13 +679,19 @@ export async function POST(request: NextRequest) {
                       over_budget_meals: {
                         found: pricedWanted.length,
                         replaced: repeats.done.filter((w) => w.why === "over_budget").length,
-                        left: repeatsLeft(pricedWanted, repeats),
+                        left: leftOut(pricedWanted, repeats),
                       },
                     }
                   : {}),
-                ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
-                // Full days below their pace with three hours free, and how many got a place.
-                ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
+                // Sights visited again on another day, how many got another place, why the rest didn't (SightLeftOut).
+                ...(sightsWanted.length > 0
+                  ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced, left: leftOut(sightsWanted, sights) } }
+                  : {}),
+                // Full days below their pace with three hours free, how many got a place,
+                // and why the rest didn't (GapLeftOut).
+                ...(gapsWanted.length > 0
+                  ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled, left: leftOut(gapsWanted, gaps) } }
+                  : {}),
                 // Day trips far from the base with no ride, and how many got a way there and back.
                 ...(dayTrips.found > 0 ? { day_trips: { found: dayTrips.found, added: dayTrips.added } } : {}),
                 // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.

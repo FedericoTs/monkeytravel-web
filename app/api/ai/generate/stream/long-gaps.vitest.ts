@@ -53,10 +53,11 @@ const stop = (start_time: string, name: string, type: string, lat = 35.0, lng = 
   coordinates: { lat, lng },
 });
 // Kyoto, Monday 5 to Wednesday 7 April 2027: the Tuesday has two sights, and nothing from 15:30 to dinner at 19:00.
+// Its Fushimi Inari is a second visit: the Monday went there first.
 const kyoto = () => ({
   destination: { name: "Kyoto", country: "Japan" },
   days: [
-    [stop("09:00", "Kinkaku-ji", "attraction"), stop("12:30", "Okonomiyaki Kiraku", "restaurant"), stop("19:00", "Gion Karyo", "restaurant")],
+    [stop("09:00", "Kinkaku-ji", "attraction"), stop("12:30", "Okonomiyaki Kiraku", "restaurant"), stop("15:00", "Fushimi Inari", "attraction"), stop("19:00", "Gion Karyo", "restaurant")],
     [stop("09:00", "Fushimi Inari", "attraction"), stop("12:00", "Vermillion Cafe", "cafe"), stop("14:00", "Gion", "attraction", 35.0037, 135.7788), stop("19:00", "Kikunoi", "restaurant", 35.0006, 135.7812)],
     [stop("09:00", "Nijo Castle", "landmark"), stop("12:30", "Honke Owariya", "restaurant")],
   ].map((activities, i) => ({ day_number: i + 1, date: `2027-04-0${5 + i}`, theme: "t", activities })),
@@ -116,7 +117,9 @@ describe("a plan with three free hours on a full day below its pace", () => {
     expect(gapQuestions[1]).toBe(gapQuestions[0]);
     expect(gapQuestions[0]).toMatch(/1\. Kyoto, Japan, Tuesday 2027-04-06, free from 15:30 to 19:00 \(the sun sets at 18:\d\d\), near Gion \(35\.00370, 135\.77880\)/);
     await vi.waitFor(() => expect(logged.find((row) => row.status === 200)).toBeTruthy());
-    expect(logged.find((row) => row.status === 200)?.metadata?.long_gaps).toEqual({ found: 1, filled: 1 });
+    expect(logged.find((row) => row.status === 200)?.metadata?.long_gaps).toEqual({ found: 1, filled: 1, left: {} });
+    // The Tuesday's Fushimi Inari, asked about twice: no answer named another place for it.
+    expect(logged.find((row) => row.status === 200)?.metadata?.repeated_sights).toEqual({ found: 1, replaced: 0, left: { unanswered: 1 } });
   });
 
   it("leaves a relaxed trip's day of two sights as it is, and asks nothing", async () => {

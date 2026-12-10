@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { DinnerWanted } from "./dinners";
 import { gapQuestion, longGaps, withGapsFilled, type GapAnswer, type LongGap } from "./long-gaps";
+import { leftOut } from "./repeated-meals";
 
 /**
  * A full day with fewer sights than its pace asks for, and three hours or more with nothing in them: the last sight
@@ -333,6 +334,46 @@ describe("withGapsFilled", () => {
     expect(withGapsFilled(toTheEnd, wanted, answer).filled).toBe(0);
   });
 
+  it("says why each stretch asked about keeps its free hours: its first answer's first offer turned away, or none", () => {
+    const left = (answers: unknown[][], days = trip()) => {
+      const wanted = longGaps(days, "Tokyo, Japan", "moderate");
+      return leftOut(wanted, withGapsFilled(days, wanted, { gaps: answers.map((places) => ({ n: 1, places })) }));
+    };
+    expect(left([])).toEqual({ unanswered: 1 });
+    expect(left([[]])).toEqual({ unanswered: 1 });
+    expect(left([[{ name: "Somewhere", description: "" }]])).toEqual({ unreal: 1 });
+    // A name of words any place could have names nowhere.
+    expect(left([[offer("free time", 35.7101, 139.7745)]])).toEqual({ unreal: 1 });
+    expect(left([[offer("Yokohama Chinatown", 35.4437, 139.6455)]])).toEqual({ far: 1 });
+    expect(left([[offer("Senso-ji Temple", 35.7148, 139.7967)]])).toEqual({ taken: 1 });
+    // Moved to Tuesday 15 December, a day the museum is shut.
+    const shut = trip().map((d) => ({ ...d, date: `2026-12-${String(13 + d.day_number).padStart(2, "0")}` }));
+    expect(left([[offer("Tokyo National Museum", 35.7188, 139.7765, { type: "museum" })]], shut)).toEqual({ shut: 1 });
+    // The answer's first offer is its reason, whatever the others were.
+    expect(left([[offer("Senso-ji Temple", 35.7148, 139.7967), offer("Yokohama Chinatown", 35.4437, 139.6455)]])).toEqual({ taken: 1 });
+    // The first answer turned away for a stretch is its reason; one that goes in after it leaves nothing to say.
+    const far = [offer("Yokohama Chinatown", 35.4437, 139.6455)];
+    expect(left([far, [offer("Senso-ji Temple", 35.7148, 139.7967)]])).toEqual({ far: 1 });
+    expect(left([far, [offer("Ameyoko", 35.7101, 139.7745)]])).toEqual({});
+  });
+
+  it("says a stretch under three hours by now, or no longer between two stops of a full day, stays for that", () => {
+    const days = trip();
+    const wanted = longGaps(days, "Tokyo, Japan", "moderate");
+    const answer: GapAnswer = { gaps: [{ n: 1, places: [offer("Ameyoko", 35.7101, 139.7745)] }] };
+    const left = (from: ReturnType<typeof trip>) => leftOut(wanted, withGapsFilled(from, wanted, answer));
+    expect(left(days)).toEqual({});
+    // Something else took the late afternoon meanwhile.
+    const taken = trip();
+    taken[1].activities.splice(3, 0, stop("17:00", "Ueno Zoo", "park", 35.7164, 139.7713, 60));
+    expect(left(taken)).toEqual({ short: 1 });
+    // Its day moved to the trip's end, or no stop after it now.
+    expect(left([days[0], days[2], days[3], days[1]])).toEqual({ gone: 1 });
+    const open = trip();
+    open[1].activities.pop();
+    expect(left(open)).toEqual({ gone: 1 });
+  });
+
   it("takes a sight's kind only: a meal, a bar or an unknown kind is an attraction", () => {
     expect(fill(trip(), [offer("Ameyoko", 35.7101, 139.7745, { type: "restaurant" })]).days[1].activities[3].type).toBe("attraction");
     expect(fill(trip(), [offer("Ameyoko", 35.7101, 139.7745, { type: "viewpoint" })]).days[1].activities[3].type).toBe("attraction");
@@ -342,7 +383,7 @@ describe("withGapsFilled", () => {
   it("does nothing with no answer, an unknown gap number, or places that aren't a list", () => {
     const days = trip();
     const wanted = longGaps(days, "Tokyo, Japan", "moderate");
-    expect(withGapsFilled(days, wanted, {})).toEqual({ days, filled: 0 });
+    expect(withGapsFilled(days, wanted, {})).toEqual({ days, filled: 0, done: [], reasons: new Map() });
     expect(withGapsFilled(days, wanted, { gaps: [{ n: 2, places: [offer("Ameyoko", 35.7101, 139.7745)] }] }).filled).toBe(0);
     expect(withGapsFilled(days, wanted, { gaps: [{ n: 1, places: "Ameyoko" }] }).filled).toBe(0);
   });

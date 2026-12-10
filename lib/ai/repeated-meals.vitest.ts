@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   MEAL_CEILING_USD,
   asksForFineDining,
+  leftOut,
   mealsToReplace,
   overBudgetMeals,
   repeatQuestion,
   repeatedRestaurants,
-  repeatsLeft,
   withReplacements,
   type RepeatAnswer,
 } from "@/lib/ai/repeated-meals";
@@ -189,7 +189,7 @@ describe("the replacements", () => {
 
   it("say why each meal asked about keeps its place: the first answer turned away for it, or none", () => {
     const wanted = repeatedRestaurants(plan(), "Kyoto");
-    const left = (answer: RepeatAnswer, days = plan()) => repeatsLeft(wanted, withReplacements(days, wanted, answer));
+    const left = (answer: RepeatAnswer, days = plan()) => leftOut(wanted, withReplacements(days, wanted, answer));
     expect(left({})).toEqual({ unanswered: 1 });
     expect(left({ replacements: [{ ...another, n: 2 }] })).toEqual({ unanswered: 1 });
     expect(left({ replacements: [{ ...another, coordinates: undefined }] })).toEqual({ unreal: 1 });
@@ -208,7 +208,7 @@ describe("the replacements", () => {
     // Each meal left is counted.
     const again = [...plan(), day("2027-04-08", [stop("10:00", "Arashiyama", "attraction"), stop("19:00", "Gion Karyo", "restaurant")])];
     const both = repeatedRestaurants(again, "Kyoto");
-    expect(repeatsLeft(both, withReplacements(again, both, {}))).toEqual({ unanswered: 2 });
+    expect(leftOut(both, withReplacements(again, both, {}))).toEqual({ unanswered: 2 });
   });
 });
 
@@ -279,7 +279,7 @@ describe("the meals priced past a trip's budget", () => {
     // An answer as dear as the ceiling is no fix: the meal stays as it was.
     const dear = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 }, cost_per_person_usd: 140 }] });
     expect(dear.replaced).toBe(0);
-    expect(repeatsLeft(wanted, dear)).toEqual({ pricey: 1 });
+    expect(leftOut(wanted, dear)).toEqual({ pricey: 1 });
     expect(names(dear.days[0])).toContain("19:00 Kitcho Arashiyama");
     // One priced right at the ceiling is no fix either; one a dollar under it is.
     const at100 = withReplacements(trip(), wanted, { replacements: [{ ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.0004, lng: 135.7702 }, cost_per_person_usd: 100 }] });
