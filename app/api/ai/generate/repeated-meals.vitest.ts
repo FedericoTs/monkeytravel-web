@@ -86,7 +86,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   genAI: {
     getGenerativeModel: () => ({
       generateContent: async (question: string) => {
-        const repeat = question.includes("Name one other real restaurant for each of these meals");
+        const repeat = question.includes("Name three other real restaurants for each of these meals, best first");
         if (repeat) repeatQuestions.push(question);
         const answer = repeat
           ? {
@@ -143,7 +143,9 @@ describe("the JSON route", () => {
     const days = await planned({ budgetTier: "balanced" });
     expect(days[1]).toEqual(["09:00 Fushimi Inari", "19:00 Inari Sushi Koji"]);
     expect(days[2]).toContain("19:00 Pontocho Kappa");
-    expect(repeatQuestions).toHaveLength(1);
+    // Asked twice at once (ASKS in lib/ai/in-parts.ts).
+    expect(repeatQuestions).toHaveLength(2);
+    expect(repeatQuestions[1]).toBe(repeatQuestions[0]);
     expect(repeatQuestions[0]).toContain("instead of Gion Karyo, named on another day too");
     expect(repeatQuestions[0]).toContain("near Fushimi Inari (35.00000, 135.77000), instead of Kitcho Arashiyama, priced past this trip's budget");
     expect(loggedRow().repeated_restaurants).toEqual({ found: 1, replaced: 1, left: {} });

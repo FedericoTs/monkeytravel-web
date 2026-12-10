@@ -1747,7 +1747,9 @@ describe("assistTrip on a change that puts one restaurant on two of its days", (
   it("gives the later day another restaurant near the stop before it, at the same time", async () => {
     generateContent.mockImplementation(answering());
     const out = await run({ ...meals, facts: { budgetTier: "budget", dietary: ["vegetarian"] } });
-    expect(questions()).toHaveLength(1);
+    // Asked twice at once (ASKS in lib/ai/in-parts.ts).
+    expect(questions()).toHaveLength(2);
+    expect(questions()[1]).toBe(questions()[0]);
     expect(questions()[0]).toContain("2027-05-03 at 19:30, near LX Factory");
     expect(questions()[0]).toContain("instead of Cervejaria Ramiro");
     expect(questions()[0]).toContain('The traveller asked: "add lunch and dinner every day"');

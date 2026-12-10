@@ -2,11 +2,11 @@
  * A plan can name the same restaurant on two days, more often the longer the
  * trip: a kaiseki house in Kyoto, a bún chả place in Hanoi, each twice. Each
  * later visit gets another real restaurant near the stop before it, at the
- * same time, from one short question for all of them, asked beside the
- * dinner question so the plan isn't slower. An answer that isn't a real place
- * near that stop, or one the plan already holds, is left out, and the repeat
- * stays. Cafés, bars and a hotel's breakfast are left alone: going back to
- * them is natural.
+ * same time, from short questions asked beside the dinner question so the
+ * plan isn't slower: three restaurants for each, best first, and the first
+ * that is a real place near that stop the plan doesn't hold yet goes in. When
+ * none is, the repeat stays. Cafés, bars and a hotel's breakfast are left
+ * alone: going back to them is natural.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -17,6 +17,7 @@ import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens, ownWords } from "@/lib/ai/assistant/saved-activities";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { haversineKm } from "@/lib/map/geo";
+import { ASKS, inParts, numberedAsOne } from "@/lib/ai/in-parts";
 import type { Activity, BudgetTier } from "@/types";
 
 type Stop = Partial<Activity> & { name?: string; type?: string; start_time?: string; duration_minutes?: number };
@@ -24,7 +25,7 @@ type Day = { day_number?: number; date?: string; city?: string; activities?: Sto
 
 /** How far from the place it was chosen near a replacement may be. */
 const NEAR_KM = 5;
-/** At most this many repeats in one question. */
+/** At most this many repeats asked about for one plan. */
 export const MAX_REPEATS = 10;
 const TIMEOUT_MS = 8000;
 
@@ -197,11 +198,11 @@ const PLACE: ResponseSchema = {
 };
 const SCHEMA: ResponseSchema = {
   type: SchemaType.OBJECT,
-  properties: { replacements: { type: SchemaType.ARRAY, items: PLACE } },
+  properties: { replacements: { type: SchemaType.ARRAY, items: PLACE, description: "Three for each meal, best first" } },
   required: ["replacements"],
 };
 
-/** What the model answers: each replacement is checked before it goes in (withReplacements). */
+/** What the model answers: a meal's replacements are checked best first, before one goes in (withReplacements). */
 export interface RepeatAnswer {
   replacements?: Array<Record<string, unknown>>;
 }
@@ -215,11 +216,15 @@ const BUDGET_WORDS: Record<BudgetTier, string> = {
 /** `asked`: the traveller's own words, when a change they asked for made the repeats: what each meal must still fit. */
 type RepeatOptions = { budgetTier?: BudgetTier; diets?: string[]; language: SupportedLanguage; taken?: string[]; asked?: string };
 
-/** The question: each repeat's place, date and time, the budget and diets, and the places the plan already eats at. */
+/**
+ * The question: each repeat's place, date and time, the budget and diets, and the places the plan already eats at.
+ * Asked for one restaurant a meal, the model named places the plan already had; three, best first, leave room for one
+ * that can go in.
+ */
 export function repeatQuestion(wanted: RepeatWanted[], opts: RepeatOptions): string {
   const priced = wanted.some((w) => w.why === "over_budget");
   return [
-    `${priced ? "" : "This trip names the same restaurant on two days. "}Name one other real restaurant for each of these meals, within a short walk or ride of the place named, open at that time on that date:`,
+    `${priced ? "" : "This trip names the same restaurant on two days. "}Name three other real restaurants for each of these meals, best first, within a short walk or ride of the place named, open at that time on that date:`,
     ...wanted.map(
       (w, i) =>
         `${i + 1}. ${w.city}, ${w.date} at ${w.start_time}, near ${w.near} (${w.at.lat.toFixed(5)}, ${w.at.lng.toFixed(5)}), instead of ${w.name}${
@@ -235,8 +240,10 @@ export function repeatQuestion(wanted: RepeatWanted[], opts: RepeatOptions): str
 }
 
 /**
- * Another restaurant for each repeat, as the model sees them. No answer when there is nothing to ask, no key, or the
- * question fails or takes too long: the repeats then stay.
+ * Other restaurants for each repeat, as the model sees them, asked about a few meals at a time and each part ASKS times
+ * at once (lib/ai/in-parts.ts): every first answer's restaurants, then every second's, so a meal no restaurant in the
+ * first answer could replace takes the second's. No answer when there is nothing to ask or no key, and none from a
+ * question that fails or takes too long: those meals then stay.
  */
 export async function askForReplacements(wanted: RepeatWanted[], opts: RepeatOptions): Promise<{ answer: RepeatAnswer; costUsd: number }> {
   if (wanted.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { answer: {}, costUsd: 0 };
@@ -250,15 +257,23 @@ export async function askForReplacements(wanted: RepeatWanted[], opts: RepeatOpt
       thinkingConfig: thinkingConfigFor(modelName),
     },
   });
-  try {
-    const result = await withTimeout(model.generateContent(repeatQuestion(wanted, opts)), TIMEOUT_MS, "Repeated restaurants");
-    const usage = result.response.usageMetadata;
-    recordGeminiUsage(modelName, usage);
-    return { answer: JSON.parse(result.response.text()) as RepeatAnswer, costUsd: geminiCostUsd(modelName, usage) };
-  } catch (err) {
-    console.warn("[repeated-meals] not asked:", err instanceof Error ? err.message : String(err));
-    return { answer: {}, costUsd: 0 };
-  }
+  const askOnce = async (part: RepeatWanted[]): Promise<{ answer: RepeatAnswer; costUsd: number }> => {
+    try {
+      const result = await withTimeout(model.generateContent(repeatQuestion(part, opts)), TIMEOUT_MS, "Repeated restaurants");
+      const usage = result.response.usageMetadata;
+      recordGeminiUsage(modelName, usage);
+      return { answer: JSON.parse(result.response.text()) as RepeatAnswer, costUsd: geminiCostUsd(modelName, usage) };
+    } catch (err) {
+      console.warn("[repeated-meals] not asked:", err instanceof Error ? err.message : String(err));
+      return { answer: {}, costUsd: 0 };
+    }
+  };
+  const parts = inParts(wanted);
+  const rounds = await Promise.all(Array.from({ length: ASKS }, () => Promise.all(parts.map((part) => askOnce(part)))));
+  return {
+    answer: { replacements: rounds.flatMap((answers) => numberedAsOne(parts, answers.map((a) => a.answer.replacements))) },
+    costUsd: rounds.flat().reduce((sum, a) => sum + a.costUsd, 0),
+  };
 }
 
 /**
@@ -304,10 +319,11 @@ export function leftOut<W, R extends string>(
 }
 
 /**
- * The days with each answered restaurant in its repeat's place (dayOfRepeat), at the repeat's time and length. Left
- * out when it isn't a real place within 5 km of the place it was chosen near, the plan already holds it, the repeat is
- * gone from its day by now, or, for a meal priced past the budget, it costs as much. Pure. `done`: the meals replaced;
- * `reasons`: for each meal an answer was turned away for, the first reason (leftOut counts them).
+ * The days with each meal's first answered restaurant that can go in, in its repeat's place (dayOfRepeat), at the
+ * repeat's time and length; the answers after it for that meal are left alone, or one could take the same evening on
+ * another day. Left out when it isn't a real place within 5 km of the place it was chosen near, the plan already holds
+ * it, the repeat is gone from its day by now, or, for a meal priced past the budget, it costs as much. Pure. `done`:
+ * the meals replaced; `reasons`: for each meal an answer was turned away for, the first reason (leftOut counts them).
  */
 export function withReplacements<D extends Day>(
   days: D[],
@@ -320,7 +336,7 @@ export function withReplacements<D extends Day>(
   const reasons = new Map<RepeatWanted, RepeatLeftOut>();
   for (const entry of answer.replacements ?? []) {
     const want = typeof entry.n === "number" ? wanted[entry.n - 1] : undefined;
-    if (!want) continue;
+    if (!want || done.includes(want)) continue;
     const turnedAway = (reason: RepeatLeftOut) => void (reasons.has(want) || reasons.set(want, reason));
     const at = dayOfRepeat(out, want);
     const index = at < 0 ? -1 : (out[at].activities ?? []).findIndex((s) => s.name === want.name && s.start_time === want.start_time);

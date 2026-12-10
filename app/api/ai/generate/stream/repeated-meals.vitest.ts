@@ -91,7 +91,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   genAI: {
     getGenerativeModel: () => ({
       generateContent: async (question: string) => {
-        const repeat = question.includes("Name one other real restaurant for each of these meals");
+        const repeat = question.includes("Name three other real restaurants for each of these meals, best first");
         if (repeat) repeatQuestions.push(question);
         const answer = repeat
           ? {
@@ -144,7 +144,9 @@ describe("a plan that names the same restaurant on two days", () => {
     const days = await complete();
     expect(days[2]).toEqual(["09:00 Nijo Castle", "17:00 Pontocho Alley", "19:00 Pontocho Kappa"]);
     expect(days[0]).toContain("19:00 Gion Karyo");
-    expect(repeatQuestions).toHaveLength(1);
+    // Asked twice at once (ASKS in lib/ai/in-parts.ts).
+    expect(repeatQuestions).toHaveLength(2);
+    expect(repeatQuestions[1]).toBe(repeatQuestions[0]);
     expect(repeatQuestions[0]).toMatch(/^This trip names the same restaurant on two days/);
     expect(repeatQuestions[0]).toContain("1. Kyoto, Japan, 2027-04-07 at 19:00, near Pontocho Alley (35.00450, 135.77080), instead of Gion Karyo");
     const row = await loggedRow();
@@ -159,7 +161,8 @@ describe("a meal priced past the trip's budget", () => {
     const days = await complete({ budgetTier: "balanced" });
     expect(days[1]).toEqual(["09:00 Fushimi Inari", "19:00 Inari Sushi Koji"]);
     expect(days[2]).toEqual(["09:00 Nijo Castle", "17:00 Pontocho Alley", "19:00 Pontocho Kappa"]);
-    expect(repeatQuestions).toHaveLength(1);
+    expect(repeatQuestions).toHaveLength(2);
+    expect(repeatQuestions[1]).toBe(repeatQuestions[0]);
     expect(repeatQuestions[0]).toContain("1. Kyoto, Japan, 2027-04-07 at 19:00, near Pontocho Alley (35.00450, 135.77080), instead of Gion Karyo, named on another day too");
     expect(repeatQuestions[0]).toContain("2. Kyoto, Japan, 2027-04-06 at 19:00, near Fushimi Inari (35.00000, 135.77000), instead of Kitcho Arashiyama, priced past this trip's budget");
     const row = await loggedRow();

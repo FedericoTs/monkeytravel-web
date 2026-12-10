@@ -115,6 +115,11 @@ describe("the question", () => {
     expect(q).toContain("None the plan already has: Gion Karyo; Vermillion Cafe.");
     expect(q).toContain("in Italian");
   });
+
+  it("asks for three for each meal, best first: one the plan already has still leaves two", () => {
+    const q = repeatQuestion(repeatedRestaurants(plan(), "Kyoto"), { language: "en" });
+    expect(q).toContain("Name three other real restaurants for each of these meals, best first, within a short walk or ride");
+  });
 });
 
 describe("the replacements", () => {
@@ -185,6 +190,18 @@ describe("the replacements", () => {
       expect(replaced).toBe(0);
       expect(names(days[2])).toContain("19:00 Gion Karyo");
     }
+  });
+
+  it("take a meal's first offer that can go in and no later one: the same evening on another day stays", () => {
+    // The first evening is the third's again: Pontocho Alley, then Gion Karyo.
+    const days = plan();
+    days[0].activities = [stop("17:00", "Pontocho Alley", "attraction", at(35.0045, 135.7708)), stop("19:00", "Gion Karyo", "restaurant")];
+    const wanted = repeatedRestaurants(days, "Kyoto");
+    const kiraku = { ...another, name: "Okonomiyaki Kiraku", coordinates: { lat: 35.004, lng: 135.7702 } };
+    const out = withReplacements(days, wanted, { replacements: [{ ...another, name: "Gion Karyo" }, another, kiraku] });
+    expect(out.replaced).toBe(1);
+    expect(names(out.days[2]).at(-1)).toBe("19:00 Pontocho Kappa");
+    expect(names(out.days[0])).toEqual(["17:00 Pontocho Alley", "19:00 Gion Karyo"]);
   });
 
   it("say why each meal asked about keeps its place: the first answer turned away for it, or none", () => {
@@ -262,7 +279,7 @@ describe("the meals priced past a trip's budget", () => {
 
   it("are asked with the repeats in one question that says why", () => {
     const q = repeatQuestion([...repeatedRestaurants(plan(), "Kyoto"), ...overBudgetMeals(trip(), "Kyoto", "balanced")], { language: "en", budgetTier: "balanced" });
-    expect(q).toMatch(/^Name one other real restaurant for each of these meals/);
+    expect(q).toMatch(/^Name three other real restaurants for each of these meals, best first/);
     expect(q).toContain("instead of Gion Karyo, named on another day too");
     expect(q).toContain("instead of Kitcho Arashiyama, priced past this trip's budget");
     expect(q).toContain("mid-priced");
