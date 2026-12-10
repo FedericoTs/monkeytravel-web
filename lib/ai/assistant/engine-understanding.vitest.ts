@@ -636,6 +636,12 @@ describe("correctionFor", () => {
     // Day 4 came back as it was: still the day they leave.
     const same: DayEdit = { day_number: 4, summary: "Day 4", activities: last.activities as unknown as DayEdit["activities"] };
     expect(correctionFor({ message, days: lisbon }, { ...longer, edits: [same, ...longer.edits] })).toContain("Day 4 was planned");
+    // A last day planned short, a morning and lunch with no way home on it, that came back as it was.
+    const short = { day_number: 4, activities: [act("LX Factory", "09:00"), act("A Brasileira", "12:00", { type: "restaurant" })] } as unknown as ItineraryDay;
+    const asItWas: DayEdit = { day_number: 4, summary: "Day 4", activities: short.activities as unknown as DayEdit["activities"] };
+    expect(correctionFor({ message, days: [dined(1), dined(2), dined(3), short] }, { ...longer, edits: [asItWas, ...longer.edits] })).toContain(
+      "Day 4 was planned",
+    );
     // Day 4 came back planned through the evening, the way out on the new last day; or it is listed for a later part.
     const filled = [edit(4, ["LX Factory", "Gulbenkian Museum", "Cervejaria Ramiro"]), edit(5, ["Sintra"]), edit(6, ["Cascais", "Transfer to the airport"])];
     expect(correctionFor({ message, days: lisbon }, { ...longer, edits: filled })).toBeNull();
