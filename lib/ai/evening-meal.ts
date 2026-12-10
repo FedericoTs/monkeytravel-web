@@ -24,3 +24,12 @@ const eatsThere = (stop: Stop) => EATS_THERE.test(`${stop.name ?? ""} ${stop.typ
 
 /** A meal, a night market or a food hall from 17:00. */
 export const isEveningMeal = (stop: Stop): boolean => (isMealStop(stop) || eatsThere(stop)) && (minutesOf(stop.start_time) ?? 0) >= EVENING;
+
+/**
+ * Most of a plan's full days have dinner: not its first or last day, nor a free day with nothing planned. A plan made
+ * with dinners has one on every full day; a traveller who keeps their evenings has few.
+ */
+export function dinesMostDays(days: Array<{ activities?: Stop[] }>): boolean {
+  const between = days.slice(1, -1).filter((d) => (d.activities ?? []).length > 0);
+  return between.filter((d) => (d.activities ?? []).some(isEveningMeal)).length * 2 > between.length;
+}

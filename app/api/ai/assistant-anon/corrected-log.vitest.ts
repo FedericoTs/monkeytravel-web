@@ -73,6 +73,7 @@ describe("the log row of a corrected answer", () => {
     await ask();
     expect(rows[0]?.edit).not.toHaveProperty("corrected");
     expect(rows[0]?.edit).not.toHaveProperty("meal_repeats");
+    expect(rows[0]?.edit).not.toHaveProperty("longer_dinners");
     expect(rows[0]?.edit).not.toHaveProperty("sun_stops");
     expect(rows[0]?.edit).not.toHaveProperty("visit_hours");
   });
@@ -86,6 +87,18 @@ describe("the log row of a corrected answer", () => {
     });
     await ask();
     expect(rows[0]?.edit).toMatchObject({ days: [3], meal_repeats: { found: 1, replaced: 1 } });
+  });
+
+  it("counts a longer trip's days with no dinner asked about, and how many got one", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      tripLength: 6,
+      edits: [{ day_number: 5, summary: "", activities: [{ name: "Pena Palace" }, { name: "Tascantiga" }] }],
+      longerDinners: { asked: 2, added: 1 },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({ days: [5], longer_dinners: { asked: 2, added: 1 } });
   });
 
   it("counts the stops for the sunset on the changed days, and what became of them", async () => {
