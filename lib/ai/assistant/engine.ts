@@ -52,6 +52,7 @@ import {
 import { type DayEdit, SHORTEST_STOP_MINUTES, validateEdits, plainText, str, num } from "./edit-validation";
 import { sunsetOnEdits } from "./sunset-edits";
 import { hoursOnEdits, type HoursOnEdits } from "./hours-edits";
+import { dayTripsOnEdits } from "./day-trip-edits";
 import type { SunStops } from "@/lib/ai/sun-stops";
 import { keepSavedActivities, nameTokens, sameWord, takenOut } from "./saved-activities";
 import {
@@ -134,6 +135,8 @@ export interface AssistResult {
   sunStops?: Pick<SunStops<unknown>, "found" | "onTime" | "moved" | "left">;
   /** Visits to places of known hours on the changed days, and what became of them (hours-edits.ts); only when it checked some. */
   visitHours?: Pick<HoursOnEdits<unknown>, "checked" | "outside" | "moved" | "shortened" | "left">;
+  /** Changed days out of town missing a ride there or back, and how many got it (day-trip-edits.ts); when any. */
+  dayTrips?: { found: number; added: number };
 }
 
 type Outcome = ReturnType<typeof validateEdits> & {
@@ -1258,6 +1261,19 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   if (sun) edits = sun.days;
   const inHours = timeGiven ? null : hoursOnEdits(edits, input, travelDays);
   if (inHours) edits = inHours.days;
+  // A changed day far from where the trip is based gets its way there and back, as a new plan's days do, once its
+  // visits keep their hours (day-trip-edits.ts), unless the message gives a time: theirs keeps the last word. When
+  // they leave on the last day (morning, afternoon or evening, as they answered) that day may be the way home.
+  const dayTrips = timeGiven
+    ? null
+    : dayTripsOnEdits(edits, input, {
+        tripLength,
+        travelDays,
+        currency: planCurrency(input.days),
+        language: resolveAiLanguage(input.locale),
+        leaving: !!input.facts?.departure,
+      });
+  if (dayTrips) edits = dayTrips.days;
   const held = fitTravelTimes(edits, outcome.travelTimes);
   edits = held.edits;
   const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days, tripLength));
@@ -1333,6 +1349,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ...(inHours && inHours.checked > 0
       ? { visitHours: { checked: inHours.checked, outside: inHours.outside, moved: inHours.moved, shortened: inHours.shortened, left: inHours.left } }
       : {}),
+    ...(dayTrips && dayTrips.found > 0 ? { dayTrips: { found: dayTrips.found, added: dayTrips.added } } : {}),
     meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
   };
 }

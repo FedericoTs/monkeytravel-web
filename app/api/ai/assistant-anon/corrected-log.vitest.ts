@@ -76,6 +76,19 @@ describe("the log row of a corrected answer", () => {
     expect(rows[0]?.edit).not.toHaveProperty("longer_dinners");
     expect(rows[0]?.edit).not.toHaveProperty("sun_stops");
     expect(rows[0]?.edit).not.toHaveProperty("visit_hours");
+    expect(rows[0]?.edit).not.toHaveProperty("day_trips");
+  });
+
+  it("counts the changed days out of town missing a ride there or back, and how many got it", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      tripLength: 7,
+      edits: [{ day_number: 6, summary: "", activities: [{ name: "Train to Évora" }, { name: "Chapel of Bones" }, { name: "Train to Lisbon" }] }],
+      dayTrips: { found: 1, added: 1 },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({ days: [6], day_trips: { found: 1, added: 1 } });
   });
 
   it("counts the restaurants the change put on two days, and how many got another", async () => {
