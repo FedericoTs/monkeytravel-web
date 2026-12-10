@@ -41,7 +41,7 @@ const EARLIER_MINUTES = 30;
 /** How far from the place it was chosen near a dinner may be. */
 const NEAR_KM = 5;
 /** A day whose last place is farther than this from where its city's days come back to ends out of town. */
-const OUT_OF_TOWN_KM = 15;
+export const OUT_OF_TOWN_KM = 15;
 /** The ride back to town, in minutes for each kilometre in a straight line: the roads' turns, at a country pace. */
 const BACK_MINUTES_PER_KM = 1.5;
 /** The fewest pins a city's days need to tell where they gather. */
@@ -99,7 +99,7 @@ const isFixedEvening = (stop: Stop) => isLockedActivity(stop) && !STAY.test(stop
  * Where a city's days come back to: the plan's stay there, or else the middle of the days' pins, as many north of it
  * as south and east as west. None with too few pins to tell.
  */
-function townOf(days: Day[], city: string | undefined): Point | null {
+export function townOf(days: Day[], city: string | undefined): Point | null {
   const stops = days.filter((d) => (d.city ?? "") === (city ?? "")).flatMap((d) => d.activities ?? []);
   const stay = stops.find((s) => STAY.test(s.type ?? "") && isRealPoint(s.coordinates));
   if (stay?.coordinates) return { lat: stay.coordinates.lat, lng: stay.coordinates.lng };

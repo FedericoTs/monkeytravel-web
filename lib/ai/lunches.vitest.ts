@@ -576,6 +576,64 @@ describe("the lunch question", () => {
   });
 });
 
+// Puerto Morelos's reef, 47 km down the coast from where the Cancun days come back to: a morning out of town. Asked
+// for a lunch a short walk from it, the model named one back in the city it was given, and both were turned away.
+const REEF = at(20.8478, -86.8755);
+const dayOut = (reef = REEF) => {
+  const days = plan();
+  days[1].activities = [
+    stop("09:30", "Puerto Morelos Reef", "nature", 150, reef),
+    stop("14:30", "Crococun Zoo", "park", 120, at(20.8711, -86.8697)),
+    stop("18:00", "Lorenzillo's", "restaurant", 90, at(21.2585, -86.7487)),
+  ];
+  return days;
+};
+
+describe("a lunch after a visit out of town", () => {
+  const lunchAt = (lat: number, lng: number) => ({ ...fritanga, name: "El Merkadito", coordinates: { lat, lng } });
+
+  it("is asked for as one: how far out, and the nearest place to eat to it, not one back in the city", () => {
+    const wanted = daysWithoutLunch(dayOut(), "Cancun");
+    expect(wanted).toEqual([{ after: "Puerto Morelos Reef", at: REEF, date: "2027-03-11", city: "Cancun", time: "12:30", outOfTown: 47 }]);
+    expect(lunchQuestion(wanted, { language: "en" }).split("\n")).toContain(
+      "1. Cancun, 2027-03-11: lunch at 12:30, after Puerto Morelos Reef (20.84780, -86.87550), 47 km out of Cancun: " +
+        "the nearest real place to eat to it, in the next village if none is closer, not one back in Cancun"
+    );
+    // A route's days are read by their own city's: where the Cancun days come back to, not the trip's.
+    const labelled = dayOut().map((d) => ({ ...d, city: "Cancun" }));
+    expect(daysWithoutLunch(labelled, "Riviera Maya")[0]).toMatchObject({ city: "Cancun", outOfTown: 47 });
+    // The city's name, not its country, says where not to go back to.
+    const abroad = daysWithoutLunch(dayOut(), "Cancun").map((w) => ({ ...w, city: "Cancun, Mexico" }));
+    expect(lunchQuestion(abroad, { language: "en" })).toContain("47 km out of Cancun: the nearest real place to eat to it, in the next village if none is closer, not one back in Cancun\n");
+  });
+
+  it("is not, in town, nor past a day out's reach, where the day's city is a region or another place's label", () => {
+    const inTown = daysWithoutLunch(plan(), "Cancun");
+    expect(inTown[0].outOfTown).toBeUndefined();
+    expect(lunchQuestion(inTown, { language: "en" }).split("\n")).toContain("1. Cancun, 2027-03-11: lunch at 12:30, after MUSA Underwater Museum (21.20630, -86.71810)");
+    // 16 km out is out of town; 14 km isn't.
+    expect(daysWithoutLunch(dayOut(at(21.1065, -86.74)), "Cancun")[0].outOfTown).toBe(16);
+    expect(daysWithoutLunch(dayOut(at(21.124, -86.74)), "Cancun")[0].outOfTown).toBeUndefined();
+    // Tulum's ruins, 136 km from these days' middle, aren't; 99 km south of it is still a day out.
+    expect(daysWithoutLunch(withArrival(arrivalDay()), "Cancun")[0].outOfTown).toBeUndefined();
+    expect(daysWithoutLunch(dayOut(at(20.36, -86.74)), "Cancun")[0].outOfTown).toBe(99);
+  });
+
+  it("takes the nearest village's restaurant, as far as the twenty minutes after the visit drive, and none back in town", () => {
+    const wanted = daysWithoutLunch(dayOut(), "Cancun");
+    // In the village, 9 km up the coast road: in, twenty minutes after the reef.
+    const fed = withLunches(dayOut(), wanted, { lunches: [lunchAt(20.92, -86.84)] });
+    expect(fed.added).toBe(1);
+    expect(names(fed.days[1])).toEqual(["09:30 Puerto Morelos Reef", "12:30 El Merkadito", "14:30 Crococun Zoo", "18:00 Lorenzillo's"]);
+    // 11.9 km away is in; 12.2 km isn't; back in Cancun, 35 km away, isn't.
+    expect(withLunches(dayOut(), wanted, { lunches: [lunchAt(20.9548, -86.8755)] }).added).toBe(1);
+    expect(withLunches(dayOut(), wanted, { lunches: [lunchAt(20.9575, -86.8755)] }).left).toEqual({ far: 1 });
+    expect(withLunches(dayOut(), wanted, { lunches: [lunchAt(21.1619, -86.8515)] }).left).toEqual({ far: 1 });
+    // In town a lunch is still a short walk from the visit: 5 km from the underwater museum is far.
+    expect(withLunches(plan(), daysWithoutLunch(plan(), "Cancun"), { lunches: [lunchAt(21.2063, -86.67)] }).left).toEqual({ far: 1 });
+  });
+});
+
 // As with dinners (lib/ai/dinners.ts), the answers vary, so the question is asked twice at once.
 describe("the lunch question, asked", () => {
   const says = (lunches: unknown[]) => () =>

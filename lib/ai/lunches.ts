@@ -5,7 +5,8 @@
  * while the days are settled so the plan isn't slower. It goes in twenty minutes after that visit ends, from noon and
  * by half past two, and the day's later stops move on to make room as for any stop put in (lib/trip/day-room.ts):
  * never a sight past the afternoon, a booked stop or a dated event. A restaurant that isn't a real place near that
- * visit, or one the plan already holds, is left out, and the day stays as it was. A day that eats at a food market at
+ * visit (after a visit out of town, in the nearest village, never back in the city), or one the plan already holds,
+ * is left out, and the day stays as it was. A day that eats at a food market at
  * midday, or spends it on one long visit (a day trip, a theme park), has its lunch; the first and last days are left as
  * they are, and so is a day with a ride, unless its one ride gets in by one o'clock (a ride leaving once lunch would be
  * over, an evening train or the way back from a day out, doesn't count): a route's ride to the next city gets in at
@@ -18,6 +19,7 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
+import { OUT_OF_TOWN_KM, townOf } from "@/lib/ai/dinners";
 import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isMealStop } from "@/lib/trip/pace";
@@ -45,6 +47,13 @@ const ARRIVAL_LUNCH_MINUTES = 45;
 const DEFAULT_MINUTES = 90;
 /** How far from the visit before it a lunch may be. */
 const NEAR_KM = 3;
+/**
+ * After a visit out of town (lib/ai/dinners.ts OUT_OF_TOWN_KM), the nearest village's: as far as the twenty minutes
+ * after the visit drive at a country pace (1.5 minutes a kilometre, as the dinners count the ride back to town).
+ */
+const OUT_OF_TOWN_NEAR_KM = 12;
+/** Farther than this from where its city's days come back to, a visit isn't a day out: the city is a region or a label. */
+const DAY_OUT_KM = 100;
 /** A day's one ride getting in by then leaves lunch to the new place; a ride timed to the day keeps to it. */
 const RIDE_IN_BY = LUNCH_FOLLOWS_RIDE_IN_BY;
 /** A stop of the ride kind starting this soon after a ride ends is where it gets in (its station), not another ride. */
@@ -135,6 +144,8 @@ export interface LunchWanted {
   date: string;
   city: string;
   time: string;
+  /** A visit out of town: how far, in km, from where its city's days come back to (lib/ai/dinners.ts townOf). */
+  outOfTown?: number;
 }
 
 /**
@@ -208,6 +219,8 @@ export function daysWithoutLunch(days: Day[], destination: string, ends: FullEnd
       const near = fits?.stop === landed ? first : undefined;
       const point = near ? near.coordinates : fits?.stop.coordinates;
       if (!fits?.stop.name || !isRealPoint(point)) return [];
+      const town = townOf(days, day.city);
+      const out = town ? haversineKm(point, town) : 0;
       return [
         {
           after: fits.stop.name,
@@ -216,6 +229,7 @@ export function daysWithoutLunch(days: Day[], destination: string, ends: FullEnd
           date: day.date,
           city: day.city || destination,
           time: formatMinutesToTime(fits.time),
+          ...(out > OUT_OF_TOWN_KM && out <= DAY_OUT_KM ? { outOfTown: Math.round(out) } : {}),
         },
       ];
     })
@@ -257,13 +271,23 @@ const BUDGET_WORDS: Record<BudgetTier, string> = {
 
 type LunchOptions = { budgetTier?: BudgetTier; diets?: string[]; language: SupportedLanguage; taken?: string[] };
 
+/**
+ * A visit out of town says so: asked only for a lunch a short walk from it, the model named one in the city the day
+ * was given, and it was turned away as far.
+ */
+function outOfTownAsk(w: LunchWanted): string {
+  if (!w.outOfTown) return "";
+  const city = w.city.split(",")[0].trim();
+  return `, ${w.outOfTown} km out of ${city}: the nearest real place to eat to it, in the next village if none is closer, not one back in ${city}`;
+}
+
 /** The question: each day's visit, where it is and when lunch starts, the budget and diets, and the places the plan eats at. */
 export function lunchQuestion(wanted: LunchWanted[], opts: LunchOptions): string {
   return [
     "Name one real restaurant for lunch on each of these days, a short walk from the place visited just before it, open for lunch at that time on that date:",
     ...wanted.map(
       (w, i) =>
-        `${i + 1}. ${w.city}, ${w.date}: lunch at ${w.time}, ${w.near ? `on arriving, a short walk from ${w.near}` : `after ${w.after}`} (${w.at.lat.toFixed(5)}, ${w.at.lng.toFixed(5)})`
+        `${i + 1}. ${w.city}, ${w.date}: lunch at ${w.time}, ${w.near ? `on arriving, a short walk from ${w.near}` : `after ${w.after}`} (${w.at.lat.toFixed(5)}, ${w.at.lng.toFixed(5)})${outOfTownAsk(w)}`
     ),
     "",
     `Each one ${BUDGET_WORDS[opts.budgetTier ?? "balanced"]}${opts.diets?.length ? `, with good choices for a ${opts.diets.join(" and ")} diet` : ""}: a local place rather than a fast-food chain, and a different restaurant each day.`,
@@ -312,8 +336,8 @@ export async function askForLunches(wanted: LunchWanted[], opts: LunchOptions): 
 /**
  * Why a day asked about is still without lunch: no answer for it, the visit it follows has left the plan or has no real
  * pin, lunch would start after half past two, the answer is no real place (no name, no pin), is farther than 3 km from
- * that visit, or is a place the plan already holds, or the day has no room for it there (another stop starts first, a
- * sight would leave the afternoon, or a booked stop would move).
+ * that visit (12 from one out of town), or is a place the plan already holds, or the day has no room for it there
+ * (another stop starts first, a sight would leave the afternoon, or a booked stop would move).
  */
 export type LunchLeftOut = "unanswered" | "gone" | "unplaced" | "late" | "unreal" | "far" | "taken" | "full";
 
@@ -332,8 +356,9 @@ export function lunchesLeftTogether(...lefts: LunchesLeft[]): LunchesLeft {
 /**
  * The days with each answered lunch right after the visit it was chosen near, wherever that visit now is: twenty
  * minutes after it ends, from noon, as a restaurant, the day's later stops moved on. Left out when it isn't a real
- * place within 3 km of that visit, the plan already holds it, it would start after half past two, the day eats at
- * midday by now, or the day has no room for it. `left` says, for the days asked about that still have none, why. Pure.
+ * place within 3 km of that visit (after one out of town, 12: the nearest village), the plan already holds it, it would
+ * start after half past two, the day eats at midday by now, or the day has no room for it. `left` says, for the days
+ * asked about that still have none, why. Pure.
  */
 export function withLunches<D extends Day>(
   days: D[],
@@ -385,7 +410,7 @@ export function withLunches<D extends Day>(
       turnedAway("unreal");
       continue;
     }
-    if (haversineKm(activity.coordinates, want.at) > NEAR_KM) {
+    if (haversineKm(activity.coordinates, want.at) > (want.outOfTown ? OUT_OF_TOWN_NEAR_KM : NEAR_KM)) {
       turnedAway("far");
       continue;
     }
