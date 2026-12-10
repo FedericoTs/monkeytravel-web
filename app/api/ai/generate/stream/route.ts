@@ -449,7 +449,11 @@ export async function POST(request: NextRequest) {
         params.destination,
         undefined,
         undefined,
-        (days, stuck) => swapClosedStops(params.destination, days, stuck, userLanguage),
+        // When the question about a place shut on every date was asked and answered (steps_ms): the plan waits on it.
+        (days, stuck) => {
+          steps.done("swaps_asked");
+          return steps.answered("swaps", swapClosedStops(params.destination, days, stuck, userLanguage));
+        },
         undefined,
         // A must-do keeps a day it is open before a sight nobody asked for does.
         askedByName(params.mustDos)
