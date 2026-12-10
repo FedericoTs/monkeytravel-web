@@ -59,6 +59,71 @@ describe("chooseCityPoints", () => {
     ]);
   });
 
+  // The middle was the median of each name's biggest place, taken one coordinate at a time: with two of a route's
+  // towns' biggest namesakes on other continents, it fell where none of the route is, and the route's town was given
+  // the namesake there.
+  it("finds the middle where most of the route's cities are, and gives a town held only elsewhere in the world none", () => {
+    const madrid = { lat: 40.42, lng: -3.7, country: "Spain" };
+    const found = [
+      [],
+      [{ ...at("Toledo", 41.65, -83.54, 270_000), country_code: "US" }, { ...at("Toledo", 39.86, -4.02, 85_000), country_code: "ES" }],
+      [{ ...at("Mérida", 20.97, -89.62, 900_000, "Merida"), country_code: "MX" }],
+      [{ ...at("Cáceres", 39.47, -6.37, 96_000, "Caceres"), country_code: "ES" }],
+    ];
+    // The route's first city is a curated destination: its point is known, and the table isn't asked for it.
+    expect(chooseCityPoints(found, ["", "Toledo", "Mérida", "Cáceres"], [madrid, null, null, null])).toEqual([
+      madrid,
+      { lat: 39.86, lng: -4.02, country: "ES" },
+      null,
+      { lat: 39.47, lng: -6.37, country: "ES" },
+    ]);
+  });
+
+  it("keeps a route's towns where most of them are when the biggest place of one name is on another continent", () => {
+    const found = [
+      [{ ...at("Toledo", 41.65, -83.54, 270_000), country_code: "US" }, { ...at("Toledo", 39.86, -4.02, 85_000), country_code: "ES" }],
+      [{ ...at("Mérida", 20.97, -89.62, 900_000, "Merida"), country_code: "MX" }],
+      [{ ...at("Cáceres", 39.47, -6.37, 96_000, "Caceres"), country_code: "ES" }],
+      [{ ...at("Segovia", 40.95, -4.12, 52_000), country_code: "ES" }],
+    ];
+    expect(chooseCityPoints(found, ["Toledo", "Mérida", "Cáceres", "Segovia"])).toEqual([
+      { lat: 39.86, lng: -4.02, country: "ES" },
+      null,
+      { lat: 39.47, lng: -6.37, country: "ES" },
+      { lat: 40.95, lng: -4.12, country: "ES" },
+    ]);
+  });
+
+  // Two towns near each other in America, one in Spain beside the curated city: as many cities either way.
+  it("takes the side of a point the route already knows when as many cities are on each", () => {
+    const madrid = { lat: 40.42, lng: -3.7, country: "Spain" };
+    const found = [
+      [{ ...at("Toledo", 41.65, -83.54, 270_000), country_code: "US" }, { ...at("Toledo", 39.86, -4.02, 85_000), country_code: "ES" }],
+      [{ ...at("Mérida", 20.97, -89.62, 900_000, "Merida"), country_code: "MX" }],
+      [],
+    ];
+    expect(chooseCityPoints(found, ["Toledo", "Mérida", ""], [null, null, madrid])).toEqual([{ lat: 39.86, lng: -4.02, country: "ES" }, null, madrid]);
+  });
+
+  // The middle of two places half a world apart is near neither, so neither was placed: each alone is no more sure.
+  it("places neither of two cities far apart, neither known", () => {
+    const found = [
+      [{ ...at("Córdoba", -31.42, -64.18, 1_300_000, "Cordoba"), country_code: "AR" }, { ...at("Córdoba", 37.88, -4.78, 325_000, "Cordoba"), country_code: "ES" }],
+      [{ ...at("Tokyo", 35.69, 139.69, 8_300_000), country_code: "JP" }],
+    ];
+    expect(chooseCityPoints(found, ["Córdoba", "Tokyo"])).toEqual([null, null]);
+  });
+
+  it("keeps a point the route already knows as it is, however far from the middle", () => {
+    const tokyo = { lat: 35.69, lng: 139.69, country: "Japan" };
+    const found = [[], [{ ...at("Toledo", 39.86, -4.02, 85_000), country_code: "ES" }], [{ ...at("Cáceres", 39.47, -6.37, 96_000, "Caceres"), country_code: "ES" }]];
+    expect(chooseCityPoints(found, ["", "Toledo", "Cáceres"], [tokyo, null, null])).toEqual([
+      tokyo,
+      { lat: 39.86, lng: -4.02, country: "ES" },
+      { lat: 39.47, lng: -6.37, country: "ES" },
+    ]);
+  });
+
   it("knows none when nothing matches", () => {
     expect(chooseCityPoints([[], [at("Obando", 14.71, 120.94)]], ["Atlantis", "Oban"])).toEqual([null, null]);
   });
@@ -127,5 +192,19 @@ describe("cityPointsFor", () => {
     const db = { rpc: vi.fn(async () => ({ data: [], error: null })) };
     expect(await cityPointsFor(["Paris, Texas", "Colonia"], db)).toEqual([null, null]);
     expect(db.rpc).not.toHaveBeenCalled();
+  });
+
+  it("chooses a town's place near a point the route already knows, and asks nothing for that city", async () => {
+    const asked: string[] = [];
+    const toledos = [{ ...at("Toledo", 41.65, -83.54, 270_000), country_code: "US" }, { ...at("Toledo", 39.86, -4.02, 85_000), country_code: "ES" }];
+    const db = {
+      rpc: vi.fn(async (_fn: string, args: { q: string }) => {
+        asked.push(args.q);
+        return { data: args.q === "toledo" ? toledos : [], error: null };
+      }),
+    };
+    const madrid = { lat: 40.42, lng: -3.7, country: "Spain" };
+    expect(await cityPointsFor(["", "Toledo"], db, [madrid, null])).toEqual([madrid, { lat: 39.86, lng: -4.02, country: "ES" }]);
+    expect(asked).toEqual(["toledo"]);
   });
 });
