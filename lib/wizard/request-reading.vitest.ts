@@ -200,6 +200,22 @@ describe("fillOf", () => {
     expect(route?.route?.map((r) => r.city)).toEqual(["Aville", "Bville", "Cville", "Dville", "Aville"]);
   });
 
+  it("keeps the traveller's dates when the days given for the way back don't fit in them", () => {
+    const places = [
+      { name: "Lisbon", days: null },
+      { name: "Porto", days: null },
+      { name: "Coimbra", days: null },
+      { name: "Lisbon", days: 3 },
+    ];
+    const short = fill({ places, back: true }, { chosen: { start: "2027-03-12", end: "2027-03-15" } });
+    expect(short?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Lisbon 1", "Porto 1", "Coimbra 1", "Lisbon 1"]);
+    expect(short).toMatchObject({ startDate: "2027-03-12", endDate: "2027-03-15" });
+    // Where they fit, the way back has them.
+    const long = fill({ places, back: true }, { chosen: { start: "2027-03-12", end: "2027-03-19" } });
+    expect(long?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Lisbon 1", "Porto 1", "Coimbra 3", "Lisbon 3"]);
+    expect(long).toMatchObject({ endDate: "2027-03-19" });
+  });
+
   it("joins several places as one destination when multi-city is off", () => {
     expect(fill({ places: [{ name: "Manali", days: null }, { name: "Kasol", days: null }] }, { multiCity: false })).toMatchObject({
       destination: "Manali & Kasol",

@@ -173,7 +173,9 @@ export function fillOf(
   const length = Math.max(isRoute ? stops : 2, Math.min(asked, cap));
   const startDate = dates?.start ?? reading.startDate ?? pencilledDates({ days: length, month: reading.month }, opts.today).start;
 
-  const route = isRoute ? [...routeRows(places, length - backNights), ...(round ? [round.back] : [])] : null;
+  // The way back has its days only as far as they leave a day for each place before it.
+  const back = round ? { ...round.back, nights: Math.max(1, Math.min(round.back.nights, length - places.length)) } : null;
+  const route = isRoute ? [...routeRows(places, length - (back?.nights ?? 0)), ...(back ? [back] : [])] : null;
   const endDate = addIsoDays(startDate, (route ? total(route) : length) - 1) ?? startDate;
   // No place and no time: the dates stay as they are.
   const dated = places.length > 0 || timed;
