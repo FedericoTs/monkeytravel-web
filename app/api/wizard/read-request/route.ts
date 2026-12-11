@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       costUsd,
       exactCost: true,
       error: answer ? null : "not read",
-      metadata: reading ? { places: reading.places.length, dates: reading.startDate !== null } : undefined,
+      metadata: reading ? { places: reading.places.length, dates: reading.startDate !== null, back: reading.back } : undefined,
     }).catch(() => undefined)
   );
   return apiSuccess({ reading });

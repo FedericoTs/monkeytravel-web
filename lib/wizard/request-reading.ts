@@ -9,6 +9,7 @@ import {
   ROUTE_STOP_NIGHTS_MAX,
   VIBES_MAX,
 } from "@/lib/trips/request-limits";
+import { isSameDestination } from "@/lib/trips/sameDestination";
 import { pencilledDates } from "@/lib/wizard/trip-sentence";
 import type { ChosenTripIntent } from "./answers";
 
@@ -20,6 +21,8 @@ import type { ChosenTripIntent } from "./answers";
  */
 export interface RequestReading {
   places: Array<{ name: string; days: number | null }>;
+  /** The trip comes back at the end to its first place: a round trip. */
+  back: boolean;
   /** The whole trip's length, when the request says it. */
   days: number | null;
   startDate: string | null;
@@ -33,6 +36,7 @@ export interface RequestReading {
 /** The reader's answer as it arrives: every field is checked by readingOf. */
 export interface ReadingAnswer {
   places?: Array<{ name?: unknown; days?: unknown }>;
+  back?: unknown;
   days?: unknown;
   start_date?: unknown;
   end_date?: unknown;
@@ -67,6 +71,7 @@ export function readingOf(answer: ReadingAnswer, today: string): RequestReading 
   const month = Number.isInteger(answer.month) && (answer.month as number) >= 1 && (answer.month as number) <= 12 ? (answer.month as number) : null;
   return {
     places,
+    back: answer.back === true,
     days: wholeDays(answer.days),
     startDate: startsOk ? start : null,
     endDate: startsOk && end !== null && end >= start ? end : null,
@@ -128,17 +133,32 @@ function placesLabel(names: string[]): string {
 }
 
 /**
+ * A round trip's places: those it stays in, in order, then its first place again for the way back, for the days the
+ * request gives it there when it lists it again, else one. Null when it has fewer than two places to stay in.
+ */
+function roundTrip(places: RequestReading["places"]): { stays: RequestReading["places"]; back: { city: string; nights: number } } | null {
+  const [first, last] = [places[0], places[places.length - 1]];
+  const listed = places.length > 2 && isSameDestination(first.name, last.name);
+  const stays = (listed ? places.slice(0, -1) : places).slice(0, MAX_CITIES - 1);
+  if (stays.length < 2) return null;
+  return { stays, back: { city: first.name, nights: Math.min(ROUTE_STOP_NIGHTS_MAX, (listed ? last.days : null) ?? 1) } };
+}
+
+/**
  * Step 1's fields from a reading, or null when it says nothing step 1 holds.
  * Dates the traveller picked stay; otherwise the request's, else pencilled in
  * as for a one-sentence trip. Several places make a route when multi-city is
- * on, and a trip never runs past the most days it may have. A request with no
- * place keeps its time and who's going for the place picked next.
+ * on, a round trip's ending back at its first place, and a trip never runs
+ * past the most days it may have. A request with no place keeps its time and
+ * who's going for the place picked next.
  */
 export function fillOf(
   reading: RequestReading,
   opts: { today: string; multiCity: boolean; chosen: { start: string; end: string } | null }
 ): RequestFill | null {
-  const places = reading.places.slice(0, MAX_CITIES);
+  const round = opts.multiCity && reading.back ? roundTrip(reading.places) : null;
+  const places = round?.stays ?? reading.places.slice(0, MAX_CITIES);
+  const backNights = round?.back.nights ?? 0;
   // With no place, what it says for the place picked next: a time, who's going.
   const timed = reading.days !== null || reading.startDate !== null || reading.month !== null;
   if (places.length === 0 && !timed && !reading.who && reading.vibes.length === 0 && !reading.budget) return null;
@@ -146,13 +166,14 @@ export function fillOf(
   const cap = isRoute ? MAX_TRIP_DAYS_MULTI : MAX_TRIP_DAYS;
 
   const ownDays =
-    places.length > 0 && places.every((p) => p.days !== null) ? places.reduce((sum, p) => sum + (p.days ?? 0), 0) : null;
+    places.length > 0 && places.every((p) => p.days !== null) ? places.reduce((sum, p) => sum + (p.days ?? 0), 0) + backNights : null;
   const dates = opts.chosen ?? (reading.startDate && reading.endDate ? { start: reading.startDate, end: reading.endDate } : null);
-  const asked = dates ? tripSpanDays(dates.start, dates.end) : (reading.days ?? ownDays ?? (isRoute ? places.length * 3 : 5));
-  const length = Math.max(isRoute ? places.length : 2, Math.min(asked, cap));
+  const stops = places.length + (round ? 1 : 0);
+  const asked = dates ? tripSpanDays(dates.start, dates.end) : (reading.days ?? ownDays ?? (isRoute ? stops * 3 : 5));
+  const length = Math.max(isRoute ? stops : 2, Math.min(asked, cap));
   const startDate = dates?.start ?? reading.startDate ?? pencilledDates({ days: length, month: reading.month }, opts.today).start;
 
-  const route = isRoute ? routeRows(places, length) : null;
+  const route = isRoute ? [...routeRows(places, length - backNights), ...(round ? [round.back] : [])] : null;
   const endDate = addIsoDays(startDate, (route ? total(route) : length) - 1) ?? startDate;
   // No place and no time: the dates stay as they are.
   const dated = places.length > 0 || timed;

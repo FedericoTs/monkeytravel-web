@@ -9,6 +9,12 @@ describe("readingQuestion", () => {
     expect(q).toContain("Today is 2026-11-10, a Tuesday.");
     expect(q).toContain("as Google Maps names it in Portuguese");
   });
+
+  it("asks whether the trip comes back to where it set off from, that place then kept first", () => {
+    const q = readingQuestion("Lisbon to the Algarve and back for 8 days", "2026-11-10", "en");
+    expect(q).toContain("but where a round trip sets off from and comes back to is its first place");
+    expect(q).toContain('- back: true when the trip comes back at the end to its first place ("and back", a return, a round trip)');
+  });
 });
 
 describe("askForReading", () => {

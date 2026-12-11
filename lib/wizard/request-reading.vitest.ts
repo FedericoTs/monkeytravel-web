@@ -6,6 +6,7 @@ const TODAY = "2026-11-10";
 
 const reading = (r: Partial<RequestReading>): RequestReading => ({
   places: [],
+  back: false,
   days: null,
   startDate: null,
   endDate: null,
@@ -61,6 +62,12 @@ describe("readingOf", () => {
   it("knows who is going and the budget only by their names", () => {
     expect(readingOf({ who: "friends", budget: "luxury" }, TODAY)).toMatchObject({ who: "friends", budget: "luxury" });
     expect(readingOf({ who: "colleagues", budget: "cheap", month: 13 }, TODAY)).toMatchObject({ who: null, budget: null, month: null });
+  });
+
+  it("takes a round trip only from a plain yes", () => {
+    expect(readingOf({ back: true }, TODAY).back).toBe(true);
+    expect(readingOf({ back: "true" }, TODAY).back).toBe(false);
+    expect(readingOf({}, TODAY).back).toBe(false);
   });
 });
 
@@ -159,6 +166,38 @@ describe("fillOf", () => {
   it("keeps a route to the cities a trip may have", () => {
     const route = fill({ places: ["A", "B", "C", "D", "E", "F"].map((c) => ({ name: `${c}ville`, days: null })) });
     expect(route?.route).toHaveLength(5);
+  });
+
+  it("ends a round trip where it began, with a day there for the way back", () => {
+    const round = fill({ places: [{ name: "Lisbon", days: null }, { name: "Algarve", days: null }], back: true, startDate: "2027-03-12", endDate: "2027-03-19" });
+    expect(round).toMatchObject({
+      destination: "Lisbon, Algarve & Lisbon",
+      route: [
+        { city: "Lisbon", nights: 3 },
+        { city: "Algarve", nights: 4 },
+        { city: "Lisbon", nights: 1 },
+      ],
+      startDate: "2027-03-12",
+      endDate: "2027-03-19",
+    });
+    // Each place's own days kept, and a day more for the way back.
+    const own = fill({ places: [{ name: "Madrid", days: 3 }, { name: "Granada", days: 3 }], back: true });
+    expect(own?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Madrid 3", "Granada 3", "Madrid 1"]);
+    // Listed again at the end: once, for the days the request gives it.
+    const listed = fill({ places: [{ name: "Milan", days: 2 }, { name: "Cinque Terre", days: 4 }, { name: "Milan", days: 2 }], back: true });
+    expect(listed?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Milan 2", "Cinque Terre 4", "Milan 2"]);
+    // No way back for one place, with multi-city off, or for a trip that doesn't come back.
+    expect(fill({ places: [{ name: "Lisbon", days: null }], back: true })?.route).toBeNull();
+    const off = fill({ places: [{ name: "Lisbon", days: null }, { name: "Algarve", days: null }], back: true }, { multiCity: false });
+    expect(off).toMatchObject({ destination: "Lisbon & Algarve", route: null });
+    const offOwn = fill({ places: [{ name: "Madrid", days: 3 }, { name: "Granada", days: 3 }], back: true }, { multiCity: false });
+    expect(offOwn).toMatchObject({ destination: "Madrid & Granada", route: null, startDate: "2026-12-01", endDate: "2026-12-06" });
+    expect(fill({ places: [{ name: "Lisbon", days: null }, { name: "Porto", days: null }] })?.route?.map((r) => r.city)).toEqual(["Lisbon", "Porto"]);
+  });
+
+  it("keeps room for a round trip's way back among the cities a trip may have", () => {
+    const route = fill({ places: ["A", "B", "C", "D", "E", "F"].map((c) => ({ name: `${c}ville`, days: null })), back: true });
+    expect(route?.route?.map((r) => r.city)).toEqual(["Aville", "Bville", "Cville", "Dville", "Aville"]);
   });
 
   it("joins several places as one destination when multi-city is off", () => {

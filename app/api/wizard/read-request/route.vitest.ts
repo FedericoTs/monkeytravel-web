@@ -64,6 +64,7 @@ describe("reading a request", () => {
     expect(res.status).toBe(200);
     expect((await res.json()).reading).toEqual({
       places: [{ name: "Japan", days: 12 }],
+      back: false,
       days: 12,
       startDate: null,
       endDate: null,
@@ -73,7 +74,14 @@ describe("reading a request", () => {
       budget: null,
     });
     expect(s.asked).toEqual([{ text: TEXT, today: "2026-11-10", language: "it" }]);
-    expect(s.logged).toMatchObject([{ status: 200, costUsd: 0.0004, metadata: { places: 1, dates: false } }]);
+    expect(s.logged).toMatchObject([{ status: 200, costUsd: 0.0004, metadata: { places: 1, dates: false, back: false } }]);
+  });
+
+  it("logs a round trip read as one", async () => {
+    s.answer = { places: [{ name: "Lisbon", days: 0 }, { name: "Algarve", days: 0 }], back: true, days: 8, start_date: "", end_date: "", month: 3, who: "", vibes: [], budget: "" };
+    const res = await read({ text: TEXT, today: "2026-11-10", locale: "en" });
+    expect((await res.json()).reading).toMatchObject({ back: true });
+    expect(s.logged).toMatchObject([{ status: 200, metadata: { places: 2, dates: false, back: true } }]);
   });
 
   it("answers with no reading when the model gave none, so the page keeps the words as notes", async () => {
