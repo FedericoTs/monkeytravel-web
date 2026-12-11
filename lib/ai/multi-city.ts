@@ -82,9 +82,14 @@ export async function generateMultiCityItinerary(
   // Where each city is, for its own sunrise and sunset: a route sends no one
   // place's coordinates. A curated destination of that name first (the table
   // has no "Santorini"; its biggest "Bali" is in India), then the cities
-  // table for the rest, which tells namesakes apart by the route.
+  // table for the rest, which tells namesakes apart by the route: near the
+  // curated points too, where the route is known to be.
   const curated = await Promise.all(cities.map((city) => curatedPointFor(city)));
-  const tabled = await cityPointsFor(cities.map((city, i) => (curated[i] ? "" : city)));
+  const tabled = await cityPointsFor(
+    cities.map((city, i) => (curated[i] ? "" : city)),
+    undefined,
+    curated
+  );
   const points = cities.map((_, i) => curated[i] ?? tabled[i]);
 
   // Derive each city's date sub-range from the cumulative nights so the legs
