@@ -64,9 +64,10 @@ export function routeQuestion(place: string, days: number, month: number | null,
     "Answer the bases they'd stay in, in order, each with its days:",
     `- When it is one city, town, island, resort or park that travellers see from one base in ${days} days, answer it alone, with all ${days} days.`,
     "- When it names several places, they are the bases, in its order.",
+    '- When the text itself says the trip goes from a place and back to it ("and back", a return, a round trip or a loop), that place is the first base and the last, a day or more at each end, with the other bases between in the order they\'d go.',
     `- When it is a continent or a region of several countries (such as Europe, Southeast Asia, Central America or Scandinavia), answer the 2 to 5 bases of the classic route through at least 2 of its countries for ${days} days, in the order they'd go, right for that season, each a train, bus or short flight from the next.`,
     `- Otherwise it is one country or a region inside one: answer the 2 to 5 bases most travellers use for ${days} days there, in the order they'd go, right for that season.`,
-    `- No going back and forth, at least 2 days and at most ${ROUTE_STOP_NIGHTS_MAX} in each. The days add up to ${days}. Each base is a city, town or island, named as Google Maps names it in ${LANGUAGE_NAMES[language]}, with its country.`,
+    `- No going back and forth, and no base twice, besides coming back at the end of a trip the text says goes back; at least 2 days and at most ${ROUTE_STOP_NIGHTS_MAX} in each. The days add up to ${days}. Each base is a city, town or island, named as Google Maps names it in ${LANGUAGE_NAMES[language]}, with its country.`,
   ].join("\n");
 }
 
