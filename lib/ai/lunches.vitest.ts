@@ -406,6 +406,35 @@ describe("the full days without lunch", () => {
     expect(daysWithoutLunch(halves, "Cancun", full).map((w) => w.date)).toEqual(["2027-03-11"]);
   });
 
+  // Read live on a round trip's last day: the bus back got in at ten to one, a museum at half past one and dinner
+  // followed, and the day went without lunch: a ride isn't a visit, so a day out on one from the morning was a half day.
+  it("take a last day out from the morning on a ride, with lunch after the ride as on any day of arriving", () => {
+    const back = plan();
+    back[2].activities = [
+      { ...stop("08:30", "Bus back to Cancun", "transport", 260), coordinates: undefined },
+      stop("13:30", "MUSA Underwater Museum", "attraction", 120, MUSA),
+      stop("19:30", "Lorenzillo's", "restaurant", 90, at(21.2585, -86.7487)),
+    ];
+    const wanted = daysWithoutLunch(back, "Cancun", { last: true }).filter((w) => w.date === "2027-03-12");
+    expect(wanted).toEqual([
+      { after: "Bus back to Cancun", near: "MUSA Underwater Museum", at: MUSA, date: "2027-03-12", city: "Cancun", time: "13:15" },
+    ]);
+    const out = withLunches(back, wanted, { lunches: [fritanga] });
+    expect(outcome(out)).toEqual({ added: 1, left: {} });
+    expect(names(out.days[2])).toEqual(["08:30 Bus back to Cancun", "13:15 El Fish Fritanga", "14:20 MUSA Underwater Museum", "19:30 Lorenzillo's"]);
+    // Not when the trip gave a time for leaving, nor on a half day: back for the afternoon only.
+    expect(daysWithoutLunch(back, "Cancun").map((w) => w.date)).toEqual(["2027-03-11"]);
+    back[2].activities = back[2].activities.slice(0, 2);
+    expect(daysWithoutLunch(back, "Cancun", { last: true }).map((w) => w.date)).toEqual(["2027-03-11"]);
+    // A breakfast out isn't a morning out: the day's first visit at noon makes it a half day still.
+    back[2].activities = [
+      stop("09:00", "Cafe Nader", "restaurant", 45),
+      stop("12:00", "MUSA Underwater Museum", "attraction", 60, MUSA),
+      stop("19:30", "Lorenzillo's", "restaurant", 90, at(21.2585, -86.7487)),
+    ];
+    expect(daysWithoutLunch(back, "Cancun", { last: true }).map((w) => w.date)).toEqual(["2027-03-11"]);
+  });
+
   it("leave out the first and last days, a day with a ride, and a visit with no pin", () => {
     const ends = plan();
     ends[0].activities = middle(plan());
