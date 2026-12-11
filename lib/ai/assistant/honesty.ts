@@ -143,6 +143,11 @@ const CLAIM_PATTERNS: RegExp[] = [
   new RegExp(`${start}(?:(?:está|están)\\s+ahora\\s+libres?|ahora\\s+(?:está|están|quedan?)\\s+libres?|(?:quedó|quedaron|ha\\s+quedado|han\\s+quedado)\\s+libres?)${end}`, "iu"),
   new RegExp(`${start}(?:(?:è|sono)\\s+ora\\s+liber[oiae]|ora\\s+(?:è|sono)\\s+liber[oiae]|(?:è|sono)\\s+stat[oaie]\\s+liberat[oaie])${end}`, "iu"),
   new RegExp(`${start}(?:(?:está|estão)\\s+agora\\s+livres?|agora\\s+(?:está|estão|fica|ficam)\\s+livres?|(?:ficou|ficaram)\\s+livres?)${end}`, "iu"),
+  // A route or trip said to be what it now is: "Your route is now: Orlando → …", "il tuo percorso ora è…".
+  new RegExp(`${start}(?:your|the)\\s+(?:new\\s+)?(?:route|trip|itinerary|plan)\\s+(?:is\\s+now|now\\s+is)${end}`, "iu"),
+  new RegExp(`${start}(?:tu|su|el|la)\\s+(?:nuev[oa]\\s+)?(?:ruta|recorrido|itinerario|viaje|plan)\\s+(?:es\\s+ahora|ahora\\s+es)${end}`, "iu"),
+  new RegExp(`${start}(?:il\\s+tuo|la\\s+tua|il|la)\\s+(?:nuov[oa]\\s+)?(?:percorso|itinerario|viaggio|piano)\\s+(?:è\\s+ora|ora\\s+è)${end}`, "iu"),
+  new RegExp(`${start}(?:o\\s+seu|a\\s+sua|seu|sua|o|a)\\s+(?:nov[oa]\\s+)?(?:roteiro|percurso|itinerário|viagem|plano)\\s+(?:é\\s+agora|agora\\s+é)${end}`, "iu"),
 ];
 
 // Promises (see EN_PROMISE_VERBS above)
