@@ -557,8 +557,26 @@ export function stopsStillShut(days: Day[], closings: Closings, shutDates: ShutD
   );
 }
 
-/** Swaps stuck stops for open places (lib/ai/closed-swaps.ts): the days, how many went in, and what it cost. */
-export type SwapStuck = (days: Day[], stuck: StuckStop[]) => Promise<{ days: Day[]; swapped: number; costUsd: number }>;
+/**
+ * Why a swap left each stuck stop it didn't replace: no place offered for it, every place offered shut that date
+ * too, or every open one already in the plan or the stop itself by another name.
+ */
+export interface SwapMisses {
+  unoffered: number;
+  offersShut: number;
+  offersHeld: number;
+}
+
+const NO_MISSES: SwapMisses = { unoffered: 0, offersShut: 0, offersHeld: 0 };
+
+/**
+ * Swaps stuck stops for open places (lib/ai/closed-swaps.ts): the days, how many went in, what it cost, and why the
+ * rest stayed.
+ */
+export type SwapStuck = (
+  days: Day[],
+  stuck: StuckStop[]
+) => Promise<{ days: Day[]; swapped: number; costUsd: number; missed?: SwapMisses }>;
 
 /**
  * A plan with its days in the order that keeps its places off their closing
@@ -594,6 +612,10 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   shutAfter: number;
   /** The stops still on a day they're shut at the end, as "name (date)": what a miss was. */
   leftShut: string[];
+  /** Of leftShut, the sights the traveller named: never swapped, they keep their day and its closed note. */
+  namedLeft: number;
+  /** Of leftShut, the others, with a swap: why it didn't replace each. */
+  missed: SwapMisses;
   reworded: number;
   stopsMoved: number;
   swapped: number;
@@ -615,7 +637,15 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   return report(itinerary, settled, answer.costUsd + season.costUsd, places.length, known, closings, shutDates, allShut, listed, destination);
 }
 
-type Settled<D> = { days: D[]; costUsd: number; reworded: number; stopsMoved: number; swapped: number };
+type Settled<D> = {
+  days: D[];
+  costUsd: number;
+  reworded: number;
+  stopsMoved: number;
+  swapped: number;
+  namedLeft: number;
+  missed: SwapMisses;
+};
 
 /** Days put in their closing order, moved days re-worded, stops still shut moved or swapped: the steps after the question. */
 async function settleDays<D extends Day>(
@@ -634,9 +664,19 @@ async function settleDays<D extends Day>(
   // A trade keeps each sight inside the hours the checked list knows for it, in this city.
   const stops = moveShutStops(words.days, closings, shutDates, named, (stop, date) => (date ? knownHoursFor(stop.name, destination, date) : null));
   // A sight they named is never swapped for another: still shut, it keeps its day and its closed note.
-  const stuck = swap ? stopsStillShut(stops.days, closings, shutDates).filter((s) => !named?.({ name: s.name })) : [];
+  const still = stopsStillShut(stops.days, closings, shutDates);
+  const namedLeft = still.filter((s) => named?.({ name: s.name })).length;
+  const stuck = swap ? still.filter((s) => !named?.({ name: s.name })) : [];
   const swaps = swap && stuck.length > 0 ? await swap(stops.days, stuck) : { days: stops.days, swapped: 0, costUsd: 0 };
-  return { days: swaps.days as D[], costUsd: words.costUsd + swaps.costUsd, reworded: words.reworded, stopsMoved: stops.moved, swapped: swaps.swapped };
+  return {
+    days: swaps.days as D[],
+    costUsd: words.costUsd + swaps.costUsd,
+    reworded: words.reworded,
+    stopsMoved: stops.moved,
+    swapped: swaps.swapped,
+    namedLeft,
+    missed: swaps.missed ?? NO_MISSES,
+  };
 }
 
 /** What keepOffClosingDays and keepOffClosingDaysByCity give back. */
@@ -667,6 +707,8 @@ function report<T extends { days: Day[] }>(
     seasonal: shutStops(itinerary.days, closings, allShut) - shutBefore,
     shutAfter: shutStops(days, closings, allShut),
     leftShut: stopsStillShut(days, closings, allShut).map((stop) => `${stop.name} (${stop.date})`),
+    namedLeft: settled.namedLeft,
+    missed: settled.missed,
     reworded: settled.reworded,
     stopsMoved: settled.stopsMoved,
     swapped: settled.swapped,
@@ -723,8 +765,24 @@ export async function keepOffClosingDaysByCity<T extends { days: Day[] }>(
     reworded: runs.reduce((sum, run) => sum + run.reworded, 0),
     stopsMoved: runs.reduce((sum, run) => sum + run.stopsMoved, 0),
     swapped: runs.reduce((sum, run) => sum + run.swapped, 0),
+    namedLeft: runs.reduce((sum, run) => sum + run.namedLeft, 0),
+    missed: {
+      unoffered: runs.reduce((sum, run) => sum + run.missed.unoffered, 0),
+      offersShut: runs.reduce((sum, run) => sum + run.missed.offersShut, 0),
+      offersHeld: runs.reduce((sum, run) => sum + run.missed.offersHeld, 0),
+    },
   };
   return report(itinerary, settled, answer.costUsd + season.costUsd, places.length, known, closings, shutDates, allShut, listed, destination);
+}
+
+/**
+ * Why the stops still shut at the end stayed, for the plan's log: sights the traveller named, and what the swap
+ * found for the rest. With a swap, the four add up to the stops left. Nothing when none was left.
+ */
+export function whyLeft(result: { leftShut: string[]; namedLeft: number; missed: SwapMisses }) {
+  if (result.leftShut.length === 0) return {};
+  const { unoffered, offersShut, offersHeld } = result.missed;
+  return { why_left: { named: result.namedLeft, unoffered, offers_shut: offersShut, offers_held: offersHeld } };
 }
 
 /**

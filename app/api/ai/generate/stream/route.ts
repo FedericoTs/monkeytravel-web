@@ -38,7 +38,7 @@ import { writeFromFacts } from "@/lib/ai/write-from-facts";
 import { askedEngine } from "@/lib/ai/plan-engine";
 import { generationIdOf, generationOwner, keepGeneration } from "@/lib/ai/generation-result";
 import { knownPlacesFor, knownPlacesUsed, type KnownPlace } from "@/lib/ai/known-places";
-import { keepOffClosingDays, keepVisitsInHours } from "@/lib/ai/closing-days";
+import { keepOffClosingDays, keepVisitsInHours, whyLeft } from "@/lib/ai/closing-days";
 import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
@@ -640,6 +640,8 @@ export async function POST(request: NextRequest) {
                         swapped: openDays.swapped,
                         // Which stops were left on a day they're shut: a miss says what it was.
                         ...(openDays.leftShut.length > 0 ? { left: openDays.leftShut.slice(0, 5) } : {}),
+                        // And why: a sight they named, or what the swap found for it.
+                        ...whyLeft(openDays),
                       },
                     }
                   : {}),

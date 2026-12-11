@@ -28,7 +28,7 @@ import {
 } from "@/lib/ai/multi-city";
 import { generateAnchoredItinerary, validateAnchors } from "@/lib/ai/anchored";
 import { knownPlacesFor } from "@/lib/ai/known-places";
-import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours, type SwapStuck } from "@/lib/ai/closing-days";
+import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours, whyLeft, type SwapStuck } from "@/lib/ai/closing-days";
 import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
@@ -526,6 +526,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
                 stops_moved: closing.stopsMoved,
                 swapped: closing.swapped,
                 ...(closing.leftShut.length > 0 ? { left: closing.leftShut.slice(0, 5) } : {}),
+                ...whyLeft(closing),
               },
             }
           : {}),
