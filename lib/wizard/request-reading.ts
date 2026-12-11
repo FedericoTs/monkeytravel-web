@@ -52,8 +52,9 @@ const wholeDays = (v: unknown) => (Number.isInteger(v) && (v as number) >= 1 && 
 const isoDate = (v: unknown) => (typeof v === "string" && isValidIsoDate(v.trim()) ? v.trim() : null);
 const oneOf = <T extends string>(v: unknown, values: readonly T[]) => (values.includes(v as T) ? (v as T) : null);
 
-/** A request that names a year ("Christmas 2028") is taken in that year. */
-const NAMES_A_YEAR = /\b(?:19|20)\d{2}\b/;
+/** A request that names a year ("Christmas 2028", "next year", in the site's languages) is taken in that year. */
+const NAMES_A_YEAR =
+  /\b(?:19|20)\d{2}\b|\b(?:next year|prossimo anno|anno prossimo|año que viene|próximo año|ano que vem|próximo ano)\b/i;
 /** `date` as written, so many years earlier. */
 const yearsEarlier = (date: string, years: number) => `${Number(date.slice(0, 4)) - years}${date.slice(4)}`;
 
