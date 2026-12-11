@@ -52,7 +52,7 @@ export function readingQuestion(text: string, today: string, language: Supported
     "Read the trip it asks for, and take nothing that isn't in it:",
     `- places: the places they want to stay in or visit, in the order of the trip, each as Google Maps names it in ${LANGUAGE_NAMES[language]}. A country or region they name is one place, unless they also name the places to visit in it. Leave out where they set off from or fly home from, unless they stay there. With each place, the days they give it, else 0. No places when they name none.`,
     "- days: how many days the whole trip lasts, when they say or their dates show it, else 0.",
-    '- start_date and end_date: YYYY-MM-DD, only when they give dates: the next such dates from today. Else "".',
+    "- start_date and end_date: YYYY-MM-DD, only when they give a day of the month: the next such dates from today, the end date being the trip's last day (8 days from the 12th end on the 19th). A month alone is no dates: it is month. Else \"\".",
     "- month: the month they travel in, 1 to 12, when they name one but no dates, else 0.",
     '- who: "solo", "couple", "family" or "friends", when they say who is going, else "".',
     "- vibes: only those their words ask for, else none.",

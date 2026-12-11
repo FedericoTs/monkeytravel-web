@@ -9,6 +9,13 @@ describe("readingQuestion", () => {
     expect(q).toContain("Today is 2026-11-10, a Tuesday.");
     expect(q).toContain("as Google Maps names it in Portuguese");
   });
+
+  it("asks for dates only for a day of the month given, the end being the trip's last day: a month alone is no dates", () => {
+    const q = readingQuestion("Madrid to Granada, a week in April", "2026-11-10", "en");
+    expect(q).toContain("only when they give a day of the month");
+    expect(q).toContain("the end date being the trip's last day (8 days from the 12th end on the 19th)");
+    expect(q).toContain("A month alone is no dates: it is month.");
+  });
 });
 
 describe("askForReading", () => {
