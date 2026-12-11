@@ -12,8 +12,9 @@
  * over, an evening train or the way back from a day out, doesn't count): a route's ride to the next city gets in at
  * lunchtime, so lunch follows it there (or the stop where it gets in, its station), looked for near the first place
  * visited on arriving. That afternoon is already planned: when making room would push one of its sights out of it,
- * the first place visited on arriving is cut instead, as little as it takes, an hour and half its length at least,
- * the stops after it moving on when they must, a sight still in by the late afternoon and over by the evening.
+ * the first place visited on arriving is cut instead. A day with no room for lunch even so has a visit cut as little
+ * as it takes, an hour and half its length at least, and the stops after it move on, still in by the late afternoon
+ * and over by the evening: the first place visited on arriving, or the visit lunch follows, so lunch comes sooner.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -114,9 +115,7 @@ function placedAfter<D extends Day>(day: D, visit: Stop, lunch: Stop): D | null 
 /**
  * As placedAfter; and on arriving (`onArriving`), when making room would push a sight out of the afternoon there, the
  * first place visited is cut instead, to end a short walk before the stop after it, an hour and half its length at
- * least (lib/trip/day-room.ts shortenedToFit): the afternoon keeps its times. When that would leave it shorter than
- * that, it is cut as little as it takes, as far as that, and the stops after it move on, a sight still in by the late
- * afternoon and over by the evening. Never a meal, a ride or a booked stop.
+ * least (lib/trip/day-room.ts shortenedToFit): the afternoon keeps its times. Never a meal, a ride or a booked stop.
  */
 function withLunchAfter<D extends Day>(day: D, visit: Stop, lunch: Stop, onArriving = false): D | null {
   const made = placedAfter(day, visit, lunch);
@@ -129,19 +128,33 @@ function withLunchAfter<D extends Day>(day: D, visit: Stop, lunch: Stop, onArriv
   // Where the first place starts once lunch is in: a short walk after lunch, which starts a short walk after `visit`.
   const lunchFrom = Math.max(lunchStarts, (endsAt(visit) ?? lunchStarts) + AFTER_MINUTES);
   const starts = lunchFrom + (lunch.duration_minutes || LUNCH_MINUTES) + AFTER_MINUTES;
-  // The day with lunch in and the first place cut to `minutes`.
-  const cutTo = (minutes?: number) => {
-    const activities = order.map((stop) => (stop === next ? { ...next, duration_minutes: minutes } : stop));
-    return placedAfter({ ...day, activities }, visit, lunch);
-  };
   const cut = shortenedToFit({ ...next, start_time: formatMinutesToTime(starts) }, order.slice(at + 2));
-  if (cut) return cut.duration_minutes === next.duration_minutes ? null : cutTo(cut.duration_minutes);
-  // Too short to end before the stop after it: the longest it may keep, in whole five minutes, as the stops after it
-  // move on.
-  const length = next.duration_minutes || DEFAULT_MINUTES;
+  if (!cut || cut.duration_minutes === next.duration_minutes) return null;
+  const activities = order.map((stop) => (stop === next ? { ...next, duration_minutes: cut.duration_minutes } : stop));
+  return placedAfter({ ...day, activities }, visit, lunch);
+}
+
+/**
+ * For a day with no room for lunch as it is: lunch after `visit` once a visit is cut as little as it takes, in whole
+ * five minutes, an hour and half its length at least (lib/trip/day-room.ts shortestCut), the stops after it moving on,
+ * each sight still in by the late afternoon and over by the evening. On arriving (`onArriving`) the first place visited
+ * is cut and lunch keeps its time; otherwise `visit` is, and lunch comes sooner, twenty minutes after it as ever. With
+ * the time lunch starts. Never a booked stop, a meal or a ride.
+ */
+function withCutFor<D extends Day>(day: D, visit: Stop, lunch: Stop, onArriving = false): { day: D; time: number } | null {
+  const order = byTime(day.activities ?? []);
+  const at = order.indexOf(visit);
+  const cut = onArriving ? order[at + 1] : visit;
+  if (at < 0 || !cut || cut.locked || isMealStop(cut) || isRide(cut)) return null;
+  const length = cut.duration_minutes || DEFAULT_MINUTES;
   for (let minutes = Math.floor((length - 1) / 5) * 5; minutes >= shortestCut(length); minutes -= 5) {
-    const moved = cutTo(minutes);
-    if (moved) return moved;
+    const shorter = { ...cut, duration_minutes: minutes };
+    const activities = order.map((stop) => (stop === cut ? shorter : stop));
+    const time = onArriving ? minutesOf(lunch.start_time) : lunchAfter(shorter, order[at + 1]);
+    if (time === null) return null;
+    const meal = { ...lunch, start_time: formatMinutesToTime(time) };
+    const made = placedAfter({ ...day, activities }, onArriving ? visit : shorter, meal);
+    if (made) return { day: made, time };
   }
   return null;
 }
@@ -164,10 +177,11 @@ export interface LunchWanted {
 
 /**
  * The full days (not the plan's first or last) that don't eat at midday, each with the stop lunch follows: of those
- * that leave room for it, the one it comes nearest one o'clock after. A day with a ride counts only when its one ride
- * gets in by one o'clock (the stop where it gets in, its station, is part of it; a ride leaving from half past three
- * doesn't count), and then only what comes after arriving: the visits there, and the ride itself or that stop, after
- * which lunch is looked for near the first place visited on arriving.
+ * that leave room for it, the one it comes nearest one o'clock after, and when none does, the first that does once a
+ * visit is cut as little as it takes (withCutFor), at the time lunch then starts. A day with a ride counts only when
+ * its one ride gets in by one o'clock (the stop where it gets in, its station, is part of it; a ride leaving from half
+ * past three doesn't count), and then only what comes after arriving: the visits there, and the ride itself or that
+ * stop, after which lunch is looked for near the first place visited on arriving.
  */
 /** Which of the plan's first and last days count as full days: those the traveller gave no time of arriving or leaving for. */
 export interface FullEnds {
@@ -222,14 +236,18 @@ export function daysWithoutLunch(days: Day[], destination: string, ends: FullEnd
       );
       const first = ride ? byTime(visits)[0] : undefined;
       const order = byTime(stops);
-      const fits = [...visits, ...(landed && first ? [landed] : [])]
+      const choices = [...visits, ...(landed && first ? [landed] : [])]
         .map((stop) => ({ stop, time: lunchAfter(stop, order[order.indexOf(stop) + 1]) }))
         .filter((choice): choice is { stop: Stop; time: number } => choice.time !== null)
-        .sort((a, b) => Math.abs(a.time - BEST) - Math.abs(b.time - BEST) || a.time - b.time)
-        .find(
-          ({ stop, time }) =>
-            withLunchAfter(day, stop, lunchAt(time, stop === landed ? ARRIVAL_LUNCH_MINUTES : LUNCH_MINUTES), stop === landed) !== null
-        );
+        .sort((a, b) => Math.abs(a.time - BEST) - Math.abs(b.time - BEST) || a.time - b.time);
+      const lunchFor = (stop: Stop, time: number) => lunchAt(time, stop === landed ? ARRIVAL_LUNCH_MINUTES : LUNCH_MINUTES);
+      // Where the day has room for lunch as it is; failing that, once a visit is cut as little as it takes, at the time
+      // lunch then starts.
+      const fits =
+        choices.find(({ stop, time }) => withLunchAfter(day, stop, lunchFor(stop, time), stop === landed) !== null) ??
+        choices
+          .map(({ stop, time }) => ({ stop, time: withCutFor(day, stop, lunchFor(stop, time), stop === landed)?.time ?? null }))
+          .find((choice): choice is { stop: Stop; time: number } => choice.time !== null);
       const near = fits?.stop === landed ? first : undefined;
       const point = near ? near.coordinates : fits?.stop.coordinates;
       if (!fits?.stop.name || !isRealPoint(point)) return [];
@@ -371,8 +389,8 @@ export function lunchesLeftTogether(...lefts: LunchesLeft[]): LunchesLeft {
  * The days with each answered lunch right after the visit it was chosen near, wherever that visit now is: twenty
  * minutes after it ends, from noon, as a restaurant, the day's later stops moved on. Left out when it isn't a real
  * place within 3 km of that visit (after one out of town, 12: the nearest village), the plan already holds it, it would
- * start after half past two, the day eats at midday by now, or the day has no room for it. `left` says, for the days
- * asked about that still have none, why. Pure.
+ * start after half past two, the day eats at midday by now, or the day has no room for it, even once a visit is cut as
+ * little as it takes (withCutFor). `left` says, for the days asked about that still have none, why. Pure.
  */
 export function withLunches<D extends Day>(
   days: D[],
@@ -433,7 +451,11 @@ export function withLunches<D extends Day>(
       turnedAway("taken");
       continue;
     }
-    const day = withLunchAfter(out[at], visit, { ...activity, type: "restaurant" }, Boolean(want.near));
+    const meal = { ...activity, type: "restaurant" };
+    const onArriving = Boolean(want.near);
+    // Failing room as the day is, once a visit is cut as little as it takes.
+    const day =
+      withLunchAfter(out[at], visit, meal, onArriving) ?? withCutFor(out[at], visit, meal, onArriving)?.day ?? null;
     if (!day) {
       turnedAway("full");
       continue;
