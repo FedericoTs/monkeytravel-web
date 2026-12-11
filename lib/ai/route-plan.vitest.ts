@@ -69,4 +69,16 @@ describe("routeQuestion", () => {
     // And a country, or a region inside one, keeps to it.
     expect(q).toContain("Otherwise it is one country or a region inside one");
   });
+
+  // Asked for no going back and forth, a trip typed as going somewhere and back left out where it starts, or put it
+  // only at the end: the plan began elsewhere, and its way back went there.
+  it("asks a trip from a place and back to it to start there and end there", () => {
+    const q = routeQuestion("Lisbon to the Algarve and back", 8, 5, "en");
+    expect(q).toContain("When the text itself says the trip goes from a place and back to it");
+    expect(q).toContain("that place is the first base and the last, a day or more at each end");
+    // A country's route doesn't come back to its first base unless the text asks for it.
+    expect(q).toContain("No going back and forth, and no base twice, besides coming back at the end of a trip the text says goes back;");
+    // A base between its ends still asks for its days, as on any route.
+    expect(q).toContain("at least 2 days and at most 10 in each");
+  });
 });

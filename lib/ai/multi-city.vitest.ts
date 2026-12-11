@@ -20,9 +20,12 @@ const alreadyPlannedAsks: Array<{ destination: string; startDate: string; alread
 /** Where the cities table puts each city, when a test says, and each list of names asked of it. */
 let pointsByCity: Record<string, { lat: number; lng: number; country?: string }> = {};
 const citiesAsked: string[][] = [];
+/** The points each lookup was told the route already knows: the curated destinations'. */
+const knownGiven: unknown[][] = [];
 vi.mock("./city-points", () => ({
-  cityPointsFor: async (cities: string[]) => {
+  cityPointsFor: async (cities: string[], _db?: unknown, known: unknown[] = []) => {
     citiesAsked.push(cities);
+    knownGiven.push(known);
     return cities.map((c) => pointsByCity[c] ?? null);
   },
 }));
@@ -100,6 +103,7 @@ describe("generateMultiCityItinerary", () => {
     pointsByCity = { Athens: { lat: 37.98, lng: 23.73 }, Santorini: { lat: 0.1, lng: 0.1 } };
     curatedByCity = { Santorini: { lat: 36.39, lng: 25.46 } };
     citiesAsked.length = 0;
+    knownGiven.length = 0;
     daylights.length = 0;
     const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
     await generateMultiCityItinerary(base, [{ city: "Athens", nights: 2 }, { city: "Santorini", nights: 3 }], "2027-06-01");
@@ -107,9 +111,11 @@ describe("generateMultiCityItinerary", () => {
     expect(of("Santorini")).toEqual(daylightFor({ lat: 36.39, lng: 25.46 }, "2027-06-03", "2027-06-05"));
     expect(of("Athens")).toEqual(daylightFor({ lat: 37.98, lng: 23.73 }, "2027-06-01", "2027-06-02"));
     expect(citiesAsked).toEqual([["Athens", ""]]);
+    // The curated point is where the route is known to be: the table's places for the others are chosen near it.
+    expect(knownGiven).toEqual([[null, { lat: 36.39, lng: 25.46 }]]);
     pointsByCity = {};
     curatedByCity = {};
-    for (const list of [generated, asked, routes, events, daylights, citiesAsked] as unknown[][]) list.length = 0;
+    for (const list of [generated, asked, routes, events, daylights, citiesAsked, knownGiven] as unknown[][]) list.length = 0;
   });
 
   it("tells each later city when the ride from the one before gets in, so its first day begins then", async () => {

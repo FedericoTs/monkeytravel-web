@@ -43,19 +43,50 @@ const isNamed = (c: CityCandidate, name: string): boolean => {
 
 const pointOf = (c: CityCandidate): CityPoint =>({ lat: c.latitude, lng: c.longitude, ...(c.country_code ? { country: c.country_code } : {}) });
 
+/** Two of a route's places this far apart can share a middle: each within FARTHEST_KM of the point between them. */
+const TOGETHER_KM = 2 * FARTHEST_KM;
+
 /**
  * Each city's point among the places found for it: only places of the city's own name ("Oban", not "Obando"), and
- * of those the one nearest the middle of the route ("Córdoba" in Spain on a trip through Spain). The middle is taken
- * from each city's first place of its name (the search puts the biggest first), the median of them, so one namesake
- * can't move it. Null for a city with no place of its name, or none within FARTHEST_KM of the middle.
+ * of those the one nearest the middle of the route ("Córdoba" in Spain on a trip through Spain). The middle is where
+ * most of the route's cities are: around each place a city could be, and each point the route already knows
+ * (`known`: a curated destination's, kept as it is), the cities with a place near enough to share a middle with it.
+ * The most of them; on a tie, those with more points the route knows, then those whose places came first for their
+ * names (the search puts the biggest first); the median of those places. Namesakes on other continents can't move it
+ * there, so a town the table holds only elsewhere in the world gets none. One place alone, when other cities have
+ * places of their names and none near it, shows nothing of where the route is: then only the known points are kept.
+ * Null for a city with no place of its name, or none within FARTHEST_KM of the middle.
  */
-export function chooseCityPoints(found: CityCandidate[][], cities: string[]): Array<CityPoint | null> {
-  const named = found.map((candidates, i) => candidates.filter((c) => isNamed(c, cities[i] ?? "")));
-  const anchors = named.flatMap((candidates) => candidates.slice(0, 1));
-  if (anchors.length === 0) return cities.map(() => null);
-  const middle = { lat: median(anchors.map((a) => a.latitude)), lng: median(anchors.map((a) => a.longitude)) };
-  return named.map((candidates) => {
-    const nearest = candidates.map(pointOf).sort((a, b) => haversineKm(a, middle) - haversineKm(b, middle))[0];
+export function chooseCityPoints(found: CityCandidate[][], cities: string[], known: Array<CityPoint | null> = []): Array<CityPoint | null> {
+  const places = cities.map((city, i): CityPoint[] => {
+    const own = known[i];
+    return own ? [own] : (found[i] ?? []).filter((c) => isNamed(c, city)).map(pointOf);
+  });
+  type Group = { near: CityPoint[]; knownNear: number; rank: number };
+  // Above zero when a beats b: more cities, then more known points, then places higher on their names' lists.
+  const better = (a: Group, b: Group) => a.near.length - b.near.length || a.knownNear - b.knownNear || b.rank - a.rank;
+  let best: Group | null = null;
+  for (const around of places.flat()) {
+    // Each city's place nearest this one, when near enough; rank sums how far down its name's list each came.
+    const group: Group = { near: [], knownNear: 0, rank: 0 };
+    places.forEach((options, city) => {
+      const at = options
+        .map((p, i) => ({ i, km: haversineKm(p, around) }))
+        .filter((o) => o.km <= TOGETHER_KM)
+        .sort((a, b) => a.km - b.km)[0];
+      if (!at) return;
+      group.near.push(options[at.i]);
+      if (known[city]) group.knownNear++;
+      group.rank += at.i;
+    });
+    if (!best || better(group, best) > 0) best = group;
+  }
+  const named = places.filter((options) => options.length > 0).length;
+  if (!best || (best.near.length === 1 && named > 1)) return cities.map((_, i) => known[i] ?? null);
+  const middle = { lat: median(best.near.map((p) => p.lat)), lng: median(best.near.map((p) => p.lng)) };
+  return places.map((options, i) => {
+    if (known[i]) return known[i];
+    const nearest = [...options].sort((a, b) => haversineKm(a, middle) - haversineKm(b, middle))[0];
     return nearest && haversineKm(nearest, middle) <= FARTHEST_KM ? nearest : null;
   });
 }
@@ -81,9 +112,14 @@ async function placesFound(name: string, country: string | null, db: Db): Promis
 /**
  * The cities' points (chooseCityPoints), each asked for as ./place-names.ts says: "Roma" as Rome, kept to Italy. A
  * name the table keeps differently is asked for again as typed: the cities table calls Seville "Sevilla". A city the
- * lookup fails for, or can't tell ("Paris, Texas"), or every city without a database, is null.
+ * lookup fails for, or can't tell ("Paris, Texas"), or every city without a database, is null. `known`: points the
+ * route already has (a curated destination's, its name not asked for here), to choose the others' places near.
  */
-export async function cityPointsFor(cities: string[], db: Db | null = cacheAdminDb()): Promise<Array<CityPoint | null>> {
+export async function cityPointsFor(
+  cities: string[],
+  db: Db | null = cacheAdminDb(),
+  known: Array<CityPoint | null> = []
+): Promise<Array<CityPoint | null>> {
   if (!db) return cities.map(() => null);
   const found = await Promise.all(
     cities.map(async (city): Promise<{ name: string; places: CityCandidate[] }> => {
@@ -96,6 +132,7 @@ export async function cityPointsFor(cities: string[], db: Db | null = cacheAdmin
   );
   return chooseCityPoints(
     found.map((f) => f.places),
-    found.map((f) => f.name)
+    found.map((f) => f.name),
+    known
   );
 }
