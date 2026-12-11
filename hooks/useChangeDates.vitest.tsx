@@ -120,6 +120,19 @@ describe("a longer trip", () => {
     expect(now().planningExtraDays).toBe(false);
   });
 
+  it("asks again for a last day planned as the day they leave, and applies it with the new days", async () => {
+    const dinner = (n: number) => ({ id: `d${n}`, name: `Dinner ${n}`, type: "restaurant", start_time: "19:30", estimated_cost: { amount: 30, currency: "EUR" } });
+    const dined = (n: number) => ({ ...day(n), activities: [...day(n).activities, dinner(n)] });
+    const leaving = { ...threeDays(), days: [dined(1), dined(2), day(3)] } as unknown as GeneratedItinerary;
+    const fetchMock = vi.fn(async () => json({ data: { edits: [extra(3), extra(4), extra(5)], tripLength: 5 } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { now } = show(leaving);
+    await act(() => change(now, "2027-06-01", "2027-06-05"));
+    const body = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.message).toContain("Day 3 is no longer the day they leave: return it too");
+    expect(applyEdits).toHaveBeenCalledWith([extra(3), extra(4), extra(5)], 5);
+  });
+
   it("says it is planning while the answer travels", async () => {
     let land: (r: Response) => void = () => {};
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => (land = resolve))));
