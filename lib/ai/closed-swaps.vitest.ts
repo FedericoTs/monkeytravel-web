@@ -130,7 +130,7 @@ describe("swapMisses", () => {
 });
 
 describe("swapClosedStops", () => {
-  const allOpen =vi.fn(async () => ({ closings: new Map(), shutDates: new Map(), costUsd: 0.0002 }));
+  const allOpen = vi.fn(async () => ({ closings: new Map(), shutDates: new Map(), costUsd: 0.0002 }));
 
   it("asks nothing when no place is stuck", async () => {
     const ask = vi.fn();
