@@ -10,9 +10,10 @@ describe("readingQuestion", () => {
     expect(q).toContain("as Google Maps names it in Portuguese");
   });
 
-  it("asks for dates only for a day of the month given, the end being the trip's last day: a month alone is no dates", () => {
+  it("asks for dates only for a day of the month or a holiday named, the end being the trip's last day: a month alone is no dates", () => {
     const q = readingQuestion("Madrid to Granada, a week in April", "2026-11-10", "en");
-    expect(q).toContain("only when they give a day of the month");
+    expect(q).toContain("only when they give a day of the month or name a holiday (Christmas, New Year's Eve, Easter, in any language)");
+    expect(q).toContain("a holiday among the trip's days");
     expect(q).toContain("the end date being the trip's last day (8 days from the 12th end on the 19th)");
     expect(q).toContain("A month alone is no dates: it is month.");
   });

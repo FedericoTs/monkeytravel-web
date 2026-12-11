@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { answer, costUsd } = await askForReading(body.text, body.today, resolveAiLanguage(body.locale));
-  const reading = answer ? readingOf(answer, body.today) : null;
+  const reading = answer ? readingOf(answer, body.today, body.text) : null;
   waitUntil(
     logApiCall({
       apiName: "gemini",

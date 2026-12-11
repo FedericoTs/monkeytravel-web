@@ -76,6 +76,14 @@ describe("reading a request", () => {
     expect(s.logged).toMatchObject([{ status: 200, costUsd: 0.0004, metadata: { places: 1, dates: false } }]);
   });
 
+  it("reads dates in the year the request names, and as the next such days when it names none", async () => {
+    s.answer = { places: [{ name: "Vienna", days: 5 }], days: 5, start_date: "2028-12-24", end_date: "2028-12-28", month: 0 };
+    const named = await read({ text: "Natale 2028 a Vienna, 5 giorni", today: "2026-11-10" });
+    expect((await named.json()).reading).toMatchObject({ startDate: "2028-12-24", endDate: "2028-12-28" });
+    const unnamed = await read({ text: "Natale a Vienna, 5 giorni", today: "2026-11-10" });
+    expect((await unnamed.json()).reading).toMatchObject({ startDate: "2026-12-24", endDate: "2026-12-28" });
+  });
+
   it("answers with no reading when the model gave none, so the page keeps the words as notes", async () => {
     const res = await read({ text: TEXT, today: "2026-11-10" });
     expect(res.status).toBe(200);
