@@ -62,14 +62,15 @@ const minutesOf = (time: unknown): number | null => {
  * Each stop the model wrote to run on after the day's next one starts (a museum from 12:00 for two hours, lunch at
  * 13:30) ends when that one starts, cut in whole five minutes and never under an hour or half its length
  * (lib/trip/day-room.ts shortestCut). A ride keeps its length, and so does a day out of four hours or more with a meal
- * inside it; so does a stop that can't be cut that far, or that starts with the next one.
+ * inside it; so does a stop that can't be cut that far, or that starts with the next one, and a traveller's own fixed
+ * plan (locked).
  */
 function endByNextStop(stops: Partial<Activity>[]): void {
   const starts = stops.map((stop) => minutesOf(stop.start_time));
   stops.forEach((stop, i) => {
     const start = starts[i];
     const length = stop.duration_minutes;
-    if (start === null || typeof length !== "number" || isRide(stop)) return;
+    if (start === null || typeof length !== "number" || isRide(stop) || stop.locked === true) return;
     const after = starts.flatMap((at, j) => (at !== null && at > start ? [{ at, next: stops[j] }] : []));
     if (after.length === 0) return;
     const { at, next } = after.reduce((soonest, one) => (one.at < soonest.at ? one : soonest));

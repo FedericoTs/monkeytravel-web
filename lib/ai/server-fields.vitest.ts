@@ -58,6 +58,12 @@ describe("withActivityDefaults: each stop over by the next", () => {
     );
   });
 
+  it("keeps the length of a traveller's own fixed plan, and ends the stop before it when the plan starts", () => {
+    const concert = { ...stop("19:00", "Concert at the Musikverein", "event", 180), locked: true };
+    expect(lengths([concert, stop("21:30", "Figlmüller", "restaurant", 75)])[0]).toBe("19:00 Concert at the Musikverein 180");
+    expect(lengths([stop("17:00", "Albertina", "museum", 150), concert])[0]).toBe("17:00 Albertina 120");
+  });
+
   it("reads the next stop by its time whatever the order written, and leaves stops at the same time", () => {
     expect(lengths([stop("13:30", "Casa Lucio", "restaurant", 75), stop("12:00", "Museo del Prado", "museum", 120)])).toEqual([
       "13:30 Casa Lucio 75",
