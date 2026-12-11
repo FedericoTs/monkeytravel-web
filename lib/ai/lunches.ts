@@ -12,7 +12,8 @@
  * over, an evening train or the way back from a day out, doesn't count): a route's ride to the next city gets in at
  * lunchtime, so lunch follows it there (or the stop where it gets in, its station), looked for near the first place
  * visited on arriving. That afternoon is already planned: when making room would push one of its sights out of it,
- * the first place visited on arriving is cut instead.
+ * the first place visited on arriving is cut instead, as little as it takes, an hour and half its length at least,
+ * the stops after it moving on when they must, a sight still in by the late afternoon and over by the evening.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -25,7 +26,7 @@ import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isMealStop } from "@/lib/trip/pace";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { isRide } from "@/lib/trip/far-pins";
-import { shortenedToFit, withStopAt } from "@/lib/trip/day-room";
+import { shortenedToFit, shortestCut, withStopAt } from "@/lib/trip/day-room";
 import { eatsAtMidday, LUNCH_FOLLOWS_RIDE_IN_BY } from "@/lib/trip/midday";
 import { haversineKm } from "@/lib/map/geo";
 import { formatMinutesToTime } from "@/lib/datetime/format";
@@ -113,7 +114,9 @@ function placedAfter<D extends Day>(day: D, visit: Stop, lunch: Stop): D | null 
 /**
  * As placedAfter; and on arriving (`onArriving`), when making room would push a sight out of the afternoon there, the
  * first place visited is cut instead, to end a short walk before the stop after it, an hour and half its length at
- * least (lib/trip/day-room.ts shortenedToFit): the afternoon keeps its times. Never a meal, a ride or a booked stop.
+ * least (lib/trip/day-room.ts shortenedToFit): the afternoon keeps its times. When that would leave it shorter than
+ * that, it is cut as little as it takes, as far as that, and the stops after it move on, a sight still in by the late
+ * afternoon and over by the evening. Never a meal, a ride or a booked stop.
  */
 function withLunchAfter<D extends Day>(day: D, visit: Stop, lunch: Stop, onArriving = false): D | null {
   const made = placedAfter(day, visit, lunch);
@@ -126,10 +129,21 @@ function withLunchAfter<D extends Day>(day: D, visit: Stop, lunch: Stop, onArriv
   // Where the first place starts once lunch is in: a short walk after lunch, which starts a short walk after `visit`.
   const lunchFrom = Math.max(lunchStarts, (endsAt(visit) ?? lunchStarts) + AFTER_MINUTES);
   const starts = lunchFrom + (lunch.duration_minutes || LUNCH_MINUTES) + AFTER_MINUTES;
+  // The day with lunch in and the first place cut to `minutes`.
+  const cutTo = (minutes?: number) => {
+    const activities = order.map((stop) => (stop === next ? { ...next, duration_minutes: minutes } : stop));
+    return placedAfter({ ...day, activities }, visit, lunch);
+  };
   const cut = shortenedToFit({ ...next, start_time: formatMinutesToTime(starts) }, order.slice(at + 2));
-  if (!cut || cut.duration_minutes === next.duration_minutes) return null;
-  const activities = order.map((stop) => (stop === next ? { ...next, duration_minutes: cut.duration_minutes } : stop));
-  return placedAfter({ ...day, activities }, visit, lunch);
+  if (cut) return cut.duration_minutes === next.duration_minutes ? null : cutTo(cut.duration_minutes);
+  // Too short to end before the stop after it: the longest it may keep, in whole five minutes, as the stops after it
+  // move on.
+  const length = next.duration_minutes || DEFAULT_MINUTES;
+  for (let minutes = Math.floor((length - 1) / 5) * 5; minutes >= shortestCut(length); minutes -= 5) {
+    const moved = cutTo(minutes);
+    if (moved) return moved;
+  }
+  return null;
 }
 
 const lunchAt = (time: number, minutes = LUNCH_MINUTES): Stop => ({ name: "Lunch", type: "restaurant", start_time: formatMinutesToTime(time), duration_minutes: minutes });
