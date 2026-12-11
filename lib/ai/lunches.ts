@@ -192,12 +192,15 @@ export interface FullEnds {
 /** The first and last days are full days when the trip gives no time for arriving on the one or leaving on the other. */
 export const fullEnds = (params: { arrival?: unknown; departure?: unknown }): FullEnds => ({ first: !params.arrival, last: !params.departure });
 
-/** Out all day: a visit by half past eleven, and something from five (a dinner counts). A half day isn't. */
+/**
+ * Out all day: a visit or a ride by half past eleven, and something from five (a dinner counts). A half day isn't.
+ * A day begun on a ride is then read as any day of arriving: lunch after it when it gets in by one.
+ */
 const OUT_BY = 11 * 60 + 30;
 const OUT_FROM = 17 * 60;
 function outAllDay(stops: Stop[]): boolean {
   return (
-    stops.some((stop) => !isMealStop(stop) && !isRide(stop) && (minutesOf(stop.start_time) ?? 24 * 60) <= OUT_BY) &&
+    stops.some((stop) => !isMealStop(stop) && (minutesOf(stop.start_time) ?? 24 * 60) <= OUT_BY) &&
     stops.some((stop) => (minutesOf(stop.start_time) ?? -1) >= OUT_FROM)
   );
 }
