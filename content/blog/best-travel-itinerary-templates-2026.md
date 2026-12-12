@@ -1,24 +1,24 @@
 ---
-title: 'Travel Itinerary Templates in 2026: Google Sheets, Notion, Canva and Wanderlog Compared'
+title: 'Travel Itinerary Templates in 2027: Google Sheets, Notion, Canva and Wanderlog Compared'
 slug: best-travel-itinerary-templates-2026
 description: >-
-  The free itinerary templates that are worth copying, what each format is
-  good at, what the paid tiers actually add, and when an AI generator beats an
-  empty template. Read from each company's own pages in September 2026.
+  The free itinerary templates worth copying for 2027 trips, what each format
+  is good at, what the paid tiers actually add, and when an AI generator beats
+  an empty template. Prices and counts rechecked on each company's own pages in
+  December 2026.
 author: Riccardo P.
 publishedAt: '2026-09-30'
-updatedAt: '2026-09-30'
+updatedAt: '2026-12-07'
 category: Trip Planning
 tags: ["trip planning", "itinerary", "comparison", "travel technology"]
 image: /images/blog/plan-trip-with-ai.jpg
 imageAlt: A laptop with a spreadsheet itinerary next to a printed day-by-day plan and a phone
 readingTime: 9
 seo:
-  title: 'Best Travel Itinerary Templates 2026: Sheets vs Notion vs Canva vs Wanderlog'
+  title: 'Best Travel Itinerary Templates 2027: Sheets, Notion, Canva'
   description: >-
-    Free itinerary templates compared: Google Sheets, Notion, Canva, Wanderlog,
-    Excel and paid downloads. Sharing, offline, print and cost, plus when to
-    let an AI fill the template for you.
+    Free itinerary templates for 2027 compared: Google Sheets, Notion, Canva,
+    Wanderlog, Excel and paid downloads, on sharing, offline, print and cost.
   keywords:
     - travel itinerary template
     - itinerary template free
@@ -29,7 +29,7 @@ seo:
 schema: Article
 ---
 
-An itinerary template is an empty table with good intentions. Whether it helps depends on two things: whether its format matches how you will actually use the plan on the road, and whether you have the material to fill it. This guide compares the templates people copy most (Google Sheets, Notion, Canva, Wanderlog, Excel and the paid downloads on marketplaces) on the parts that matter once the trip starts: can several people edit it, does it work offline, can you print it, and what does "free" leave out. Every fact comes from the company's own pages, read in September 2026, with sources at the end.
+An itinerary template is an empty table with good intentions. Whether it helps depends on two things: whether its format matches how you will actually use the plan on the road, and whether you have the material to fill it. This guide compares the templates people copy most (Google Sheets, Notion, Canva, Wanderlog, Excel and the paid downloads on marketplaces) on the parts that matter once the trip starts: can several people edit it, does it work offline, can you print it, and what does "free" leave out. Every fact comes from the company's own pages, read in September 2026, with prices and template counts rechecked in December 2026 and sources at the end.
 
 One disclosure: MonkeyTravel is our product and it appears in the last section, where the template is the wrong tool.
 
@@ -58,7 +58,7 @@ What a spreadsheet is bad at is the thing a trip is made of: a day is a sequence
 
 ## Notion: one page, and a login for everyone
 
-Notion's gallery lists **1,514 travel templates**, 1,002 of them travel planners, and the ones on the first pages are free. A typical free one, "Trip Planner: Itinerary, Budget & Packing List", bundles an itinerary planner, a reservations manager, a budget and expense tracker and a packing checklist on one page, and duplicates into your workspace in one click. Notion's marketplace also sells paid templates ("select Add if the template is free, or Buy"), so read the label before you click.
+Notion's gallery lists **1,982 travel templates**, 1,137 of them travel planners (December 2026), and the ones on the first pages are free. A typical free one, "Trip Planner: Itinerary, Budget & Packing List", bundles an itinerary planner, a reservations manager, a budget and expense tracker and a packing checklist on one page, and duplicates into your workspace in one click. Notion's marketplace also sells paid templates ("select Add if the template is free, or Buy"), so read the label before you click.
 
 The limits sit on the free plan and in the sharing model. A free workspace allows 10 guests, uploads up to 5 MB and seven days of page history, and adding any template needs you to be logged in on desktop or web. Pages can be published to "anyone on the web with link" for reading, but people who want to edit need a Notion account. Offline works in the desktop and mobile apps, not the browser, and a database shows only its first 50 rows offline. Export to PDF works page by page; exporting subpages together is a Business-plan feature.
 
@@ -66,7 +66,7 @@ Notion is the best template for a trip you will keep editing for weeks. It is th
 
 ## Canva: the itinerary you would frame
 
-Canva's itinerary page lists **5,825 templates**, as documents, presentations, flyers and Instagram posts, and the free tier is real. The catch is the small print on the elements: premium photos and graphics "will have watermarks on your design until they're purchased", so a free download of a template that uses them means buying a licence, upgrading, or accepting the watermark. Canva Pro is $144 a year or $18 a month for one person.
+Canva's itinerary page lists several thousand templates (5,825 when we read it in September 2026), as documents, presentations, flyers and Instagram posts, and the free tier is real. The catch is the small print on the elements: premium photos and graphics "will have watermarks on your design until they're purchased", so a free download of a template that uses them means buying a licence, upgrading, or accepting the watermark. Canva Pro is $144 a year or $18 a month for one person.
 
 Collaboration is the surprise: you can "share a link that lets anyone edit your design, no sign-in required", though those guests cannot print, publish or download. There is no offline mode. Canva is for the itinerary you print for the grandparents or send as a PDF to a group; it is not where you will change a dinner reservation on the train.
 
@@ -80,7 +80,7 @@ If the plan should live on a phone and change while you travel, Wanderlog is the
 
 Microsoft's template site now lands on the Copilot page, but the Excel catalog still lists a free **Family travel planner** workbook you can "save, print, or share as a PDF". It is a spreadsheet with the same strengths and blind spots as Sheets, minus the frictionless sharing unless everyone is on Microsoft 365.
 
-The paid templates on marketplaces such as Etsy are mostly Canva or Sheets files with nicer typography: on the day we looked, first-page listings ran from about $1.49 to $15.39 on sale, with list prices up to $38.30. You are paying for design, not for a different kind of tool, and you should check which app the file needs before buying.
+The paid templates on marketplaces such as Etsy are mostly Canva or Sheets files with nicer typography: when we looked in September 2026, first-page listings ran from about $1.49 to $15.39 on sale, with list prices up to $38.30; marketplace prices change daily. You are paying for design, not for a different kind of tool, and you should check which app the file needs before buying.
 
 ## The problem a template cannot solve
 
@@ -98,7 +98,7 @@ Use the template for what it is good at, the budget and the bookings, and let so
 - **A family road trip in Excel:** the Family travel planner is free; put the driving times in the first column.
 - **You have dates and a destination and nothing else:** generate first, then pick a template for the parts that need typing.
 
-*Weighing more than these options? Our [comparison of the best AI trip planners in 2026](/blog/best-ai-trip-planners-2026-compared) puts eight tools side by side on price, booking, group features and languages.*
+*Weighing more than these options? Our [comparison of the best AI trip planners](/blog/best-ai-trip-planners-2026-compared) puts eight tools side by side on price, booking, group features and languages.*
 
 ## FAQ
 

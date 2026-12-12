@@ -1,12 +1,12 @@
 ---
-title: A Lista Definitiva de Bagagem para Viagem em 2026 (Imprimível e Organizada)
+title: A Lista de Bagagem para Viagem em 2027 (Imprimível e Organizada)
 slug: travel-packing-checklist
 description: >-
   A única lista de bagagem que você precisa. Organizada por categoria com listas
   para praia, cidade, trilha, negócios e clima frio. Copie, imprima, arrume a mala.
 author: Giuseppe G.
 publishedAt: '2026-02-20'
-updatedAt: '2026-02-20'
+updatedAt: '2026-12-07'
 category: "Travel Tips"
 tags: ["checklist de viagem", "planejamento de viagem"]
 image: /images/blog/travel-packing-checklist.jpg
@@ -16,11 +16,10 @@ imageAlt: >-
 readingTime: 10
 seo:
   # GSC: tradução pt-BR (Brasil) — monitorar desempenho separadamente das versões en/es/it
-  title: 'Lista de Bagagem para Viagem 2026: A Lista Completa Que Você Realmente Vai Usar'
+  title: 'Lista de Bagagem para Viagem 2027: Completa e Imprimível'
   description: >-
-    A única lista de bagagem que você precisa em 2026. Organizada por categoria,
-    tipo de viagem e limites de peso das companhias aéreas. Essenciais de bagagem
-    de mão, roupas, itens de higiene, eletrônicos e muito mais.
+    Lista de bagagem para viagem em 2027, por categoria, tipo de viagem e limites
+    de bagagem de mão: essenciais, roupas, higiene e eletrônicos.
   keywords:
     - lista de bagagem
     - o que levar na viagem
@@ -30,7 +29,7 @@ seo:
 schema: Article
 ---
 
-# A Lista Definitiva de Bagagem para Viagem em 2026
+# A Lista de Bagagem para Viagem em 2027
 
 Todo viajante já teve aquele momento no aeroporto: a certeza gelada e repentina de que esqueceu alguma coisa. O carregador. O remédio. O passaporte — não, está no bolso. Mas será que estava?
 
@@ -64,7 +63,7 @@ Estes itens vão na sua bolsa pessoal ou bagagem de mão. Ficam com você o temp
 - [ ] Travesseiro de pescoço (para voos acima de 4 horas)
 - [ ] Protetor labial e creme para as mãos (as cabines de avião são extremamente secas)
 
-**Por que importa:** As companhias aéreas perdem ou atrasam cerca de 7,4 malas a cada 1.000 passageiros no mundo. Se a sua bagagem despachada sumir por 24 a 48 horas, os essenciais da bagagem de mão se tornam todo o seu guarda-roupa e kit de sobrevivência. Arrume a mala de acordo.
+**Por que importa:** As companhias aéreas extraviaram ou atrasaram 4,9 malas a cada 1.000 passageiros no mundo em 2025, e 9,12 a cada 1.000 em voos internacionais, segundo o relatório Baggage IT Insights 2026 da SITA. Se a sua bagagem despachada sumir por 24 a 48 horas, os essenciais da bagagem de mão se tornam todo o seu guarda-roupa e kit de sobrevivência. Arrume a mala de acordo.
 
 ---
 
@@ -135,7 +134,7 @@ Lembre-se da regra 3-1-1 para a bagagem de mão: cada recipiente deve ter 100 ml
 - [ ] Extensão de viagem ou carregador USB com várias portas
 - [ ] Capa ou bolsa à prova d'água para o celular
 
-**Importante para 2026:** Todas as baterias de lítio e baterias portáteis devem ser transportadas na bagagem de mão. Elas são proibidas na bagagem despachada em todas as companhias aéreas. As baterias reserva devem ter os terminais cobertos com fita ou ficar em um estojo de proteção.
+**Importante para 2027:** Baterias de lítio reserva e power banks devem ir na bagagem de mão; são proibidos na bagagem despachada. Desde 27 de março de 2026, as regras da OACI limitam cada passageiro a dois power banks e proíbem recarregá-los durante o voo, e a autoridade de aviação civil do Reino Unido (CAA) desaconselha usá-los para carregar outros aparelhos a bordo. Power banks de até 100 Wh não precisam de aprovação da companhia; os de 101 a 160 Wh precisam. Cubra os terminais com fita ou leve cada um em um estojo de proteção, e confira as regras da sua companhia, porque algumas são mais rígidas.
 
 ---
 
@@ -267,24 +266,24 @@ Para viagens internacionais, verifique se o seu destino exige vacinas específic
 
 ## Limites de Bagagem das Companhias Aéreas: Referência Rápida
 
-Conhecer os limites da sua companhia aérea antes de arrumar a mala evita surpresas no check-in. Aqui estão os padrões de 2026 das principais companhias.
+Conhecer os limites da sua companhia aérea antes de arrumar a mala evita surpresas no check-in. Aqui estão os limites que as principais companhias publicavam nas próprias páginas de bagagem em dezembro de 2026.
 
 ### Limites de Tamanho da Bagagem de Mão
 
 | Companhia Aérea | Tamanho Máx. da Bagagem de Mão | Limite de Peso |
 |-----------------|--------------------------------|----------------|
 | American Airlines | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sem limite oficial |
-| Delta | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sem limite oficial |
-| United | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sem limite oficial |
+| Delta | 56 x 35 x 23 cm (22 x 14 x 9 in) | Sem limite oficial |
+| United | 56 x 35 x 23 cm (22 x 14 x 9 in); não incluída na maioria das tarifas Basic Economy | Sem limite oficial |
 | Southwest | 61 x 41 x 25 cm (24 x 16 x 10 in) | Sem limite oficial |
-| Ryanair | 55 x 40 x 20 cm (21,7 x 15,7 x 7,9 in) | 10 kg (22 lbs) |
-| EasyJet | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sem limite oficial |
-| British Airways | 56 x 45 x 25 cm (22 x 18 x 10 in) | 23 kg (50 lbs) |
+| Ryanair | 55 x 40 x 20 cm (21,7 x 15,7 x 7,9 in) com o adicional pago Priority; bolsa gratuita 40 x 30 x 20 cm (15,7 x 11,8 x 7,9 in) | 10 kg (22 lbs) |
+| EasyJet | Bolsa gratuita sob o assento 45 x 36 x 20 cm (17,7 x 14,2 x 7,9 in); mala de cabine grande 56 x 45 x 25 cm (22 x 17,7 x 9,8 in) paga ou incluída na tarifa | 15 kg (33 lbs) |
+| British Airways | 56 x 45 x 25 cm (22 x 18 x 10 in) | Sem limite oficial (você precisa conseguir colocá-la no bagageiro sozinho) |
 | Lufthansa | 55 x 40 x 23 cm (21,6 x 15,7 x 9 in) | 8 kg (17,6 lbs) |
-| Emirates | 55 x 38 x 20 cm (22 x 15 x 8 in) | 7 kg (15 lbs) |
-| ANA / JAL | 55 x 40 x 25 cm (21,6 x 15,7 x 9,8 in) | 10 kg (22 lbs) |
+| Emirates | 55 x 38 x 22 cm (21,7 x 15 x 8,7 in) | 7 kg (15 lbs) |
+| ANA / JAL | 55 x 40 x 25 cm (21,6 x 15,7 x 9,8 in) | 10 kg (22 lbs) incluindo o item pessoal |
 
-**Atualização 2026:** As companhias aéreas estão fiscalizando cada vez mais os limites de tamanho com leitores automáticos nos portões de embarque. "Da última vez coube" deixou de ser uma estratégia confiável. Meça a sua mala com as rodinhas e a alça estendidas — elas contam.
+**Controle de tamanho:** As companhias aéreas estão fiscalizando cada vez mais os limites de tamanho com leitores automáticos nos portões de embarque. "Da última vez coube" deixou de ser uma estratégia confiável. Meça a sua mala com as rodinhas e a alça estendidas — elas contam.
 
 ### Limites de Bagagem Despachada
 
@@ -365,7 +364,7 @@ Vestir-se em camadas é a resposta. Um sistema de camada base, camada intermedi�
 
 ### Vale a pena pagar pela bagagem despachada ou é melhor ir só com a de mão?
 
-Para viagens de menos de 10 dias em climas amenos, ir só com a bagagem de mão quase sempre vale a pena. Você economiza de $30 a $70 em taxas de bagagem em cada trecho, pula a esteira de bagagem e elimina o risco de extravio. Para viagens de inverno, viagens de aventura com equipamento especializado ou viagens de mais de duas semanas, uma mala despachada costuma fazer mais sentido. A conta muda se você voar por aéreas de baixo custo que cobram pelo peso da bagagem de mão, mas incluem uma despachada.
+Para viagens de menos de 10 dias em climas amenos, ir só com a bagagem de mão quase sempre vale a pena. Você evita a taxa de bagagem despachada em cada trecho, pula a esteira de bagagem e elimina o risco de extravio. Para viagens de inverno, viagens de aventura com equipamento especializado ou viagens de mais de duas semanas, uma mala despachada costuma fazer mais sentido. A conta muda se você voar por aéreas de baixo custo que cobram pelo peso da bagagem de mão, mas incluem uma despachada.
 
 ### Como mantenho a bagagem organizada durante a viagem?
 

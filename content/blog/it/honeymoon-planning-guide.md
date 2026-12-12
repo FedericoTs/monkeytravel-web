@@ -1,19 +1,19 @@
 ---
-title: "La Guida alla Pianificazione della Luna di Miele 2026: Scelte da 2.000 a oltre 15.000 $"
+title: "La Guida alla Pianificazione della Luna di Miele 2027: Scelte da 2.000 a oltre 15.000 $"
 slug: "honeymoon-planning-guide"
-description: "Destinazioni per la luna di miele e consigli di pianificazione per il 2026, organizzati per fasce di budget — dai viaggi sottotraccia da 2.000 $ alle fughe uniche nella vita da oltre 15.000 $. Prezzi reali, scelte stagione per stagione e gli errori di pianificazione che rovinano il Giorno 1."
+description: "Destinazioni per la luna di miele e consigli di pianificazione per il 2027, organizzati per fasce di budget: dai viaggi sottotraccia da 2.000 $ alle fughe uniche nella vita da oltre 15.000 $. Fasce di prezzo, scelte stagione per stagione e gli errori di pianificazione che rovinano il Giorno 1."
 author: "Francesca A."
 publishedAt: "2026-05-06"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Trip Planning"
 tags: ["viaggi romantici", "pianificazione viaggi"]
 image: "/images/blog/honeymoon-planning-guide.jpg"
 imageAlt: "Una coppia guarda il tramonto da una terrazza privata affacciata sul mar Egeo"
 readingTime: 18
 seo:
-  title: "Guida alla Pianificazione della Luna di Miele 2026: Da 2.000 a oltre 15.000 $ | MonkeyTravel"
-  description: "La guida completa alla luna di miele 2026. Destinazioni ordinate per fascia di budget (2.000–oltre 15.000 $), le stagioni che rovinano (o fanno) ogni luogo, errori di pianificazione da evitare e come progettare il Giorno 1 perché il jet lag non distrugga il viaggio."
-  keywords: ["luna di miele 2026", "migliori destinazioni luna di miele 2026", "luna di miele con budget", "guida pianificazione luna di miele", "dove andare in luna di miele 2026", "luna di miele di lusso 2026"]
+  title: "Luna di miele 2027: da 2.000 a 15.000+ $ | MonkeyTravel"
+  description: "Luna di miele 2027: mete per fascia di budget (2.000–15.000+ $), la stagione che fa o rovina ogni luogo, errori da evitare e un Giorno 1 senza jet lag."
+  keywords: ["luna di miele 2027", "migliori destinazioni luna di miele 2027", "luna di miele con budget", "guida pianificazione luna di miele", "dove andare in luna di miele 2027", "luna di miele di lusso 2027"]
 schema: "Article"
 ---
 
@@ -24,7 +24,7 @@ schema: "Article"
      Approve by removing this comment.
 -->
 
-# La Guida alla Pianificazione della Luna di Miele 2026: Scelte da 2.000 a oltre 15.000 $
+# La Guida alla Pianificazione della Luna di Miele 2027: Scelte da 2.000 a oltre 15.000 $
 
 Ho aiutato a organizzare tre lune di miele. Due erano di amiche. Una era la mia. Lo schema è sempre lo stesso — le coppie si siedono a "scegliere la destinazione", e tre settimane dopo stanno ancora scegliendo.
 
@@ -46,7 +46,7 @@ Sotto: quattro fasce di budget da 2.000 a oltre 15.000 $, le destinazioni che si
 
 ## Le quattro fasce di budget della luna di miele
 
-Prima delle destinazioni, l'inquadramento. La maggior parte dei consigli online schiaccia i prezzi della luna di miele in un'unica "media" (5.000–10.000 $ secondo The Knot). Quel numero è inutile perché mette insieme una luna di miele a Bacalar e una a Bora Bora e non ti dice nulla di nessuna delle due.
+Prima delle destinazioni, l'inquadramento. La maggior parte dei consigli online schiaccia i prezzi della luna di miele in un'unica "media" (circa 5.300 $ per le coppie sposate nel 2024, secondo The Knot). Quel numero è inutile perché mette insieme una luna di miele a Bacalar e una a Bora Bora e non ti dice nulla di nessuna delle due.
 
 Fasce di budget reali, con quello che ognuna offre davvero:
 
@@ -64,7 +64,7 @@ Fasce di budget reali, con quello che ognuna offre davvero:
 - **Premium (8.000–15.000 $):** [Santorini](/it/destinations/santorini), Costiera Amalfitana, Giappone, Saint Lucia, Lago di Como, Islanda
 - **Aspirazionale (oltre 15.000 $):** Maldive overwater, isole private delle Seychelles, Bora Bora, combinazione safari africano + Zanzibar, Glacier Express svizzero + chalet privato
 
-Una nota su questi numeri: assumono due persone, dieci notti totali, e includono voli andata e ritorno in classe economica da un hub principale di Stati Uniti o Europa. Le coppie che volano da aeroporti secondari aggiungono 300–800 $ a persona. Quelle che volano in business aggiungono molto di più. La fascia non si muove; il costo del volo sì.
+Una nota su questi numeri: assumono due persone, dieci notti totali, e includono voli andata e ritorno in classe economica da un hub principale di Stati Uniti o Europa. Le coppie che volano da aeroporti secondari aggiungono 300–800 $ a persona. Quelle che volano in business aggiungono molto di più. La fascia non si muove; il costo del volo sì. I prezzi di hotel, escursioni e trasporti in tutta la guida sono stime ai livelli del 2026, quindi controlla le tariffe attuali prima di prenotare.
 
 ---
 
@@ -94,7 +94,7 @@ Sono le destinazioni che rendono più del loro prezzo. Non sono "lune di miele e
 
 ### Creta, Grecia
 
-**Perché è romantica:** la Grecia senza la tassa Santorini. Il porto veneziano di Chania all'ora dorata con le sue taverne sull'acqua, l'escursione delle Gole di Samaria (la più lunga d'Europa, 5 $ di ingresso), la sabbia rosa di Elafonisi. La cosa che Santorini non ha e Creta sì: la scala. Qui puoi sparire.
+**Perché è romantica:** la Grecia senza la tassa Santorini. Il porto veneziano di Chania all'ora dorata con le sue taverne sull'acqua, l'escursione delle Gole di Samaria (la più lunga d'Europa; i biglietti si comprano online e il parco è chiuso dal 1° novembre 2026 al 9 aprile 2027), la sabbia rosa di Elafonisi. La cosa che Santorini non ha e Creta sì: la scala. Qui puoi sparire.
 
 **Stagione migliore:** maggio–giugno e settembre–ottobre. L'Egeo resta caldo fino a ottobre, i prezzi sono del 30–40% sotto il picco di luglio–agosto, e la luce è migliore. **Peggiore:** agosto. Caldo, pieno, prezzi raddoppiati.
 
@@ -198,7 +198,7 @@ Qui le destinazioni si guadagnano la loro reputazione. Piscine a sfioro sulla sc
 
 **Perché è romantica:** c'è un motivo se compare in ogni lista di lune di miele — se lo merita. Borghi a strapiombo dipinti di ocra e terracotta che cadono nell'acqua turchese, limonaie, e la pasta di mare che rovina ogni altra pasta che mangerai dopo. I noleggi di barche private lungo la costa sono l'esperienza iconica di luna di miele amalfitana e valgono ogni euro. Vedi l'[Itinerario d'Italia in 5 giorni](/it/blog/5-day-italy-itinerary) per il contesto più ampio sull'Italia.
 
-**Stagione migliore:** maggio–giugno e settembre. **Peggiore:** luglio–agosto — la statale SS163 diventa paraurti contro paraurti, Positano fa una media di 4.000 turisti giornalieri per chilometro quadrato, i ristoranti smettono di accettare walk-in.
+**Stagione migliore:** maggio–giugno e settembre. **Peggiore:** luglio–agosto — la statale SS163 diventa paraurti contro paraurti, i ristoranti smettono di accettare walk-in.
 
 **Costo realistico per 7 notti (2 persone, voli dalla East Coast USA):** 9.000–13.500 $. Hotel a picco sul mare a Positano o Praiano 350–600 $/notte, barca privata 400 $ divisi tra due, escursione del Sentiero degli Dei gratis.
 
@@ -210,9 +210,9 @@ Qui le destinazioni si guadagnano la loro reputazione. Piscine a sfioro sulla sc
 
 **Stagione migliore:** ciliegi in fiore — da fine marzo a inizio aprile (le date esatte variano, pianifica una finestra di sette giorni). Foliage autunnale — da metà ottobre a metà novembre. **Peggiore:** da metà luglio ad agosto (umido, 35 °C, stagione delle piogge a inizio).
 
-**Costo realistico per 10 notti (2 persone, voli da USA o Europa):** 9.500–14.000 $. Boutique hotel a Tokyo 250–400 $/notte, machiya a Kyoto 300–500 $/notte, ryokan con cena e colazione 400–700 $/coppia, JR Pass 570 $/persona.
+**Costo realistico per 10 notti (2 persone, voli da USA o Europa):** 9.500–14.000 $. Boutique hotel a Tokyo 250–400 $/notte, machiya a Kyoto 300–500 $/notte, ryokan con cena e colazione 400–700 $/coppia, JR Pass da 7 giorni 50.000 ¥/persona (80.000 ¥ quello da 14 giorni).
 
-**Il mio parere:** prenota prima il ryokan, poi costruisci il viaggio attorno. I ryokan in stagione di ciliegi in fiore o di foliage si esauriscono tre o quattro mesi prima. Lo yen è ancora storicamente debole sul dollaro, ed è il motivo poco discusso per cui il Giappone è il miglior rapporto qualità-prezzo per luna di miele premium nel 2026. Usa il nostro [pianificatore di viaggi con AI gratuito](/it/free-ai-trip-planner) per bozzare una rotta di luna di miele in Giappone.
+**Il mio parere:** prenota prima il ryokan, poi costruisci il viaggio attorno. I ryokan in stagione di ciliegi in fiore o di foliage si esauriscono tre o quattro mesi prima. Usa il nostro [pianificatore di viaggi con AI gratuito](/it/free-ai-trip-planner) per bozzare una rotta di luna di miele in Giappone.
 
 ### Saint Lucia
 
@@ -230,7 +230,7 @@ Qui le destinazioni si guadagnano la loro reputazione. Piscine a sfioro sulla sc
 
 **Stagione migliore:** da maggio a settembre. Maggio e fine settembre sono il punto giusto per la fotografia. **Peggiore:** Bellagio a luglio–agosto — il borgo si stringe in un vicolo e diventa fisicamente difficile da percorrere a piedi.
 
-**Costo realistico per 7 notti (2 persone, voli da USA o Europa):** 8.000–12.500 $. Hotel sul lago a Varenna o Bellagio 300–600 $/notte, mezza giornata in barca di legno privata 80 $, tour di Villa del Balbianello 20 $.
+**Costo realistico per 7 notti (2 persone, voli da USA o Europa):** 8.000–12.500 $. Hotel sul lago a Varenna o Bellagio 300–600 $/notte, mezza giornata in barca di legno privata 80 $.
 
 **Il mio parere:** soggiorna a Varenna, non a Bellagio. Stessa vista dall'altra parte del lago, un quarto della densità turistica, riesci a trovare un tavolo in un ristorante sul lago senza prenotare tre settimane prima. Bellagio è il nome da Instagram; Varenna è l'esperienza vera.
 
@@ -240,7 +240,7 @@ Qui le destinazioni si guadagnano la loro reputazione. Piscine a sfioro sulla sc
 
 **Stagione migliore:** settembre–marzo per l'aurora boreale. Giugno–luglio per il sole di mezzanotte. Entrambe drammatiche; scegli quale versione vuoi. **Peggiore:** fine ottobre–novembre — il buio sta iniziando ma le grotte di ghiaccio non sono ancora aperte, e il meteo è davvero difficile.
 
-**Costo realistico per 7 notti (2 persone, voli dalla East Coast USA o dall'Europa):** 8.500–12.500 $. Design hotel a Reykjavik 250–400 $/notte, tour della grotta di ghiaccio nel ghiacciaio 200 $/persona, Blue Lagoon premium 90 $/persona, noleggio 4x4 150 $/giorno.
+**Costo realistico per 7 notti (2 persone, voli dalla East Coast USA o dall'Europa):** 8.500–12.500 $. Design hotel a Reykjavik 250–400 $/notte, tour della grotta di ghiaccio nel ghiacciaio 200 $/persona, Blue Lagoon Premium da 15.990 ISK/persona, noleggio 4x4 150 $/giorno.
 
 **Il mio parere:** gestisci le aspettative sull'aurora boreale portandole a zero. Non è garantita. Le coppie che vanno aspettandosi l'aurora come sfondo garantito finiscono deluse; le coppie che vanno per il paesaggio islandese e le sorgenti termali e trattano le luci come possibile bonus finiscono incantate.
 
@@ -296,7 +296,7 @@ Fascia una-volta-nella-vita. Non per tutti, non per ogni coppia, ma per le coppi
 
 **Stagione migliore:** giugno–settembre per il trekking (rifugi aperti, funivie in funzione, fiori di campo nei prati). Dicembre–marzo per la versione neve (diversa ma ugualmente drammatica). **Peggiore:** ottobre–novembre e aprile–maggio — finestre di spalla quando molto è chiuso.
 
-**Costo realistico per 7 notti (2 persone, voli da USA o Europa):** 13.000–20.000 $. Chalet privato a Zermatt 500–1.200 $/notte, Glacier Express in prima classe 200 $/persona, Jungfraujoch andata e ritorno 150 $/persona.
+**Costo realistico per 7 notti (2 persone, voli da USA o Europa):** 13.000–20.000 $. Chalet privato a Zermatt 500–1.200 $/notte, Glacier Express St. Moritz–Zermatt 284 CHF/persona in prima classe più 54 CHF di prenotazione del posto, Jungfraujoch andata e ritorno da 129,60 CHF/persona da Grindelwald Terminal.
 
 **Il mio parere:** la Svizzera è il paese più caro d'Europa per quasi qualsiasi misura — una colazione d'hotel può costare 30 $, una funivia 60 $. Nella fascia comfort è stressante; in questa fascia il costo semplicemente sparisce dentro al budget e quello che resta è l'esperienza. Abbina il Glacier Express a uno chalet anziché a un hotel — gli chalet danno molto di più la sensazione di luna di miele.
 
@@ -342,7 +342,7 @@ Il consiglio convenzionale è "pianificate insieme così lo vorrete entrambi". �
 
 ### Errore 6: fare la luna di miele a contrasto nell'ordine sbagliato
 
-Circa il 40% delle prenotazioni di luna di miele del 2026 sono ora "lune di miele a contrasto" su due destinazioni — tipicamente una destinazione stimolante più una destinazione di spiaggia. La struttura è buona. L'ordine, metà delle volte, è sbagliato.
+Le "lune di miele a contrasto" su due destinazioni, di solito una destinazione stimolante più una di spiaggia, sono diventate un formato molto diffuso. La struttura è buona. L'ordine, metà delle volte, è sbagliato.
 
 **La soluzione:** metti per prima la destinazione più stimolante. Sempre. Giappone-poi-Maldive, non Maldive-poi-Giappone. Islanda-poi-Tulum, non Tulum-poi-Islanda. Tenere la spiaggia per dopo significa che passi le tue giornate di spiaggia decomprimendoti davvero da cose vere anziché temere la fine della vacanza. Tenere la città culturale per dopo significa che arrivi a Tokyo esausta e ti perdi i mercati.
 
@@ -383,7 +383,7 @@ L'errore è trattare il Giorno 2 come il Giorno 5 — sovraccaricarlo perché "o
 
 ## Domande frequenti
 
-### Quanto dovremmo mettere a budget per una luna di miele 2026?
+### Quanto dovremmo mettere a budget per una luna di miele 2027?
 
 La maggior parte delle coppie dovrebbe pianificare 4.500–8.000 $ totali — la fascia Comfort qui sopra. Copre una luna di miele di 10 notti in destinazioni come Bali, [Lisbona](/it/destinations/lisbon) + Algarve, Tulum, Montenegro o Zanzibar con hotel di carattere, cene speciali occasionali e 4–5 escursioni pagate. Le coppie con budget più stretti (2.000–4.500 $) ottengono più luna di miele di quanto si aspettino a Bacalar, Creta, Sri Lanka o Slovenia. Le coppie nelle fasce Premium (8.000–15.000 $) e Aspirazionale (oltre 15.000 $) stanno comprando destinazioni iconografiche — suite vista caldera a Santorini, overwater alle Maldive, combinazioni safari + Zanzibar. La variabile singola più grande in tutte le fasce è il costo del volo dal tuo aeroporto di partenza.
 
@@ -391,9 +391,9 @@ La maggior parte delle coppie dovrebbe pianificare 4.500–8.000 $ totali — la
 
 [Lisbona](/it/destinations/lisbon) + l'Algarve, Bali o Creta. Tutte e tre sono adatte al primo viaggio internazionale: inglese ampiamente parlato, infrastruttura turistica ben sviluppata, basso rischio di truffe, trasporto pubblico facile più autisti privati disponibili, e curve di apprendimento abbastanza brevi da non passare il Giorno 1 persi. Bali richiede un volo più lungo dagli USA ma offre l'esperienza più forte di "questo è davvero diverso da casa". Creta e Lisbona sono più facili dall'Europa e offrono cultura senza intimidazione. Evita destinazioni da primo viaggio con logistica interna complessa (Giappone con il JR Pass, India, Africa multinazionale) a meno che uno dei due non abbia esperienza internazionale.
 
-### Quando dovremmo prenotare per avere i migliori prezzi del 2026?
+### Quando dovremmo prenotare per avere i migliori prezzi del 2027?
 
-Voli: 3–4 mesi prima per l'internazionale, 6 settimane per il nazionale. I voli del martedì e mercoledì costano in media il 15–20% meno di quelli del venerdì o domenica. Usa il calendario dei prezzi di Google Flights per trovare la finestra di 3 giorni più economica intorno alla data delle nozze. Hotel: 4–6 mesi prima per proprietà in alta stagione (Maldive a febbraio, Santorini a giugno, Giappone in stagione dei ciliegi — queste si esauriscono completamente). 2–3 mesi per la mezza stagione nella maggior parte delle altre destinazioni. Ryokan in Giappone durante ciliegi in fiore o foliage: 3–4 mesi minimo. Le Azzorre e la Slovenia stanno crescendo in fretta e ora richiedono prenotazione più anticipata di quanto facessero prima. Vedi [quando prenotare i voli più economici per il 2026](/it/blog/cheapest-flights-2026-when-and-where-to-book) per la strategia di timing più ampia.
+Voli: circa 3 mesi prima per l'internazionale e 6 settimane per il nazionale, in linea con i dati di Google Flights (pubblicati a ottobre 2026), che collocano le tariffe medie più basse circa 89 e 39 giorni prima della partenza. Negli stessi dati, partire di lunedì e tornare di martedì o mercoledì ha fatto risparmiare circa il 14% rispetto ai voli del fine settimana. Usa il calendario dei prezzi di Google Flights per trovare la finestra di 3 giorni più economica intorno alla data delle nozze. Hotel: 4–6 mesi prima per proprietà in alta stagione (Maldive a febbraio, Santorini a giugno, Giappone in stagione dei ciliegi — queste si esauriscono completamente). 2–3 mesi per la mezza stagione nella maggior parte delle altre destinazioni. Ryokan in Giappone durante ciliegi in fiore o foliage: 3–4 mesi minimo. Le Azzorre e la Slovenia stanno crescendo in fretta e ora richiedono prenotazione più anticipata di quanto facessero prima. Vedi [quando prenotare i voli più economici per il 2027](/it/blog/cheapest-flights-2026-when-and-where-to-book) per la strategia di timing più ampia.
 
 ### Dovremmo pagare per l'assicurazione di viaggio?
 
@@ -401,15 +401,15 @@ Sì, ogni volta. L'evacuazione medica internazionale può costare 40.000–200.0
 
 ### Registro di luna di miele o regali in contanti?
 
-Se la tua lista degli invitati donerà generosamente, un registro di luna di miele (Honeyfund, Zola, Wanderable) permette agli invitati di regalare esperienze specifiche — "regalateci la nostra giornata di snorkeling a Zanzibar", "finanziate la nostra cena con vista sulla caldera a Santorini". I registri in media ricevono il 30–40% di contributi in più rispetto ai regali in contanti generici perché gli invitati preferiscono la specificità. Lo svantaggio: la maggior parte dei registri prende il 2–4% di commissioni. L'ibrido che funziona meglio: registro per le esperienze (psicologicamente attraente per gli invitati), opzione separata in contanti (Venmo, bonifico) per coppie che preferiscono donare senza commissioni. Non chiedere regali in contanti nell'invito di nozze — elenca il registro solo sul sito del matrimonio.
+Se la tua lista degli invitati donerà generosamente, un registro di luna di miele (Honeyfund, Zola, Wanderable) permette agli invitati di regalare esperienze specifiche — "regalateci la nostra giornata di snorkeling a Zanzibar", "finanziate la nostra cena con vista sulla caldera a Santorini". Agli invitati di solito piace questa concretezza. Lo svantaggio: alcuni registri applicano commissioni sui fondi in contanti, quindi controlla la pagina delle tariffe di ogni piattaforma prima di scegliere. L'ibrido che funziona meglio: registro per le esperienze (psicologicamente attraente per gli invitati), opzione separata in contanti (Venmo, bonifico) per coppie che preferiscono donare senza commissioni. Non chiedere regali in contanti nell'invito di nozze — elenca il registro solo sul sito del matrimonio.
 
 ### Vale la pena la luna di miele a contrasto per la complessità logistica extra?
 
-Per la maggior parte delle coppie, sì. Circa il 40% delle prenotazioni di luna di miele del 2026 sono ora strutture su due destinazioni, e i dati sono chiari — le coppie riportano una soddisfazione maggiore con lune di miele a contrasto rispetto a quelle a destinazione singola, soprattutto per viaggi più lunghi di 8 notti. Il motivo è semplice: vuoi sia un'esperienza condivisa significativa sia un vero relax, e la maggior parte delle destinazioni singole fa fatica a offrire entrambi al loro meglio. Combinazioni di spicco: Giappone + Maldive, Bali + Seychelles, Amalfi + Santorini, Islanda + Tulum, Lisbona + Algarve. Sequenzia sempre per prima la destinazione più stimolante.
+Per la maggior parte delle coppie, sì, soprattutto per viaggi più lunghi di 8 notti. Il motivo è semplice: vuoi sia un'esperienza condivisa significativa sia un vero relax, e la maggior parte delle destinazioni singole fa fatica a offrire entrambi al loro meglio. Combinazioni di spicco: Giappone + Maldive, Bali + Seychelles, Amalfi + Santorini, Islanda + Tulum, Lisbona + Algarve. Sequenzia sempre per prima la destinazione più stimolante.
 
 ### Come pianifichiamo una luna di miele quando le nostre agende sono completamente piene?
 
-Usa la pianificazione con AI. Davvero. Strumenti come il nostro [pianificatore di viaggi con AI](/it/blog/how-to-plan-a-trip-with-ai) comprimono quelle che erano 15–20 ore di ricerca (voli, hotel, itinerari giornalieri, prenotazioni di ristoranti, trasporti) in 60–90 minuti di conversazione. Il miglior caso d'uso 2026 per i pianificatori AI è esattamente la coppia sovraccarica: descrivi budget, date, vibe e vincoli; l'AI restituisce un piano sequenziato con costi realistici che poi rifinisci. La luna di miele è uno dei viaggi a maggior leva da pianificare con l'AI perché le variabili (due viaggiatori, date fisse, ottimizzazione per romanticismo e ritmo) sono esattamente ciò che l'AI fa bene.
+Usa la pianificazione con AI. Davvero. Strumenti come il nostro [pianificatore di viaggi con AI](/it/blog/how-to-plan-a-trip-with-ai) comprimono quelle che erano 15–20 ore di ricerca (voli, hotel, itinerari giornalieri, prenotazioni di ristoranti, trasporti) in 60–90 minuti di conversazione. Il miglior caso d'uso per i pianificatori AI è esattamente la coppia sovraccarica: descrivi budget, date, vibe e vincoli; l'AI restituisce un piano sequenziato con costi realistici che poi rifinisci. La luna di miele è uno dei viaggi a maggior leva da pianificare con l'AI perché le variabili (due viaggiatori, date fisse, ottimizzazione per romanticismo e ritmo) sono esattamente ciò che l'AI fa bene.
 
 ### Qual è il passo di pianificazione della luna di miele più saltato?
 
@@ -417,11 +417,18 @@ Progettare il Giorno 1 perché sia vuoto. Quasi nessuno lo fa. Quasi tutti se ne
 
 ---
 
-*Pianifica la tua luna di miele 2026 con il nostro [pianificatore di viaggi con AI gratuito](/it/free-ai-trip-planner) — inserisci destinazione, date e fascia di budget, e ottieni un piano sequenziato giorno per giorno con costi realistici e suggerimenti per la mezza stagione.*
+*Pianifica la tua luna di miele 2027 con il nostro [pianificatore di viaggi con AI gratuito](/it/free-ai-trip-planner) — inserisci destinazione, date e fascia di budget, e ottieni un piano sequenziato giorno per giorno con costi realistici e suggerimenti per la mezza stagione.*
 
 *Fonti:*
 
 - [The Knot — Real Weddings Study 2025](https://www.theknot.com/content/honeymoon-statistics)
+- [The Knot — Costo medio di una luna di miele (coppie sposate nel 2024)](https://www.theknot.com/content/average-cost-of-honeymoon)
+- [Google — Tendenze di viaggio per le feste 2026 (dati Google Flights, 5 ottobre 2026)](https://blog.google/products-and-platforms/products/search/holiday-travel-trends-2026/)
+- [Japan Rail Pass — Prezzi](https://japanrailpass.net/en/purchase/price/)
+- [Glacier Express — Prezzi](https://glacierexpress.ch/en/price)
+- [Jungfrau Railways — Jungfraujoch](https://www.jungfrau.ch/en-gb/jungfraujoch-top-of-europe/)
+- [Blue Lagoon — Prezzi della visita giornaliera](https://www.bluelagoon.com/day-visit/the-blue-lagoon)
+- [NECCA — Biglietti del Parco Nazionale di Samaria](https://samaria-tickets.necca.gov.gr/)
 - [Condé Nast Traveler — Honeymoon Trends 2026](https://www.cntraveler.com/)
 - [Budget Your Trip — Average Daily Costs by Destination](https://www.budgetyourtrip.com/)
 - [Numbeo — Cost of Living Database](https://www.numbeo.com/cost-of-living/)

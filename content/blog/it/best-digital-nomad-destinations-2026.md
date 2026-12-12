@@ -1,15 +1,15 @@
 ---
 title: >-
-  12 Migliori Destinazioni per Nomadi Digitali nel 2026 (Costi, Visti e Velocità
+  12 Migliori Destinazioni per Nomadi Digitali nel 2027 (Costi, Visti e Velocità
   Internet)
 slug: best-digital-nomad-destinations-2026
 description: >-
-  L'analisi onesta di dove basarsi nel 2026 — costi mensili reali, requisiti di
+  L'analisi onesta di dove basarsi nel 2027 — costi mensili reali, requisiti di
   visto, velocità internet e opzioni di coworking in 12 città per nomadi
   digitali.
 author: Riccardo P.
 publishedAt: '2026-03-25'
-updatedAt: '2026-03-25'
+updatedAt: '2026-12-07'
 category: Trip Planning
 tags: ["nomadi digitali", "migliori destinazioni", "pianificazione viaggi"]
 image: /images/blog/best-digital-nomad-destinations-2026.jpg
@@ -19,42 +19,41 @@ imageAlt: >-
 readingTime: 10
 seo:
   title: >-
-    12 Migliori Destinazioni Nomadi Digitali 2026 (Costi, Visti e Wi-Fi) |
-    MonkeyTravel
+    Migliori Destinazioni Nomadi Digitali 2027: Costi e Visti
   description: >-
-    Analisi onesta delle 12 migliori destinazioni per nomadi digitali nel 2026.
+    Analisi onesta delle 12 migliori destinazioni per nomadi digitali nel 2027.
     Costi reali, tipi di visto e velocità internet a confronto.
   keywords:
-    - migliori destinazioni nomadi digitali 2026
-    - visto nomade digitale 2026
+    - migliori destinazioni nomadi digitali 2027
+    - visto nomade digitale 2027
     - paesi più economici per lavoro remoto
     - dove vivere come nomade digitale
-    - confronto città nomadi 2026
+    - confronto città nomadi 2027
 schema: Article
 ---
 
-# 12 Migliori Destinazioni per Nomadi Digitali nel 2026 (Costi, Visti e Velocità Internet)
+# 12 Migliori Destinazioni per Nomadi Digitali nel 2027 (Costi, Visti e Velocità Internet)
 
-Oltre 60 paesi offrono ora qualche forma di visto per nomadi digitali o lavoratori da remoto — rispetto a meno di 10 nel 2020. Quella esplosione di opzioni suona come libertà. In realtà crea un nuovo problema: troppe destinazioni valide, dati onesti insufficienti per confrontarle.
+Decine di paesi offrono ora qualche forma di visto per nomadi digitali o lavoratori da remoto. Quella esplosione di opzioni suona come libertà. In realtà crea un nuovo problema: troppe destinazioni valide, dati onesti insufficienti per confrontarle.
 
 La maggior parte delle liste di "migliori destinazioni per nomadi" ricicla le stesse cinque città e salta le parti scomode — la rete elettrica poco affidabile, il visto che costa più di un mese d'affitto, lo spazio di coworking a 40 minuti da qualsiasi zona abitabile. Questa lista non lo farà.
 
-Abbiamo analizzato 12 città che emergono ripetutamente nelle comunità di nomadi nel 2026 applicando un set coerente di criteri: costo mensile totale, velocità internet media negli spazi di coworking, accessibilità dei visti per i principali passaporti, copertura del fuso orario e feedback onesto dalla comunità.
+Abbiamo analizzato 12 città che emergono ripetutamente nelle comunità di nomadi in vista del 2027 applicando un set coerente di criteri: costo mensile totale, velocità internet media negli spazi di coworking, accessibilità dei visti per i principali passaporti, copertura del fuso orario e feedback onesto dalla comunità.
 
 ## In Breve: Confronto Rapido
 
 | Città | Affitto/Mese | Internet (Mbps) | Tipo di Visto | Fuso Orario | Ideale Per |
 |---|---|---|---|---|---|
 | Lisbona | $1.000–1.500 | 100–300 | D8 Portogallo (1 anno) | UTC+0 | Accesso UE, clima mite |
-| Bali (Canggu) | $700–1.200 | 50–150 | B211A (60 giorni) | UTC+8 | Community, stile di vita |
+| Bali (Canggu) | $700–1.200 | 50–150 | Visto C1 (60 giorni) | UTC+8 | Community, stile di vita |
 | Tbilisi | $400–700 | 50–200 | Senza visto 1 anno (molti) | UTC+4 | Budget, architettura |
 | Da Nang | $500–800 | 80–200 | E-visa 90 giorni | UTC+7 | Budget, cucina, spiaggia |
 | Medellín | $700–1.100 | 50–150 | Turista 90–180 giorni | UTC-5 | Clima, scena tech |
 | Tallinn | $1.100–1.600 | 100–400 | Visto Nomade Digitale (1 anno) | UTC+2 | Tech, UE, velocità |
-| Bangkok | $700–1.200 | 100–300 | TR/METV fino a 270 giorni | UTC+7 | Comodità, cucina |
-| Buenos Aires | $600–1.000 | 50–150 | Turista 90 giorni | UTC-3 | Cultura, valore in USD |
-| Chiang Mai | $400–700 | 50–100 | TR/METV fino a 270 giorni | UTC+7 | Budget, community |
-| Split | $1.000–1.500 | 100–300 | Visto Nomade Digitale (1 anno) | UTC+1/+2 | Adriatico, UE |
+| Bangkok | $700–1.200 | 100–300 | DTV (180 giorni/ingresso) | UTC+7 | Comodità, cucina |
+| Buenos Aires | $600–1.000 | 50–150 | Nomade digitale 180 giorni | UTC-3 | Cultura, valore in USD |
+| Chiang Mai | $400–700 | 50–100 | DTV (180 giorni/ingresso) | UTC+7 | Budget, community |
+| Split | $1.000–1.500 | 100–300 | Soggiorno nomade digitale (fino a 18 mesi) | UTC+1/+2 | Adriatico, UE |
 | Città del Messico | $900–1.400 | 50–150 | Turista 180 giorni | UTC-6 | Cultura, cucina, valore |
 | Città del Capo | $800–1.300 | 50–200 | Turista 90 giorni | UTC+2 | Paesaggio, overlap UE |
 
@@ -64,7 +63,7 @@ Abbiamo analizzato 12 città che emergono ripetutamente nelle comunità di nomad
 
 **Budget mensile: $1.500–2.200 tutto incluso**
 
-[Lisbona](/destinations/lisbon) è un punto di riferimento per i nomadi da anni e continua a meritarsi la reputazione. Il Visto D8 Digital Nomad del Portogallo (lanciato nel 2022, perfezionato da allora) permette di restare fino a un anno con possibilità di residenza — uno dei quadri legali più chiari d'Europa. Bisogna dimostrare un reddito di almeno 3.480 €/mese, il che filtra il pubblico occasionale e mantiene la community orientata verso lavoratori da remoto seri.
+[Lisbona](/destinations/lisbon) è un punto di riferimento per i nomadi da anni e continua a meritarsi la reputazione. Il Visto D8 Digital Nomad del Portogallo (lanciato nel 2022, perfezionato da allora) permette di restare fino a un anno con possibilità di residenza — uno dei quadri legali più chiari d'Europa. Bisogna dimostrare un reddito di almeno quattro volte il salario minimo portoghese: 3.680 €/mese nel 2026 (920 € × 4). Il salario minimo 2027, e con esso la soglia 2027, non è pubblicato al 7 dicembre 2026. Questa soglia filtra il pubblico occasionale e mantiene la community orientata verso lavoratori da remoto seri.
 
 Il coworking è solido. Second Home, Heden e Lx Factory attraggono un mix di fondatori locali e nomadi internazionali. La fibra è standard nella maggior parte degli appartamenti. Il clima atlantico mite significa niente estati brutali né inverni rigidi — solo 300 giorni di piacevolezza.
 
@@ -80,11 +79,11 @@ Il coworking è solido. Second Home, Heden e Lx Factory attraggono un mix di fon
 
 [Bali](/destinations/bali) rimane la destinazione per nomadi più discussa al mondo, e Canggu in particolare è diventata una sede globale di fatto per il mondo dei lavoratori indipendenti. L'infrastruttura di coworking è straordinaria per il prezzo — Dojo, Outpost e Crate sono gestiti professionalmente, ben climatizzati e con velocità affidabili. Le strutture migliori raggiungono 100–150 Mbps in modo costante.
 
-La messa in chiaro onesta: il visto sociale-culturale B211A ti dà solo 60 giorni, con opzioni per estendere fino a circa 180 giorni tramite agenti visa. Non è un visto nomade vero — è un visto turistico che il sistema ha imparato ad accomodare. Il visto formale per l'Economia Digitale Creativa dell'Indonesia esiste ma ha requisiti molto specifici. La maggior parte delle persone fa visa run o cicli di uscita-rientro, il che funziona finché non smette di farlo.
+La messa in chiaro onesta: il visto turistico C1 ti dà solo 60 giorni per ingresso, estendibile due volte di 60 giorni fino a un massimo di 180 giorni. Non è un visto nomade vero — è un visto turistico che il sistema ha imparato ad accomodare. Il Visto per Lavoratori da Remoto E33G dell'Indonesia esiste (1 anno), ma richiede almeno 60.000 USD l'anno di reddito da un datore di lavoro fuori dall'Indonesia. La maggior parte delle persone fa visa run o cicli di uscita-rientro, il che funziona finché non smette di farlo.
 
 Il fascino dello stile di vita è reale. Tramonto a La Brisa, passeggiate tra le risaie al mattino, una cerimonia balinese ogni pochi giorni — non sembra un posto da cui stai semplicemente lavorando. Questo è sia il richiamo che la trappola.
 
-**Visto:** Visto B211A all'arrivo (60 giorni, estendibile). Nessun visto formale di nomade digitale per la maggior parte delle nazionalità a inizio 2026.
+**Visto:** Visto turistico C1 (60 giorni, estendibile a 180). Visto per Lavoratori da Remoto E33G (1 anno) solo se guadagni oltre 60.000 USD l'anno da un datore di lavoro estero.
 
 **Consiglio insider:** Il nord di Canggu (zona Pererenan) ha un miglior rapporto qualità-prezzo e meno traffico rispetto al centro di Canggu senza sacrificare l'accesso alla community.
 
@@ -130,9 +129,9 @@ Il clima di "eterna primavera" di Medellín — 22–28 °C tutto l'anno, nessun
 
 La crescente scena tecnologica della Colombia ha reso Medellín un vero hub di startup in America Latina. Selina, Atomic Lab e WeWork hanno presenza qui. Gli spazi di coworking sono ben attrezzati e climatizzati — non necessario per il clima ma apprezzato. Internet negli spazi di qualità arriva a 50–150 Mbps.
 
-Il vantaggio economico è significativo per i nomadi nordamericani: un appartamento confortevole, pasti quotidiani, trasporti e un abbonamento a un coworking raramente superano i $1.500/mese. Il visto turistico della Colombia concede 90 giorni inizialmente con possibilità di estensione fino a 180 giorni, e il Visto M (Migrante) per lavoratori da remoto con reddito stabile è diventato più accessibile.
+Il vantaggio economico è significativo per i nomadi nordamericani: un appartamento confortevole, pasti quotidiani, trasporti e un abbonamento a un coworking raramente superano i $1.500/mese. Il visto turistico della Colombia concede 90 giorni inizialmente con possibilità di estensione fino a 180 giorni, e il Visto per Nomadi Digitali di tipo V (fino a 2 anni) richiede un reddito dall'estero di almeno tre salari minimi colombiani: 5.252.715 COP/mese nel 2026. Il salario minimo 2027 non è pubblicato al 7 dicembre 2026.
 
-**Visto:** Visto turistico 90 giorni (estendibile a 180). Visto M (Migrante) per soggiorni più lunghi con documentazione del reddito.
+**Visto:** Visto turistico 90 giorni (estendibile a 180). Visto per Nomadi Digitali (tipo V, fino a 2 anni) con documentazione del reddito.
 
 **Consiglio insider:** Laureles prima di El Poblado. Stessa città, affitto del 30% più basso, meno turisti e i ristoranti di quartiere sono notevolmente migliori.
 
@@ -162,9 +161,9 @@ Il compromesso onesto: è più costosa della maggior parte delle destinazioni no
 
 Il coworking è maturo e ben distribuito: Hubba, The Hive e GCUBE operano in più sedi. Le velocità internet negli spazi di qualità sono costantemente di 100–300 Mbps. Molti nomadi si stabiliscono vicino a Silom, Sukhumvit o Ari a seconda che privilegino l'accesso alla vita notturna, la varietà gastronomica o un ritmo più tranquillo.
 
-La situazione dei visti in Thailandia è migliorata significativamente con il METV (Visto Turistico a Ingressi Multipli) e il Visto LTR (Residente a Lungo Termine) per lavoratori da remoto con redditi superiori a $80.000/anno. Per la maggior parte dei nomadi, il METV combinato con uscite alle frontiere dà accesso de facto a lungo termine, sebbene la Thailandia abbia silenziosamente inasprito i controlli sui lunghi soggiorni nel 2025.
+La situazione dei visti in Thailandia è migliorata significativamente con il Destination Thailand Visa (DTV), introdotto nel 2024 per i lavoratori da remoto: un visto a ingressi multipli di cinque anni con soggiorni fino a 180 giorni per ingresso. Il Visto LTR (Residente a Lungo Termine) copre i lavoratori da remoto con redditi superiori a $80.000/anno. I soggiorni brevi sono diventati più rigidi: il 15 settembre 2026 l'esenzione dal visto di 60 giorni è scesa a 30 giorni, e gli ingressi via terra con l'esenzione sono in genere limitati a due per anno solare.
 
-**Visto:** Visto turistico all'arrivo (30 giorni), METV (fino a 270 giorni con uscite), Visto LTR (10 anni, requisiti di reddito).
+**Visto:** Esenzione dal visto di 30 giorni (maggior parte delle nazionalità, dal 15 settembre 2026), DTV (5 anni, fino a 180 giorni per ingresso), Visto LTR (10 anni, requisiti di reddito).
 
 **Consiglio insider:** Il quartiere di Ari è sottovalutato — più tranquillo di Sukhumvit, eccellente scena gastronomica locale, ben collegato dal BTS. Gli affitti sono il 20% più bassi rispetto ad appartamenti comparabili a Sukhumvit.
 
@@ -180,7 +179,7 @@ Il tasso di cambio dollaro/peso rimane vantaggioso per chi guadagna in USD/EUR a
 
 Il coworking è solido ma meno sviluppato rispetto agli hub asiatici: AreatreBA, Urban Station e numerosi ibridi café-coworking a Palermo coprono il fabbisogno. Internet è il punto debole — le connessioni domestiche sono inconsistenti e anche negli spazi di coworking le velocità raramente superano in modo affidabile i 150 Mbps. Pianifica di conseguenza.
 
-**Visto:** Visto turistico, 90 giorni, rinnovabile con un attraversamento di frontiera a Montevideo (traghetto di 2 ore). Nessun visto formale di nomade digitale nel 2026.
+**Visto:** Visto turistico, 90 giorni, rinnovabile con un attraversamento di frontiera a Montevideo (traghetto di 2 ore). La residenza transitoria per nomadi digitali dell'Argentina (dal 2022) concede fino a 180 giorni, prorogabili una volta per altri 180, alle nazionalità che non hanno bisogno di visto turistico.
 
 **Consiglio insider:** Paga in dollari (o crypto tramite exchange locali) piuttosto che in pesos trasferiti internazionalmente — la differenza può essere del 30–40% a tuo favore.
 
@@ -196,7 +195,7 @@ Il costo della vita è basso quanto può esserlo il nomadismo in una città funz
 
 Il compromesso è la qualità dell'aria nella stagione degli incendi (febbraio–aprile), quando il fumo degli incendi agricoli può rendere genuinamente sgradevole stare all'aperto per settimane. La community di nomadi è così consolidata da poter sembrare chiusa su se stessa. Ma per i nomadi alle prime armi che stanno costruendo la loro configurazione e il loro flusso di lavoro, Chiang Mai rimane il miglior punto d'ingresso a basso rischio.
 
-**Visto:** Come Bangkok — visto turistico con opzione METV. Vedi [destinazioni più economiche in Asia](/blog/cheapest-destinations-in-asia).
+**Visto:** Come Bangkok — esenzione di 30 giorni o il DTV. Vedi [destinazioni più economiche in Asia](/blog/cheapest-destinations-in-asia).
 
 **Consiglio insider:** Nimman è la bolla nomade. La zona del fossato della Città Vecchia ha più carattere e affitti più bassi — a 10 minuti d'auto da qualsiasi spazio di coworking.
 
@@ -206,13 +205,13 @@ Il compromesso è la qualità dell'aria nella stagione degli incendi (febbraio�
 
 **Budget mensile: $1.500–2.200 tutto incluso**
 
-Split è il segreto meglio custodito dell'Adriatico per i nomadi, anche se il 2026 è l'anno in cui questo sta cambiando. La città ha voli diretti da tutta Europa (Ryanair, easyJet, British Airways), la Croazia è nell'UE e nello spazio Schengen, e il Permesso di Soggiorno Temporaneo per Nomadi Digitali concede 1 anno per i lavoratori extra-UE con prova di reddito superiore a circa 2.300 €/mese.
+Split è il segreto meglio custodito dell'Adriatico per i nomadi, anche se la situazione sta cambiando in fretta. La città ha voli diretti da tutta Europa (Ryanair, easyJet, British Airways), la Croazia è nell'UE e nello spazio Schengen, e il Permesso di Soggiorno Temporaneo per Nomadi Digitali concede fino a 18 mesi ai lavoratori extra-UE con prova di un reddito di almeno 3.622,50 €/mese (la cifra attuale sul sito del Ministero dell'Interno).
 
 La città vecchia è il Palazzo di Diocleziano — la residenza di ritiro di un imperatore romano del IV secolo che è diventata una città. Lavori con muri di 1.700 anni visibili dalla finestra del tuo appartamento. L'Adriatico è a 15 minuti a piedi. I traghetti per isole come Hvar e Brac sono veloci e regolari.
 
 Il coworking sta crescendo: Garden Coworking e Saltwater Lab sono sorti per servire la crescente popolazione nomade. Internet negli appartamenti moderni raggiunge 100–300 Mbps. Le mezze stagioni (maggio–giugno, settembre–ottobre) sono ideali — abbastanza calde per la costa, con molti meno turisti rispetto a luglio–agosto.
 
-**Visto:** Permesso di Soggiorno Temporaneo per Nomadi Digitali della Croazia (1 anno). Solo per cittadini extra-UE (i cittadini UE hanno già il diritto di libera circolazione).
+**Visto:** Permesso di Soggiorno Temporaneo per Nomadi Digitali della Croazia (fino a 18 mesi). Solo per cittadini extra-UE (i cittadini UE hanno già il diritto di libera circolazione).
 
 **Consiglio insider:** I quartieri di Veli Varos e Manus all'interno delle mura del palazzo hanno appartamenti con atmosfera a prezzi più bassi rispetto all'alloggio orientato ai turisti. Chiedi ai locali, non ai siti di prenotazione.
 
@@ -228,7 +227,7 @@ Roma Norte e Condesa sono densamente nomadi e in rapida gentrificazione — trov
 
 Il visto turistico messicano da 180 giorni viene concesso all'arrivo per la maggior parte delle nazionalità senza requisiti di reddito. L'estensione informale tramite attraversamento di frontiera verso USA o Guatemala è comune ma sempre più scrutinata. Non esiste ancora un visto formale di nomade digitale, anche se è in discussione.
 
-**Visto:** Scheda turistica (FMM), 180 giorni all'arrivo per la maggior parte delle nazionalità. Nessun visto di nomade digitale nel 2026.
+**Visto:** Scheda turistica (FMM), 180 giorni all'arrivo per la maggior parte delle nazionalità. Nessun visto di nomade digitale a dicembre 2026.
 
 **Consiglio insider:** Evita Santa Fe (isolato, dipendente dall'auto) e il Centro Histórico per vivere — ottime mete da visitare, difficili come base. Juárez e Doctores offrono un miglior rapporto affitto-posizione rispetto a Roma Norte.
 
@@ -242,7 +241,7 @@ Città del Capo è il caso più convincente per l'Africa come destinazione nomad
 
 Il tasso di cambio rimane favorevole per chi guadagna in USD e EUR. Un appartamento di qualità a Sea Point o Gardens costa $600–900/mese. La scena del coworking è maturata: Workshop17, Bandwidth Barn e The Bureaux operano in più sedi. Internet negli spazi di qualità raggiunge 50–200 Mbps.
 
-La sicurezza richiede consapevolezza — Città del Capo ha quartieri specifici che vanno bene e altri che non vanno, e la curva di apprendimento conta. Con quella conoscenza, la maggior parte dei nomadi a lungo termine la trovano gestibile. Il visto turistico sudafricano di 90 giorni è semplice; un visto formale di nomade digitale è ancora nella lista delle cose da fare del governo.
+La sicurezza richiede consapevolezza — Città del Capo ha quartieri specifici che vanno bene e altri che non vanno, e la curva di apprendimento conta. Con quella conoscenza, la maggior parte dei nomadi a lungo termine la trovano gestibile. Il visto turistico sudafricano di 90 giorni è semplice, e a ottobre 2024 è stato pubblicato in Gazzetta un Remote Work Visitor Visa per chi guadagna circa 650.796 rand l'anno o più da un datore di lavoro estero.
 
 **Visto:** Visto turistico di 90 giorni all'arrivo (la maggior parte delle nazionalità). Rinnovabile con attraversamento di frontiera. Il Kenya è l'alternativa regionale con un Permesso di Nomade Digitale Classe N formale per soggiorni più lunghi.
 
@@ -250,25 +249,25 @@ La sicurezza richiede consapevolezza — Città del Capo ha quartieri specifici 
 
 ---
 
-## Visti per Nomadi Digitali: Il Panorama Reale nel 2026
+## Visti per Nomadi Digitali: Il Panorama Reale nel 2027
 
 La mappa dei visti è cambiata drasticamente in cinque anni. Ecco cosa conta davvero:
 
 **Programmi di punta (requisiti chiari, elaborazione affidabile):**
 - **Estonia** — Pioniere, ben amministrato, 1 anno rinnovabile
 - **Portogallo D8** — Miglior percorso a lungo termine con via alla residenza UE
-- **Croazia** — Chiaro, accesso Schengen, 1 anno
+- **Croazia** — Chiaro, accesso Schengen, fino a 18 mesi
 - **Georgia** — Non è necessario alcun visto per la maggior parte delle nazionalità
 
 **Visti turistici che funzionano (con avvertenze):**
-- **METV Thailandia** — Legittimo ma richiede uscite reali
+- **DTV Thailandia** — Visto a ingressi multipli di cinque anni, fino a 180 giorni per ingresso
 - **Messico** — 180 giorni, senza complicazioni, ma nessun quadro formale per nomadi
-- **Colombia** — Fino a 180 giorni, Visto M emergente per soggiorni più lunghi
-- **Argentina** — 90 giorni più il trucco del traghetto per Montevideo
+- **Colombia** — Fino a 180 giorni da turista, o il Visto per Nomadi Digitali di tipo V fino a 2 anni
+- **Argentina** — 90 giorni più il trucco del traghetto per Montevideo, o la residenza da nomade digitale di 180 giorni
 
 **Programmi emergenti da tenere d'occhio:**
-- **Kenya** — Permesso di Nomade Digitale Classe N, fino a 5 anni. Hub tecnologico dell'Africa orientale con infrastrutture solide a Nairobi.
-- **Vietnam** — E-visa migliorata, visto formale di nomade in discussione attiva.
+- **Kenya** — Permesso di Nomade Digitale Classe N, rilasciato per uno o due anni e rinnovabile. Hub tecnologico dell'Africa orientale con infrastrutture solide a Nairobi.
+- **Vietnam** — E-visa di 90 giorni per tutte le nazionalità, ancora nessun visto formale per nomadi.
 
 La domanda più importante non è quale visto sembri migliore sulla carta. È ciò che ti permette il tuo passaporto e quale documentazione del reddito puoi produrre. Controlla entrambe le cose prima di innamorarti di una destinazione.
 
@@ -291,11 +290,11 @@ Usa il [pianificatore di viaggio in solitaria](/solo-trip-planner) di MonkeyTrav
 
 ## Domande Frequenti
 
-### Qual è la destinazione più economica per nomadi digitali nel 2026?
+### Qual è la destinazione più economica per nomadi digitali nel 2027?
 
 Chiang Mai rimane la base nomade funzionale più economica a $700–1.100/mese tutto incluso. Tbilisi è molto vicina a $800–1.300/mese e senza requisiti di visto per la maggior parte dei passaporti. Da Nang è una solida terza opzione per chi vuole il Sudest Asiatico senza la logistica dei visa run della Thailandia.
 
-### Quali paesi hanno i migliori visti per nomadi digitali nel 2026?
+### Quali paesi hanno i migliori visti per nomadi digitali nel 2027?
 
 Estonia, Portogallo e Croazia hanno i programmi di visto per nomadi digitali più chiari e affidabili. Quello dell'Estonia è il più maturo. Il D8 del Portogallo offre il miglior potenziale a lungo termine con un percorso verso la residenza UE. La Georgia vince tecnicamente per semplicità — semplicemente arrivi e resti un anno senza domanda per la maggior parte delle nazionalità.
 
@@ -303,9 +302,9 @@ Estonia, Portogallo e Croazia hanno i programmi di visto per nomadi digitali pi�
 
 Per videochiamate e lavoro cloud, 25–50 Mbps è il minimo realistico. Se fai trasferimenti di file di grandi dimensioni, editing video o hai bisogno di ridondanza, punta a 100 Mbps o superiore. Ogni destinazione in questa lista ha spazi di coworking che raggiungono in modo affidabile 50 Mbps — ma le connessioni domestiche degli appartamenti variano enormemente. Testa sempre con una SIM card prima di firmare un contratto d'affitto.
 
-### Vale ancora la pena Bali nel 2026?
+### Vale ancora la pena Bali nel 2027?
 
-Sì, a occhi aperti. Lo stile di vita non ha rivali e l'infrastruttura di coworking è genuinamente eccellente. Il limite è il visto — non esiste un visto di nomade digitale vero e proprio e le rotte con il visto turistico B211A richiedono una gestione attiva. Se riesci a lavorare all'interno di una finestra di 60–180 giorni per soggiorno, Bali rimane una delle migliori basi in Asia. Se hai bisogno di residenza legale tutto l'anno, guarda al Portogallo o all'Estonia.
+Sì, a occhi aperti. Lo stile di vita non ha rivali e l'infrastruttura di coworking è genuinamente eccellente. Il limite è il visto — il Visto per Lavoratori da Remoto E33G richiede oltre 60.000 USD l'anno di reddito dall'estero, e la strada del visto turistico C1 richiede una gestione attiva. Se riesci a lavorare all'interno di una finestra di 60–180 giorni per soggiorno, Bali rimane una delle migliori basi in Asia. Se hai bisogno di residenza legale tutto l'anno, guarda al Portogallo o all'Estonia.
 
 ### Quanto dovrei preventivare per testare una nuova destinazione?
 
@@ -323,4 +322,12 @@ Preventiva due settimane come vera prova: alloggio in un appartamento con serviz
 - [Numbeo — Confronto Costo della Vita](https://www.numbeo.com/cost-of-living/)
 - [Speedtest Global Index — Classifiche per Paese](https://www.speedtest.net/global-index)
 - [Kenya eDiaspora Permesso Nomade Digitale](https://immigration.go.ke/)
+- [Ministero dell'Interno Croazia — Soggiorno Temporaneo dei Nomadi Digitali](https://mup.gov.hr/aliens-281621/stay-and-work/temporary-stay-of-digital-nomads/286833)
+- [e-Residency Estonia — Visto Nomade Digitale](https://e-resident.gov.ee/start-a-company/digital-nomad-visa/)
+- [Direzione Generale dell'Immigrazione Indonesia — Visto C1](https://imigrasi.go.id/wna/daftar-visa-indonesia/C1?lang=en-US)
+- [Argentina — Residenza Transitoria come Nomade Digitale](https://www.argentina.gob.ar/servicio/obtener-una-residencia-transitoria-como-nomada-digital)
+- [Ente del Turismo Thailandese — Nuove misure sui visti (15 settembre 2026)](https://www.tatnews.org/2026/07/thai-cabinet-approves-updated-visa-measures-pending-royal-gazette-publication/)
+- [Ambasciata thailandese a Washington — Destination Thailand Visa](https://washingtondc.thaiembassy.org/en/page/dtv-visa)
+- [Kenya eFNS — Permesso Classe N](https://fns.immigration.go.ke/infopack/permits/classN/)
+- [SAnews — Remote Work Visitor Visa pubblicato](https://www.sanews.gov.za/south-africa/department-announces-gazeting-remote-work-visitor-visa)
 - [Expatistan Calcolatore Costo della Vita](https://www.expatistan.com/cost-of-living)

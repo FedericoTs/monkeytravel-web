@@ -1,26 +1,26 @@
 ---
-title: 15 Cheapest European Cities for Food and Drink in 2026
+title: 15 Cheapest European Cities for Food and Drink in 2027
 slug: cheapest-european-cities-for-food-2026
 description: >-
-  The 15 cheapest cities in Europe for food and drink in 2026 — ranked by
+  The 15 cheapest cities in Europe for food and drink in 2027 — ranked by
   average meal cost, with best local dishes, food markets, beer prices, and
   daily food budgets from $3 to $13 per meal.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-04-15'
+updatedAt: '2026-12-07'
 category: Budget Travel
 tags: ["budget travel", "food travel", "europe", "best destinations"]
 image: /images/blog/cheapest-european-cities-for-food-2026.jpg
 imageAlt: Affordable European street food spread at an outdoor market
 readingTime: 9
 seo:
-  title: '15 Cheapest European Cities for Food and Drink 2026 [Ranked] | MonkeyTravel'
+  title: '15 Cheapest European Cities for Food and Drink 2027'
   description: >-
-    The 15 cheapest European cities for food and drink in 2026 — average meal
-    costs, best local dishes, beer prices, and top food markets. From Tirana at
-    $3 to Valencia at $13.
+    The 15 cheapest European cities for food and drink in 2027: meal costs,
+    local dishes, beer prices and food markets, from Tirana at $3 to Valencia at
+    $13.
   keywords:
-    - cheapest cities in europe for food and drink 2025 2026
+    - cheapest cities in europe for food and drink 2027
     - cheapest european cities for food
     - cheap eats europe
     - budget food travel europe
@@ -29,13 +29,13 @@ seo:
 schema: Article
 ---
 
-# 15 Cheapest European Cities for Food and Drink in 2026
+# 15 Cheapest European Cities for Food and Drink in 2027
 
 Europe's food scene is extraordinary. What most people get wrong is the assumption that eating well here requires spending well. It does not. Some of the continent's best meals — slow-braised stews, hand-pulled pastries, grilled meats that have been perfected over centuries — cost less than a coffee in London.
 
-This is a ranked guide to the 15 cheapest European cities for food and drink in 2026, ordered by average meal cost at a local sit-down restaurant. Not tourist traps. Not fast food. Actual restaurants where locals eat lunch on a Tuesday.
+This is a ranked guide to the 15 cheapest European cities for food and drink in 2027, ordered by average meal cost at a local sit-down restaurant. Not tourist traps. Not fast food. Actual restaurants where locals eat lunch on a Tuesday.
 
-Every price is based on real 2026 costs. Beer prices are for a standard 500ml draft at a bar. Meal costs represent a full plate with a side at a mid-range local restaurant.
+Prices are rough 2026 estimates, the latest we had when we updated this guide in December 2026; allow a little extra for price rises in 2027. Beer prices are for a standard 500ml draft at a bar. Meal costs represent a full plate with a side at a mid-range local restaurant.
 
 ---
 
@@ -311,7 +311,7 @@ Eating your way through budget Europe requires some structure to avoid tourist t
 
 ## FAQ
 
-### What is the cheapest city in Europe for eating out in 2026?
+### What is the cheapest city in Europe for eating out in 2027?
 
 Tirana, Albania and Tbilisi, Georgia are tied for the cheapest. Both average $3-6 per meal at a local restaurant. A full day of eating in either city — three meals plus snacks and drinks — costs $10-15.
 

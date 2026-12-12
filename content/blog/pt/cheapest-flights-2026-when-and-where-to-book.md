@@ -1,14 +1,14 @@
 ---
-title: 'Voos Baratos 2026: Quando e Onde Reservar para as Melhores Ofertas'
+title: 'Voos Baratos 2027: Quando e Onde Reservar para as Melhores Ofertas'
 slug: cheapest-flights-2026-when-and-where-to-book
 description: >-
-  O voo doméstico de ida e volta custa, em média, US$ 340, mas existem dezenas
-  de rotas por menos de US$ 100. Aqui você descobre exatamente quando reservar,
-  para onde voar e como encontrar preços que a maioria dos viajantes nunca chega
-  a ver.
+  Segundo os dados do Google Flights, os voos domésticos nos EUA chegam ao
+  menor preço cerca de 39 dias antes da partida. Veja quando reservar em 2027,
+  quais aeroportos e rotas conferir e como encontrar preços que a maioria dos
+  viajantes nunca chega a ver.
 author: Emanuela P.
 publishedAt: '2026-03-25'
-updatedAt: '2026-03-25'
+updatedAt: '2026-12-07'
 category: "Budget Travel"
 tags: ["viagem econômica", "planejamento de viagem"]
 image: /images/blog/cheapest-flights-2026-when-and-where-to-book.jpg
@@ -18,99 +18,98 @@ imageAlt: >-
 readingTime: 10
 seo:
   # Tradução pt-BR (português do Brasil)
-  title: 'Voos Baratos 2026: Quando e Onde Reservar | MonkeyTravel'
+  title: 'Voos Baratos 2027: Quando e Onde Reservar | MonkeyTravel'
   description: >-
-    Encontre os voos mais baratos de 2026. As 10 rotas domésticas e
-    internacionais mais econômicas, os melhores dias e meses para voar e
-    estratégias como tarifas de erro e datas flexíveis que realmente funcionam.
+    Voos baratos em 2027: quando reservar segundo o Google Flights, aeroportos
+    dos EUA com tarifas baixas, rotas internacionais em conta e táticas úteis.
   keywords:
-    - voos baratos 2026
+    - voos baratos 2027
     - quando reservar voos
     - rotas domésticas baratas
     - voos internacionais baratos
-    - ofertas de voos 2026
+    - ofertas de voos 2027
     - como encontrar voos baratos
     - melhor dia para reservar voos
 schema: Article
 ---
 
-# Voos Baratos 2026: Quando e Onde Reservar para as Melhores Ofertas
+# Voos Baratos 2027: Quando e Onde Reservar para as Melhores Ofertas
 
-O preço médio de um voo doméstico de ida e volta nos EUA gira em torno de US$ 340. Mas dezenas de rotas ficam consistentemente abaixo de US$ 100 — e algumas das melhores ofertas internacionais caem para menos de US$ 200 ida e volta. A diferença entre pagar US$ 340 e pagar US$ 94 não é sorte. É questão de momento, escolha de rota e algumas táticas específicas que a maioria dos viajantes ignora.
+As tarifas aéreas mudam muito de uma semana para outra, e o mercado low-cost dos EUA mudou em 2026, quando a Spirit Airlines parou de voar em 2 de maio. Voos baratos continuam existindo. A diferença entre pagar o preço cheio e pagar bem menos não é sorte. É questão de momento, escolha de aeroporto e de rota, e algumas táticas específicas que a maioria dos viajantes ignora.
 
-Veja o que os dados realmente mostram para 2026.
-
----
-
-## As 10 Rotas Domésticas mais Baratas dos EUA
-
-Não são promoções relâmpago pontuais. São rotas com preços médios estruturalmente baixos por causa da concorrência entre companhias aéreas, da capacidade dos aeroportos ou da dinâmica dos hubs secundários.
-
-| Rota | Ida e Volta Média | Observações |
-|------|-------------------|-------------|
-| Chicago (MDW/ORD) | **US$ 94** | A forte presença da Southwest no MDW derruba os preços o ano todo |
-| Fort Lauderdale (FLL) | **US$ 95** | Hub de companhias ultralow-cost; Spirit e Frontier competem com força |
-| Pittsburgh (PIT) | **US$ 104** | Mercado pouco explorado mantém tarifas baixas; fácil achar promoções abaixo de US$ 90 |
-| Dallas (DAL/DFW) | **US$ 108** | Dois grandes aeroportos geram concorrência acirrada |
-| Baltimore (BWI) | **US$ 112** | Efeito hub da Southwest; muitas vezes mais barato que os aeroportos vizinhos de Washington |
-| Las Vegas (LAS) | **US$ 118** | Alta frequência de voos; os preços empacotados com hotel mantêm as tarifas suprimidas |
-| Phoenix (PHX) | **US$ 122** | Mercado em crescimento no Sun Belt; várias companhias low-cost competem |
-| Denver (DEN) | **US$ 127** | Hub principal da Frontier; promoções de assentos frequentes |
-| Orlando (MCO) | **US$ 131** | Alto volume = alta concorrência; pacotes reduzem as tarifas efetivas |
-| Tampa (TPA) | **US$ 134** | Hub low-cost emergente; corredor de crescimento vindo do Nordeste e do Meio-Oeste |
-
-O padrão: aeroportos secundários em regiões metropolitanas com vários aeroportos (MDW vs. ORD, DAL vs. DFW, FLL vs. MIA, BWI vs. DCA/IAD) produzem consistentemente tarifas mais baixas. Se você tiver flexibilidade quanto ao aeroporto, só isso já pode economizar US$ 50 a US$ 100 em uma ida e volta.
+Veja o que os dados mostram para 2027.
 
 ---
 
-## As 10 Rotas Internacionais mais Baratas a partir dos EUA
+## 10 Aeroportos dos EUA onde as Tarifas Costumam Ser Baixas
 
-É nas rotas internacionais que a reserva estratégica compensa de forma mais dramática. A diferença entre a janela de reserva mais barata e a mais cara na mesma rota pode chegar facilmente a US$ 300 a US$ 400.
+Não são promoções relâmpago pontuais. São aeroportos onde a concorrência entre companhias aéreas, a capacidade dos aeroportos ou a dinâmica dos hubs secundários costumam manter as tarifas baixas. Use a lista como ponto de partida, não como promessa de preço: confira a tarifa atual para as suas datas no Google Flights.
 
-| Rota | Ida e Volta Média | Melhores Meses |
-|------|-------------------|----------------|
-| San Salvador (SAL) | **US$ 198** | Março-maio (meia temporada), setembro-outubro |
-| Cancún / Bacalar, México | **US$ 296** | Maio, setembro, início de novembro |
-| Bogotá, Colômbia (BOG) | **US$ 312** | O ano todo; companhias low-cost dominam |
-| Cidade da Guatemala (GUA) | **US$ 318** | Março-maio; leve alta em dezembro |
-| Lima, Peru (LIM) | **US$ 324** | Abril-junho; meia temporada por volta de julho |
-| Bucareste / Brasov, Romênia | **US$ 336** | Primavera e outono; evite agosto |
-| Lisboa, Portugal (LIS) | **US$ 398** | Janeiro-março, novembro |
-| Madri, Espanha (MAD) | **US$ 438** | Baixa temporada janeiro-fevereiro; reserve com 5 a 6 meses de antecedência para o verão |
-| Atenas, Grécia (ATH) | **US$ 452** | Março-abril, outubro-novembro |
-| Bangcoc, Tailândia (BKK) | **US$ 487** | Março-maio (baixa temporada); evite dezembro-janeiro |
+| Aeroporto | Observações |
+|-----------|-------------|
+| Chicago (MDW/ORD) | A forte presença da Southwest no MDW derruba os preços o ano todo |
+| Fort Lauderdale (FLL) | Antiga base principal da Spirit; a Spirit parou de voar em 2 de maio de 2026 e outras companhias assumiram algumas rotas, então compare com o MIA |
+| Pittsburgh (PIT) | Mercado pouco explorado mantém tarifas baixas |
+| Dallas (DAL/DFW) | Dois grandes aeroportos geram concorrência acirrada |
+| Baltimore (BWI) | Efeito hub da Southwest; muitas vezes mais barato que os aeroportos vizinhos de Washington |
+| Las Vegas (LAS) | Alta frequência de voos; os preços empacotados com hotel mantêm as tarifas suprimidas |
+| Phoenix (PHX) | Mercado em crescimento no Sun Belt; várias companhias low-cost competem |
+| Denver (DEN) | Hub principal da Frontier; promoções de assentos frequentes |
+| Orlando (MCO) | Alto volume = alta concorrência; pacotes reduzem as tarifas efetivas |
+| Tampa (TPA) | Hub low-cost emergente; corredor de crescimento vindo do Nordeste e do Meio-Oeste |
 
-El Salvador é um destaque genuíno. Abril é o mês mais barato para voar até lá — com média de US$ 198 ida e volta — enquanto dezembro dispara para mais de US$ 380. Se você tem flexibilidade de destino e foco em economia, as rotas para a América Central e para os Andes (Colômbia e Peru) superam consistentemente as opções europeias em US$ 150 a US$ 200 por pessoa.
+O padrão: aeroportos secundários em regiões metropolitanas com vários aeroportos (MDW vs. ORD, DAL vs. DFW, FLL vs. MIA, BWI vs. DCA/IAD) produzem consistentemente tarifas mais baixas. Se você tiver flexibilidade quanto ao aeroporto, só isso já pode baratear bastante uma ida e volta.
 
-Para a Europa, reservar com 5 a 6 meses de antecedência no verão e mirar janeiro-fevereiro ou outubro-novembro para visitas fora de temporada é a forma mais confiável de acessar a faixa mais baixa desses preços.
+---
+
+## 10 Rotas Internacionais em Conta a partir dos EUA
+
+É nas rotas internacionais que a reserva estratégica mais compensa, porque a diferença entre um bom e um mau momento de reserva na mesma rota é maior do que na maioria dos voos domésticos.
+
+| Rota | Melhores Meses |
+|------|----------------|
+| San Salvador (SAL) | Março-maio (meia temporada), setembro-outubro |
+| Cancún / Bacalar, México | Maio, setembro, início de novembro |
+| Bogotá, Colômbia (BOG) | O ano todo; companhias low-cost dominam |
+| Cidade da Guatemala (GUA) | Março-maio; leve alta em dezembro |
+| Lima, Peru (LIM) | Abril-junho; meia temporada por volta de julho |
+| Bucareste / Brasov, Romênia | Primavera e outono; evite agosto |
+| Lisboa, Portugal (LIS) | Janeiro-março, novembro |
+| Madri, Espanha (MAD) | Baixa temporada janeiro-fevereiro; reserve com cerca de 3 meses de antecedência para o verão |
+| Atenas, Grécia (ATH) | Março-abril, outubro-novembro |
+| Bangcoc, Tailândia (BKK) | Março-maio (baixa temporada); evite dezembro-janeiro |
+
+El Salvador é um destaque genuíno. Abril costuma ser o mês mais barato para voar até lá, e dezembro o mais caro. Se você tem flexibilidade de destino e foco em economia, a América Central e as rotas andinas para a Colômbia e o Peru costumam sair mais baratas a partir dos EUA do que a Europa.
+
+Para a Europa, os dados do Google Flights colocam a faixa de preços baixos a 49 dias ou mais da partida. Reservar com cerca de três meses de antecedência para o verão e mirar janeiro-fevereiro ou outubro-novembro para visitas fora de temporada é a forma mais confiável de acessar a faixa mais baixa de preços.
 
 ---
 
 ## O Calendário de Reservas: Quando Reservar por Estação
 
-O momento da compra importa tanto quanto a rota escolhida. Estas janelas refletem quando as tarifas costumam estar mais baixas em relação à data de partida, com base nos padrões de preço das companhias aéreas e nos dados históricos de reservas.
+O momento da compra importa tanto quanto a rota escolhida. Estas janelas vêm do relatório de tendências de viagem do Google de 2026, publicado em 5 de outubro de 2026 e baseado em cinco anos de dados agregados do Google Flights. A primeira coluna mostra quando os preços médios foram mais baixos; a segunda, a faixa em que ficaram perto desse mínimo.
 
 ### Voos Domésticos nos EUA
 
-| Estação | Partida | Reserve Nesta Janela | Economia Esperada |
-|---------|---------|----------------------|-------------------|
-| Primavera (mar-mai) | Março-maio | 4 a 6 semanas antes | 10-15% vs. pico |
-| Verão (jun-ago) | Junho-agosto | **2 a 3 meses antes** | 15-25% vs. última hora |
-| Outono (set-nov) | Setembro-novembro | 3 a 5 semanas antes | 10-20% |
-| Feriados de inverno | 20 dez-5 jan | **4 a 5 meses antes** | 20-30% vs. reserva tardia |
+| Viagem | Menor Preço Médio | Faixa de Preços Baixos |
+|--------|-------------------|------------------------|
+| Qualquer voo doméstico nos EUA | 39 dias antes da partida | 22 a 57 dias |
+| Spring break (março-abril) | 50 dias | 29 a 64 dias |
+| Verão americano (julho-agosto) | **21 dias** | 20 a 47 dias |
+| Dia de Ação de Graças | 34 dias | 21 a 57 dias |
+| Natal | **56 dias** | 33 a 67 dias |
 
-É no verão que a janela de reserva importa mais. Voos domésticos de verão reservados de 8 a 10 semanas antes da partida custam, em média, 18% mais barato que as mesmas rotas reservadas 2 semanas antes. O ponto ideal são partidas de junho e julho reservadas em abril.
+É no verão que os dados contrariam o conselho de sempre. Para viagens em julho e agosto, os preços médios chegaram ao mínimo cerca de três semanas antes da partida, com faixa baixa de 20 a 47 dias. Reservar com meses de antecedência adianta pouco para essas datas; um alerta de preço configurado na primavera ajuda mais.
 
 ### Voos Internacionais
 
-| Estação | Partida | Reserve Nesta Janela | Economia Esperada |
-|---------|---------|----------------------|-------------------|
-| Primavera (mar-mai) | Março-maio | 3 a 4 meses antes | 15-20% |
-| Verão (jun-ago) | Junho-agosto | **4 a 6 meses antes** | 20-30% vs. reserva tardia |
-| Outono (set-nov) | Setembro-novembro | 6 a 8 semanas antes | 10-20% |
-| Inverno (dez-fev) | Dezembro-fevereiro | 4 a 6 meses antes | 25-35% nas datas de pico |
+| Viagem | Menor Preço Médio | Faixa de Preços Baixos |
+|--------|-------------------|------------------------|
+| Qualquer voo internacional | 89 dias antes da partida | 50 a 133 dias |
+| Europa | **Cerca de 90 dias** | 49 dias ou mais |
+| México e Caribe | 43 dias | 24 a 69 dias |
 
-O verão internacional exige mais antecedência — o intervalo aceito é de 4 a 6 meses, com destinos europeus como Madri e Roma exigindo a ponta mais inicial dessa janela. Se você está planejando uma viagem à Europa em junho, março é a sua janela-alvo de reserva.
+O Google observa que a queda média de preço dentro da faixa internacional é pequena, então comprar entre cerca de sete semanas e quatro meses antes é razoável. Se você está planejando uma viagem à Europa em junho, março é um mês seguro para reservar.
 
 ---
 
@@ -118,21 +117,21 @@ O verão internacional exige mais antecedência — o intervalo aceito é de 4 a
 
 ### Dias da Semana
 
-A quarta-feira é consistentemente o dia mais barato para voar, com tarifas médias até 20% mais baixas que as partidas de fim de semana. A hierarquia fica assim:
+Nos dados do Google Flights, sair numa segunda-feira e voltar numa terça ou quarta-feira economizou cerca de 14% em relação aos voos de fim de semana. Nas rotas domésticas, a diferença chegou a 20% em relação a sair e voltar no domingo. A ordem aproximada fica assim:
 
-- **Quarta-feira**: O mais barato — menor demanda corporativa e de lazer
-- **Terça-feira / Sábado**: Segunda faixa mais barata
+- **Ida na segunda, volta na terça ou quarta-feira**: A combinação mais barata nos dados do Google
+- **Terça-feira / Quarta-feira**: Menor demanda de lazer, normalmente abaixo dos preços de fim de semana
 - **Quinta-feira**: Faixa intermediária
-- **Segunda-feira / Sexta-feira**: Dias premium (pico de viagens a negócios)
-- **Domingo**: Muitas vezes o dia doméstico mais caro por causa do tráfego de retorno de lazer
+- **Sexta-feira / Sábado**: Adicional de fim de semana
+- **Domingo**: O dia mais caro para ir e voltar nas rotas domésticas
 
-Se você conseguir mudar uma partida de sexta para quarta-feira, a economia é real. Em uma tarifa de US$ 300, 20% são US$ 60 por pessoa — US$ 120 para duas pessoas, o que cobre duas diárias de hospedagem em muitos destinos.
+Se você conseguir mudar uma viagem de fim de semana para uma ida na segunda-feira, a economia é real. Em uma tarifa de US$ 300, 14% são US$ 42 por pessoa, ou US$ 84 para duas pessoas, o que cobre uma diária de hospedagem em muitos destinos.
 
 ### Meses mais Baratos para Voar Domesticamente
 
 Janeiro e fevereiro são os meses mais baratos para viagens domésticas nos EUA — a ressaca pós-feriados derruba a demanda, e as companhias aéreas oferecem descontos agressivos para encher os assentos. Setembro e outubro são a segunda melhor janela, depois da correria do verão e antes do Dia de Ação de Graças.
 
-Os períodos mais caros: a semana do Dia de Ação de Graças, do Natal ao Ano-Novo e o pico do verão (as duas últimas semanas de julho até meados de agosto). Evite-os se o preço for prioridade, ou reserve com 4 a 5 meses de antecedência para garantir antes que a gestão de receita entre em ação.
+Os períodos mais caros: a semana do Dia de Ação de Graças, do Natal ao Ano-Novo e o pico do verão (as duas últimas semanas de julho até meados de agosto). Evite-os se o preço for prioridade, ou reserve dentro das janelas de feriado acima: cerca de 5 semanas antes para o Dia de Ação de Graças e 8 semanas antes para o Natal.
 
 ### Mês mais Barato para os Principais Destinos Internacionais
 
@@ -163,7 +162,7 @@ O "Gráfico de preços" do Google Flights mostra a variação de tarifas ao long
 
 Companhias aéreas e sistemas de reserva cometem erros de precificação — um dígito faltando, um erro de conversão de moeda, um trecho doméstico precificado por engano como segmento de um itinerário de longa distância. Essas tarifas são reais, podem ser reservadas e normalmente são honradas pela companhia aérea (principalmente se você receber um e-mail de confirmação). Elas somem em questão de horas.
 
-Como pegá-las: assine serviços especializados em tarifas de erro. Scott's Cheap Flights (hoje Going), Secret Flying e Airfarewatchdog alertam os assinantes sobre tarifas de erro verificadas. O plano gratuito do Going já basta para pegar de 3 a 5 tarifas de erro legítimas por ano. O plano pago vê bem mais, incluindo tarifas de erro em classe executiva para a Europa e a Ásia por US$ 200 a US$ 400 ida e volta.
+Como pegá-las: assine serviços especializados em tarifas de erro. Scott's Cheap Flights (hoje Going), Secret Flying e Airfarewatchdog alertam os assinantes sobre tarifas de erro verificadas. No Going, as tarifas de erro fazem parte do plano pago Premium; o plano gratuito Limited cobre ofertas em classe econômica dentro dos EUA continentais, e o Elite acrescenta ofertas em cabines premium.
 
 ### 3. Hidden City Ticketing (Bilhete de Cidade Oculta)
 
@@ -183,7 +182,7 @@ O Google Flights e o Kayak permitem acompanhar rotas específicas e notificá-lo
 
 ### 6. Considere os Voos de Posicionamento
 
-Se você está perto de um aeroporto secundário com tarifas baratas para grandes hubs internacionais (Fort Lauderdale, Baltimore, Newark), um voo de posicionamento de US$ 60 a US$ 80 pode economizar mais de US$ 200 no trecho transatlântico. Voar de FLL para Madri em vez de JFK para Madri costuma ser US$ 100 a US$ 150 mais barato no trecho principal, mesmo somando o custo do voo de posicionamento.
+Se você está perto de um aeroporto com tarifas baratas para grandes hubs internacionais (Baltimore, Newark, Fort Lauderdale), um voo curto de posicionamento às vezes economiza mais do que custa no trecho transatlântico. Calcule o preço completo das duas opções, com bagagem e uma margem caso o primeiro voo atrase, antes de concluir que o bilhete separado compensa.
 
 ---
 
@@ -195,7 +194,7 @@ Conseguir um voo barato é o primeiro passo. Manter os custos baixos no destino 
 
 **Coma onde os locais comem.** Não é uma descoberta revolucionária, mas a execução importa. Os menus de almoço (refeições de preço fixo no meio do dia) na Espanha, em Portugal e na França costumam ser de 40% a 60% mais baratos que o jantar com qualidade equivalente. No Sudeste Asiático, as barracas de comida de rua ao lado dos mercados — e não as voltadas para turistas nas principais ruas de pedestres — são onde estão os preços de verdade.
 
-**Use transporte público a partir dos aeroportos.** O táxi do aeroporto de El Salvador até o centro de San Salvador custa US$ 25 a US$ 30. O ônibus custa US$ 1. Em Bangcoc, o Airport Rail Link até o centro da cidade custa US$ 3. Em Madri, o metrô a partir de Barajas custa US$ 5 — o táxi passa de US$ 35. Isso não é um cálculo de sacrifício; o trem do aeroporto costuma ser mais rápido que o táxi no trânsito.
+**Use transporte público a partir dos aeroportos.** Em Madri, uma passagem simples de metrô a partir de Barajas custa de € 1,50 a € 2 mais um suplemento de aeroporto de € 3, uma fração do preço do táxi. Em Bangcoc, o Airport Rail Link vai de Suvarnabhumi até o centro por muito menos que um táxi. Isso não é um cálculo de sacrifício; o trem do aeroporto costuma ser mais rápido que o táxi no trânsito.
 
 Para um detalhamento completo por destino, veja nossos guias sobre os [destinos mais baratos da Europa](/blog/cheapest-destinations-in-europe) e os [destinos mais baratos da Ásia](/blog/cheapest-destinations-in-asia).
 
@@ -213,21 +212,21 @@ O [planejador de viagens econômicas com AI da MonkeyTravel](/budget-trip-planne
 
 ## Perguntas Frequentes
 
-### Qual é o dia mais barato para reservar voos em 2026?
+### Qual é o dia mais barato para reservar voos em 2027?
 
-A quarta-feira é consistentemente o dia mais barato para voar, com tarifas em média até 20% mais baixas que as partidas de fim de semana. Terça-feira e sábado são a segunda faixa mais barata. Para reservar (e não para voar), as tardes de terça-feira historicamente foram quando as companhias aéreas publicaram promoções e os concorrentes igualaram — mas o dia em que você reserva importa muito menos do que com quanta antecedência você faz a reserva.
+Nos cinco anos de dados do Google Flights (publicados em outubro de 2026), a quarta-feira foi o dia mais barato para reservar, com a terça-feira logo atrás, mas só cerca de 1,4% mais barata que o domingo, o dia mais caro. O dia em que você voa importa mais: sair na segunda e voltar na terça ou quarta-feira economizou cerca de 14% em relação aos voos de fim de semana. Com quanta antecedência você reserva importa mais do que os dois.
 
 ### Com quanta antecedência devo reservar um voo barato?
 
-Para voos domésticos nos EUA no verão, reserve com 2 a 3 meses de antecedência. Para viagens internacionais de verão, a janela-alvo é de 4 a 6 meses. Fora do verão e dos períodos de feriado, de 3 a 6 semanas antes da partida costuma ser suficiente para rotas domésticas e de 6 a 10 semanas para internacionais. Tarifas de última hora (até 2 semanas antes) quase nunca são mais baratas, exceto em rotas de negócios específicas, em que as companhias dão desconto nos assentos não vendidos.
+Os dados do Google Flights mostram que os voos domésticos nos EUA chegam ao menor preço cerca de 39 dias antes da partida (faixa baixa de 22 a 57 dias), e cerca de 21 dias para viagens em julho e agosto. Para voos internacionais são cerca de 89 dias (faixa baixa de 50 a 133 dias), e 49 dias ou mais para a Europa. Feriados pedem mais antecedência: cerca de 34 dias para o Dia de Ação de Graças e 56 para o Natal. Tarifas de última hora (até 2 semanas antes) raramente são mais baratas, exceto em rotas de negócios específicas, em que as companhias dão desconto nos assentos não vendidos.
 
 ### Fort Lauderdale é realmente mais barato que o aeroporto de Miami?
 
-Sim, de forma consistente. O FLL é hub da Spirit e da Frontier, as duas companhias low-cost mais agressivas dos EUA. As tarifas saindo do FLL em rotas comuns são, em média, 15% a 25% mais baixas que do MIA. Se você está no sul da Flórida ou viaja de um destino com voo direto para o FLL, vale a pena conferir a diferença de tarifa.
+Costumava ser, principalmente porque o FLL era a base principal da Spirit Airlines. A Spirit parou de voar em 2 de maio de 2026 e outras companhias assumiram algumas das suas rotas, então a diferença ficou menos previsível para viagens em 2027. Se você está no sul da Flórida, compare os dois aeroportos para as suas datas antes de escolher.
 
 ### O que é uma tarifa de erro e como encontrá-la?
 
-Tarifas de erro são erros de precificação das companhias aéreas — tarifas inseridas incorretamente que aparecem nos sistemas de reserva por uma fração do preço pretendido. São reais, podem ser reservadas e a maioria das companhias as honra assim que um e-mail de confirmação é emitido. Elas desaparecem em poucas horas. A melhor forma de encontrá-las é pelo Going (antigo Scott's Cheap Flights), Secret Flying ou Airfarewatchdog. Os planos gratuitos de newsletter são suficientes para a maioria dos viajantes.
+Tarifas de erro são erros de precificação das companhias aéreas — tarifas inseridas incorretamente que aparecem nos sistemas de reserva por uma fração do preço pretendido. São reais, podem ser reservadas e a maioria das companhias as honra assim que um e-mail de confirmação é emitido. Elas desaparecem em poucas horas. A melhor forma de encontrá-las é pelo Going (antigo Scott's Cheap Flights), Secret Flying ou Airfarewatchdog. No Going, as tarifas de erro fazem parte do plano pago Premium; o plano gratuito cobre ofertas em classe econômica dentro dos EUA continentais.
 
 ### O hidden city ticketing realmente funciona?
 
@@ -241,5 +240,7 @@ Sim, mas com ressalvas importantes. Você precisa viajar só com bagagem de mão
 - [Google Flights — Ferramenta de análise de preços](https://www.google.com/flights)
 - [Hopper — Pesquisa de previsão de preços de voos](https://www.hopper.com/company/research)
 - [Scott's Cheap Flights / Going — Análise de ofertas](https://www.going.com/)
-- [OAG — Estatísticas de rotas aéreas 2026](https://www.oag.com/)
+- [Google — Tendências de viagem nas festas 2026 (janelas de reserva do Google Flights, 5 de outubro de 2026)](https://blog.google/products-and-platforms/products/search/holiday-travel-trends-2026/)
+- [Aviation Week — Spirit Airlines encerra as operações (2 de maio de 2026)](https://aviationweek.com/air-transport/airlines-lessors/spirit-airlines-shuts-down-after-rescue-talks-collapse)
+- [Metro de Madrid — Tarifas do aeroporto](https://www.metromadrid.es/en/viaja-en-metro/titulos-y-tarifas/aeropuerto)
 - [Skiplagged — Hidden City Ticketing](https://skiplagged.com/)

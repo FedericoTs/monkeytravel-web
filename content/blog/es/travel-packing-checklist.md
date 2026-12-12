@@ -1,5 +1,5 @@
 ---
-title: La Lista Definitiva para Hacer la Maleta en 2026 (Imprimible y Organizada)
+title: La Lista para Hacer la Maleta en 2027 (Imprimible y Organizada)
 slug: travel-packing-checklist
 description: >-
   La unica lista para hacer la maleta que necesitas. Organizada por categoria
@@ -7,7 +7,7 @@ description: >-
   empaca.
 author: Giuseppe G.
 publishedAt: '2026-02-20'
-updatedAt: '2026-02-20'
+updatedAt: '2026-12-07'
 category: Travel Tips
 tags: ["checklist de viaje", "planificación de viajes"]
 image: /images/blog/travel-packing-checklist.jpg
@@ -16,11 +16,10 @@ imageAlt: >-
   esenciales de viaje dispuestos al lado
 readingTime: 10
 seo:
-  title: 'Lista para Hacer la Maleta 2026: La Lista Completa Que Realmente Usaras'
+  title: 'Lista para Hacer la Maleta 2027: Completa e Imprimible'
   description: >-
-    La unica lista para hacer la maleta que necesitas en 2026. Organizada por
-    categoria, tipo de viaje y limites de peso de aerolineas. Esenciales de
-    equipaje de mano, ropa, articulos de aseo, electronica y mas.
+    Lista para hacer la maleta en 2027, por categoría, tipo de viaje y límites
+    de equipaje de mano: esenciales de cabina, ropa, aseo y electrónica.
   keywords:
     - lista para hacer la maleta
     - que empacar para viajar
@@ -30,7 +29,7 @@ seo:
 schema: Article
 ---
 
-# La Lista Definitiva para Hacer la Maleta en 2026
+# La Lista para Hacer la Maleta en 2027
 
 Todo viajero ha tenido ese momento en el aeropuerto: la certeza helada y repentina de que olvidaste algo. Tu cargador. Tu medicamento. Tu pasaporte... no, esta en tu bolsillo. Pero, estaba?
 
@@ -64,7 +63,7 @@ Estos articulos van en tu bolso personal o equipaje de mano. Se quedan contigo e
 - [ ] Almohada de cuello (para vuelos de mas de 4 horas)
 - [ ] Balsamo labial y crema de manos (las cabinas de avion son brutalmente secas)
 
-**Por que importa:** Las aerolineas pierden o retrasan aproximadamente 7,4 maletas por cada 1.000 pasajeros a nivel mundial. Si tu equipaje facturado desaparece durante 24-48 horas, los esenciales de tu equipaje de mano se convierten en todo tu guardarropa y kit de supervivencia. Empaca en consecuencia.
+**Por qué importa:** Las aerolíneas gestionaron mal 4,9 maletas por cada 1.000 pasajeros en todo el mundo en 2025, y 9,12 por cada 1.000 en vuelos internacionales, según el informe Baggage IT Insights 2026 de SITA. Si tu equipaje facturado desaparece durante 24-48 horas, los esenciales de tu equipaje de mano se convierten en todo tu guardarropa y kit de supervivencia. Empaca en consecuencia.
 
 ---
 
@@ -135,7 +134,7 @@ Recuerda la regla 3-1-1 para el equipaje de mano: cada envase debe ser de 3,4 oz
 - [ ] Extension de viaje o cargador USB multipuerto
 - [ ] Funda impermeable para telefono
 
-**Importante para 2026:** Todas las baterias de litio y baterias portatiles deben ir en el equipaje de mano. Estan prohibidas en el equipaje facturado en todas las aerolineas. Las baterias de repuesto deben tener los terminales cubiertos con cinta o estar en un estuche protector.
+**Importante para 2027:** Las baterías de litio de repuesto y las baterías externas deben ir en el equipaje de mano; están prohibidas en el equipaje facturado. Desde el 27 de marzo de 2026, las normas de la OACI limitan a dos las baterías externas por pasajero y prohíben recargarlas durante el vuelo, y la Autoridad de Aviación Civil del Reino Unido (CAA) desaconseja usarlas para cargar otros dispositivos a bordo. Las de hasta 100 Wh no necesitan aprobación de la aerolínea; las de 101-160 Wh, sí. Cubre los terminales con cinta o lleva cada una en un estuche protector, y consulta las normas de tu aerolínea, porque algunas son más estrictas.
 
 ---
 
@@ -267,24 +266,24 @@ Aqui es donde tu lista de equipaje se divide segun el tipo de viaje que realment
 
 ## Limites de Equipaje de Aerolineas: Referencia Rapida
 
-Conocer los limites de tu aerolinea antes de empacar evita sorpresas en el check-in. Aqui estan los estandares de 2026 para las principales aerolineas.
+Conocer los limites de tu aerolinea antes de empacar evita sorpresas en el check-in. Aquí están los límites que las principales aerolíneas publicaban en sus propias páginas de equipaje en diciembre de 2026.
 
 ### Limites de Tamano del Equipaje de Mano
 
 | Aerolinea | Tamano Max. Equipaje de Mano | Limite de Peso |
 |-----------|------------------------------|----------------|
 | American Airlines | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sin limite oficial |
-| Delta | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sin limite oficial |
-| United | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sin limite oficial |
+| Delta | 56 x 35 x 23 cm (22 x 14 x 9 in) | Sin limite oficial |
+| United | 56 x 35 x 23 cm (22 x 14 x 9 in); no incluido en la mayoría de las tarifas Basic Economy | Sin limite oficial |
 | Southwest | 61 x 41 x 25 cm (24 x 16 x 10 in) | Sin limite oficial |
-| Ryanair | 55 x 40 x 20 cm (21,7 x 15,7 x 7,9 in) | 10 kg (22 lbs) |
-| EasyJet | 56 x 36 x 23 cm (22 x 14 x 9 in) | Sin limite oficial |
-| British Airways | 56 x 45 x 25 cm (22 x 18 x 10 in) | 23 kg (50 lbs) |
+| Ryanair | 55 x 40 x 20 cm (21,7 x 15,7 x 7,9 in) con el complemento de pago Priority; bolso gratuito 40 x 30 x 20 cm (15,7 x 11,8 x 7,9 in) | 10 kg (22 lbs) |
+| EasyJet | Bolso gratuito bajo el asiento 45 x 36 x 20 cm (17,7 x 14,2 x 7,9 in); maleta de cabina grande 56 x 45 x 25 cm (22 x 17,7 x 9,8 in) de pago o incluida en la tarifa | 15 kg (33 lbs) |
+| British Airways | 56 x 45 x 25 cm (22 x 18 x 10 in) | Sin limite oficial (debes poder subirla tú al compartimento) |
 | Lufthansa | 55 x 40 x 23 cm (21,6 x 15,7 x 9 in) | 8 kg (17,6 lbs) |
-| Emirates | 55 x 38 x 20 cm (22 x 15 x 8 in) | 7 kg (15 lbs) |
-| ANA / JAL | 55 x 40 x 25 cm (21,6 x 15,7 x 9,8 in) | 10 kg (22 lbs) |
+| Emirates | 55 x 38 x 22 cm (21,7 x 15 x 8,7 in) | 7 kg (15 lbs) |
+| ANA / JAL | 55 x 40 x 25 cm (21,6 x 15,7 x 9,8 in) | 10 kg (22 lbs) incluido el artículo personal |
 
-**Actualizacion 2026:** Las aerolineas aplican cada vez mas los limites de tamano con escaneadores automaticos en las puertas de embarque. "La ultima vez me lo aceptaron" ya no es una estrategia confiable. Mide tu maleta con ruedas y asas extendidas: esas cuentan.
+**Controles de tamaño:** Las aerolineas aplican cada vez mas los limites de tamano con escaneadores automaticos en las puertas de embarque. "La ultima vez me lo aceptaron" ya no es una estrategia confiable. Mide tu maleta con ruedas y asas extendidas: esas cuentan.
 
 ### Limites de Equipaje Facturado
 
@@ -365,7 +364,7 @@ Las capas son la respuesta. Un sistema de capa base, capa intermedia y capa exte
 
 ### Vale la pena pagar por equipaje facturado o deberia ir solo con equipaje de mano?
 
-Para viajes de menos de 10 dias en climas moderados, solo con equipaje de mano casi siempre vale la pena. Ahorras $30-70 en tarifas de equipaje en cada trayecto, te saltas la cinta de equipaje y eliminas el riesgo de equipaje perdido. Para viajes de invierno, viajes de aventura con equipo especializado o viajes de mas de dos semanas, una maleta facturada generalmente tiene mas sentido. La ecuacion cambia si vuelas en aerolineas de bajo costo que cobran por el peso del equipaje de mano pero incluyen una maleta facturada.
+Para viajes de menos de 10 dias en climas moderados, solo con equipaje de mano casi siempre vale la pena. Te ahorras la tarifa de equipaje facturado en cada trayecto, te saltas la cinta de equipaje y eliminas el riesgo de equipaje perdido. Para viajes de invierno, viajes de aventura con equipo especializado o viajes de mas de dos semanas, una maleta facturada generalmente tiene mas sentido. La ecuacion cambia si vuelas en aerolineas de bajo costo que cobran por el peso del equipaje de mano pero incluyen una maleta facturada.
 
 ### Como mantengo mi equipaje organizado durante el viaje?
 

@@ -1,5 +1,5 @@
 ---
-title: 'A Grande Migração na África: Quando e Onde Vê-la em 2026'
+title: 'A Grande Migração na África: Quando e Onde Vê-la em 2027'
 slug: great-migration-africa-when-and-where
 description: >-
   Guia completo mês a mês da Grande Migração na África Oriental. Onde estão as
@@ -7,7 +7,7 @@ description: >-
   temporada de nascimentos e orçamentos reais.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-02-20'
+updatedAt: '2026-12-07'
 category: Seasonal Travel
 tags: ["sazonal", "viagem na natureza", "melhores destinos"]
 image: /images/blog/great-migration-africa-when-and-where.jpg
@@ -15,21 +15,20 @@ imageAlt: Manada de gnus atravessando o rio Mara durante a Grande Migração no 
 readingTime: 9
 seo:
   # GSC: tradução pt-BR
-  title: 'Grande Migração África 2026: Quando e Onde Vê-la | MonkeyTravel'
+  title: 'Grande Migração África 2027: Quando e Onde Vê-la'
   description: >-
-    Guia completo mês a mês da Grande Migração na Tanzânia e no Quênia. Melhores
-    acampamentos, travessias do rio Mara, temporada de nascimentos, orçamentos e
-    dicas práticas para 2026.
+    Guia mês a mês da Grande Migração na Tanzânia e no Quênia para 2027:
+    acampamentos, travessias do rio Mara, temporada de nascimentos e orçamentos.
   keywords:
     - grande migração africa
     - migração serengeti quando
-    - migração masai mara 2026
+    - migração masai mara 2027
     - melhor época grande migração
     - calendário migração gnus
 schema: Article
 ---
 
-# A Grande Migração na África: Quando e Onde Vê-la em 2026
+# A Grande Migração na África: Quando e Onde Vê-la em 2027
 
 Todo ano, cerca de 1,5 milhão de gnus, 400.000 zebras e 200.000 gazelas realizam uma jornada circular pelo ecossistema Serengeti-Mara. Ela percorre aproximadamente 2.900 quilômetros. Nada a detém — nem rios, nem crocodilos, nem secas. Isso acontece há mais de um milhão de anos e é, sem exagero, o maior espetáculo de vida selvagem da Terra.
 
@@ -37,7 +36,7 @@ Mas aqui está o que a maioria dos guias não conta: não existe um momento ruim
 
 Este guia detalha a migração mês a mês, compara o Serengeti e o Masai Mara, recomenda acampamentos específicos para cada estação e oferece um orçamento realista para que você possa de fato planejar esta viagem.
 
-Para saber o que vale a pena planejar nos outros meses, veja o [calendário de viagens mês a mês](/blog/2026-travel-calendar).
+Para saber o que vale a pena planejar nos outros meses, veja o [calendário de viagens mês a mês](/blog/2027-travel-calendar).
 
 ## O Ciclo Anual: Mês a Mês
 
@@ -130,11 +129,11 @@ Ambos oferecem experiências incríveis com a migração, mas são diferentes.
 | **Nível de multidões** | Menor (mais disperso) | Maior (especialmente ago-set) |
 | **Travessias de rio** | Grumeti (jun-jul) + Mara pelo lado tanzaniano | Mara pelo lado queniano |
 | **Temporada de nascimentos** | Janeiro-março (Ndutu) | Não disponível |
-| **Custo** | Taxas de parque mais altas ($82/dia) | Taxas de parque mais baixas ($80/dia para não residentes) |
+| **Custo** | Taxas de parque a partir de cerca de $80/dia (confira a tarifa vigente da TANAPA) | $100-200/dia para adultos não residentes conforme a temporada (tarifas de 2026 segundo a imprensa queniana; as de 2027 não estavam publicadas em 7 de dezembro de 2026, confira com o condado de Narok) |
 | **Acesso** | Voo recomendado (avião leve) | Carro a partir de Nairóbi (5-6 h) ou voo |
 | **Limite de veículos** | Mais rigoroso — menos veículos por avistamento | Menos regulado, pode parecer lotado nas travessias |
 
-**O veredito:** Se você só se importa com as travessias de rio e tem um orçamento limitado, o Masai Mara é mais acessível. Se quer o ciclo anual completo, menos multidões e mais sensação de natureza selvagem, o Serengeti ganha. Muitos viajeiros apaixonados por vida selvagem fazem os dois em uma viagem combinada Tanzânia-Quênia.
+**O veredito:** Se você só se importa com as travessias de rio e prefere ir de carro em vez de voar, o Masai Mara é mais acessível, embora a taxa de entrada na alta temporada agora seja bem mais alta que a do Serengeti. Se quer o ciclo anual completo, menos multidões e mais sensação de natureza selvagem, o Serengeti ganha. Muitos viajantes apaixonados por vida selvagem fazem os dois em uma viagem combinada Tanzânia-Quênia.
 
 ---
 
@@ -156,7 +155,7 @@ Os preços dos safáris variam enormemente. Veja o que esperar por pessoa para u
 - **Transporte:** Veículos privados ou semiprivados (4-6 pessoas)
 - **Inclui:** Game drives, taxas de parque, todas as refeições e, muitas vezes, bebidas
 - **Contrapartidas:** Boas localizações, mas não os melhores pontos de travessia
-- **Ideal para:** A maioria dos viajeiros — melhor equilíbrio entre experiência e custo
+- **Ideal para:** A maioria dos viajantes — melhor equilíbrio entre experiência e custo
 
 ### Safári de Luxo ($8.000 - $15.000+ por pessoa, 5-7 dias)
 
@@ -164,7 +163,7 @@ Os preços dos safáris variam enormemente. Veja o que esperar por pessoa para u
 - **Transporte:** Veículo privado com guia dedicado
 - **Inclui:** Tudo — voos, traslados, refeições, bebidas premium, lavanderia
 - **Contrapartidas:** Nenhuma, na verdade, exceto o preço
-- **Ideal para:** Viagens únicas na vida, viajeiros focados em fotografia, lua de mel
+- **Ideal para:** Viagens únicas na vida, viajantes focados em fotografia, lua de mel
 
 ### Custos Adicionais a Incluir no Orçamento
 
@@ -172,7 +171,7 @@ Os preços dos safáris variam enormemente. Veja o que esperar por pessoa para u
 |---------|---------------|
 | Voo internacional (a partir dos EUA/Europa) | $800-1.800 ida e volta |
 | Voos internos (ex.: Arusha ao Serengeti) | $300-600 ida e volta |
-| Visto da Tanzânia | $50 (e-visa) |
+| Visto da Tanzânia | $50 (e-visa; cidadãos dos EUA $100) |
 | e-visa/eTA do Quênia | $30 |
 | Seguro-viagem (nível safári) | $100-250 |
 | Gorjetas (guias, equipe do acampamento) | $20-40/dia no total |
@@ -185,7 +184,7 @@ Os preços dos safáris variam enormemente. Veja o que esperar por pessoa para u
 
 ### Vacinas e Saúde
 
-- A vacina contra a **febre amarela** é obrigatória para entrar tanto na Tanzânia quanto no Quênia (leve seu certificado)
+- **Febre amarela:** Quênia e Tanzânia só exigem o certificado de vacinação se você chegar de um país com risco de febre amarela (a Tanzânia também conta uma escala de mais de 12 horas em um deles). O Quênia é um país de risco, então numa viagem combinada você precisa dele para entrar na Tanzânia, e a vacina é recomendada para a maior parte do Quênia (leve seu certificado)
 - **Recomendadas:** Tifoide, Hepatite A e B, reforço de Tétano
 - **Malária:** Ambos os países são zonas de malária. Consulte seu médico sobre profilaxia (Malarone ou Doxiciclina são opções comuns). Comece antes de viajar.
 - **Altitude:** Se visitar a Cratera de Ngorongoro (2.200 m), beba bastante água
@@ -249,4 +248,4 @@ A maioria dos safáris de migração consiste em se deslocar de veículo durante
 
 ---
 
-*Fontes: [Parque Nacional do Serengeti](https://www.serengeti.com), [Reserva Nacional do Masai Mara](https://www.maasaimara.com), [Autoridade de Parques Nacionais da Tanzânia (TANAPA)](https://www.tanzaniaparks.go.tz), [Serviço de Vida Selvagem do Quênia](https://www.kws.go.ke), [Visão Geral da Grande Migração — Turismo da Tanzânia](https://www.tanzaniatourism.go.tz), [CDC Saúde do Viajante — Tanzânia](https://wwwnc.cdc.gov/travel/destinations/traveler/none/tanzania), [CDC Saúde do Viajante — Quênia](https://wwwnc.cdc.gov/travel/destinations/traveler/none/kenya)*
+*Fontes: [Parque Nacional do Serengeti](https://www.serengeti.com), [Reserva Nacional do Masai Mara](https://www.maasaimara.com), [Autoridade de Parques Nacionais da Tanzânia (TANAPA)](https://www.tanzaniaparks.go.tz), [Serviço de Vida Selvagem do Quênia](https://www.kws.go.ke), [Taxas do Masai Mara 2026 — The Kenya Times](https://thekenyatimes.com/lifestyle/travel-tourism/masai-mara-entrance-fees-and-park-charges-2026-updated-for-tourists/), [Aumento das taxas do condado de Narok — Kenyans.co.ke](https://www.kenyans.co.ke/news/103075-foreign-tourists-begin-paying-ksh26500-access-maasai-mara), [Visão Geral da Grande Migração — Turismo da Tanzânia](https://www.tanzaniatourism.go.tz), [CDC Saúde do Viajante — Tanzânia](https://wwwnc.cdc.gov/travel/destinations/traveler/none/tanzania), [CDC Saúde do Viajante — Quênia](https://wwwnc.cdc.gov/travel/destinations/traveler/none/kenya), [Imigração da Tanzânia — taxas de visto](https://www.immigration.go.tz/index.php/en/information/events/184), [TravelHealthPro — Quênia](https://travelhealthpro.org.uk/countries/kenya), [TravelHealthPro — Tanzânia](https://travelhealthpro.org.uk/countries/tanzania)*

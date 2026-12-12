@@ -1,13 +1,13 @@
 ---
-title: 'Temporada de Monções 2026: Para Onde Ir e o Que Evitar na Ásia'
+title: 'Temporada de Monções 2027: Para Onde Ir e o Que Evitar na Ásia'
 slug: monsoon-season-where-to-go-and-avoid
 description: >-
-  Guia prático da temporada de monções pela Ásia. Quais meses afetam quais
+  Guia prático da temporada de monções pela Ásia em 2027. Quais meses afetam quais
   países, onde evitar, para onde ir em busca de ofertas da temporada verde e
   como economizar 30-50% na sua viagem.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-02-20'
+updatedAt: '2026-12-07'
 category: "Seasonal Travel"
 tags: ["sazonal", "ásia", "viagem econômica"]
 image: /images/blog/monsoon-season-where-to-go-and-avoid.jpg
@@ -17,25 +17,22 @@ imageAlt: >-
 readingTime: 7
 seo:
   # Tradução pt-BR (Brasil) — pt-BR translation
-  title: >-
-    Temporada de Monções na Ásia 2026: Guia Mês a Mês — Para Onde Ir e o Que
-    Evitar | MonkeyTravel
+  title: 'Monções na Ásia 2027: Onde Ir e o Que Evitar | MonkeyTravel'
   description: >-
-    Não cancele sua viagem à Ásia. Calendário completo das monções de 2026 para
-    o Sudeste Asiático, Índia e Leste Asiático — quais meses visitar, quais
-    evitar e para onde ir em vez disso.
+    Não cancele sua viagem à Ásia. As monções de 2027 no Sudeste Asiático,
+    Índia e Leste Asiático: quais meses visitar, quais evitar e para onde ir.
   keywords:
-    - temporada de monções ásia 2026
+    - temporada de monções ásia 2027
     - viagem na temporada de monções
     - onde evitar monção
     - temporada verde ásia
     - melhor época para visitar o sudeste asiático
     - estação chuvosa ásia
-    - temporada de monções tailândia 2026
+    - temporada de monções tailândia 2027
 schema: Article
 ---
 
-# Temporada de Monções 2026: Para Onde Ir e o Que Evitar na Ásia
+# Temporada de Monções 2027: Para Onde Ir e o Que Evitar na Ásia
 
 A temporada de monções afasta a maioria dos viajantes da Ásia. E é exatamente por isso que você deveria considerar ir.
 
@@ -43,7 +40,17 @@ Aqui está o que ninguém te conta: "monção" não significa chuva sem parar. G
 
 Este guia detalha a temporada de monções pela Ásia mês a mês, para que você saiba exatamente onde evitar, onde aproveitar e como viajar de forma mais inteligente durante a estação chuvosa.
 
-Para saber o que vale a pena planejar nos outros meses, veja o [calendário de viagens mês a mês](/blog/2026-travel-calendar).
+Para saber o que vale a pena planejar nos outros meses, veja o [calendário de viagens mês a mês](/blog/2027-travel-calendar).
+
+## Como está a temporada de 2027
+
+Atualizado em dezembro de 2026, porque um guia de monções que ignora o ano corrente é só uma média climática.
+
+**O El Niño continua no pano de fundo.** O Climate Prediction Center da NOAA (previsão de novembro de 2026) espera um El Niño de forte a muito forte até janeiro-março de 2027, começando a enfraquecer no início de 2027. Anos de El Niño costumam reduzir as chuvas em partes do Sul e do Sudeste Asiático e deixar mais irregular a chuva que cai.
+
+**Ainda não há previsão para a monção de junho a setembro de 2027.** Até 7 de dezembro de 2026, nenhuma previsão sazonal oficial foi publicada. O Departamento Meteorológico da Índia costuma divulgar sua primeira previsão de longo prazo para a monção do sudoeste em abril.
+
+**O que fazer com isso:** use o calendário abaixo como base e confira o serviço meteorológico nacional do seu destino (com links no fim deste guia) na semana antes de viajar, em vez de confiar nas médias sazonais.
 
 ## O Que É a Temporada de Monções, Exatamente?
 
@@ -93,7 +100,7 @@ A monção do Vietnã Central atinge o pico em outubro-novembro, e não é suave
 
 ### 4. Filipinas Durante a Temporada de Tufões (agosto-outubro)
 
-As Filipinas têm uma média de 20 tufões por ano, sendo que os mais fortes atingem entre agosto e outubro. Luzon (incluindo Manila) leva a pior parte. O Supertufão Haiyan em 2013 mostrou o quão destrutivas essas tempestades podem ser.
+As Filipinas recebem em média cerca de 20 ciclones tropicais por ano, sendo que os mais fortes atingem entre agosto e outubro. Luzon (incluindo Manila) leva a pior parte. O Supertufão Haiyan em 2013 mostrou o quão destrutivas essas tempestades podem ser.
 
 **O risco:** Tufões com ventos de mais de 200 km/h, enchentes enormes, deslizamentos de terra, cancelamentos de voos. O seguro-viagem é essencial se você for.
 
@@ -148,6 +155,8 @@ Angkor Wat durante a monção é uma revelação. O fosso fica cheio (muitas vez
 **Economia no orçamento:** Os hotéis em Siem Reap caem de 40 a 50%. Os motoristas de tuk-tuk estão mais disponíveis e abertos a negociar. Um passe de 3 dias para Angkor custa o mesmo ($62), mas você vai aproveitá-lo muito mais com menos gente.
 
 ### 6. Mianmar (junho-setembro)
+
+**Confira antes os alertas de viagem.** Em dezembro de 2026, o Ministério das Relações Exteriores britânico (FCDO) desaconselha qualquer viagem a grande parte de Mianmar e viagens não essenciais a outras áreas, incluindo a região de Mandalay (onde fica Bagan) e o sul do estado de Shan (Lago Inle). Leia os alertas atuais do seu próprio governo antes de planejar essa parada.
 
 Mianmar na temporada de monções é profundamente atmosférico. Os templos de Bagan na chuva, o Lago Inle no seu nível mais cheio e o dourado Pagode Shwedagon de Yangon reluzindo molhado — é o sonho de qualquer fotógrafo. O número de turistas cai drasticamente, e os habitantes locais ficam mais relaxados e acolhedores sem a correria da alta temporada.
 
@@ -253,4 +262,4 @@ Reserve suas primeiras noites e quaisquer voos internacionais. Além disso, mant
 
 ---
 
-*Fontes: [Departamento Meteorológico da Índia](https://mausam.imd.gov.in), [Departamento Meteorológico da Tailândia](https://www.tmd.go.th), [Centro Nacional de Previsão Hidrometeorológica do Vietnã](https://www.nchmf.gov.vn), [Organização Meteorológica Mundial](https://wmo.int), [PAGASA Filipinas](https://www.pagasa.dost.gov.ph), [Departamento de Meteorologia do Sri Lanka](https://www.meteo.gov.lk)*
+*Fontes: [Departamento Meteorológico da Índia](https://mausam.imd.gov.in), [Departamento Meteorológico da Tailândia](https://www.tmd.go.th), [Centro Nacional de Previsão Hidrometeorológica do Vietnã](https://www.nchmf.gov.vn), [Organização Meteorológica Mundial](https://wmo.int), [PAGASA Filipinas](https://www.pagasa.dost.gov.ph), [Departamento de Meteorologia do Sri Lanka](https://www.meteo.gov.lk), [NOAA Climate Prediction Center](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml), [UK FCDO — Myanmar](https://www.gov.uk/foreign-travel-advice/myanmar)*

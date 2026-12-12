@@ -1,10 +1,10 @@
 ---
-title: "Guia de Planejamento de Lua de Mel 2026: Opções de US$ 2.000 a Mais de US$ 15.000"
+title: "Guia de Planejamento de Lua de Mel 2027: Opções de US$ 2.000 a Mais de US$ 15.000"
 slug: "honeymoon-planning-guide"
-description: "Destinos de lua de mel e conselhos de planejamento para 2026, organizados por faixa de orçamento — de viagens pouco conhecidas de US$ 2 mil a escapadas únicas na vida de mais de US$ 15 mil. Preços reais, escolhas estação por estação e os erros de planejamento que arruínam o Dia 1."
+description: "Destinos de lua de mel e conselhos de planejamento para 2027, organizados por faixa de orçamento: de viagens pouco conhecidas de US$ 2 mil a escapadas únicas na vida de mais de US$ 15 mil. Faixas de preço, escolhas estação por estação e os erros de planejamento que arruínam o Dia 1."
 author: "Francesca A."
 publishedAt: "2026-05-06"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Trip Planning"
 tags: ["viagens românticas", "planejamento de viagem"]
 image: "/images/blog/best-honeymoon-destinations-2026.jpg"
@@ -12,13 +12,13 @@ imageAlt: "Casal observando o pôr do sol de um terraço privativo com vista par
 readingTime: 18
 seo:
   # GSC — tradução pt-BR desta página (slug compartilhado entre idiomas)
-  title: "Guia de Lua de Mel 2026: De US$ 2 mil a Mais de US$ 15 mil | MonkeyTravel"
-  description: "O guia completo de lua de mel 2026. Destinos ordenados por faixa de orçamento (US$ 2 mil a mais de US$ 15 mil), as estações que arruínam (ou engrandecem) cada lugar, erros de planejamento a evitar e como projetar o Dia 1 para o jet lag não destruir a viagem."
-  keywords: ["lua de mel 2026", "melhores destinos de lua de mel 2026", "lua de mel com orçamento limitado", "guia de planejamento de lua de mel", "onde passar a lua de mel 2026", "lua de mel de luxo 2026"]
+  title: "Lua de Mel 2027: de US$ 2 mil a US$ 15 mil+ | MonkeyTravel"
+  description: "Lua de mel 2027: destinos por faixa de orçamento (US$ 2 mil a 15 mil+), a época que faz ou arruína cada lugar, erros a evitar e um Dia 1 sem jet lag."
+  keywords: ["lua de mel 2027", "melhores destinos de lua de mel 2027", "lua de mel com orçamento limitado", "guia de planejamento de lua de mel", "onde passar a lua de mel 2027", "lua de mel de luxo 2027"]
 schema: "Article"
 ---
 
-# Guia de Planejamento de Lua de Mel 2026: Opções de US$ 2.000 a Mais de US$ 15.000
+# Guia de Planejamento de Lua de Mel 2027: Opções de US$ 2.000 a Mais de US$ 15.000
 
 Já ajudei a planejar três luas de mel. Duas eram de amigas. Uma foi a minha. O padrão é sempre o mesmo — os casais sentam para "escolher um destino" e, três semanas depois, ainda estão escolhendo.
 
@@ -40,7 +40,7 @@ Abaixo: quatro faixas de orçamento de US$ 2.000 a mais de US$ 15.000, os destin
 
 ## As Quatro Faixas de Orçamento da Lua de Mel
 
-Antes dos destinos, o esquema. A maioria dos conselhos online achata os preços de lua de mel em uma única "média" (US$ 5.000 a US$ 10.000 segundo a The Knot). Esse número é inútil porque faz a média de uma lua de mel em Bacalar com uma em Bora Bora e não diz nada sobre nenhuma das duas.
+Antes dos destinos, o esquema. A maioria dos conselhos online achata os preços de lua de mel em uma única "média" (cerca de US$ 5.300 para casais que se casaram em 2024, segundo a The Knot). Esse número é inútil porque faz a média de uma lua de mel em Bacalar com uma em Bora Bora e não diz nada sobre nenhuma das duas.
 
 Faixas de orçamento reais, com o que cada uma de fato entrega:
 
@@ -58,7 +58,7 @@ Faixas de orçamento reais, com o que cada uma de fato entrega:
 - **Premium (US$ 8.000–15.000):** [Santorini](/destinations/santorini), Costa Amalfitana, Japão, Santa Lúcia, Lago de Como, Islândia
 - **Aspiracional (mais de US$ 15.000):** Maldivas overwater, ilhas privativas das Seychelles, Bora Bora, combo safári africano + Zanzibar, Glacier Express da Suíça + chalé privativo
 
-Uma observação sobre esses números: eles pressupõem duas pessoas, dez noites no total, e incluem voos de ida e volta em classe econômica a partir de um grande hub dos EUA ou da Europa. Casais que voam de aeroportos secundários acrescentam US$ 300–800 por pessoa. Casais que voam em classe executiva acrescentam muito mais. A faixa não muda; o custo do voo, sim.
+Uma observação sobre esses números: eles pressupõem duas pessoas, dez noites no total, e incluem voos de ida e volta em classe econômica a partir de um grande hub dos EUA ou da Europa. Casais que voam de aeroportos secundários acrescentam US$ 300–800 por pessoa. Casais que voam em classe executiva acrescentam muito mais. A faixa não muda; o custo do voo, sim. Os preços de hotéis, passeios e transporte em todo o guia são estimativas com valores de 2026, então confira as tarifas atuais antes de reservar.
 
 ---
 
@@ -88,7 +88,7 @@ Estes são os destinos que rendem acima do preço. Não são "luas de mel barata
 
 ### Creta, Grécia
 
-**Por que é romântico:** Grécia sem o imposto Santorini. O porto veneziano de Chania na hora dourada com suas tavernas à beira-mar, a trilha do Desfiladeiro de Samaria (o mais longo da Europa, US$ 5 de entrada), a areia rosada de Elafonisi. O que Santorini não tem e Creta tem: escala. Aqui você pode desaparecer.
+**Por que é romântico:** Grécia sem o imposto Santorini. O porto veneziano de Chania na hora dourada com suas tavernas à beira-mar, a trilha do Desfiladeiro de Samaria (o mais longo da Europa; os ingressos são vendidos online, e o parque fica fechado de 1º de novembro de 2026 a 9 de abril de 2027), a areia rosada de Elafonisi. O que Santorini não tem e Creta tem: escala. Aqui você pode desaparecer.
 
 **Melhor estação:** maio–junho e setembro–outubro. O Egeu permanece quente até outubro, os preços estão 30–40% abaixo do pico de julho–agosto, e a luz é melhor. **Pior:** agosto. Quente, lotada, preços dobrados.
 
@@ -192,7 +192,7 @@ Esta é a faixa que a maioria dos casais deveria reservar. É a faixa de preço 
 
 **Por que é romântico:** há um motivo para ela aparecer em toda lista de lua de mel — ela merece. Vilarejos de penhasco pintados em ocre e terracota descendo até a água turquesa, pomares de limão e a massa de frutos do mar que arruína qualquer outra massa que você comer depois. Os passeios de barco privativo pela costa são a experiência icônica da lua de mel amalfitana e valem cada euro. Veja o [Roteiro de 5 Dias na Itália](/blog/5-day-italy-itinerary) para o contexto mais amplo da Itália.
 
-**Melhor estação:** maio–junho e setembro. **Pior:** julho–agosto — a estrada litorânea SS163 fica para-choque com para-choque, Positano tem em média 4.000 turistas diários por quilômetro quadrado, os restaurantes param de aceitar quem chega sem reserva.
+**Melhor estação:** maio–junho e setembro. **Pior:** julho–agosto — a estrada litorânea SS163 fica para-choque com para-choque, os restaurantes param de aceitar quem chega sem reserva.
 
 **Custo realista de 7 noites (2 pessoas, voos da Costa Leste dos EUA):** US$ 9.000–13.500. Hotel no penhasco em Positano ou Praiano US$ 350–600/noite, barco privativo US$ 400 dividido entre dois, trilha do Caminho dos Deuses gratuita.
 
@@ -204,9 +204,9 @@ Esta é a faixa que a maioria dos casais deveria reservar. É a faixa de preço 
 
 **Melhor estação:** flor de cerejeira — final de março a início de abril (as datas exatas variam, planeje uma janela de sete dias). Folhagem de outono — meados de outubro a meados de novembro. **Pior:** de meados de julho a agosto (úmido, 35 °C, estação das chuvas no início).
 
-**Custo realista de 10 noites (2 pessoas, voos dos EUA ou da Europa):** US$ 9.500–14.000. Hotel boutique em Tóquio US$ 250–400/noite, machiya em Quioto US$ 300–500/noite, ryokan com jantar e café da manhã US$ 400–700/casal, JR Pass US$ 570/pessoa.
+**Custo realista de 10 noites (2 pessoas, voos dos EUA ou da Europa):** US$ 9.500–14.000. Hotel boutique em Tóquio US$ 250–400/noite, machiya em Quioto US$ 300–500/noite, ryokan com jantar e café da manhã US$ 400–700/casal, JR Pass de 7 dias ¥ 50.000/pessoa (¥ 80.000 o de 14 dias).
 
-**Minha opinião:** reserve primeiro o ryokan, depois construa a viagem em torno dele. Os ryokans de flor de cerejeira e de outono esgotam três a quatro meses antes. O iene continua historicamente fraco frente ao dólar, que é o motivo pouco discutido pelo qual o Japão é o melhor custo-benefício de lua de mel premium em 2026. Use nosso [planejador de viagens com AI gratis](/trips/new?vibes=romantic) para esboçar uma rota de lua de mel pelo Japão.
+**Minha opinião:** reserve primeiro o ryokan, depois construa a viagem em torno dele. Os ryokans de flor de cerejeira e de outono esgotam três a quatro meses antes. Use nosso [planejador de viagens com AI gratis](/trips/new?vibes=romantic) para esboçar uma rota de lua de mel pelo Japão.
 
 ### Santa Lúcia
 
@@ -224,7 +224,7 @@ Esta é a faixa que a maioria dos casais deveria reservar. É a faixa de preço 
 
 **Melhor estação:** maio a setembro. Maio e o final de setembro são o ponto ideal para a fotografia. **Pior:** Bellagio em julho–agosto — o vilarejo se estreita até virar um beco e fica fisicamente difícil de percorrer a pé.
 
-**Custo realista de 7 noites (2 pessoas, voos dos EUA ou da Europa):** US$ 8.000–12.500. Hotel à beira do lago em Varenna ou Bellagio US$ 300–600/noite, meio dia de barco de madeira privativo US$ 80, tour pela Villa del Balbianello US$ 20.
+**Custo realista de 7 noites (2 pessoas, voos dos EUA ou da Europa):** US$ 8.000–12.500. Hotel à beira do lago em Varenna ou Bellagio US$ 300–600/noite, meio dia de barco de madeira privativo US$ 80.
 
 **Minha opinião:** hospede-se em Varenna, não em Bellagio. A mesma vista do outro lado do lago, um quarto da densidade turística, você consegue uma mesa num restaurante à beira do lago sem reservar três semanas antes. Bellagio é o nome do Instagram; Varenna é a experiência real.
 
@@ -234,7 +234,7 @@ Esta é a faixa que a maioria dos casais deveria reservar. É a faixa de preço 
 
 **Melhor estação:** setembro–março para a aurora boreal. Junho–julho para o sol da meia-noite. Ambas são dramáticas; escolha qual versão você quer. **Pior:** final de outubro–novembro — a escuridão está começando, mas as cavernas de gelo ainda não abriram, e o clima é genuinamente difícil.
 
-**Custo realista de 7 noites (2 pessoas, voos da Costa Leste dos EUA ou da Europa):** US$ 8.500–12.500. Hotel de design em Reykjavik US$ 250–400/noite, tour de caverna de gelo de geleira US$ 200/pessoa, Lagoa Azul Premium US$ 90/pessoa, aluguel de 4x4 US$ 150/dia.
+**Custo realista de 7 noites (2 pessoas, voos da Costa Leste dos EUA ou da Europa):** US$ 8.500–12.500. Hotel de design em Reykjavik US$ 250–400/noite, tour de caverna de gelo de geleira US$ 200/pessoa, Lagoa Azul Premium a partir de ISK 15.990/pessoa, aluguel de 4x4 US$ 150/dia.
 
 **Minha opinião:** reduza a zero as expectativas de aurora boreal. Ela não é garantida. Casais que vão esperando a aurora como cenário garantido acabam decepcionados; casais que vão pela paisagem da Islândia e pelas fontes termais e tratam as luzes como um possível bônus acabam maravilhados.
 
@@ -290,7 +290,7 @@ Faixa de uma-vez-na-vida. Não para todo mundo, não para todo casal, mas para o
 
 **Melhor estação:** junho–setembro para caminhadas (refúgios de montanha abertos, teleféricos funcionando, flores silvestres nos prados). Dezembro–março para a versão de neve (diferente, mas igualmente dramática). **Pior:** outubro–novembro e abril–maio — janelas de transição quando muita coisa está fechada.
 
-**Custo realista de 7 noites (2 pessoas, voos dos EUA ou da Europa):** US$ 13.000–20.000. Chalé privativo em Zermatt US$ 500–1.200/noite, Glacier Express na primeira classe US$ 200/pessoa, Jungfraujoch ida e volta US$ 150/pessoa.
+**Custo realista de 7 noites (2 pessoas, voos dos EUA ou da Europa):** US$ 13.000–20.000. Chalé privativo em Zermatt US$ 500–1.200/noite, Glacier Express St. Moritz–Zermatt CHF 284/pessoa na primeira classe mais CHF 54 de reserva de assento, Jungfraujoch ida e volta a partir de CHF 129,60/pessoa saindo do Grindelwald Terminal.
 
 **Minha opinião:** a Suíça é o país mais caro da Europa por quase qualquer medida — um café da manhã de hotel pode custar US$ 30, um teleférico US$ 60. Na faixa de conforto é estressante; nesta faixa o custo simplesmente desaparece dentro do orçamento e o que resta é a experiência. Combine o Glacier Express com um chalé em vez de um hotel — os chalés parecem substancialmente mais com uma lua de mel.
 
@@ -336,7 +336,7 @@ O conselho convencional é "planejem juntos para que os dois queiram". Isso é m
 
 ### Erro 6: fazer a lua de mel de contrastes na ordem errada
 
-Cerca de 40% das reservas de lua de mel de 2026 são agora "luas de mel de contrastes" de dois destinos — tipicamente um destino estimulante mais um destino de praia. A estrutura é boa. A ordem, metade das vezes, está errada.
+As "luas de mel de contrastes" de dois destinos, normalmente um destino estimulante mais um de praia, viraram um formato popular. A estrutura é boa. A ordem, metade das vezes, está errada.
 
 **A solução:** coloque o destino mais estimulante primeiro. Sempre. Japão-depois-Maldivas, não Maldivas-depois-Japão. Islândia-depois-Tulum, não Tulum-depois-Islândia. Deixar a praia para depois significa que você passa seus dias de praia de fato relaxando de coisas reais, em vez de temer o fim das férias. Deixar a cidade cultural para depois significa que você chega a Tóquio exausto e pula os mercados.
 
@@ -377,7 +377,7 @@ O erro é tratar o Dia 2 como o Dia 5 — sobrecarregá-lo porque você "já est
 
 ## Perguntas Frequentes
 
-### Quanto devemos orçar para uma lua de mel em 2026?
+### Quanto devemos orçar para uma lua de mel em 2027?
 
 A maioria dos casais deveria planejar US$ 4.500–8.000 no total — a faixa de Conforto acima. Isso cobre uma lua de mel de 10 noites a destinos como Bali, [Lisboa](/destinations/lisbon) + Algarve, Tulum, Montenegro ou Zanzibar com hotéis cheios de personalidade, jantares de luxo ocasionais e 4–5 passeios pagos. Casais com orçamentos mais apertados (US$ 2.000–4.500) ganham mais lua de mel do que esperam em Bacalar, Creta, Sri Lanka ou Eslovênia. Casais nas faixas Premium (US$ 8.000–15.000) e Aspiracional (mais de US$ 15.000) estão comprando destinos icônicos — suítes com vista para a caldeira em Santorini, overwater nas Maldivas, combos de safári + Zanzibar. A maior variável isolada em todas as faixas é o custo do voo a partir do seu aeroporto de origem.
 
@@ -385,9 +385,9 @@ A maioria dos casais deveria planejar US$ 4.500–8.000 no total — a faixa de 
 
 [Lisboa](/destinations/lisbon) + o Algarve, Bali ou Creta. Os três são amigáveis para uma primeira viagem internacional: inglês amplamente falado, infraestrutura turística bem desenvolvida, baixo risco de golpes, transporte público fácil mais motoristas particulares disponíveis, e curvas de aprendizado curtas o suficiente para você não passar o Dia 1 perdido. Bali exige um voo mais longo a partir dos EUA, mas oferece a experiência mais forte de "isto é genuinamente diferente de casa". Creta e Lisboa são mais fáceis a partir da Europa e oferecem cultura sem intimidação. Evite destinos de primeira viagem com logística interna complexa (Japão com o JR Pass, Índia, África multinacional) a menos que um dos parceiros tenha experiência internacional.
 
-### Quando devemos reservar para conseguir os melhores preços de 2026?
+### Quando devemos reservar para conseguir os melhores preços de 2027?
 
-Voos: 3–4 meses antes para internacional, 6 semanas para doméstico. Voos de terça e quarta são em média 15–20% mais baratos que os de sexta ou domingo. Use o calendário de preços do Google Flights para encontrar a janela de 3 dias mais barata em torno da sua data de casamento. Hotéis: 4–6 meses antes para propriedades de alta temporada (Maldivas em fevereiro, Santorini em junho, Japão na temporada de flor de cerejeira — esses esgotam por completo). 2–3 meses para a temporada intermediária na maioria dos outros destinos. Ryokans no Japão durante a flor de cerejeira ou a folhagem de outono: 3–4 meses no mínimo. Os Açores e a Eslovênia estão crescendo rápido e agora exigem reserva mais antecipada do que antes. Veja [quando reservar os voos mais baratos para 2026](/blog/cheapest-flights-2026-when-and-where-to-book) para a estratégia de timing mais ampla.
+Voos: cerca de 3 meses antes para internacional e 6 semanas para doméstico, em linha com os dados do Google Flights (publicados em outubro de 2026), que mostram as tarifas médias mais baixas cerca de 89 e 39 dias antes da partida. Nos mesmos dados, sair na segunda e voltar na terça ou quarta-feira economizou cerca de 14% em relação aos voos de fim de semana. Use o calendário de preços do Google Flights para encontrar a janela de 3 dias mais barata em torno da sua data de casamento. Hotéis: 4–6 meses antes para propriedades de alta temporada (Maldivas em fevereiro, Santorini em junho, Japão na temporada de flor de cerejeira — esses esgotam por completo). 2–3 meses para a temporada intermediária na maioria dos outros destinos. Ryokans no Japão durante a flor de cerejeira ou a folhagem de outono: 3–4 meses no mínimo. Os Açores e a Eslovênia estão crescendo rápido e agora exigem reserva mais antecipada do que antes. Veja [quando reservar os voos mais baratos para 2027](/blog/cheapest-flights-2026-when-and-where-to-book) para a estratégia de timing mais ampla.
 
 ### Devemos pagar pelo seguro viagem?
 
@@ -395,15 +395,15 @@ Sim, sempre. A evacuação médica internacional pode custar US$ 40.000–200.00
 
 ### Lista de presentes de lua de mel ou presentes em dinheiro?
 
-Se a sua lista de convidados for doar generosamente, uma lista de presentes de lua de mel (Honeyfund, Zola, Wanderable) permite que os convidados presenteiem experiências específicas — "presenteie-nos com o nosso dia de snorkel em Zanzibar", "financie o nosso jantar com vista para a caldeira em Santorini". As listas têm em média contribuições 30–40% maiores que os presentes genéricos em dinheiro, porque os convidados preferem a especificidade. O lado ruim: a maioria das listas cobra 2–4% de taxas. O híbrido que funciona melhor: lista para as experiências (psicologicamente atraente para os convidados), opção de dinheiro separada (Pix, transferência bancária) para casais que preferem dar sem taxas. Não peça presentes em dinheiro no convite de casamento — liste a lista de presentes apenas no site do casamento.
+Se a sua lista de convidados for doar generosamente, uma lista de presentes de lua de mel (Honeyfund, Zola, Wanderable) permite que os convidados presenteiem experiências específicas — "presenteie-nos com o nosso dia de snorkel em Zanzibar", "financie o nosso jantar com vista para a caldeira em Santorini". Os convidados costumam gostar dessa especificidade. O lado ruim: algumas listas cobram taxas sobre os valores em dinheiro, então confira a página de tarifas de cada plataforma antes de escolher. O híbrido que funciona melhor: lista para as experiências (psicologicamente atraente para os convidados), opção de dinheiro separada (Pix, transferência bancária) para casais que preferem dar sem taxas. Não peça presentes em dinheiro no convite de casamento — liste a lista de presentes apenas no site do casamento.
 
 ### A lua de mel de contrastes vale a complexidade logística extra?
 
-Para a maioria dos casais, sim. Cerca de 40% das reservas de lua de mel de 2026 são agora estruturas de dois destinos, e os dados são claros — os casais relatam maior satisfação com luas de mel de contrastes do que com as de destino único, especialmente para viagens de mais de 8 noites. O motivo é simples: você quer tanto experiência compartilhada significativa quanto relaxamento genuíno, e a maioria dos destinos únicos tem dificuldade de entregar os dois no seu melhor. Combinações de destaque: Japão + Maldivas, Bali + Seychelles, Amalfi + Santorini, Islândia + Tulum, Lisboa + Algarve. Sequencie sempre o destino mais estimulante primeiro.
+Para a maioria dos casais, sim, especialmente em viagens de mais de 8 noites. O motivo é simples: você quer tanto experiência compartilhada significativa quanto relaxamento genuíno, e a maioria dos destinos únicos tem dificuldade de entregar os dois no seu melhor. Combinações de destaque: Japão + Maldivas, Bali + Seychelles, Amalfi + Santorini, Islândia + Tulum, Lisboa + Algarve. Sequencie sempre o destino mais estimulante primeiro.
 
 ### Como planejamos uma lua de mel quando nossas agendas estão completamente lotadas?
 
-Use planejamento com AI. Sério. Ferramentas como o nosso [planejador de viagens com AI](/blog/how-to-plan-a-trip-with-ai) comprimem o que antes eram 15–20 horas de pesquisa (voos, hotéis, roteiros diários, reservas de restaurantes, transporte) em 60–90 minutos de conversa. O melhor caso de uso de 2026 para planejadores com AI é exatamente o casal com a agenda cheia: você descreve orçamento, datas, clima e restrições; a AI devolve um plano sequenciado com custos realistas que você então refina. A lua de mel é uma das viagens com maior alavancagem para planejar com AI porque as variáveis (dois viajantes, datas fixas, otimização para romance e ritmo) são exatamente aquilo em que a AI é boa.
+Use planejamento com AI. Sério. Ferramentas como o nosso [planejador de viagens com AI](/blog/how-to-plan-a-trip-with-ai) comprimem o que antes eram 15–20 horas de pesquisa (voos, hotéis, roteiros diários, reservas de restaurantes, transporte) em 60–90 minutos de conversa. O melhor caso de uso para planejadores com AI é exatamente o casal com a agenda cheia: você descreve orçamento, datas, clima e restrições; a AI devolve um plano sequenciado com custos realistas que você então refina. A lua de mel é uma das viagens com maior alavancagem para planejar com AI porque as variáveis (dois viajantes, datas fixas, otimização para romance e ritmo) são exatamente aquilo em que a AI é boa.
 
 ### Qual é a etapa de planejamento de lua de mel mais pulada?
 
@@ -411,11 +411,18 @@ Projetar o Dia 1 para ser vazio. Quase ninguém faz isso. Quase todo mundo se ar
 
 ---
 
-*Planeje sua lua de mel 2026 com o nosso [planejador de viagens com AI gratis](/trips/new?vibes=romantic) — insira seu destino, datas e faixa de orçamento, e receba um plano sequenciado dia a dia com custos realistas e recomendações de temporada intermediária.*
+*Planeje sua lua de mel 2027 com o nosso [planejador de viagens com AI gratis](/trips/new?vibes=romantic) — insira seu destino, datas e faixa de orçamento, e receba um plano sequenciado dia a dia com custos realistas e recomendações de temporada intermediária.*
 
 *Fontes:*
 
 - [The Knot — Real Weddings Study 2025](https://www.theknot.com/content/honeymoon-statistics)
+- [The Knot — Custo médio de uma lua de mel (casais que se casaram em 2024)](https://www.theknot.com/content/average-cost-of-honeymoon)
+- [Google — Tendências de viagem nas festas 2026 (dados do Google Flights, 5 de outubro de 2026)](https://blog.google/products-and-platforms/products/search/holiday-travel-trends-2026/)
+- [Japan Rail Pass — Preços](https://japanrailpass.net/en/purchase/price/)
+- [Glacier Express — Preços](https://glacierexpress.ch/en/price)
+- [Jungfrau Railways — Jungfraujoch](https://www.jungfrau.ch/en-gb/jungfraujoch-top-of-europe/)
+- [Blue Lagoon — Preços da visita de um dia](https://www.bluelagoon.com/day-visit/the-blue-lagoon)
+- [NECCA — Ingressos do Parque Nacional de Samaria](https://samaria-tickets.necca.gov.gr/)
 - [Condé Nast Traveler — Honeymoon Trends 2026](https://www.cntraveler.com/)
 - [Budget Your Trip — Average Daily Costs by Destination](https://www.budgetyourtrip.com/)
 - [Numbeo — Cost of Living Database](https://www.numbeo.com/cost-of-living/)

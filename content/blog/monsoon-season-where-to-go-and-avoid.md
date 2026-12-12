@@ -1,13 +1,13 @@
 ---
-title: 'Monsoon Season 2026: Where to Go and Where to Avoid in Asia'
+title: 'Monsoon Season 2027: Where to Go and Where to Avoid in Asia'
 slug: monsoon-season-where-to-go-and-avoid
 description: >-
-  A practical guide to monsoon season across Asia. Which months hit which
+  A practical guide to monsoon season across Asia in 2027. Which months hit which
   countries, where to avoid, where to go for green season deals, and how to save
   30-50% on your trip.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-24'
+updatedAt: '2026-12-07'
 category: Seasonal Travel
 tags: ["seasonal", "asia", "budget travel"]
 image: /images/blog/monsoon-season-where-to-go-and-avoid.jpg
@@ -16,25 +16,23 @@ imageAlt: >-
   Southeast Asia
 readingTime: 13
 seo:
-  title: >-
-    Monsoon Season Asia 2026: Month-by-Month Guide — Where to Go & Avoid |
-    MonkeyTravel
+  title: 'Monsoon Season Asia 2027: Where to Go & Avoid | MonkeyTravel'
   description: >-
-    Don't cancel your Asia trip. Complete 2026 monsoon calendar for Southeast
-    Asia, India, and East Asia — which months to visit, which to skip, and where
-    to go instead.
+    Don't cancel your Asia trip. The 2027 monsoon calendar for Southeast Asia,
+    India and East Asia: which months to visit, which to skip, where to go
+    instead.
   keywords:
-    - monsoon season asia 2026
+    - monsoon season asia 2027
     - monsoon season travel
     - where to avoid monsoon
     - green season asia
     - best time to visit southeast asia
     - rain season asia
-    - monsoon season thailand 2026
+    - monsoon season thailand 2027
 schema: Article
 ---
 
-# Monsoon Season 2026: Where to Go and Where to Avoid in Asia
+# Monsoon Season 2027: Where to Go and Where to Avoid in Asia
 
 Monsoon season scares most travelers away from Asia. That's exactly why you should consider going.
 
@@ -42,17 +40,17 @@ Here's what nobody tells you: "monsoon" doesn't mean nonstop rain. It usually me
 
 This guide breaks down monsoon season across Asia month by month, so you know exactly where to avoid, where to embrace, and how to travel smarter during the wet season.
 
-For what is worth planning around in every other month, see the [month-by-month travel calendar](/blog/2026-travel-calendar).
+For what is worth planning around in every other month, see the [month-by-month travel calendar](/blog/2027-travel-calendar).
 
-## Where the 2026 season actually stands
+## Where the 2027 season stands
 
-Updated August 2026, because a monsoon guide that ignores this year's conditions is just a climate average.
+Updated December 2026, because a monsoon guide that ignores the current year is just a climate average.
 
-**El Niño is the headline this year.** Forecasters put the likelihood at around 80% for June to August 2026, rising to near or above 90% through at least November, with most models pointing to a moderate and possibly strong event. El Niño years typically suppress rainfall across parts of South and Southeast Asia while making the rain that does fall more erratic. Practically: fewer reliable afternoon-downpour patterns, more chance of both dry spells and sudden intense bursts.
+**El Niño is still the backdrop.** NOAA's Climate Prediction Center (November 2026 outlook) expects a strong-to-very-strong El Niño to last through January to March 2027, then start weakening in early 2027. El Niño years typically suppress rainfall across parts of South and Southeast Asia while making the rain that does fall more erratic.
 
-**Onset was near-average across most of ASEAN**, with the notable exception of Vietnam and Laos, where the southwest monsoon arrived later than usual. Overall strength is forecast at near or above average for most of Southeast Asia.
+**There is no forecast yet for the June to September 2027 monsoon.** As of 7 December 2026, no official seasonal outlook for it has been published. The India Meteorological Department normally issues its first long-range forecast for the southwest monsoon in April.
 
-**Thailand is at peak monsoon right now.** Flooding hit Nakhon Phanom in early August, and warnings have covered northern provinces including Chiang Mai, Chiang Rai, Mae Hong Son, Nan and Tak. If you are travelling northern Thailand between now and October, check provincial warnings the week before you go rather than relying on seasonal averages.
+**What to do with that:** use the calendar below as the baseline, then check the national weather service for your destination (linked at the end of this guide) the week before you go, rather than relying on seasonal averages.
 
 The rest of this guide is the structural picture — which regions flood, which bloom, and when. Use the section above to adjust it for this particular year.
 
@@ -104,7 +102,7 @@ Central Vietnam's monsoon peaks in October-November, and it's not gentle. Hoi An
 
 ### 4. Philippines During Typhoon Season (August-October)
 
-The Philippines averages 20 typhoons per year, with the strongest hitting between August and October. Luzon (including Manila) gets the worst of it. Super Typhoon Hainan in 2013 showed just how destructive these storms can be.
+The Philippines sees about 20 tropical cyclones a year, with the strongest hitting between August and October. Luzon (including Manila) gets the worst of it. Super Typhoon Haiyan in 2013 showed just how destructive these storms can be.
 
 **The risk:** Typhoons with 200+ km/h winds, massive flooding, landslides, flight cancellations. Travel insurance is essential if you go.
 
@@ -159,6 +157,8 @@ Angkor Wat during monsoon is a revelation. The moat is full (it's often partly d
 **Budget savings:** Hotels in Siem Reap drop 40-50%. Tuk-tuk drivers are more available and negotiable. A 3-day Angkor pass costs the same ($62), but you'll enjoy it far more with fewer people.
 
 ### 6. Myanmar (June-September)
+
+**Check travel advice first.** As of December 2026, the UK Foreign Office advises against all travel to large parts of Myanmar and against all but essential travel to others, including Mandalay Region (where Bagan is) and southern Shan State (Inle Lake). Read your own government's current advice before planning this stop.
 
 Myanmar in monsoon season is deeply atmospheric. Bagan's temples in the rain, Inle Lake at its fullest, and Yangon's golden Shwedagon Pagoda gleaming wet — it's a photographer's dream. Tourist numbers drop dramatically, and locals are more relaxed and welcoming without the high-season rush.
 
@@ -275,4 +275,4 @@ Book your first few nights and any international flights. Beyond that, keep it f
 
 ---
 
-*Sources: [India Meteorological Department](https://mausam.imd.gov.in), [Thai Meteorological Department](https://www.tmd.go.th), [Vietnam National Centre for Hydro-Meteorological Forecasting](https://www.nchmf.gov.vn), [World Meteorological Organization](https://wmo.int), [PAGASA Philippines](https://www.pagasa.dost.gov.ph), [Department of Meteorology Sri Lanka](https://www.meteo.gov.lk)*
+*Sources: [India Meteorological Department](https://mausam.imd.gov.in), [Thai Meteorological Department](https://www.tmd.go.th), [Vietnam National Centre for Hydro-Meteorological Forecasting](https://www.nchmf.gov.vn), [World Meteorological Organization](https://wmo.int), [PAGASA Philippines](https://www.pagasa.dost.gov.ph), [Department of Meteorology Sri Lanka](https://www.meteo.gov.lk), [NOAA Climate Prediction Center — ENSO discussion](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml), [UK FCDO — Myanmar travel advice](https://www.gov.uk/foreign-travel-advice/myanmar)*

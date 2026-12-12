@@ -1,43 +1,42 @@
 ---
-title: 'First Trip to Vietnam: The Complete 10-Day Guide for 2026'
+title: 'First Trip to Vietnam: The Complete 10-Day Guide for 2027'
 slug: first-trip-to-vietnam-2026
 description: >-
-  Everything you need to plan your first trip to Vietnam in 2026 — visa, costs,
+  Everything you need to plan your first trip to Vietnam in 2027 — visa, costs,
   a day-by-day 10-day itinerary from Hanoi to the Mekong Delta, and what nobody
   tells you before you go.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-03-25'
+updatedAt: '2026-12-07'
 category: Destination Guides
 tags: ["first time travel", "asia", "itinerary", "budget travel"]
 image: /images/blog/first-trip-to-vietnam-2026.jpg
 imageAlt: 'Ha Long Bay limestone karsts at sunrise with traditional junk boat, Vietnam'
 readingTime: 12
 seo:
-  title: 'First Trip to Vietnam 2026: Complete 10-Day Itinerary & Guide | MonkeyTravel'
+  title: 'First Trip to Vietnam 2027: 10-Day Itinerary & Guide'
   description: >-
-    Planning your first trip to Vietnam? Here's the honest guide — visa rules,
-    real daily costs ($30-150), a 10-day itinerary, and the mistakes
-    first-timers make. Updated March 2026.
+    Your first trip to Vietnam in 2027: visa rules, real daily costs
+    ($30-150), a 10-day itinerary, and the mistakes first-timers make.
   keywords:
     - first trip to vietnam
     - vietnam itinerary 10 days
-    - vietnam travel guide 2026
+    - vietnam travel guide 2027
     - vietnam for beginners
     - vietnam travel tips
     - vietnam budget travel
 schema: Article
 ---
 
-# First Trip to Vietnam: The Complete 10-Day Guide for 2026
+# First Trip to Vietnam: The Complete 10-Day Guide for 2027
 
-Vietnam is one of the most-searched destinations globally heading into 2026 — and for a reason most travel articles won't say directly: it's one of the few places left where your money goes absurdly far, the food is world-class at street-stall prices, and a 10-day itinerary can actually be done properly without cutting corners.
+Vietnam is a strong first-trip pick for 2027 — and for a reason most travel articles won't say directly: it's one of the few places left where your money goes absurdly far, the food is world-class at street-stall prices, and a 10-day itinerary can actually be done properly without cutting corners.
 
 This guide covers the 1,750km stretch from Hanoi in the north to the Mekong Delta in the south. Day-by-day, price-by-price, no filler.
 
 ## The Vietnam E-Visa: Don't Overthink It
 
-Most nationalities can get a Vietnam e-visa online. It's $25, valid for 90 days single entry (multiple entry also available now), and takes 3 business days to process.
+Most nationalities can get a Vietnam e-visa online. It's $25 for single entry or $50 for multiple entry, valid for up to 90 days, and takes 3 business days to process.
 
 **Go to:** [evisa.xuatnhapcanh.gov.vn](https://evisa.xuatnhapcanh.gov.vn) — that's the official government portal. Ignore the third-party sites charging $50+ for the same document.
 
@@ -49,7 +48,7 @@ Most nationalities can get a Vietnam e-visa online. It's $25, valid for 90 days 
 
 Visa-on-arrival is still technically available but the e-visa is cheaper and faster. Use the e-visa.
 
-## What Vietnam Actually Costs in 2026
+## What Vietnam Actually Costs
 
 Vietnam is Southeast Asia's best value destination. Here's what real spending looks like:
 
@@ -83,7 +82,7 @@ Vietnam is a long country and the weather doesn't behave uniformly. There's no s
 - Best: November to April (dry season)
 - Rainy season (May-October): afternoon downpours that clear within an hour — manageable, and prices drop significantly
 
-**For a north-to-south trip like this itinerary:** November through March hits dry season across all three zones. March 2026 is near-ideal.
+**For a north-to-south trip like this itinerary:** November through March hits dry season across all three zones. March 2027 is near-ideal. One date to plan around: Tet (Lunar New Year) falls on 6 February 2027, with public holidays from 5 to 10 February; transport sells out and many family-run shops and restaurants close for several days.
 
 ## First Hours in Vietnam: Sim Card and Cash
 
@@ -266,7 +265,7 @@ Tell it you want 10 days in Vietnam. Get a working plan back in under a minute.
 
 ### Do I need a visa for Vietnam?
 
-Most nationalities can get a Vietnam e-visa online for $25. It's valid for 90 days and covers a single entry (multiple entry is also available). Apply at the official government portal: evisa.xuatnhapcanh.gov.vn. Processing takes 3 business days — apply at least 5 days before travel. Some countries (South Korea, Japan, and a handful of others) have visa-free agreements with Vietnam for stays under 15-45 days; check if yours qualifies.
+Most nationalities can get a Vietnam e-visa online for $25 (single entry) or $50 (multiple entry), valid for up to 90 days. Apply at the official government portal: evisa.xuatnhapcanh.gov.vn. Processing takes 3 business days — apply at least 5 days before travel. Citizens of 24 countries, including the UK, Germany, France, Italy, Spain, the Netherlands, Switzerland, Japan and South Korea, can stay up to 45 days visa-free under Vietnam's unilateral exemptions, which run to March 2028 for the first group of 12 and August 2028 for the second; ASEAN neighbours have their own shorter agreements. Check whether yours qualifies before you apply.
 
 ### How much does a 10-day Vietnam trip cost?
 
@@ -286,4 +285,4 @@ Yes, with basic judgment. Look for stalls with high turnover (locals eating ther
 
 ---
 
-*Sources: [Vietnam National Administration of Tourism](https://vietnam.travel/), [Vietnam E-Visa Official Portal](https://evisa.xuatnhapcanh.gov.vn/), [Lonely Planet Vietnam](https://www.lonelyplanet.com/vietnam), [UNESCO Ha Long Bay](https://whc.unesco.org/en/list/672), [Nomadic Matt Vietnam Travel Costs](https://www.nomadicmatt.com/travel-guides/vietnam-travel-tips/), [TripAdvisor Ha Long Bay Cruises](https://www.tripadvisor.com/Attractions-g293924-Activities-c55-Ha_Long_Bay_Quang_Ninh_Province.html)*
+*Sources: [Vietnam National Administration of Tourism](https://vietnam.travel/), [Vietnam E-Visa Official Portal](https://evisa.xuatnhapcanh.gov.vn/), [Lonely Planet Vietnam](https://www.lonelyplanet.com/vietnam), [Vietnam Government News: visa waivers for 24 countries](https://en.baochinhphu.vn/viet-nam-waives-visas-for-citizens-of-24-countries-from-mid-august-111250815144715035.htm), [UNESCO Ha Long Bay](https://whc.unesco.org/en/list/672), [Nomadic Matt Vietnam Travel Costs](https://www.nomadicmatt.com/travel-guides/vietnam-travel-tips/), [TripAdvisor Ha Long Bay Cruises](https://www.tripadvisor.com/Attractions-g293924-Activities-c55-Ha_Long_Bay_Quang_Ninh_Province.html)*
