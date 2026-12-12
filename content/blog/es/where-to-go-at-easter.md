@@ -12,7 +12,7 @@ imageAlt: "Nazarenos con túnica blanca y alto capirote azul, uno de ellos de ro
 readingTime: 18
 seo:
   title: "Semana Santa 2027: fechas y dónde viajar, 16 destinos"
-  description: "La Semana Santa de 2027 cae pronto: Domingo de Pascua el 28 de marzo. 16 destinos de procesiones y escapadas, con puentes, tiempo, cierres y qué reservar."
+  description: "Los festivos de Semana Santa 2027 cambian según dónde vivas: el Jueves Santo no lo es en Cataluña ni en la Comunitat Valenciana. Puentes y 16 destinos."
   keywords: ["semana santa 2027", "dónde viajar en semana santa 2027", "puente de semana santa 2027", "carnaval y semana santa 2027", "procesiones semana santa 2027", "viernes santo 2027", "jueves santo 2027", "pascua 2027"]
 schema: "Article"
 ---
