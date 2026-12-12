@@ -12,7 +12,7 @@ imageAlt: "Bailarines con trajes de colores en un desfile por las calles de A Co
 readingTime: 18
 seo:
   title: "Carnaval 2027 en España: fechas de Cádiz, Tenerife y más"
-  description: "¿Cuándo es el carnaval 2027 en España? Martes de Carnaval: 9 de febrero. Fechas de Cádiz, Tenerife, Las Palmas, Badajoz y más, festivos y entradas."
+  description: "En España el carnaval no acaba el Martes de Carnaval: Cádiz va del 4 al 14 de febrero y Tenerife, del 19 al 28. Fechas 2027 de cada ciudad y si es festivo."
   keywords: ["carnaval 2027 españa", "cuándo es el carnaval 2027 en españa", "fechas carnaval 2027 españa", "carnaval de cádiz 2027 fechas", "carnaval de tenerife 2027", "carnaval de las palmas 2027", "carnaval de badajoz 2027", "martes de carnaval 2027 festivo"]
 schema: "Article"
 ---
