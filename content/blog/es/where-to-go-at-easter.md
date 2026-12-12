@@ -1,7 +1,7 @@
 ---
 title: "Dónde viajar en Semana Santa 2027: 16 destinos para vivir las procesiones o escapar de ellas"
 slug: "where-to-go-at-easter"
-description: "La Semana Santa de 2027 cae pronto: Viernes Santo el 26 de marzo y Domingo de Pascua el 28. Dieciséis destinos, de Sevilla, Roma y Antigua a Canarias, Japón y la Pascua griega del 2 de mayo, con puentes por país, tiempo, cierres y qué reservar primero."
+description: "Los festivos de Semana Santa 2027 cambian según dónde vivas: el Jueves Santo no lo es en Cataluña ni en la Comunitat Valenciana. Puentes y 16 destinos."
 author: "Emanuela P."
 publishedAt: "2026-11-07"
 updatedAt: "2026-11-07"
