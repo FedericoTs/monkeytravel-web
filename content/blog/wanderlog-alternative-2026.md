@@ -1,5 +1,5 @@
 ---
-title: 'Wanderlog Alternative 2026: The Best Free AI Trip Planner'
+title: 'Wanderlog Alternative 2027: The Best Free AI Trip Planner'
 slug: wanderlog-alternative-2026
 description: >-
   Wanderlog is great — if you want to build a trip by hand and pay $39.99/year
@@ -7,20 +7,20 @@ description: >-
   AI-first alternative for travelers who'd rather have the plan built for them.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-10-28'
+updatedAt: '2026-12-14'
 category: AI Travel
 tags: ["ai trip planner", "review", "comparison", "travel technology"]
 image: /images/blog/how-ai-is-changing-travel-planning.jpg
 imageAlt: AI trip planning shown on a laptop and phone screen
 readingTime: 9
 seo:
-  title: 'Wanderlog Alternative 2026: Best Free AI Trip Planner'
+  title: 'Wanderlog Alternative 2027: Best Free AI Trip Planner'
   description: >-
-    Wanderlog caps its free AI and sells unlimited AI in a $39.99/year Pro
-    plan. Here's the honest breakdown of Wanderlog free vs Pro — and the best
-    free, AI-first alternative that plans your whole trip in 30 seconds, no signup.
+    Wanderlog caps free AI; unlimited AI is in its $39.99/year Pro plan.
+    Wanderlog free vs Pro for 2027, and a free AI-first alternative, no signup.
   keywords:
     - wanderlog alternative
+    - wanderlog alternative 2027
     - wanderlog pro cost
     - wanderlog review
     - free wanderlog alternative
@@ -29,7 +29,7 @@ seo:
 schema: Article
 ---
 
-# Wanderlog Alternative 2026: The Best Free AI Trip Planner
+# Wanderlog Alternative 2027: The Best Free AI Trip Planner
 
 Wanderlog is one of the most established trip planners on the internet — a genuinely good mobile app, deep collaboration, and a place database that's hard to fault. If you like to build a trip by hand, it's excellent.
 
@@ -45,16 +45,16 @@ Wanderlog is the better tool if you enjoy hand-building a detailed trip with fri
 
 If you want an AI to generate a complete day-by-day itinerary for free — in 30 seconds, without signing up, and without an AI message cap — you want an AI-first tool instead. That's the gap MonkeyTravel fills.
 
-## Wanderlog Pro Cost (2026)
+## Wanderlog Pro Cost (2027)
 
 | Plan | Price | What you get |
 |---|---|---|
 | Free | $0 | Unlimited places, live collaboration, booking import, budgeting, maps, manual itinerary building — plus a **capped AI assistant (about 5 messages per trip in a February 2026 hands-on)** |
-| Pro | **$39.99/year** (no monthly option) | Unlimited AI assistant, route optimization, offline access, flight & car-rental deals, export to Google Maps |
+| Pro | **$39.99/year** (annual plan) | Unlimited AI assistant, route optimization, offline access, flight & car-rental deals, Gmail scanning, export to Google Maps |
 
-*Pricing and features reflect Wanderlog's publicly listed information as of September 2026 and can change — check [wanderlog.com](https://wanderlog.com) for the latest.*
+*Pricing and features reflect Wanderlog's publicly listed information as of December 2026 and can change. Check [wanderlog.com](https://wanderlog.com) for the latest.*
 
-The core manual planner is genuinely free and generous. The catch is that *unlimited AI* — the reason many people search for a "trip planner" in 2026 — is the paid part.
+The core manual planner is genuinely free and generous. The catch is that *unlimited AI*, the reason many people search for a "trip planner" today, is the paid part.
 
 ## Where Wanderlog Wins
 
@@ -79,7 +79,6 @@ Where Wanderlog asks you to build (or pay for AI), [MonkeyTravel](/) does the op
 | | Wanderlog | MonkeyTravel |
 |---|---|---|
 | AI itinerary generation | Capped on free; unlimited on Pro ($39.99/yr) | Free, no cap |
-| Signup to start | Required | Not required |
 | Languages | 30 on the web (iOS app lists English) | EN, ES, IT, PT |
 | Group feature | Co-editing | Voting (decide, not just edit) |
 | Booking import | ✅ | ❌ (planning-focused) |
@@ -102,7 +101,7 @@ Many travelers use both: MonkeyTravel to generate the itinerary in seconds, then
 
 ### How much does Wanderlog Pro cost?
 
-Wanderlog Pro is $39.99/year, with no monthly option. It unlocks unlimited AI assistance, route optimization, offline access, flight and car-rental deals, and Google Maps export. The free tier includes a capped AI assistant — about 5 messages per trip in a February 2026 hands-on.
+Wanderlog Pro is $39.99/year for the annual plan. It unlocks unlimited AI assistance, route optimization, offline access, flight and car-rental deals, Gmail scanning, and Google Maps export. The free tier includes a capped AI assistant — about 5 messages per trip in a February 2026 hands-on.
 
 ### Is there a free alternative to Wanderlog?
 
@@ -122,6 +121,6 @@ Yes. Wanderlog's website is available in 30 languages, though its iOS app lists 
 
 ## Sources
 
-- Wanderlog Pro pricing and free-vs-Pro split — wanderlog.com/pro (read September 2026); free-tier AI cap (about 5 messages per trip) from a February 2026 hands-on review
-- Wanderlog feature set and languages — Wanderlog product pages and iOS App Store listing (September 2026)
+- Wanderlog Pro pricing and free-vs-Pro split: wanderlog.com/pro (read December 2026); free-tier AI cap (about 5 messages per trip) from a February 2026 hands-on review
+- Wanderlog feature set and languages: wanderlog.com language selector and iOS App Store listing (December 2026)
 - MonkeyTravel features — monkeytravel.app (2026)

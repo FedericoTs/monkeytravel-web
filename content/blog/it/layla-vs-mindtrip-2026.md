@@ -1,13 +1,14 @@
 ---
-title: 'Layla vs Mindtrip 2026: quale vale davvero?'
+title: 'Layla vs Mindtrip 2027: quale fa per te?'
 slug: layla-vs-mindtrip-2026
 description: >-
-  Layla ha messo il piano giorno per giorno dietro un abbonamento in alcuni
-  momenti del 2026 e ora appartiene a Expedia Group. Mindtrip lo regala e passa
-  le prenotazioni ai partner. Quella differenza decide quale fa per te.
+  Entrambi pianificano gratis. Layla, di Expedia Group, passa il tuo piano a un
+  consulente in carne e ossa che prenota il viaggio. Mindtrip è un assistente
+  gratuito che si ricorda di te e prenota tramite partner. Questo decide quale
+  fa per te.
 author: Riccardo P.
 publishedAt: '2026-08-25'
-updatedAt: '2026-10-28'
+updatedAt: '2026-12-14'
 category: AI Travel
 tags: ["pianificatore di viaggio ai", "recensione", "confronto", "tecnologia di viaggio"]
 image: /images/blog/best-ai-trip-planners-2026-compared.jpg
@@ -16,133 +17,135 @@ readingTime: 7
 seo:
   # seo.title/description NON vengono renderizzati — il layer che va online e
   # messages/{locale}/blog.json posts.{slug}. Qui contano solo le keywords.
-  title: 'Layla vs Mindtrip 2026: quale vale davvero?'
+  title: 'Layla vs Mindtrip 2027: quale fa per te?'
   description: >-
-    Il confine gratis/a pagamento di Layla si e spostato e ora e di Expedia.
-    Mindtrip e gratis e passa le prenotazioni ai partner. Quale si adatta a come viaggi.
+    Entrambi pianificano gratis. I consulenti di Layla prenotano il viaggio;
+    l'assistente di Mindtrip ti ricorda e prenota con i partner. Quale fa per te.
   keywords:
     - layla vs mindtrip
     - mindtrip vs layla
-    - layla ai recensione 2026
-    - mindtrip recensione 2026
+    - layla ai recensione 2027
+    - mindtrip recensione 2027
     - miglior pianificatore viaggi ai gratis
     - alternativa a layla
 schema: Article
 ---
 
-# Layla vs Mindtrip 2026: quale vale davvero?
+# Layla vs Mindtrip 2027: quale fa per te?
 
-> **Aggiornamento, 28 ottobre 2026:** Layla è cambiata da quando abbiamo scritto questo articolo. Il suo sito ora pianifica i viaggi gratis e li affida a un esperto di viaggi in carne e ossa che li prenota come pacchetto, e non nomina più i suoi partner per i prezzi in tempo reale né PriceLock. L'app iOS vende ancora Premium a 49,99 $/anno o 9,99 $/mese. Le sezioni qui sotto descrivono Layla com'era all'inizio del 2026; il nostro [confronto tra pianificatori di viaggio con AI](/blog/best-ai-trip-planners-2026-compared) mostra il quadro attuale.
+Questi due vengono confrontati di continuo, e il confronto di solito manca la cosa che decide davvero.
 
-Vengono confrontati di continuo, e il confronto quasi sempre manca la cosa che decide davvero.
-
-Non sono le funzioni. Entrambi prendono «cinque giorni a Lisbona, budget medio» e ti restituiscono qualcosa di strutturato. La differenza sta in **chi paga il piano** — e questo determina tutto il resto: cosa vedi gratis, dove la piattaforma ti spinge e in quale punto ciascuna smette di esserti utile.
+Non sono le funzioni. Entrambi prendono «cinque giorni a Lisbona, budget medio» e ti restituiscono qualcosa di strutturato, e sul web nessuno dei due ti fa pagare il piano. La differenza è **cosa succede dopo il piano**, perché è lì che ciascuno guadagna, e questo determina dove ti spinge ogni strumento e dove smette di esserti utile.
 
 ## La versione breve
 
-**Layla** vende il piano — o l'ha venduto. Le recensioni di inizio 2026 trovavano che il livello gratuito ti dà una panoramica del viaggio, con l'itinerario giorno per giorno e l'export in PDF in un livello a pagamento, intorno ai 50 $ l'anno; i testi di Layla stessa di giugno 2026 dicono che la generazione è gratuita e che il Premium aggiunge i prezzi in tempo reale. Il confine si è spostato, quindi verifica. Dal 31 luglio 2026 Layla appartiene inoltre a Expedia Group.
+**Layla** ti vende un viaggio prenotato. Pianifichi gratis con la sua AI; poi puoi prenotare da solo, oppure un consulente di viaggio in carne e ossa rifinisce il piano e ti prenota hotel, voli, trasferimenti e attività. Layla è specializzata in viaggi su misura con un budget minimo consigliato di 100 € a persona a notte. Dal 31 luglio 2026 appartiene a Expedia Group.
 
-**Mindtrip** regala il piano. Nessun vero paywall sull'itinerario di base: le prenotazioni sono gestite da partner esterni, e come Mindtrip ci guadagni non è qualcosa che documenta.
+**Mindtrip** è un assistente gratuito che prenota tramite partner. Non c'è abbonamento né funzioni a pagamento; Mindtrip dice di non aggiungere costi né ricarichi alle prenotazioni e di poter guadagnare una commissione dai fornitori su alcune di esse. Il suo Personal Travel Assistant, lanciato il 30 settembre 2026, ricorda preferenze e budget da un viaggio all'altro.
 
-Nessuno dei due bara. Sono due risposte oneste alla domanda «come sopravvive uno strumento di viaggio con AI che è gratis», e servono persone diverse.
+Nessuno dei due è un trucco. Sono due risposte oneste a «come sopravvive uno strumento di viaggio con AI gratuito?», e vanno bene per persone diverse.
 
 ## Prezzi, con precisione
 
-| | Livello gratuito | A pagamento |
-|---|---|---|
-| **Layla** | Panoramica, mappa e prezzo totale secondo le recensioni di inizio 2026; i testi di Layla di giugno 2026 parlano di generazione completa dell'itinerario — verifica | **Premium, circa 49 $/anno** (49,99 $/anno o 9,99 $/mese su iOS) — prezzi in tempo reale e avvisi PriceLock, export in PDF, viaggi illimitati e il dettaglio giorno per giorno dove il livello gratuito si ferma prima |
-| **Mindtrip** | Itinerario completo | Nessun abbonamento per il viaggiatore; le prenotazioni passano dai siti dei partner |
+| | Pianificazione | Quando prenoti | Abbonamento app |
+|---|---|---|---|
+| **Layla** | Gratis su layla.ai, nessun costo di pianificazione | Paghi il viaggio; il consulente non chiede compensi; minimo consigliato 100 € a persona a notte | Premium iOS a 49,99 $/anno o 9,99 $/mese |
+| **Mindtrip** | Gratis, nessuna funzione a pagamento | Tramite partner; Mindtrip non aggiunge costi né ricarichi | Nessuno |
 
 Due cose da notare.
 
-Primo, non dare per scontato che il livello gratuito di Layla ti dia il viaggio. In alcuni momenti del 2026 è stato un'**anteprima** — la forma del viaggio, non il viaggio — con il giorno per giorno dietro il Premium; i testi di Layla stessa di giugno 2026 dicono che la generazione è gratuita. Se quello che cercavi era il piano giorno per giorno, verifica cosa ti mostra oggi il livello gratuito prima di trattare Layla come gratis.
+Primo, sito e app di Layla non coincidono. Il sito dice che la pianificazione non ha abbonamento, ma l'app iOS vende ancora Premium a 49,99 $ l'anno o 9,99 $ al mese, con rinnovo automatico. Se pianifichi nell'app, controlla cosa stai pagando.
 
-Secondo, «gratis» per Mindtrip significa che il prodotto è costruito attorno alla prenotazione. Non è sinistro — ma un pianificatore il cui flusso termina in una prenotazione presso un partner sarà sempre un po' più entusiasta del passaggio «prenota» rispetto a uno il cui flusso non lo fa.
+Secondo, «gratis» per entrambi significa che il prodotto è costruito attorno alla prenotazione. Niente di losco, ma un pianificatore il cui flusso finisce in una prenotazione sarà sempre un po' più entusiasta di quel passaggio rispetto a uno il cui flusso non finisce lì.
 
 ## Dove vince Layla
 
-**Prezzi reali dentro il piano.** Layla si collega a Skyscanner, Booking.com e GetYourGuide, quindi i numeri accanto a un volo o a un hotel sono prezzi veri e non la stima di un modello. Se ti è già capitata un'AI che inventava con sicurezza una camera da 90 €, questa è la soluzione.
+**Prenota una persona.** I consulenti di Layla controllano ogni dettaglio, prenotano il viaggio e ti seguono su WhatsApp, con assistenza 24/7 mentre viaggi. Se una coincidenza persa in un itinerario in più paesi rovinerebbe il viaggio, avere una persona responsabile delle prenotazioni è il vero prodotto.
 
-**Si prende un impegno.** Layla produce una sequenza logica e prenotabile, non un mucchio di suggerimenti. Per chi vuole un piano a cui reagire invece di un menu, è la forma giusta.
+**Puoi ancora fare da te.** Layla dice che puoi costruire un viaggio e prenotarlo direttamente senza mai parlare con un consulente. Il passaggio umano è offerto, non imposto.
 
-**Percorso di upgrade chiaro.** Il Premium costa circa 49 $ l'anno sul sito di Layla (49,99 $ l'anno o 9,99 $ al mese su iOS) — prezzi pubblicati, anche se ciò che include il livello gratuito si è spostato.
+**Viaggi da cui partire.** La home raccoglie viaggi già pronti creati da travel creator, ognuno con un prezzo a persona (voli esclusi) che puoi adattare. Per coppie e famiglie che vogliono un punto di partenza curato, è utile.
 
 ## Dove vince Mindtrip
 
-**Il piano completo non costa nulla.** L'itinerario di base non è bloccato. Per molte persone la decisione finisce qui.
+**Nessun minimo, nessun costo.** Pianificare è gratis e non c'è una soglia di budget. Un weekend in ostello ha lo stesso strumento di una luna di miele di due settimane.
 
-**Prenotare senza uscire.** A maggio 2026 Mindtrip ha aggiunto la prenotazione voli in chat tramite un accordo con Sabre e PayPal, e a luglio 2026 la ricerca e prenotazione conversazionale degli hotel (Mindtrip Stays), oltre a ristoranti ed esperienze con partner come Priceline e Viator. Passare dall'itinerario alla prenotazione senza aprire un'altra scheda è davvero comodo.
+**Prenotare senza uscire.** Mindtrip prenota voli, alloggi, ristoranti ed esperienze tramite partner come Sabre, Priceline, Expedia, Viator e Ticketmaster. Nell'app iOS, Book Anything permette all'assistente di prenotare con i tuoi account, con la tua approvazione, e ti suggerisce quando pagare in denaro o con i punti.
 
-**Profondità dei dati sui luoghi.** Mindtrip poggia su un ampio database curato di punti di interesse, il che rende i suggerimenti meno «output generico di un modello» e più «qualcosa messo insieme da una persona».
+**Si ricorda di te.** L'assistente impara preferenze, interessi, budget e stile di viaggio e, con il tuo permesso, legge i dettagli del viaggio da Gmail e Google Calendar. Tiene d'occhio anche i prezzi e manda avvisi quando scendono.
 
-## Il dettaglio che nessuno cita
+**Profondità dei dati sui luoghi.** Mindtrip dice che la sua base di conoscenza copre oltre 13 milioni di punti di interesse, il che rende i suggerimenti meno simili a un output generico.
 
-**Mindtrip ti chiede di accedere prima di mostrarti qualsiasi cosa.** Da metà 2026 il pianificatore sta dietro un login Google o Apple, quindi crei un account prima di sapere se il risultato vale qualcosa. Layla una panoramica te la mostra — ma la parte che vuoi è la parte che si paga.
+## Il rovescio che nessuno cita
 
-Quindi entrambi chiedono qualcosa in anticipo. Uno chiede il tuo account, l'altro la tua carta. Questo è il quadro onesto, ed è bene saperlo prima di investire una serata su uno dei due.
+**Mindtrip è costruito attorno a un account.** Un assistente che si ricorda di te deve sapere chi sei: un account gratuito salva viaggi e preferenze su tutti i dispositivi, e nei nostri test di metà 2026 il pianificatore chiedeva l'accesso con Google o Apple prima di mostrare qualsiasi cosa. Le pagine di aiuto attuali di Mindtrip non dicono se si può pianificare senza, quindi metti in conto di crearlo.
 
-E dal 31 luglio 2026 Layla appartiene a Expedia Group. Un pianificatore di proprietà di un'azienda di prenotazioni ha un interesse su dove finiscono le tue prenotazioni, quindi leggi i suoi suggerimenti su hotel e voli tenendolo a mente.
+**Layla è costruita attorno a un pacchetto prenotato.** Pianificare è gratis, ma il servizio è pensato per finire con un consulente che prenota un viaggio da 100 € o più a persona a notte. E dal 31 luglio 2026 Layla appartiene a Expedia Group, quindi leggi i suoi suggerimenti su hotel e voli tenendolo a mente.
 
-## Cosa nessuno dei due fa bene
+Uno ti chiede l'account, l'altro punta alla tua prenotazione. È questa la cornice onesta, e vale la pena saperlo prima di dedicare una serata a uno dei due.
 
-**Pianificare in gruppo.** Entrambi sono costruiti attorno alla conversazione di una sola persona. Se il problema vero sono quattro amici che non si accordano sulle date, nessuno dei due è pensato per te.
+## Cosa nessuno dei due fa particolarmente bene
 
-**Lingue.** Non è più una lacuna condivisa: a settembre 2026 l'app di Mindtrip elenca otto lingue, italiano, spagnolo e portoghese compresi. Layla è «prima l'inglese», quindi verifica prima di impegnarti.
+**La pianificazione di gruppo, per Layla.** Layla è pensata per un viaggiatore e un consulente. Mindtrip qui si è mosso: i compagni possono partecipare a conversazioni di gruppo, commentare, votare e contribuire a un itinerario condiviso.
 
-**Una giornata davvero percorribile.** È la lacuna ricorrente dell'intera categoria. Una buona giornata sono tre o quattro tappe vicine tra loro, in un ordine sensato, con pause realistiche per mangiare e spostarsi. Un elenco di posti eccellenti sparsi per la città non è quello, e la maggior parte degli strumenti ti dà l'elenco.
+**Le lingue, per Layla.** L'app iOS di Mindtrip indica otto lingue, spagnolo, italiano e portoghese compresi. L'app iOS di Layla indica solo l'inglese, quindi verifica prima di impegnarti.
 
-## Una nota onesta su quello che facciamo noi
+**Una giornata che si possa davvero percorrere.** È la lacuna ricorrente di tutta la categoria. Una buona giornata sono tre o quattro tappe vicine tra loro, in un ordine sensato, con tempi realistici per mangiare e spostarsi. Un elenco di posti eccellenti sparsi per la città non è questo, e quasi tutti gli strumenti ti danno l'elenco.
 
-Noi facciamo [MonkeyTravel](/), quindi tratta questa sezione con tutto lo scetticismo che merita.
+## Una nota onesta su quello che facciamo
 
-La nostra scommessa è diversa da entrambe: nessun account, mai, e il programma giorno per giorno è il risultato, non qualcosa dietro un livello. Puoi leggere tutto il piano prima di decidere se meritiamo il tuo tempo, e funziona in italiano, inglese, spagnolo e portoghese.
+Facciamo [MonkeyTravel](/), quindi tratta questa sezione con lo scetticismo che merita.
 
-Siamo peggiori di Layla sui prezzi in tempo reale e peggiori di Mindtrip sulla prenotazione in-app. Siamo migliori nel darti un martedì che funziona, nella tua lingua e senza account.
+La nostra scommessa è diversa da entrambi: nessun account, mai, nessun budget minimo, e il programma giorno per giorno è il risultato, non un passo verso una vendita. Puoi leggere tutto il piano prima di decidere se meritiamo il tuo tempo, e funziona in inglese, spagnolo, italiano e portoghese.
 
-Sbaglia anche lui: un posto chiude, un prezzo cambia. Ogni tappa resta modificabile, e conta più che fingere che il primo risultato sia definitivo.
+Siamo peggiori di Layla nell'avere una persona che prenota e segue il tuo viaggio, e peggiori di Mindtrip nel prenotare dentro l'app e nel ricordarsi di te tra un viaggio e l'altro. Siamo migliori nel darti un martedì che funziona, nella tua lingua, senza account.
 
-## Quindi quale
+Sbaglia anche lui: un posto chiude, un prezzo cambia. Ogni tappa resta modificabile, e questo conta più che fingere che il primo risultato sia definitivo.
 
-**Scegli Layla** se i prezzi reali e prenotabili sono il punto e circa 50 $ l'anno ti sembrano uno scambio equo per un itinerario finito. Metti in conto il Premium — in alcuni momenti del 2026 il livello gratuito è stato solo un'anteprima.
+## Quindi, quale
 
-**Scegli Mindtrip** se vuoi il piano completo a costo zero, prenoti comunque dentro l'app e crearti un account prima non ti pesa.
+**Scegli Layla** se vuoi un viaggio su misura prenotato e seguito da una persona vera, e un budget di 100 € o più a persona a notte ti va bene.
 
-**Non scegliere nessuno dei due** se quello che vuoi è un programma giorno per giorno completo da leggere prima di registrarti da qualche parte. È il vuoto che entrambi lasciano aperto.
+**Scegli Mindtrip** se vuoi il piano completo senza spendere nulla, ti piace prenotare nello stesso posto e un assistente che si ricorda di te (con un account) ti sembra un vantaggio più che un costo.
 
-Qualunque tu scelga, fai la stessa prova sul risultato: prendi il giorno uno e traccia le tappe su una mappa. Se il percorso zigzaga per tutta la città, lo strumento ti ha dato un elenco e l'ha chiamato piano.
+**Non scegliere nessuno dei due** se vuoi un programma completo giorno per giorno da leggere e prenotare da te, senza account né passaggio di vendita. È la lacuna che entrambi lasciano aperta.
+
+Qualunque scegli, fai lo stesso test sul risultato: prendi il primo giorno e traccia le tappe su una mappa. Se il percorso zigzaga per la città, lo strumento ti ha dato un elenco e l'ha chiamato piano.
+
+Per altri strumenti a confronto, leggi il nostro [confronto tra pianificatori di viaggio con AI](/blog/best-ai-trip-planners-2026-compared).
 
 ---
 
-**Questo confronto è un punto di partenza, non un verdetto.** Se sai già dove vai, puoi saltare del tutto la valutazione e prenderti il piano — gratis, senza account, in una trentina di secondi.
+**Questo confronto è un punto di partenza, non un verdetto.** Se sai già dove vai, puoi saltare la valutazione e ottenere direttamente il piano: gratis, senza account, in una trentina di secondi.
 
 **[Pianifica il mio viaggio gratis](/trips/new)**
 
 ## Domande frequenti
 
 **Layla è gratis?**
-Esiste un livello gratuito, ma dove si ferma si è spostato nel corso del 2026. Le recensioni di inizio 2026 trovavano che ti dà una panoramica, una mappa e un prezzo totale, ma non il piano giorno per giorno, che stava con l'export in PDF, i viaggi illimitati e i prezzi in tempo reale nel Premium a circa 49 $ l'anno. I testi di Layla stessa di giugno 2026 dicono che il gratuito ora copre la generazione completa dell'itinerario e che il Premium aggiunge prezzi in tempo reale e PriceLock. Verifica cosa ottieni. Se Layla ti offre una prova (le recensioni di inizio 2026 ne descrivevano una di tre giorni), il Premium si rinnova automaticamente alla fine.
+La pianificazione sì. Le FAQ di Layla dicono che usare layla.ai per pianificare è gratis, senza abbonamento né costi di pianificazione, e i consulenti non chiedono compensi. Paghi il viaggio se prenoti tramite Layla, che consiglia un budget minimo di 100 € a persona a notte. L'app iOS vende a parte Premium a 49,99 $ l'anno o 9,99 $ al mese, con rinnovo automatico.
 
 **Mindtrip è davvero gratis?**
-Sì per l'itinerario di base: non c'è abbonamento per il viaggiatore. Le prenotazioni passano da partner esterni (la prenotazione voli in chat è arrivata a maggio 2026 tramite Sabre e PayPal, quella degli hotel a luglio 2026), e come Mindtrip ci guadagni non è documentato. Devi però creare un account.
+Sì. Mindtrip dice di essere completamente gratuito per gli utenti, senza abbonamento né funzioni a pagamento, e di non aggiungere costi né ricarichi alle prenotazioni. Può guadagnare una commissione dai fornitori su alcune prenotazioni e concede in licenza la sua tecnologia alle aziende. Metti in conto di creare un account gratuito.
 
 **Quale è meglio per prenotare?**
-Mindtrip, per prenotare dentro l'app. Layla è più forte sull'accuratezza dei prezzi dentro il piano perché attinge da Skyscanner, Booking.com e GetYourGuide.
+Mindtrip, se vuoi prenotare da te dentro un'unica app. Layla, se vuoi che una persona ti prenoti l'intero viaggio.
 
 **Quale è meglio per i viaggi di gruppo?**
-Nessuno dei due, in realtà. Entrambi ruotano attorno alla conversazione di una singola persona. Se il problema vero è coordinare il gruppo, guarda strumenti pensati per questo — il nostro compreso.
+Mindtrip: i compagni possono commentare, votare e contribuire a un itinerario condiviso. Layla è pensata per un viaggiatore e un consulente. Se coordinare il gruppo è il vero problema, guarda strumenti fatti per questo, il nostro compreso.
 
 **Funzionano in lingue diverse dall'inglese?**
-Mindtrip sì: a settembre 2026 la sua app elenca otto lingue, italiano, spagnolo e portoghese compresi. Layla è «prima l'inglese» — verifica il suo supporto linguistico attuale prima di impegnarti.
+Mindtrip sì: la sua app iOS indica otto lingue, tra cui spagnolo, italiano e portoghese. L'app iOS di Layla indica solo l'inglese.
 
-**E se non voglio né pagare né creare un account?**
-Allora nessuno dei due va bene: Layla mette il piano dietro un livello e Mindtrip dietro un login. Gli strumenti che mostrano un itinerario completo senza nessuna delle due cose sono una lista corta, la nostra inclusa.
+**E se non voglio pagare né creare un account?**
+Allora nessuno dei due va bene fino in fondo: Mindtrip è costruito attorno a un account e Layla è pensata per finire in un viaggio prenotato. Gli strumenti che mostrano un itinerario completo senza nessuna delle due cose sono pochi, il nostro compreso.
 
 ## Fonti
 
-- [Layla](https://layla.ai/) — livelli, portata del piano gratuito e integrazioni di prenotazione (consultato a settembre 2026)
+- [Layla](https://layla.ai/) — pianificazione gratuita, prenotazione con consulenti, budget consigliato di 100 € a persona a notte e assistenza 24/7, da home page e FAQ (consultate a dicembre 2026); prezzi di Premium e lingua (solo inglese) dalla scheda di Layla sull'App Store iOS (consultata a dicembre 2026)
 - Acquisizione di Layla da parte di Expedia Group (31 luglio 2026) — investor relations di Expedia Group
-- [Recensione di Layla AI](https://aitravel.tools/layla-ai-review/) — test indipendente sulla divisione gratis/a pagamento
-- [Mindtrip](https://mindtrip.ai/) — pianificatore di base gratuito e prenotazione tramite partner (consultato a settembre 2026)
-- [PhocusWire — copertura del lancio di Mindtrip](https://www.phocuswire.com/mindtrip-ai-trip-planner-travel-startup) — contesto dell'azienda
-- Lanci di Mindtrip Flights (maggio 2026, Sabre/PayPal) e Mindtrip Stays (luglio 2026) — newsroom di Sabre; PR Newswire
-- I prezzi riflettono i livelli pubblicati a settembre 2026 e cambiano senza preavviso: verificali prima di abbonarti.
+- [Recensione di Layla AI](https://aitravel.tools/layla-ai-review/) — test indipendente della precedente divisione gratis/a pagamento di Layla (inizio 2026)
+- [Mindtrip](https://mindtrip.ai/) — gratuito per gli utenti, partner di prenotazione, modello di ricavi, memoria, funzioni di gruppo e oltre 13 milioni di punti di interesse, da mindtrip.ai e dalle FAQ per i viaggiatori di Mindtrip (consultate a dicembre 2026); otto lingue dalla scheda sull'App Store iOS (consultata a dicembre 2026)
+- Lancio del Personal Travel Assistant di Mindtrip (30 settembre 2026) — annuncio di Mindtrip
+- [PhocusWire — copertura del lancio di Mindtrip](https://www.phocuswire.com/mindtrip-ai-trip-planner-travel-startup) — background dell'azienda
+- I prezzi riflettono le cifre pubblicate a dicembre 2026 e cambiano senza preavviso: verificali prima di prenotare o abbonarti.

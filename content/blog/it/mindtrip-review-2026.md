@@ -1,28 +1,27 @@
 ---
-title: 'Recensione Mindtrip 2026: funzioni, prezzi e le migliori alternative'
+title: 'Recensione Mindtrip 2027: funzioni, prezzi e le migliori alternative'
 slug: mindtrip-review-2026
 description: >-
-  Una recensione onesta di Mindtrip nel 2026 — il pianificatore di viaggio con
-  AI gratuito che dichiara 11 milioni di punti e ha la prenotazione tramite
-  partner integrata. Cosa fa in modo brillante, dove è carente e le migliori
-  alternative per viaggi di gruppo e pianificazione senza registrazione.
+  Una recensione onesta di Mindtrip nel 2027, l'assistente di viaggio con AI
+  gratuito che dichiara oltre 13 milioni di luoghi, ricorda le tue preferenze e
+  prenota tramite partner. Cosa fa bene, dove è carente e le migliori
+  alternative per pianificare senza registrazione.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-10-28'
+updatedAt: '2026-12-14'
 category: AI Travel
 tags: ["pianificatore di viaggio ai", "recensione", "confronto", "tecnologia di viaggio"]
 image: /images/blog/plan-trip-with-ai.jpg
 imageAlt: Pianificazione di viaggi con AI mostrata su schermi di laptop e smartphone
 readingTime: 9
 seo:
-  title: 'Recensione Mindtrip 2026: prezzi, funzioni + migliori alternative'
+  title: 'Recensione Mindtrip 2027: prezzi, funzioni e alternative'
   description: >-
-    Mindtrip è davvero gratis? L'abbiamo testato nel 2026. Ecco cosa fa meglio
-    Mindtrip, i suoi limiti (account obbligatorio, niente votazioni di gruppo) e
-    le migliori alternative per i viaggi di gruppo e per pianificare senza
-    registrazione.
+    Mindtrip è gratis nel 2027? Sì. Cosa fa meglio, i suoi limiti (ruota attorno
+    a un account, funzioni solo iOS) e le migliori alternative.
   keywords:
     - recensione mindtrip
+    - recensione mindtrip 2027
     - alternativa a mindtrip
     - prezzi mindtrip
     - mindtrip è gratis
@@ -31,118 +30,119 @@ seo:
 schema: Article
 ---
 
-# Recensione Mindtrip 2026: funzioni, prezzi e le migliori alternative
+# Recensione Mindtrip 2027: funzioni, prezzi e le migliori alternative
 
-> **Aggiornamento, 28 ottobre 2026:** le note su Layla in questa recensione la descrivono com'era all'inizio del 2026. Il sito di Layla ora pianifica i viaggi gratis e li affida a un esperto di viaggi in carne e ossa che li prenota come pacchetto, e non nomina più i suoi partner per i prezzi in tempo reale né PriceLock. Il nostro [confronto tra pianificatori di viaggio con AI](/blog/best-ai-trip-planners-2026-compared) mostra il quadro attuale.
+Sulla carta, Mindtrip è uno degli strumenti di viaggio con AI più completi in vista del 2027: una base di conoscenza che, secondo Mindtrip, copre oltre 13 milioni di punti di interesse, prenotazioni tramite partner, un Personal Travel Assistant che ricorda come viaggi, un posto nella lista delle aziende più innovative 2025 di Fast Company e mappe che quasi tutti i concorrenti sbagliano ancora. Ed è gratis. Allora qual è il rovescio, ed è lo strumento giusto per *te*?
 
-Sulla carta, Mindtrip è uno degli strumenti di viaggio con AI più completi del 2026 — un database che, secondo Mindtrip, supera gli 11 milioni di punti d'interesse, prenotazione integrata nell'app, un posto nella lista delle aziende più innovative di Fast Company del 2025 e un'integrazione con le mappe che la maggior parte dei concorrenti ancora sbaglia. Ed è anche gratuito. Allora dov'è il trucco, ed è lo strumento giusto per *te*?
-
-Abbiamo testato Mindtrip su viaggi reali, in scenari da solo, in coppia e in gruppo. Ecco la lettura onesta — cosa fa davvero bene, dove frustra e le migliori alternative se pianifichi in gruppo o preferisci non creare un account.
+Abbiamo testato Mindtrip su viaggi reali, da soli, in coppia e in gruppo, e abbiamo ricontrollato funzioni e condizioni a dicembre 2026. Ecco la lettura onesta: cosa fa bene, dove frustra e le migliori alternative se preferisci non creare un account.
 
 Non siamo affiliati a Mindtrip e non ci guadagniamo nulla. MonkeyTravel è una delle alternative qui sotto, e saremo chiari su dove Mindtrip ci batte.
 
 ## Verdetto rapido
 
-Mindtrip è lo strumento di viaggio con AI gratuito più completo se vuoi ricercare, pianificare e prenotare in un'unica interfaccia. Il database di oltre 11 milioni di punti (la cifra è di Mindtrip stessa) e le mappe sono roba seria, e non c'è alcun paywall sulla pianificazione — le prenotazioni passano a partner esterni dentro l'app.
+Mindtrip è lo strumento di viaggio con AI gratuito più completo se vuoi fare ricerca, pianificare e prenotare in un unico posto. I dati sui luoghi e le mappe sono davvero validi, non c'è paywall su nulla e, dal 30 settembre 2026, il suo Personal Travel Assistant porta ciò che impara su di te da un viaggio al successivo.
 
-I suoi limiti sono precisi: crei un account prima di pianificare e — come la maggior parte degli strumenti qui — è costruito attorno alla pianificazione da solo o in coppia, con modifica collaborativa più che con un vero modo per far *decidere* un gruppo.
+I suoi limiti sono precisi: ruota attorno a un account (è così che funziona la memoria), chi usa Android ha la versione browser finché non arriva l'app, e alcune funzioni, come Book Anything, sono solo su iOS.
 
-## Mindtrip è gratis? (prezzi 2026)
+## Mindtrip è gratis? (prezzi 2027)
 
-Sì — davvero. Mindtrip non ha **alcun livello premium, nessun limite ai messaggi e nessuna funzione base bloccata**. Pianifichi gratis; quando prenoti, la prenotazione è gestita da partner esterni come Priceline e Viator. Come Mindtrip guadagni da quelle prenotazioni non è documentato, quindi non tiriamo a indovinare.
+Sì. Mindtrip dice di essere completamente gratuito per gli utenti, **senza abbonamento né funzioni a pagamento**, e di non aggiungere costi né ricarichi alle prenotazioni. Pianifichi gratis; quando prenoti, la prenotazione passa da partner come Sabre, Priceline, Expedia, Viator e Ticketmaster. Mindtrip può guadagnare una commissione dai fornitori su alcune prenotazioni e concede in licenza la sua tecnologia alle aziende tramite Mindtrip for Business.
 
 | Piano | Prezzo | Note |
 |---|---|---|
-| Mindtrip | Gratis | Nessun paywall sulle funzioni di pianificazione; le prenotazioni sono gestite da partner esterni (Priceline, Viator) |
+| Mindtrip | Gratis | Nessun abbonamento né funzioni a pagamento; prenotazioni tramite partner, senza costi o ricarichi aggiunti da Mindtrip |
 
-*I prezzi e le funzioni riflettono le informazioni pubblicamente disponibili di Mindtrip a settembre 2026 e possono cambiare — controlla [mindtrip.ai](https://mindtrip.ai) per gli aggiornamenti più recenti.*
+*Prezzi e funzioni riflettono le pagine di Mindtrip a dicembre 2026 e possono cambiare. Controlla [mindtrip.ai](https://mindtrip.ai) per le ultime novità.*
 
-È un punto di forza concreto. Mentre il confine tra gratis e a pagamento di Layla si è spostato nel corso del 2026 (le recensioni di inizio 2026 mettevano il giorno per giorno dietro il premium da ~49 $/anno; i testi di Layla stessa di giugno 2026 dicono che la generazione è gratuita e che il premium aggiunge i prezzi live), l'esperienza di pianificazione completa di Mindtrip è semplicemente gratuita.
+È un vero punto di forza, e ora è un modello esplicito e documentato, non un'ipotesi su da dove arrivino i soldi.
 
-## Dove Mindtrip vince
+## Dove vince Mindtrip
 
-**La profondità dei dati.** Mindtrip dichiara che il suo database supera gli 11 milioni di punti d'interesse, più le informazioni di decine di migliaia di esperti locali, e nella pratica i suoi suggerimenti sono ancorati a luoghi reali, non a semplici ipotesi del modello. Per l'accuratezza su cosa esista davvero e dove, è ai vertici della categoria.
+**La profondità dei dati.** Mindtrip dice che la sua base di conoscenza proprietaria copre oltre 13 milioni di punti di interesse, e combina ciò che impara su di te con guide e punti di vista di viaggiatori reali. In pratica i suoi consigli si basano su posti reali, non solo su ipotesi del modello.
 
-**Ricerca e prenotazione in un unico posto.** Puoi passare da "dove dovrei andare" a un hotel prenotato senza uscire dall'app — le integrazioni con Priceline e Viator tengono conferme e ricevute in un unico spazio organizzato.
+**Si ricorda di te.** Il Personal Travel Assistant impara preferenze, interessi, budget, stile di viaggio e viaggi passati, così non ricominci da zero ogni volta. Con il tuo permesso, legge le prenotazioni da Gmail e Google Calendar per organizzare i tuoi viaggi.
 
-**Le mappe fatte bene.** Vedere il proprio itinerario tracciato geograficamente — con foto, recensioni e consigli — è qualcosa che la maggior parte dei pianificatori con AI ancora pasticcia. Mindtrip lo azzecca.
+**Ricerca e prenotazione in un unico posto.** Puoi passare da «dove vado?» a un hotel, un volo, un ristorante o un'esperienza prenotati senza uscire da Mindtrip. Nell'app iOS, Book Anything permette all'assistente di prenotare con i tuoi account, con la tua approvazione, e ti suggerisce quando usare i punti invece del denaro. Tiene d'occhio anche i prezzi e manda avvisi quando scendono.
 
-**Extra piacevoli.** La funzione Magic Camera (traduzione e informazioni in tempo reale dalle foto) e la modifica collaborativa in stile Google Docs completano un prodotto davvero curato.
+**Mappe fatte bene.** I luoghi consigliati, quelli salvati e le voci dell'itinerario stanno su mappe interattive. Quasi tutti i pianificatori con AI qui inciampano ancora. Mindtrip lo fa bene.
+
+**Gruppi ed extra.** I compagni di viaggio possono partecipare a conversazioni di gruppo, commentare, votare, salvare posti e contribuire all'itinerario. Start Anywhere ti fa partire da foto, screenshot e altri contenuti di viaggio che condividi con Mindtrip.
 
 ## Dove Mindtrip è carente
 
-**Un account prima di pianificare.** Mindtrip ti chiede di accedere prima di mostrarti un itinerario. Se preferisci vedere il risultato prima e decidere dopo, è un attrito reale.
+**Ruota attorno a un account.** Un assistente che si ricorda di te deve sapere chi sei. Un account gratuito salva viaggi e preferenze su tutti i dispositivi, e nei nostri test di metà 2026 Mindtrip ci ha chiesto di accedere prima di mostrarci un itinerario. Le sue pagine di aiuto attuali non dicono se si può pianificare senza. Se preferisci vedere prima il risultato e decidere dopo, metti in conto questo attrito.
 
-**Collaborazione, non decisione.** Più persone possono modificare insieme un viaggio, ma non c'è un modo strutturato per far *votare* un gruppo e comporre i disaccordi. Per un gruppo di amici in cui ognuno vuole qualcosa di diverso, co-modificare un documento non è la stessa cosa che decidere.
+**Android e iOS non sono alla pari.** Mindtrip funziona sul web e in un'app iOS; l'app Android è «in arrivo» e nel frattempo chi usa Android passa dal browser del telefono. Book Anything è disponibile solo nell'app iOS.
 
-## Le migliori alternative a Mindtrip nel 2026
+**La memoria è uno scambio.** Più colleghi (email, calendario, programmi fedeltà), meglio funziona, e più della tua vita di viaggiatore conserva. Mindtrip chiede il permesso per questi collegamenti, ma vale la pena decidere quanto vuoi affidargli.
 
-Mindtrip è difficile da battere su dati e prenotazioni. Ma se la tua priorità è pianificare in gruppo o semplicemente ottenere un piano senza creare un account, guarda qui.
+## Le migliori alternative a Mindtrip nel 2027
+
+Mindtrip è difficile da battere su dati e prenotazioni. Ma se la tua priorità è ottenere un piano senza creare un account, o vuoi che una persona prenoti per te, guarda qui.
 
 | Alternativa | Prezzo | Lingue | Gruppo | Ideale per |
 |---|---|---|---|---|
-| **MonkeyTravel** | Gratis | EN, ES, IT, PT | ✅ Votazioni | Viaggiatori multilingue, viaggi di gruppo, pianificazione senza registrazione |
-| **Layla** | Gratis / $49/anno | EN | Limitato | Prezzi live di voli/hotel e avvisi sui cali di tariffa |
-| **Wonderplan** | Gratis | EN | ❌ | Viaggi rapidi in una singola destinazione con budget ridotto |
+| **MonkeyTravel** | Gratis | EN, ES, IT, PT | ✅ Votazione | Pianificare senza registrazione, viaggi di gruppo, viaggiatori multilingue |
+| **Layla** | Pianificazione gratis; paghi i viaggi prenotati tramite lei | EN (app iOS) | — | Viaggi su misura prenotati da consulenti |
+| **Wonderplan** | Gratis | — | — | Viaggi economici rapidi in una sola destinazione |
 
-### 1. MonkeyTravel — per gruppi e viaggiatori multilingue
+### 1. MonkeyTravel — per pianificare senza registrazione e in gruppo
 
-[MonkeyTravel](/) è all'altezza di Mindtrip sulla cosa che la maggior parte delle persone vuole davvero — un itinerario completo giorno per giorno, gratuito, con nomi di locali reali e livelli di budget — e aggiunge l'unica cosa che Mindtrip non ha: un modo per far *decidere* il gruppo.
+[MonkeyTravel](/) eguaglia Mindtrip nella cosa che la maggior parte delle persone vuole davvero, un itinerario completo giorno per giorno gratuito con nomi veri dei locali e livelli di budget, e fa la scommessa opposta sugli account: non ce n'è nessuno.
 
-- **Quattro lingue.** Pianifica in inglese, spagnolo, italiano o portoghese. Mindtrip le copre anche lui (la sua app elenca otto lingue), quindi qui è parità, non un vantaggio.
-- **Votazione di gruppo.** Quando i tuoi compagni di viaggio non riescono a mettersi d'accordo, tutti votano le opzioni e il piano si definisce da sé. Mindtrip ti permette di co-modificare; MonkeyTravel ti permette di *decidere*. Vedi la nostra guida al [pianificatore di viaggi di gruppo](/group-trip-planner) per capire come funziona.
+- **Nessun muro di registrazione.** Puoi generare un piano completo in circa 30 secondi senza account e leggerlo tutto prima di decidere qualsiasi cosa.
+- **Votazione di gruppo.** Quando i compagni di viaggio non si mettono d'accordo, tutti votano le opzioni e il piano si decide da sé. Anche Mindtrip ha la votazione di gruppo, quindi qui c'è parità, non un vantaggio. Guarda la nostra guida al [pianificatore di viaggi di gruppo](/group-trip-planner) per vedere come funziona il nostro.
+- **Quattro lingue.** Pianifica in inglese, spagnolo, italiano o portoghese. Mindtrip le copre anche lui (la sua app iOS indica otto lingue).
 
-E non c'è alcun muro di registrazione — puoi generare un piano completo in circa 30 secondi senza un account.
+Dove Mindtrip vince ancora: profondità dei dati, memoria tra un viaggio e l'altro e prenotazione nell'app. MonkeyTravel è concentrato sulla pianificazione e non prenota voli né hotel, quindi se prenotare in un unico posto è indispensabile, resta con Mindtrip.
 
-Dove Mindtrip vince ancora: profondità dei dati in tempo reale e prenotazione integrata nell'app. MonkeyTravel è concentrato sulla pianificazione e non prenota voli o hotel, quindi se prenotare-in-un-posto è la tua esigenza irrinunciabile, resta con Mindtrip.
+### 2. Layla — se vuoi che prenoti una persona
 
-### 2. Layla — se vuoi i prezzi live
+Layla ha cambiato modello: pianificare su layla.ai è gratis, senza abbonamento né costi di pianificazione, e poi un consulente di viaggio in carne e ossa può prenotarti un viaggio su misura, con assistenza 24/7 su WhatsApp. Layla consiglia un budget minimo di 100 € a persona a notte, ed Expedia Group ne è proprietaria dal 31 luglio 2026, quindi il suo flusso è pensato per finire in una prenotazione. Tutti i dettagli nella nostra [recensione di Layla AI](/blog/layla-ai-review-2026).
 
-Se cogliere un calo di tariffa conta più dell'ampiezza, il piano premium di Layla (circa 49 $/anno) offre prezzi live da Skyscanner e Booking.com più avvisi sui cali PriceLock. Due cose da sapere: dove si ferma il piano gratuito di Layla si è spostato nel corso del 2026 (le recensioni di inizio 2026 mettevano il giorno per giorno dietro il paywall; i testi di Layla stessa di giugno 2026 dicono che la generazione è gratuita), quindi verifica prima di contarci — e Expedia Group ha acquisito Layla il 31 luglio 2026, quindi un pianificatore di proprietà di un'azienda di prenotazioni ha ora un interesse su dove finiscono le tue prenotazioni. Analisi completa nella nostra [recensione di Layla AI](/blog/layla-ai-review-2026).
+### 3. Wonderplan — per un piano economico veloce
 
-### 3. Wonderplan — per un piano rapido con budget ridotto
+Gratis, pianifica in base a interessi e budget, esporta in PDF per l'uso offline; per tutte le funzioni devi accedere. È più modello che personalizzazione profonda, ma per un viaggio in una sola destinazione che vuoi in fretta, va bene.
 
-Gratuito, orientato al budget, con esportazione PDF. È più un template che una personalizzazione profonda, ma per un viaggio in una singola destinazione che vuoi in fretta va bene.
+## Chi dovrebbe usare davvero Mindtrip
 
-## Chi dovrebbe davvero usare Mindtrip
+Usa Mindtrip se vuoi ricerca e prenotazione sotto lo stesso tetto con dati approfonditi sui luoghi, e un assistente che migliora più ci viaggi insieme. È un'ottima scelta per chi usa l'iPhone e preferisce non destreggiarsi tra quattro schede.
 
-Usa Mindtrip se vuoi ricerca e prenotazione sotto lo stesso tetto con i migliori dati della categoria. È una scelta eccellente per i viaggiatori con base negli USA che preferiscono non destreggiarsi tra quattro schede.
+Scegli un'alternativa come [MonkeyTravel](/) se vuoi solo un itinerario completo senza creare un account, o se preferisci non affidare la tua storia di viaggio a un pianificatore.
 
-Scegli un'alternativa come [MonkeyTravel](/) se stai coordinando un gruppo che ha bisogno di votare anziché co-modificare, o se vuoi semplicemente un itinerario completo senza creare un account.
-
-**Vuoi provare l'alternativa multilingue e adatta ai gruppi?** [Pianifica il tuo viaggio con MonkeyTravel](/trips/new) — gratis, senza registrazione, in quattro lingue.
+**Vuoi provare l'alternativa senza registrazione e multilingue?** [Pianifica il tuo viaggio con MonkeyTravel](/trips/new): gratis, senza registrazione, in quattro lingue.
 
 *Lo stai confrontando proprio con Layla? Quel confronto è [qui](/blog/layla-vs-mindtrip-2026).*
 
-*Vuoi vedere altre opzioni? Il nostro [confronto tra i migliori pianificatori di viaggio AI del 2026](/blog/best-ai-trip-planners-2026-compared) mette otto strumenti a confronto su prezzo, prenotazioni, gruppi e lingue.*
+*Stai valutando più opzioni? Il nostro [confronto tra i migliori pianificatori di viaggio con AI](/blog/best-ai-trip-planners-2026-compared) mette otto strumenti fianco a fianco su prezzo, prenotazioni, funzioni di gruppo e lingue.*
 
-## Domande frequenti (FAQ)
+## Domande frequenti
 
 ### Mindtrip è davvero gratis?
 
-Sì. Mindtrip non ha alcun livello premium né funzioni di pianificazione base bloccate. Hotel, attività e — da maggio 2026 — voli si prenotano tramite partner esterni dentro l'app (Priceline, Viator e, per i voli, Sabre con PayPal); come Mindtrip guadagni da questo non è documentato.
+Sì. Mindtrip dice di essere completamente gratuito per gli utenti, senza abbonamento né funzioni a pagamento, e di non aggiungere costi né ricarichi alle prenotazioni. Può guadagnare una commissione dai fornitori su alcune prenotazioni; tra i partner ci sono Sabre, Priceline, Expedia, Viator e Ticketmaster.
 
 ### Qual è la migliore alternativa a Mindtrip?
 
-Per i viaggi di gruppo e per pianificare senza registrazione, [MonkeyTravel](/) è l'alternativa gratuita più forte — aggiunge la votazione di gruppo e funziona senza account (pianifica in inglese, spagnolo, italiano e portoghese, come fa anche Mindtrip). Per i prezzi live di voli e hotel, Layla. Per un piano rapido con budget ridotto, Wonderplan.
+Per pianificare senza account, [MonkeyTravel](/) è l'alternativa gratuita più solida: un itinerario completo giorno per giorno senza registrazione, votazione di gruppo e piani in inglese, spagnolo, italiano e portoghese. Se vuoi che una persona ti prenoti un viaggio su misura, Layla. Per un piano economico veloce, Wonderplan.
 
-### È meglio Mindtrip o Layla?
+### Meglio Mindtrip o Layla?
 
-Mindtrip è gratuito e più forte sull'ampiezza dei dati e sulla prenotazione integrata nell'app; Layla è più forte sui prezzi live e sugli avvisi di calo delle tariffe, anche se dove si ferma il suo piano gratuito si è spostato nel corso del 2026 (il premium costa circa 49 $/anno), e dal 31 luglio 2026 è di proprietà di Expedia Group. Se non vuoi pagare, Mindtrip (o MonkeyTravel). Se vuoi il monitoraggio delle tariffe, il premium di Layla.
+Ora fanno lavori diversi. Mindtrip è un assistente gratuito che pianifica, ricorda le tue preferenze e prenota tramite partner, senza budget minimo. Anche Layla pianifica gratis, ma ruota attorno a consulenti in carne e ossa che prenotano viaggi su misura, con un minimo consigliato di 100 € a persona a notte, ed è di proprietà di Expedia Group dal 31 luglio 2026. Se vuoi prenotare da te, Mindtrip (o MonkeyTravel per il solo piano). Se vuoi che qualcuno prenoti per te, Layla.
 
 ### Mindtrip funziona in altre lingue?
 
-Sì. A settembre 2026 l'app di Mindtrip elenca otto lingue — inglese, olandese, francese, tedesco, italiano, norvegese bokmål, portoghese e spagnolo — quindi spagnolo, italiano e portoghese sono coperti. MonkeyTravel pianifica in inglese, spagnolo, italiano e portoghese.
+Sì. L'app iOS di Mindtrip indica otto lingue: inglese, olandese, francese, tedesco, italiano, norvegese bokmål, portoghese e spagnolo. MonkeyTravel pianifica in inglese, spagnolo, italiano e portoghese.
 
 ### Mindtrip richiede un account?
 
-Sì — Mindtrip ti chiede di accedere prima di pianificare, non solo per salvare e prenotare. Se vuoi generare un itinerario completo senza alcun account, MonkeyTravel ti permette di pianificare prima in modo anonimo.
+Metti in conto di crearlo. Un account gratuito salva viaggi e preferenze su tutti i dispositivi, e la memoria dell'assistente dipende da quello; nei nostri test di metà 2026 Mindtrip ci ha chiesto di accedere prima di pianificare. Se vuoi generare un itinerario completo senza alcun account, MonkeyTravel ti fa pianificare in modo anonimo.
 
 ## Fonti
 
-- Funzioni di Mindtrip e "oltre 11 milioni di punti d'interesse" (cifra di Mindtrip stessa, novembre 2025) — mindtrip.ai (consultato a settembre 2026); elenco delle lingue — scheda sull'App Store di Apple (letta a settembre 2026)
-- Lanci di Mindtrip Flights (maggio 2026, Sabre/PayPal) e Mindtrip Stays (luglio 2026) — newsroom di Sabre; PR Newswire
-- Mindtrip inserita nella lista World's Most Innovative Companies 2025 di Fast Company — Fast Company
+- Prezzi, modello di ricavi, partner di prenotazione, memoria, funzioni di gruppo, Start Anywhere, mappe, piattaforme e «oltre 13 milioni di punti di interesse» (dato di Mindtrip) — pagina «What Mindtrip does» di mindtrip.ai (aggiornata a dicembre 2026) e FAQ per i viaggiatori di Mindtrip (consultate a dicembre 2026)
+- Elenco delle lingue e dettagli di Book Anything — scheda «Mindtrip: AI Travel Assistant» sull'App Store di Apple (consultata a dicembre 2026)
+- Lancio del Personal Travel Assistant di Mindtrip (30 settembre 2026) — annuncio di Mindtrip
+- Mindtrip nella lista World's Most Innovative Companies 2025 di Fast Company — Fast Company
 - Acquisizione di Layla da parte di Expedia Group (31 luglio 2026) — investor relations di Expedia Group
-- Dettagli sulla recensione di Mindtrip — aitravel.tools, aiagentslist.com (2026)
-- Prezzi di Layla e Wonderplan — layla.ai, wonderplan.ai (2026)
+- Funzioni di Layla e Wonderplan — layla.ai, wonderplan.ai (consultati a dicembre 2026)
