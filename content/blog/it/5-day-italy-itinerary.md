@@ -1,13 +1,13 @@
 ---
-title: 'Itinerario di 5 Giorni in Italia: Roma, Firenze e Oltre (2026)'
+title: 'Itinerario di 5 Giorni in Italia: Roma, Firenze e Oltre (2027)'
 slug: 5-day-italy-itinerary
 description: >-
   Un itinerario pratico dell'Italia giorno per giorno che copre Roma, Firenze e
-  una gita a Venezia o in Costiera Amalfitana. Prezzi reali 2026, ristoranti
+  una gita a Venezia o in Costiera Amalfitana. Prezzi dei biglietti aggiornati al 2027, ristoranti
   veri e treni ben pianificati.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["itinerario", "italia", "europa", "viaggio di una settimana", "viaggio multi-città", "roma"]
 image: /images/blog/5-day-italy-itinerary.jpg
@@ -16,26 +16,23 @@ imageAlt: >-
   Piazzale Michelangelo
 readingTime: 9
 seo:
-  title: 'Itinerario 5 Giorni Italia 2026: Roma, Firenze e Gita | MonkeyTravel'
-  description: >-
-    Pianifica 5 giorni perfetti in Italia con questo itinerario giorno per
-    giorno. Roma, Firenze e Venezia o Costiera Amalfitana — prezzi reali, treni
-    e ristoranti locali.
+  title: 'Itinerario 5 Giorni Italia 2027: Roma, Firenze e Gita'
+  description: 'Itinerario di 5 giorni in Italia per il 2027: Roma, Firenze e gita a Venezia o in Costiera, con prezzi dei biglietti aggiornati, treni e ristoranti.'
   keywords:
     - itinerario 5 giorni italia
     - italia in 5 giorni
     - itinerario roma firenze venezia
     - 5 giorni in italia
-    - guida italia 2026
+    - guida italia 2027
     - roma firenze itinerario
 schema: Article
 ---
 
-# Itinerario di 5 Giorni in Italia: Roma, Firenze e Oltre (2026)
+# Itinerario di 5 Giorni in Italia: Roma, Firenze e Oltre (2027)
 
 Cinque giorni in Italia sono il punto ideale per un primo viaggio. Abbastanza per goderti le tappe principali di Roma e Firenze senza correre, più una gita di un giorno che ti porta ai canali di Venezia o alle scogliere della Costiera Amalfitana. Con meno di cinque giorni vai di fretta. Con di più, dovresti aggiungere una terza città base.
 
-Questo itinerario è costruito con orari dei treni reali, orari di apertura reali e prezzi aggiornati al 2026. Ogni ristorante consigliato è un posto dove andremmo a mangiare noi — non il primo risultato su Google Maps.
+Questo itinerario è costruito con orari dei treni reali, orari di apertura reali e prezzi dei biglietti verificati a dicembre 2026, compresi gli aumenti già annunciati per il 2027. I prezzi di ristoranti, hotel e tour sono stime 2026: controllali prima di partire. Ogni ristorante consigliato è un posto dove andremmo a mangiare noi — non il primo risultato su Google Maps.
 
 ## Prima di Partire: Le Cose Pratiche
 
@@ -84,11 +81,11 @@ I treni ad alta velocità italiani sono la spina dorsale di questo viaggio. Due 
 
 Parti presto. Il Colosseo apre alle 8:30 e la prima ora è la più tranquilla che troverai. Prenota il biglietto **Full Experience** che include Colosseo, Foro Romano e Palatino — è valido per due giorni consecutivi.
 
-- **Biglietto Full Experience:** €22 (l'accesso all'arena aggiunge €24 per un totale di €46 — vale la pena)
+- **Biglietto Full Experience (con l'arena):** circa €24, e il biglietto base 24 ore (senza arena) circa €18, a dicembre 2026. Controlla i prezzi 2027 su ticketing.colosseo.it.
 - **Orari:** 8:30 - 19:00 (aprile-settembre), ridotti in inverno
 - **Tempo necessario:** 1,5 ore per il Colosseo, 1,5-2 ore per Foro + Palatino
 
-**Importante:** La prenotazione online è obbligatoria nel 2026. I biglietti senza prenotazione sono molto limitati. Prenota su colosseo.it almeno 1 settimana prima, specialmente da aprile a ottobre.
+**Importante:** Per il Colosseo la prenotazione della fascia oraria è obbligatoria, e la vendita apre 30 giorni prima della data di visita. Prenota su ticketing.colosseo.it appena si apre la tua data, specialmente da aprile a ottobre.
 
 Attraversa il **Foro Romano** subito dopo — è incluso nel biglietto e sei già lì. Non saltare il **Palatino** sopra il Foro: meno gente delle rovine principali, viste migliori e giardini all'ombra per quando il sole picchia.
 
@@ -102,9 +99,9 @@ Cammina 10 minuti a nord dal Foro fino a **Monti**, il quartiere più autentico 
 
 ### Pomeriggio: Fontana di Trevi, Pantheon e Piazza Navona (14:30)
 
-Tutti e tre sono in un triangolo percorribile a piedi in 15 minuti — e sono tutti gratuiti.
+Tutti e tre sono in un triangolo percorribile a piedi in 15 minuti e costano poco: Piazza Navona è gratuita, il Pantheon ha un biglietto da €5 e l'area della vasca di Trevi uno da €2.
 
-**Fontana di Trevi:** Arriva dopo le 14:00 (la folla mattutina si dirada). La fontana ha subito un restauro completo nel 2024 ed è splendida. Lancia la moneta con la mano destra sopra la spalla sinistra. Non sederti sul bordo — la polizia fa multe da €250 per questo.
+**Fontana di Trevi:** Arriva dopo le 14:00 (la folla mattutina si dirada). La fontana ha subito un restauro completo nel 2024 ed è splendida. Lancia la moneta con la mano destra sopra la spalla sinistra. Non sederti sul bordo — la polizia fa multe da €250 per questo. Dal 2 febbraio 2026 scendere fino alla vasca costa €2 tutti i giorni dalle 9 alle 22 (gratis per i residenti di Roma e i bambini sotto i 5 anni), e Roma indica il sistema fino al 31 dicembre 2027. Guardarla dalla piazza resta gratuito.
 
 **Pantheon:** Aperto tutti i giorni, prenotazione obbligatoria dal 2023 (prenota su pantheon.cultura.gov.it, biglietto €5). La cupola è ancora la più grande cupola in calcestruzzo non armato del mondo, 2.000 anni dopo. Dedica 20-30 minuti.
 
@@ -128,9 +125,9 @@ Dopo cena, passeggia lungo il Tevere. La vista dal **Ponte Sisto** di notte — 
 
 Prenota il primo turno (8:00). Alle 10:00 i musei superano i 20.000 visitatori e la Cappella Sistina diventa un via vai spalla a spalla.
 
-- **Biglietto standard:** €17 (prenota su museivaticani.va)
+- **Biglietto standard:** €20 in biglietteria, oppure €25 online con il diritto di prenotazione "Salta la fila" da €5 (l'unico sito ufficiale è tickets.museivaticani.va)
 - **Tour guidato salta-fila:** €30-40 (spesso vale la pena per il contesto delle Stanze di Raffaello)
-- **Orari:** 8:00 - 18:30 (ultimo ingresso 16:30). Chiuso la domenica tranne l'ultima domenica del mese (ingresso gratuito, folla enorme).
+- **Orari:** variano secondo la stagione, controlla il calendario del museo. Chiuso la domenica tranne l'ultima domenica del mese (ingresso gratuito, folla enorme).
 
 **Strategia:** Passa veloce le prime gallerie (egizia, arazzi) e rallenta per le **Stanze di Raffaello** e la **Cappella Sistina**. Tempo totale: 2,5-3 ore con focus.
 
@@ -200,7 +197,7 @@ Cammina 5 minuti a nord fino al **Mercato Centrale** (piano terra per prodotti f
 
 Gli **Uffizi** ospitano la collezione definitiva di arte rinascimentale — la Nascita di Venere e la Primavera di Botticelli, l'Annunciazione di Leonardo, la Medusa di Caravaggio. Non è facoltativo in un viaggio a Firenze.
 
-- **Biglietto:** €25 (€4 di prenotazione). Ingresso con fascia oraria obbligatorio — prenota su uffizi.it.
+- **Biglietto:** dal 1° gennaio 2027, €26 acquistato il giorno stesso o €30 prenotato in anticipo (2026: €25 e €29). L'ingresso dopo le 16 costa €20 (€24 in anticipo). Prenota la fascia oraria su uffizi.it.
 - **Orari:** 8:15 - 18:30. Chiuso il lunedì.
 - **Tempo necessario:** 2-3 ore.
 
@@ -226,7 +223,7 @@ Dopo cena, sali al **Piazzale Michelangelo** (20 minuti in salita dal Ponte Vecc
 
 Vai a vedere il **David** di Michelangelo — l'originale, non la copia in piazza. È più grande e più dettagliato di quanto qualsiasi foto ti possa preparare. La galleria è piccola, quindi 45-60 minuti bastano.
 
-- **Biglietto:** €16 (€4 di prenotazione). Prenota su galleriaaccademiafirenze.it.
+- **Biglietto:** €20 (da febbraio 2026; €23 durante la mostra su Michelangelo, dal 15 dicembre 2026 al 2 maggio 2027). Prenota su galleriaaccademiafirenze.it.
 - **Orari:** 8:15 - 18:50. Chiuso il lunedì.
 
 Prenota il primo turno (8:15-8:30). Avrai il David praticamente tutto per te.
@@ -235,7 +232,7 @@ Prenota il primo turno (8:15-8:30). Avrai il David praticamente tutto per te.
 
 Cammina 5 minuti fino alla **Basilica di San Lorenzo** e alle **Cappelle Medicee** — l'architettura e le sculture di Michelangelo per la potente famiglia che finanziò il Rinascimento.
 
-- **Cappelle Medicee:** €9. Chiuso il 1° e 3° lunedì del mese.
+- **Cappelle Medicee:** €11 (da febbraio 2026). Chiuso il 1° e 3° lunedì del mese.
 - **Tempo necessario:** 45 minuti.
 
 Dai un'occhiata al **mercato della pelle di San Lorenzo** fuori — ma tratta sul prezzo. I prezzi iniziali sono gonfiati del 50-100%. La vera pelle parte da €40-60 per un portafoglio decente, €150+ per le borse. Se odora di plastica, non è pelle.
@@ -254,7 +251,7 @@ Cammina fino al quartiere **Santa Croce**:
 
 L'enorme palazzo dei Medici sull'Oltrarno. La **Galleria Palatina** al suo interno ospita opere di Raffaello, Tiziano e Caravaggio in sale che sono impressionanti quanto l'arte stessa.
 
-- **Biglietto:** €16 (combinato palazzo + Giardino di Boboli). Valido 3 giorni.
+- **Biglietto:** €22 il combinato palazzo + Giardino di Boboli acquistato il giorno stesso, €25 prenotato in anticipo (nessuna variazione annunciata per il 2027).
 - **Tempo necessario:** 2-3 ore.
 
 Il **Giardino di Boboli** dietro il palazzo è perfetto per una passeggiata pomeridiana — paesaggistica rinascimentale, grotte nascoste e viste sulle colline toscane.
@@ -282,7 +279,7 @@ Hai due opzioni eccellenti. Scegli in base ai tuoi interessi:
 
 ### Opzione A: Gita a Venezia
 
-Prendi il Frecciarossa delle 7:00 o 7:30 da **Firenze SMN** a **Venezia Santa Lucia** (2h 05m, €22-55). Arrivi verso le 9:15 e hai una giornata intera.
+Prendi il Frecciarossa delle 7:00 o 7:30 da **Firenze SMN** a **Venezia Santa Lucia** (2h 05m, €22-55). Arrivi verso le 9:15 e hai una giornata intera. Dal 2024 Venezia applica ai visitatori giornalieri un contributo di accesso in alcune giornate di punta: controlla se la tua data è nel calendario 2027 su veneziaunica.it.
 
 **Mattina (9:15 - 12:30):**
 Esci dalla stazione direttamente sul **Canal Grande** — l'arrivo più spettacolare di qualsiasi città al mondo. Gira a destra e cammina verso **Piazza San Marco** (30-40 minuti a piedi attraverso il labirinto di calli — perdersi un po' fa parte dell'esperienza).
@@ -383,7 +380,7 @@ I treni Frecciarossa di Trenitalia e Italo coprono la tratta Roma-Firenze in 1h 
 
 ### Devo prenotare i musei in anticipo in Italia?
 
-Sì, soprattutto nel 2026. Colosseo, Musei Vaticani, Uffizi e Galleria dell'Accademia richiedono tutti prenotazione con fascia oraria. I biglietti senza prenotazione si esauriscono quotidianamente in alta stagione. Prenota almeno 1-2 settimane prima. La Galleria Borghese può esaurirsi un mese prima per le fasce orarie più richieste.
+Sì. Colosseo, Musei Vaticani, Uffizi e Galleria dell'Accademia richiedono tutti prenotazione con fascia oraria. I biglietti senza prenotazione si esauriscono quotidianamente in alta stagione. Prenota almeno 1-2 settimane prima. La Galleria Borghese può esaurirsi un mese prima per le fasce orarie più richieste.
 
 ### Venezia o Costiera Amalfitana per una gita da Firenze?
 
@@ -391,4 +388,4 @@ Venezia è più facile: un treno diretto di 2 ore per tratta con una città comp
 
 ---
 
-*Fonti: [Trenitalia Ufficiale](https://www.trenitalia.com), [Italo Treno](https://www.italotreno.it), [Colosseo Ufficiale](https://colosseo.it), [Musei Vaticani](https://museivaticani.va), [Galleria degli Uffizi](https://www.uffizi.it), [Galleria dell'Accademia](https://www.galleriaaccademiafirenze.it), [Cattedrale di Firenze](https://duomo.firenze.it), [Turismo Venezia](https://www.veneziaunica.it), [Numbeo Costo della Vita 2026](https://www.numbeo.com)*
+*Fonti: [Trenitalia Ufficiale](https://www.trenitalia.com), [Italo Treno](https://www.italotreno.it), [Colosseo Ufficiale](https://colosseo.it), [Musei Vaticani](https://museivaticani.va), [Galleria degli Uffizi](https://www.uffizi.it), [Galleria dell'Accademia](https://www.galleriaaccademiafirenze.it), [Cattedrale di Firenze](https://duomo.firenze.it), [Turismo Venezia](https://www.veneziaunica.it), [Numbeo Costo della Vita 2026](https://www.numbeo.com), [Turismo Roma: ticket della Fontana di Trevi](https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols), [Tariffe dei Musei Vaticani](https://www.museivaticani.va/content/museivaticani/it/organizza-visita/tariffe-e-biglietti.html), [Biglietti delle Gallerie degli Uffizi](https://www.uffizi.it/en/tickets), [Finestre sull'Arte: prezzi 2027 dei musei statali](https://www.finestresullarte.info/en/museums/starting-in-january-2027-there-will-be-new-and-significant-increases-in-admission-fees-for-state-museums)*

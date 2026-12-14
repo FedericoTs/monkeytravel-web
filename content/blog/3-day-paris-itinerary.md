@@ -1,5 +1,5 @@
 ---
-title: 'The Perfect 3-Day Paris Itinerary: A Day-by-Day Guide for 2026'
+title: 'The Perfect 3-Day Paris Itinerary: A Day-by-Day Guide for 2027'
 slug: 3-day-paris-itinerary
 description: >-
   A practical day-by-day Paris itinerary with real prices, real places, and
@@ -7,46 +7,43 @@ description: >-
   wasting time or money.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-11-20'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["itinerary", "city guide", "europe", "weekend trip", "paris"]
 image: /images/blog/3-day-paris-itinerary.jpg
 imageAlt: View of the Eiffel Tower from Trocadéro at sunset with Parisian architecture
 readingTime: 7
 seo:
-  title: '3-Day Paris Itinerary 2026: Day-by-Day Guide | MonkeyTravel'
-  description: >-
-    Plan 3 perfect days in Paris with this day-by-day itinerary. Real prices,
-    smart routing, and local tips for the Eiffel Tower, Louvre, Montmartre, and
-    more.
+  title: '3-Day Paris Itinerary 2027: Day-by-Day Guide'
+  description: 'Plan 3 days in Paris for 2027 with this day-by-day itinerary: updated ticket prices, smart routing and tips for the Eiffel Tower, Louvre and Montmartre.'
   keywords:
     - 3 day paris itinerary
     - paris itinerary 3 days
     - 3 days in paris
-    - paris travel guide 2026
+    - paris travel guide 2027
     - what to do in paris in 3 days
 schema: Article
 ---
 
-# The Perfect 3-Day Paris Itinerary: A Day-by-Day Guide for 2026
+# The Perfect 3-Day Paris Itinerary: A Day-by-Day Guide for 2027
 
 Three days in Paris isn't enough. Everyone who's been will tell you that. But three days is what most people have — and with the right plan, you can see the icons, eat incredibly well, and still have time to get lost in a neighborhood that isn't in any guidebook.
 
-This itinerary is built on real distances, real opening hours, and real prices as of 2026. No "just wander and see what happens" — that advice wastes half your trip walking in the wrong direction.
+This itinerary is built on real distances, real opening hours, and ticket and transport prices checked in December 2026 (food and hotel prices are 2026 estimates). No "just wander and see what happens" — that advice wastes half your trip walking in the wrong direction.
 
 ## Before You Go: The Practical Stuff
 
 ### Getting Around
 
-The Paris Métro is your best friend. A single ticket (t+) costs €2.15, but buy a **carnet of 10** for €16.90 or load a **Navigo Easy** card. If you're using the Métro more than 5 times a day, consider the **Navigo Jour** (day pass) at €8.45 — it covers all zones including the RER to Versailles.
+The Paris Métro is your best friend. A single Metro-Train-RER ticket costs €2.55 (€2.60 from 1 January 2027), at one price wherever you go except the airports. Load tickets on a **Navigo Easy** card or the Bonjour RATP app. If you're using the Métro more than 5 times a day, consider the **Navigo Jour** (day pass) at €12.30 (2026 price) — it covers zones 1-5 including the RER to Versailles, but not the airports.
 
-From CDG airport: RER B train to central Paris takes 35 minutes and costs €11.45. Taxis have a flat rate of €56 (Right Bank) or €65 (Left Bank). Skip Uber during peak hours — it's often more expensive than a taxi.
+From CDG airport: RER B train to central Paris takes 35 minutes and costs €14 with the airport ticket (€14.90 from 1 January 2027). Taxis have a flat rate of €56 (Right Bank) or €65 (Left Bank). Skip Uber during peak hours — it's often more expensive than a taxi.
 
 ### Museum Passes
 
-The **Paris Museum Pass** (€62 for 2 days, €78 for 4 days) covers 60+ museums including the Louvre, Orsay, and Arc de Triomphe. If you plan to visit 3+ museums, it pays for itself and lets you skip ticket lines.
+The **Paris Museum Pass** (€85 for 2 days, €105 for 4 days, €125 for 6 days at 2026 prices) covers 60+ museums including the Louvre, Orsay, and Arc de Triomphe. If you plan to visit 3+ museums, it pays for itself and lets you skip ticket lines.
 
-**Important:** Even with the Museum Pass, the Louvre and Orsay require **timed-entry reservations** in 2026. Book these on their official sites at least a week ahead.
+**Important:** Even with the Museum Pass, the Louvre and Orsay require **timed-entry reservations**. Book these on their official sites at least a week ahead.
 
 ### Budget Breakdown
 
@@ -64,11 +61,11 @@ The **Paris Museum Pass** (€62 for 2 days, €78 for 4 days) covers 60+ museum
 
 ### Morning: Eiffel Tower (9:00 AM)
 
-Book your Eiffel Tower tickets online — walk-ups face 2-3 hour waits. Timed-entry is mandatory in 2026.
+Book your Eiffel Tower tickets online — walk-ups face 2-3 hour waits. Since 29 September 2026, even stair tickets must be booked in advance.
 
-- **Summit tickets:** €29.40 per adult (elevator)
-- **Second floor only:** €18.80
-- **Stairs to 2nd floor + elevator to summit:** €23.10 (best value, shorter line)
+- **Summit tickets:** €36.70 per adult by lift in 2026; new prices apply from 11 January 2027
+- **Second floor only:** €23.50 by lift (€24.10 from 11 January 2027), or €14.80 by stairs in 2026
+- **Stairs to 2nd floor + elevator to summit:** €28.00 in 2026 (best value, shorter line; check the 2027 price when booking)
 
 **Tip:** Book the earliest time slot (9:00 or 9:30 AM). Crowds triple by 11:00. Take the stairs to the second floor if you're able — the views on the way up are better than from the elevator, and the line moves faster.
 
@@ -134,7 +131,7 @@ Cross to **Île de la Cité**, the historic heart of Paris. Notre-Dame's restora
 
 Then visit **Sainte-Chapelle** (5 minutes away), often called Paris's most beautiful building. The 13th-century stained glass windows are staggering.
 
-- **Tickets:** €13
+- **Tickets:** €22 (as of December 2026)
 - **Time needed:** 30-45 minutes
 - **Tip:** Visit on a sunny afternoon when light floods through the 1,113 stained glass panels
 
@@ -152,7 +149,7 @@ You have two great options for Day 3. Choose based on your interests:
 
 ### Option A: Versailles Day Trip
 
-Take the RER C from central Paris to **Versailles Château Rive Gauche** (35-45 minutes, €4.30 each way with Navigo or €7.60 without). Walk 10 minutes to the palace.
+Take the RER C from central Paris to **Versailles Château Rive Gauche** (35-45 minutes, one Metro-Train-RER ticket each way, €2.60 from January 2027, or covered by the Navigo Jour). Walk 10 minutes to the palace.
 
 - **Passport ticket:** €21.50 (palace + gardens + Trianon estate). Timed entry mandatory — book at chateauversailles.fr.
 - **Gardens only:** Free most days (€10 on musical fountain show days, April-October on weekends)
@@ -224,7 +221,7 @@ Budget travelers can manage €140-215 per day ($150-230) including accommodatio
 
 ### Do I need to book attractions in advance in Paris?
 
-Yes, absolutely. The Eiffel Tower, Louvre, and Musée d'Orsay all require timed-entry reservations in 2026. Walk-up tickets sell out daily, especially April-October. Book at least 1-2 weeks ahead, or the morning of your visit at the latest.
+Yes, absolutely. The Eiffel Tower, Louvre, and Musée d'Orsay all require timed-entry reservations. Walk-up tickets sell out daily, especially April-October. Book at least 1-2 weeks ahead, or the morning of your visit at the latest.
 
 ### What's the best time of year to visit Paris?
 
@@ -232,4 +229,4 @@ April-June and September-October offer the best combination of mild weather (16-
 
 ---
 
-*Sources: [Eiffel Tower Official](https://www.toureiffel.paris), [Louvre Official](https://www.louvre.fr), [Paris Museum Pass](https://www.parismuseumpass.fr), [Château de Versailles](https://en.chateauversailles.fr), [RATP (Paris Transport)](https://www.ratp.fr), [Musée d'Orsay](https://www.musee-orsay.fr)*
+*Sources: [Eiffel Tower Official](https://www.toureiffel.paris), [Louvre Official](https://www.louvre.fr), [Paris Museum Pass](https://www.parismuseumpass.fr), [Château de Versailles](https://en.chateauversailles.fr), [RATP (Paris Transport)](https://www.ratp.fr), [Musée d'Orsay](https://www.musee-orsay.fr), [RATP 2027 fares](https://www.bonjour-ratp.fr/en/actualites/articles/tarifs-forfaits-navigo-tickets-2027/), [Eiffel Tower prices](https://www.toureiffel.paris/fr/tarifs-horaires), [Eiffel Tower 2027 prices (PDF)](https://www.toureiffel.paris/sites/default/files/2026-10/tarifs_2027_fr.pdf), [Visit Paris Region: Paris Museum Pass](https://www.visitparisregion.com/en/paris-museum-pass/)*

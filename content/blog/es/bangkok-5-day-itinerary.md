@@ -1,27 +1,24 @@
 ---
-title: 'Itinerario de 5 Días en Bangkok: Guía Práctica Día a Día para 2026'
+title: 'Itinerario de 5 Días en Bangkok: Guía Práctica Día a Día para 2027'
 slug: bangkok-5-day-itinerary
 description: >-
   Itinerario de Bangkok día a día con templos, comida callejera, mercados
-  flotantes y vida nocturna. Precios reales de 2026, consejos locales y rutas de
-  BTS/MRT.
+  flotantes y vida nocturna. Actualizado para 2027, con precios, consejos locales
+  y rutas de BTS/MRT.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["itinerario", "guía de ciudad", "asia", "viaje de una semana", "bangkok"]
 image: /images/blog/bangkok-5-day-itinerary.jpg
 imageAlt: Templo Wat Arun al atardecer con el río Chao Phraya en Bangkok
 readingTime: 13
 seo:
-  title: 'Itinerario de 5 Días en Bangkok 2026: Guía Día a Día | MonkeyTravel'
-  description: >-
-    Planifica 5 días perfectos en Bangkok con este itinerario día a día.
-    Templos, comida callejera, mercados flotantes, Chinatown y Ayutthaya — con
-    precios reales de 2026 y consejos de BTS/MRT.
+  title: 'Itinerario de 5 Días en Bangkok 2027: Guía Día a Día'
+  description: 'Planifica 5 días en Bangkok en 2027: templos, comida callejera, mercados flotantes, Chinatown y Ayutthaya, con precios orientativos y BTS/MRT.'
   keywords:
     - itinerario 5 dias bangkok
-    - bangkok itinerario 2026
+    - bangkok itinerario 2027
     - 5 dias en bangkok
     - guia de viaje bangkok
     - que hacer en bangkok
@@ -29,11 +26,11 @@ seo:
 schema: Article
 ---
 
-# Itinerario de 5 Días en Bangkok: Guía Práctica Día a Día para 2026
+# Itinerario de 5 Días en Bangkok: Guía Práctica Día a Día para 2027
 
 Cinco días en Bangkok es el punto ideal. Suficiente tiempo para visitar los templos y mercados flotantes de los que todos hablan, más margen para perderte en un callejón de Chinatown a medianoche comiendo tortillas de cangrejo cocinadas en un wok del tamaño de una antena parabólica. Bangkok premia tanto la planificación como la espontaneidad — pero castiga a los turistas que no entienden el sistema de transporte.
 
-Este itinerario está construido con conexiones reales de BTS/MRT, precios actualizados a 2026 y tiempos honestos que tienen en cuenta el calor y el tráfico de Bangkok. Nada de "simplemente coge un tuk-tuk" — son divertidos pero impredecibles. Necesitas el Skytrain, los barcos fluviales y saber cuándo caminar y cuándo absolutamente no caminar.
+Este itinerario está construido con conexiones reales de BTS/MRT, precios estimados de 2026 y tiempos honestos que tienen en cuenta el calor y el tráfico de Bangkok. Nada de "simplemente coge un tuk-tuk" — son divertidos pero impredecibles. Necesitas el Skytrain, los barcos fluviales y saber cuándo caminar y cuándo absolutamente no caminar.
 
 ## Antes de Ir: Lo Práctico
 
@@ -97,7 +94,7 @@ Bangkok es calurosa todo el año. Temperatura media: 30-35°C. La humedad es imp
 Llega temprano. A las 10:00 llegan los autobuses turísticos y los patios se convierten en un mar de sombrillas. El complejo del **Gran Palacio** ha sido el corazón ceremonial de Tailandia desde 1782, y el **Wat Phra Kaew (Templo del Buda Esmeralda)** en su interior es el templo budista más sagrado del país.
 
 - **Entrada:** ฿500 ($14,30). Incluye Wat Phra Kaew. Es la atracción más cara de Bangkok — todo lo demás es más barato.
-- **Horario:** 8:30-15:30 todos los días (última entrada 15:00)
+- **Horario:** 8:30-15:30 todos los días (venta de entradas hasta las 15:30; las ceremonias reales pueden cerrarlo, consulta la web oficial)
 - **Tiempo necesario:** 1,5-2 horas
 - **Código de vestimenta:** Se aplica estrictamente. Pantalón largo o falda por debajo de la rodilla, hombros cubiertos. No chanclas. Alquilan ropa en la entrada si la necesitas (฿200 de depósito).
 
@@ -134,7 +131,7 @@ Toma el ferry que cruza el río desde el muelle Tha Tien hasta el **Wat Arun (Te
 
 El prang central de 82 metros (torre de estilo jemer) del Wat Arun está incrustado de porcelana china de colores y conchas. Puedes subir parte de las empinadas escaleras para una vista panorámica del río y del Gran Palacio al otro lado.
 
-- **Entrada:** ฿100 ($2,85)
+- **Entrada:** unos ฿200 ($5,70) a diciembre de 2026 (según guías recientes; no hay tarifa oficial publicada y algunas aún indican ฿100)
 - **Horario:** 8:00-18:00 todos los días
 - **Tiempo necesario:** 45-60 minutos
 - **Mejor foto:** Desde el lado de Tha Tien del río al atardecer (vuelve más tarde, o fotografíalo desde tu restaurante de cena)
@@ -350,7 +347,7 @@ Tienes que elegir en tu último día. Ambas opciones son excelentes — elige se
 - **Minivan desde Victory Monument:** ฿60-80 ($1,70-2,30). 90 minutos. Más rápido pero menos atmosférico.
 - **Tour privado:** ฿2.000-4.000 ($57-114) por persona. Incluye transporte, guía, almuerzo y entradas a templos. Reserva en Klook o a través de tu hotel.
 
-**Nota de actualización:** En 2026, muchos trenes salen ahora de la **Terminal Central Krung Thep Aphiwat (Estación Bang Sue Grand)** en lugar de Hua Lamphong. Consulta horarios en la estación o en la web del Ferrocarril Estatal de Tailandia.
+**Nota de actualización:** Muchos trenes salen ahora de la **Terminal Central Krung Thep Aphiwat (Estación Bang Sue Grand)** en lugar de Hua Lamphong. Consulta horarios en la estación o en la web del Ferrocarril Estatal de Tailandia.
 
 #### Los Templos (9:30 - 15:00)
 
@@ -415,7 +412,7 @@ Termina tu viaje con una cena memorable:
 
 ## ¿Cuánto Cuestan 5 Días en Bangkok?
 
-Presupuesto realista para 5 días, por persona:
+Presupuesto realista para 5 días, por persona (estimaciones de 2026; consulta las tarifas actuales):
 
 | Categoría | Económico | Moderado |
 |-----------|-----------|----------|
@@ -478,4 +475,4 @@ De noviembre a febrero — la estación "fresca" (sigue habiendo 25-32°C pero c
 
 ---
 
-*Fuentes: [Tourism Authority of Thailand](https://www.tourismthailand.org/), [BTS Skytrain](https://www.bts.co.th/eng/), [Bangkok MRT](https://www.bangkokmetro.co.th/en/), [Chao Phraya Express Boat](https://www.chaophrayaexpressboat.com/en/), [UNESCO Ayutthaya](https://whc.unesco.org/en/list/576/), [Chatuchak Market](https://www.chatuchakmarket.org/), [Jim Thompson House](https://www.jimthompsonhouse.com/), [Guía Michelin Bangkok](https://guide.michelin.com/th/en/bangkok-region/bangkok/restaurants)*
+*Fuentes: [Tourism Authority of Thailand](https://www.tourismthailand.org/), [BTS Skytrain](https://www.bts.co.th/eng/), [Bangkok MRT](https://www.bangkokmetro.co.th/en/), [Chao Phraya Express Boat](https://www.chaophrayaexpressboat.com/en/), [UNESCO Ayutthaya](https://whc.unesco.org/en/list/576/), [Chatuchak Market](https://www.chatuchakmarket.org/), [Jim Thompson House](https://www.jimthompsonhouse.com/), [Guía Michelin Bangkok](https://guide.michelin.com/th/en/bangkok-region/bangkok/restaurants), [Gran Palacio: información práctica](https://www.royalgrandpalace.th/en/visit/practical-information)*

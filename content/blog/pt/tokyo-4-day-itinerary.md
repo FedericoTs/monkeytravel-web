@@ -1,5 +1,5 @@
 ---
-title: 'Roteiro de 4 Dias em Tóquio: O Guia Prático Dia a Dia para 2026'
+title: 'Roteiro de 4 Dias em Tóquio: O Guia Prático Dia a Dia para 2027'
 slug: tokyo-4-day-itinerary
 description: >-
   Um roteiro de Tóquio dia a dia cobrindo Shibuya, Shinjuku, Asakusa, Akihabara,
@@ -7,7 +7,7 @@ description: >-
   restaurantes reais.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: "Destination Guides"
 tags: ["roteiro", "guia da cidade", "japão", "ásia", "viagem de fim de semana", "tóquio"]
 image: /images/blog/tokyo-4-day-itinerary.jpg
@@ -15,25 +15,22 @@ imageAlt: 'Cruzamento de Shibuya ao entardecer com luzes de neon e multidões em
 readingTime: 9
 seo:
   # GSC: tradução pt-BR desta página
-  title: 'Roteiro de 4 Dias em Tóquio 2026: Guia Dia a Dia | MonkeyTravel'
-  description: >-
-    Planeje 4 dias perfeitos em Tóquio com este roteiro dia a dia. Shibuya,
-    Shinjuku, Asakusa, Akihabara, Harajuku e um bate e volta a Kamakura — com
-    preços reais e dicas de trem.
+  title: 'Roteiro de 4 Dias em Tóquio 2027: Guia Dia a Dia'
+  description: 'Planeje 4 dias em Tóquio em 2027: Shibuya, Shinjuku, Asakusa, Akihabara, Harajuku e bate e volta a Kamakura, com dicas de trem e preços de referência.'
   keywords:
     - roteiro 4 dias tóquio
     - 4 dias em tóquio
-    - roteiro tóquio 2026
+    - roteiro tóquio 2027
     - guia de viagem tóquio
     - o que fazer em tóquio em 4 dias
 schema: Article
 ---
 
-# Roteiro de 4 Dias em Tóquio: O Guia Prático Dia a Dia para 2026
+# Roteiro de 4 Dias em Tóquio: O Guia Prático Dia a Dia para 2027
 
 Quatro dias em Tóquio parecem pouco até você perceber como esta cidade se move com eficiência. A rede de trens é tão precisa que uma baldeação de 10 minutos é generosa. Bairros que parecem mundos à parte estão a 8 minutos de metrô. E, diferente da maioria das capitais, você pode comer incrivelmente bem por $8.
 
-Este roteiro foi montado com conexões de metrô reais, preços reais de 2026 e tempos honestos. Nada de "apenas perambule e absorva a atmosfera" — Tóquio é grande e densa demais para essa abordagem. Você precisa de um plano, e depois precisa da liberdade de quebrá-lo quando uma casa de ramen escondida num beco chamar sua atenção.
+Este roteiro foi montado com conexões de metrô reais, preços estimados de 2026 e tempos honestos. Nada de "apenas perambule e absorva a atmosfera" — Tóquio é grande e densa demais para essa abordagem. Você precisa de um plano, e depois precisa da liberdade de quebrá-lo quando uma casa de ramen escondida num beco chamar sua atenção.
 
 ## Antes de Ir: O Lado Prático
 
@@ -49,7 +46,7 @@ Seu primeiro movimento no aeroporto de Narita ou Haneda: pegue um cartão IC **S
 
 ### Você Precisa de um JR Pass?
 
-**Para uma viagem só em Tóquio: não.** O Japan Rail Pass ($375 por 7 dias) só faz sentido se você for pegar 3 ou mais trens-bala de longa distância. Para 4 dias em Tóquio, as viagens individuais de metrô com seu cartão IC saem muito mais baratas. Você vai gastar $6-10/dia em trens.
+**Para uma viagem só em Tóquio: não.** O Japan Rail Pass (¥50.000 por 7 dias, comprado online) só faz sentido se você for pegar 3 ou mais trens-bala de longa distância. Para 4 dias em Tóquio, as viagens individuais de metrô com seu cartão IC saem muito mais baratas. Você vai gastar $6-10/dia em trens.
 
 Se você adicionar Kamakura como bate e volta (Dia 4 neste roteiro), a tarifa de ida e volta da JR é de cerca de ¥1.900 ($12,50). Ainda assim não justifica o passe.
 
@@ -94,7 +91,7 @@ Saia pela saída sul do santuário direto para Harajuku (você volta para explor
 
 O cruzamento de pedestres mais movimentado do mundo. Até 3.000 pessoas atravessam simultaneamente a cada mudança de sinal. Suba ao mirante **Shibuya Sky** para a vista aérea, ou observe do Starbucks no 2º andar do prédio Tsutaya (grátis com a compra de um café).
 
-- **Shibuya Sky:** ¥2.000 ($13). Reserve online — os ingressos avulsos se esgotam. O terraço a 230 metros é um dos melhores mirantes de Tóquio.
+- **Shibuya Sky:** Ingressos com horário marcado, preço conforme o horário; confira o site oficial. Reserve online — os ingressos avulsos se esgotam. O terraço a 230 metros é um dos melhores mirantes de Tóquio.
 - **Estátua do Hachiko:** Logo em frente à Saída Hachiko da Estação de Shibuya. Foto rápida.
 
 Explore as ruelas atrás do Shibuya 109. **Nonbei Yokocho** (Beco dos Bêbados) é uma viela estreita de bares minúsculos, cada um com 6-8 lugares. Tem um clima ótimo mesmo durante o dia.
@@ -141,7 +138,7 @@ Chegue cedo ao **Senso-ji**. O templo mais antigo de Tóquio (fundado em 645 d.C
 
 Passe pelo salão principal até o **Santuário de Asakusa**, mais tranquilo, logo ao lado. Depois caminhe pela orla do **Rio Sumida** com vistas da **Tokyo Skytree** do outro lado da água.
 
-**Opcional:** Mirante da Tokyo Skytree, ¥2.100-3.100 ($14-21). É a torre mais alta do mundo (634m), mas a fila é longa. Se você já fez o Shibuya Sky, pode pular.
+**Opcional:** Mirante da Tokyo Skytree, ¥2.100-3.100 ($14-21, estimativa de 2026). É a torre mais alta do mundo (634m), mas a fila é longa. Se você já fez o Shibuya Sky, pode pular.
 
 ### Almoço: Asakusa (11h30)
 
@@ -283,7 +280,7 @@ Pegue a Linha JR Yokosuka de volta a Tóquio. Você vai chegar por volta das 17h
 
 ## Quanto Custam 4 Dias em Tóquio?
 
-Aqui está um orçamento realista para 4 dias, por pessoa:
+Aqui está um orçamento realista para 4 dias, por pessoa (estimativas de 2026; confira as tarifas atuais):
 
 | Categoria | Econômico | Intermediário |
 |-----------|-----------|---------------|
@@ -332,7 +329,7 @@ Shinjuku oferece o melhor equilíbrio: importante hub de trens com acesso a todo
 
 ### Tóquio é cara?
 
-Menos do que você imagina. Viajantes com orçamento apertado gastam $60-120/dia incluindo hospedagem. O iene fraco em 2025-2026 deixa Tóquio cerca de 25-30% mais barata do que há 5 anos para visitantes ocidentais. A comida é onde Tóquio realmente se destaca em custo-benefício — um ramen de $8 que rivaliza com tigelas de $25 em Nova York.
+Menos do que você imagina. Viajantes com orçamento apertado gastam $60-120/dia incluindo hospedagem. A comida é onde Tóquio realmente se destaca em custo-benefício — um ramen de $8 que rivaliza com tigelas de $25 em Nova York.
 
 ### Preciso falar japonês em Tóquio?
 
@@ -344,4 +341,4 @@ Do fim de março a meados de abril para as cerejeiras em flor — deslumbrante, 
 
 ---
 
-*Fontes: [Japan National Tourism Organization](https://www.japan.travel/en/), [Tokyo Metro](https://www.tokyometro.jp/en/), [teamLab Borderless](https://www.teamlab.art/e/borderless-azabudai/), [JR East](https://www.jreast.co.jp/en/), [Turismo de Kamakura](https://www.city.kamakura.kanagawa.jp/visitkamakura/en/), [Japan Guide](https://www.japan-guide.com/), [Tokyo Skytree](https://www.tokyo-skytree.jp/en/), [Santuário Meiji](https://www.meijijingu.or.jp/en/)*
+*Fontes: [Japan National Tourism Organization](https://www.japan.travel/en/), [Tokyo Metro](https://www.tokyometro.jp/en/), [teamLab Borderless](https://www.teamlab.art/e/borderless-azabudai/), [JR East](https://www.jreast.co.jp/en/), [Turismo de Kamakura](https://www.city.kamakura.kanagawa.jp/visitkamakura/en/), [Japan Guide](https://www.japan-guide.com/), [Tokyo Skytree](https://www.tokyo-skytree.jp/en/), [Santuário Meiji](https://www.meijijingu.or.jp/en/), [Preços do Japan Rail Pass](https://japanrailpass.net/en/purchase/price/)*

@@ -1,13 +1,13 @@
 ---
-title: 'Bali ou Tailândia: Qual Escolher em 2026?'
+title: 'Bali ou Tailândia: Qual Escolher em 2027?'
 slug: bali-vs-thailand
 description: >-
-  Uma comparação honesta entre Bali e Tailândia para 2026 — abordando custos,
+  Uma comparação honesta entre Bali e Tailândia para 2027 — abordando custos,
   praias, comida, cultura, vida noturna e qual destino combina com o seu estilo
   de viagem.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-02-20'
+updatedAt: '2026-12-14'
 category: "Destination Guides"
 tags: ["comparação", "ásia", "viagem econômica", "melhores destinos"]
 image: /images/blog/bali-vs-thailand.jpg
@@ -15,16 +15,15 @@ imageAlt: Imagem dividida comparando os terraços de arroz de Bali e o cenário 
 readingTime: 10
 seo:
   # GSC — tradução pt-BR desta página (versão brasileira do artigo original)
-  title: 'Bali ou Tailândia 2026: Comparação Honesta | MonkeyTravel'
+  title: 'Bali ou Tailândia 2027: Comparação Honesta'
   description: >-
-    Bali ou Tailândia? Compare praias, custos diários, comida, cultura, vida
-    noturna e regras de visto para 2026. Descubra qual destino do Sudeste
-    Asiático combina com o seu estilo de viagem.
+    Bali ou Tailândia em 2027? Compare praias, custos diários, comida, cultura,
+    vida noturna e regras de visto para ver qual destino combina com você.
   keywords:
     - bali ou tailândia
     - bali vs tailândia
     - custo bali ou tailândia
-    - bali ou tailândia 2026
+    - bali ou tailândia 2027
     - comparação sudeste asiático
     - praias bali ou tailândia
     - orçamento bali ou tailândia
@@ -33,13 +32,13 @@ seo:
 schema: Article
 ---
 
-# Bali ou Tailândia: Qual Escolher em 2026?
+# Bali ou Tailândia: Qual Escolher em 2027?
 
 Esta é a pergunta mais comum nas viagens pelo Sudeste Asiático, e ela já foi feita tantas vezes que toda resposta na internet parece igual. "Depende do que você está procurando!" Valeu. Muito útil.
 
 Eis o que ninguém diz: Bali e Tailândia são viagens fundamentalmente diferentes que por acaso ficam na mesma região e na mesma faixa de preço. Escolher entre elas não é sobre qual é "melhor" — é sobre qual delas combina com a viagem que você realmente quer fazer.
 
-Esta é uma comparação lado a lado baseada em preços reais de 2026, experiências de verdade e opiniões honestas. Sem conteúdo patrocinado, sem links de afiliados influenciando o veredito.
+Esta é uma comparação lado a lado baseada em preços estimados de 2026, experiências de verdade e opiniões honestas. Sem conteúdo patrocinado, sem links de afiliados influenciando o veredito.
 
 ## A Resposta Rápida
 
@@ -185,7 +184,7 @@ A vida noturna da Tailândia está em outro nível:
 
 ---
 
-## Orçamento: Custos Diários Reais em 2026
+## Orçamento: Custos Diários (Estimativas de 2026)
 
 É isso que a maioria das pessoas realmente quer saber. Aqui estão orçamentos diários honestos por pessoa:
 
@@ -281,19 +280,19 @@ A Tailândia tem uma infraestrutura de transporte significativamente melhor:
 
 ---
 
-## Requisitos de Visto (2026)
+## Requisitos de Visto (2027)
 
 | Requisito | Bali (Indonésia) | Tailândia |
 |-------------|-------------------|----------|
-| Visto na chegada | Sim — 30 dias ($35 USD) | Sim — 30 dias (gratuito para a maioria das nacionalidades) |
-| Prorrogação | Prorrogação de 30 dias disponível ($35) no escritório de imigração | Prorrogação de 30 dias disponível (1.900 THB / ~$53) no escritório de imigração |
+| Entrada de turista | Visto na chegada — 30 dias (500.000 IDR) | Isenção de visto — 30 dias, gratuita (60 países e territórios) |
+| Prorrogação | Prorrogação de 30 dias disponível (500.000 IDR) no escritório de imigração ou on-line | Prorrogação de 30 dias disponível (1.900 THB em 2026) no escritório de imigração |
 | Estadia máxima (turista) | 60 dias (com prorrogação) | 60 dias (com prorrogação) |
 | Visto de nômade digital | Visto B211A disponível — 60 dias, prorrogável até 180 dias ($300-500 por meio de agente) | Visto LTR (Long-Term Resident) ou DTV (Destination Thailand Visa) — 180 dias ($280) |
 | Validade do passaporte | Mínimo de 6 meses | Mínimo de 6 meses |
 
-**Observação:** As regras de visto mudam com frequência. Sempre verifique os requisitos atuais antes de reservar. Portadores de passaporte dos EUA, do Reino Unido, da UE, do Canadá e da Austrália podem entrar nos dois países na chegada. Algumas nacionalidades precisam de visto antecipado — verifique o seu passaporte específico. (Viajantes brasileiros: confira sempre as regras atuais antes de embarcar.)
+**Observação:** As regras de visto mudam com frequência. Sempre verifique os requisitos atuais antes de reservar. Portadores de passaporte dos EUA, do Reino Unido, da UE, do Canadá e da Austrália podem entrar nos dois países na chegada. Algumas nacionalidades precisam de visto antecipado — verifique o seu passaporte específico. A Tailândia reduziu a estadia sem visto de 60 para 30 dias em 15 de setembro de 2026 ([TAT News](https://www.tatnews.org/2026/09/thailand-introduces-new-30-day-and-15-day-visa-exemption-rules/)) e exige o [cartão digital de chegada (TDAC)](https://tdac.immigration.go.th), enviado on-line nos três dias anteriores à chegada. Bali cobra dos visitantes estrangeiros uma [taxa turística](https://lovebali.baliprov.go.id) de 150.000 IDR por pessoa, além do visto. A tarifa de 500.000 IDR do visto é a vigente em dezembro de 2026; um aumento foi proposto em agosto de 2026. (Viajantes brasileiros: confira sempre as regras atuais antes de embarcar.)
 
-**A opinião honesta:** A Tailândia é um pouco mais fácil — o visto na chegada é gratuito para a maioria dos passaportes ocidentais, enquanto Bali cobra $35. Os dois países têm opções viáveis de visto de nômade digital para estadias mais longas. O visto DTV da Tailândia (lançado em 2024) é mais simples de obter do que o processo do B211A da Indonésia.
+**A opinião honesta:** A Tailândia é um pouco mais fácil — a entrada é sem visto para a maioria dos passaportes ocidentais, enquanto Bali cobra 500.000 IDR pelo visto na chegada mais a taxa turística de 150.000 IDR. Os dois países têm opções viáveis de visto de nômade digital para estadias mais longas. O visto DTV da Tailândia (lançado em 2024) é mais simples de obter do que o processo do B211A da Indonésia.
 
 **Vencedora: Tailândia** — entrada gratuita para a maioria dos visitantes e um processo de visto de longa duração mais simples.
 

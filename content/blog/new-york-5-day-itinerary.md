@@ -1,39 +1,37 @@
 ---
-title: 'New York 5-Day Itinerary: The Practical Day-by-Day Guide for 2026'
+title: 'New York 5-Day Itinerary: The Practical Day-by-Day Guide for 2027'
 slug: new-york-5-day-itinerary
 description: >-
-  A day-by-day New York itinerary covering Manhattan, Brooklyn, and beyond. Real
-  2026 prices, real restaurants, and smart subway routing.
+  A day-by-day New York itinerary covering Manhattan, Brooklyn, and beyond. Updated
+  prices, real restaurants, and smart subway routing.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["itinerary", "city guide", "united states", "week-long trip", "new york"]
 image: /images/blog/new-york-5-day-itinerary.jpg
 imageAlt: Manhattan skyline with the Empire State Building at sunset
 readingTime: 14
 seo:
-  title: 'New York 5-Day Itinerary 2026: Day-by-Day Guide | MonkeyTravel'
+  title: 'New York 5-Day Itinerary 2027: Day-by-Day Guide'
   description: >-
-    Plan 5 perfect days in New York with this day-by-day itinerary. Real 2026
-    prices, subway routing, restaurant picks, and smart neighborhood grouping
-    across Manhattan and Brooklyn.
+    Plan 5 days in New York for 2027: a day-by-day itinerary across Manhattan and Brooklyn with subway routing, OMNY fares and restaurant picks.
   keywords:
     - new york 5 day itinerary
-    - nyc itinerary 2026
+    - nyc itinerary 2027
     - 5 days in new york
-    - new york travel guide 2026
+    - new york travel guide 2027
     - what to do in new york 5 days
     - nyc day by day itinerary
     - new york trip planner
 schema: Article
 ---
 
-# New York 5-Day Itinerary: The Practical Day-by-Day Guide for 2026
+# New York 5-Day Itinerary: The Practical Day-by-Day Guide for 2027
 
 Five days in New York City is the sweet spot. It's enough to cover the icons without sprinting between them, enough to eat your way through multiple neighborhoods, and enough to stumble onto the block parties, jazz clubs, and hole-in-the-wall dumpling shops that make this city what it is.
 
-This itinerary is organized by neighborhood clusters so you're not bouncing between boroughs on the subway every hour. Every price, every subway route, and every restaurant recommendation is current as of 2026. No filler, no "just wander" advice — you have five days and they should count.
+This itinerary is organized by neighborhood clusters so you're not bouncing between boroughs on the subway every hour. Subway fares and Statue of Liberty tickets were checked in December 2026; other prices are 2026 estimates, so confirm before you go. No filler, no "just wander" advice — you have five days and they should count.
 
 ## Before You Go: The Practical Stuff
 
@@ -41,16 +39,16 @@ This itinerary is organized by neighborhood clusters so you're not bouncing betw
 
 The NYC subway runs 24/7 and is the fastest way to get almost anywhere in Manhattan and Brooklyn. Forget taxis during rush hour — the subway will beat them every time.
 
-- **OMNY tap-to-pay:** Just tap your contactless credit card, phone, or smartwatch at any turnstile. After 12 paid rides in a week, the rest are free (automatic fare capping). No need to buy a MetroCard anymore.
-- **Single ride:** $2.90
-- **Weekly equivalent (via OMNY cap):** $34.80 (12 rides, then free for the rest of the week, Monday-Sunday)
-- **Old-school MetroCard:** Still works. $34.00 for a 7-day unlimited pass. Buy one at any station kiosk.
+- **OMNY tap-to-pay:** Just tap your contactless credit card, phone, or smartwatch at any turnstile. Once you've paid $35 in any 7-day period on the same card or device, the rest of your subway and local bus rides in that period are free (automatic fare capping).
+- **Single ride:** $3.00 (since January 2026)
+- **Weekly cap (OMNY):** $35 in any rolling 7-day period, then free
+- **MetroCard:** No longer sold since 31 December 2025, and being retired. Use OMNY instead.
 
-**From JFK:** The AirTrain to Jamaica Station ($8.50) + subway ($2.90) takes about 60-75 minutes to Midtown. Total: $11.40. Taxis have a flat rate of $70 + tolls and tip (usually $85-95 total). Uber/Lyft runs $55-90 depending on demand.
+**From JFK:** The AirTrain to Jamaica Station (about $8.50, 2026 estimate) + subway ($3.00) takes about 60-75 minutes to Midtown. Total: about $11.50. Taxis have a flat rate of $70 plus surcharges, tolls and tip (usually $85-95 total, 2026 estimate). Uber/Lyft runs $55-90 depending on demand.
 
 **From Newark (EWR):** NJ Transit + AirTrain to Penn Station costs about $15.25 and takes 45-60 minutes. Taxis run $80-100 + tolls.
 
-**From LaGuardia (LGA):** The LaGuardia AirTrain (opened 2025) connects to Mets-Willets Point station on the 7 train. Total cost $11.40, about 40-50 minutes to Midtown.
+**From LaGuardia (LGA):** There is no AirTrain at LaGuardia. The free Q70 LaGuardia Link bus runs to Jackson Heights-Roosevelt Av, where you change to the subway ($3.00). About 40-50 minutes to Midtown.
 
 ### Tipping Culture
 
@@ -94,7 +92,7 @@ Walk 5 minutes north to **Times Square**. Yes, it's overwhelming and absurdly co
 
 **Worth doing:** Stop by the **TKTS booth** (under the red steps at 47th & Broadway) to grab discounted same-day Broadway tickets — 20-50% off. The booth opens at 10:00 AM for matinees and 3:00 PM for evening shows. The app **TodayTix** also has last-minute deals.
 
-Broadway ticket prices in 2026:
+Broadway ticket price ranges (2026 estimates):
 - **Budget option:** Rush/lottery tickets $30-45 (available day-of through show apps)
 - **TKTS discount:** $65-110
 - **Full price:** $100-250+ depending on the show
@@ -144,9 +142,9 @@ If you got Broadway tickets earlier, curtain is typically 7:00 PM (matinees) or 
 Take the subway to **Bowling Green** (4/5 trains) or **Whitehall St-South Ferry** (R/W trains). Ferries depart from **Battery Park** starting at 8:30 AM.
 
 - **Reserve tickets:** Buy at statueofliberty.org — these sell out weeks in advance
-- **Ferry + Liberty Island + Ellis Island:** $24.50 adult
-- **Ferry + Pedestal access:** $24.50 (same price, but limited — book early)
-- **Crown access:** $24.50 (extremely limited, book 2-3 months ahead)
+- **Ferry + Liberty Island + Ellis Island:** $26.00 adult (General Admission)
+- **Ferry + Pedestal access:** $26.30 (limited — book early)
+- **Crown access:** $26.30 (extremely limited, book 2-3 months ahead)
 - **Time needed:** 3-4 hours for both islands
 
 **Strategy:** Take the first ferry at 8:30 AM to beat the crowds. Spend 60-90 minutes on Liberty Island, then take the next ferry to Ellis Island. The immigration museum there is genuinely moving — don't skip it.
@@ -348,7 +346,7 @@ The walk takes 30-45 minutes without stops, but give yourself 60-90 minutes to s
 
 The High Line ends at **Hudson Yards**, Manhattan's newest neighborhood. Love it or hate it architecturally, it's undeniably impressive at scale.
 
-- **The Vessel** (temporarily closed for structural review — check hudsonyrdsnewyork.com for 2026 status before visiting)
+- **The Vessel** (check hudsonyardsnewyork.com for current access and tickets before visiting)
 - **Edge** (30 Hudson Yards): The highest outdoor sky deck in the Western Hemisphere. $44 adult. The glass floor 1,100 feet above the street is genuinely terrifying.
 - **The Shops & Restaurants at Hudson Yards**: High-end shopping if that's your thing. The architecture of the complex is worth seeing regardless.
 
@@ -368,7 +366,7 @@ For a final drink:
 
 ## How Much Does 5 Days in New York Cost?
 
-Here's a realistic budget for 5 days, per person:
+Here's a realistic budget for 5 days, per person (2026 estimates):
 
 | Category | Budget | Mid-Range |
 |----------|--------|-----------|
@@ -427,4 +425,4 @@ Yes. The NYC subway carries over 3.5 million riders daily and is overwhelmingly 
 
 ---
 
-*Sources: [Statue of Liberty Tickets](https://www.statueofliberty.org), [MTA OMNY](https://omny.info), [The Metropolitan Museum of Art](https://www.metmuseum.org), [Top of the Rock](https://www.topoftherocknyc.com), [9/11 Memorial & Museum](https://www.911memorial.org), [American Museum of Natural History](https://www.amnh.org), [The High Line](https://www.thehighline.org), [Apollo Theater](https://www.apollotheater.org)*
+*Sources: [Statue of Liberty Tickets](https://www.statueofliberty.org), [MTA OMNY](https://omny.info), [The Metropolitan Museum of Art](https://www.metmuseum.org), [Top of the Rock](https://www.topoftherocknyc.com), [9/11 Memorial & Museum](https://www.911memorial.org), [American Museum of Natural History](https://www.amnh.org), [The High Line](https://www.thehighline.org), [Apollo Theater](https://www.apollotheater.org), [MTA fares](https://www.mta.info/fares), [MTA: LaGuardia to NYC](https://mta.info/guides/airports/laguardia/lga-to-nyc), [Statue City Cruises FAQ](https://statuecitycruises.com/faq)*
