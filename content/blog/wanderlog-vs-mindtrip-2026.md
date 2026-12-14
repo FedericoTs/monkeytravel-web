@@ -1,27 +1,28 @@
 ---
-title: 'Wanderlog vs Mindtrip 2026: Which One Actually Plans Your Trip?'
+title: 'Wanderlog vs Mindtrip 2027: Which One Actually Plans Your Trip?'
 slug: wanderlog-vs-mindtrip-2026
 description: >-
   Wanderlog organises trips you have already researched. Mindtrip generates
-  them, then asks you to log in. We break down what each one is actually for,
-  what they cost, and where both leave you doing the work.
+  them from a conversation and works best with an account. We break down what
+  each one is actually for, what they cost, and where both leave you doing the
+  work.
 author: Riccardo P.
 publishedAt: '2026-08-24'
-updatedAt: '2026-09-08'
+updatedAt: '2026-12-14'
 category: AI Travel
 tags: ["ai trip planner", "review", "comparison", "travel technology"]
 image: /images/blog/best-ai-trip-planners-2026-compared.jpg
 imageAlt: Two trip planning apps compared side by side on a laptop and a phone
 readingTime: 7
 seo:
-  title: 'Wanderlog vs Mindtrip (2026): Pricing, Features, Honest Verdict'
+  title: 'Wanderlog vs Mindtrip 2027: Pricing, Features, Verdict'
   description: >-
-    Wanderlog Pro is $39.99/yr and optimises routes. Mindtrip is free but gates
-    itineraries behind a login. Which trip planner fits how you actually travel?
+    Wanderlog Pro is $39.99/yr and optimises routes. Mindtrip is free and built
+    around an account. Which trip planner fits how you actually travel?
   keywords:
     - wanderlog vs mindtrip
-    - mindtrip vs wanderlog 2026
-    - wanderlog review 2026
+    - mindtrip vs wanderlog 2027
+    - wanderlog review 2027
     - mindtrip review
     - best free trip planner
     - wanderlog alternative
@@ -32,7 +33,7 @@ These two tools get recommended in the same breath, and they should not be. They
 
 Wanderlog assumes you have already decided. Mindtrip assumes you have not. If you pick the wrong one for where you are in your planning, you will spend an evening fighting the interface instead of choosing a hotel.
 
-Here is what each is genuinely good at, what they cost in 2026, and the thing neither of them does.
+Here is what each is genuinely good at, what they cost going into 2027, and the thing neither of them does.
 
 ## The short version
 
@@ -46,14 +47,14 @@ The dividing line is whether the research is done. Organiser or generator. Almos
 
 | | Free tier | Paid |
 |---|---|---|
-| **Wanderlog** | Pins, days, collaboration, manual budgets, a capped AI assistant | **Pro $39.99/yr** — offline access, unlimited AI assistant, route optimisation, booking deals, unlimited attachments, Google Maps export, Gmail scanning, dark mode |
-| **Mindtrip** | Core planning is free | No paid tier; reservations are handled by third-party partners |
+| **Wanderlog** | Places, days, live collaboration, booking import, budgeting, a capped AI assistant | **Pro $39.99/yr**: offline access, unlimited AI assistant, route optimisation, flight and car-rental deals, Google Maps export, Gmail scanning |
+| **Mindtrip** | Free, with no paid features | No paid tier; no fees or markups on bookings, and it may earn a commission from booking partners |
 
 Two things worth noticing in that table.
 
 First, Wanderlog puts **route optimisation behind the paywall**. That is the single most useful thing the product does, and it is the reason most people eventually pay the $39.99. Fair enough, but know that going in: the free tier is the notepad, not the optimiser.
 
-Second, Mindtrip's free tier is genuinely free in the sense that matters, but as of mid-2026 the planner sits behind a Google or Apple login wall. You create an account before you see a single itinerary. And the flow is built to steer toward booking inside the app — flights since May 2026, hotels since July 2026 — with reservations handled by third-party partners.
+Second, Mindtrip is free in the sense that matters: no paid features, and no fees or markups when you book, though it says it may earn a commission from booking providers on some reservations. It is built around an account. A free account saves your trips, and its Personal Travel Assistant, launched on 30 September 2026, remembers your preferences, interests and budget. In our mid-2026 tests it asked for Google or Apple sign-in before showing a single itinerary. And the flow is built to steer toward booking inside the app, with flights since May 2026 and hotels since July 2026, handled through partners.
 
 ## Where Wanderlog wins
 
@@ -67,9 +68,9 @@ Second, Mindtrip's free tier is genuinely free in the sense that matters, but as
 
 **Starting from nothing.** Ask it a vague question and you get something concrete back. That is a real capability and Wanderlog does not have it in the same way.
 
-**Screenshot context.** You can hand it a screenshot from social media and it will map the places in it. This is genuinely clever, and it closes the gap between "I saved this reel" and "I know where that is."
+**Screenshot context.** You can start from a photo or a screenshot from social media and plan from there. This is genuinely clever, and it closes the gap between "I saved this reel" and "I know where that is."
 
-**Community guides.** There is real curated content underneath, which makes the suggestions less generic than a raw model output.
+**Real-traveller guides.** Mindtrip combines what it learns about you with guides and perspectives from real travellers, which makes the suggestions less generic than a raw model output.
 
 ## What neither of them does well
 
@@ -77,7 +78,7 @@ Both tools give you a list of places and a map. Neither reliably hands you a **d
 
 That sounds like a small distinction. It is not. A good day has three or four stops that are near each other, in an order that makes geographic sense, with realistic gaps for eating and getting between them. A bad day has five excellent places scattered across a city and no acknowledgement that you will spend two hours in transit.
 
-The other shared gap is the account wall. Mindtrip asks you to log in before you see anything. Wanderlog lets you look, then gates the useful part. In both cases you commit before you know whether the output is any good.
+The other shared gap is the account. In our mid-2026 tests Mindtrip asked us to sign in before it showed anything. Wanderlog lets you look, then gates the useful part. In both cases you commit before you know whether the output is any good.
 
 ## An honest note about what we make
 
@@ -91,9 +92,9 @@ It also gets things wrong. A place closes, a price moves. Every stop stays edita
 
 ## So which one
 
-**Choose Wanderlog** if the research is done and the problem is order, logistics and other people. Budget for the $39.99 — the free tier is not the product people rave about.
+**Choose Wanderlog** if the research is done and the problem is order, logistics and other people. Budget for the $39.99: the free tier is not the product people rave about.
 
-**Choose Mindtrip** if you are starting cold and want something to react to, and you do not mind creating an account first.
+**Choose Mindtrip** if you are starting cold and want something to react to, and you are happy to create a free account.
 
 **Choose neither** if what you actually want is a finished schedule you can read before signing up for anything. That is the gap both leave open, and it is the one we built for.
 
@@ -103,37 +104,39 @@ Whichever you pick, do the same sanity check on the output: take day one and tra
 
 Both tools moved, and in opposite directions.
 
-Wanderlog pushed further into **paid utility**. The Pro tier picked up offline access and Gmail scanning, which makes it more valuable to frequent travellers and less useful on the free tier than it was two years ago. It is becoming a subscription product that happens to have a free entry point.
+Wanderlog leans on **paid utility**. Offline access, route optimisation, Gmail scanning and unlimited AI all sit in Pro, which makes it far more valuable to frequent travellers than the free tier. It is a subscription product with a free entry point.
 
-Mindtrip pushed further into **booking**. Mindtrip Flights launched in May 2026 and Mindtrip Stays, for hotels, in July 2026, with reservations handled by third-party partners. The login requirement and the in-app booking flow are not accidents. Expect the gap between "plan here" and "book here" to keep narrowing.
+Mindtrip pushed further into **booking and memory**. Mindtrip Flights launched in May 2026 and Mindtrip Stays, for hotels, in July 2026, with reservations handled by partners. On 30 September 2026 it added a Personal Travel Assistant that remembers your preferences, interests and budget. The account, the memory and the in-app booking flow are not accidents. Expect the gap between "plan here" and "book here" to keep narrowing.
 
-The practical consequence for you: Wanderlog's answer to "how do we make money" is your $39.99. Mindtrip charges you nothing, hands reservations to third-party partners, and does not publish how it makes money — so we will not guess. The two models still pull the products in different directions, and it shows up in what each one nudges you toward.
+The practical consequence for you: Wanderlog's answer to "how do we make money" is your $39.99. Mindtrip charges you nothing, adds no fees or markups, and says it may earn a commission from booking providers on some reservations. The two models pull the products in different directions, and it shows up in what each one nudges you toward.
 
 ## Frequently asked questions
 
 **Is Wanderlog free?**
-There is a real free tier covering pins, days, collaboration, manual budgets and a capped AI assistant. Unlimited AI, route optimisation, offline access, Gmail scanning and Google Maps export are Pro, at $39.99 per year. Most people who recommend Wanderlog are describing Pro.
+There is a real free tier covering places, days, live collaboration, booking import, budgeting and a capped AI assistant. Unlimited AI, route optimisation, offline access, Gmail scanning and Google Maps export are Pro, at $39.99 a year for the annual plan. Most people who recommend Wanderlog are describing Pro.
 
 **Does Mindtrip require an account?**
-Yes. As of mid-2026 the planner sits behind a Google or Apple login, so you create an account before seeing an itinerary. Core planning is free once you are in.
+It is built around one: a free account saves your trips and the preferences its assistant remembers. In our mid-2026 tests the planner asked for Google or Apple sign-in before showing an itinerary; Mindtrip's current help pages don't say whether you can plan without an account. Planning is free either way.
 
 **Which is better for a multi-city trip?**
 Wanderlog, clearly. The route optimiser shows you when you are backtracking between cities, which is the error that quietly costs a day on a two-week trip. Mindtrip is stronger at deciding where to go, weaker at sequencing once you know.
 
 **Which is better for group trips?**
-Wanderlog. Shared trips work properly, several people can add places, and the map updates for everyone. Mindtrip is built around a single planner's conversation.
+Wanderlog, if your group wants to build the plan together: shared trips work properly, several people can add places, and the map updates for everyone. Mindtrip lets companions join the conversation, comment and vote, which suits a group that would rather react to suggestions.
 
 **Can either one book for me?**
-Mindtrip is built to, and steers you toward booking in-app. Wanderlog surfaces booking deals on Pro but is primarily a planning tool. If a single plan-and-book flow matters, that favours Mindtrip.
+Mindtrip is built to, and steers you toward booking in-app through partners. Wanderlog surfaces flight and car-rental deals on Pro but is primarily a planning tool. If a single plan-and-book flow matters, that favours Mindtrip.
 
 **What if I do not want an account at all?**
-Then neither fits cleanly. Mindtrip requires one up front, and Wanderlog gates its best feature behind a subscription. Tools that show a full itinerary with no account are a short list, ours included.
+Then neither fits cleanly. Mindtrip is built around one, and Wanderlog gates its best feature behind a subscription. Tools that show a full itinerary with no account are a short list, ours included.
 
 ---
 
-Ready to see the difference? [Plan a trip on MonkeyTravel](/trips/new) — no account, no card, about thirty seconds.
+Ready to see the difference? [Plan a trip on MonkeyTravel](/trips/new): no account, no card, about thirty seconds.
 
 ## Sources
 
-- [Wanderlog Pro](https://wanderlog.com/pro) — Pro pricing and the free-tier AI cap (read September 2026)
-- Mindtrip Flights (6 May 2026) and Mindtrip Stays (15 July 2026) launch announcements — Sabre newsroom / PR Newswire
+- [Wanderlog Pro](https://wanderlog.com/pro): Pro pricing and the free-tier AI cap (read December 2026); Wanderlog iOS App Store listing for free features and Pro-only Gmail and Google Maps export (December 2026)
+- Mindtrip Flights (6 May 2026) and Mindtrip Stays (15 July 2026) launch announcements: Sabre newsroom / PR Newswire
+- Mindtrip pricing, booking model, Personal Travel Assistant and group features: mindtrip.ai "What Mindtrip does" and the Mindtrip traveler FAQ (read December 2026)
+- Prices reflect the tiers published in December 2026 and change without notice: check them before you subscribe.
