@@ -1,13 +1,13 @@
 ---
-title: 'O Roteiro Perfeito de 5 Dias na Itália: Roma, Florença e Além (2026)'
+title: 'O Roteiro Perfeito de 5 Dias na Itália: Roma, Florença e Além (2027)'
 slug: 5-day-italy-itinerary
 description: >-
   Um roteiro prático de Itália dia a dia cobrindo Roma, Florença e um bate-volta
-  a Veneza ou à Costa Amalfitana. Preços reais de 2026, restaurantes reais e
+  a Veneza ou à Costa Amalfitana. Preços de ingressos atualizados para 2027, restaurantes reais e
   trens bem planejados.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["roteiro", "itália", "europa", "viagem de uma semana", "viagem multicidade", "roma"]
 image: /images/blog/5-day-italy-itinerary.jpg
@@ -17,26 +17,23 @@ imageAlt: >-
 readingTime: 9
 seo:
   # Tradução pt-BR (Brasil) da página "5-day-italy-itinerary".
-  title: 'Roteiro de 5 Dias na Itália 2026: Roma, Florença e Bate-Volta | MonkeyTravel'
-  description: >-
-    Planeje 5 dias perfeitos na Itália com este roteiro dia a dia. Roma, Florença
-    e Veneza ou Costa Amalfitana — preços reais, horários de trem e dicas de
-    restaurantes locais.
+  title: 'Roteiro de 5 Dias na Itália 2027: Roma, Florença e Mais'
+  description: 'Roteiro de 5 dias na Itália para 2027: Roma, Florença e bate-volta a Veneza ou Amalfi, com preços de ingressos atualizados, trens e restaurantes.'
   keywords:
     - roteiro 5 dias italia
     - italia em 5 dias
     - roteiro roma florenca veneza
     - 5 dias na italia
-    - guia de viagem italia 2026
+    - guia de viagem italia 2027
     - roteiro roma a florenca
 schema: Article
 ---
 
-# O Roteiro Perfeito de 5 Dias na Itália: Roma, Florença e Além (2026)
+# O Roteiro Perfeito de 5 Dias na Itália: Roma, Florença e Além (2027)
 
 Cinco dias na Itália são o ponto ideal para uma primeira viagem. Tempo suficiente para conhecer os grandes destaques de Roma e Florença sem correr, além de um bate-volta que te dá ou os canais de Veneza ou as falésias da Costa Amalfitana. Menos de cinco dias e você fica na pressa. Mais do que isso e vale a pena acrescentar uma terceira cidade-base.
 
-Este roteiro foi montado com base em horários de trem reais, horários de funcionamento reais e preços reais de 2026. Cada recomendação de restaurante é um lugar onde a gente realmente comeria — e não apenas o primeiro resultado do Google Maps.
+Este roteiro foi montado com base em horários de trem reais, horários de funcionamento reais e preços de ingressos conferidos em dezembro de 2026, incluindo os aumentos já anunciados para 2027. Os preços de restaurantes, hotéis e passeios são estimativas de 2026, então confira antes de ir. Cada recomendação de restaurante é um lugar onde a gente realmente comeria — e não apenas o primeiro resultado do Google Maps.
 
 ## Antes de Ir: As Questões Práticas
 
@@ -85,11 +82,11 @@ Os trens de alta velocidade da Itália são a espinha dorsal desta viagem. Duas 
 
 Comece cedo. O Coliseu abre às 8h30 e a primeira hora é a mais tranquila que você vai conseguir. Reserve o ingresso **Full Experience**, que inclui Coliseu, Fórum Romano e o Monte Palatino — ele é válido por dois dias consecutivos, então você pode dividir a visita.
 
-- **Ingresso Full Experience:** €22 (o acesso ao piso da arena custa €24 a mais, totalizando €46 — vale a pena)
+- **Ingresso Full Experience (com o piso da arena):** cerca de €24, e o ingresso básico de 24 horas (sem arena) cerca de €18, em dezembro de 2026. Confira os preços de 2027 em ticketing.colosseo.it.
 - **Horário:** 8h30 - 19h (abril-setembro), reduzido no inverno
 - **Tempo necessário:** 1,5 hora para o Coliseu, 1,5-2 horas para o Fórum + Palatino
 
-**Importante:** A reserva online é obrigatória em 2026. A venda de ingressos na bilheteria é extremamente limitada. Reserve em colosseo.it com pelo menos 1 semana de antecedência, especialmente de abril a outubro.
+**Importante:** A reserva de horário é obrigatória para o Coliseu, e as vendas abrem 30 dias antes da data da visita. Reserve em ticketing.colosseo.it assim que a sua data abrir, especialmente de abril a outubro.
 
 Depois, caminhe pelo **Fórum Romano** — ele está incluído no seu ingresso e você já está ali mesmo. Não pule o **Monte Palatino**, acima do Fórum: menos gente do que nas ruínas principais, vistas melhores e jardins com sombra para quando o sol apertar.
 
@@ -103,11 +100,11 @@ Caminhe 10 minutos para o norte do Fórum até **Monti**, o bairro mais descolad
 
 ### Tarde: Fontana di Trevi, Panteão e Piazza Navona (14h30)
 
-Esses três pontos ficam dentro de um triângulo a 15 minutos de caminhada uns dos outros — e todos são gratuitos.
+Esses três pontos ficam dentro de um triângulo a 15 minutos de caminhada uns dos outros e custam pouco: a Piazza Navona é gratuita, o Panteão tem ingresso de €5 e a área da bacia da Fontana di Trevi, de €2.
 
-**Fontana di Trevi:** Chegue depois das 14h (as multidões da manhã diminuem). A fonte passou por uma limpeza completa em 2024 e está deslumbrante. Jogue a sua moeda com a mão direita por cima do ombro esquerdo. Não sente na borda da fonte — a polícia multa em €250 quem faz isso.
+**Fontana di Trevi:** Chegue depois das 14h (as multidões da manhã diminuem). A fonte passou por uma limpeza completa em 2024 e está deslumbrante. Jogue a sua moeda com a mão direita por cima do ombro esquerdo. Não sente na borda da fonte — a polícia multa em €250 quem faz isso. Desde 2 de fevereiro de 2026, descer até a bacia custa €2 todos os dias, das 9h às 22h (grátis para moradores de Roma e crianças menores de 5 anos), e Roma informa que o sistema vale até 31 de dezembro de 2027. Ver a fonte da praça continua gratuito.
 
-**Panteão:** Aberto todos os dias, entrada gratuita (ingressos com horário marcado são obrigatórios desde 2023 — reserve em pantheon.cultura.gov.it, ingresso de €5). O óculo da cúpula continua sendo a maior cúpula de concreto não armado do mundo, 2.000 anos depois. Reserve 20-30 minutos.
+**Panteão:** Aberto todos os dias, com ingresso de €5 desde 2023 (reserve em pantheon.cultura.gov.it). O óculo da cúpula continua sendo a maior cúpula de concreto não armado do mundo, 2.000 anos depois. Reserve 20-30 minutos.
 
 **Piazza Navona:** A Fonte dos Quatro Rios, de Bernini, artistas de rua e parte da arquitetura barroca mais bonita de Roma. Pegue um gelato na **Frigidarium**, na Via del Governo Vecchio (a 5 minutos, €3-4) — uma das gelaterias mais bem avaliadas de Roma.
 
@@ -129,9 +126,9 @@ Depois do jantar, caminhe ao longo do Tibre. A vista da **Ponte Sisto** à noite
 
 Reserve o primeiro horário de entrada (8h). Por volta das 10h, os museus chegam a mais de 20.000 visitantes e a Capela Sistina vira um empurra-empurra ombro a ombro.
 
-- **Ingresso padrão:** €17 (reserve em museivaticani.va)
+- **Ingresso padrão:** €20 na bilheteria, ou €25 online com a taxa de reserva de €5 para furar a fila (o único site oficial é tickets.museivaticani.va)
 - **Furar a fila com tour guiado:** €30-40 (muitas vezes vale a pena pelo contexto das Salas de Rafael)
-- **Horário:** 8h - 18h30 (última entrada às 16h30). Fechado aos domingos, exceto o último domingo do mês (entrada gratuita, multidões enormes).
+- **Horário:** varia conforme a temporada, confira o calendário do museu. Fechado aos domingos, exceto o último domingo do mês (entrada gratuita, multidões enormes).
 
 **Estratégia:** Passe rápido pelas primeiras galerias (egípcia, tapeçarias) e desacelere nas **Salas de Rafael** e na **Capela Sistina**. Tempo total: 2,5-3 horas com foco.
 
@@ -201,7 +198,7 @@ Caminhe 5 minutos para o norte até o **Mercato Centrale** (térreo para produto
 
 A **Uffizi** abriga a coleção definitiva de arte renascentista — O Nascimento de Vênus e A Primavera, de Botticelli; a Anunciação, de Leonardo; a Medusa, de Caravaggio. Não é opcional numa viagem a Florença.
 
-- **Ingressos:** €25 (€4 de taxa de reserva). Entrada com horário marcado obrigatória — reserve em uffizi.it.
+- **Ingressos:** a partir de 1º de janeiro de 2027, €26 comprado no dia ou €30 reservado com antecedência (2026: €25 e €29). A entrada depois das 16h custa €20 (€24 com antecedência). Reserve o horário em uffizi.it.
 - **Horário:** 8h15 - 18h30. Fechado às segundas.
 - **Tempo necessário:** 2-3 horas.
 
@@ -227,7 +224,7 @@ Depois do jantar, caminhe até o **Piazzale Michelangelo** (20 minutos subindo a
 
 Veja o **Davi** de Michelangelo — o original, não a réplica da praça. Ele é maior e mais detalhado do que qualquer foto te prepara para imaginar. A galeria é pequena, então 45-60 minutos são suficientes.
 
-- **Ingressos:** €16 (€4 de taxa de reserva). Reserve em galleriaaccademiafirenze.it.
+- **Ingressos:** €20 (desde fevereiro de 2026; €23 durante a exposição de Michelangelo, de 15 de dezembro de 2026 a 2 de maio de 2027). Reserve em galleriaaccademiafirenze.it.
 - **Horário:** 8h15 - 18h50. Fechado às segundas.
 
 Reserve o primeiro horário (8h15-8h30). Você praticamente terá o Davi só para você.
@@ -236,7 +233,7 @@ Reserve o primeiro horário (8h15-8h30). Você praticamente terá o Davi só par
 
 Caminhe 5 minutos até a **Basílica de San Lorenzo** e as **Capelas dos Médici** anexas — arquitetura e esculturas de Michelangelo para a poderosa família que financiou a Renascença.
 
-- **Capelas dos Médici:** €9. Fechadas na 1ª e na 3ª segunda-feira do mês.
+- **Capelas dos Médici:** €11 (desde fevereiro de 2026). Fechadas na 1ª e na 3ª segunda-feira do mês.
 - **Tempo necessário:** 45 minutos.
 
 Dê uma olhada no **mercado de couro de San Lorenzo** do lado de fora — mas pechinche firme. Os preços iniciais estão 50-100% inflados. Artigos de couro de verdade começam em torno de €40-60 para uma carteira decente, e €150+ para bolsas. Se cheira a plástico, não é couro.
@@ -255,7 +252,7 @@ Caminhe até o bairro de **Santa Croce**:
 
 O imenso palácio dos Médici no lado de Oltrarno. A **Galeria Palatina** lá dentro tem obras de Rafael, Ticiano e Caravaggio em salas tão impressionantes quanto a arte.
 
-- **Ingressos:** €16 (combinado palácio + Jardins de Boboli). Válido por 3 dias.
+- **Ingressos:** €22 o combinado palácio + Jardins de Boboli comprado no dia, €25 reservado com antecedência (sem mudança anunciada para 2027).
 - **Tempo necessário:** 2-3 horas.
 
 Os **Jardins de Boboli** atrás do palácio são um passeio perfeito para a tarde — paisagismo renascentista, grutas escondidas e vistas sobre as colinas da Toscana.
@@ -283,7 +280,7 @@ Você tem duas opções excepcionais. Escolha com base nos seus interesses:
 
 ### Opção A: Bate-Volta a Veneza
 
-Pegue o Frecciarossa das 7h ou 7h30 de **Firenze SMN** até **Venezia Santa Lucia** (2h05min, €22-55). Você chega por volta das 9h15 e tem um dia inteiro.
+Pegue o Frecciarossa das 7h ou 7h30 de **Firenze SMN** até **Venezia Santa Lucia** (2h05min, €22-55). Você chega por volta das 9h15 e tem um dia inteiro. Desde 2024, Veneza cobra uma taxa de acesso de quem visita só por um dia em determinadas datas de pico: confira se a sua data está no calendário de 2027 em veneziaunica.it.
 
 **Manhã (9h15 - 12h30):**
 Saia da estação direto para o **Grande Canal** — a chegada mais dramática de qualquer cidade do mundo. Vire à direita e caminhe em direção à **Piazza San Marco** (30-40 minutos a pé pelo labirinto de vielas — se perder um pouco faz parte da experiência).
@@ -386,7 +383,7 @@ Os trens Frecciarossa da Trenitalia e os da Italo fazem a rota Roma-Florença em
 
 ### Preciso reservar os museus com antecedência na Itália?
 
-Sim, especialmente em 2026. O Coliseu, os Museus do Vaticano, a Uffizi e a Galeria da Accademia exigem reservas com horário marcado. Os ingressos na bilheteria esgotam diariamente na alta temporada. Reserve com pelo menos 1-2 semanas de antecedência. A Galeria Borghese pode esgotar com um mês de antecedência para os horários mais procurados.
+Sim. O Coliseu, os Museus do Vaticano, a Uffizi e a Galeria da Accademia exigem reservas com horário marcado. Os ingressos na bilheteria esgotam diariamente na alta temporada. Reserve com pelo menos 1-2 semanas de antecedência. A Galeria Borghese pode esgotar com um mês de antecedência para os horários mais procurados.
 
 ### Veneza ou Costa Amalfitana para um bate-volta a partir de Florença?
 
@@ -394,4 +391,4 @@ Veneza é mais fácil: um trem direto de 2 horas em cada sentido, com uma cidade
 
 ---
 
-*Fontes: [Trenitalia Oficial](https://www.trenitalia.com), [Italo Treno](https://www.italotreno.it), [Coliseu Oficial](https://colosseo.it), [Museus do Vaticano](https://museivaticani.va), [Galeria Uffizi](https://www.uffizi.it), [Galleria dell'Accademia](https://www.galleriaaccademiafirenze.it), [Catedral de Florença](https://duomo.firenze.it), [Turismo de Veneza](https://www.veneziaunica.it), [Numbeo Custo de Vida 2026](https://www.numbeo.com)*
+*Fontes: [Trenitalia Oficial](https://www.trenitalia.com), [Italo Treno](https://www.italotreno.it), [Coliseu Oficial](https://colosseo.it), [Museus do Vaticano](https://museivaticani.va), [Galeria Uffizi](https://www.uffizi.it), [Galleria dell'Accademia](https://www.galleriaaccademiafirenze.it), [Catedral de Florença](https://duomo.firenze.it), [Turismo de Veneza](https://www.veneziaunica.it), [Numbeo Custo de Vida 2026](https://www.numbeo.com), [Turismo Roma: taxa da Fontana di Trevi](https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols), [Tarifas dos Museus do Vaticano](https://www.museivaticani.va/content/museivaticani/it/organizza-visita/tariffe-e-biglietti.html), [Ingressos das Galerias Uffizi](https://www.uffizi.it/en/tickets), [Finestre sull'Arte: preços 2027 dos museus estatais](https://www.finestresullarte.info/en/museums/starting-in-january-2027-there-will-be-new-and-significant-increases-in-admission-fees-for-state-museums)*

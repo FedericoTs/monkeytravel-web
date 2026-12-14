@@ -1,5 +1,5 @@
 ---
-title: 'Roteiro Perfeito de 3 Dias em Paris: Guia Dia a Dia para 2026'
+title: 'Roteiro Perfeito de 3 Dias em Paris: Guia Dia a Dia para 2027'
 slug: 3-day-paris-itinerary
 description: >-
   Um roteiro prático de Paris dia a dia com preços reais, lugares reais e rotas
@@ -7,7 +7,7 @@ description: >-
   perder tempo nem dinheiro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-11-20'
+updatedAt: '2026-12-14'
 category: "Destination Guides"
 tags: ["roteiro", "guia da cidade", "europa", "viagem de fim de semana", "paris"]
 image: /images/blog/3-day-paris-itinerary.jpg
@@ -15,39 +15,36 @@ imageAlt: Vista da Torre Eiffel a partir do Trocadéro ao pôr do sol com arquit
 readingTime: 7
 seo:
   # Tradução pt-BR (Português do Brasil) desta página.
-  title: 'Roteiro de 3 Dias em Paris 2026: Guia Dia a Dia | MonkeyTravel'
-  description: >-
-    Planeje 3 dias perfeitos em Paris com este roteiro dia a dia. Preços reais,
-    rotas inteligentes e dicas locais para a Torre Eiffel, o Louvre, Montmartre
-    e muito mais.
+  title: 'Roteiro de 3 Dias em Paris 2027: Guia Dia a Dia'
+  description: 'Roteiro de 3 dias em Paris para 2027, dia a dia: preços de ingressos atualizados, rotas inteligentes e dicas para a Torre Eiffel, o Louvre e Montmartre.'
   keywords:
     - roteiro 3 dias paris
     - roteiro paris 3 dias
     - 3 dias em paris
-    - guia de viagem paris 2026
+    - guia de viagem paris 2027
     - o que fazer em paris em 3 dias
 schema: Article
 ---
 
-# Roteiro Perfeito de 3 Dias em Paris: Guia Dia a Dia para 2026
+# Roteiro Perfeito de 3 Dias em Paris: Guia Dia a Dia para 2027
 
 Três dias em Paris não são suficientes. Todo mundo que já foi vai te dizer isso. Mas três dias é o que a maioria das pessoas tem — e, com o plano certo, você consegue ver os ícones, comer incrivelmente bem e ainda ter tempo de se perder em um bairro que não aparece em guia nenhum.
 
-Este roteiro foi montado com base em distâncias reais, horários de funcionamento reais e preços reais de 2026. Nada de "apenas perambule e veja o que acontece" — esse conselho desperdiça metade da sua viagem caminhando na direção errada.
+Este roteiro foi montado com base em distâncias reais, horários de funcionamento reais e preços de ingressos e transporte conferidos em dezembro de 2026 (os de comida e hotéis são estimativas de 2026). Nada de "apenas perambule e veja o que acontece" — esse conselho desperdiça metade da sua viagem caminhando na direção errada.
 
 ## Antes de Ir: As Questões Práticas
 
 ### Como se Locomover
 
-O Métro de Paris é seu melhor amigo. Um bilhete único (t+) custa € 2,15, mas compre um **carnê de 10** por € 16,90 ou carregue um cartão **Navigo Easy**. Se você for usar o Métro mais de 5 vezes por dia, considere o **Navigo Jour** (passe diário) por € 8,45 — ele cobre todas as zonas, incluindo o RER até Versalhes.
+O Métro de Paris é seu melhor amigo. Um bilhete Metro-Train-RER custa € 2,55 (€ 2,60 a partir de 1º de janeiro de 2027), com preço único para qualquer destino, exceto os aeroportos. Carregue os bilhetes em um cartão **Navigo Easy** ou no app Bonjour RATP. Se você for usar o Métro mais de 5 vezes por dia, considere o **Navigo Jour** (passe diário) por € 12,30 (preço de 2026) — ele cobre as zonas 1 a 5, incluindo o RER até Versalhes, mas não os aeroportos.
 
-Do aeroporto CDG: o trem RER B até o centro de Paris leva 35 minutos e custa € 11,45. Os táxis têm tarifa fixa de € 56 (Margem Direita) ou € 65 (Margem Esquerda). Evite o Uber nos horários de pico — muitas vezes ele sai mais caro que um táxi.
+Do aeroporto CDG: o trem RER B até o centro de Paris leva 35 minutos e custa € 14 com o bilhete de aeroporto (€ 14,90 a partir de 1º de janeiro de 2027). Os táxis têm tarifa fixa de € 56 (Margem Direita) ou € 65 (Margem Esquerda). Evite o Uber nos horários de pico — muitas vezes ele sai mais caro que um táxi.
 
 ### Passes de Museus
 
-O **Paris Museum Pass** (€ 62 por 2 dias, € 78 por 4 dias) cobre mais de 60 museus, incluindo o Louvre, o Orsay e o Arco do Triunfo. Se você planeja visitar 3 ou mais museus, ele se paga e ainda permite pular as filas de bilheteria.
+O **Paris Museum Pass** (€ 85 por 2 dias, € 105 por 4 dias, € 125 por 6 dias, preços de 2026) cobre mais de 60 museus, incluindo o Louvre, o Orsay e o Arco do Triunfo. Se você planeja visitar 3 ou mais museus, ele se paga e ainda permite pular as filas de bilheteria.
 
-**Importante:** Mesmo com o Museum Pass, o Louvre e o Orsay exigem **reservas com horário marcado** em 2026. Reserve nos sites oficiais com pelo menos uma semana de antecedência.
+**Importante:** Mesmo com o Museum Pass, o Louvre e o Orsay exigem **reservas com horário marcado**. Reserve nos sites oficiais com pelo menos uma semana de antecedência.
 
 ### Estimativa de Orçamento
 
@@ -65,11 +62,11 @@ O **Paris Museum Pass** (€ 62 por 2 dias, € 78 por 4 dias) cobre mais de 60 
 
 ### Manhã: Torre Eiffel (9h)
 
-Reserve seus ingressos da Torre Eiffel online — quem chega na hora enfrenta de 2 a 3 horas de espera. A entrada com horário marcado é obrigatória em 2026.
+Reserve seus ingressos da Torre Eiffel online — quem chega na hora enfrenta de 2 a 3 horas de espera. Desde 29 de setembro de 2026, até os ingressos de escada precisam ser reservados com antecedência.
 
-- **Ingressos para o topo:** € 29,40 por adulto (elevador)
-- **Apenas o segundo andar:** € 18,80
-- **Escadas até o 2º andar + elevador até o topo:** € 23,10 (melhor custo-benefício, fila menor)
+- **Ingressos para o topo:** € 36,70 por adulto de elevador em 2026; os novos preços valem a partir de 11 de janeiro de 2027
+- **Apenas o segundo andar:** € 23,50 de elevador (€ 24,10 a partir de 11 de janeiro de 2027), ou € 14,80 pela escada em 2026
+- **Escadas até o 2º andar + elevador até o topo:** € 28,00 em 2026 (melhor custo-benefício, fila menor; confira o preço de 2027 ao reservar)
 
 **Dica:** Reserve o horário mais cedo (9h ou 9h30). As multidões triplicam por volta das 11h. Suba pelas escadas até o segundo andar se conseguir — as vistas durante a subida são melhores do que as do elevador, e a fila anda mais rápido.
 
@@ -135,7 +132,7 @@ Atravesse para a **Île de la Cité**, o coração histórico de Paris. A restau
 
 Depois visite a **Sainte-Chapelle** (a 5 minutos), frequentemente chamada de o edifício mais bonito de Paris. Os vitrais do século XIII são de tirar o fôlego.
 
-- **Ingressos:** € 13
+- **Ingressos:** € 22 (em dezembro de 2026)
 - **Tempo necessário:** 30 a 45 minutos
 - **Dica:** Visite em uma tarde ensolarada, quando a luz inunda os 1.113 painéis de vitrais
 
@@ -153,7 +150,7 @@ Você tem duas ótimas opções para o Dia 3. Escolha de acordo com seus interes
 
 ### Opção A: Bate e Volta a Versalhes
 
-Pegue o RER C do centro de Paris até **Versailles Château Rive Gauche** (35 a 45 minutos, € 4,30 por trecho com o Navigo ou € 7,60 sem). Caminhe 10 minutos até o palácio.
+Pegue o RER C do centro de Paris até **Versailles Château Rive Gauche** (35 a 45 minutos, um bilhete Metro-Train-RER por trecho, € 2,60 a partir de janeiro de 2027, ou incluído no Navigo Jour). Caminhe 10 minutos até o palácio.
 
 - **Ingresso Passport:** € 21,50 (palácio + jardins + propriedade do Trianon). Entrada com horário marcado obrigatória — reserve em chateauversailles.fr.
 - **Apenas os jardins:** Gratuito na maioria dos dias (€ 10 nos dias do espetáculo das fontes musicais, de abril a outubro nos fins de semana)
@@ -225,7 +222,7 @@ Viajantes econômicos conseguem se virar com € 140-215 por dia (US$ 150-230), 
 
 ### Preciso reservar as atrações com antecedência em Paris?
 
-Sim, com certeza. A Torre Eiffel, o Louvre e o Museu d'Orsay exigem reservas com horário marcado em 2026. Os ingressos comprados na hora se esgotam diariamente, especialmente de abril a outubro. Reserve com pelo menos 1 a 2 semanas de antecedência, ou, no máximo, na manhã da sua visita.
+Sim, com certeza. A Torre Eiffel, o Louvre e o Museu d'Orsay exigem reservas com horário marcado. Os ingressos comprados na hora se esgotam diariamente, especialmente de abril a outubro. Reserve com pelo menos 1 a 2 semanas de antecedência, ou, no máximo, na manhã da sua visita.
 
 ### Qual é a melhor época do ano para visitar Paris?
 
@@ -233,4 +230,4 @@ Abril a junho e setembro a outubro oferecem a melhor combinação de clima ameno
 
 ---
 
-*Fontes: [Torre Eiffel Oficial](https://www.toureiffel.paris), [Louvre Oficial](https://www.louvre.fr), [Paris Museum Pass](https://www.parismuseumpass.fr), [Château de Versailles](https://en.chateauversailles.fr), [RATP (Transporte de Paris)](https://www.ratp.fr), [Museu d'Orsay](https://www.musee-orsay.fr)*
+*Fontes: [Torre Eiffel Oficial](https://www.toureiffel.paris), [Louvre Oficial](https://www.louvre.fr), [Paris Museum Pass](https://www.parismuseumpass.fr), [Château de Versailles](https://en.chateauversailles.fr), [RATP (Transporte de Paris)](https://www.ratp.fr), [Museu d'Orsay](https://www.musee-orsay.fr), [Tarifas RATP 2027](https://www.bonjour-ratp.fr/en/actualites/articles/tarifs-forfaits-navigo-tickets-2027/), [Preços da Torre Eiffel](https://www.toureiffel.paris/fr/tarifs-horaires), [Preços 2027 da Torre Eiffel (PDF)](https://www.toureiffel.paris/sites/default/files/2026-10/tarifs_2027_fr.pdf), [Visit Paris Region: Paris Museum Pass](https://www.visitparisregion.com/en/paris-museum-pass/)*

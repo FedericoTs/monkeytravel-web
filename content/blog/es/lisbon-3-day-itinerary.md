@@ -1,26 +1,24 @@
 ---
-title: 'Itinerario de 3 Días en Lisboa: Guía Práctica Día a Día para 2026'
+title: 'Itinerario de 3 Días en Lisboa: Guía Práctica Día a Día para 2027'
 slug: lisbon-3-day-itinerary
 description: >-
   Un itinerario de Lisboa día a día con Alfama, Belém, Bairro Alto y excursión a
-  Sintra. Precios reales de 2026, pastéis de nata, rutas de tranvía.
+  Sintra. Precios actualizados, pastéis de nata, rutas de tranvía.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["itinerario", "guía de ciudad", "europa", "viaje de fin de semana", "lisboa"]
 image: /images/blog/lisbon-3-day-itinerary.jpg
 imageAlt: Colorido tranvía 28 recorriendo las estrechas calles de Alfama en Lisboa
 readingTime: 11
 seo:
-  title: 'Itinerario de 3 Días en Lisboa 2026: Guía Día a Día | MonkeyTravel'
+  title: 'Itinerario de 3 Días en Lisboa 2027: Guía Día a Día'
   description: >-
-    Planifica 3 días perfectos en Lisboa con este itinerario día a día. Precios
-    reales de 2026, rutas de tranvía, pastéis de nata, Alfama, Belém y excursión
-    a Sintra.
+    Planifica 3 días en Lisboa en 2027: itinerario día a día con Alfama, Belém, Bairro Alto, excursión a Sintra, tranvías y precios actualizados.
   keywords:
     - itinerario 3 dias lisboa
-    - lisboa itinerario 2026
+    - lisboa itinerario 2027
     - 3 dias en lisboa
     - guia de viaje lisboa
     - lisboa dia a dia
@@ -30,11 +28,11 @@ seo:
 schema: Article
 ---
 
-# Itinerario de 3 Días en Lisboa: Guía Práctica Día a Día para 2026
+# Itinerario de 3 Días en Lisboa: Guía Práctica Día a Día para 2027
 
 Lisboa es una ciudad que te recompensa por perderte. Giras una esquina en Alfama y de repente aparece un miradouro con todo el río Tajo extendido a tus pies. Sigues las vías de un tranvía cuesta arriba y acabas en un pequeño bar de ginjinha donde el dueño sirve de una botella más vieja que tú. Persigues el olor de los pastéis de nata y te encuentras en una pastelería que lleva abierta desde los años 1800.
 
-Tres días es el punto ideal. Suficiente para recorrer los barrios esenciales, hacer una excursión a los palacios de cuento de hadas de Sintra y aún tener tiempo para almuerzos largos y bebidas al atardecer. Este itinerario está construido sobre rutas reales a pie, precios actualizados de 2026 y el tipo de recomendaciones específicas que no encontrarás en una lista genérica de "top 10".
+Tres días es el punto ideal. Suficiente para recorrer los barrios esenciales, hacer una excursión a los palacios de cuento de hadas de Sintra y aún tener tiempo para almuerzos largos y bebidas al atardecer. Este itinerario está construido sobre rutas reales a pie, precios revisados en diciembre de 2026 (las entradas y los restaurantes son estimaciones: confírmalos antes de ir) y el tipo de recomendaciones específicas que no encontrarás en una lista genérica de "top 10".
 
 ## Antes de Ir: Lo Práctico
 
@@ -42,10 +40,10 @@ Tres días es el punto ideal. Suficiente para recorrer los barrios esenciales, h
 
 El sistema de transporte público de Lisboa es bueno — pero las cuestas de la ciudad son cosa seria. Querrás combinar tranvías, metro y caminatas.
 
-- **Tarjeta Navegante:** Compra una tarjeta recargable (€0,50) en cualquier estación de metro y cárgala con crédito "Zapping". Los viajes individuales bajan a **€1,72** en vez del precio a bordo. Funciona en metro, autobuses, tranvías, ferris y el Elevador de Santa Justa.
+- **Tarjeta Navegante:** Compra una tarjeta recargable (€0,50) en cualquier estación de metro y cárgala con crédito "Zapping". Los viajes individuales bajan a **€1,72** (tarifa Carris/Metro de 2026) en vez del precio a bordo. Funciona en metro, autobuses, tranvías, ferris y el Elevador de Santa Justa.
 - **Pase de 24 horas:** **€7,25** para viajes ilimitados en todo el transporte público de Lisboa incluyendo tranvías y funiculares. Merece la pena si planeas más de 4 viajes al día.
 - **Billete suelto del Tranvía 28:** **€3,30** comprándolo a bordo. Usa Zapping o el pase de 24 horas para ahorrar — el Tranvía 28 se llena mucho y puede que lo uses varias veces.
-- **Lisboa Card:** **€22/24h, €37/48h o €46/72h.** Incluye transporte público ilimitado más entrada gratuita a más de 50 museos y monumentos incluyendo Castelo de São Jorge, Monasterio de los Jerónimos, Torre de Belém y el Museo Nacional del Azulejo. La tarjeta de 72 horas se amortiza fácilmente en 3 días.
+- **Lisboa Card:** **€31/24h, €51/48h o €62/72h** (precios de 2026). Incluye transporte público ilimitado más entrada gratuita a más de 50 museos y monumentos incluyendo Castelo de São Jorge, Monasterio de los Jerónimos, Torre de Belém y el Museo Nacional del Azulejo. La tarjeta de 72 horas se amortiza fácilmente en 3 días.
 
 **Desde el aeropuerto:** La Línea Roja del metro va directamente desde la estación Aeroporto al centro de la ciudad en unos 25 minutos (€1,72 con Zapping + €0,50 por la tarjeta). Los taxis cuestan un precio fijo de **€20** al centro sin recargo por equipaje. Uber está disponible y suele costar €12-18.
 
@@ -148,7 +146,7 @@ Toma el **Tranvía 15E** desde Praça da Figueira o Cais do Sodré hasta Belém 
 
 **Primera parada: Pastéis de Belém (8:00 si puedes)**
 
-Antes de los monumentos, antes de todo — ve a **Pastéis de Belém**. Esta pastelería lleva haciendo pastéis de nata con una receta secreta del monasterio desde 1837, produciendo más de 20.000 tartas al día. El local original está en renovación en 2026, pero el nuevo espacio al lado está abierto y sirve las mismas tartas.
+Antes de los monumentos, antes de todo — ve a **Pastéis de Belém**. Esta pastelería lleva haciendo pastéis de nata con una receta secreta del monasterio desde 1837, produciendo más de 20.000 tartas al día.
 
 - **Precio:** Unos €1,40 por tarta en el mostrador (más barato que sentarse en mesa)
 - **Consejo:** Cómelos calientes, espolvoreados con canela y azúcar glas. Pide al menos dos — querrás un segundo inmediatamente.
@@ -166,7 +164,7 @@ El **Mosteiro dos Jerónimos** es el edificio más impresionante de Lisboa y Pat
 
 Un paseo de 10 minutos hacia el oeste por el paseo marítimo te lleva a la **Torre de Belém**, la icónica torre del siglo XVI que se ha convertido en el monumento más fotografiado de Lisboa. Es más pequeña de lo que esperas en persona.
 
-- **Entrada:** €8 adultos. Gratis con Lisboa Card. **Nota:** La torre está en renovación hasta mayo de 2026 — comprueba el estado actual antes de visitarla. Puedes ver el exterior y los alrededores.
+- **Entrada:** €8 adultos. Gratis con Lisboa Card. Reserva una franja horaria online; los titulares de la Lisboa Card también la necesitan y sus plazas diarias son limitadas.
 - **Tiempo necesario:** 30-45 minutos (si está abierta)
 
 **También en Belém:**
@@ -294,7 +292,7 @@ Si ya has visto suficientes palacios, pasa el Día 3 en la costa. **Cascais** es
 
 ## Consejos para Ahorrar
 
-- **Saca la Lisboa Card (72h):** A €46, es más barata que comprar entradas individuales al Castelo de São Jorge (€15) + Jerónimos (€21) + Torre de Belém (€8) + Museo del Azulejo (€10) + transporte ilimitado. Se amortiza a mediodía del segundo día.
+- **Saca la Lisboa Card (72h):** A €62, sigue costando menos que las entradas individuales al Castelo de São Jorge (€15) + Jerónimos (€21) + Torre de Belém (€8) + Museo del Azulejo (€10) más tres pases de transporte de 24 horas (€21,75).
 - **Come al mediodía, no de noche:** Como en la mayoría de ciudades del sur de Europa, el menú del día (prato do dia) cuesta €7-10 en la mayoría de tascas. La misma calidad de comida en la cena cuesta el doble.
 - **Bebe en quioscos:** Los quioscos de los miradores venden cerveza a €2-3 y sangría a €4-5. Los bares del Bairro Alto cobran el doble.
 - **Baja andando, sube en tranvía:** Usa tranvías y funiculares para las subidas empinadas, luego camina las bajadas para ahorrar en billetes.
@@ -343,8 +341,8 @@ Lisboa es muy segura para ser una capital europea. Los delitos violentos que afe
 
 ### ¿Merece la pena la Lisboa Card?
 
-Para un viaje de 3 días, la Lisboa Card de 72 horas (€46) merece la pena casi siempre. Solo las entradas gratuitas a los principales monumentos (Castelo, Jerónimos, Torre de Belém, Museo del Azulejo) suman más de €54 a precio completo. Añade los viajes ilimitados en metro, tranvía y autobús, y el ahorro es evidente — además te saltas las colas en varios lugares.
+Para un viaje de 3 días, la Lisboa Card de 72 horas (€62) suele merecer la pena. Solo las entradas gratuitas a los principales monumentos (Castelo, Jerónimos, Torre de Belém, Museo del Azulejo) suman más de €54 a precio completo. Añade tres días de metro, tranvía y autobús ilimitados (€7,25 al día con el pase de 24 horas) y sigue saliendo a cuenta — además te saltas las colas en varios lugares.
 
 ---
 
-*Fuentes: [Lisboa Card Oficial](https://www.lisboacard.org), [Castelo de São Jorge](https://castelodesaojorge.pt), [Monasterio de los Jerónimos](https://www.mosteirojeronimos.gov.pt), [Parques de Sintra](https://www.parquesdesintra.pt), [Metropolitano de Lisboa](https://www.metrolisboa.pt), [Visit Lisboa](https://www.visitlisboa.com)*
+*Fuentes: [Lisboa Card Oficial](https://www.lisboacard.org), [Castelo de São Jorge](https://castelodesaojorge.pt), [Monasterio de los Jerónimos](https://www.mosteirojeronimos.gov.pt), [Parques de Sintra](https://www.parquesdesintra.pt), [Metropolitano de Lisboa](https://www.metrolisboa.pt), [Visit Lisboa](https://www.visitlisboa.com), [Tarifas de Carris](https://www.carris.pt)*

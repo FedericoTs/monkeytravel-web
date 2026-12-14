@@ -1,26 +1,26 @@
 ---
-title: 'Istanbul 3-Day Itinerary: The Practical Day-by-Day Guide for 2026'
+title: 'Istanbul 3-Day Itinerary: The Practical Day-by-Day Guide for 2027'
 slug: istanbul-3-day-itinerary
 description: >-
-  A day-by-day Istanbul itinerary covering Sultanahmet, Grand Bazaar, Bosphorus,
-  Kadikoy, and Beyoglu. Real 2026 prices, real restaurants, and smart routing.
+  A day-by-day Istanbul itinerary for 2027 covering Sultanahmet, Grand Bazaar, Bosphorus,
+  Kadikoy, and Beyoglu. 2026 price estimates, real restaurants, and smart routing.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["itinerary", "city guide", "weekend trip", "istanbul"]
 image: /images/blog/istanbul-3-day-itinerary.jpg
 imageAlt: Hagia Sophia and the Blue Mosque at sunset in Istanbul
 readingTime: 11
 seo:
-  title: 'Istanbul 3-Day Itinerary 2026: Day-by-Day Guide | MonkeyTravel'
+  title: 'Istanbul 3-Day Itinerary 2027: Day-by-Day Guide'
   description: >-
-    Plan 3 unforgettable days in Istanbul with this practical day-by-day
-    itinerary. Real 2026 prices, restaurant picks, tram and ferry routes, and
-    smart tips for Sultanahmet, the Bosphorus, and Beyoglu.
+    A practical 3-day Istanbul itinerary for 2027: price estimates, restaurant
+    picks, tram and ferry routes, tips for Sultanahmet, the Bosphorus and
+    Beyoglu.
   keywords:
     - istanbul 3 day itinerary
-    - istanbul itinerary 2026
+    - istanbul itinerary 2027
     - 3 days in istanbul
     - istanbul travel guide
     - istanbul day by day
@@ -29,11 +29,11 @@ seo:
 schema: Article
 ---
 
-# Istanbul 3-Day Itinerary: The Practical Day-by-Day Guide for 2026
+# Istanbul 3-Day Itinerary: The Practical Day-by-Day Guide for 2027
 
 Istanbul is one of the only cities in the world where you can eat breakfast in Europe, take a ferry to Asia for lunch, and be back on the European side in time for sunset drinks — all for less than the price of a coffee in London.
 
-Three days is not enough for Istanbul. Nothing is. But three days is enough to see the big landmarks, eat extraordinarily well, and understand why this city has been the capital of three empires. This itinerary is built on real distances, real 2026 prices, and actual transit routing. No "just wander" filler — you will be on your feet all day, and you need a plan.
+Three days is not enough for Istanbul. Nothing is. But three days is enough to see the big landmarks, eat extraordinarily well, and understand why this city has been the capital of three empires. This itinerary is built on real distances, prices checked in 2026 (treat them as estimates), and actual transit routing. No "just wander" filler — you will be on your feet all day, and you need a plan.
 
 ## Before You Go: The Practical Stuff
 
@@ -71,12 +71,12 @@ Istanbul's weather swings hard:
 
 Istanbul is dramatically cheaper than Western European capitals. A sit-down kebab meal with drinks rarely exceeds €10. The major cost is museum tickets, which have climbed steeply for foreign visitors in recent years.
 
-### Museum & Attraction Prices (2026)
+### Museum & Attraction Prices (2026 Estimates)
 
 | Attraction | Price | Notes |
 |-----------|-------|-------|
 | Hagia Sophia | **€25** | Separate ticket, not on Museum Pass |
-| Topkapi Palace + Harem | **€45-55** | Combined ticket recommended |
+| Topkapi Palace + Harem | **2,750 TL** | Combined with Hagia Irene; ticket office only (checked December 2026) |
 | Basilica Cistern | **€23-31** | Evening entry more expensive |
 | Galata Tower | **€30** | Museum Pass accepted |
 | Blue Mosque | **Free** | Closed during prayer times |
@@ -95,7 +95,7 @@ This is the densest day. All the heavyweight sights are within walking distance 
 
 ### Morning: Hagia Sophia & Blue Mosque (8:30 AM)
 
-Start early. **Hagia Sophia** opens at 9:00 AM, and the lines grow fast after 10:00. Buy your ticket online in advance (€25) to save time. This building was the largest cathedral in the world for nearly 1,000 years before becoming a mosque, then a museum, and now a mosque again. Non-Muslim visitors are welcome but should dress modestly (long pants, covered shoulders; headscarves provided for women at the entrance).
+Start early. **Hagia Sophia** opens at 9:00 AM, and the lines grow fast after 10:00. Buy your ticket online in advance (€25 as of 2026) to save time. This building was the largest cathedral in the world for nearly 1,000 years before becoming a mosque, then a museum, and now a mosque again. Non-Muslim visitors are welcome but should dress modestly (long pants, covered shoulders; headscarves provided for women at the entrance).
 
 Give yourself 45-60 minutes inside. The scale is staggering — the dome appears to float. Look up at the Byzantine mosaics in the upper galleries (accessible via a ramp on the left side). The weeping column near the northwest pillar is where visitors stick their thumb in a hole and make a wish — the queue for this is not worth your time.
 
@@ -111,7 +111,7 @@ Tickets cost **€23-31** depending on time slot. The visit takes about 30 minut
 
 ### Midday: Topkapi Palace (11:30 AM)
 
-Walk 10 minutes uphill through Gulhane Park to **Topkapi Palace**, the residence of Ottoman sultans for nearly 400 years. The combined ticket (Palace + Harem + Hagia Irene) is **€45-55** — the Harem section is absolutely worth the extra cost. Without it, you miss the most lavish rooms.
+Walk 10 minutes uphill through Gulhane Park to **Topkapi Palace**, the residence of Ottoman sultans for nearly 400 years. The combined ticket (Palace + Harem + Hagia Irene) is **2,750 TL**, sold at the ticket office and kiosks, not online ([muze.gen.tr](https://muze.gen.tr/muze-detay/topkapi)) — the Harem section is absolutely worth the extra cost. Without it, you miss the most lavish rooms.
 
 **Budget at least 2 hours here.** The palace is enormous. Highlights:
 
@@ -284,7 +284,7 @@ For your last evening, go big:
 
 ### Money
 
-The Turkish Lira (TL/TRY) fluctuates significantly. As of early 2026, **1 EUR = approximately 34-36 TL** and **1 USD = approximately 33-35 TL**. Most tourist shops and restaurants accept credit cards, but carry some cash for:
+The Turkish Lira (TL/TRY) fluctuates significantly. The euro conversions in this guide are rough 2026 figures, so check the current rate before you go. Most tourist shops and restaurants accept credit cards, but carry some cash for:
 
 - Istanbulkart top-ups (cash only at some kiosks)
 - Small street food vendors

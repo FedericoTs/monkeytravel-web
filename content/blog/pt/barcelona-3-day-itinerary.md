@@ -1,5 +1,5 @@
 ---
-title: 'O Roteiro Perfeito de 3 Dias em Barcelona: Um Guia Dia a Dia para 2026'
+title: 'O Roteiro Perfeito de 3 Dias em Barcelona: Um Guia Dia a Dia para 2027'
 slug: barcelona-3-day-itinerary
 description: >-
   Um roteiro prático dia a dia de Barcelona com preços reais, lugares reais e
@@ -7,7 +7,7 @@ description: >-
   sem perder tempo nem dinheiro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: "Destination Guides"
 tags: ["roteiro", "guia da cidade", "europa", "viagem de fim de semana", "barcelona"]
 image: /images/blog/barcelona-3-day-itinerary.jpg
@@ -17,25 +17,22 @@ imageAlt: >-
 readingTime: 8
 seo:
   # Tradução pt-BR (Brazilian Portuguese)
-  title: 'Roteiro Barcelona 3 Dias 2026: Guia Dia a Dia | MonkeyTravel'
-  description: >-
-    Planeje 3 dias perfeitos em Barcelona com este roteiro dia a dia. Preços
-    reais, trajetos inteligentes e dicas locais para a Sagrada Família, o Bairro
-    Gótico, o Park Güell e muito mais.
+  title: 'Roteiro Barcelona 3 Dias 2027: Guia Dia a Dia'
+  description: 'Roteiro de 3 dias em Barcelona para 2027, dia a dia: preços de ingressos atualizados e dicas para a Sagrada Família, o Bairro Gótico e o Park Güell.'
   keywords:
     - roteiro barcelona 3 dias
     - 3 dias em barcelona
     - barcelona roteiro 3 dias
-    - guia de viagem barcelona 2026
+    - guia de viagem barcelona 2027
     - o que fazer em barcelona em 3 dias
 schema: Article
 ---
 
-# O Roteiro Perfeito de 3 Dias em Barcelona: Um Guia Dia a Dia para 2026
+# O Roteiro Perfeito de 3 Dias em Barcelona: Um Guia Dia a Dia para 2027
 
 Barcelona é uma daquelas cidades raras em que cada bairro parece um mundo diferente. Você pode começar a manhã em um beco medieval, passar a tarde admirando uma fachada de Gaudí que parece estar derretendo e terminar o dia com os pés na areia, vendo o sol se pôr atrás do porto.
 
-Três dias é apertado, mas viável. Este roteiro é construído sobre distâncias reais a pé, horários de funcionamento atuais e preços reais de 2026. Nada de conselhos vagos do tipo "é só andar por aí" — isso desperdiça metade da sua viagem na parte errada do Eixample.
+Três dias é apertado, mas viável. Este roteiro é construído sobre distâncias reais a pé, horários de funcionamento atuais e preços de ingressos conferidos em dezembro de 2026 (os de comida, hotéis e transporte são estimativas de 2026). Nada de conselhos vagos do tipo "é só andar por aí" — isso desperdiça metade da sua viagem na parte errada do Eixample.
 
 ## Antes de Ir: O Lado Prático
 
@@ -125,9 +122,9 @@ Para o jantar, pule os restaurantes turísticos da beira-mar e siga um quarteir�
 
 ### Manhã: Sagrada Família (9h)
 
-Este é o ponto alto. A basílica inacabada de Gaudí está em construção desde 1882 e atualmente tem conclusão prevista para 2026 (coincidindo com o 100º aniversário da morte de Gaudí). Estejam ou não prontas as torres finais quando você visitar, é o edifício mais extraordinário que a maioria das pessoas entrará na vida.
+Este é o ponto alto. A basílica inacabada de Gaudí está em construção desde 1882. A torre central de Jesus Cristo atingiu a altura total em fevereiro de 2026, ano do centenário da morte de Gaudí, mas as obras continuam: o mirante da torre deve abrir em 2027 e a fachada da Glória, na década de 2030. Seja qual for o estágio quando você visitar, é o edifício mais extraordinário que a maioria das pessoas entrará na vida.
 
-- **Ingressos:** €26 para entrada básica, €36 com audioguia, €40 com visita guiada. O acesso às torres (fachada da Natividade ou da Paixão) custa €36.
+- **Ingressos:** €26 para entrada básica (audioguia no app incluído), €30 com visita guiada, €36 com acesso às torres (fachada da Natividade ou da Paixão). São preços de 2026; confira os de 2027 em sagradafamilia.org.
 - **Horário:** das 9h às 20h (varia por estação)
 - **Tempo necessário:** 1,5 a 2,5 horas
 - **Reserve em:** sagradafamilia.org — **os ingressos esgotam com dias de antecedência.** Reserve com pelo menos 1 ou 2 semanas de antecedência.
@@ -160,7 +157,7 @@ Para os econômicos: pegue uma fatia no **NAP Neapolitan** ou um bocadillo (sand
 
 Pegue o metrô (L3 até Vallcarca ou Lesseps, e depois suba a pé por 15-20 minutos) ou o ônibus 24 diretamente.
 
-- **Ingressos para a Zona Monumental:** €10 online (€13 na bilheteria — mas os ingressos costumam esgotar, então reserve online)
+- **Ingressos para a Zona Monumental:** cerca de €18 para adultos em dezembro de 2026 (custava €10 até janeiro de 2026). Os ingressos são vendidos só online e com antecedência
 - **Horário:** varia por estação, normalmente das 9h30 às 19h30 na primavera/verão
 - **Tempo necessário:** 1 a 1,5 hora para a Zona Monumental, mais 30 a 60 minutos para as áreas gratuitas
 - **Reserve em:** parkguell.barcelona
@@ -308,4 +305,4 @@ Barcelona é bem segura para uma grande cidade europeia, mas os furtos (carteiri
 
 ---
 
-*Fontes: [Sagrada Família Oficial](https://sagradafamilia.org), [Park Güell Oficial](https://parkguell.barcelona), [TMB Transporte de Barcelona](https://www.tmb.cat), [Casa Batlló](https://www.casabatllo.es), [Fundació Joan Miró](https://www.fmirobcn.org), [Turismo de Barcelona](https://www.barcelonaturisme.com)*
+*Fontes: [Sagrada Família Oficial](https://sagradafamilia.org), [Park Güell Oficial](https://parkguell.barcelona), [TMB Transporte de Barcelona](https://www.tmb.cat), [Casa Batlló](https://www.casabatllo.es), [Fundació Joan Miró](https://www.fmirobcn.org), [Turismo de Barcelona](https://www.barcelonaturisme.com), [Time Out: a Sagrada Família em 2026](https://www.timeout.com/news/is-the-sagrada-familia-finally-complete-heres-what-visitors-can-expect-in-2026-061126)*

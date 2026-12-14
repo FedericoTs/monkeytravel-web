@@ -1,39 +1,37 @@
 ---
-title: 'London 4-Day Itinerary: The Practical Day-by-Day Guide for 2026'
+title: 'London 4-Day Itinerary: The Practical Day-by-Day Guide for 2027'
 slug: london-4-day-itinerary
 description: >-
   A day-by-day London itinerary covering Westminster, South Bank, Camden,
-  Shoreditch, and day trips. Real 2026 prices, real restaurants, smart Tube
+  Shoreditch, and day trips. Updated prices, real restaurants, smart Tube
   routing.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-14'
 category: Destination Guides
 tags: ["itinerary", "city guide", "europe", "weekend trip", "london"]
 image: /images/blog/london-4-day-itinerary.jpg
 imageAlt: Big Ben and the Houses of Parliament along the Thames River in London
 readingTime: 12
 seo:
-  title: 'London 4-Day Itinerary 2026: Day-by-Day Guide | MonkeyTravel'
+  title: 'London 4-Day Itinerary 2027: Day-by-Day Guide'
   description: >-
-    Plan 4 perfect days in London with this day-by-day itinerary. Westminster,
-    British Museum, Tower of London, Borough Market, Camden, Notting Hill — with
-    real 2026 prices and Tube tips.
+    Plan 4 days in London for 2027: Westminster, British Museum, Tower of London, Borough Market, Camden and Notting Hill, with Tube tips and fares.
   keywords:
     - london 4 day itinerary
-    - london itinerary 2026
+    - london itinerary 2027
     - 4 days in london
-    - london travel guide 2026
+    - london travel guide 2027
     - what to do in london in 4 days
     - london day by day guide
 schema: Article
 ---
 
-# London 4-Day Itinerary: The Practical Day-by-Day Guide for 2026
+# London 4-Day Itinerary: The Practical Day-by-Day Guide for 2027
 
 Four days in London is the sweet spot. Enough time to hit the icons — Big Ben, the Tower, the museums — and still wander into a pub that's been pouring pints since before your country existed. Not enough time to see everything, but enough to feel like you actually lived here for a minute.
 
-This itinerary is built on real Tube connections, actual 2026 prices, and honest walking times. London is deceptively spread out — neighborhoods that look close on a map can be 40 minutes apart on foot. The Tube is your lifeline, and knowing which lines to take saves you hours over four days.
+This itinerary is built on real Tube connections, prices checked in December 2026 (attraction and restaurant prices are estimates, so confirm before you go), and honest walking times. London is deceptively spread out — neighborhoods that look close on a map can be 40 minutes apart on foot. The Tube is your lifeline, and knowing which lines to take saves you hours over four days.
 
 ## Before You Go: The Practical Stuff
 
@@ -41,14 +39,16 @@ This itinerary is built on real Tube connections, actual 2026 prices, and honest
 
 Forget paper tickets. You have two options:
 
-- **Contactless bank card or phone:** Just tap in and tap out at Tube gates. The system auto-caps your daily spend at £8.10 (Zones 1-2), so you'll never pay more than that in a day. This is the easiest option for most visitors.
-- **Oyster card:** £7 refundable deposit, then load pay-as-you-go credit. Same daily cap of £8.10. Useful if you don't want to use your bank card or if your contactless card charges foreign transaction fees.
+- **Contactless bank card or phone:** Just tap in and tap out at Tube gates. The system auto-caps your daily spend at £8.90 (Zones 1-2, 2026 fares), so you'll never pay more than that in a day. This is the easiest option for most visitors.
+- **Oyster card:** Non-refundable card fee (no longer a deposit; check tfl.gov.uk for the current amount), then load pay-as-you-go credit. Same daily cap of £8.90. Useful if you don't want to use your bank card or if your contactless card charges foreign transaction fees.
 
-**Single Tube rides** in Zones 1-2 cost £2.80 peak / £2.70 off-peak. Buses are £1.75 flat regardless of distance. A typical sightseeing day involves 4-6 Tube rides, costing £6-8 before the cap kicks in.
+**Single Tube rides** cost £3.10 peak / £3.00 off-peak within Zone 1, and £3.60 peak / £3.10 off-peak across Zones 1-2 (fares from 1 March 2026). Buses are £1.85 flat regardless of distance (since 1 November 2026). A typical sightseeing day involves 4-6 Tube rides, so you'll usually reach the daily cap. TfL normally changes fares each March, so check tfl.gov.uk for 2027 fares.
 
 > **Pro tip:** The daily cap resets at 4:30 AM, not midnight. If you're out late, your night rides count toward the current day's cap.
 
 ### From the Airport
+
+Airport fares below are 2026 estimates; check the operator's site before you travel.
 
 **From Heathrow (LHR):**
 - **Tube (Piccadilly Line):** 50-60 minutes to central London, £5.50. Cheap but slow, and no seat is guaranteed during peak hours.
@@ -86,7 +86,7 @@ Walk across **Westminster Bridge** for the classic photo angle — Parliament on
 
 Double back to **Parliament Square** to see the statues of Churchill, Mandela, Gandhi, and Lincoln. Then walk 5 minutes down the road to **Westminster Abbey**.
 
-- **Westminster Abbey tickets:** £29 adults (book online for timed entry at westminster-abbey.org). Free for services — Evensong at 5:00 PM most weekdays is a stunning way to experience the Abbey without the entrance fee.
+- **Westminster Abbey tickets:** £32 adults as of October 2026 (book online for timed entry at westminster-abbey.org). Free for services — Evensong at 5:00 PM most weekdays is a stunning way to experience the Abbey without the entrance fee.
 - **Hours:** 9:30 AM - 3:30 PM (last entry). Closed Sundays except for services.
 - **Time needed:** 1.5-2 hours
 
@@ -178,7 +178,7 @@ London's West End is second only to Broadway — and tickets are often cheaper.
 - **TKTS booth** (Leicester Square): Same-day discounted tickets for major shows, 20-50% off. Queue from 10:00 AM for best selection. No booking fees.
 - **Rush/lottery tickets:** Many shows offer £20-25 front-row tickets via daily lottery on the TodayTix app. Check the morning of your visit.
 
-> **Best current shows (2026):** Check londontheatre.co.uk for the latest lineup. West End shows change frequently. Book at least a week ahead for popular shows.
+> **Best current shows (2027):** Check londontheatre.co.uk for the latest lineup. West End shows change frequently. Book at least a week ahead for popular shows.
 
 Pre-theatre dinner near the theatres:
 
@@ -194,7 +194,7 @@ Pre-theatre dinner near the theatres:
 
 Get there at opening. The Tower of London is one of those rare tourist attractions that actually lives up to the hype — 1,000 years of history in a single fortress.
 
-- **Tickets:** £33.60 adults (book online at hrp.org.uk for slight discount). Audio guide included.
+- **Tickets:** from £37 adults, depending on the date (book online at hrp.org.uk). Audio guide included.
 - **Hours:** 9:00 AM - 5:30 PM (summer), 9:00 AM - 4:30 PM (winter). Last entry 1 hour before closing.
 - **Time needed:** 2.5-3 hours
 
@@ -330,7 +330,7 @@ Choose your final London evening:
 
 ## How Much Does 4 Days in London Cost?
 
-Here's a realistic budget for 4 days, per person:
+Here's a realistic budget for 4 days, per person (2026 estimates):
 
 | Category | Budget | Mid-Range |
 |----------|--------|-----------|
@@ -388,4 +388,4 @@ May to September offers the best weather (15-25°C), longest daylight, and outdo
 
 ---
 
-*Sources: [Transport for London](https://tfl.gov.uk), [Historic Royal Palaces](https://www.hrp.org.uk), [British Museum](https://www.britishmuseum.org), [Westminster Abbey](https://www.westminster-abbey.org), [Tate Modern](https://www.tate.org.uk), [Borough Market](https://boroughmarket.org.uk), [Natural History Museum](https://www.nhm.ac.uk), [V&A Museum](https://www.vam.ac.uk), [London Theatre Guide](https://www.londontheatre.co.uk)*
+*Sources: [Transport for London](https://tfl.gov.uk), [Historic Royal Palaces](https://www.hrp.org.uk), [British Museum](https://www.britishmuseum.org), [Westminster Abbey](https://www.westminster-abbey.org), [Tate Modern](https://www.tate.org.uk), [Borough Market](https://boroughmarket.org.uk), [Natural History Museum](https://www.nhm.ac.uk), [V&A Museum](https://www.vam.ac.uk), [London Theatre Guide](https://www.londontheatre.co.uk), [TfL fare changes, March 2026](https://www.london.gov.uk/md3464-march-2026-transport-london-fare-changes), [TfL fare changes, July 2026](https://www.london.gov.uk/md3517-july-2026-fare-changes)*
