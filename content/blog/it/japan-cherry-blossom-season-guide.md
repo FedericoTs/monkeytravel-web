@@ -3,12 +3,12 @@ title: 'Ciliegi in fiore in Giappone 2027: la guida completa al sakura'
 slug: japan-cherry-blossom-season-guide
 description: >-
   Tutto ciò che ti serve per pianificare un viaggio in Giappone durante la
-  fioritura dei ciliegi nel 2027 — date medie di fioritura, quando escono le
-  previsioni, migliori città e parchi, etichetta dell'hanami, consigli sul
+  fioritura dei ciliegi nel 2027 — date medie di fioritura, la prima previsione
+  per il 2027, migliori città e parchi, etichetta dell'hanami, consigli sul
   budget e alternative tardive a Hokkaido.
 author: Emanuela P.
 publishedAt: '2026-02-20'
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-21"
 category: Seasonal Travel
 tags: ["stagionale", "viaggi di primavera", "giappone", "asia", "tokyo", "kyoto"]
 image: /images/blog/japan-cherry-blossom-season-guide.jpg
@@ -18,7 +18,7 @@ seo:
   title: 'Ciliegi in fiore in Giappone 2027: guida completa al sakura'
   description: >-
     Fioritura dei ciliegi in Giappone 2027: date medie a Tokyo, Kyoto, Osaka e
-    Sapporo, quando escono le previsioni, i luoghi migliori e consigli per
+    Sapporo, la prima previsione 2027, i luoghi migliori e consigli per
     l'hanami.
   keywords:
     - stagione ciliegi in fiore giappone
@@ -41,7 +41,7 @@ Per sapere cosa vale la pena pianificare negli altri mesi, guarda il [calendario
 
 La stagione dei ciliegi in fiore in Giappone va tipicamente da **fine marzo a metà aprile** nella maggior parte dell'isola principale (Honshu). Ma il momento esatto varia ogni anno in base alle temperature invernali e al calore di inizio primavera.
 
-Non esistono ancora previsioni per il 2027, quindi ecco il calendario su cui basarti: le date medie dell'Agenzia Meteorologica Giapponese (JMA) per ogni città, secondo le sue normali climatiche 1991-2020:
+La prima previsione per il 2027 è uscita (la trovi più sotto). Parti dal riferimento con cui si confronta: le date medie dell'Agenzia Meteorologica Giapponese (JMA) per ogni città, secondo le sue normali climatiche 1991-2020:
 
 | Regione | Prima Fioritura | Fioritura Piena (Mankai) |
 |---------|-----------------|--------------------------|
@@ -58,11 +58,26 @@ Non esistono ancora previsioni per il 2027, quindi ecco il calendario su cui bas
 
 **Importante:** "Prima fioritura" (kaika) significa che 5-6 fiori si sono aperti sull'albero campione. **Fioritura piena** (mankai) — quando l'80% dei fiori è aperto — arriva solitamente circa una settimana dopo (da 4 a 9 giorni nelle date medie qui sopra). La migliore finestra di osservazione va dalla fioritura piena fino a circa 5 giorni dopo, prima che i petali inizino a cadere sul serio.
 
-Le prime previsioni per la stagione 2026 sono uscite tra il 18 dicembre 2025 e il 29 gennaio 2026, quindi le prime previsioni per il 2027 arriveranno probabilmente tra dicembre 2026 e fine gennaio 2027. Al 5 ottobre 2026 non ne è stata pubblicata nessuna.
+### La prima previsione per il 2027
+
+Japan Meteorological Corporation (JMC) ha pubblicato la prima previsione per la stagione 2027 il 17 dicembre 2026. Indica una primavera in anticipo: da 2 a 5 giorni prima della norma a Tokyo, Kyoto, Osaka e Hiroshima, nella data normale a Fukuoka e da 8 a 12 giorni prima a Sendai, Aomori e Sapporo.
+
+| Città | Prima fioritura (previsione) | Fioritura piena (previsione) | Prima fioritura rispetto alla norma |
+|---|---|---|---|
+| Fukuoka | 22 marzo | 31 marzo | stesso giorno |
+| Hiroshima | 21 marzo | 31 marzo | 4 giorni prima |
+| Kyoto | 24 marzo | 1° aprile | 2 giorni prima |
+| Osaka | 24 marzo | 31 marzo | 3 giorni prima |
+| Tokyo | 19 marzo | 27 marzo | 5 giorni prima |
+| Sendai | 31 marzo | 5 aprile | 8 giorni prima |
+| Aomori (vicino a Hirosaki) | 10 aprile | 14 aprile | 12 giorni prima |
+| Sapporo | 20 aprile | 23 aprile | 11 giorni prima |
+
+È una previsione a lungo termine, fatta tre mesi prima della fioritura, e le date sono indicative. La JMC la rivede ogni poche settimane (la scorsa stagione ha pubblicato 14 previsioni) e il prossimo aggiornamento è previsto per il 5 gennaio 2027, quindi le date possono ancora spostarsi di alcuni giorni. La Japan Weather Association, Weathernews e Weather Map non avevano pubblicato alcuna previsione per il 2027 al 21 dicembre 2026; la scorsa stagione le loro prime previsioni sono uscite il 29 gennaio, l'8 gennaio e il 22 gennaio. La tabella riassuntiva della JMC non include Nara, Yokohama e Hakodate; la sua pagina delle previsioni ha più città.
 
 La scorsa stagione la JMA ha registrato la fioritura piena a Tokyo il 28 marzo (3 giorni prima della media), a Kyoto il 30 marzo (5 giorni prima), a Osaka il 3 aprile (1 giorno prima) e a Sapporo il 24 aprile (12 giorni prima).
 
-**Il momento ideale per la maggior parte dei viaggiatori:** Fine marzo fino alla prima settimana di aprile offre le migliori probabilità per Tokyo e Kyoto. Se puoi scegliere solo una settimana, punta al **28 marzo - 5 aprile**.
+**Il momento ideale per la maggior parte dei viaggiatori:** Fine marzo fino alla prima settimana di aprile offre le migliori probabilità per Tokyo e Kyoto. Se puoi scegliere solo una settimana, punta al **28 marzo - 5 aprile**. La prima previsione per il 2027 conferma quella settimana: fioritura piena intorno al 27 marzo a Tokyo e al 1° aprile a Kyoto.
 
 ## Come Seguire le Previsioni della Fioritura dei Ciliegi
 
@@ -70,17 +85,17 @@ Non prenotare un viaggio per il sakura senza controllare le previsioni. Queste s
 
 ### Japan Meteorological Corporation (JMC)
 
-Lo standard di riferimento. Per la stagione 2026, la JMC ha pubblicato la sua prima previsione il 18 dicembre 2025, prima che negli anni passati grazie a un nuovo modello di previsione a lungo termine basato sull'AI, e ha diffuso 14 previsioni in tutto, l'ultima il 23 aprile 2026. Copre circa 1.000 luoghi con ciliegi Somei-yoshino, da Hokkaido a Kagoshima.
+Lo standard di riferimento. La JMC ha pubblicato la sua prima previsione per la stagione 2027 il 17 dicembre 2026, e il prossimo aggiornamento è previsto per il 5 gennaio 2027. Per la stagione 2026, ha pubblicato la sua prima previsione il 18 dicembre 2025, prima che negli anni passati grazie a un nuovo modello di previsione a lungo termine basato sull'AI, e ha diffuso 14 previsioni in tutto, l'ultima il 23 aprile 2026. Copre circa 1.000 luoghi con ciliegi Somei-yoshino, da Hokkaido a Kagoshima.
 
 - **Sito:** [n-kishou.com/corp/news-contents/sakura](https://n-kishou.com/corp/news-contents/sakura/) (in giapponese, con versione in inglese)
-- **Prima previsione:** 18 dicembre 2025 (per la stagione 2026)
+- **Prima previsione:** 17 dicembre 2026 (per la stagione 2027)
 
 ### Japan Weather Association
 
 Un altro importante previsore che pubblica previsioni di fioritura città per città sul suo sito tenki.jp.
 
 - **Sito:** [tenki.jp/sakura/expectation](https://tenki.jp/sakura/expectation/) (in giapponese)
-- **Prima previsione:** 29 gennaio 2026 (per la stagione 2026)
+- **Prima previsione:** 29 gennaio 2026 (per la stagione 2026); nessuna ancora per il 2027 al 21 dicembre 2026
 
 ### Weathernews Sakura Channel
 
@@ -88,14 +103,14 @@ L'opzione più facile da usare per chi parla inglese. La loro app permette di co
 
 - **Sito:** [weathernews.jp/sakura](https://weathernews.jp/sakura/)
 - **App:** Disponibile su iOS e Android
-- **Prima previsione:** 8 gennaio 2026 (per la stagione 2026)
+- **Prima previsione:** 8 gennaio 2026 (per la stagione 2026); nessuna ancora per il 2027 al 21 dicembre 2026
 
 ### Weather Map
 
 Weather Map Co. fa previsioni per i 53 punti di osservazione della JMA esclusi Amami e Okinawa, con aggiornamenti settimanali a febbraio e due volte a settimana da marzo.
 
 - **Sito:** [sakura.weathermap.jp](https://sakura.weathermap.jp/) (in giapponese, ma Google Translate funziona bene)
-- **Prima previsione:** 22 gennaio 2026 (per la stagione 2026)
+- **Prima previsione:** 22 gennaio 2026 (per la stagione 2026); nessuna ancora per il 2027 al 21 dicembre 2026
 
 ### Aggiornamenti in Tempo Reale
 
@@ -167,7 +182,7 @@ Se visiti a metà-fine aprile e hai già perso la fioritura di Kanto/Kansai, dir
 
 **Migliori luoghi:**
 
-- **Parco del Castello di Hirosaki** — 2.600 ciliegi intorno a un castello e fossato. Il "tunnel di ciliegi" lungo il fossato esterno e il "tappeto di petali" (hanaikada) — uno strato solido di petali rosa che galleggiano sull'acqua del fossato — sono viste che non troverai in nessun altro luogo. Il parco è gratuito; l'area dell'Honmaru e del Kita-no-kuruwa, intorno al mastio, costa ¥320 negli orari a pagamento del festival (prezzo 2026). Il festival 2027 è previsto dal 16 aprile al 5 maggio, e gli organizzatori possono spostare le date se la fioritura arriva in anticipo o in ritardo.
+- **Parco del Castello di Hirosaki** — 2.600 ciliegi intorno a un castello e fossato. Il "tunnel di ciliegi" lungo il fossato esterno e il "tappeto di petali" (hanaikada) — uno strato solido di petali rosa che galleggiano sull'acqua del fossato — sono viste che non troverai in nessun altro luogo. Il parco è gratuito; l'area dell'Honmaru e del Kita-no-kuruwa, intorno al mastio, costa ¥320 negli orari a pagamento del festival (prezzo 2026). Il festival 2027 è previsto dal 16 aprile al 5 maggio, e gli organizzatori possono spostare le date se la fioritura arriva in anticipo o in ritardo. La prima previsione della JMC per il 2027 indica per la vicina città di Aomori la fioritura piena intorno al 14 aprile, 12 giorni prima della norma: controlla l'ultima previsione prima di fissare le date.
 
 ## Hanami: L'Arte di Contemplare i Ciliegi in Fiore
 
@@ -252,7 +267,7 @@ Hai perso la fioritura principale? O preferisci evitare del tutto le folle dell'
 - **Matsumae** — La città con castello più settentrionale del Giappone e il sito di sakura più famoso di Hokkaido. Oltre 10.000 alberi di più di 250 varietà fioriscono da fine aprile a fine maggio.
 - **Forte Goryokaku (Hakodate)** — Un forte in stile occidentale a forma di stella circondato da 1.600 ciliegi. Osserva dalla Torre Goryokaku per la migliore prospettiva. ¥1.200 per la torre.
 - **Parco Asahiyama (Asahikawa)** — 3.500 alberi fioriscono a inizio-metà maggio, spesso con viste su cime ancora innevate.
-- **Sapporo** — Il Parco Odori e il Santuario di Hokkaido sono i luoghi principali. La fioritura arriva tipicamente a inizio maggio.
+- **Sapporo** — Il Parco Odori e il Santuario di Hokkaido sono i luoghi principali. La fioritura arriva tipicamente a inizio maggio. La prima previsione per il 2027 la anticipa: prima fioritura intorno al 20 aprile e fioritura piena intorno al 23 aprile.
 
 ## Itinerario di 7 Giorni per i Ciliegi in Fiore
 
@@ -282,7 +297,7 @@ L'AI di MonkeyTravel crea un **itinerario personalizzato per la stagione del sak
 
 ### Qual è il periodo migliore per vedere i ciliegi in fiore in Giappone?
 
-Per Tokyo e Kyoto, la migliore finestra di osservazione è tipicamente **fine marzo a inizio aprile** — specificamente gli ultimi giorni di marzo fino al 5 aprile. La fioritura piena (mankai) dura circa 7-10 giorni prima che i petali inizino a cadere. Le prime previsioni per il 2027 arriveranno probabilmente tra dicembre 2026 e fine gennaio 2027: usale per individuare le date esatte del tuo viaggio.
+Per Tokyo e Kyoto, la migliore finestra di osservazione è tipicamente **fine marzo a inizio aprile** — specificamente gli ultimi giorni di marzo fino al 5 aprile. La fioritura piena (mankai) dura circa 7-10 giorni prima che i petali inizino a cadere. La prima previsione per il 2027 (JMC, 17 dicembre 2026) indica la fioritura piena intorno al 27 marzo a Tokyo e al 1° aprile a Kyoto. Le previsioni vengono riviste ogni poche settimane: controlla l'ultima prima di prenotare.
 
 ### Quanto durano i ciliegi in fiore in Giappone?
 
