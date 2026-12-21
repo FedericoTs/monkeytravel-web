@@ -48,7 +48,6 @@ jobs:
       NEXT_PUBLIC_EXP_STEP2_DEFAULT: "off"
       NEXT_PUBLIC_EXP_STORY_WAY_IN: "off"
       NEXT_PUBLIC_EXP_PLAN_ENGINE: "off"
-      NEXT_PUBLIC_EXP_PLAN_EMAIL_FIRST: "off"
       # The fixture account that is the admin here (scripts/e2e-fixtures.mts); the others are not.
       ADMIN_EMAILS: mt-e2e+test-voter@test.local
     steps:
