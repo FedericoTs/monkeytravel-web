@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { GeneratedItinerary } from "@/types";
+import type { Activity, GeneratedItinerary } from "@/types";
 import { withActivityDefaults, withAskedRegion, withServerFields } from "./server-fields";
 
 type Stop = { start_time: string; duration_minutes: number; name: string; type: string; transport_mode?: string };
 const stop = (start_time: string, name: string, type: string, duration_minutes: number): Stop => ({ start_time, name, type, duration_minutes });
 /** The day's stops as "start name length" once their defaults are in. */
 const lengths = (activities: Stop[]) =>
-  withActivityDefaults({ activities }).activities.map((a) => `${a.start_time} ${a.name} ${a.duration_minutes}`);
+  withActivityDefaults({ activities: activities as Partial<Activity>[] }).activities.map((a) => `${a.start_time} ${a.name} ${a.duration_minutes}`);
 
 /** A stop the model wrote to run on after the next one starts ends when that one starts, where a cut is a fair one. */
 describe("withActivityDefaults: each stop over by the next", () => {
