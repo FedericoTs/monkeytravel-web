@@ -131,7 +131,27 @@ const terseClaims = [
   "Movido o museu para a manhã.",
 ];
 
+// A route or trip said to be what it now is, with nothing changed: "Your route is now: Orlando (2 days) → …".
+const nowIsClaims = [
+  "Your route is now: Orlando (2 days) → Key West (2 days) → Miami (2 days), ending with a flight back from Miami as requested.",
+  "The itinerary is now: Orlando → Miami.",
+  "Tu ruta ahora es: Orlando → Key West → Miami.",
+  "Il tuo percorso ora è: Orlando → Key West → Miami.",
+  "O seu roteiro agora é: Orlando → Key West → Miami.",
+];
+
 describe("claimsItineraryChange", () => {
+  it.each(nowIsClaims)("catches a route said to be what it now is: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "Your route could start in Orlando and end in Miami: press the button to plan it.",
+    "Right now the trip ends in Miami.",
+  ])("leaves a route it only offers alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it.each(productionClaims)("catches a production false claim: %s", (text) => {
     expect(claimsItineraryChange(text)).toBe(true);
   });

@@ -552,9 +552,7 @@ ${options.anchorBrief}
     : "";
 
   const part = options?.part;
-  // A long trip's part keeps the pace line its way of writing was drawn with, the whole day's hours with the meals
-  // in, while the plan_engine draw compares the two ways (lib/ai/plan-engine.ts).
-  const paceLine = paceBudgetPromptClause(params.pace, { mealsIn: Boolean(part) });
+  const paceLine = paceBudgetPromptClause(params.pace);
   const partSection = part
     ? `## This Request: Days ${part.from}–${part.to} of ${duration}
 The trip is written in parts at the same time. Write ONLY days ${part.from} to ${part.to}: the "days" array holds exactly those days, numbered ${part.from} to ${part.to}, dated ${addIsoDays(params.startDate, part.from - 1)} to ${addIsoDays(params.startDate, part.to - 1)}.
