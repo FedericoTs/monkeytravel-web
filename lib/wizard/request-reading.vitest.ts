@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MAX_CITIES } from "@/lib/ai/multi-city-core";
 import { MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI, ROUTE_STOP_NIGHTS_MAX } from "@/lib/trips/request-limits";
 import { fetchReading, fillOf, readingOf, type RequestReading } from "./request-reading";
 
@@ -6,6 +7,7 @@ const TODAY = "2026-11-10";
 
 const reading = (r: Partial<RequestReading>): RequestReading => ({
   places: [],
+  back: false,
   days: null,
   startDate: null,
   endDate: null,
@@ -53,6 +55,37 @@ describe("readingOf", () => {
     expect(readingOf({ start_date: "2026-12-20", end_date: "2026-12-18" }, TODAY)).toMatchObject({ startDate: "2026-12-20", endDate: null });
   });
 
+  it("takes dates of a request that names no year as the next such days, and a year it names as said", () => {
+    // New Year's Eve, read now and then years on: the coming one.
+    const eve = readingOf({ start_date: "2031-12-31", end_date: "2032-01-03" }, TODAY, "New Year's Eve in Lisbon, 4 days");
+    expect(eve).toMatchObject({ startDate: "2026-12-31", endDate: "2027-01-03" });
+    expect(readingOf({ start_date: "2027-11-12", end_date: "2027-11-15" }, TODAY)).toMatchObject({ startDate: "2026-11-12", endDate: "2026-11-15" });
+    expect(readingOf({ start_date: "2027-11-10", end_date: "2027-11-12" }, TODAY)).toMatchObject({ startDate: TODAY, endDate: "2026-11-12" });
+    // The next such days stay, nearly a year from today too.
+    expect(readingOf({ start_date: "2027-11-09", end_date: "2027-11-12" }, TODAY)).toMatchObject({ startDate: "2027-11-09", endDate: "2027-11-12" });
+    // A year the request names is the trip's.
+    const named = readingOf({ start_date: "2028-12-24", end_date: "2028-12-28" }, TODAY, "Christmas 2028 in Vienna");
+    expect(named).toMatchObject({ startDate: "2028-12-24", endDate: "2028-12-28" });
+    // "Next year" names one too, in each of the site's languages.
+    const nextYear = { start_date: "2027-12-24", end_date: "2027-12-28" };
+    const saidNextYear = [
+      "Christmas next year in Vienna",
+      "Natale il prossimo anno a Vienna",
+      "Navidad del año que viene en Viena",
+      "Navidad el próximo año",
+      "Natal no ano que vem em Viena",
+      "Natal do Próximo Ano",
+    ];
+    for (const text of saidNextYear) {
+      expect(readingOf(nextYear, TODAY, text), text).toMatchObject({ startDate: "2027-12-24", endDate: "2027-12-28" });
+    }
+    expect(readingOf(nextYear, TODAY, "Christmas in Vienna")).toMatchObject({ startDate: "2026-12-24", endDate: "2026-12-28" });
+    // 29 February is next in a leap year: it stays. An end that has no such day a year earlier is no end.
+    expect(readingOf({ start_date: "2028-02-29", end_date: "2028-03-02" }, TODAY)).toMatchObject({ startDate: "2028-02-29", endDate: "2028-03-02" });
+    expect(readingOf({ start_date: "2029-02-26", end_date: "2029-03-01" }, TODAY)).toMatchObject({ startDate: "2027-02-26", endDate: "2027-03-01" });
+    expect(readingOf({ start_date: "2028-02-27", end_date: "2028-02-29" }, TODAY)).toMatchObject({ startDate: "2027-02-27", endDate: null });
+  });
+
   it("keeps the wizard's vibes, each once, as many as a trip has", () => {
     expect(readingOf({ vibes: ["foodie", "spa", "foodie", "nature", "cultural", "urban"] }, TODAY).vibes).toEqual(["foodie", "nature", "cultural"]);
     expect(readingOf({ vibes: "foodie" }, TODAY).vibes).toEqual([]);
@@ -61,6 +94,12 @@ describe("readingOf", () => {
   it("knows who is going and the budget only by their names", () => {
     expect(readingOf({ who: "friends", budget: "luxury" }, TODAY)).toMatchObject({ who: "friends", budget: "luxury" });
     expect(readingOf({ who: "colleagues", budget: "cheap", month: 13 }, TODAY)).toMatchObject({ who: null, budget: null, month: null });
+  });
+
+  it("takes a round trip only from a plain yes", () => {
+    expect(readingOf({ back: true }, TODAY).back).toBe(true);
+    expect(readingOf({ back: "true" }, TODAY).back).toBe(false);
+    expect(readingOf({}, TODAY).back).toBe(false);
   });
 });
 
@@ -159,6 +198,55 @@ describe("fillOf", () => {
   it("keeps a route to the cities a trip may have", () => {
     const route = fill({ places: ["A", "B", "C", "D", "E", "F"].map((c) => ({ name: `${c}ville`, days: null })) });
     expect(route?.route).toHaveLength(5);
+  });
+
+  it("ends a round trip where it began, with a day there for the way back", () => {
+    const round = fill({ places: [{ name: "Lisbon", days: null }, { name: "Algarve", days: null }], back: true, startDate: "2027-03-12", endDate: "2027-03-19" });
+    expect(round).toMatchObject({
+      destination: "Lisbon, Algarve & Lisbon",
+      route: [
+        { city: "Lisbon", nights: 3 },
+        { city: "Algarve", nights: 4 },
+        { city: "Lisbon", nights: 1 },
+      ],
+      startDate: "2027-03-12",
+      endDate: "2027-03-19",
+    });
+    // Each place's own days kept, and a day more for the way back.
+    const own = fill({ places: [{ name: "Madrid", days: 3 }, { name: "Granada", days: 3 }], back: true });
+    expect(own?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Madrid 3", "Granada 3", "Madrid 1"]);
+    // Listed again at the end: once, for the days the request gives it.
+    const listed = fill({ places: [{ name: "Milan", days: 2 }, { name: "Cinque Terre", days: 4 }, { name: "Milan", days: 2 }], back: true });
+    expect(listed?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Milan 2", "Cinque Terre 4", "Milan 2"]);
+    // No way back for one place, with multi-city off, or for a trip that doesn't come back.
+    expect(fill({ places: [{ name: "Lisbon", days: null }], back: true })?.route).toBeNull();
+    const off = fill({ places: [{ name: "Lisbon", days: null }, { name: "Algarve", days: null }], back: true }, { multiCity: false });
+    expect(off).toMatchObject({ destination: "Lisbon & Algarve", route: null });
+    const offOwn = fill({ places: [{ name: "Madrid", days: 3 }, { name: "Granada", days: 3 }], back: true }, { multiCity: false });
+    expect(offOwn).toMatchObject({ destination: "Madrid & Granada", route: null, startDate: "2026-12-01", endDate: "2026-12-06" });
+    expect(fill({ places: [{ name: "Lisbon", days: null }, { name: "Porto", days: null }] })?.route?.map((r) => r.city)).toEqual(["Lisbon", "Porto"]);
+  });
+
+  it("keeps room for a round trip's way back among the cities a trip may have", () => {
+    const names = [..."ABCDEFGHIJKL"].slice(0, MAX_CITIES + 1).map((c) => `${c}ville`);
+    const route = fill({ places: names.map((name) => ({ name, days: null })), back: true });
+    expect(route?.route?.map((r) => r.city)).toEqual([...names.slice(0, MAX_CITIES - 1), "Aville"]);
+  });
+
+  it("keeps the traveller's dates when the days given for the way back don't fit in them", () => {
+    const places = [
+      { name: "Lisbon", days: null },
+      { name: "Porto", days: null },
+      { name: "Coimbra", days: null },
+      { name: "Lisbon", days: 3 },
+    ];
+    const short = fill({ places, back: true }, { chosen: { start: "2027-03-12", end: "2027-03-15" } });
+    expect(short?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Lisbon 1", "Porto 1", "Coimbra 1", "Lisbon 1"]);
+    expect(short).toMatchObject({ startDate: "2027-03-12", endDate: "2027-03-15" });
+    // Where they fit, the way back has them.
+    const long = fill({ places, back: true }, { chosen: { start: "2027-03-12", end: "2027-03-19" } });
+    expect(long?.route?.map((r) => `${r.city} ${r.nights}`)).toEqual(["Lisbon 1", "Porto 1", "Coimbra 3", "Lisbon 3"]);
+    expect(long).toMatchObject({ endDate: "2027-03-19" });
   });
 
   it("joins several places as one destination when multi-city is off", () => {

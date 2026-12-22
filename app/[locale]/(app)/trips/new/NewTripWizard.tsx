@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { maxTripStartDate, addIsoDays, addIsoDaysOrThrow, tripSpanDays } from "@/lib/dates/iso-date";
-import { factsEngineFits } from "@/lib/ai/plan-engine";
+import { maxTripStartDate, addIsoDays, addIsoDaysOrThrow } from "@/lib/dates/iso-date";
 import { formatDateRange } from "@/lib/datetime";
 import { localTodayISO } from "@/lib/utils/date-local";
 import { useSearchParams } from "next/navigation";
@@ -225,9 +224,6 @@ import { useSameTripCheck } from "@/hooks/useSameTripCheck";
 import SameTripPrompt from "@/components/wizard/SameTripPrompt";
 import ResultActionBars from "@/components/wizard/ResultActionBars";
 import ResultItinerary from "@/components/wizard/ResultItinerary";
-import { assignArm, type Assignment } from "@/lib/experiments/assign";
-import { createExposureReporter } from "@/lib/experiments/exposure";
-import { PLAN_ENGINE } from "@/lib/experiments/registry";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
 import WizardFooter from "@/components/wizard/WizardFooter";
 import DestinationField from "@/components/wizard/DestinationField";
@@ -308,8 +304,6 @@ const EXPRESS_VIBES: TripVibe[] = ["cultural", "foodie"];
 // How long the destination's text stays as typed before it is offered as a request to read.
 const REQUEST_SETTLE_MS = 600;
 
-// Which arm of an experiment a counted browser saw, recorded once per page (lib/experiments/exposure).
-const reportExposure = createExposureReporter({ post: (url, init) => fetch(url, init), onPostHog: onPostHogReady });
 
 /**
  * The place a one-sentence plan names, as the destination search knows it
@@ -378,23 +372,6 @@ export default function NewTripPage({
   useEffect(() => {
     onPostHogReady((posthog) => posthog.unregister("result_variant"));
   }, []);
-  // How a long trip to one place is written (plan_engine): today's parts, or the days from facts (lib/ai/plan-engine.ts).
-  const [planEngineTest] = useState<Assignment<(typeof PLAN_ENGINE.arms)[number]>>(() => {
-    if (typeof window === "undefined") return { arm: "parts", counted: false };
-    let store: Storage | null = null;
-    try {
-      store = window.localStorage;
-    } catch {
-      store = null;
-    }
-    return assignArm(PLAN_ENGINE, {
-      asked: searchParams?.get("exp_plan_engine"),
-      store,
-      now: Date.now(),
-      random: Math.random,
-      pin: process.env.NEXT_PUBLIC_EXP_PLAN_ENGINE,
-    });
-  });
   // A phone reads the plan as rows: the days to jump between, every stop a short row that opens its sheet.
   const isPhone = useIsPhone();
   // Snapshot ?auth_event on the FIRST render. AuthEventTracker strips it with
@@ -1557,10 +1534,7 @@ export default function NewTripPage({
         fresh: opts.fresh,
         coordinates: destinationCoords && coordsPlace === destination ? destinationCoords : null,
         routeFrom: MULTI_CITY_ENABLED && multiCityMode ? routeFrom : null,
-        engine: planEngineTest.arm,
       });
-      // The engines first differ for a long trip to one place that streams: counted when one is sent.
-      if (factsEngineFits(tripSpanDays(startDate, endDate), request.stream)) reportExposure(PLAN_ENGINE, planEngineTest);
       reportGenerationAsks({ anchored: request.isAnchored, anchors, mustDos, startDate, endDate });
       // Each try streams its days into GenerationProgress as they arrive.
       const { result: data } = await generateWithRecovery((generationId) =>
