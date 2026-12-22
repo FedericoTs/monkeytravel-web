@@ -4,7 +4,7 @@ slug: "lunar-new-year-where-to-celebrate"
 description: "Il Capodanno cinese 2027 cade sabato 6 febbraio. Tredici posti dove festeggiare l'Anno della Capra, dai fuochi d'artificio sul porto di Hong Kong alla parata notturna di San Francisco, con ogni festività e data 2027 verificata il 4 ottobre 2026, più le date da evitare."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-22"
 category: "Seasonal Travel"
 tags: ["stagionale", "viaggi invernali", "migliori destinazioni", "asia"]
 image: "/images/blog/lunar-new-year-where-to-celebrate.jpg"
@@ -265,6 +265,10 @@ Scegli una città e un intervallo di date, poi [costruisci un itinerario giorno 
 ### Quando è il Capodanno cinese 2027?
 
 Il Capodanno cade sabato 6 febbraio 2027, con la vigilia venerdì 5 febbraio. La Festa delle Lanterne, il 15° giorno, è sabato 20 febbraio, e in Corea il Seollal è domenica 7 febbraio.
+
+### Quando è la vigilia del Capodanno cinese 2027 e dove si festeggia?
+
+Venerdì 5 febbraio 2027. Per la maggior parte delle famiglie è una serata in casa: una lunga cena tutti insieme, poi svegli fino a tardi per accogliere l'anno nuovo. Per viverla in strada, scegli un posto con un programma per quella sera. Nel 2026 Hội An ha avuto una processione nella città vecchia e fuochi d'artificio a mezzanotte, e il River Hongbao di Singapore fuochi a mezzanotte con ingresso libero. Le fiere di Capodanno di Hong Kong vanno avanti fino alle 07:00 del giorno di Capodanno. Alcuni musei chiudono prima o per tutto il giorno: tieni le visite per la mattina e controlla il programma 2027 di ogni posto.
 
 ### Il 2027 è l'anno della Capra, della Pecora o dell'Ariete?
 

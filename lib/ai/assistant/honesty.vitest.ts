@@ -131,7 +131,27 @@ const terseClaims = [
   "Movido o museu para a manhã.",
 ];
 
+// A route or trip said to be what it now is, with nothing changed: "Your route is now: Orlando (2 days) → …".
+const nowIsClaims = [
+  "Your route is now: Orlando (2 days) → Key West (2 days) → Miami (2 days), ending with a flight back from Miami as requested.",
+  "The itinerary is now: Orlando → Miami.",
+  "Tu ruta ahora es: Orlando → Key West → Miami.",
+  "Il tuo percorso ora è: Orlando → Key West → Miami.",
+  "O seu roteiro agora é: Orlando → Key West → Miami.",
+];
+
 describe("claimsItineraryChange", () => {
+  it.each(nowIsClaims)("catches a route said to be what it now is: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "Your route could start in Orlando and end in Miami: press the button to plan it.",
+    "Right now the trip ends in Miami.",
+  ])("leaves a route it only offers alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it.each(productionClaims)("catches a production false claim: %s", (text) => {
     expect(claimsItineraryChange(text)).toBe(true);
   });
@@ -457,6 +477,50 @@ describe("claims the guard used to miss", () => {
     "Would you like me to reorder Day 2?",
   ];
   it.each(offers)("leaves an offer alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+});
+
+// "Put" and "adjusted" were known in some languages and forms and not in others: a rating said to be put beside every
+// restaurant, and trip dates said to be adjusted, went out with nothing changed.
+describe("put and adjusted, in every language and form", () => {
+  const missed = [
+    "Coloquei a nota de cada restaurante no roteiro, em todos os dias.",
+    "Ajustei as datas da viagem para abril.",
+    "Inseri o museu no dia 2.",
+    "Modifiquei o dia 3 para começar mais tarde.",
+    "As datas da viagem foram ajustadas para abril.",
+    "O museu foi colocado no dia 2.",
+    "Puse el museo en el día 2.",
+    "Coloqué la cena en el día 3.",
+    "He colocado la cena en el día 3.",
+    "Ajusté las fechas del viaje a abril.",
+    "El museo ha sido colocado en el día 2.",
+    "Ho messo il museo nel giorno 2.",
+    "Ho impostato le date del viaggio ad aprile.",
+    "Il museo è stato messo nel giorno 2.",
+    "Le date del viaggio sono state impostate ad aprile.",
+    "I adjusted the trip dates to April.",
+    "I set the trip dates to April.",
+  ];
+  it.each(missed)("catches: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  const honestPuts = [
+    "Coloquei algumas ideias abaixo para o dia 3.",
+    "Coloquei aqui uma lista de restaurantes perto do hotel.",
+    "Não coloquei nada no roteiro.",
+    "Posso colocar o museu no dia 2.",
+    "Não ajustei as datas.",
+    "Puse algunas ideas abajo para el día 3.",
+    "No puse nada en el plan.",
+    "Ho messo alcune idee qui sotto per il giorno 3.",
+    "Ho messo qui una lista di ristoranti vicino all'hotel.",
+    "Non ho messo nulla nel piano.",
+    "I set out a few options for Day 3 below.",
+  ];
+  it.each(honestPuts)("leaves an honest reply alone: %s", (text) => {
     expect(claimsItineraryChange(text)).toBe(false);
   });
 });

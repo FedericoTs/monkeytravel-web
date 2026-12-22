@@ -1,10 +1,14 @@
 /**
  * What a plan needs that the server can work out itself, so the model's word is
  * not taken for it: the days' numbers and dates, booking links, each activity's
- * part of the day, booking_required when the model left it out, and the state or
- * region the traveller named in the place's name.
+ * part of the day, booking_required when the model left it out, each stop over
+ * by the next one's start, and the state or region the traveller named in the
+ * place's name.
  */
 import { addIsoDays, tripSpanDays } from "@/lib/dates/iso-date";
+import { shortestCut } from "@/lib/trip/day-room";
+import { isRide } from "@/lib/trip/far-pins";
+import { isMealStop } from "@/lib/trip/pace";
 import { determineTimeSlot } from "@/lib/utils/activity-id";
 import { isSameDestination } from "@/lib/trips/sameDestination";
 import { countryCode, foldText } from "./destination-key";
@@ -31,7 +35,10 @@ export function placeDays<T extends object>(days: T[], range: { from: number; to
   );
 }
 
-/** A day's activities with their part of the day, from the start time, and booking_required false unless the model said true. */
+/**
+ * A day's activities with their part of the day, from the start time, booking_required false unless the model said
+ * true, and each one over by the next one's start (endByNextStop).
+ */
 export function withActivityDefaults<T extends { activities?: Partial<Activity>[] }>(day: T): T {
   for (const activity of day.activities ?? []) {
     if (typeof activity.start_time === "string" && /^\d{1,2}:\d{2}/.test(activity.start_time)) {
@@ -39,7 +46,38 @@ export function withActivityDefaults<T extends { activities?: Partial<Activity>[
     }
     activity.booking_required ??= false;
   }
+  endByNextStop(day.activities ?? []);
   return day;
+}
+
+/** A day out this long with a meal planned inside it has the meal there: lunch on a day tour. */
+const MEAL_THERE_MINUTES = 240;
+
+const minutesOf = (time: unknown): number | null => {
+  const m = typeof time === "string" ? /^(\d{1,2}):(\d{2})/.exec(time) : null;
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+
+/**
+ * Each stop the model wrote to run on after the day's next one starts (a museum from 12:00 for two hours, lunch at
+ * 13:30) ends when that one starts, cut in whole five minutes and never under an hour or half its length
+ * (lib/trip/day-room.ts shortestCut). A ride keeps its length, and so does a day out of four hours or more with a meal
+ * inside it; so does a stop that can't be cut that far, or that starts with the next one, and a traveller's own fixed
+ * plan (locked).
+ */
+function endByNextStop(stops: Partial<Activity>[]): void {
+  const starts = stops.map((stop) => minutesOf(stop.start_time));
+  stops.forEach((stop, i) => {
+    const start = starts[i];
+    const length = stop.duration_minutes;
+    if (start === null || typeof length !== "number" || isRide(stop) || stop.locked === true) return;
+    const after = starts.flatMap((at, j) => (at !== null && at > start ? [{ at, next: stops[j] }] : []));
+    if (after.length === 0) return;
+    const { at, next } = after.reduce((soonest, one) => (one.at < soonest.at ? one : soonest));
+    if (start + length <= at || (length >= MEAL_THERE_MINUTES && isMealStop(next))) return;
+    const room = Math.floor((at - start) / 5) * 5;
+    if (room >= shortestCut(length)) stop.duration_minutes = room;
+  });
 }
 
 /**

@@ -10,12 +10,19 @@ export const MAX_TRIP_DAYS = 14;
  */
 export const MAX_TRIP_DAYS_MULTI = 21;
 
+/** The most stops a trip can have. Each is planned on its own and at the same time, so more take no longer. */
+export const MAX_CITIES = 8;
+
 /** The most nights one city of a multi-city route may have. */
 export const ROUTE_STOP_NIGHTS_MAX = 10;
 
 /** A destination's name, in characters. */
 export const DESTINATION_MIN_LENGTH = 2;
 export const DESTINATION_MAX_LENGTH = 100;
+/** A route's cities joined as one name ("Rome, Siena & Florence"), in characters. Each city keeps its own limit. */
+export const ROUTE_NAME_MAX_LENGTH = 300;
+/** A plan's place or title as its page sends it back: the cities joined, with their country or the trip's days. */
+export const PLAN_NAME_MAX_LENGTH = 450;
 /**
  * What a destination's name may be made of: letters, spaces, hyphens,
  * commas, dots, parentheses, apostrophes, &, / and digits. Apostrophes and

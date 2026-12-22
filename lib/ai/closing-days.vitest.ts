@@ -34,6 +34,7 @@ import {
   placesToAsk,
   shutStops,
   stopsStillShut,
+  whyLeft,
   type Closings,
   type StuckStop,
   type ShutDates,
@@ -991,6 +992,28 @@ describe("a stop shut on every date it could go to", () => {
     expect(open.swapped).toBe(0);
     expect(open.leftShut).toEqual([]);
   });
+
+  it("says why a stop still shut stayed: a sight they named, or what the swap found for it", async () => {
+    const none = { unoffered: 0, offersShut: 0, offersHeld: 0 };
+    const nothingOpen = vi.fn(async (days: WordDay[], _stuck: StuckStop[]) => ({ days, swapped: 0, costUsd: 0, missed: { ...none, offersShut: 1 } }));
+    // Named, the museum is never handed to the swap: it keeps its day.
+    const named = (stop: { name?: string }) => stop.name === "Tokyo National Museum";
+    const kept = await keepOffClosingDays({ days: tokyo() }, "Tokyo", ask, undefined, nothingOpen, undefined, named);
+    expect(nothingOpen).not.toHaveBeenCalled();
+    expect(kept).toMatchObject({ leftShut: ["Tokyo National Museum (2027-12-29)"], namedLeft: 1, missed: none });
+    // Not named, it is handed to the swap, which says why it stayed.
+    const left = await keepOffClosingDays({ days: tokyo() }, "Tokyo", ask, undefined, nothingOpen);
+    expect(left).toMatchObject({ leftShut: ["Tokyo National Museum (2027-12-29)"], namedLeft: 0, missed: { ...none, offersShut: 1 } });
+  });
+});
+
+describe("whyLeft", () => {
+  it("gives the log why the stops still shut stayed, when some did", () => {
+    const missed = { unoffered: 1, offersShut: 0, offersHeld: 2 };
+    const leftShut = ["A (2027-12-29)", "B (2027-12-29)", "C (2027-12-30)", "D (2027-12-30)"];
+    expect(whyLeft({ leftShut, namedLeft: 1, missed })).toEqual({ why_left: { named: 1, unoffered: 1, offers_shut: 0, offers_held: 2 } });
+    expect(whyLeft({ leftShut: [], namedLeft: 0, missed: { unoffered: 0, offersShut: 0, offersHeld: 0 } })).toEqual({});
+  });
 });
 
 describe("the places asked about", () => {
@@ -1402,6 +1425,43 @@ describe("a trip through several cities", () => {
     expect(swaps).toEqual(["Seville: Museo de Bellas Artes"]);
     expect(result.swapped).toBe(1);
     expect(result.costUsd).toBeCloseTo(0.0007, 10);
+  });
+
+  it("adds up why the stops still shut in each city stayed", async () => {
+    const plan = {
+      days: [
+        cityDay(1, "2026-11-30", "Seville", [sight("Museo de Bellas Artes"), sight("Real Alcázar", "14:00")]),
+        cityDay(2, "2026-12-01", "Granada", [train("Granada"), sight("Alhambra", "12:30"), sight("Generalife", "15:00")]),
+      ],
+    };
+    const named = (stop: { name?: string }) => stop.name === "Museo de Bellas Artes";
+    // Seville's swap found nothing to offer; Granada's offers were one shut that day, one already in the plan.
+    const reasons: Record<string, { unoffered: number; offersShut: number; offersHeld: number }> = {
+      Seville: { unoffered: 1, offersShut: 0, offersHeld: 0 },
+      Granada: { unoffered: 0, offersShut: 1, offersHeld: 1 },
+    };
+    const handed: string[] = [];
+    const swapIn = (city: string) =>
+      vi.fn(async (days: WordDay[], stuck: StuckStop[]) => {
+        handed.push(`${city}: ${stuck.map((s) => s.name).join(", ")}`);
+        return { days, swapped: 0, costUsd: 0, missed: reasons[city] };
+      });
+    const shut = closedOn([
+      ["Museo de Bellas Artes", ["Monday"]],
+      ["Real Alcázar", ["Monday"]],
+      ["Alhambra", ["Tuesday"]],
+      ["Generalife", ["Tuesday"]],
+    ]);
+    const result = await keepOffClosingDaysByCity(plan, "Seville & Granada", shut, asReword, swapIn, modelOnly, named);
+    expect(handed).toEqual(["Seville: Real Alcázar", "Granada: Alhambra, Generalife"]);
+    expect(result.leftShut).toEqual([
+      "Museo de Bellas Artes (2026-11-30)",
+      "Real Alcázar (2026-11-30)",
+      "Alhambra (2026-12-01)",
+      "Generalife (2026-12-01)",
+    ]);
+    // The named museum and one reason for each of the other three: four, as many as were left.
+    expect(result).toMatchObject({ namedLeft: 1, missed: { unoffered: 1, offersShut: 1, offersHeld: 1 } });
   });
 
   it("leaves a trip whose places are all open as it was", async () => {
