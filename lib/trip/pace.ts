@@ -103,17 +103,11 @@ const HOURS_A_SIGHT = 2;
  * hours": two hours for each sight it asks for, so they fit, and not read from the day summary's budget
  * (maxActivityMinutes), which counts the meals. Told the whole day's hours with the meals in, a plan couldn't fit
  * three sights of two hours and two meals in eight: it kept the meals, dropped a sight and left the afternoon empty.
- * `mealsIn` still gives the whole day's hours with the meals in, as a long trip's parts are told while the
- * plan_engine draw compares the two ways those are written (lib/ai/plan-engine.ts).
  * Accepts the raw (possibly legacy) pace string so prompt call sites don't each re-normalize.
  */
-export function paceBudgetPromptClause(pace: string, { mealsIn = false }: { mealsIn?: boolean } = {}): string {
+export function paceBudgetPromptClause(pace: string): string {
   const budget = PACE_BUDGETS[normalizePace(pace)];
   const sights = `aim for ~${budget.targetActivities} sights and activities a day besides lunch and dinner`;
-  if (mealsIn) {
-    const hours = Math.round(budget.maxActivityMinutes / 60);
-    return `${sights}, and keep each day's total time (sum of duration_minutes, meals included) under ${hours} hours`;
-  }
   const hours = budget.targetActivities * HOURS_A_SIGHT;
   return `${sights}, and keep their own time (sum of their duration_minutes, lunch and dinner not counted) under ${hours} hours`;
 }
