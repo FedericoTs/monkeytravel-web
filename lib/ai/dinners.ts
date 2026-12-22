@@ -277,6 +277,17 @@ export function dinnersLeftTogether(...lefts: DinnersLeft[]): DinnersLeft {
 }
 
 /**
+ * The day a meal asked for goes on: the one on its date when it still holds the place the meal follows, or else
+ * wherever that place now is. Another day can hold it too (where they stay, a street walked twice), and that day's
+ * own dinner made this one count as had. -1 when no day holds it.
+ */
+export function dayOfPlace(days: Day[], want: { after: string; date: string }): number {
+  const holds = (d: Day) => (d.activities ?? []).some((s) => s.name === want.after);
+  const onDate = days.findIndex((d) => d.date === want.date && holds(d));
+  return onDate >= 0 ? onDate : days.findIndex(holds);
+}
+
+/**
  * The days with each answered dinner after the place it follows, wherever that place now is: half an hour after its
  * visit ends, and after the ride back for a dinner back in town after a day out (and the day's own, when it has
  * one), not before dinner starts there, as a restaurant; near that place, over before the day's next stop. Left out
@@ -299,7 +310,7 @@ export function withDinners<D extends Day>(
     const want = wanted[n];
     if (!want) continue;
     const turnedAway = (reason: DinnerLeftOut) => void (why.has(n) || why.set(n, reason));
-    const at = out.findIndex((d) => (d.activities ?? []).some((s) => s.name === want.after));
+    const at = dayOfPlace(out, want);
     if (at < 0) {
       turnedAway("gone");
       continue;

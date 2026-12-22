@@ -21,7 +21,7 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
-import { OUT_OF_TOWN_KM, townOf } from "@/lib/ai/dinners";
+import { OUT_OF_TOWN_KM, dayOfPlace, townOf } from "@/lib/ai/dinners";
 import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isMealStop } from "@/lib/trip/pace";
@@ -411,7 +411,7 @@ export function withLunches<D extends Day>(
     const want = wanted[n];
     if (!want) continue;
     const turnedAway = (reason: LunchLeftOut) => void (why.has(n) || why.set(n, reason));
-    const at = out.findIndex((d) => (d.activities ?? []).some((s) => s.name === want.after));
+    const at = dayOfPlace(out, want);
     if (at < 0) {
       turnedAway("gone");
       continue;
