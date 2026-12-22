@@ -168,7 +168,7 @@ import {
   captureWizardOneTapStart,
 } from "@/lib/posthog/events";
 import { destinationProblem, STEP1_HINT, step1Blocker } from "@/lib/wizard/step1-gate";
-import { DESTINATION_MAX_LENGTH, MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI } from "@/lib/trips/request-limits";
+import { DESTINATION_MAX_LENGTH, MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI, ROUTE_NAME_MAX_LENGTH } from "@/lib/trips/request-limits";
 import {
   reportGenerated,
   reportGenerationAsks,
@@ -1184,7 +1184,8 @@ export default function NewTripPage({
   // The dates of a country typed may run to a route's length; Continue takes them past one place's with the route shown.
   const stepOneDays = stepOneMaxDays({ routeLegs: multiCityLegCount, mayRoute, routeShown });
   // What still keeps step 1 from going on (lib/wizard/step1-gate.ts).
-  const step1Block = step1Blocker(destination, startDate, endDate, stepOneDays.gate, localTodayISO());
+  const maxNameLength = multiCityLegCount > 1 ? ROUTE_NAME_MAX_LENGTH : DESTINATION_MAX_LENGTH;
+  const step1Block = step1Blocker(destination, startDate, endDate, stepOneDays.gate, localTodayISO(), maxNameLength);
   // A request the server refused as invalid fails the same way on every retry:
   // the error box says what to change and takes the traveller back to it.
   const errorFix = error && classifyGenerationFailure(error) === "validation" ? validationFix(error) : null;
@@ -1435,7 +1436,7 @@ export default function NewTripPage({
     // Returning HERE, before bumpGenCount and the `generating` row, means a
     // doomed attempt costs no round-trip and leaves no phantom "generating"
     // that reads as a dead end in the funnel.
-    const block = step1Blocker(destination, startDate, endDate, effectiveMaxTripDays, localTodayISO());
+    const block = step1Blocker(destination, startDate, endDate, effectiveMaxTripDays, localTodayISO(), maxNameLength);
     if (block) {
       setError(t(STEP1_HINT[block], { days: effectiveMaxTripDays }));
       setStep(1);

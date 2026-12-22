@@ -26,6 +26,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { signedInUserId } from "@/lib/supabase/server";
 import type { ItineraryDay } from "@/types";
 import { readJsonBody } from "@/lib/api/json-body";
+import { PLAN_NAME_MAX_LENGTH } from "@/lib/trips/request-limits";
 import { isModelOutOfCredit } from "@/lib/ai/model-outage";
 
 // Fire-and-forget observability write (anon_assistant_logs, service-role
@@ -84,8 +85,8 @@ const BodySchema = z.object({
   // People paste a whole day's plan ("day 3 - Route Quito → Cotopaxi…"), and answer
   // the assistant's questions in a word: "sì", "ok", "2".
   message: z.string().trim().min(1).max(1500),
-  destination: z.string().trim().min(1).max(120),
-  tripTitle: z.string().trim().min(1).max(160),
+  destination: z.string().trim().min(1).max(PLAN_NAME_MAX_LENGTH),
+  tripTitle: z.string().trim().min(1).max(PLAN_NAME_MAX_LENGTH),
   days: z.array(z.unknown()).min(1).max(MAX_TRIP_DAYS_MULTI),
   startDate: z.string().trim().max(10).optional(),
   endDate: z.string().trim().max(10).optional(),

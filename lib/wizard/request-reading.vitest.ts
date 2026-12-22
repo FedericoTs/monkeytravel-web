@@ -196,8 +196,9 @@ describe("fillOf", () => {
   });
 
   it("keeps a route to the cities a trip may have", () => {
-    const route = fill({ places: ["A", "B", "C", "D", "E", "F"].map((c) => ({ name: `${c}ville`, days: null })) });
-    expect(route?.route).toHaveLength(5);
+    const places = ["A", "B", "C", "D", "E", "F", "G", "H", "I"].map((c) => ({ name: `${c}ville`, days: null }));
+    expect(fill({ places: places.slice(0, 7) })?.route).toHaveLength(7);
+    expect(fill({ places })?.route).toHaveLength(8);
   });
 
   it("ends a round trip where it began, with a day there for the way back", () => {

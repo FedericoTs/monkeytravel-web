@@ -37,9 +37,10 @@ describe("routeFor", () => {
     expect(routeFor({ stops: "Bangkok" }, "Thailand", 14)).toEqual([]);
   });
 
-  it("offers nothing for more than five bases", () => {
-    const six = ["A1", "B2", "C3", "D4", "E5", "F6"].map((n) => stop(`City ${n.toLowerCase()}`, 2));
-    expect(routeFor({ stops: six }, "Thailand", 12)).toEqual([]);
+  it("keeps up to eight bases, as the places typed can be, and offers nothing for more", () => {
+    const bases = ["A1", "B2", "C3", "D4", "E5", "F6", "G7", "H8", "I9"].map((n) => stop(`City ${n.toLowerCase()}`, 2));
+    expect(routeFor({ stops: bases.slice(0, 8) }, "Thailand", 16)).toHaveLength(8);
+    expect(routeFor({ stops: bases }, "Thailand", 18)).toEqual([]);
   });
 });
 
