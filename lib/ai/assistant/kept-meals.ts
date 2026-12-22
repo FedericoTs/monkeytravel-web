@@ -98,7 +98,7 @@ function elsewhere(meal: Activity, stops: Activity[]): boolean {
 /** Of those, the dinners a cheaper trip asks an inexpensive one for, on the trip as changed, every day dated. */
 export function cheaperDinners(changed: ItineraryDay[], dropped: DroppedMeal[], destination: string, early: boolean): DinnerWanted[] {
   const days = new Set(dropped.filter((d) => d.kind === "dinner").map((d) => d.day_number));
-  const dates = new Set(changed.filter((d) => d.date && days.has(d.day_number)).map((d) => d.date));
+  const dates = new Set(changed.filter((d) => days.has(d.day_number)).map((d) => d.date));
   return dates.size === 0 ? [] : daysWithoutDinner(changed, destination, early).filter((w) => dates.has(w.date));
 }
 
