@@ -32,7 +32,7 @@ const FEASTS: Feast[] = [
   { name: "Lunar New Year's Eve and Day", in: (y) => (LUNAR_NEW_YEAR[y] ? [plus(LUNAR_NEW_YEAR[y], -1), LUNAR_NEW_YEAR[y]] : null) },
 ];
 
-/** "Carnival 2027-02-05 to 2027-02-09; …": each feast's next dates, one still on today counted. */
+/** Each feast's name and its next dates, one after the other, a feast still on today counted. */
 export function nextMovingFeasts(today: string): string {
   const year = Number(today.slice(0, 4));
   return FEASTS.flatMap((feast) => {
