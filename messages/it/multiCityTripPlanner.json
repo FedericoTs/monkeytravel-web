@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Pianificatore di Viaggi Multi-Città — Itinerari con AI",
-    "description": "Pianifica Tokyo→Kyoto→Osaka in un solo itinerario. Aggiungi tappe e notti — l'AI divide i giorni per città in automatico. Gratis, fino a 5 città e 21 giorni."
+    "description": "Pianifica Tokyo→Kyoto→Osaka in un solo itinerario. Aggiungi tappe e notti — l'AI divide i giorni per città in automatico. Gratis, fino a 8 città e 21 giorni."
   },
   "breadcrumbs": {
     "home": "Home",
@@ -15,7 +15,7 @@
     "secondaryCta": "Scopri Come Funziona",
     "trustSignals": {
       "free": "Gratis per sempre",
-      "cities": "Fino a 5 città",
+      "cities": "Fino a 8 città",
       "days": "Fino a 21 giorni"
     }
   },
@@ -40,8 +40,8 @@
         "description": "Un nastro città per città mostra tutto il percorso a colpo d'occhio: da dove parti, quanto ti fermi, dove vai dopo. Niente fogli di calcolo."
       },
       "citiesAndDays": {
-        "title": "Fino a 5 Città e 21 Giorni",
-        "description": "Metti in fila fino a cinque città e tre settimane in un unico itinerario — abbastanza per la Golden Route del Giappone, un giro tra le isole greche o un gran tour d'Italia."
+        "title": "Fino a 8 Città e 21 Giorni",
+        "description": "Metti in fila fino a otto città e tre settimane in un unico itinerario — abbastanza per la Golden Route del Giappone, un giro tra le isole greche o un gran tour d'Italia."
       },
       "groupVoting": {
         "title": "Votazione di Gruppo",
@@ -103,7 +103,7 @@
       },
       "cityLimit": {
         "question": "Quante città posso aggiungere a un viaggio?",
-        "answer": "Fino a cinque città in un unico itinerario. Copre la maggior parte dei percorsi classici — Tokyo–Kyoto–Osaka, Roma–Firenze–Venezia o tre isole greche — lasciando a ogni tappa il tempo per godertela davvero."
+        "answer": "Fino a otto città in un unico itinerario. Copre la maggior parte dei percorsi classici — Tokyo–Kyoto–Osaka, Roma–Firenze–Venezia o tre isole greche — lasciando a ogni tappa il tempo per godertela davvero."
       },
       "longTrips": {
         "question": "Posso pianificare un viaggio più lungo di 2 settimane?",

@@ -52,7 +52,7 @@ export function validateTripParams(
   // ceiling can safely exceed the single-city generation limit. The
   // /api/ai/generate route passes MAX_TRIP_DAYS_MULTI when destinations[] has
   // more than one leg.
-  opts?: { maxDays?: number }
+  opts?: { maxDays?: number; maxDestination?: number }
 ): { valid: boolean; error?: string } {
   const maxDays = opts?.maxDays ?? MAX_TRIP_DAYS;
   // Destination validation
@@ -60,7 +60,7 @@ export function validateTripParams(
     return { valid: false, error: "Destination is required" };
   }
 
-  if (params.destination.length > DESTINATION_MAX_LENGTH) {
+  if (params.destination.length > (opts?.maxDestination ?? DESTINATION_MAX_LENGTH)) {
     return { valid: false, error: "Destination name too long" };
   }
 

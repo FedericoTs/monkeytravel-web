@@ -10,7 +10,7 @@
  */
 import type { ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
-import { ROUTE_STOP_NIGHTS_MAX } from "@/lib/trips/request-limits";
+import { MAX_CITIES, ROUTE_STOP_NIGHTS_MAX } from "@/lib/trips/request-limits";
 import DestinationAutocomplete from "@/components/ui/DestinationAutocomplete";
 
 export interface RouteStop {
@@ -18,13 +18,12 @@ export interface RouteStop {
   nights: number;
 }
 
-const DEFAULT_MAX = 5;
 const DEFAULT_MIN = 2;
 
 export function MultiCityRouteBuilder({
   rows,
   onChange,
-  maxCities = DEFAULT_MAX,
+  maxCities = MAX_CITIES,
   minCities = DEFAULT_MIN,
   className = "",
 }: {
