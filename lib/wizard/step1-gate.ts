@@ -7,10 +7,10 @@ import { DESTINATION_ALLOWLIST, DESTINATION_MAX_LENGTH, DESTINATION_MIN_LENGTH }
 
 export type DestinationProblem = "short" | "long" | "chars";
 
-/** The first of the server's destination rules the text breaks, or null. */
-export function destinationProblem(destination: string): DestinationProblem | null {
+/** The first of the server's destination rules the text breaks, or null. A route's joined name may be longer. */
+export function destinationProblem(destination: string, maxLength = DESTINATION_MAX_LENGTH): DestinationProblem | null {
   if (destination.length < DESTINATION_MIN_LENGTH) return "short";
-  if (destination.length > DESTINATION_MAX_LENGTH) return "long";
+  if (destination.length > maxLength) return "long";
   if (!DESTINATION_ALLOWLIST.test(destination)) return "chars";
   return null;
 }
@@ -39,9 +39,10 @@ export function step1Blocker(
   startDate: string,
   endDate: string,
   maxDays: number,
-  today: string
+  today: string,
+  maxLength = DESTINATION_MAX_LENGTH
 ): Step1Blocker | null {
-  const problem = destinationProblem(destination);
+  const problem = destinationProblem(destination, maxLength);
   if (problem) return problem;
   const span = tripSpanDays(startDate, endDate);
   if (span > maxDays) return "too_many_days";

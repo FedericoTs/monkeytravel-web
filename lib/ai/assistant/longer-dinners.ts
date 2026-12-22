@@ -29,6 +29,9 @@ const FOOD_WORDS = [
 ];
 const FOOD = new RegExp(`(?<![\\p{L}])(?:${FOOD_WORDS.join("|")})(?![\\p{L}])`, "iu");
 
+/** Whether they said something about eating: how they want to is then theirs (kept-meals.ts reads it too). */
+export const speaksOfFood = (text: string): boolean => FOOD.test(text);
+
 /** The trip as it was, and what they asked: the message, and the one a "yes" answers. */
 type Input = { days: ItineraryDay[]; said: string; destination: string; startDate?: string; facts?: TripFacts };
 
@@ -44,7 +47,7 @@ export interface LongerTripDinners {
  */
 export function longerTripDinners(input: Input, changed: ItineraryDay[], edits: DayEdit[], tripLength: number | undefined): LongerTripDinners {
   const current = input.days.length;
-  if (tripLength === undefined || tripLength <= current || FOOD.test(input.said) || !dinesMostDays(input.days)) {
+  if (tripLength === undefined || tripLength <= current || speaksOfFood(input.said) || !dinesMostDays(input.days)) {
     return { days: changed, wanted: [] };
   }
   const first = addDaysISO(input.days[0]?.date, 0) ?? addDaysISO(input.startDate, 0);

@@ -23,12 +23,35 @@ export interface TripSentence {
   vibes: TripVibe[];
   intent: "solo" | "group" | null;
   budget: "budget" | "luxury" | null;
+  /** It names a holiday the trip is for, whose dates only the request reader knows (isTripSentence). */
+  holiday: boolean;
 }
 
 const MAX_DAYS = 14;
 
 const fold = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\.+$/, "");
+
+/**
+ * A holiday a trip is planned around, in the wizard's languages. Its dates aren't in the words, and the card would take
+ * "Christmas in Vienna" for the place and plan it three weeks from now. Not the places named after one (Easter Island,
+ * Barra de Navidad), nor Natal in Brazil: "natal" is the holiday only in "no Natal", "Natal em Lisboa".
+ */
+const HOLIDAY = new RegExp(
+  `(?<!\\p{L})(?:${[
+    // English
+    "christmas(?! island)", "xmas", "new year(?:['’]?s)?", "nye", "hogmanay", "easter(?! island)", "holy week", "thanksgiving",
+    "halloween", "valentine['’]?s", "carnival", "mardi gras",
+    // Italian
+    "natale", "capodanno", "fine (?:dell['’])?anno", "(?<!isola di )pasqua", "settimana santa", "ferragosto", "carnevale",
+    // Spanish
+    "(?<!barra de )navidad(?:es)?", "nochevieja", "nochebuena", "ano nuevo", "fin de ano", "(?<!isla de )pascua", "semana santa", "carnaval(?:es)?",
+    // Portuguese
+    "(?:no|o|do|ao|pelo) natal", "(?<!(?:em|para|a) )natal(?= (?:em|na|no|nos|nas) \\p{L})", "reveillon", "ano novo", "fim de ano", "(?<!ilha d[ea] )pascoa",
+  ].join("|")})(?!\\p{L})`,
+  "u",
+);
+const namesAHoliday = (text: string) => HOLIDAY.test(fold(text));
 
 const NUMBER_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -274,6 +297,7 @@ export function readTripSentence(text: string): TripSentence {
     vibes: [...vibes].slice(0, VIBES_MAX),
     intent,
     budget,
+    holiday: namesAHoliday(text),
   };
 }
 
@@ -358,10 +382,12 @@ const namesAPlace = (place: string) =>
  * request more often than a list ("Bali & with 4 & two families"): that is
  * read whole by the request reader, which also makes a list a route. So is a
  * trip longer than a trip may be: the card would show fewer days than asked.
+ * And a trip for a holiday: the card has no dates for it.
  */
 export function isTripSentence(s: TripSentence): boolean {
   return (
     s.destination.length >= 2 &&
+    !s.holiday &&
     (s.days !== null || s.month !== null) &&
     (s.days === null || s.days <= MAX_DAYS) &&
     !s.destination.includes(" & ") &&
@@ -375,14 +401,14 @@ const LIST_SEPARATOR = /[,;&+]|\s(?:and|e|y|et)\s/i;
 /**
  * Whether the destination field holds a request rather than a place or a list
  * of places: a few words or more, with numbers, long runs of words, more than
- * a destination may hold, or a trip longer than a trip may be.
+ * a destination may hold, a holiday, or a trip longer than a trip may be.
  */
 export function looksLikeRequest(text: string): boolean {
   const trimmed = text.trim();
   if (wordsOf(trimmed).length < 3) return false;
   if (trimmed.length > DESTINATION_MAX_LENGTH || !DESTINATION_ALLOWLIST.test(trimmed)) return true;
-  const asked = readTripSentence(trimmed).days;
-  if (asked !== null && asked > MAX_DAYS) return true;
+  const { days, holiday } = readTripSentence(trimmed);
+  if (holiday || (days !== null && days > MAX_DAYS)) return true;
   return trimmed
     .split(LIST_SEPARATOR)
     .map((part) => part.trim())

@@ -31,7 +31,7 @@ const defaultLocale = "en";
 const LASTMOD_HOMEPAGE = "2026-12-09";
 // The author bio pages keep their own, so a change to the home page doesn't date them.
 const LASTMOD_AUTHORS = "2026-11-26";
-const LASTMOD_LANDING = "2026-12-04";
+const LASTMOD_LANDING = "2026-12-22";
 const LASTMOD_TOOLS = "2026-12-04";
 const LASTMOD_EXPLORE = "2026-10-28";
 const LASTMOD_DESTINATIONS = "2026-12-09";

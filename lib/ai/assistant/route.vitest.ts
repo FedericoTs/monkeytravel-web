@@ -46,8 +46,13 @@ describe("readRoute: a route the page can plan", () => {
 
   it("refuses one stop, more than a trip may have, or the same place twice running", () => {
     expect(readRoute([stop("Lisboa", 7)], 7, current)).toEqual([]);
-    expect(readRoute(Array.from({ length: 6 }, (_, i) => stop(`City ${String.fromCharCode(65 + i)}`, 2)), 12, current)).toEqual([]);
+    expect(readRoute(Array.from({ length: 9 }, (_, i) => stop(`City ${String.fromCharCode(65 + i)}`, 1)), 9, current)).toEqual([]);
     expect(readRoute([stop("Lisboa", 4), stop("lisboa", 4), stop("Porto", 6)], 14, current)).toEqual([]);
+  });
+
+  it("keeps every stop of a long route, the first city coming back at the end", () => {
+    const told = [stop("Rome", 3), stop("Milan", 2), stop("Verona", 1), stop("Venice", 2), stop("Bologna", 4), stop("Florence", 1), stop("Rome", 1)];
+    expect(readRoute(told, 14, current).map((s) => [s.name, s.days])).toEqual(told.map((s) => [s.name, s.days]));
   });
 
   it("offers nothing when it is the plan's own route", () => {
