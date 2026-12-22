@@ -23,7 +23,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   },
 }));
 
-import { askForSwaps, firstOffering, offersOf, swapClosedStops, withSwaps, type SwapAnswer } from "./closed-swaps";
+import { askForSwaps, firstOffering, offersOf, swapClosedStops, swapMisses, withSwaps, type SwapAnswer } from "./closed-swaps";
 import { geminiCostUsd } from "./gemini-cost";
 
 const at = (start_time: string, name: string, extra: Partial<Activity> = {}) =>
@@ -114,6 +114,21 @@ describe("withSwaps", () => {
   });
 });
 
+describe("swapMisses", () => {
+  const gallery: StuckStop = { day: 2, date: "2027-12-30", name: "teamLab Planets TOKYO DMM", start_time: "10:00", duration_minutes: 150 };
+  const forGallery = offersOf({ swaps: [{ n: 2, places: [mori] }] }, [museum, gallery]);
+
+  it("gives each closed place still on its day one reason: nothing offered, every offer shut, or every open one held", () => {
+    expect(swapMisses(tokyo(), [museum, gallery], forGallery, [])).toEqual({ unoffered: 1, offersShut: 1, offersHeld: 0 });
+    expect(swapMisses(tokyo(), [museum, gallery], forGallery, forGallery)).toEqual({ unoffered: 1, offersShut: 0, offersHeld: 1 });
+  });
+
+  it("gives none to a closed place swapped out", () => {
+    const offers = offersOf(answerOf(mori), [museum]);
+    expect(swapMisses(withSwaps(tokyo(), offers).days, [museum], offers, offers)).toEqual({ unoffered: 0, offersShut: 0, offersHeld: 0 });
+  });
+});
+
 describe("swapClosedStops", () => {
   const allOpen = vi.fn(async () => ({ closings: new Map(), shutDates: new Map(), costUsd: 0.0002 }));
 
@@ -121,7 +136,12 @@ describe("swapClosedStops", () => {
     const ask = vi.fn();
     const check = vi.fn();
     const days = tokyo();
-    expect(await swapClosedStops("Tokyo", days, [], "en", ask, check)).toEqual({ days, swapped: 0, costUsd: 0 });
+    expect(await swapClosedStops("Tokyo", days, [], "en", ask, check)).toEqual({
+      days,
+      swapped: 0,
+      costUsd: 0,
+      missed: { unoffered: 0, offersShut: 0, offersHeld: 0 },
+    });
     expect(ask).not.toHaveBeenCalled();
     expect(check).not.toHaveBeenCalled();
   });
@@ -145,14 +165,31 @@ describe("swapClosedStops", () => {
     const thatDay = await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutThatDay);
     expect(thatDay.swapped).toBe(0);
     expect(thatDay.costUsd).toBeCloseTo(0.0006, 10);
+    // The log says why it stayed: every place offered was shut that day too.
+    expect(thatDay.missed).toEqual({ unoffered: 0, offersShut: 1, offersHeld: 0 });
     expect((await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutWednesdays)).swapped).toBe(0);
-    expect((await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutAnotherDay)).swapped).toBe(1);
+    const anotherDay = await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutAnotherDay);
+    expect(anotherDay.swapped).toBe(1);
+    expect(anotherDay.missed).toEqual({ unoffered: 0, offersShut: 0, offersHeld: 0 });
+  });
+
+  it("says a closed place stayed for its open offers being in the plan already, or the closed place by another name", async () => {
+    const already = async () => ({ answer: answerOf(place("teamLab Planets TOKYO DMM")), costUsd: 0.0004 });
+    const heldOut = await swapClosedStops("Tokyo", tokyo(), [museum], "en", already, allOpen);
+    expect(heldOut).toMatchObject({ swapped: 0, missed: { unoffered: 0, offersShut: 0, offersHeld: 1 } });
+    const itself = async () => ({ answer: answerOf(place("Tokyo National Museum Heiseikan")), costUsd: 0.0004 });
+    expect((await swapClosedStops("Tokyo", tokyo(), [museum], "en", itself, allOpen)).missed).toEqual({ unoffered: 0, offersShut: 0, offersHeld: 1 });
   });
 
   it("asks no check when the answer offers nothing that could go in", async () => {
     const check = vi.fn();
     const ask = async () => ({ answer: { swaps: [{ n: 1, places: [place("x", { coordinates: { lat: 0, lng: 0 } })] }, { n: 7, places: [mori] }] }, costUsd: 0.0004 });
-    expect(await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, check)).toMatchObject({ swapped: 0, costUsd: 0.0004 });
+    expect(await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, check)).toMatchObject({
+      swapped: 0,
+      costUsd: 0.0004,
+      // Nothing it could take was offered for the museum.
+      missed: { unoffered: 1, offersShut: 0, offersHeld: 0 },
+    });
     expect(check).not.toHaveBeenCalled();
   });
 
