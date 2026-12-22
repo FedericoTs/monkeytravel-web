@@ -890,6 +890,10 @@ describe("a free day", () => {
   it("is asked for as one day's activities taken out, in each language", () => {
     for (const message of [
       "remove the activities of day 5",
+      "clear the activities of the last day",
+      "quita las actividades del último día",
+      "togli le attività del primo giorno",
+      "retire as atividades dos dias 3 e 4",
       "Delete all the activities on day 5",
       "take out the activities from day 5",
       "clear out all of the stops for the last day",
