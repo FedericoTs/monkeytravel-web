@@ -240,6 +240,7 @@ export async function POST(request: NextRequest) {
               ...(result.corrected ? { corrected: result.corrected } : {}),
               ...(result.mealRepeats ? { meal_repeats: result.mealRepeats } : {}),
               ...(result.longerDinners ? { longer_dinners: result.longerDinners } : {}),
+              ...(result.mealsKept ? { meals_kept: result.mealsKept } : {}),
               ...(result.sunStops ? sunStopsLog(result.sunStops) : {}),
               ...(result.visitHours ? visitHoursLog(result.visitHours) : {}),
               ...(result.dayTrips ? { day_trips: result.dayTrips } : {}),

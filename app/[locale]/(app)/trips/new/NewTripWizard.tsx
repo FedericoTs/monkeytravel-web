@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { maxTripStartDate, addIsoDays, addIsoDaysOrThrow, tripSpanDays } from "@/lib/dates/iso-date";
-import { factsEngineFits } from "@/lib/ai/plan-engine";
+import { maxTripStartDate, addIsoDays, addIsoDaysOrThrow } from "@/lib/dates/iso-date";
 import { formatDateRange } from "@/lib/datetime";
 import { localTodayISO } from "@/lib/utils/date-local";
 import { useSearchParams } from "next/navigation";
@@ -225,10 +224,6 @@ import { useSameTripCheck } from "@/hooks/useSameTripCheck";
 import SameTripPrompt from "@/components/wizard/SameTripPrompt";
 import ResultActionBars from "@/components/wizard/ResultActionBars";
 import ResultItinerary from "@/components/wizard/ResultItinerary";
-import { assignArm, type Assignment } from "@/lib/experiments/assign";
-import { createExposureReporter } from "@/lib/experiments/exposure";
-import { PLAN_ENGINE, STEP2_DEFAULT } from "@/lib/experiments/registry";
-import { placeKind, step2Default } from "@/lib/wizard/step2-default";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
 import WizardFooter from "@/components/wizard/WizardFooter";
 import DestinationField from "@/components/wizard/DestinationField";
@@ -309,8 +304,6 @@ const EXPRESS_VIBES: TripVibe[] = ["cultural", "foodie"];
 // How long the destination's text stays as typed before it is offered as a request to read.
 const REQUEST_SETTLE_MS = 600;
 
-// Which arm of an experiment a counted browser saw, recorded once per page (lib/experiments/exposure).
-const reportExposure = createExposureReporter({ post: (url, init) => fetch(url, init), onPostHog: onPostHogReady });
 
 /**
  * The place a one-sentence plan names, as the destination search knows it
@@ -379,41 +372,6 @@ export default function NewTripPage({
   useEffect(() => {
     onPostHogReady((posthog) => posthog.unregister("result_variant"));
   }, []);
-  // What step 2 starts with (lib/experiments, step2_default): the season's suggestion, or the two styles most chosen
-  // for the kind of place and company.
-  const [step2Test] = useState<Assignment<(typeof STEP2_DEFAULT.arms)[number]>>(() => {
-    if (typeof window === "undefined") return { arm: "season", counted: false };
-    let store: Storage | null = null;
-    try {
-      store = window.localStorage;
-    } catch {
-      store = null;
-    }
-    return assignArm(STEP2_DEFAULT, {
-      asked: searchParams?.get("exp_step2_default"),
-      store,
-      now: Date.now(),
-      random: Math.random,
-      pin: process.env.NEXT_PUBLIC_EXP_STEP2_DEFAULT,
-    });
-  });
-  // How a long trip to one place is written (plan_engine): today's parts, or the days from facts (lib/ai/plan-engine.ts).
-  const [planEngineTest] = useState<Assignment<(typeof PLAN_ENGINE.arms)[number]>>(() => {
-    if (typeof window === "undefined") return { arm: "parts", counted: false };
-    let store: Storage | null = null;
-    try {
-      store = window.localStorage;
-    } catch {
-      store = null;
-    }
-    return assignArm(PLAN_ENGINE, {
-      asked: searchParams?.get("exp_plan_engine"),
-      store,
-      now: Date.now(),
-      random: Math.random,
-      pin: process.env.NEXT_PUBLIC_EXP_PLAN_ENGINE,
-    });
-  });
   // A phone reads the plan as rows: the days to jump between, every stop a short row that opens its sheet.
   const isPhone = useIsPhone();
   // Snapshot ?auth_event on the FIRST render. AuthEventTracker strips it with
@@ -1577,10 +1535,7 @@ export default function NewTripPage({
         fresh: opts.fresh,
         coordinates: destinationCoords && coordsPlace === destination ? destinationCoords : null,
         routeFrom: MULTI_CITY_ENABLED && multiCityMode ? routeFrom : null,
-        engine: planEngineTest.arm,
       });
-      // The engines first differ for a long trip to one place that streams: counted when one is sent.
-      if (factsEngineFits(tripSpanDays(startDate, endDate), request.stream)) reportExposure(PLAN_ENGINE, planEngineTest);
       reportGenerationAsks({ anchored: request.isAnchored, anchors, mustDos, startDate, endDate });
       // Each try streams its days into GenerationProgress as they arrive.
       const { result: data } = await generateWithRecovery((generationId) =>
@@ -1960,26 +1915,18 @@ export default function NewTripPage({
         ? { dates_mode: flexibleDates ? "flexible" : "exact", one_tap: datesPencilled }
         : {}),
     });
-    // Step 2 starts with suggested vibes when the planner has picked none (never over their choices): the season's,
-    // or, in the experiment's data arm, the two most chosen for the kind of place and company. The arms first differ
-    // here, so this is where a counted browser's arm is recorded.
-    if (step === 1 && selectedVibes.length === 0) {
-      reportExposure(STEP2_DEFAULT, step2Test);
-      if (step2Test.arm === "data") {
-        setSelectedVibes(step2Default(tripIntent, placeKind(destination, MULTI_CITY_ENABLED && multiCityMode)));
-        setVibesSuggested(true);
-      } else if (seasonalContext && startDate) {
-        try {
-          const seed = seasonalVibeSeed(seasonalContext, startDate, tripIntent);
-          if (seed.length > 0) {
-            setSelectedVibes(seed);
-            setVibesSuggested(true);
-          }
-        } catch (err) {
-          // Non-fatal: if the helper throws, step 2 just
-          // starts empty.
-          console.warn("[wizard] seasonal vibe seed failed:", err);
+    // Step 2 starts with the season's suggested vibes when the planner has picked none (never over their choices).
+    if (step === 1 && selectedVibes.length === 0 && seasonalContext && startDate) {
+      try {
+        const seed = seasonalVibeSeed(seasonalContext, startDate, tripIntent);
+        if (seed.length > 0) {
+          setSelectedVibes(seed);
+          setVibesSuggested(true);
         }
+      } catch (err) {
+        // Non-fatal: if the helper throws, step 2 just
+        // starts empty.
+        console.warn("[wizard] seasonal vibe seed failed:", err);
       }
     }
     setStep(step + 1);
@@ -2218,7 +2165,6 @@ export default function NewTripPage({
             selectedVibes={selectedVibes}
             handleVibesChange={handleVibesChange}
             vibesSuggested={vibesSuggested}
-            vibesAddToSuggestion={step2Test.arm === "data"}
             mustDos={mustDos}
             setMustDos={setMustDos}
             mustDoInput={mustDoInput}

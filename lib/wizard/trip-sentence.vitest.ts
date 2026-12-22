@@ -19,6 +19,7 @@ describe("readTripSentence", () => {
       vibes: ["foodie", "cultural"],
       intent: null,
       budget: null,
+      holiday: false,
     });
   });
 
@@ -80,6 +81,41 @@ describe("readTripSentence", () => {
     // A place's name with "road" in it is still a place.
     expect(isTripSentence(read("Great Ocean Road 5 days"))).toBe(true);
     for (const place of ["Great Ocean Road", "Road Town", "Abbey Road, London"]) {
+      expect(looksLikeRequest(place), place).toBe(false);
+    }
+  });
+
+  // The card took the holiday for part of the place's name, and planned it three weeks from now.
+  it("is no sentence when the trip is for a holiday: the reader gives it the holiday's dates", () => {
+    for (const request of [
+      "Christmas in Vienna for 5 days",
+      "5 days in Vienna for Christmas",
+      "New Year's Eve in Lisbon, 4 days",
+      "new year’s in Lisbon 3 days",
+      "Easter in Rome",
+      "Holy Week in Seville",
+      "Carnival in Venice 3 days",
+      "Natale a Vienna 4 giorni",
+      "3 giorni a Roma per Capodanno",
+      "Pasqua in Sicilia, una settimana",
+      "Navidad en Nueva York 6 días",
+      "Semana Santa en Sevilla",
+      "Fin de Año en Madrid 3 días",
+      "Natal em Lisboa 5 dias",
+      "5 dias em Gramado no Natal",
+      "Réveillon no Rio de Janeiro, 4 dias",
+      "Páscoa em Roma 4 dias",
+    ]) {
+      expect(isTripSentence(read(request)), request).toBe(false);
+      expect(looksLikeRequest(request), request).toBe(true);
+    }
+  });
+
+  it("is still a sentence, and a place, when a place is named after a holiday", () => {
+    for (const request of ["5 days on Easter Island", "Isla de Pascua 5 días", "Isola di Pasqua 6 giorni", "5 dias em Natal", "5 dias em Natal em janeiro", "Barra de Navidad 4 días", "Christmas Island 7 days"]) {
+      expect(isTripSentence(read(request)), request).toBe(true);
+    }
+    for (const place of ["Isla de Pascua", "Natal, Rio Grande do Norte", "Barra de Navidad, Mexico", "Ilha de Páscoa", "Easter Island, Chile"]) {
       expect(looksLikeRequest(place), place).toBe(false);
     }
   });

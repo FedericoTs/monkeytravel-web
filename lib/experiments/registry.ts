@@ -16,17 +16,6 @@ export interface Experiment {
 }
 
 /**
- * Step 2 starts with the two styles travellers most often choose for the kind of place and company, never empty,
- * and a tap adds to them ("data"), or as today with the season's suggestions, which a tap replaces ("season").
- */
-export const STEP2_DEFAULT = {
-  key: "step2_default",
-  arms: ["season", "data"],
-  starts: Date.UTC(2026, 10, 30),
-  reviewBy: "2026-12-22",
-} as const satisfies Experiment;
-
-/**
  * What a signed-out planner sharing a plan is offered: as today, the link and the ways to send it ("none"), or also
  * the way to the trip's story for friends who aren't coming, a guess they can play ("story"). Counted when the
  * share's panel shows a link, where the arms first differ.
@@ -38,19 +27,7 @@ export const STORY_WAY_IN = {
   reviewBy: "2027-01-09",
 } as const satisfies Experiment;
 
-/**
- * How a long trip to one place is written (lib/ai/plan-engine.ts): as today, an outline and the days written in parts,
- * mended after ("parts"), or the outline and each day's facts, the day put in time by code ("facts"). Counted when such
- * a trip is sent to be planned, where the arms first differ.
- */
-export const PLAN_ENGINE = {
-  key: "plan_engine",
-  arms: ["parts", "facts"],
-  starts: Date.UTC(2026, 11, 2, 12, 0),
-  reviewBy: "2026-12-23",
-} as const satisfies Experiment;
-
-export const EXPERIMENTS: readonly Experiment[] = [STEP2_DEFAULT, STORY_WAY_IN, PLAN_ENGINE];
+export const EXPERIMENTS: readonly Experiment[] = [STORY_WAY_IN];
 
 export function experimentByKey(key: string): Experiment | undefined {
   return EXPERIMENTS.find((experiment) => experiment.key === key);
