@@ -117,7 +117,7 @@ describe("a dinner answered", () => {
     expect(names(out.days[1])).toEqual(["09:00 Fushimi Inari", "12:30 Lunch"]);
   });
 
-  // A day can end at a place an earlier day holds too (where they stay, a street walked twice): the dinner is that day's own.
+  // A day can end at a place an earlier day holds too (where they stay, a street walked twice): its dinner is its own.
   it("goes on the day it was asked for when an earlier day holds the place it follows too", () => {
     const twice = plan();
     twice[0].activities = [stop("15:00", "Gion", "attraction", 120, at(35.0037, 135.7788)), stop("18:30", "Kikunoi", "restaurant")];
