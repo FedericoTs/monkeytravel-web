@@ -4,7 +4,7 @@ slug: "lunar-new-year-where-to-celebrate"
 description: "O Ano-Novo Chinês 2027 cai no sábado, 6 de fevereiro. Treze lugares para comemorar o Ano da Cabra, dos fogos sobre a baía de Hong Kong ao desfile noturno de São Francisco, com cada feriado e data de festival de 2027 conferidos em 4 de outubro de 2026, e as datas a evitar."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-22"
 category: "Seasonal Travel"
 tags: ["sazonal", "viagem de inverno", "melhores destinos", "ásia"]
 image: "/images/blog/lunar-new-year-where-to-celebrate.jpg"
@@ -265,6 +265,10 @@ Escolha uma cidade e um intervalo de datas e [monte um roteiro dia a dia](/trips
 ### Quando é o Ano-Novo Chinês 2027?
 
 O dia de Ano-Novo é no sábado, 6 de fevereiro de 2027, com a véspera na sexta-feira, 5 de fevereiro. O Festival das Lanternas, no 15º dia, é no sábado, 20 de fevereiro, e na Coreia o Seollal é no domingo, 7 de fevereiro.
+
+### Quando é a véspera do Ano-Novo Chinês 2027 e onde se comemora?
+
+Na sexta-feira, 5 de fevereiro de 2027. Para a maioria das famílias é uma noite em casa: um jantar longo com todos juntos e, depois, todo mundo acordado até tarde para receber o ano. Para viver a festa na rua, escolha um lugar com programação nessa noite. Em 2026, Hội An teve uma procissão pela cidade antiga e fogos à meia-noite, e o River Hongbao de Singapura teve fogos à meia-noite com entrada gratuita. As feiras de Ano-Novo de Hong Kong vão até as 7h do dia de Ano-Novo. Alguns museus fecham mais cedo ou nem abrem, então deixe as visitas para a manhã e confira a programação de 2027 de cada lugar.
 
 ### 2027 é o Ano da Cabra, da Ovelha ou do Carneiro?
 
