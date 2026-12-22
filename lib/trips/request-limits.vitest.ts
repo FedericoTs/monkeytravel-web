@@ -11,6 +11,7 @@ import {
   MUST_DOS_MAX,
   MUST_DO_MAX_LENGTH,
   REQUIREMENTS_MAX,
+  ROUTE_NAME_MAX_LENGTH,
   VIBES_MAX,
 } from "./request-limits";
 
@@ -33,7 +34,7 @@ const params = (over: Partial<TripCreationParams>): TripCreationParams => ({
 });
 // A span of `days` days, counted as the server counts them (both ends in).
 const spanning = (days: number) => ({ endDate: addDaysISO(START, days - 1) });
-const ok = (over: Partial<TripCreationParams>, opts?: { maxDays?: number }) => validateTripParams(params(over), opts).valid;
+const ok = (over: Partial<TripCreationParams>, opts?: { maxDays?: number; maxDestination?: number }) => validateTripParams(params(over), opts).valid;
 
 describe("the trip request's limits", () => {
   it("are the server's: a request at each limit passes, and one past it does not", () => {
@@ -56,6 +57,12 @@ describe("the trip request's limits", () => {
     const multi = { maxDays: MAX_TRIP_DAYS_MULTI };
     expect(ok(spanning(MAX_TRIP_DAYS_MULTI), multi)).toBe(true);
     expect(ok(spanning(MAX_TRIP_DAYS_MULTI + 1), multi)).toBe(false);
+  });
+
+  it("let a route's joined name run to its own length", () => {
+    const route = { maxDays: MAX_TRIP_DAYS_MULTI, maxDestination: ROUTE_NAME_MAX_LENGTH };
+    expect(ok({ destination: "a".repeat(ROUTE_NAME_MAX_LENGTH) }, route)).toBe(true);
+    expect(ok({ destination: "a".repeat(ROUTE_NAME_MAX_LENGTH + 1) }, route)).toBe(false);
   });
 
   it("are the wizard's: its destination gate refuses exactly what the server refuses", () => {

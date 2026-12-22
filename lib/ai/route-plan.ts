@@ -105,7 +105,7 @@ export async function askForRoute(
 }
 
 /**
- * The route step 1 can offer: two to five bases the planner would accept, their
+ * The route step 1 can offer: two bases or more the planner would accept, their
  * days adding up to the trip's (readRoute). None for one base, or when a base is
  * the typed place itself ("Thailand" for Thailand), which isn't a route through it.
  */

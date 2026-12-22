@@ -703,7 +703,7 @@ describe("the most planned sights' official hours", () => {
     expect(at("Bukchon Hanok Village", "Seoul, South Korea", "2027-01-28")).toEqual({ open: hm("10:00"), close: hm("17:00") });
   });
 
-  // Seen in three of three Seoul trips written from facts: Jongmyo Shrine on a Tuesday, the model calling it shut on
+  // Seen in three of three Seoul trips: Jongmyo Shrine on a Tuesday, the model calling it shut on
   // Wednesdays or never. Its neighbours Deoksugung and Changgyeonggung shut on Mondays, from the same official page.
   it("shut Jongmyo on Tuesdays, and Deoksugung and Changgyeonggung on Mondays", () => {
     // Tuesday 26 January 2027; Monday 25 January; Thursday 15 July; Wednesday 10 February.
