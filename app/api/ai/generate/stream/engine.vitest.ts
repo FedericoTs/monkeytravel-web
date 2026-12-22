@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 /**
- * The plan_engine draw on the stream route (lib/ai/plan-engine.ts): a long trip whose planner asked for it gets its
- * days from facts (lib/ai/write-from-facts.ts); the plan says so, its log row says so, and it stays out of the shared
- * cache, which would hand it to travellers in the other arm. Anything else, or the server's switch off, is today's.
+ * How the stream route writes a trip: a long one from an outline, in parts (lib/ai/plan-in-parts.ts), kept in the
+ * shared cache; a short one in one pass. A page still open from before may ask for another way: it changes nothing.
  */
 
 vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
@@ -63,19 +62,12 @@ const writer = (by: string) =>
       costUsd: 0.01,
       parts: 2,
       retries: 0,
-      ...(by === "facts"
-        ? {
-            meals: { listed: 12, stand_in: 2, lost: 1, unplaced: 1 },
-            places: { listed: 14, placed: 11, no_facts: 1, shut: 1, no_room: 1, spares: 2, thin: 1 },
-          }
-        : {}),
     };
   };
 vi.mock("@/lib/ai/plan-in-parts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/plan-in-parts")>()),
   writeInParts: (...args: [unknown, number]) => writer("parts")(...args),
 }));
-vi.mock("@/lib/ai/write-from-facts", () => ({ writeFromFacts: (...args: [unknown, number]) => writer("facts")(...args) }));
 vi.mock("@/lib/ai/trip-outline", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/trip-outline")>()),
   generateTripOutline: async (_p: unknown, total: number) => ({ days: Array.from({ length: total }, (_, i) => ({ day_number: i + 1, theme: "t", area: "a", places: [] })), costUsd: 0 }),
@@ -124,45 +116,25 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
-describe("the plan_engine draw on the stream route", () => {
-  it("writes a long trip from facts when the planner asked, says so on the plan and its log row, and caches none of it", async () => {
-    const { itinerary, row } = await plan({ engine: "facts" });
-    expect(writers).toEqual(["facts"]);
-    expect(itinerary?.engine).toBe("facts");
-    expect(row.status).toBe(200);
-    expect(row.metadata).toMatchObject({ engine: "facts", parts: 2 });
-    // What became of the outline's meals and places, for the draw's read.
-    expect(row.metadata?.facts_meals).toEqual({ listed: 12, stand_in: 2, lost: 1, unplaced: 1 });
-    expect(row.metadata?.facts_places).toEqual({ listed: 14, placed: 11, no_facts: 1, shut: 1, no_room: 1, spares: 2, thin: 1 });
-    await new Promise((r) => setTimeout(r, 10));
-    expect(cached).toHaveLength(0);
-  });
-
-  it("writes it in parts as today when nothing, or anything else, is asked, and caches it", async () => {
-    for (const engine of [undefined, "parts", "rockets"]) {
+describe("how the stream route writes a trip", () => {
+  it("writes a long trip in parts, whatever way is asked, and caches it", async () => {
+    for (const engine of [undefined, "facts"]) {
       writers.length = 0;
       logged.length = 0;
+      cached.length = 0;
       const { itinerary, row } = await plan(engine ? { engine } : {});
       expect(writers).toEqual(["parts"]);
       expect(itinerary).not.toHaveProperty("engine");
+      expect(row.status).toBe(200);
+      expect(row.metadata).toMatchObject({ parts: 2 });
       expect(row.metadata).not.toHaveProperty("engine");
-      expect(row.metadata).not.toHaveProperty("facts_meals");
-      expect(row.metadata).not.toHaveProperty("facts_places");
+      await vi.waitFor(() => expect(cached.length).toBeGreaterThan(0));
     }
-    await vi.waitFor(() => expect(cached.length).toBeGreaterThan(0));
   });
 
-  it("writes it as today when the server's switch is off, whatever the planner asked", async () => {
-    vi.stubEnv("PLAN_ENGINE", "off");
-    const { itinerary, row } = await plan({ engine: "facts" });
-    expect(writers).toEqual(["parts"]);
-    expect(itinerary).not.toHaveProperty("engine");
-    expect(row.metadata).not.toHaveProperty("engine");
-  });
-
-  it("writes a short trip in one pass, the ask notwithstanding", async () => {
-    const { itinerary } = await plan({ engine: "facts", endDate: "2027-04-05" });
+  it("writes a short trip in one pass", async () => {
+    const { row } = await plan({ endDate: "2027-04-05" });
     expect(writers).toEqual(["one pass"]);
-    expect(itinerary).not.toHaveProperty("engine");
+    expect(row.metadata).not.toHaveProperty("parts");
   });
 });

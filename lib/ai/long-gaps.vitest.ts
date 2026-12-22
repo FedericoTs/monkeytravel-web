@@ -119,13 +119,11 @@ describe("longGaps", () => {
     expect(longGaps(cities, "Kyoto & Tokyo", "moderate").map((g) => [g.date, g.city])).toEqual([["2026-12-09", "Tokyo"]]);
   });
 
-  it("leaves a long trip to one place as it was written, not a long trip through several", () => {
+  it("finds every full day's gap on a long trip, to one place or through several", () => {
     const long = [arrival, tuesday(), tuesday(), tuesday(), tuesday(), leaving].map((d, i) => ({ ...d, day_number: i + 1, date: `2026-12-${String(7 + i).padStart(2, "0")}` }));
-    expect(longGaps(long, "Tokyo, Japan", "moderate")).toEqual([]);
+    expect(longGaps(long, "Tokyo, Japan", "moderate").map((g) => g.date)).toEqual(["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"]);
     const through = long.map((d, i) => ({ ...d, city: i < 3 ? "Tokyo" : "Kyoto" }));
     expect(longGaps(through, "Tokyo & Kyoto", "moderate").map((g) => g.date)).toEqual(["2026-12-08", "2026-12-09", "2026-12-11"]);
-    // A route written as one name (" & ") is several places too, whatever the days call their city.
-    expect(longGaps(long, "Tokyo & Kyoto", "moderate")).toHaveLength(4);
   });
 });
 
