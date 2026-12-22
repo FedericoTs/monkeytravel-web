@@ -58,7 +58,7 @@ const stop = (start_time: string, name: string, type: string, lat = 35.0, lng = 
 let kitchoUsd: number | undefined;
 // What the answer for the meal priced past the budget costs a person, in dollars: under the ceiling unless a test says.
 let inariUsd = 18;
-// Days written from facts price each place in its own currency: yen here, 150 to the dollar.
+// A plan can price a place in its own currency: yen here, 150 to the dollar.
 let kitchoCurrency = "USD";
 vi.mock("@/lib/locale/currency", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/locale/currency")>()),
@@ -203,7 +203,7 @@ describe("a meal priced past the trip's budget", () => {
     expect(days[1]).toContain("19:00 Kitcho Arashiyama");
   });
 
-  it("is read in dollars when the plan priced it in the local currency, as days written from facts do", async () => {
+  it("is read in dollars when the plan priced it in the local currency", async () => {
     kitchoUsd = 67500;
     kitchoCurrency = "JPY";
     const days = await complete({ budgetTier: "balanced" });
