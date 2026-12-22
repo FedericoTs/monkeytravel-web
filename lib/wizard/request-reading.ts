@@ -56,16 +56,37 @@ const wholeDays = (v: unknown) => (Number.isInteger(v) && (v as number) >= 1 && 
 const isoDate = (v: unknown) => (typeof v === "string" && isValidIsoDate(v.trim()) ? v.trim() : null);
 const oneOf = <T extends string>(v: unknown, values: readonly T[]) => (values.includes(v as T) ? (v as T) : null);
 
+/** A request that names a year ("Christmas 2028", "next year", in the site's languages) is taken in that year. */
+const NAMES_A_YEAR =
+  /\b(?:19|20)\d{2}\b|\b(?:next year|prossimo anno|anno prossimo|año que viene|próximo año|ano que vem|próximo ano)\b/i;
+/** `date` as written, so many years earlier. */
+const yearsEarlier = (date: string, years: number) => `${Number(date.slice(0, 4)) - years}${date.slice(4)}`;
+
 /**
- * What the answer says, checked: places that can be destinations, dates no
- * earlier than today and in order, the canonical vibes only.
+ * Dates read for a request that names no year, as the next such days from today: the answer now and then puts them
+ * years on (New Year's Eve read five years from now). They move back by whole years while still from today on; a day
+ * the year it would move to hasn't (29 February) stays as read.
  */
-export function readingOf(answer: ReadingAnswer, today: string): RequestReading {
+function nextSuch(start: string | null, end: string | null, today: string): [string | null, string | null] {
+  if (start === null) return [start, end];
+  let years = 0;
+  while (yearsEarlier(start, years + 1) >= today) years++;
+  const moved = yearsEarlier(start, years);
+  if (years === 0 || !isValidIsoDate(moved)) return [start, end];
+  const movedEnd = end === null ? null : yearsEarlier(end, years);
+  return [moved, movedEnd !== null && isValidIsoDate(movedEnd) ? movedEnd : null];
+}
+
+/**
+ * What the answer says, checked: places that can be destinations, dates no earlier than today and in order (the
+ * next such days, when the request's `text` names no year), the canonical vibes only.
+ */
+export function readingOf(answer: ReadingAnswer, today: string, text = ""): RequestReading {
   const places = (Array.isArray(answer.places) ? answer.places : [])
     .map((p) => ({ name: typeof p?.name === "string" ? p.name.trim() : "", days: wholeDays(p?.days) }))
     .filter((p) => p.name.length >= 2 && p.name.length <= PLACE_NAME_MAX && DESTINATION_ALLOWLIST.test(p.name));
-  const start = isoDate(answer.start_date);
-  const end = isoDate(answer.end_date);
+  const read: [string | null, string | null] = [isoDate(answer.start_date), isoDate(answer.end_date)];
+  const [start, end] = NAMES_A_YEAR.test(text) ? read : nextSuch(read[0], read[1], today);
   const startsOk = start !== null && start >= today;
   const vibes = Array.isArray(answer.vibes) ? answer.vibes.filter((v): v is TripVibe => TRIP_VIBES.includes(v as TripVibe)) : [];
   const month = Number.isInteger(answer.month) && (answer.month as number) >= 1 && (answer.month as number) <= 12 ? (answer.month as number) : null;

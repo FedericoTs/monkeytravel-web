@@ -54,6 +54,37 @@ describe("readingOf", () => {
     expect(readingOf({ start_date: "2026-12-20", end_date: "2026-12-18" }, TODAY)).toMatchObject({ startDate: "2026-12-20", endDate: null });
   });
 
+  it("takes dates of a request that names no year as the next such days, and a year it names as said", () => {
+    // New Year's Eve, read now and then years on: the coming one.
+    const eve = readingOf({ start_date: "2031-12-31", end_date: "2032-01-03" }, TODAY, "New Year's Eve in Lisbon, 4 days");
+    expect(eve).toMatchObject({ startDate: "2026-12-31", endDate: "2027-01-03" });
+    expect(readingOf({ start_date: "2027-11-12", end_date: "2027-11-15" }, TODAY)).toMatchObject({ startDate: "2026-11-12", endDate: "2026-11-15" });
+    expect(readingOf({ start_date: "2027-11-10", end_date: "2027-11-12" }, TODAY)).toMatchObject({ startDate: TODAY, endDate: "2026-11-12" });
+    // The next such days stay, nearly a year from today too.
+    expect(readingOf({ start_date: "2027-11-09", end_date: "2027-11-12" }, TODAY)).toMatchObject({ startDate: "2027-11-09", endDate: "2027-11-12" });
+    // A year the request names is the trip's.
+    const named = readingOf({ start_date: "2028-12-24", end_date: "2028-12-28" }, TODAY, "Christmas 2028 in Vienna");
+    expect(named).toMatchObject({ startDate: "2028-12-24", endDate: "2028-12-28" });
+    // "Next year" names one too, in each of the site's languages.
+    const nextYear = { start_date: "2027-12-24", end_date: "2027-12-28" };
+    const saidNextYear = [
+      "Christmas next year in Vienna",
+      "Natale il prossimo anno a Vienna",
+      "Navidad del año que viene en Viena",
+      "Navidad el próximo año",
+      "Natal no ano que vem em Viena",
+      "Natal do Próximo Ano",
+    ];
+    for (const text of saidNextYear) {
+      expect(readingOf(nextYear, TODAY, text), text).toMatchObject({ startDate: "2027-12-24", endDate: "2027-12-28" });
+    }
+    expect(readingOf(nextYear, TODAY, "Christmas in Vienna")).toMatchObject({ startDate: "2026-12-24", endDate: "2026-12-28" });
+    // 29 February is next in a leap year: it stays. An end that has no such day a year earlier is no end.
+    expect(readingOf({ start_date: "2028-02-29", end_date: "2028-03-02" }, TODAY)).toMatchObject({ startDate: "2028-02-29", endDate: "2028-03-02" });
+    expect(readingOf({ start_date: "2029-02-26", end_date: "2029-03-01" }, TODAY)).toMatchObject({ startDate: "2027-02-26", endDate: "2027-03-01" });
+    expect(readingOf({ start_date: "2028-02-27", end_date: "2028-02-29" }, TODAY)).toMatchObject({ startDate: "2027-02-27", endDate: null });
+  });
+
   it("keeps the wizard's vibes, each once, as many as a trip has", () => {
     expect(readingOf({ vibes: ["foodie", "spa", "foodie", "nature", "cultural", "urban"] }, TODAY).vibes).toEqual(["foodie", "nature", "cultural"]);
     expect(readingOf({ vibes: "foodie" }, TODAY).vibes).toEqual([]);
