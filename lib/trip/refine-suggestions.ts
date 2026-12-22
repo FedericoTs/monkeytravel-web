@@ -6,10 +6,11 @@
  * of any trip: "Make day 1 more relaxed" is wallpaper; "Day 3 has 6 stops —
  * lighten it?" is an observation about your plan.
  *
- * Pure and dependency-free so it can be unit-tested against real itineraries.
+ * Pure, so it can be unit-tested against real itineraries.
  * Returns i18n descriptors, never prose — the panel renders them.
  */
 import type { ItineraryDay } from "@/types";
+import { isDayStop, isOverpacked, lightenDayRequest, normalizePace, sumPlannedMinutes } from "@/lib/trip/pace";
 
 export interface RefineSuggestion {
   /** i18n key suffix under `assistant.dyn.*`. */
@@ -23,9 +24,7 @@ export interface RefineSuggestion {
   prompt: string;
 }
 
-/** A day is "busy" past this many activities. Tuned to the 3-5/day norm. */
-const BUSY_THRESHOLD = 6;
-/** ...and "light" at or below this, excluding fully-anchored days. */
+/** A day is "light" at or below this many activities, excluding fully-anchored days. */
 const LIGHT_THRESHOLD = 2;
 /** A day whose few stops fill this many minutes isn't empty: a ride between cities, a full-day tour. */
 const LIGHT_DAY_FULL_MINUTES = 300;
@@ -95,26 +94,27 @@ function isFullyAnchored(day: ItineraryDay): boolean {
  * legible complaint a traveller has about a generated plan, so it leads.
  * Returns [] when nothing specific applies — the caller falls back to the
  * static chips rather than inventing a problem the plan doesn't have.
+ * `pace`: the trip's, as the plan's own note on a packed day reads it.
  */
 export function deriveRefineSuggestions(
   days: ItineraryDay[] | null | undefined,
-  max = 3
+  max = 3,
+  pace?: unknown
 ): RefineSuggestion[] {
   const usable = (days ?? []).filter((d) => !isFullyAnchored(d));
   if (usable.length === 0) return [];
 
   const out: RefineSuggestion[] = [];
 
-  // 1. The busiest day, if it's genuinely over-full.
-  const busiest = usable.reduce((a, b) =>
-    (b.activities?.length ?? 0) > (a.activities?.length ?? 0) ? b : a
-  );
-  const busyCount = busiest.activities?.length ?? 0;
-  if (busyCount >= BUSY_THRESHOLD) {
+  // 1. The day the plan's own note calls packed (lib/trip/pace.ts isOverpacked, at the trip's pace), the one with
+  // the most hours planned: its own stops counted and asked about as the note's button asks.
+  const packed = usable.filter((d) => isOverpacked(d.activities, normalizePace(pace)));
+  if (packed.length > 0) {
+    const busiest = packed.reduce((a, b) => (sumPlannedMinutes(b.activities) > sumPlannedMinutes(a.activities) ? b : a));
     out.push({
       key: "busyDay",
-      params: { day: busiest.day_number, count: busyCount },
-      prompt: `Day ${busiest.day_number} has ${busyCount} stops and feels packed. Make it more relaxed.`,
+      params: { day: busiest.day_number, count: (busiest.activities ?? []).filter(isDayStop).length },
+      prompt: lightenDayRequest(busiest.day_number, busiest.activities),
     });
   }
 
