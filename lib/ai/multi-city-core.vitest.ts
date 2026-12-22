@@ -141,16 +141,11 @@ describe("validateLegs", () => {
   });
   it("rejects empty / too many", () => {
     expect(() => validateLegs([])).toThrow(MultiCityError);
-    expect(() =>
-      validateLegs([
-        { city: "A", nights: 1 },
-        { city: "B", nights: 1 },
-        { city: "C", nights: 1 },
-        { city: "D", nights: 1 },
-        { city: "E", nights: 1 },
-        { city: "F", nights: 1 },
-      ])
-    ).toThrow(/at most 5/);
+    const legs = (n: number) => Array.from({ length: n }, (_, i) => ({ city: `City ${i + 1}`, nights: 1 }));
+    expect(() => validateLegs(legs(8))).not.toThrow();
+    expect(() => validateLegs(legs(9))).toThrow(/at most 8/);
+    expect(() => validateLegs([{ city: "a".repeat(100), nights: 1 }])).not.toThrow();
+    expect(() => validateLegs([{ city: "a".repeat(101), nights: 1 }])).toThrow(/too long/);
   });
   it("rejects missing name / bad nights", () => {
     expect(() => validateLegs([{ city: "  ", nights: 1 }])).toThrow(/name/);

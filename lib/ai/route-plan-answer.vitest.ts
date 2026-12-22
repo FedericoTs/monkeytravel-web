@@ -27,6 +27,6 @@ describe("askForRoute", () => {
     await askForRoute("Vietnam", 21, 3, "en");
     expect(built).toHaveLength(1);
     const schema = built[0].generationConfig?.responseSchema as { properties: { stops: { maxItems?: string } } };
-    expect(schema.properties.stops.maxItems).toBe("5");
+    expect(schema.properties.stops.maxItems).toBe("8");
   });
 });
