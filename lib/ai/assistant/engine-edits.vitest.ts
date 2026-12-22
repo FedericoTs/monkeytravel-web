@@ -885,6 +885,37 @@ describe("a free day", () => {
     expect(asksForFreeDay("tutto ok, aggiungi un museo il giorno 2")).toBe(false);
   });
 
+  // "remove the activities of day 5": the model emptied day 5, the empty day was dropped, and the reply said nothing
+  // had changed.
+  it("is asked for as one day's activities taken out, in each language", () => {
+    for (const message of [
+      "remove the activities of day 5",
+      "Delete all the activities on day 5",
+      "take out the activities from day 5",
+      "clear out all of the stops for the last day",
+      "quita las actividades del día 5",
+      "eliminar todas las actividades del último día",
+      "togli le attività del giorno 5",
+      "rimuovi tutte le attività dal giorno 5",
+      "retirar as actividades do dia 5",
+      "Apagar as atividades do dia 13",
+      "remova todas as atividades dos dias 5 e 6",
+    ])
+      expect(asksForFreeDay(message), message).toBe(true);
+    for (const message of [
+      "remove the museum from day 5",
+      "remove the evening activities on day 5",
+      "remove the other activities from day 5",
+      "remove two of the activities on day 5",
+      "quita una de las actividades del día 5",
+      "togli le attività serali del giorno 5",
+      "retirar esta actividade do dia 5",
+      "retire as atividades caras do dia 5",
+      "what are the activities of day 5?",
+    ])
+      expect(asksForFreeDay(message), message).toBe(false);
+  });
+
   it("empties a day only when the traveller asked for one", () => {
     const raw = { edits: [{ day_number: 2, activities: [] }], tripLength: null };
     expect(validateEdits(trip(), raw, "EUR").edits).toEqual([]);
