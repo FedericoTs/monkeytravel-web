@@ -227,8 +227,7 @@ import ResultActionBars from "@/components/wizard/ResultActionBars";
 import ResultItinerary from "@/components/wizard/ResultItinerary";
 import { assignArm, type Assignment } from "@/lib/experiments/assign";
 import { createExposureReporter } from "@/lib/experiments/exposure";
-import { PLAN_ENGINE, STEP2_DEFAULT } from "@/lib/experiments/registry";
-import { placeKind, step2Default } from "@/lib/wizard/step2-default";
+import { PLAN_ENGINE } from "@/lib/experiments/registry";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
 import WizardFooter from "@/components/wizard/WizardFooter";
 import DestinationField from "@/components/wizard/DestinationField";
@@ -379,24 +378,6 @@ export default function NewTripPage({
   useEffect(() => {
     onPostHogReady((posthog) => posthog.unregister("result_variant"));
   }, []);
-  // What step 2 starts with (lib/experiments, step2_default): the season's suggestion, or the two styles most chosen
-  // for the kind of place and company.
-  const [step2Test] = useState<Assignment<(typeof STEP2_DEFAULT.arms)[number]>>(() => {
-    if (typeof window === "undefined") return { arm: "season", counted: false };
-    let store: Storage | null = null;
-    try {
-      store = window.localStorage;
-    } catch {
-      store = null;
-    }
-    return assignArm(STEP2_DEFAULT, {
-      asked: searchParams?.get("exp_step2_default"),
-      store,
-      now: Date.now(),
-      random: Math.random,
-      pin: process.env.NEXT_PUBLIC_EXP_STEP2_DEFAULT,
-    });
-  });
   // How a long trip to one place is written (plan_engine): today's parts, or the days from facts (lib/ai/plan-engine.ts).
   const [planEngineTest] = useState<Assignment<(typeof PLAN_ENGINE.arms)[number]>>(() => {
     if (typeof window === "undefined") return { arm: "parts", counted: false };
@@ -1959,26 +1940,18 @@ export default function NewTripPage({
         ? { dates_mode: flexibleDates ? "flexible" : "exact", one_tap: datesPencilled }
         : {}),
     });
-    // Step 2 starts with suggested vibes when the planner has picked none (never over their choices): the season's,
-    // or, in the experiment's data arm, the two most chosen for the kind of place and company. The arms first differ
-    // here, so this is where a counted browser's arm is recorded.
-    if (step === 1 && selectedVibes.length === 0) {
-      reportExposure(STEP2_DEFAULT, step2Test);
-      if (step2Test.arm === "data") {
-        setSelectedVibes(step2Default(tripIntent, placeKind(destination, MULTI_CITY_ENABLED && multiCityMode)));
-        setVibesSuggested(true);
-      } else if (seasonalContext && startDate) {
-        try {
-          const seed = seasonalVibeSeed(seasonalContext, startDate, tripIntent);
-          if (seed.length > 0) {
-            setSelectedVibes(seed);
-            setVibesSuggested(true);
-          }
-        } catch (err) {
-          // Non-fatal: if the helper throws, step 2 just
-          // starts empty.
-          console.warn("[wizard] seasonal vibe seed failed:", err);
+    // Step 2 starts with the season's suggested vibes when the planner has picked none (never over their choices).
+    if (step === 1 && selectedVibes.length === 0 && seasonalContext && startDate) {
+      try {
+        const seed = seasonalVibeSeed(seasonalContext, startDate, tripIntent);
+        if (seed.length > 0) {
+          setSelectedVibes(seed);
+          setVibesSuggested(true);
         }
+      } catch (err) {
+        // Non-fatal: if the helper throws, step 2 just
+        // starts empty.
+        console.warn("[wizard] seasonal vibe seed failed:", err);
       }
     }
     setStep(step + 1);
@@ -2217,7 +2190,6 @@ export default function NewTripPage({
             selectedVibes={selectedVibes}
             handleVibesChange={handleVibesChange}
             vibesSuggested={vibesSuggested}
-            vibesAddToSuggestion={step2Test.arm === "data"}
             mustDos={mustDos}
             setMustDos={setMustDos}
             mustDoInput={mustDoInput}
