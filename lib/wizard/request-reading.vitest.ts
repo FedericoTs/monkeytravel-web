@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MAX_CITIES } from "@/lib/ai/multi-city-core";
 import { MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI, ROUTE_STOP_NIGHTS_MAX } from "@/lib/trips/request-limits";
 import { fetchReading, fillOf, readingOf, type RequestReading } from "./request-reading";
 
@@ -227,8 +228,9 @@ describe("fillOf", () => {
   });
 
   it("keeps room for a round trip's way back among the cities a trip may have", () => {
-    const route = fill({ places: ["A", "B", "C", "D", "E", "F"].map((c) => ({ name: `${c}ville`, days: null })), back: true });
-    expect(route?.route?.map((r) => r.city)).toEqual(["Aville", "Bville", "Cville", "Dville", "Aville"]);
+    const names = [..."ABCDEFGHIJKL"].slice(0, MAX_CITIES + 1).map((c) => `${c}ville`);
+    const route = fill({ places: names.map((name) => ({ name, days: null })), back: true });
+    expect(route?.route?.map((r) => r.city)).toEqual([...names.slice(0, MAX_CITIES - 1), "Aville"]);
   });
 
   it("keeps the traveller's dates when the days given for the way back don't fit in them", () => {
