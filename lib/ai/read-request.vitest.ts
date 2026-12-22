@@ -25,6 +25,15 @@ describe("readingQuestion", () => {
   });
 });
 
+describe("a trip for a holiday", () => {
+  it("is given the next dates of the feasts that move, and starts the day before", () => {
+    const question = readingQuestion("Carnevale a Venezia", "2026-12-22", "it");
+    expect(question).toContain("Carnival 2027-02-05 to 2027-02-09");
+    expect(question).toContain("start the day before it");
+    expect(readingQuestion("Carnevale a Venezia", "2027-03-01", "it")).toContain("Carnival 2028-02-25 to 2028-02-29");
+  });
+});
+
 describe("askForReading", () => {
   afterEach(() => vi.unstubAllEnvs());
 

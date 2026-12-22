@@ -9,6 +9,7 @@ import { genAI, withTimeout } from "@/lib/ai/gemini-call";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
+import { nextMovingFeasts } from "@/lib/ai/moving-feasts";
 import { TRIP_VIBES } from "@/types";
 import type { ReadingAnswer } from "@/lib/wizard/request-reading";
 
@@ -55,6 +56,7 @@ export function readingQuestion(text: string, today: string, language: Supported
     '- back: true when the trip comes back at the end to its first place ("and back", a return, a round trip), else false. That place isn\'t listed again for it.',
     "- days: how many days the whole trip lasts, when they say or their dates show it, else 0.",
     "- start_date and end_date: YYYY-MM-DD, only when they give a day of the month or name a holiday (Christmas, New Year's Eve, Easter, in any language): the next such dates from today, a holiday among the trip's days, the end date being the trip's last day (8 days from the 12th end on the 19th). A month alone is no dates: it is month. Else \"\".",
+    `- A trip for a holiday of one day, never starting before today: three days or more start the day before it, and with no length said it runs from the day before it to two days after. These holidays move: ${nextMovingFeasts(today)}.`,
     "- month: the month they travel in, 1 to 12, when they name one but no dates, else 0.",
     '- who: "solo", "couple", "family" or "friends", when they say who is going, else "".',
     "- vibes: only those their words ask for, else none.",
