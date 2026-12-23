@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ItineraryDay } from "@/types";
 import { readTripFacts, tripFactsFromMeta, tripFactsLines } from "./trip-facts";
 import { travellersLine } from "@/lib/ai/trip-prompt";
 import { paceBudgetPromptClause } from "@/lib/trip/pace";
@@ -91,6 +92,26 @@ describe("tripFactsLines", () => {
     expect(tripFactsLines({ arrival: "night" })).toContain("They arrive on day 1 late at night");
     expect(tripFactsLines({ arrival: "night" })).not.toContain("They leave");
     expect(tripFactsLines({ departure: "afternoon" })).not.toContain("They arrive");
+  });
+
+  it("never lets a diet trip's places be vouched for, and names those the plan says serve pork", () => {
+    const days = [
+      { day_number: 2, date: "2027-12-21", activities: [{ name: "Man Fu Lou" }, { name: "Huiyuantang Halal Restaurant" }, { name: "Halal & Pork House" }, { name: "Yang's Dumplings", tips: ["Try the original pork Sheng Jian Bao."] }] },
+      { day_number: 4, date: "2027-12-23", activities: [{ name: "Grandma's Home", tips: ["Try the braised pork belly."] }] },
+    ] as unknown as ItineraryDay[];
+    const text = tripFactsLines({ dietary: ["halal"] }, days);
+    expect(text).toContain("say that only these have it in their name: Huiyuantang Halal Restaurant (Day 2);");
+    expect(text).toContain("never say that all of it does");
+    expect(text).toContain("The plan's own notes mention pork at Halal & Pork House (Day 2), Yang's Dumplings (Day 2), Grandma's Home (Day 4): say so plainly, and offer to replace them.");
+    expect(text).not.toContain("Man Fu Lou");
+    expect(tripFactsLines({ dietary: ["kosher"] }, days.slice(1))).toContain("pork at Grandma's Home (Day 4): say so plainly, and offer to replace it.");
+
+    const vegan = tripFactsLines({ dietary: ["vegan"] }, days);
+    expect(vegan).toContain("never say that all of it does");
+    expect(vegan).toContain("say that no place in the plan has it in its name;");
+    expect(vegan).toContain("offer to replace any they doubt.");
+    expect(vegan).not.toContain("mention pork");
+    expect(tripFactsLines({ pace: "relaxed" }, days)).not.toContain("kitchens");
   });
 
   it("is nothing for a trip it knows nothing about", () => {

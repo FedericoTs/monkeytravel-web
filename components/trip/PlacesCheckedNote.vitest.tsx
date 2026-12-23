@@ -32,9 +32,9 @@ describe("PlacesCheckedNote", () => {
   });
 
   it("says what changed when something did", () => {
-    expect(show({ ...NOTE, changed: 1 }).container.textContent).toContain("We changed 1 that wasn't open.");
+    expect(show({ ...NOTE, changed: 1 }).container.textContent).toContain("We changed 1 that wasn't open or didn't suit the trip.");
     cleanup();
-    expect(show({ ...NOTE, changed: 2 }).container.textContent).toContain("We changed 2 that weren't open.");
+    expect(show({ ...NOTE, changed: 2 }).container.textContent).toContain("We changed 2 that weren't open or didn't suit the trip.");
   });
 
   it("shows the same day whatever the viewer's clock says", () => {
@@ -47,9 +47,9 @@ describe("PlacesCheckedNote", () => {
   });
 
   it.each([
-    ["es", "8 lugares para comer comprobados en Google Maps", "Cambiamos 2 que no estaban abiertos."],
-    ["it", "8 posti dove mangiare controllati su Google Maps", "Ne abbiamo cambiati 2 che non erano aperti."],
-    ["pt", "8 lugares para comer verificados no Google Maps", "Trocamos 2 que não estavam abertos."],
+    ["es", "8 lugares para comer comprobados en Google Maps", "Cambiamos 2 que no estaban abiertos o no encajaban con el viaje."],
+    ["it", "8 posti dove mangiare controllati su Google Maps", "Ne abbiamo cambiati 2 che non erano aperti o non erano adatti al viaggio."],
+    ["pt", "8 lugares para comer verificados no Google Maps", "Trocamos 2 que não estavam abertos ou não combinavam com a viagem."],
   ] as const)("says it in %s", (locale, checked, changed) => {
     const { container } = show({ ...NOTE, changed: 2 }, locale);
     expect(container.textContent).toContain(checked);

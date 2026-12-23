@@ -42,7 +42,7 @@
   },
   "placesChecked": {
     "checked": "{count, plural, one {# lugar para comer comprobado} other {# lugares para comer comprobados}} en Google Maps, {date}.",
-    "changed": "{count, plural, one {Cambiamos # que no estaba abierto.} other {Cambiamos # que no estaban abiertos.}}"
+    "changed": "{count, plural, one {Cambiamos # que no estaba abierto o no encajaba con el viaje.} other {Cambiamos # que no estaban abiertos o no encajaban con el viaje.}}"
   },
   "daySummary": {
     "title": "Día {day}",
