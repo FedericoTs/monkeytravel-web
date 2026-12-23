@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Multi-City Trip Planner — AI Itineraries for 2+ Cities",
-    "description": "Plan Tokyo→Kyoto→Osaka in one itinerary. Add stops and nights — AI splits your days per city automatically. Free, up to 5 cities and 21 days."
+    "description": "Plan Tokyo→Kyoto→Osaka in one itinerary. Add stops and nights — AI splits your days per city automatically. Free, up to 8 cities and 21 days."
   },
   "breadcrumbs": {
     "home": "Home",
@@ -15,7 +15,7 @@
     "secondaryCta": "See How It Works",
     "trustSignals": {
       "free": "Free forever",
-      "cities": "Up to 5 cities",
+      "cities": "Up to 8 cities",
       "days": "Up to 21 days"
     }
   },
@@ -40,8 +40,8 @@
         "description": "A city-by-city ribbon shows your whole route at a glance: where you start, how long you stay, where you head next. No spreadsheets required."
       },
       "citiesAndDays": {
-        "title": "Up to 5 Cities & 21 Days",
-        "description": "Chain up to five cities and three weeks into one itinerary — enough for Japan's Golden Route, a Greek island hop, or a full grand tour of Italy."
+        "title": "Up to 8 Cities & 21 Days",
+        "description": "Chain up to eight cities and three weeks into one itinerary — enough for Japan's Golden Route, a Greek island hop, or a full grand tour of Italy."
       },
       "groupVoting": {
         "title": "Group Voting",
@@ -103,7 +103,7 @@
       },
       "cityLimit": {
         "question": "How many cities can I add to one trip?",
-        "answer": "Up to five cities in a single itinerary. That covers most classic routes — Tokyo–Kyoto–Osaka, Rome–Florence–Venice, or a three-island Greek hop — while keeping each stop long enough to actually enjoy."
+        "answer": "Up to eight cities in a single itinerary. That covers most classic routes — Tokyo–Kyoto–Osaka, Rome–Florence–Venice, or a three-island Greek hop — while keeping each stop long enough to actually enjoy."
       },
       "longTrips": {
         "question": "Can I plan a trip longer than 2 weeks?",

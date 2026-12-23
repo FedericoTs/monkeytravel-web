@@ -17,12 +17,11 @@ import { placeDays } from "@/lib/ai/server-fields";
 import { splitIntoParts, type OutlineDay } from "@/lib/ai/trip-outline";
 import { apartFromTheRest, besideOneOf, unmirroredCities } from "@/lib/ai/mirrored-cities";
 import { cityPointsFor } from "@/lib/ai/city-points";
-import { PARTS_FROM_DAYS } from "@/lib/ai/plan-engine";
 import type { SupportedLanguage } from "@/lib/ai/language";
 import type { GeneratedItinerary, ItineraryDay, TripCreationParams } from "@/types";
 
-/** Trips this long or longer are written in parts (or from facts: lib/ai/plan-engine.ts). */
-export { PARTS_FROM_DAYS };
+/** Trips this long or longer are written in parts. */
+export const PARTS_FROM_DAYS = 6;
 
 export function writesInParts(totalDays: number): boolean {
   return totalDays >= PARTS_FROM_DAYS && process.env.PLAN_IN_PARTS !== "off";
@@ -44,45 +43,9 @@ interface PartRun {
   waiters: Array<() => void>;
 }
 
-/**
- * What became of the meals an outline gave the days the traveller is there for, in a trip written from facts
- * (lib/ai/write-from-facts.ts): eaten at the listed place, at a stand-in, lost (no place open for it), not placed
- * (a place, and no room in the day), or at a place to eat the day listed among its places.
- */
-export interface MealOutcomes {
-  listed: number;
-  stand_in: number;
-  lost: number;
-  unplaced: number;
-  from_places: number;
-}
-
-/**
- * What became of the places an outline gave the days the traveller is there for, in a trip written from facts: put in
- * a day (on theirs or a later one), left out for no facts in the day's answer, shut on their day and every later one,
- * or with no room; the spare sights that filled free time; and the full days left with fewer than two sights.
- */
-export interface PlaceOutcomes {
-  listed: number;
-  placed: number;
-  no_facts: number;
-  shut: number;
-  no_room: number;
-  spares: number;
-  thin: number;
-}
-
 export type PartsYield =
   | { type: "day"; day: Record<string, unknown> }
-  | {
-      type: "done";
-      itinerary: GeneratedItinerary;
-      costUsd: number;
-      parts: number;
-      retries: number;
-      meals?: MealOutcomes;
-      places?: PlaceOutcomes;
-    };
+  | { type: "done"; itinerary: GeneratedItinerary; costUsd: number; parts: number; retries: number };
 
 /** Thrown when a part fails; carries what the parts that answered cost. */
 export class PartsError extends Error {

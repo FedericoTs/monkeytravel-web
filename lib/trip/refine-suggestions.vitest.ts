@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { deriveRefineSuggestions } from "./refine-suggestions";
+import { lightenDayRequest } from "./pace";
 import type { Activity, ItineraryDay } from "@/types";
 
 function act(name: string, type = "attraction", locked = false, startTime = "10:00"): Activity {
@@ -40,6 +41,41 @@ describe("deriveRefineSuggestions", () => {
       day(2, [act("C"), act("D"), act("Lunch", "restaurant")]),
     ]);
     expect(s.some((x) => x.key === "busyDay")).toBe(false);
+  });
+
+  // The chip says what the plan's own packed note says (lib/trip/pace.ts isOverpacked): four sights with lunch and
+  // dinner are a normal moderate day, and a day's ride and hotel aren't what it is busy with.
+  const meals = [act("Lunch", "restaurant", false, "13:00"), act("Dinner", "restaurant", false, "19:30")];
+  const ride = { ...act("Train to Porto", "transport", false, "08:00"), duration_minutes: 180, transport_mode: "train" } as Activity;
+  const hotel = act("Hotel", "accommodation", false, "22:00");
+
+  it("calls a day packed only as the app's own pace rule does, meals, rides and the hotel not counted", () => {
+    const fourAndMeals = day(1, [act("A"), act("B"), act("C"), act("D"), ...meals]);
+    expect(deriveRefineSuggestions([fourAndMeals]).some((x) => x.key === "busyDay")).toBe(false);
+    const rideDay = day(1, [ride, act("A"), act("B"), ...meals, hotel]);
+    expect(deriveRefineSuggestions([rideDay]).some((x) => x.key === "busyDay")).toBe(false);
+  });
+
+  it("counts a packed day's own stops, as the note does: not the ride there or the hotel", () => {
+    const packed = day(1, [ride, act("A"), act("B"), act("C"), act("D"), act("E"), hotel]);
+    expect(deriveRefineSuggestions([packed]).find((x) => x.key === "busyDay")?.params).toEqual({ day: 1, count: 5 });
+  });
+
+  it("follows the trip's pace: four sights are a packed relaxed day and a normal moderate one", () => {
+    const four = [day(1, [act("A"), act("B"), act("C"), act("D")])];
+    expect(deriveRefineSuggestions(four, 3, "relaxed").find((x) => x.key === "busyDay")?.params).toEqual({ day: 1, count: 4 });
+    expect(deriveRefineSuggestions(four, 3, "moderate").some((x) => x.key === "busyDay")).toBe(false);
+    expect(deriveRefineSuggestions(four).some((x) => x.key === "busyDay")).toBe(false);
+  });
+
+  it("names the packed day with the most hours planned, and asks as the plan's own packed note does", () => {
+    const long = (name: string) => ({ ...act(name), duration_minutes: 150 }) as Activity;
+    const manyShort = day(1, [act("A"), act("B"), act("C"), act("D"), act("E"), act("F"), act("G")]);
+    const fewLong = day(2, [long("P"), long("Q"), long("R"), long("S"), long("T")]);
+    const busy = deriveRefineSuggestions([manyShort, fewLong]).find((x) => x.key === "busyDay");
+    expect(busy?.params).toEqual({ day: 2, count: 5 });
+    expect(busy?.prompt).toBe(lightenDayRequest(2, fewLong.activities));
+    expect(busy?.prompt).toBe("Day 2 has 5 stops and about 13 hours planned, which feels packed. Make it more relaxed.");
   });
 
   it("spots a day with nowhere to eat", () => {

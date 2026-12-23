@@ -192,7 +192,7 @@ describe("a whole trip typed as a request", () => {
     expect(screen.queryByRole("button", { name: step1.request.fill })).toBeNull();
     expect(screen.getByText(step1.destinationInvalidChars)).toBeTruthy();
     cleanup();
-    const expressTrip = { destination: "Lisbon", days: 5, month: 3, vibes: [], intent: null, budget: null };
+    const expressTrip = { destination: "Lisbon", days: 5, month: 3, vibes: [], intent: null, budget: null, holiday: false };
     field("5 days in Lisbon in March", vi.fn(), { requestLike: true, onReadRequest: vi.fn(), expressTrip });
     expect(screen.queryByRole("button", { name: step1.request.fill })).toBeNull();
   });

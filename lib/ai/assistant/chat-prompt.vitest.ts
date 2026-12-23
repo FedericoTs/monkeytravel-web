@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ItineraryDay } from "@/types";
 import type { AssistantMessage } from "./thread";
 import { chatPrompt, turnContext, type TripContext } from "./chat-prompt";
+import { buildPrompt } from "./edit-prompt";
 
 /**
  * What the trip assistant's chat model is told on a turn: whether this turn's
@@ -53,6 +54,14 @@ describe("a chat turn's prompt", () => {
     expect(prompt).toContain("Recent conversation:\nAssistant: two\nUser: three\nAssistant: four\nUser: five\n");
     expect(prompt).not.toContain("User: one");
     expect(prompt.endsWith("User: Make day 1 cheaper\n\nRespond with valid JSON only.")).toBe(true);
+  });
+
+  it("names a halal trip's places whose tips say to order pork, as the edit engine's prompt does", () => {
+    const days = [{ day_number: 2, date: "2027-12-21", activities: [{ name: "Yang's Dumplings", type: "restaurant", tips: ["Try the pork buns."] }] }] as unknown as ItineraryDay[];
+    const facts = { dietary: ["halal" as const] };
+    const line = "The plan's own notes mention pork at Yang's Dumplings (Day 2)";
+    expect(chatPrompt({ tripContext: { ...tripContext, itinerary: days, facts }, language: "en", turn: "", thread: [], message: "Is it all halal?" })).toContain(line);
+    expect(buildPrompt({ message: "Is it all halal?", destination: "Shanghai", tripTitle: "Shanghai", days, facts })).toContain(line);
   });
 
   it("has no conversation section for a new thread, and asks for the user's language", () => {

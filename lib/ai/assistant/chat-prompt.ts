@@ -69,7 +69,7 @@ TRIP CONTEXT:
 - Dates: ${tripContext.startDate} to ${tripContext.endDate} (${tripContext.dayCount} days)
 - Activities: ${tripContext.activityCount} planned
 ${tripContext.budget ? `- Budget: ${tripContext.budget.currency} ${tripContext.budget.total}` : ""}
-${tripFactsLines(tripContext.facts ?? {})}
+${tripFactsLines(tripContext.facts ?? {}, tripContext.itinerary)}
 
 CURRENT ITINERARY:
 ${tripContext.itinerary.map((day) => `Day ${day.day_number}: ${day.activities.map((a) => `${a.name} (${a.type})`).join(", ")}`).join("\n")}
