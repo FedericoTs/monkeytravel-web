@@ -151,7 +151,13 @@ describe("the JSON route", () => {
     const legs = { destinations: [{ city: "Seville", nights: 1 }, { city: "Granada", nights: 2 }], destination: "Seville & Granada", startDate: "2026-11-30", endDate: "2026-12-02" };
     // Seville has no other day: its museum stays on the Monday, and the log says so.
     expect(await themes(legs)).toEqual(["Museo de Bellas Artes", "Alhambra", "Albaicín"]);
-    expect(logged.at(-1)?.closing_days).toMatchObject({ shut_before: 1, shut_after: 1, left: ["Museo de Bellas Artes (2026-11-30)"] });
+    expect(logged.at(-1)?.closing_days).toMatchObject({
+      shut_before: 1,
+      shut_after: 1,
+      left: ["Museo de Bellas Artes (2026-11-30)"],
+      // Asked for a place to go instead, the answer offered none.
+      why_left: { named: 0, unoffered: 1, offers_shut: 0, offers_held: 0 },
+    });
     multiCityPlan = route;
   });
 

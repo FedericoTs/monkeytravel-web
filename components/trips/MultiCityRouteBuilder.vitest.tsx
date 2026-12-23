@@ -68,6 +68,16 @@ describe("a route's rows", () => {
     expect(screen.getAllByRole("spinbutton")).toHaveLength(2);
   });
 
+  it("can be added until there are eight", () => {
+    const rows = (n: number): RouteStop[] => Array.from({ length: n }, (_, i) => ({ city: `City ${i + 1}`, nights: 1 }));
+    const seen: RouteStop[][] = [];
+    const { rerender } = render(<MultiCityRouteBuilder rows={rows(7)} onChange={(next) => seen.push(next)} />);
+    fireEvent.click(screen.getByRole("button", { name: /addCity/ }));
+    expect(seen.at(-1)).toHaveLength(8);
+    rerender(<MultiCityRouteBuilder rows={rows(8)} onChange={(next) => seen.push(next)} />);
+    expect(screen.queryByRole("button", { name: /addCity/ })).toBeNull();
+  });
+
   it("keep a city typed by hand when nothing is picked", () => {
     const seen: RouteStop[][] = [];
     render(<MultiCityRouteBuilder rows={[{ city: "", nights: 2 }, { city: "", nights: 2 }]} onChange={(next) => seen.push(next)} />);

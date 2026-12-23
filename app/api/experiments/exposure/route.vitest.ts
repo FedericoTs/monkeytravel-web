@@ -45,10 +45,10 @@ beforeEach(() => {
 
 describe("POST /api/experiments/exposure", () => {
   it("records the arm once per experiment and session", async () => {
-    expect((await post({ experiment: "step2_default", arm: "data" })).status).toBe(204);
+    expect((await post({ experiment: "story_way_in", arm: "story" })).status).toBe(204);
     expect(upserts).toEqual([
       {
-        row: { experiment: "step2_default", arm: "data", session_id: "e2eprobe-exposure-test" },
+        row: { experiment: "story_way_in", arm: "story", session_id: "e2eprobe-exposure-test" },
         options: { onConflict: "experiment,session_id", ignoreDuplicates: true },
       },
     ]);
@@ -56,32 +56,32 @@ describe("POST /api/experiments/exposure", () => {
 
   it("refuses an experiment or an arm the registry doesn't know, and a malformed body", async () => {
     expect((await post({ experiment: "no_such", arm: "data" })).status).toBe(400);
-    expect((await post({ experiment: "step2_default", arm: "sky" })).status).toBe(400);
-    expect((await post({ experiment: "step2_default" })).status).toBe(400);
+    expect((await post({ experiment: "story_way_in", arm: "sky" })).status).toBe(400);
+    expect((await post({ experiment: "story_way_in" })).status).toBe(400);
     expect((await post("{not json")).status).toBe(400);
     expect(upserts).toEqual([]);
   });
 
   it("records nothing without a session", async () => {
-    expect((await post({ experiment: "step2_default", arm: "data" }, "")).status).toBe(204);
+    expect((await post({ experiment: "story_way_in", arm: "story" }, "")).status).toBe(204);
     expect(upserts).toEqual([]);
   });
 
   it("writes outside production only for the probes' sessions", async () => {
-    expect((await post({ experiment: "step2_default", arm: "data" }, "mt_session_id=a-visitor")).status).toBe(204);
+    expect((await post({ experiment: "story_way_in", arm: "story" }, "mt_session_id=a-visitor")).status).toBe(204);
     expect(upserts).toEqual([]);
   });
 
   it("answers 429 over either limit, without writing", async () => {
     limited = "ip";
-    expect((await post({ experiment: "step2_default", arm: "data" })).status).toBe(429);
+    expect((await post({ experiment: "story_way_in", arm: "story" })).status).toBe(429);
     limited = "session";
-    expect((await post({ experiment: "step2_default", arm: "data" })).status).toBe(429);
+    expect((await post({ experiment: "story_way_in", arm: "story" })).status).toBe(429);
     expect(upserts).toEqual([]);
   });
 
   it("answers 500 when the write fails", async () => {
     failWrite = true;
-    expect((await post({ experiment: "step2_default", arm: "data" })).status).toBe(500);
+    expect((await post({ experiment: "story_way_in", arm: "story" })).status).toBe(500);
   });
 });

@@ -144,13 +144,6 @@ describe("paceBudgetPromptClause", () => {
     }
   });
 
-  it("can still give the whole day's hours with the meals in, as a long trip's parts are told", () => {
-    expect(paceBudgetPromptClause("moderate", { mealsIn: true })).toBe(
-      "aim for ~3 sights and activities a day besides lunch and dinner, and keep each day's total time (sum of duration_minutes, meals included) under 8 hours"
-    );
-    expect(paceBudgetPromptClause("relaxed", { mealsIn: true })).toMatch(/meals included\) under 6 hours$/);
-  });
-
   it("normalizes unknown input instead of throwing", () => {
     expect(paceBudgetPromptClause("packed")).toBe(paceBudgetPromptClause("active"));
     expect(paceBudgetPromptClause("")).toBe(paceBudgetPromptClause("moderate"));

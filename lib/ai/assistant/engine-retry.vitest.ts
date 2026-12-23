@@ -975,6 +975,44 @@ describe("assistTrip making a trip longer after the day it was planned to leave 
     expect(out.meta.costUsd).toBeGreaterThan(0);
   });
 
+  // A lighter or a cheaper trip came back with its dinners gone, and the reply said nothing of them.
+  const lighter = {
+    reply: "Day 2 is calmer now, with one sight and time to wander.",
+    edits: [{ day_number: 2, summary: "Day 2", activities: [pin("Jerónimos Monastery", "10:00", 38.6979, -9.2068)] }],
+  };
+  const cheapDinner = { n: 1, name: "Pastéis e Petiscos", description: "Plates to share", location: "Belém", coordinates: { lat: 38.6975, lng: -9.2061 } };
+  const answerLighter = () =>
+    generateContent.mockImplementation((req: unknown) =>
+      Promise.resolve({ response: { text: () => JSON.stringify(isDinnerQuestion(req) ? { dinners: [cheapDinner] } : lighter) } }),
+    );
+
+  it("puts back the dinner a lighter day lost, without asking for another", async () => {
+    answerLighter();
+    const out = await run({ ...longer, message: "too packed", days: pinned });
+    expect(generateContent.mock.calls.filter(([req]) => isDinnerQuestion(req))).toHaveLength(0);
+    expect(out.edits[0]?.activities.map((a) => `${a.start_time} ${a.name}`)).toEqual(["10:00 Jerónimos Monastery", "19:30 Cervejaria Ramiro"]);
+    expect(out.mealsKept).toEqual({ dropped: 1, back: 1 });
+  });
+
+  it("asks for an inexpensive dinner on the day a cheaper trip left without", async () => {
+    answerLighter();
+    const out = await run({ ...longer, message: "make it cheaper", days: pinned });
+    const asked = generateContent.mock.calls.filter(([req]) => isDinnerQuestion(req));
+    expect(asked.length).toBeGreaterThan(0);
+    expect(JSON.stringify(asked[0]?.[0])).toMatch(/budget|inexpensive/i);
+    expect(out.edits[0]?.activities.map((a) => a.name)).toEqual(["Jerónimos Monastery", "Pastéis e Petiscos"]);
+    expect(out.mealsKept).toEqual({ dropped: 1, back: 0 });
+  });
+
+  it("puts the day's own dinner back when a cheaper one doesn't come", async () => {
+    generateContent.mockImplementation((req: unknown) =>
+      isDinnerQuestion(req) ? Promise.reject(new Error("503")) : Promise.resolve({ response: { text: () => JSON.stringify(lighter) } }),
+    );
+    const out = await run({ ...longer, message: "make it cheaper", days: pinned });
+    expect(out.edits[0]?.activities.map((a) => a.name)).toEqual(["Jerónimos Monastery", "Cervejaria Ramiro"]);
+    expect(out.mealsKept).toEqual({ dropped: 1, back: 1 });
+  });
+
   it("asks for no dinner when the traveller's message is about food", async () => {
     generateContent.mockImplementation((req: unknown) =>
       Promise.resolve(isDinnerQuestion(req) ? dinnerAnswer : { response: { text: () => JSON.stringify(sintra) } }),
