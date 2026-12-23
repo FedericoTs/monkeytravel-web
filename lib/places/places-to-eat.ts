@@ -11,6 +11,9 @@
  * except that with no open place found it stays, marked unverified. Not finding a
  * small place is no proof it's gone. On a trip with no diet it stays as it is:
  * Maps answers too many real places under another name for that to be a signal.
+ * And a place whose own words name a food the diet rules out ("Try the pork
+ * belly" on a halal trip) goes as a closed one does, open or not, and no place
+ * like it is put in.
  *
  * Nothing Google answers is kept or shown: the lookup only decides which of
  * the model's places stay.
@@ -23,6 +26,7 @@ import { bareName, distanceM, isKind, nameTokens, nameVariants } from "@/lib/ima
 import { textSearch } from "@/lib/places/google-places";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 import { isPlaceholderPoint } from "@/lib/trip/placeholder-point";
+import { namesRuledOutFood } from "@/lib/trips/diet-text";
 import type { Activity, ItineraryDay, BudgetTier } from "@/types";
 import type { PlaceChange } from "./kept-trip";
 
@@ -234,9 +238,11 @@ export interface PlacesToEatResult {
   closed: number;
   /** Not on Maps. */
   missing: number;
+  /** Named in the plan's own words as serving what the diet rules out, open or not. */
+  unsuited: number;
   /** Written again as an open place. */
   replaced: number;
-  /** Closed on Maps, and no try found an open place: left out. */
+  /** Closed on Maps or against the diet, and no try found an open place: left out. */
   dropped: number;
   /** Not on Maps, and no try found an open place: kept, marked unverified. */
   kept: number;
@@ -310,8 +316,8 @@ export function placesToEatCheck(opts: PlacesToEatOptions): PlacesToEatCheck | n
           OPTIONS,
         ).catch(() => []);
         for (const fresh of options) {
-          // One the trip has already needs no lookup.
-          if (!inTrip(fresh.name)) {
+          // One the trip has already, or one its own words rule out, needs no lookup.
+          if (!inTrip(fresh.name) && !namesRuledOutFood(fresh, opts.dietary)) {
             const places = await found(fresh, area);
             // Unanswered, a new place is no worse a bet than one Maps has as closed.
             if ((!places || placeStatus(fresh, places) === "open") && !inTrip(fresh.name)) {
@@ -328,15 +334,21 @@ export function placesToEatCheck(opts: PlacesToEatOptions): PlacesToEatCheck | n
 
   return {
     async finish(days, others = []) {
-      const result: PlacesToEatResult = { checked: 0, closed: 0, missing: 0, replaced: 0, dropped: 0, kept: 0, unanswered: 0, costUsd: 0, changes: [] };
+      const result: PlacesToEatResult = { checked: 0, closed: 0, missing: 0, unsuited: 0, replaced: 0, dropped: 0, kept: 0, unanswered: 0, costUsd: 0, changes: [] };
       // The whole trip, so a new place repeats none of it.
       names.splice(0, names.length, ...[...days, ...others].flatMap((d) => (d.activities ?? []).map((a) => a.name)));
 
-      const bad: { day: ItineraryDay; activity: Activity; area: string; status: "closed" | "missing" }[] = [];
+      const bad: { day: ItineraryDay; activity: Activity; area: string; status: "closed" | "missing" | "unsuited" }[] = [];
       await Promise.all(
         days.flatMap((day) =>
           day.activities.filter(isPlaceToEat).map(async (activity) => {
             const area = areaOf(day);
+            if (namesRuledOutFood(activity, opts.dietary)) {
+              result.checked++;
+              result.unsuited++;
+              bad.push({ day, activity, area, status: "unsuited" });
+              return;
+            }
             const places = await found(activity, area);
             result.checked++;
             if (!places) {

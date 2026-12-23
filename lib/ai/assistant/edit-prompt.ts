@@ -310,7 +310,7 @@ Trip: ${input.tripTitle}
 Destination: ${input.destination}
 ${lengthLine}
 Currency: ${cur}
-${tripFactsLines(input.facts ?? {})}Itinerary:
+${tripFactsLines(input.facts ?? {}, input.days)}Itinerary:
 ${buildContext(input.days, input.display, input.startDate)}
 ${costLines(costs)}${unsaved}${buildHistory(input.history, input.message)}
 Traveller's new message: "${input.message}"

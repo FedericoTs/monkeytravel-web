@@ -91,6 +91,7 @@ export async function POST(
         checked: result.checked,
         closed: result.closed,
         missing: result.missing,
+        unsuited: result.unsuited,
         replaced: result.replaced,
         dropped: result.dropped,
         kept: result.kept,
