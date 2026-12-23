@@ -11,6 +11,7 @@
  * - shorter: the first days stay, the last ones go;
  * - longer: the days move, and the new ones are planned by the assistant.
  */
+import { leavingDay } from "@/lib/ai/assistant/leaving-day";
 import { addIsoDaysOrThrow, isValidIsoDate, tripSpanDays } from "@/lib/dates/iso-date";
 import type { AssistantDayEdit } from "@/lib/trips/day-edit-merge";
 import type { GeneratedItinerary, ItineraryDay } from "@/types";
@@ -72,9 +73,9 @@ export function savedTripOnNewDates(days: ItineraryDay[], start: string, end: st
 }
 
 /**
- * The assistant's ask for a longer trip: the new days only, at the end and
- * planned like the others, with the plan as it stands on the new dates and
- * the dates it covers so far.
+ * The assistant's ask for a longer trip: the new days, at the end and planned like the others, with the plan as it
+ * stands on the new dates and the dates it covers so far. A last day planned as the day they leave (no dinner, done
+ * early) is asked for again, its morning kept: the new days put it in the middle of the trip.
  */
 export function extraDaysAsk({
   itinerary,
@@ -98,10 +99,14 @@ export function extraDaysAsk({
   locale: string;
 }) {
   const extra = length - current;
+  const leaving = leavingDay(moved);
+  const others = leaving
+    ? `Day ${leaving} is no longer the day they leave: return it too, its morning as it is and its afternoon and evening planned like the other days. Leave the other days as they are.`
+    : "Leave the existing days as they are.";
   return {
     message: `Add ${extra} more ${extra === 1 ? "day" : "days"} at the end of the trip (${
       extra === 1 ? `Day ${current + 1}` : `Days ${current + 1} to ${length}`
-    }), planned like the other days, and set trip_length to ${length}. Leave the existing days as they are.`,
+    }), planned like the other days, and set trip_length to ${length}. ${others}`,
     destination: `${itinerary.destination.name}, ${itinerary.destination.country}`,
     tripTitle,
     days: moved,
@@ -113,20 +118,22 @@ export function extraDaysAsk({
 }
 
 /**
- * The new days in the assistant's reply, and how far they take the trip: only
- * days after the plan's and within the trip, since the plan the traveller
- * already has is not the ask.
+ * The new days in the assistant's reply, and how far they take the trip: only days after the plan's and within the
+ * trip, since the plan the traveller already has is not the ask, and the last day of `moved` (the plan on the new
+ * dates) when it was planned as the day they leave, which the ask had planned again.
  */
 export function extraDaysFrom(
   reply: unknown,
   current: number,
-  length: number
+  length: number,
+  moved: ItineraryDay[] = []
 ): { planned: number; newDays: AssistantDayEdit[] } {
   const body = reply as { data?: unknown } | null | undefined;
   const payload = (body?.data ?? body ?? {}) as { tripLength?: unknown; edits?: unknown };
   const planned = Math.min(typeof payload.tripLength === "number" ? payload.tripLength : 0, length);
+  const replanned = leavingDay(moved);
   const newDays = (Array.isArray(payload.edits) ? (payload.edits as AssistantDayEdit[]) : []).filter(
-    (e) => e && e.day_number > current && e.day_number <= planned
+    (e) => e && (e.day_number > current || e.day_number === replanned) && e.day_number <= planned
   );
   return { planned, newDays };
 }
