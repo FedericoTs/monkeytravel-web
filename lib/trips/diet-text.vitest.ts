@@ -64,7 +64,7 @@ describe("namesRuledOutFood", () => {
   });
 
   it("copes with what a stored plan may hold instead of text", () => {
-    const odd = { name: "Yang's", description: null, tips: "Try the pork" } as unknown as Activity;
+    const odd = { name: "Yang's", description: null, tips: { first: "Try the pork" } } as unknown as Activity;
     expect(namesRuledOutFood(odd, HALAL)).toBe(false);
     expect(namesRuledOutFood({ name: "Yang's", tips: [null] as unknown as string[] }, HALAL)).toBe(false);
   });
