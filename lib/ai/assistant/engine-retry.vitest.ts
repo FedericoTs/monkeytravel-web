@@ -1296,6 +1296,22 @@ describe("assistTrip on how long the trip is", () => {
     expect(out.reply).toBe("28 November to 6 December is 9 days and 8 nights: Day 1 is the 28th and Day 9 the 6th.");
   });
 
+  it("cuts the day they name by its date", async () => {
+    generateContent.mockResolvedValueOnce(said("December 6 is gone: your trip now ends on December 5.", 8));
+    const out = await run({ ...algarve, message: "take out 6 december" });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(out.tripLength).toBe(8);
+  });
+
+  it("sends the first date taken out to Change dates, and cuts no day", async () => {
+    generateContent.mockResolvedValue(cutTo8);
+    const out = await run({ ...algarve, message: "take out 28 november" });
+    expect(JSON.stringify(generateContent.mock.calls[1][0])).toContain("They want the first date taken out");
+    expect(out.tripLength).toBeUndefined();
+    expect(out.edits).toEqual([]);
+    expect(out.reply).toBe('To start on November 29 instead, tap "Change dates" and pick November 29 to December 6: your plan moves to the new dates.');
+  });
+
   it("cuts the day they ask to cut", async () => {
     generateContent.mockResolvedValueOnce(said("Your trip now ends on December 5.", 8));
     const out = await run({ ...algarve, message: "please make it 8 days, remove the last day" });

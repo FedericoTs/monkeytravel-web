@@ -20,6 +20,7 @@ import {
   notRepeatedNote,
   dayCountNote,
   dayCountReply,
+  startsLaterReply,
   tripCapReply,
   type TripSpan,
   travelTimesNote,
@@ -154,6 +155,8 @@ export function composeReply(p: {
   offersElsewhere?: boolean;
   /** The trip's length from its dates: the reply gave another, or a cut nobody asked for was turned down. */
   dayCount?: TripSpan;
+  /** The cut turned down took out the trip's first date: new dates do that. */
+  startsLater?: boolean;
   /** Places of another city taken off a city's days. */
   cityKept?: PlacesAway[];
   /** Places of another city the change moved from a day of the wrong one to days of their own. */
@@ -194,7 +197,7 @@ export function composeReply(p: {
 
   // "You're totally right, 8 days" for 9 days of dates, or a day cut nobody asked
   // for: the count from the dates instead.
-  if (p.dayCount && !prepared) return dayCountReply(locale, p.dayCount);
+  if (p.dayCount && !prepared) return p.startsLater ? startsLaterReply(locale, p.dayCount) : dayCountReply(locale, p.dayCount);
 
   // "Here is the new Day 15, ready to save" on a trip at its longest: say so,
   // and what can be done instead.

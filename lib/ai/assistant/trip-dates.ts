@@ -141,6 +141,26 @@ function dated(f: Found, tripStart: number): number | null {
   return options[0] ?? null;
 }
 
+/**
+ * The message in plain text (lower case, no accents) with each date of the trip said as its day: on a trip from 14 Feb,
+ * "Take out 16 feb" reads "take out day 3". `days` are the trip's dates in order; another date stays as written.
+ */
+export function tripDatesAsDays(message: string, days: string[]): string {
+  const text = plain(message);
+  const tripStart = Date.parse(`${days[0]}T00:00:00Z`);
+  if (Number.isNaN(tripStart)) return text;
+  let said = "";
+  let at = 0;
+  for (const f of findDates(text)) {
+    const ms = dated(f, tripStart);
+    const day = ms === null ? 0 : days.indexOf(iso(ms)) + 1;
+    if (day === 0) continue;
+    said += `${text.slice(at, f.at)}day ${day}`;
+    at = f.to;
+  }
+  return said + text.slice(at);
+}
+
 const nextYear = (ms: number) => {
   const d = new Date(ms);
   return Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate());

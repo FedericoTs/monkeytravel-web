@@ -20,6 +20,7 @@
  */
 
 import { resolveAiLanguage, type SupportedLanguage } from "@/lib/ai/language";
+import { addIsoDays } from "@/lib/dates/iso-date";
 import { note } from "./notes";
 import { SHORTEST_STOP_MINUTES } from "./edit-validation";
 import { applyButtonLabel } from "./apply-button";
@@ -675,6 +676,13 @@ function spanValues(language: string | undefined, span: TripSpan) {
 /** The reply when nothing changes and it gave the trip another count, or a shorter trip nobody asked for. */
 export function dayCountReply(language: string | undefined, span: TripSpan): string {
   return note(language, "dayCount", spanValues(language, span));
+}
+
+/** The reply when they take out the trip's first date: the trip starts a day later by its dates, which the page changes. */
+export function startsLaterReply(language: string | undefined, span: TripSpan): string {
+  const { from } = spanValues(language, { ...span, from: addIsoDays(span.from, 1) ?? span.from });
+  const { to } = spanValues(language, span);
+  return note(language, "startsLater", { from, to });
 }
 
 /** A reply that wanted more days than a trip may have: none were added, and what can be done instead. */
