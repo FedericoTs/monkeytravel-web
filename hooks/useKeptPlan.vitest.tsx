@@ -25,9 +25,12 @@ const plan = (endDate = "2027-03-17", version = ""): KeptPlan => ({
 type Call = { url: string; method: string; key: string | null; keepalive: boolean; body: { plan: KeptPlan } | null };
 let calls: Call[] = [];
 let made = 0;
+/** How many of the next saves fail, as on a lost connection or a busy server. */
+let failing = 0;
 
 beforeEach(() => {
   calls = [];
+  failing = 0;
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.stubGlobal(
     "fetch",
@@ -40,6 +43,10 @@ beforeEach(() => {
         keepalive: init.keepalive === true,
         body: init.body ? JSON.parse(String(init.body)) : null,
       });
+      if (failing > 0) {
+        failing -= 1;
+        return new Response("{}", { status: 503 });
+      }
       if (url === "/api/plans") {
         made += 1;
         const token = `TOKEN${String(made).padStart(17, "x")}`;
@@ -274,5 +281,85 @@ describe("a plan made again for the same trip", () => {
     again.rerender({ plan: plan("2027-03-17", "made again, then a stop swapped"), enabled: true });
     await act(() => vi.advanceTimersByTimeAsync(2500));
     expect(readKeptPlans()[0]).toMatchObject({ token, changed: true });
+  });
+});
+
+describe("a save that fails", () => {
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  it("is tried again for a change, with the plan as it was changed", async () => {
+    const hook = harness("retry-change", plan());
+    await settle();
+    failing = 2;
+    hook.rerender({ plan: plan("2027-03-18"), enabled: true });
+    await wait(2500);
+    expect(calls).toHaveLength(2);
+    await wait(5000);
+    expect(calls).toHaveLength(3);
+    await wait(20_000);
+    expect(calls.map((c) => c.method)).toEqual(["POST", "PUT", "PUT", "PUT"]);
+    expect(calls[3].body?.plan.endDate).toBe("2027-03-18");
+    expect(readKeptPlans().find((e) => e.endDate === "2027-03-18")?.changed).toBe(true);
+    await wait(200_000);
+    expect(calls).toHaveLength(4);
+  });
+
+  it("is tried three times more, then waits for the way out", async () => {
+    const hook = harness("retry-ends", plan());
+    await settle();
+    failing = 9;
+    hook.rerender({ plan: plan("2027-03-18"), enabled: true });
+    await wait(300_000);
+    expect(calls).toHaveLength(5);
+    hook.unmount();
+    expect(calls).toHaveLength(6);
+    expect(calls[5].keepalive).toBe(true);
+  });
+
+  it("gives way to a newer change", async () => {
+    const hook = harness("retry-newer", plan());
+    await settle();
+    failing = 1;
+    hook.rerender({ plan: plan("2027-03-18"), enabled: true });
+    await wait(2500);
+    hook.rerender({ plan: plan("2027-03-19"), enabled: true });
+    await wait(100_000);
+    expect(calls.map((c) => c.body?.plan.endDate)).toEqual(["2027-03-17", "2027-03-18", "2027-03-19"]);
+  });
+
+  it("goes no further once the plan is off the screen", async () => {
+    const hook = harness("retry-saved", plan());
+    await settle();
+    failing = 1;
+    hook.rerender({ plan: plan("2027-03-18"), enabled: true });
+    await wait(2500);
+    hook.rerender({ plan: plan("2027-03-18"), enabled: false });
+    await wait(100_000);
+    hook.unmount();
+    expect(calls).toHaveLength(2);
+  });
+
+  it("is tried again for a plan not kept yet, with the plan on screen by then", async () => {
+    failing = 1;
+    const hook = harness("retry-new", plan("2027-04-17"));
+    await settle();
+    expect(hook.result.current.kept).toBeNull();
+    await wait(5000);
+    expect(calls.map((c) => c.method)).toEqual(["POST", "POST"]);
+    expect(hook.result.current.kept?.token).toMatch(/^TOKEN/);
+    await wait(100_000);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("keeps no plan again that went off the screen, and stops after three more tries", async () => {
+    failing = 9;
+    const gone = harness("retry-gone", plan("2027-05-17"));
+    await settle();
+    gone.rerender({ plan: plan("2027-05-17"), enabled: false });
+    await wait(100_000);
+    expect(calls).toHaveLength(1);
+    harness("retry-stops", plan("2027-06-17"));
+    await wait(300_000);
+    expect(calls).toHaveLength(5);
   });
 });
