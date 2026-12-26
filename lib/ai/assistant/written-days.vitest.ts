@@ -32,16 +32,16 @@ describe("the days of a plan they wrote", () => {
   it("go to the model by the trip's days, each with what they wrote on it", () => {
     const message = "Apr 5 - Tivoli,  Ostia Apr 3 - Colosseum Apr 4 - Castel Sant'Angelo Apr 3 - dinner in Trastevere";
     const lines = [
-      "",
       "(It is a plan of their own. By the trip's days:",
       "Day 1: colosseum dinner in trastevere",
       "Day 2: castel sant angelo",
       "Day 3: tivoli, ostia",
       "Put each day's places on that day.)",
+      "",
     ].join("\n");
     expect(writtenDaysLines(writtenDays({ message, days }))).toBe(lines);
     expect(writtenDaysLines([])).toBe("");
     const prompt = buildPrompt({ message, days, destination: "Rome, Italy", tripTitle: "Rome", startDate: "2027-04-03", locale: "en" });
-    expect(prompt).toContain(`in Trastevere"${lines}\n`);
+    expect(prompt).toContain(`in Trastevere"\n${lines}`);
   });
 });

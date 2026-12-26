@@ -526,6 +526,7 @@ export type CorrectionRule =
   | "travel_times"
   | "longer_unasked"
   | "trip_length"
+  | "pasted_plan"
   | "longer_incomplete"
   | "longer_last_day"
   | "no_change"
@@ -538,8 +539,7 @@ export type CorrectionRule =
   | "children_coming"
   | "budget_unshown"
   | "turned_down"
-  | "route_order"
-  | "pasted_plan";
+  | "route_order";
 
 /** A rule a reply broke, and what the model is told for its one more try. */
 export interface Correction {

@@ -37,5 +37,5 @@ export function writtenDays(input: Pick<AssistInput, "message" | "days" | "start
 /** Their plan by the trip's days, for the model, under the message. */
 export function writtenDaysLines(written: WrittenDay[]): string {
   if (written.length === 0) return "";
-  return `\n(It is a plan of their own. By the trip's days:\n${written.map(({ day, text }) => `Day ${day}: ${text}`).join("\n")}\nPut each day's places on that day.)`;
+  return `(It is a plan of their own. By the trip's days:\n${written.map(({ day, text }) => `Day ${day}: ${text}`).join("\n")}\nPut each day's places on that day.)\n`;
 }
