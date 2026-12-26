@@ -5,6 +5,34 @@
 
 
 
+const DAY_WORDS = ["days", "nights", "weeks", "días", "noches", "semanas", "giorni", "notti", "settimane", "dias", "noites"];
+/** Words as near to those that say something else: one day, a night, a note. */
+const NOT_DAY_WORDS = ["day", "night", "week", "día", "dia", "noche", "noite", "semana", "giorno", "notte", "settimana", "notes", "noted"];
+
+/** One letter wrong, missing, doubled or swapped with the next, the first one right: "giorrni", "dyas", "nigths". */
+function oneSlip(word: string, right: string): boolean {
+  if (word[0] !== right[0] || word === right || Math.abs(word.length - right.length) > 1) return false;
+  let i = 0;
+  while (i < word.length && word[i] === right[i]) i++;
+  const rest = word.slice(i);
+  const want = right.slice(i);
+  return (
+    rest.slice(1) === want.slice(1) ||
+    rest.slice(1) === want ||
+    rest === want.slice(1) ||
+    (rest[0] === want[1] && rest[1] === want[0] && rest.slice(2) === want.slice(2))
+  );
+}
+
+/** The message with a mistyped word for days after a number written right, so "12 giorrni" is the length it asks for. */
+function dayWordsMended(text: string): string {
+  return text.replace(/(\d{1,2}\s*)(\p{L}{3,10})(?!\p{L})/gu, (all, count: string, word: string) => {
+    const lower = word.toLowerCase();
+    const right = DAY_WORDS.includes(lower) || NOT_DAY_WORDS.includes(lower) ? undefined : DAY_WORDS.find((known) => oneSlip(lower, known));
+    return right ? `${count}${right}` : all;
+  });
+}
+
 // "Add 2 more days", "one more night", "add a week", "extend the trip", "un día
 // más", "una semana más", "2 giorni in più", "mais um dia", "uma semana a mais",
 // or a length in days or weeks. The wizard's date change asks with "set
@@ -13,9 +41,13 @@
 const L = "\\p{L}";
 const THAT_DAY =
   "(?<!(?:first|last|next|same|second|third|final|each|every|that|this|prim[oa]|ultim[oa]|second[oa]|terz[oa]|stess[oa]|prossim[oa]|ogni|quel(?:l[oa])?|quest[oa]|primer[oa]?|últim[oa]|segund[oa]|tercer[oa]?|mism[oa]|pr[oó]xim[oa]|cada|es[ea]|est[ea]|primeir[oa]|terceir[oa]|mesm[oa]|ess[ea])\\s+)";
+// A length with no word for days, after a word that changes one: "extend it to 12", "riduci a 12". A price, an hour, a
+// date or a number of people isn't one.
+const TO_COUNT = `(?![${L}])[^.?!\\n\\d]{0,16}?(?<![${L}])(?:to|a|para|até|hasta)\\s+\\d{1,2}(?![\\d.,:/-])(?!\\s*(?:[€$£%]|(?:am|pm|h|euros?|eur|dollars?|usd|people|persone|personas|pessoas|places?|stops?|lugar\\p{L}*|post[oi]|tappe|paradas|min\\p{L}*|km|hours?|or[ae]s?|(?:of|de|di)\\s+\\p{L}+)(?![${L}])))`;
 const MORE_DAYS = new RegExp(
   [
     "trip_length",
+    `(?<![${L}])(?:ext(?:e|ie|ié)nd\\p{L}*|lengthen\\p{L}*|al[aá]rg\\p{L}*|allung\\p{L}*|estend\\p{L}*|prolong\\p{L}*)${TO_COUNT}`,
     `(?<![${L}])(?:add|adding|extra|more|another|extend|extending|longer|lengthen|más|otro|otra|añad\\p{L}*|agreg\\p{L}*|extend\\p{L}*|alarg\\p{L}*|più|altr[oi]|aggiung\\p{L}*|allung\\p{L}*|estend\\p{L}*|mais|outr[oa]s?|adicion\\p{L}*|acrescent\\p{L}*|prolong\\p{L}*)(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])${THAT_DAY}(?:day|days|night|nights|week|weeks|día|días|noche|noches|semana|semanas|giorno|giorni|notte|notti|settimana|settimane|dia|dias|noite|noites)(?![${L}])(?!\\s*\\d)`,
     `(?<![${L}])(?:giorn[oi]|nott[ei]|settiman[ae])\\s+in\\s+più`,
     // Counted, so "los días más tranquilos" asks for calmer days, not more.
@@ -64,7 +96,7 @@ const DAY_NUMBER = /(?<![\p{L}])(?:day|giorno|día|dia)\s+(\d{1,2})(?![\p{N}])/g
  * trip of `tripDays` 5.
  */
 export function asksForMoreDays(text: string, tripDays?: number): boolean {
-  const asked = text.replace(DAY_TRIP, " ");
+  const asked = dayWordsMended(text).replace(DAY_TRIP, " ");
   if (MORE_DAYS.test(asked)) return true;
   return tripDays !== undefined && [...asked.matchAll(DAY_NUMBER)].some((m) => Number(m[1]) > tripDays);
 }
@@ -81,6 +113,7 @@ const WEEK_WORD = "(?:week|weeks|semana|semanas|settimana|settimane)";
 const FEWER_DAYS = new RegExp(
   [
     "trip_length",
+    `(?<![${L}])(?:cut|red[uú]c\\p{L}*|riduc\\p{L}*|reduz\\p{L}*)${TO_COUNT}`,
     `(?<![${L}])(?:shorten\\p{L}*|shorter|acort\\p{L}*|accorci\\p{L}*|encurt\\p{L}*|end|ends|ending|finish\\p{L}*|termin\\p{L}*|acab\\p{L}*|fini\\p{L}*)(?![${L}])`,
     `(?<![${L}])(?:cut|cutting|remove|removing|drop|dropping|delete|lose|fewer|less|reduce\\p{L}*|skip|quit\\p{L}*|elimin\\p{L}*|borr\\p{L}*|menos|reduc\\p{L}*|togli\\p{L}*|rimuov\\p{L}*|cancel\\p{L}*|meno|riduc\\p{L}*|riduci|tir[ae]\\p{L}*|remov\\p{L}*|exclu\\p{L}*|reduz\\p{L}*|tak(?:e|ing)\\s+(?:out|away)|get(?:ting)?\\s+rid\\s+of|scrap(?:s|ped|ping)?|ditch(?:es|ed|ing)?|saca(?:r|d|mos)?|saque(?:mos|n)?|cort(?:a|ar|ad|e|en|emos|amos)|lev(?:a|ate|are|iamo)|tagli(?:a|amo|are|ate))(?![${L}])[^.?!\\n]{0,24}?(?<![${L}])(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
     `(?<![${L}])tak(?:e|ing)\\s+(?:[\\p{L}\\p{N}]+\\s+){0,2}${DAY_WORD}(?:\\s+\\d{1,2})?\\s+(?:out|away)(?![${L}])`,
@@ -96,7 +129,7 @@ const FEWER_DAYS = new RegExp(
 
 /** Does the message ask for a shorter trip? Saying how long it is doesn't. */
 export function asksForFewerDays(text: string): boolean {
-  return FEWER_DAYS.test(text.replace(DAY_TRIP, " "));
+  return FEWER_DAYS.test(dayWordsMended(text).replace(DAY_TRIP, " "));
 }
 
 // How long the trip is, in question: "isn't it 8 days?", "count", "how many

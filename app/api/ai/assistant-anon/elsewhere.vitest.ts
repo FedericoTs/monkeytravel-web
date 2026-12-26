@@ -88,6 +88,12 @@ describe("a new route for the whole trip", () => {
     { name: "Lisboa", country: "Portugal", days: 3 },
   ];
 
+  it("goes to the engine when it was the last one offered", async () => {
+    assistTrip.mockResolvedValue({ reply: "Ok.", edits: [], meta });
+    expect((await ask("swap the last two", { offeredRoute: route })).status).toBe(200);
+    expect(assistTrip.mock.calls[0][0]).toMatchObject({ offeredRoute: route });
+  });
+
   it("is allowed with multi-city on, passed on to the page and logged with the exchange", async () => {
     vi.stubEnv("NEXT_PUBLIC_MULTI_CITY_ENABLED", "true");
     assistTrip.mockResolvedValue({ reply: "Your new route: …", edits: [], route, meta });

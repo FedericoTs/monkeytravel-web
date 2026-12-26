@@ -208,6 +208,8 @@ export default function AnonAssistantPanel({
     // messages, the traveller's own: a 23:00 arrival still holds.
     const earlier = messages.slice(0, -6).filter((m) => m.role === "user").slice(-10);
     const history = [...earlier, ...messages.slice(-6)].map((m) => ({ role: m.role, text: m.text.slice(0, 1500) }));
+    // The route offered last, unless the trip's length has changed since: the next change to it builds on it.
+    const newest = [...messages].reverse().find((m) => m.route || m.tripLength !== undefined);
     setMessages((m) => [...m, { role: "user", text: q }]);
     capture("anon_assistant_question_asked", { destination, message_length: q.length });
     setLoading(true);
@@ -233,6 +235,7 @@ export default function AnonAssistantPanel({
           display: displayCurrencyFor(days, preferences?.preferredCurrency, exchangeRates),
           // Who the trip is for, so an edit fits them.
           ...(facts ? { trip: facts } : {}),
+          ...(newest?.route ? { offeredRoute: newest.route } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));

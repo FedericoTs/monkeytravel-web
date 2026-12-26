@@ -39,7 +39,7 @@ import { asksForShorterTrip, dropsFirstDate } from "@/lib/ai/assistant/fewer-day
 import { writtenDays } from "@/lib/ai/assistant/written-days";
 import { currencyRequested } from "@/lib/ai/assistant/currency-request";
 import { readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
-import { orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
+import { daysAlong, mayTellRoute, orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
 import { askForRoute, routeOfferReply } from "@/lib/ai/assistant/route-reading";
 import type { ItineraryDay } from "@/types";
 import {
@@ -74,7 +74,8 @@ import {
 import { alsoInTheirCity, daysOfCity, keepDayCities, placesAway, withoutPlacesAway, type PlacesAway } from "./city-days";
 import { datedTimes, datedTimesLine } from "./dated-times";
 import { keepRides } from "./rides";
-import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
+import { askForDrives } from "./drive-question";
+import { askLanguage, asksToDriveTheRoute, driveTheRoute, hopsToDrive } from "./drive-rides";
 import { asksAboutGettingAround } from "./getting-around";
 import { tellsChildrenComing } from "./children-coming";
 import { dropLeftoverMeals } from "./leftover-meals";
@@ -90,7 +91,7 @@ import {
   withPlanDeparture,
 } from "./travel-times";
 import { composeReply, withoutFixedPlanClaims, type PlaceOnDay } from "./edit-reply";
-import { maxTripDays } from "./structural";
+import { MAX_TRIP_DAYS_MULTI, maxTripDays } from "./structural";
 import { offeredAgain } from "./ideas-rule";
 import { askForNames, gluedNames, renamesOf, withNames } from "@/lib/ai/one-script-names";
 import { resolveAiLanguage } from "@/lib/ai/language";
@@ -804,11 +805,13 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   }
   const startedAt = Date.now();
   const cur = planCurrency(input.days);
-  // "We'll travel by car for the whole trip": the route's rides become drives here, in code (drive-rides.ts). The
-  // model, told that how they get around is a question, answered it as one as often as not.
+  // "We'll travel by car for the whole trip": the route's rides become drives here, in code (drive-rides.ts), each as
+  // long as the road takes (drive-question.ts). The edit model, told that how they get around is a question, answered
+  // it as one as often as not.
   if (asksToDriveTheRoute(input.message, input.days)) {
     const language = askLanguage(input.message, replyLanguage(input.message) ?? resolveAiLanguage(input.locale));
-    const driving = driveTheRoute(input.days, { currency: cur, language });
+    const { minutes: asked, costUsd } = await askForDrives(hopsToDrive(input.days));
+    const driving = driveTheRoute(input.days, { currency: cur, language, asked });
     if (driving.edits.length > 0 || driving.kept.length > 0) {
       return {
         reply: composeReply({
@@ -823,7 +826,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
           ownLead: input.ownLead,
         }),
         edits: driving.edits,
-        meta: { model: "none", costUsd: 0, generationTimeMs: Date.now() - startedAt },
+        meta: { model: costUsd > 0 ? getModelForPurpose("transfers") : "none", costUsd, generationTimeMs: Date.now() - startedAt },
       };
     }
   }
@@ -900,13 +903,18 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // or shorter, for a traveller who may change its days: the page plans it ending later or earlier, rather than the
   // edits making a longer trip in parts that lose the later city, or the route moving the night to another city.
   const mayChangeLength = input.canAddDays !== false;
+  // The route as it is now: a trip in one place is a stay there. The one they are told about is the last one offered,
+  // when that isn't planned yet, so a second change to it keeps the first.
+  const nowRoute = input.days.some((d) => d.city) ? planRoute(input.days) : [{ name: input.destination.split(",")[0].trim(), days: input.days.length }];
+  const offered = readRoute(input.offeredRoute, input.days.length, nowRoute, { shortest: SHORTEST_ROUTE, longest: MAX_TRIP_DAYS_MULTI });
+  const toldDays = daysAlong(offered.length > 0 ? offered : nowRoute, input.days[0]?.date || input.startDate);
   const routeSpan = {
-    longest: mayChangeLength && asksForMoreDays(input.message, input.days.length) ? maxTripDays(input.days) : input.days.length,
-    shortest: mayChangeLength && asksForShorterTrip(input) && !dropsFirstDate(input) ? SHORTEST_ROUTE : input.days.length,
+    longest: mayChangeLength && asksForMoreDays(input.message, toldDays.length) ? MAX_TRIP_DAYS_MULTI : toldDays.length,
+    shortest: mayChangeLength && asksForShorterTrip(input) && !dropsFirstDate(input) ? SHORTEST_ROUTE : toldDays.length,
   };
   const routeRead =
-    canOfferRoute(input) && input.days.some((d) => d.city)
-      ? askForRoute({ message: input.message, days: input.days, startDate: input.startDate, locale: input.locale, span: routeSpan })
+    canOfferRoute(input) && (nowRoute.length > 1 || offered.length > 0 || mayTellRoute(input.message))
+      ? askForRoute({ message: input.message, days: toldDays, startDate: input.startDate, locale: input.locale, span: routeSpan })
       : null;
   const prompt = buildPrompt(input);
   let outcome = readOutcome(input, await ask(prompt), cur);
@@ -915,7 +923,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const route = told.route.length > 0 ? told.route : outcome.route;
   if (route.length > 0) {
     return {
-      reply: routeOfferReply(input.locale, route, planRoute(input.days), input.days.length),
+      reply: routeOfferReply(input.locale, route, nowRoute, input.days.length),
       edits: [],
       route,
       meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
@@ -947,7 +955,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // can still hold one here, so the correction is always there to log.
   if (outcome.route.length > 0) {
     return {
-      reply: routeOfferReply(input.locale, outcome.route, planRoute(input.days), input.days.length),
+      reply: routeOfferReply(input.locale, outcome.route, nowRoute, input.days.length),
       edits: [],
       route: outcome.route,
       corrected,

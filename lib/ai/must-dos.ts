@@ -236,6 +236,8 @@ function inHoursThere(days: Day[], at: number, activity: Activity): boolean {
 
 /** How far from a day's places a must-do may go to that day when its own has no room: a day's return trip. */
 const DAY_TRIP_KM = 150;
+/** One that takes the whole of its day may be further: as far as a fast train there and back. */
+const WHOLE_DAY_TRIP_KM = 400;
 /** How far from its own time a must-do may move: a meal within its meal's hours, anything else within its part of the day. */
 const MEAL_SHIFT_MINUTES = 60;
 const SHIFT_MINUTES = 180;
@@ -353,13 +355,14 @@ function makingWay<D extends Day>(days: D[], at: number, activity: Activity, fix
 
 /** Where it goes: its own day, else the nearest day with room, else its own day with the plan's picks making way. */
 function place<D extends Day>(days: D[], at: number, activity: Activity, entry: NonNullable<MustDoAnswer["added"]>[number], fixed: Fixed): { days: D[]; activity: Activity } | null {
-  const there = at >= 0 ? onItsDay(days, at, activity, entry, fixed) : null;
+  const reach = at >= 0 ? kmFrom(days[at], activity.coordinates as { lat: number; lng: number }) : null;
+  const long = (activity.duration_minutes || 0) >= WHOLE_DAY_MINUTES;
+  const tooFar = reach !== null && reach > (long ? WHOLE_DAY_TRIP_KM : DAY_TRIP_KM);
+  const there = at >= 0 && !tooFar ? onItsDay(days, at, activity, entry, fixed) : null;
   if (there) return { days: there, activity };
   const elsewhere = onAnotherDay(days, activity, fixed);
   if (elsewhere) return elsewhere;
   // Only on a day it's a day's return trip from: the picks don't make way for a place in another part of the country.
-  const reach = at >= 0 ? kmFrom(days[at], activity.coordinates as { lat: number; lng: number }) : null;
-  const long = (activity.duration_minutes || 0) >= WHOLE_DAY_MINUTES;
   const made = reach !== null && reach <= DAY_TRIP_KM && !long ? makingWay(days, at, activity, fixed) : null;
   return made ? { days: made, activity } : null;
 }
@@ -367,8 +370,8 @@ function place<D extends Day>(days: D[], at: number, activity: Activity, entry: 
 /**
  * The plan's days with the answer's activities in. Each is checked first: a
  * real place with a time, not one the plan already has. It goes on the day the
- * model chose when it fits there, else on the nearest day with room for it (a
- * day's return trip at most), else in place of the plan's own picks at its
+ * model chose when it fits there and is near enough, else on the nearest day
+ * with room for it (a day's return trip at most), else in place of the plan's own picks at its
  * time; in its day's city on a trip through several, and never in place of a
  * fixed plan, a ride, one put in before it, or a stop the traveller asked for
  * by name (`asked`). Pure; unit-tested.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Activity, ItineraryDay } from "@/types";
 import { formatDuration } from "@/lib/datetime/duration";
-import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
+import { askLanguage, asksToDriveTheRoute, driveTheRoute, hopsToDrive } from "./drive-rides";
 
 /**
  * "We'll travel by car for the whole trip" on a trip through several cities: each ride between them (a train, a
@@ -111,11 +111,39 @@ describe("driveTheRoute", () => {
     expect(toNice.minutes).toBeLessThanOrEqual(6 * 60);
   });
 
+  // Oslo to Bergen, measured as a straight line at motorway speed, read as four and a half hours: it takes seven.
+  it("takes the minutes answered for a drive where a road could take that long", () => {
+    const drives = (toLyon: number) =>
+      driveTheRoute(france, { currency: "EUR", language: "en", asked: new Map([["Paris > Lyon", toLyon]]) }).drives.map((d) => d.minutes);
+    const [estimated, toNice] = driveTheRoute(france, { currency: "EUR", language: "en" }).drives.map((d) => d.minutes);
+    expect(drives(600)[0] - drives(480)[0]).toBe(120);
+    // The other drive wasn't answered, and an answer no road allows isn't believed.
+    expect(drives(480)[1]).toBe(toNice);
+    expect(drives(120)[0]).toBe(estimated);
+    expect(drives(2000)[0]).toBe(estimated);
+  });
+
+  it("keeps the ride when the drive answered is longer than a day at the wheel", () => {
+    const out = driveTheRoute(france, { currency: "EUR", language: "en", asked: new Map([["Paris > Lyon", 780]]) });
+    expect(out.kept).toEqual([{ from: "Paris", to: "Lyon", mode: "train", why: "too_long", driveMinutes: 780 }]);
+    expect(out.reply).toContain("The train from Paris to Lyon stays: driving it takes about 13");
+  });
+
+  it("asks about the hops a drive could make: no ferry, no ride they fixed", () => {
+    expect(hopsToDrive(france)).toEqual([{ from: "Paris", to: "Lyon" }, { from: "Lyon", to: "Nice" }]);
+    const others = [
+      ...france.slice(0, 3),
+      day(4, "Nice, France", [ride("train", "Nice", "Lyon", { locked: true } as Partial<Activity>), stop("Promenade des Anglais", "12:00", NICE)]),
+      day(5, "Ajaccio, France", [ride("ferry", "Ajaccio", "Nice"), stop("Old town", "16:00", AJACCIO)]),
+    ];
+    expect(hopsToDrive(others)).toEqual([{ from: "Paris", to: "Lyon" }]);
+  });
+
   it("says which rides are now drives, and how long each takes", () => {
     const out = driveTheRoute(france, { currency: "EUR", language: "en" });
     const [toLyon, toNice] = out.drives;
     expect(out.reply).toBe(
-      `Here are the rides between your cities as drives: Paris to Lyon, about ${formatDuration(toLyon.minutes)}; Lyon to Nice, about ${formatDuration(toNice.minutes)}. Each leaves at 08:30, and its time is an estimate from the distance.`,
+      `Here are the rides between your cities as drives: Paris to Lyon, about ${formatDuration(toLyon.minutes)}; Lyon to Nice, about ${formatDuration(toNice.minutes)}. Each leaves at 08:30, and its time is an estimate, without stops.`,
     );
   });
 

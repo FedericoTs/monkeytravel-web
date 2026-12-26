@@ -28,6 +28,8 @@ interface ChangeDatesModalProps {
   initialEnd?: string;
   /** The new days of a longer trip come empty (a saved trip), not planned by the assistant. */
   newDaysEmpty?: boolean;
+  /** The last day, planned as the way home: a longer trip plans its afternoon again (hooks/useChangeDates.ts). */
+  replannedDay?: number | null;
 }
 
 export default function ChangeDatesModal(props: ChangeDatesModalProps) {
@@ -52,6 +54,7 @@ function DatesForm({
   maxStartDate,
   onConfirm,
   newDaysEmpty,
+  replannedDay,
   initialStart,
   initialEnd,
 }: ChangeDatesModalProps) {
@@ -74,7 +77,11 @@ function DatesForm({
           ? t("same")
           : change.kind === "shorter"
             ? t("shorter", { count: change.length })
-            : t(newDaysEmpty ? "longerEmpty" : "longer", { count: change.length, from: change.addedFrom });
+            : newDaysEmpty
+              ? t("longerEmpty", { count: change.length, from: change.addedFrom })
+              : replannedDay
+                ? t("longerLeaving", { count: change.length, from: change.addedFrom, last: replannedDay })
+                : t("longer", { count: change.length, from: change.addedFrom });
 
   return (
     <form
