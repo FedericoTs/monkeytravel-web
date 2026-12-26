@@ -411,6 +411,10 @@ describe("how long the trip is", () => {
     "taglia l'ultimo giorno",
     "corta o dia 3",
     "não precisamos do último dia",
+    "I'm only there for a day",
+    "solo ci stiamo due giorni, solo due giorni",
+    "estaremos sólo dos días",
+    "vou ficar só um dia",
   ])("hears a shorter trip asked for: %s", (text) => {
     expect(asksForFewerDays(text)).toBe(true);
   });
@@ -423,6 +427,8 @@ describe("how long the trip is", () => {
     "make day 3 lighter",
     "I don't need a car on day 2",
     "take a day off in the middle",
+    "just a day trip to the coast",
+    "only museums on day 2",
     "tagliatelle on day 2 please",
   ])(
     "hears no shorter trip in: %s",

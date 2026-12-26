@@ -35,6 +35,7 @@ import {
 } from "@/lib/ai/assistant/honesty";
 import { planCosts, planCurrency } from "@/lib/ai/assistant/plan-costs";
 import { dayMentioned } from "@/lib/ai/assistant/day-target";
+import { asksForShorterTrip, dropsFirstDate } from "@/lib/ai/assistant/fewer-days";
 import { currencyRequested } from "@/lib/ai/assistant/currency-request";
 import { readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
 import { orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
@@ -61,7 +62,6 @@ import {
   CHECK_IN,
   TELLS_TIME,
   asksForMoreDays,
-  asksForFewerDays,
   asksToAdd,
   keepsEverything,
   listedPlaces,
@@ -499,14 +499,12 @@ function within<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 /**
- * A shorter trip they didn't ask for: "count, it's 8" argues the count and asks
- * for nothing. A yes to an offer of fewer days asks for it.
+ * A shorter trip that can't stand: one they didn't ask for ("count, it's 8" argues the count and asks for nothing), or
+ * one that takes out the trip's first date, which only new dates do (fewer-days.ts).
  */
-function cutUnasked(input: Pick<AssistInput, "message" | "history" | "days">, tripLength: number | undefined): boolean {
+function cutUnasked(input: Pick<AssistInput, "message" | "history" | "days" | "startDate">, tripLength: number | undefined): boolean {
   if (tripLength === undefined || tripLength >= input.days.length) return false;
-  const last = input.history?.at(-1);
-  const offered = isConfirmation(input.message) && last?.role === "assistant" && asksForFewerDays(last.text);
-  return !asksForFewerDays(input.message) && !offered;
+  return dropsFirstDate(input) || !asksForShorterTrip(input, tripLength);
 }
 
 /** A reply about how long the trip is that gives it another number of days than it has. */
@@ -667,6 +665,9 @@ export function correctionWithRule(
   // How long the trip is comes from its dates: "isn't 28 Nov to 6 Dec 8 days?"
   // got "You're totally right!", and "count, it's 8" a day cut from the trip.
   const cut = cutUnasked(input, o.tripLength);
+  if (cut && dropsFirstDate(input)) {
+    return said("trip_length", `${tripLengthLine(input.days, input.startDate)} They want the first date taken out: the trip would start a day later, and only its dates do that, which you can't change. Change no day, leave "trip_length" null, and say in "reply" to press "Change dates" and start the trip a day later: the plan moves with the dates.`);
+  }
   if (cut || countsWrong(input, o.reply, o.tripLength)) {
     const wrong = cut ? "Your edits make the trip shorter, which they didn't ask for." : 'Your "reply" gives it another number of days.';
     return said("trip_length", `${tripLengthLine(input.days, input.startDate)} ${wrong} Keep every day and give this count. If they count it differently, say kindly that ${current} days are ${current - 1} nights, day by day with the dates if they ask. Add or remove days only when they ask for that.`);
@@ -885,7 +886,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const mayChangeLength = input.canAddDays !== false;
   const routeSpan = {
     longest: mayChangeLength && asksForMoreDays(input.message, input.days.length) ? maxTripDays(input.days) : input.days.length,
-    shortest: mayChangeLength && asksForFewerDays(input.message) ? SHORTEST_ROUTE : input.days.length,
+    shortest: mayChangeLength && asksForShorterTrip(input) && !dropsFirstDate(input) ? SHORTEST_ROUTE : input.days.length,
   };
   const routeRead =
     canOfferRoute(input) && input.days.some((d) => d.city)
@@ -1335,6 +1336,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     offersElsewhere: outcome.elsewhere.length > 0,
     listMissing,
     dayCount,
+    startsLater: keptLength && dropsFirstDate(input),
     cityKept: leftInTheirCity,
     // Asked to regroup, they expect places to move.
     cityMoved: regroup ? [] : movedToTheirCity(input.days, edits, misplaced),
