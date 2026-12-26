@@ -101,12 +101,54 @@ describe("assistTrip on a route told anew", () => {
     expect(generateContent.mock.calls.some(([req]) => isRouteQuestion(req))).toBe(true);
   });
 
-  it("asks no route question on a page that can't plan one, or on a trip in one place", async () => {
+  it("asks no route question on a page that can't plan one", async () => {
     generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 7], ["Porto, Portugal", 4], ["Lisboa, Portugal", 3])));
     expect((await assistTrip({ ...input, canPlanRoute: false })).route).toBeUndefined();
-    const oneCity = twoCities.map(({ city: _city, ...d }) => d) as unknown as ItineraryDay[];
-    expect((await assistTrip({ ...input, days: oneCity, canPlanRoute: true })).route).toBeUndefined();
     expect(generateContent.mock.calls.some(([req]) => isRouteQuestion(req))).toBe(false);
+  });
+
+  // "By car from Lisbon to Porto and then Lisbon again" on a trip in one place got "I can't keep details like that".
+  it("offers a route told on a trip in one place, and asks about it only when the message may tell one", async () => {
+    const oneCity = twoCities.map(({ city: _city, ...d }) => d) as unknown as ItineraryDay[];
+    const trip = { ...input, destination: "Lisboa, Portugal", days: oneCity, canPlanRoute: true };
+    generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 5], ["Porto, Portugal", 6], ["Lisboa, Portugal", 3])));
+    const out = await assistTrip({ ...trip, message: "Travelling by car from Lisboa to Porto, then Lisboa again" });
+    expect(out.route?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 5], ["Porto", 6], ["Lisboa", 3]]);
+    expect(out.reply).toContain("Your route now: Lisboa (14 days). New route: Lisboa (5 days) → Porto (6 days) → Lisboa (3 days).");
+    const asked = generateContent.mock.calls.map(([req]) => req).find(isRouteQuestion) as string;
+    expect(asked).toContain("Day 14 (2027-03-23): Lisboa");
+    expect(asked).not.toContain("through several cities");
+    generateContent.mockClear();
+    await assistTrip({ ...trip, message: "something cheaper for lunch" });
+    expect(generateContent.mock.calls.some(([req]) => isRouteQuestion(req))).toBe(false);
+  });
+
+  // A swap after an offer of twelve days came back with the plan's fifteen: each offer began from the plan again.
+  it("reads a change to the route offered last on that route, and says how far it is from the plan", async () => {
+    const offeredRoute = [
+      { name: "Lisboa", country: "Portugal", days: 5 },
+      { name: "Porto", country: "Portugal", days: 4 },
+      { name: "Braga", country: "Portugal", days: 3 },
+    ];
+    generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 5], ["Braga, Portugal", 3], ["Porto, Portugal", 4])));
+    const out = await assistTrip({ ...input, message: "swap Porto and Braga", canPlanRoute: true, offeredRoute });
+    expect(out.route?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 5], ["Braga", 3], ["Porto", 4]]);
+    expect(out.reply).toContain("Your route now: Lisboa (7 days) → Porto (7 days).");
+    expect(out.reply).toContain("That's 12 days, so the trip ends 2 days earlier.");
+    const asked = generateContent.mock.calls.map(([req]) => req).find(isRouteQuestion) as string;
+    expect(asked).toContain("a trip of 12 days");
+    expect(asked).toContain("Day 12 (2027-03-21): Braga");
+    // What isn't a route is no offer: the plan's own days are asked about.
+    generateContent.mockClear();
+    await assistTrip({ ...input, message: "swap Porto and Braga", canPlanRoute: true, offeredRoute: [{ name: "<b>", days: 99 }] });
+    expect(generateContent.mock.calls.map(([req]) => req).find(isRouteQuestion)).toContain("a trip of 14 days");
+  });
+
+  it("counts the day they leave when the message gives every city its nights", async () => {
+    generateContent.mockImplementation(replies(each(["Lisboa, Portugal", 6], ["Porto, Portugal", 7])));
+    const out = await assistTrip({ ...input, message: "6 nights in Lisboa and 7 nights in Porto", canPlanRoute: true });
+    expect(out.route?.map((s) => [s.name, s.days])).toEqual([["Lisboa", 6], ["Porto", 8]]);
+    expect(out.reply).toContain("for the same dates");
   });
 
   // "Add a week in X": the route could only keep the trip's days, so the edits made the trip longer in parts and
