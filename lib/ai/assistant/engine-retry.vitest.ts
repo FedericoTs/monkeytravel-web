@@ -1857,6 +1857,43 @@ describe("assistTrip on a change asked for every day", () => {
     expect(out.edits).toEqual([]);
     expect(parts()).toEqual([]);
   });
+
+  // A plan of their own for thirteen of the fourteen days.
+  const own = Array.from({ length: 13 }, (_, i) => `Dec ${i + 1} - dinner by the river`).join(" ");
+  const thirteen = Array.from({ length: 13 }, (_, i) => i + 1);
+  const cut = { response: { text: () => JSON.stringify({ reply: "Your 13 days.", trip_length: 13, more_days: [], edits: [withDinner(1)] }) } };
+
+  it("asks for the days of a plan they pasted that a reply left out, and no other day", async () => {
+    generateContent.mockResolvedValueOnce(reply([withDinner(1)])).mockImplementation(part);
+    const out = await run({ ...input, days: fortnight, message: own });
+    expect(out.edits.map((e) => e.day_number)).toEqual(thirteen);
+    expect(out.corrected).toBeUndefined();
+  });
+
+  it("asks once more when a pasted plan is taken for a shorter trip", async () => {
+    generateContent.mockResolvedValueOnce(cut).mockResolvedValueOnce(reply([withDinner(1)])).mockImplementation(part);
+    const out = await run({ ...input, days: fortnight, message: own });
+    expect(promptOf(generateContent.mock.calls[1][0])).toContain("They pasted a plan of their own for Days 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, and the trip keeps its 14 days.");
+    expect(out.corrected).toEqual({ rule: "pasted_plan", answer: "second" });
+    expect(out.tripLength).toBeUndefined();
+    expect(out.edits.map((e) => e.day_number)).toEqual(thirteen);
+  });
+
+  it("keeps the trip's length and their days when both answers take it for a shorter trip", async () => {
+    generateContent.mockResolvedValueOnce(cut).mockResolvedValueOnce(cut).mockImplementation(part);
+    const out = await run({ ...input, days: fortnight, message: own });
+    expect(out.tripLength).toBeUndefined();
+    expect(out.edits.map((e) => e.day_number)).toEqual(thirteen);
+  });
+
+  it("asks once more when a pasted plan changed nothing, and not when they ask about it", async () => {
+    generateContent.mockResolvedValueOnce(reply([])).mockImplementation(async () => reply([withDinner(1)]));
+    expect((await run({ ...input, days: fortnight, message: own })).corrected).toEqual({ rule: "pasted_plan", answer: "second" });
+    generateContent.mockReset();
+    generateContent.mockResolvedValue(reply([]));
+    expect((await run({ ...input, days: fortnight, message: `${own} What do you think?` })).corrected).toBeUndefined();
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
 });
 
 // Asked for lunch and dinner every day, a reply put one cervejaria on two of the
