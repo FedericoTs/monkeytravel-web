@@ -18,7 +18,8 @@ const ONLY_A_DAY = /^[^a-z\d]*(?:[a-z]{1,4}\s+){0,2}(?:day|dia|giorno)\s+(\d{1,2
 const LAST_DAY_SAID =
   /\b(?:return\w*|back|home|leav(?:e|es|ing)|depart\w*|until|till|last day|volv\w*|vuelv\w*|vuelta|regres\w*|hasta|salimos|ultimo dia|torn\w*|ritorn\w*|rientr\w*|ripart\w*|partiamo|fino|ultimo giorno|volt\w*|partimos|saimos|ate)\b[^.?!\n]{0,24}?\bday (\d{1,2})\b/;
 
-const withDays = ({ message, days, startDate }: Asked) =>
+/** The message in plain text, each date of the trip said as its day ("day 3"). */
+export const withDays = ({ message, days, startDate }: Omit<Asked, "history">) =>
   tripDatesAsDays(message, days.map((d, i) => d.date || (startDate ? (addIsoDays(startDate, i) ?? "") : "")));
 
 /** Whether the planner's last message offered fewer days, or asked which day to take out. */

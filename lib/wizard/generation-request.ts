@@ -1,6 +1,7 @@
 import type { RouteStop } from "@/components/trips/MultiCityRouteBuilder";
 import type { Diet } from "@/lib/trips/diet";
-import type { SeasonalContext, TripCreationParams } from "@/types";
+import type { GeneratedItinerary, SeasonalContext, TripCreationParams } from "@/types";
+import { homeFromLastCity } from "@/lib/booking/trip-cards";
 import type { WizardAnswers } from "./answers";
 import { familyAges, isArrival, isChosenTripIntent, isDeparture, tripOccasion, type Arrival, type Departure, type Occasion } from "./answers";
 import { tidyTypedPlace } from "./place-name";
@@ -27,6 +28,8 @@ export interface GenerationRequest {
     stayCoords?: { latitude: number; longitude: number };
     /** The place typed before step 1's offered route was taken ("Thailand"); logged with the plan. */
     routeFrom?: string;
+    /** The trip home begins in the route's last city, as the plan before had it: no ride back to the first. */
+    homeFromLastCity?: true;
     /** When they arrive and leave; the server puts them on the trip's first and last dates (lib/ai/generation-caller.ts). */
     arrival?: Arrival;
     departure?: Departure;
@@ -62,6 +65,8 @@ export function generationRequest(
     coordinates?: { latitude: number; longitude: number } | null;
     /** The place a route offered on step 1 was taken for (hooks/useMultiCityRoute.ts). */
     routeFrom?: string | null;
+    /** The visit's plans, newest first: one along the same first and last city says where the trip home begins. */
+    plans?: Array<Pick<GeneratedItinerary, "days"> | null>;
   }
 ): GenerationRequest {
   const { destination, startDate, endDate, budgetTier, pace, vibes, mustDos, travelStyle, tripIntent, anchors, dietary, stay } = answers;
@@ -104,6 +109,9 @@ export function generationRequest(
         ? { stayCoords: { latitude: stay.coordinates.lat, longitude: stay.coordinates.lng } }
         : {}),
       ...(isMultiCity && extra.routeFrom ? { routeFrom: extra.routeFrom } : {}),
+      ...(isMultiCity && homeFromLastCity(extra.plans ?? [], extra.legs[0].city, extra.legs[extra.legs.length - 1].city)
+        ? { homeFromLastCity: true as const }
+        : {}),
       ...(isArrival(answers.arrival) ? { arrival: answers.arrival } : {}),
       ...(isDeparture(answers.departure) ? { departure: answers.departure } : {}),
       ...(occasion ?? {}),
