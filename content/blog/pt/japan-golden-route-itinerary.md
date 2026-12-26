@@ -4,7 +4,7 @@ slug: "japan-golden-route-itinerary"
 description: "O corredor Tóquio–Kyoto–Osaka é o clássico da primeira viagem ao Japão por um bom motivo. Como dividir 10–14 dias entre as três cidades, um esqueleto dia a dia, por que a conta do JR Pass parou de fechar em 2023, quando ir e orçamentos diários realistas em ienes."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["roteiro", "japão", "ásia", "viagem multicidade", "viagem de uma semana"]
 image: "/images/blog/japan-golden-route-itinerary.jpg"

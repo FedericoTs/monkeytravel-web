@@ -7,7 +7,7 @@ description: >-
   inteligentes.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["roteiro", "guia da cidade", "viagem de fim de semana", "istambul"]
 image: /images/blog/istanbul-3-day-itinerary.jpg

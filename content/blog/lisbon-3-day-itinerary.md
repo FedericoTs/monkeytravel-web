@@ -6,7 +6,7 @@ description: >-
   day trip. Updated prices, pasteis de nata spots, tram routes.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "city guide", "europe", "weekend trip", "lisbon"]
 image: /images/blog/lisbon-3-day-itinerary.jpg

@@ -4,7 +4,7 @@ slug: "japan-golden-route-itinerary"
 description: "The Tokyo–Kyoto–Osaka corridor is the classic first Japan trip for a reason. How to split 10–14 days between the three cities, a day-by-day skeleton, why the JR Pass math stopped working in 2023, when to go, and realistic daily budgets in yen."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["itinerary", "japan", "asia", "multi-city trip", "week-long trip"]
 image: "/images/blog/japan-golden-route-itinerary.jpg"

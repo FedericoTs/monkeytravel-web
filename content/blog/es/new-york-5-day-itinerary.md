@@ -6,7 +6,7 @@ description: >-
   Precios actualizados, restaurantes reales y rutas inteligentes en metro.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guía de ciudad", "estados unidos", "viaje de una semana", "nueva york"]
 image: /images/blog/new-york-5-day-itinerary.jpg

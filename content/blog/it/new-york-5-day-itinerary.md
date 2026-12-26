@@ -7,7 +7,7 @@ description: >-
   metropolitana.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guida città", "stati uniti", "viaggio di una settimana", "new york"]
 image: /images/blog/new-york-5-day-itinerary.jpg

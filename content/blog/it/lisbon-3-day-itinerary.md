@@ -6,7 +6,7 @@ description: >-
   escursione a Sintra. Prezzi aggiornati, pastéis de nata, percorsi del tram.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guida città", "europa", "viaggio weekend", "lisbona"]
 image: /images/blog/lisbon-3-day-itinerary.jpg

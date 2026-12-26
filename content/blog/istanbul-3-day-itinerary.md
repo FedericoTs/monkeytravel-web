@@ -6,7 +6,7 @@ description: >-
   Kadikoy, and Beyoglu. 2026 price estimates, real restaurants, and smart routing.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "city guide", "weekend trip", "istanbul"]
 image: /images/blog/istanbul-3-day-itinerary.jpg

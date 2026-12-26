@@ -7,7 +7,7 @@ description: >-
   de viajero.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["comparación", "guía de ciudad", "europa"]
 image: /images/blog/lisbon-vs-porto.jpg

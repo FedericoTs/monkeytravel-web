@@ -7,7 +7,7 @@ description: >-
   honestos sobre transporte.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["roteiro", "ásia", "viagem de uma semana", "bali"]
 image: /images/blog/bali-7-day-itinerary.jpg

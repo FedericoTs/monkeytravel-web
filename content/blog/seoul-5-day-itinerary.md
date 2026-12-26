@@ -7,7 +7,7 @@ description: >-
   glow-cation guide built in.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "city guide", "asia", "week-long trip", "seoul"]
 image: /images/blog/seoul-5-day-itinerary.jpg

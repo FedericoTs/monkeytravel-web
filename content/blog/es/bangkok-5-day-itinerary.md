@@ -7,7 +7,7 @@ description: >-
   y rutas de BTS/MRT.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guía de ciudad", "asia", "viaje de una semana", "bangkok"]
 image: /images/blog/bangkok-5-day-itinerary.jpg

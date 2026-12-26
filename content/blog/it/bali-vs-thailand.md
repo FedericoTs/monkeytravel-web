@@ -6,7 +6,7 @@ description: >-
   cultura, vita notturna e quale destinazione si adatta al tuo stile di viaggio.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["confronto", "asia", "viaggi economici", "migliori destinazioni"]
 image: /images/blog/bali-vs-thailand.jpg

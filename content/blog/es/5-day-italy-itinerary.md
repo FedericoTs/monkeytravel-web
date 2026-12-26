@@ -7,7 +7,7 @@ description: >-
   restaurantes reales y trenes bien planificados.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "italia", "europa", "viaje de una semana", "viaje multiciudad", "roma"]
 image: /images/blog/5-day-italy-itinerary.jpg

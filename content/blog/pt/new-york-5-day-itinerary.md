@@ -6,7 +6,7 @@ description: >-
   atualizados, restaurantes reais e rotas inteligentes de metrô.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["roteiro", "guia da cidade", "estados unidos", "viagem de uma semana", "nova york"]
 image: /images/blog/new-york-5-day-itinerary.jpg

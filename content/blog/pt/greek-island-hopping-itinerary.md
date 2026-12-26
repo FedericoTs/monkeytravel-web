@@ -4,7 +4,7 @@ slug: "greek-island-hopping-itinerary"
 description: "A rota clássica das Cíclades sem os erros clássicos — quantos dias cada parada realmente merece, Blue Star vs SeaJets vs avião, junho contra setembro em 2027, custos estimados por dia em euros e a matemática das multidões de Santorini que ninguém publica."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["roteiro", "europa", "viagem de uma semana", "viagem multicidade"]
 image: "/images/blog/greek-island-hopping-itinerary.jpg"

@@ -4,7 +4,7 @@ slug: "greek-island-hopping-itinerary"
 description: "The classic Cyclades route without the classic mistakes — how many days each stop actually deserves, Blue Star vs SeaJets vs flying, June vs September in 2027, per-day cost estimates in euros, and the Santorini crowd math nobody prints."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["itinerary", "europe", "week-long trip", "multi-city trip"]
 image: "/images/blog/greek-island-hopping-itinerary.jpg"

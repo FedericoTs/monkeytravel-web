@@ -6,7 +6,7 @@ description: >-
   nightlife, beaches, culture, and which city wins for different travelers.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["comparison", "city guide", "europe", "barcelona"]
 image: /images/blog/paris-vs-barcelona.jpg

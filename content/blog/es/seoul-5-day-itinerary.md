@@ -7,7 +7,7 @@ description: >-
   glow-cation integrada.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guía de ciudad", "asia", "viaje de una semana", "seúl"]
 image: /images/blog/seoul-5-day-itinerary.jpg

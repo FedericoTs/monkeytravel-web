@@ -9,7 +9,7 @@ description: >-
   intelligenti.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guida città", "viaggio weekend", "istanbul"]
 image: /images/blog/istanbul-3-day-itinerary.jpg

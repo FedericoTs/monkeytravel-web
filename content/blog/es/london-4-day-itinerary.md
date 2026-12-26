@@ -7,7 +7,7 @@ description: >-
   de metro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guía de ciudad", "europa", "viaje de fin de semana", "londres"]
 image: /images/blog/london-4-day-itinerary.jpg

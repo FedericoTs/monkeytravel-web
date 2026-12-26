@@ -7,7 +7,7 @@ description: >-
   sprecare tempo o denaro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guida città", "europa", "viaggio weekend", "parigi"]
 image: /images/blog/3-day-paris-itinerary.jpg

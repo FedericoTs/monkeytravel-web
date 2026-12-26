@@ -7,7 +7,7 @@ description: >-
   altro senza sprecare tempo o denaro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guida città", "europa", "viaggio weekend", "barcellona"]
 image: /images/blog/barcelona-3-day-itinerary.jpg

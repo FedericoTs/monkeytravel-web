@@ -7,7 +7,7 @@ description: >-
   perder tempo nem dinheiro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["roteiro", "guia da cidade", "europa", "viagem de fim de semana", "paris"]
 image: /images/blog/3-day-paris-itinerary.jpg

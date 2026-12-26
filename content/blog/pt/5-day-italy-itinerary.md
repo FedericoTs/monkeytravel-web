@@ -7,7 +7,7 @@ description: >-
   trens bem planejados.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["roteiro", "itália", "europa", "viagem de uma semana", "viagem multicidade", "roma"]
 image: /images/blog/5-day-italy-itinerary.jpg

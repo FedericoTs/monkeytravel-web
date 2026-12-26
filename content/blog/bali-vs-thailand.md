@@ -6,7 +6,7 @@ description: >-
   food, culture, nightlife, and which destination suits your travel style.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["comparison", "asia", "budget travel", "best destinations"]
 image: /images/blog/bali-vs-thailand.jpg

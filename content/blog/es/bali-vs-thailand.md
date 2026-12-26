@@ -7,7 +7,7 @@ description: >-
   viaje.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["comparación", "asia", "viajes económicos", "mejores destinos"]
 image: /images/blog/bali-vs-thailand.jpg

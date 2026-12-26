@@ -4,7 +4,7 @@ slug: "greek-island-hopping-itinerary"
 description: "La rotta classica delle Cicladi senza gli errori classici — quanti giorni merita davvero ogni tappa, Blue Star vs SeaJets vs aereo, giugno contro settembre nel 2027, costi stimati al giorno in euro e la matematica delle folle di Santorini che nessuno stampa."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["itinerario", "europa", "viaggio di una settimana", "viaggio multi-città"]
 image: "/images/blog/greek-island-hopping-itinerary.jpg"

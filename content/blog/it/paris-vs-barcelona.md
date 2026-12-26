@@ -6,7 +6,7 @@ description: >-
   vita notturna, spiagge, cultura e quale vince per ogni tipo di viaggiatore.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["confronto", "guida città", "europa", "barcellona"]
 image: /images/blog/paris-vs-barcelona.jpg

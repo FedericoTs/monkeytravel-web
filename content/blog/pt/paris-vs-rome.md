@@ -6,7 +6,7 @@ description: >-
   custos, romance e qual cidade vence para cada tipo de viajante.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["comparação", "guia da cidade", "europa", "roma"]
 image: /images/blog/paris-vs-rome.jpg

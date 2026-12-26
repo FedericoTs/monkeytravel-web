@@ -7,7 +7,7 @@ description: >-
   restaurantes reais.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["roteiro", "guia da cidade", "japão", "ásia", "viagem de fim de semana", "tóquio"]
 image: /images/blog/tokyo-4-day-itinerary.jpg

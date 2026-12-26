@@ -7,7 +7,7 @@ description: >-
   viajante.
 author: Enrico E.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["comparação", "guia da cidade", "ásia", "seul"]
 image: /images/blog/tokyo-vs-seoul.jpg

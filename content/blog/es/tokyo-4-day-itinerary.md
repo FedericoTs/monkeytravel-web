@@ -7,7 +7,7 @@ description: >-
   restaurantes reales.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guía de ciudad", "japón", "asia", "viaje de fin de semana", "tokio"]
 image: /images/blog/tokyo-4-day-itinerary.jpg

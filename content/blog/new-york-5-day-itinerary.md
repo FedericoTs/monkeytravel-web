@@ -6,7 +6,7 @@ description: >-
   prices, real restaurants, and smart subway routing.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "city guide", "united states", "week-long trip", "new york"]
 image: /images/blog/new-york-5-day-itinerary.jpg

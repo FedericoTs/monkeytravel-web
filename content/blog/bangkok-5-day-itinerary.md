@@ -6,7 +6,7 @@ description: >-
   markets, and nightlife. Updated for 2027, with prices, local tips, and BTS/MRT routing.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "city guide", "asia", "week-long trip", "bangkok"]
 image: /images/blog/bangkok-5-day-itinerary.jpg

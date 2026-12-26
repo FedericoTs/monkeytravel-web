@@ -7,7 +7,7 @@ description: >-
   trasporti.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "asia", "viaggio di una settimana", "bali"]
 image: /images/blog/bali-7-day-itinerary.jpg

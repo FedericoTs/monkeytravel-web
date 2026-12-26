@@ -6,7 +6,7 @@ description: >-
   costes, romance y cuál gana según tu tipo de viajero.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["comparación", "guía de ciudad", "europa", "roma"]
 image: /images/blog/paris-vs-rome.jpg
