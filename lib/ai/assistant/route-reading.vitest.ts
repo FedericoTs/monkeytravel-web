@@ -320,6 +320,8 @@ describe("withLeavingDay", () => {
     expect(days("one night less in rome", 8, 3, 4)).toEqual([3, 4]);
     expect(days("3 nights in rome", 8, 3, 3)).toEqual([3, 3]);
     expect(days("3 nights in rome", 8, 3)).toEqual([3]);
+    // Numbers with neither word: nights or days, nobody said.
+    expect(days("3 in rome and 4 in florence", 8, 3, 4)).toEqual([3, 4]);
   });
 });
 
