@@ -72,7 +72,8 @@ import {
 } from "./message-asks";
 import { alsoInTheirCity, daysOfCity, keepDayCities, placesAway, withoutPlacesAway, type PlacesAway } from "./city-days";
 import { keepRides } from "./rides";
-import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
+import { askForDrives } from "./drive-question";
+import { askLanguage, asksToDriveTheRoute, driveTheRoute, hopsToDrive } from "./drive-rides";
 import { asksAboutGettingAround } from "./getting-around";
 import { tellsChildrenComing } from "./children-coming";
 import { dropLeftoverMeals } from "./leftover-meals";
@@ -788,11 +789,13 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   }
   const startedAt = Date.now();
   const cur = planCurrency(input.days);
-  // "We'll travel by car for the whole trip": the route's rides become drives here, in code (drive-rides.ts). The
-  // model, told that how they get around is a question, answered it as one as often as not.
+  // "We'll travel by car for the whole trip": the route's rides become drives here, in code (drive-rides.ts), each as
+  // long as the road takes (drive-question.ts). The edit model, told that how they get around is a question, answered
+  // it as one as often as not.
   if (asksToDriveTheRoute(input.message, input.days)) {
     const language = askLanguage(input.message, replyLanguage(input.message) ?? resolveAiLanguage(input.locale));
-    const driving = driveTheRoute(input.days, { currency: cur, language });
+    const { minutes: asked, costUsd } = await askForDrives(hopsToDrive(input.days));
+    const driving = driveTheRoute(input.days, { currency: cur, language, asked });
     if (driving.edits.length > 0 || driving.kept.length > 0) {
       return {
         reply: composeReply({
@@ -807,7 +810,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
           ownLead: input.ownLead,
         }),
         edits: driving.edits,
-        meta: { model: "none", costUsd: 0, generationTimeMs: Date.now() - startedAt },
+        meta: { model: costUsd > 0 ? getModelForPurpose("transfers") : "none", costUsd, generationTimeMs: Date.now() - startedAt },
       };
     }
   }

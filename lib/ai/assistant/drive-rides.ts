@@ -79,9 +79,11 @@ export function asksToDriveTheRoute(message: string, days: ItineraryDay[]): bool
   return ![...cities].some((city) => said.includes(` ${city} `));
 }
 
-/** A road is about this much longer than the straight line, driven at this average. */
+/** With no answer for a drive (drive-question.ts): a road is about this much longer than the straight line, driven at this average. */
 const ROAD_FACTOR = 1.3;
 const ROAD_KMH = 100;
+/** An answered drive is believed between these, in km of straight line an hour: a mountain road, an empty motorway. */
+const DRIVEN_KMH: [number, number] = [15, 110];
 /** The longest drive put in a day; a longer one keeps its ride. */
 const LONGEST_DRIVE_MINUTES = 12 * 60;
 /** Nearer than this, the hop is no drive worth a stop of its own. */
@@ -140,10 +142,10 @@ const EN_RIDE: Record<Mode, string> = { train: "the train", bus: "the bus", flig
 const WORDS: Record<SupportedLanguage, Words> = {
   en: {
     name: (to) => `Drive to ${to}`,
-    description: (from, to) => `Driving from ${from} to ${to}: the time is an estimate from the distance.`,
+    description: (from, to) => `Driving from ${from} to ${to}: the time is an estimate, without stops.`,
     drives: (list) => `Here are the rides between your cities as drives: ${list}.`,
     hop: (from, to, time) => `${from} to ${to}, about ${time}`,
-    leaves: "Each leaves at 08:30, and its time is an estimate from the distance.",
+    leaves: "Each leaves at 08:30, and its time is an estimate, without stops.",
     noRoad: (mode, from, to) => `${capital(EN_RIDE[mode])} from ${from} to ${to} stays: I can't plan that one by road.`,
     tooLong: (mode, from, to, time) => `${capital(EN_RIDE[mode])} from ${from} to ${to} stays: driving it takes about ${time}.`,
     fixed: (mode, from, to) => `${capital(EN_RIDE[mode])} from ${from} to ${to} stays: it's one of your fixed plans.`,
@@ -151,10 +153,10 @@ const WORDS: Record<SupportedLanguage, Words> = {
   },
   es: {
     name: (to) => `En coche a ${to}`,
-    description: (from, to) => `En coche de ${from} a ${to}: la duración es una estimación por la distancia.`,
+    description: (from, to) => `En coche de ${from} a ${to}: la duración es una estimación, sin paradas.`,
     drives: (list) => `Aquí tienes los trayectos entre tus ciudades en coche: ${list}.`,
     hop: (from, to, time) => `de ${from} a ${to}, unas ${time}`,
-    leaves: "Cada uno sale a las 08:30, y su duración es una estimación por la distancia.",
+    leaves: "Cada uno sale a las 08:30, y su duración es una estimación, sin paradas.",
     noRoad: (mode, from, to) => `${capital(ES_RIDE[mode])} de ${from} a ${to} se queda: no puedo planearlo por carretera.`,
     tooLong: (mode, from, to, time) => `${capital(ES_RIDE[mode])} de ${from} a ${to} se queda: en coche son unas ${time}.`,
     fixed: (mode, from, to) => `${capital(ES_RIDE[mode])} de ${from} a ${to} se queda: es uno de tus planes fijos.`,
@@ -162,10 +164,10 @@ const WORDS: Record<SupportedLanguage, Words> = {
   },
   it: {
     name: (to) => `In auto a ${to}`,
-    description: (from, to) => `In auto da ${from} a ${to}: la durata è una stima dalla distanza.`,
+    description: (from, to) => `In auto da ${from} a ${to}: la durata è una stima, senza soste.`,
     drives: (list) => `Ecco gli spostamenti tra le tue città in auto: ${list}.`,
     hop: (from, to, time) => `da ${from} a ${to}, circa ${time}`,
-    leaves: "Ognuno parte alle 08:30, e la durata è una stima dalla distanza.",
+    leaves: "Ognuno parte alle 08:30, e la durata è una stima, senza soste.",
     noRoad: (mode, from, to) => `${capital(IT_RIDE[mode])} da ${from} a ${to} resta: non posso pianificarlo su strada.`,
     tooLong: (mode, from, to, time) => `${capital(IT_RIDE[mode])} da ${from} a ${to} resta: in auto ci vogliono circa ${time}.`,
     fixed: (mode, from, to) => `${capital(IT_RIDE[mode])} da ${from} a ${to} resta: è uno dei tuoi piani fissi.`,
@@ -173,10 +175,10 @@ const WORDS: Record<SupportedLanguage, Words> = {
   },
   pt: {
     name: (to) => `De carro para ${to}`,
-    description: (from, to) => `De carro de ${from} para ${to}: o tempo é uma estimativa pela distância.`,
+    description: (from, to) => `De carro de ${from} para ${to}: o tempo é uma estimativa, sem paradas.`,
     drives: (list) => `Aqui estão os trajetos entre suas cidades de carro: ${list}.`,
     hop: (from, to, time) => `de ${from} para ${to}, cerca de ${time}`,
-    leaves: "Cada um sai às 08:30, e o tempo é uma estimativa pela distância.",
+    leaves: "Cada um sai às 08:30, e o tempo é uma estimativa, sem paradas.",
     noRoad: (mode, from, to) => `${capital(PT_RIDE[mode])} de ${from} para ${to} fica: não consigo planejar esse trecho de carro.`,
     tooLong: (mode, from, to, time) => `${capital(PT_RIDE[mode])} de ${from} para ${to} fica: de carro são cerca de ${time}.`,
     fixed: (mode, from, to) => `${capital(PT_RIDE[mode])} de ${from} para ${to} fica: é um dos seus planos fixos.`,
@@ -196,15 +198,45 @@ function stretch(days: ItineraryDay[], index: number, step: 1 | -1): ItineraryDa
   return run;
 }
 
+/** From one city of the route to the next, as the plan's days name them. */
+export interface Hop {
+  from: string;
+  to: string;
+}
+export const hopKey = ({ from, to }: Hop) => `${from} > ${to}`;
+
+/** Each day that reaches a new city by a ride, its place in the days in order, and the hop it makes. */
+function arrivals(ordered: ItineraryDay[]): Array<Hop & { index: number; ride: Activity & { transport_mode: Mode } }> {
+  return ordered.flatMap((day, index) => {
+    const before = ordered[index - 1];
+    if (!day.city || !before?.city || cityKey(day.city) === cityKey(before.city)) return [];
+    const ride = (day.activities ?? []).find(isRide);
+    return ride ? [{ index, ride, from: before.city.split(",")[0].trim(), to: day.city.split(",")[0].trim() }] : [];
+  });
+}
+
+/** The route's hops a drive could make, for the question of how long each takes. */
+export function hopsToDrive(days: ItineraryDay[]): Hop[] {
+  const hops = arrivals([...days].sort((a, b) => a.day_number - b.day_number)).filter(({ ride }) => !isLockedActivity(ride) && ride.transport_mode !== "ferry");
+  return hops.map(({ from, to }) => ({ from, to }));
+}
+
+/** The drive's minutes: as answered when a road could take that long, else from the distance. */
+function driveMinutes(km: number, answered: number | undefined): number {
+  const speed = answered ? km / (answered / 60) : 0;
+  const believed = answered !== undefined && speed >= DRIVEN_KMH[0] && speed <= DRIVEN_KMH[1];
+  return Math.round((believed ? answered : ((km * ROAD_FACTOR) / ROAD_KMH) * 60) / 5) * 5;
+}
+
 /**
  * The route's rides as drives: an edit for each day that reaches a new city by train, bus, flight or a transfer of no
  * named way, with a drive
- * in its place, measured from the two cities' places, and the day fitted around its arrival (arrivalDay). The rides
- * that stay, and the reply in the traveller's language.
+ * in its place, as long as answered (`asked`, by hopKey) or measured from the two cities' places, and the day fitted
+ * around its arrival (arrivalDay). The rides that stay, and the reply in the traveller's language.
  */
 export function driveTheRoute(
   days: ItineraryDay[],
-  opts: { currency: string; language: SupportedLanguage },
+  opts: { currency: string; language: SupportedLanguage; asked?: Map<string, number> },
 ): { edits: DayEdit[]; drives: Drive[]; kept: KeptRide[]; reply: string } {
   const words = WORDS[opts.language];
   const ordered = [...days].sort((a, b) => a.day_number - b.day_number);
@@ -212,14 +244,8 @@ export function driveTheRoute(
   const drives: Drive[] = [];
   const kept: KeptRide[] = [];
   const left: string[] = [];
-  for (let i = 1; i < ordered.length; i++) {
+  for (const { index: i, ride, from, to } of arrivals(ordered)) {
     const day = ordered[i];
-    const before = ordered[i - 1];
-    if (!day.city || !before.city || cityKey(day.city) === cityKey(before.city)) continue;
-    const ride = (day.activities ?? []).find(isRide);
-    if (!ride) continue;
-    const from = before.city.split(",")[0].trim();
-    const to = day.city.split(",")[0].trim();
     const mode = ride.transport_mode;
     if (isLockedActivity(ride)) {
       kept.push({ from, to, mode, why: "fixed" });
@@ -238,7 +264,7 @@ export function driveTheRoute(
       kept.push({ from, to, mode, why: "no_road" });
       continue;
     }
-    const minutes = Math.round((km * ROAD_FACTOR) / ROAD_KMH * 12) * 5;
+    const minutes = driveMinutes(km, opts.asked?.get(hopKey({ from, to })));
     if (minutes > LONGEST_DRIVE_MINUTES) {
       kept.push({ from, to, mode, why: "too_long", driveMinutes: minutes });
       continue;
