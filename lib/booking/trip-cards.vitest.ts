@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Activity, ItineraryDay } from "@/types";
 import { buildTransferActivity, buildWayBack, dayWithWayBack } from "@/lib/ai/transfer-legs";
-import { airportKey, daysIn, flightLegs, hasBookingCards, isAhead, planTimes, rideLegs, tripParty, tripStays } from "./trip-cards";
+import { airportKey, daysIn, flightLegs, hasBookingCards, homeFromLastCity, isAhead, planTimes, rideLegs, tripParty, tripStays } from "./trip-cards";
 
 const stop = (start_time: string, duration_minutes = 60, extra: Partial<Activity> = {}) =>
   ({ name: "Museum", type: "museum", time_slot: "morning", start_time, duration_minutes, description: "", location: "", ...extra }) as Activity;
@@ -19,6 +19,34 @@ const ROUTE = [
   ...["20", "21", "22"].map((d) => day(`2026-12-${d}`, undefined, "Lisbon")),
   ...["23", "24", "25", "26", "27"].map((d) => day(`2026-12-${d}`, undefined, "Porto")),
 ];
+
+describe("homeFromLastCity", () => {
+  const back = stop("17:00", 180, { type: "transport", name: "Train to Lisbon", transport_mode: "train", location: "Porto" });
+  const roundTrip = { days: [...ROUTE.slice(0, 7), day("2026-12-27", [stop("10:00"), back], "Porto")] };
+  const oneWay = { days: ROUTE };
+
+  it("is what the newest plan between the two cities has", () => {
+    expect(homeFromLastCity([oneWay], "Lisbon", "Porto")).toBe(true);
+    expect(homeFromLastCity([roundTrip], "Lisbon", "Porto")).toBe(false);
+    // The ride back taken out of the newest plan, and the other way round.
+    expect(homeFromLastCity([oneWay, roundTrip], " lisbon ", "PORTO")).toBe(true);
+    expect(homeFromLastCity([roundTrip, oneWay], "Lisbon", "Porto")).toBe(false);
+  });
+
+  it("goes past plans of other routes, and is false when there is none", () => {
+    const elsewhere = { days: [day("2026-12-20", undefined, "Lisbon"), day("2026-12-21", undefined, "Faro")] };
+    const fromFaro = { days: [day("2026-12-20", undefined, "Faro"), day("2026-12-21", undefined, "Porto")] };
+    expect(homeFromLastCity([null, { days: [] }, elsewhere, fromFaro, oneWay], "Lisbon", "Porto")).toBe(true);
+    expect(homeFromLastCity([elsewhere, fromFaro, { days: WEEK }, undefined], "Lisbon", "Porto")).toBe(false);
+    expect(homeFromLastCity([], "Lisbon", "Porto")).toBe(false);
+  });
+
+  it("is never so for a trip that ends where it began", () => {
+    const round = { days: [...ROUTE, day("2026-12-28", undefined, "Lisbon")] };
+    expect(homeFromLastCity([round], "Lisbon", "lisbon ")).toBe(false);
+    expect(homeFromLastCity([{ days: WEEK }], "", "")).toBe(false);
+  });
+});
 
 describe("flightLegs", () => {
   it("is a round trip when the trip ends where it began", () => {

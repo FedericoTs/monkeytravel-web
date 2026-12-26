@@ -190,7 +190,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         legs!,
         params.startDate,
         { language: userLanguage },
-        (report) => (transfers = report)
+        (report) => (transfers = report),
+        body.homeFromLastCity === true
       );
     } else if (isAnchored) {
       // Anchored: deterministic segmentation around the fixed commitments,

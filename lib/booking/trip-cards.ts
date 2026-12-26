@@ -132,6 +132,22 @@ export function flightLegs(days: ItineraryDay[], destination: string): FlightLeg
   ];
 }
 
+/**
+ * Whether the trip home begins in the last city of a route from `from` to `to`, as the newest of these plans along
+ * such a route has it: no ride back to the first city, which the planner left out or the traveller had taken out. A
+ * plan made again then has none either. False when no plan ran between the two.
+ */
+export function homeFromLastCity(plans: Array<{ days?: ItineraryDay[] } | null | undefined>, from: string, to: string): boolean {
+  if (!from.trim() || !to.trim() || sameCity(from.trim(), to.trim())) return false;
+  for (const plan of plans) {
+    const days = datedDays(plan?.days ?? []);
+    const last = days[days.length - 1];
+    if (!last || !sameCity(cityOf(days[0], ""), from.trim()) || !sameCity(cityOf(last, ""), to.trim())) continue;
+    return !rideOn(last, to.trim(), from.trim());
+  }
+  return false;
+}
+
 /** A leg with the planner's estimate of its ride, if the plan holds one. */
 function rideLeg(from: string, to: string, day: ItineraryDay): RideLeg {
   const ride = rideOn(day, from, to);
