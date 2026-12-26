@@ -845,6 +845,19 @@ describe("correctionFor", () => {
     expect(correctionFor({ message: "add a beer spa on day 2", days }, { reply: "Here's the proposal.", edits: [edit(2, ["B", "Beer spa"])] })).toBeNull();
   });
 
+  // "19 at 17th" on a trip from the 16th to the 19th, put at 17:00 on the 19th.
+  it("holds a time told with its date to the day of that date", () => {
+    const trip = days.map((d, i) => ({ ...d, date: `2027-05-${16 + i}` })) as typeof days;
+    const asked = { message: "opera at 20 on 16th and 19 at 17th", days: trip };
+    const wrong = correctionWithRule(asked, { reply: "Both operas are in.", edits: [edit(1, ["A", "Opera"]), edit(4, ["D", "Opera"])] });
+    expect(wrong?.rule).toBe("dated_time");
+    expect(wrong?.text).toContain('"19 at 17th" is on Day 2');
+    expect(wrong?.text).toContain('"20 on 16th" is 20:00 on Day 1, "19 at 17th" is 19:00 on Day 2');
+    expect(correctionWithRule(asked, { reply: "Both operas are in.", edits: [edit(1, ["A", "Opera"]), edit(2, ["B", "Opera"])] })).toBeNull();
+    // An answer that changes no day is another rule's to judge.
+    expect(correctionWithRule(asked, { reply: "Which opera is it?", edits: [] })).toBeNull();
+  });
+
   it("asks for the change when a reply says days were left free with no edits", () => {
     const told = { message: "the last two days are already full for us", days };
     expect(correctionWithRule(told, { reply: "He dejado los dos últimos días libres para que descanséis.", edits: [] })?.rule).toBe("claimed_change");
