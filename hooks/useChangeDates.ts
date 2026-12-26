@@ -14,8 +14,9 @@ import type { GeneratedItinerary } from "@/types";
  * New dates for the wizard's generated trip, from the hero's date chip or from
  * Start Over's "wrong dates" (often dates "I'm flexible" pencilled in), so wrong
  * dates don't cost the whole plan. The plan moves with the dates; a shorter trip
- * keeps its first days; a longer one gets its new days from the assistant (only
- * the new days: the ones already planned stay exactly as they are).
+ * keeps its first days; a longer one gets its new days from the assistant (the
+ * days already planned stay as they are, but for a last day planned as the day
+ * they leave, which the new days put mid-trip: its afternoon is planned again).
  *
  * `datesNotice` reports a longer trip whose extra days could not be planned. A
  * plan that replaces this one calls `forgetDatesChange`: the note and the extra
@@ -90,7 +91,7 @@ export function useChangeDates({
       });
       const reply = await res.json().catch(() => ({}));
       if (request.signal.aborted) return;
-      const { planned, newDays } = extraDaysFrom(reply, current, change.length);
+      const { planned, newDays } = extraDaysFrom(reply, current, change.length, moved);
       if (res.ok && planned > current && newDays.length > 0) {
         applyEdits(newDays, planned);
         if (planned < change.length) setDatesNotice(t("wizard.changeDates.partlyPlanned", { count: planned }));

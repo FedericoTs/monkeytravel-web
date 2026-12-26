@@ -54,7 +54,7 @@ function fakeDb(start: Row, opts: { editMeanwhile?: (row: Row) => Row } = {}) {
 }
 
 const result = (more: Partial<PlacesToEatResult> = {}): PlacesToEatResult => ({
-  checked: 2, closed: 1, missing: 0, replaced: 1, dropped: 0, kept: 0, unanswered: 0, costUsd: 0.0004,
+  checked: 2, closed: 1, missing: 0, unsuited: 0, replaced: 1, dropped: 0, kept: 0, unanswered: 0, costUsd: 0.0004,
   changes: [{ day: 1, id: "a1", name: "Dinner at Arkhe", to: PLANT_BASE }],
   ...more,
 });

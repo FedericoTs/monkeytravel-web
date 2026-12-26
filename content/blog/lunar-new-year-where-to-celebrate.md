@@ -4,7 +4,7 @@ slug: "lunar-new-year-where-to-celebrate"
 description: "Lunar New Year 2027 falls on Saturday 6 February. Thirteen places to celebrate the Year of the Goat, from Hong Kong's harbour fireworks to San Francisco's night parade, with each 2027 holiday and festival date checked on 4 October 2026, plus the dates to avoid."
 author: "Emanuela P."
 publishedAt: "2026-10-05"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-22"
 category: "Seasonal Travel"
 tags: ["seasonal", "winter travel", "best destinations", "asia"]
 image: "/images/blog/lunar-new-year-where-to-celebrate.jpg"
@@ -265,6 +265,10 @@ Pick a city and a date window, then [build a day-by-day itinerary](/trips/new) t
 ### When is Lunar New Year 2027?
 
 Lunar New Year's Day is Saturday 6 February 2027, with New Year's Eve on Friday 5 February. The Lantern Festival, the 15th day, is Saturday 20 February, and in Korea Seollal is Sunday 7 February.
+
+### When is Chinese New Year's Eve 2027, and where is it celebrated?
+
+Friday 5 February 2027. For most families it is a night at home: a long dinner together, then staying up late to see the year in. To be out in it, pick a place with something on that night. In 2026 Hội An had a procession through the Old Town and fireworks at midnight, and Singapore's River Hongbao had midnight fireworks with free entry. Hong Kong's New Year fairs go on until 07:00 on New Year's Day. Some museums close early or for the whole day, so plan your sights for the morning and check each place's 2027 programme.
 
 ### Is 2027 the Year of the Goat, the Sheep or the Ram?
 

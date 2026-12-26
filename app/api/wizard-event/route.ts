@@ -32,11 +32,12 @@ import { createRateLimiter } from "@/lib/api/rate-limit";
 import { WIZARD_EVENT_STEPS } from "@/components/wizard/wizardEvents";
 import { writesTelemetry } from "@/lib/analytics/telemetry-env";
 import { readJsonBody } from "@/lib/api/json-body";
+import { PLAN_NAME_MAX_LENGTH } from "@/lib/trips/request-limits";
 import { wizardField } from "@/lib/wizard/fields";
 
 const BodySchema = z.object({
   step: z.enum(WIZARD_EVENT_STEPS),
-  destination: z.string().trim().min(1).max(120).optional(),
+  destination: z.string().trim().min(1).max(PLAN_NAME_MAX_LENGTH).optional(),
   duration_days: z.number().int().min(1).max(365).optional(),
   group_size: z.string().trim().min(1).max(32).optional(),
   backpacker_mode: z.boolean().optional(),

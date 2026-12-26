@@ -117,6 +117,29 @@ describe("a dinner answered", () => {
     expect(names(out.days[1])).toEqual(["09:00 Fushimi Inari", "12:30 Lunch"]);
   });
 
+  // A day can end at a place an earlier day holds too (where they stay, a street walked twice): its dinner is its own.
+  it("goes on the day it was asked for when an earlier day holds the place it follows too", () => {
+    const twice = plan();
+    twice[0].activities = [stop("15:00", "Gion", "attraction", 120, at(35.0037, 135.7788)), stop("18:30", "Kikunoi", "restaurant")];
+    const asked = daysWithoutDinner(twice, "Kyoto");
+    expect(asked.map((w) => w.date)).toEqual(["2027-04-06"]);
+    const out = withDinners(twice, asked, { dinners: [gionDinner] });
+    expect(out.added).toBe(1);
+    expect(names(out.days[1])).toEqual(["09:00 Fushimi Inari", "12:30 Lunch", "15:00 Gion", "18:30 Gion Karyo"]);
+    expect(names(out.days[0])).toEqual(names(twice[0]));
+  });
+
+  it("goes on each of two evenings that end at the same place, its own on each", () => {
+    const four = plan();
+    const nijo = four.pop()!;
+    four.push(day("2027-04-07", [stop("10:00", "Nishiki Market", "market"), stop("15:30", "Gion", "attraction", 60, at(35.0037, 135.7788))]));
+    four.push({ ...nijo, date: "2027-04-08" });
+    const out = withDinners(four, daysWithoutDinner(four, "Kyoto"), { dinners: [gionDinner, { ...gionDinner, n: 2, name: "Kikunoi Honten" }] });
+    expect(out.added).toBe(2);
+    expect(names(out.days[1])).toContain("18:30 Gion Karyo");
+    expect(names(out.days[2])).toContain("18:30 Kikunoi Honten");
+  });
+
   it("is left out when it would start after 21:00, is far from that place, or is a place the plan holds, and says which", () => {
     const late = plan();
     late[1].activities[2] = { ...late[1].activities[2], start_time: "19:00", duration_minutes: 120 };

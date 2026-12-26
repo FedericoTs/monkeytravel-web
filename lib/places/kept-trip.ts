@@ -42,7 +42,8 @@ export function placesToEatNote(meta: unknown): PlacesToEatNote | null {
 
 /**
  * What the check did to one of the trip's places to eat: put an open place in
- * its stead, left it out (Maps has it closed and no open one was found), or
+ * its stead, left it out (Maps has it closed, or the plan names a food the
+ * diet rules out there, and no open one was found), or
  * kept it marked unverified (Maps doesn't have it).
  */
 export interface PlaceChange {

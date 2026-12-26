@@ -77,7 +77,7 @@ const ES_FITTED_PAST = words("finalicé|personalicé|optimicé|perfeccioné|pul�
 const ES_THE_TRIP = `(?:tu|tus|su|sus|el|la|los|las|este|esta|estos|estas|vuestro|vuestra)\\s+${BETWEEN(2)}(?:viaje|itinerario|plan|recorrido|ruta|días?(?:\\s+\\d+)?|escapada|vacaciones|programa)`;
 const IT_FITTED = words("finalizzato|personalizzato|ottimizzato|perfezionato|rifinito|adattato|migliorato|definito");
 const IT_THE_TRIP = `(?:(?:il|lo|la|i|gli|le|questo|questa|questi|queste)\\s+|l['’])(?:(?:tuo|tua|tuoi|tue|vostro|vostra|vostri|vostre)\\s+)?${BETWEEN(2)}(?:viaggio|itinerario|piano|programma|percorso|giorn[oi](?:\\s+\\d+)?|vacanza|soggiorno)`;
-const PT_FITTED = words("finalizei|personalizei|otimizei|aperfeiçoei|refinei|adaptei|melhorei|ajustei");
+const PT_FITTED = words("finalizei|personalizei|otimizei|aperfeiçoei|refinei|adaptei|melhorei");
 const PT_THE = "(?:o|a|os|as|este|esta|esse|essa|estes|estas|esses|essas)";
 const PT_THE_TRIP = `(?:(?:${PT_THE}\\s+)?(?:seu|sua|seus|suas|teu|tua)\\s+|${PT_THE}\\s+)${BETWEEN(2)}(?:viagem|roteiro|plano|itinerário|programa|percurso|dias?(?:\\s+\\d+)?|férias|estadia)`;
 
@@ -95,6 +95,9 @@ const ES_EMPTY = "(?:libres?|vac[ií][oa]s?|en\\s+blanco)";
 const IT_EMPTY = "(?:liber[oiae]|vuot[oiae]|in\\s+bianco)";
 const PT_EMPTY = "(?:livres?|vazi[oa]s?|em\\s+branco)";
 
+// "Put" also sets ideas out for them ("coloquei algumas ideias abaixo"), which changes nothing: not a claim.
+const NOT_IDEAS = `(?!\\s+(?:[${L}\\d]+\\s+){0,3}?(?:ide[ei]as?|ideas?|idee|sugest[õo]es|sugerencias|suggerimenti|opç[õo]es|opciones|opzioni|lista|dicas|consejos|consigli)${end})`;
+
 const CLAIM_PATTERNS: RegExp[] = [
   // With no subject, as a terser model writes: "Added a gelato stop to Day 2".
   new RegExp(`${SENTENCE_START}${words("added|updated|removed|replaced|moved|changed|swapped|deleted|rescheduled|shifted")}\\s+(?:an?|the|your(?!\\s+mind)|some|one|two|three|\\d+)${end}`, "iu"),
@@ -104,7 +107,7 @@ const CLAIM_PATTERNS: RegExp[] = [
   // English
   new RegExp(`${start}(?:has|have)\\s+been\\s+(?:now\\s+|also\\s+|successfully\\s+)?${EN_VERBS}${end}`, "iu"),
   new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)\\s+(?:now\\s+|also\\s+|just\\s+|already\\s+|successfully\\s+)?${EN_VERBS}${end}`, "iu"),
-  new RegExp(`${start}(?:i|we)\\s+(?:just\\s+|also\\s+|now\\s+)?(?:added|updated|removed|replaced|moved|changed|swapped|deleted|scheduled|rescheduled|put|condensed|combined|merged|reworked|rearranged|reorganized|reorganised|restructured|trimmed)${end}`, "iu"),
+  new RegExp(`${start}(?:i|we)\\s+(?:just\\s+|also\\s+|now\\s+)?(?:added|updated|removed|replaced|moved|changed|swapped|deleted|scheduled|rescheduled|put|set(?!\\s+out)|adjusted|condensed|combined|merged|reworked|rearranged|reorganized|reorganised|restructured|trimmed)${end}`, "iu"),
   new RegExp(`${start}(?:is|are|it['’]s|that['’]s)\\s+now\\s+(?:dedicated|scheduled|included|set|booked|planned|structured|organized|organised|arranged|aligned|adjusted|updated|optimized|optimised|reorganized|reorganised|rearranged|part\\s+of|on\\s+day|in\\s+your)${end}`, "iu"),
   new RegExp(`${start}(?:now|will\\s+now)\\s+(?:includes?|features?|contains?|reflects?)${end}`, "iu"),
   // "This update integrates Akihabara…", "Day 3, now with a sunset cruise".
@@ -119,18 +122,21 @@ const CLAIM_PATTERNS: RegExp[] = [
   new RegExp(`${start}here(?:['’]s|\\s+is|\\s+are)\\s+(?:an?\\s+|the\\s+|your\\s+)?(?:updated|revised|adjusted|modified|reworked)\\s+(?:\\d+-day\\s+)?(?:plan|itinerary|version|schedule|trip|days|day(?:\\s+\\d+)?)${end}`, "iu"),
   // Spanish
   new RegExp(`${start}(?<!no\\s)(?:he|hemos)\\s+(?:ya\\s+)?${words("añadido|agregado|actualizado|eliminado|quitado|borrado|vaciado|limpiado|liberado|reemplazado|sustituido|cambiado|movido|incluido|programado|guardado|puesto|ajustado|condensado|combinado|fusionado|reorganizado|reestructurado|reducido|acortado|incorporado|integrado|modificado|unificado|intercambiado|revertido")}${end}`, "iu"),
-  new RegExp(`${start}(?:ha|han)\\s+sido\\s+${words("añadid|agregad|actualizad|eliminad|quitad|borrad|reemplazad|sustituid|cambiad|movid|incluid|programad|guardad|ajustad|condensad|combinad|fusionad|reorganizad|reestructurad|reducid|acortad|incorporad|integrad|modificad|unificad|intercambiad|revertid")}[oa]s?${end}`, "iu"),
-  new RegExp(`${start}(?<!no\\s)${words("añadí|agregué|actualicé|eliminé|quité|borré|vacié|limpié|liberé|reemplacé|sustituí|cambié|moví|incluí|programé|condensé|combiné|fusioné|reorganicé|reestructuré|acorté|incorporé|integré|modifiqué|unifiqué|intercambié")}${end}`, "iu"),
+  new RegExp(`${start}(?:ha|han)\\s+sido\\s+${words("añadid|agregad|actualizad|eliminad|quitad|borrad|reemplazad|sustituid|cambiad|movid|incluid|programad|guardad|ajustad|condensad|combinad|fusionad|reorganizad|reestructurad|reducid|acortad|incorporad|integrad|modificad|unificad|intercambiad|revertid|colocad")}[oa]s?${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)${words("ajusté|añadí|agregué|actualicé|eliminé|quité|borré|vacié|limpié|liberé|reemplacé|sustituí|cambié|moví|incluí|programé|condensé|combiné|fusioné|reorganicé|reestructuré|acorté|incorporé|integré|modifiqué|unifiqué|intercambié")}${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+(?:ya\\s+)?colocado|puse|coloqué)${end}${NOT_IDEAS}`, "iu"),
   new RegExp(`${start}ahora\\s+(?:incluye|está\\s+(?:dedicad|programad|organizad|estructurad|ajustad|alinead|actualizad)[oa])${end}`, "iu"),
   new RegExp(`${start}aquí\\s+(?:tienes|está|están)\\s+(?:el|la|los|las|tu|tus|un|una)\\s+(?:plan|itinerario|versión|días?(?:\\s+\\d+)?)\\s+(?:actualizad|revisad|modificad|ajustad)[oa]s?${end}`, "iu"),
   // Italian
-  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${words("aggiunto|aggiornato|rimosso|eliminato|cancellato|svuotato|liberato|tolto|sostituito|spostato|cambiato|inserito|incluso|programmato|salvato|modificato|condensato|combinato|unito|riorganizzato|ristrutturato|ridotto|accorciato|scambiato|incorporato|integrato|unificato|ripristinato")}${end}`, "iu"),
-  new RegExp(`${start}(?:è|sono)\\s+stat[oaie]\\s+${words("aggiunt|aggiornat|rimoss|eliminat|cancellat|svuotat|tolt|sostituit|spostat|cambiat|inserit|inclus|programmat|salvat|modificat|condensat|combinat|unit|riorganizzat|ristrutturat|ridott|accorciat|scambiat|incorporat|integrat|unificat|ripristinat")}[oaie]${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${words("aggiunto|aggiornato|rimosso|eliminato|cancellato|svuotato|liberato|tolto|sostituito|spostato|cambiato|inserito|incluso|programmato|salvato|modificato|condensato|combinato|unito|riorganizzato|ristrutturato|ridotto|accorciato|scambiato|incorporato|integrato|unificato|ripristinato|impostato")}${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?messo${end}${NOT_IDEAS}`, "iu"),
+  new RegExp(`${start}(?:è|sono)\\s+stat[oaie]\\s+${words("mess|impostat|aggiunt|aggiornat|rimoss|eliminat|cancellat|svuotat|tolt|sostituit|spostat|cambiat|inserit|inclus|programmat|salvat|modificat|condensat|combinat|unit|riorganizzat|ristrutturat|ridott|accorciat|scambiat|incorporat|integrat|unificat|ripristinat")}[oaie]${end}`, "iu"),
   new RegExp(`${start}(?:ora|adesso)\\s+(?:include|comprende|è\\s+(?:dedicat|organizzat|strutturat|allineat|aggiornat)[oa])${end}`, "iu"),
   new RegExp(`${start}ecco\\s+(?:(?:il|la|i|le|un|una|il\\s+tuo|la\\s+tua|i\\s+tuoi)\\s+|l['’])(?:piano|itinerario|versione|giorn[oi](?:\\s+\\d+)?)\\s+(?:aggiornat|rivist|modificat)[oaie]${end}`, "iu"),
   // Portuguese
-  new RegExp(`${start}(?<!não\\s)${words("adicionei|acrescentei|atualizei|removi|apaguei|excluí|limpei|esvaziei|liberei|retirei|substituí|troquei|mudei|movi|incluí|agendei|guardei|salvei|alterei|condensei|combinei|juntei|reorganizei|reestruturei|reduzi|encurtei|incorporei|integrei|unifiquei|reverti")}${end}`, "iu"),
-  new RegExp(`${start}(?:foi|foram)\\s+${words("adicionad|acrescentad|atualizad|removid|apagad|excluíd|limpad|esvaziad|retirad|substituíd|trocad|mudad|movid|incluíd|agendad|guardad|salv|alterad|condensad|combinad|juntad|reorganizad|reestruturad|reduzid|encurtad|incorporad|integrad|unificad|revertid")}[oa]s?${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)coloquei${end}${NOT_IDEAS}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)${words("ajustei|inseri|modifiquei|adicionei|acrescentei|atualizei|removi|apaguei|excluí|limpei|esvaziei|liberei|retirei|substituí|troquei|mudei|movi|incluí|agendei|guardei|salvei|alterei|condensei|combinei|juntei|reorganizei|reestruturei|reduzi|encurtei|incorporei|integrei|unifiquei|reverti")}${end}`, "iu"),
+  new RegExp(`${start}(?:foi|foram)\\s+${words("colocad|ajustad|inserid|modificad|adicionad|acrescentad|atualizad|removid|apagad|excluíd|limpad|esvaziad|retirad|substituíd|trocad|mudad|movid|incluíd|agendad|guardad|salv|alterad|condensad|combinad|juntad|reorganizad|reestruturad|reduzid|encurtad|incorporad|integrad|unificad|revertid")}[oa]s?${end}`, "iu"),
   new RegExp(`${start}agora\\s+(?:inclui|está\\s+(?:dedicad|organizad|estruturad|alinhad|ajustad|atualizad)[oa])${end}`, "iu"),
   new RegExp(`${start}aqui\\s+(?:está|estão)\\s+(?:o|a|os|as|seu|sua|seus|suas|o\\s+seu|a\\s+sua)\\s+(?:plano|itinerário|versão|dias?(?:\\s+\\d+)?)\\s+(?:atualizad|revisad|modificad|ajustad)[oa]s?${end}`, "iu"),
   // A trip said to be finished or fitted to them (EN_FITTED above).

@@ -9,6 +9,7 @@ import {
   ROUTE_STOP_NIGHTS_MAX,
   VIBES_MAX,
 } from "@/lib/trips/request-limits";
+import { isSameDestination } from "@/lib/trips/sameDestination";
 import { pencilledDates } from "@/lib/wizard/trip-sentence";
 import type { ChosenTripIntent } from "./answers";
 
@@ -20,6 +21,8 @@ import type { ChosenTripIntent } from "./answers";
  */
 export interface RequestReading {
   places: Array<{ name: string; days: number | null }>;
+  /** The trip comes back at the end to its first place: a round trip. */
+  back: boolean;
   /** The whole trip's length, when the request says it. */
   days: number | null;
   startDate: string | null;
@@ -33,6 +36,7 @@ export interface RequestReading {
 /** The reader's answer as it arrives: every field is checked by readingOf. */
 export interface ReadingAnswer {
   places?: Array<{ name?: unknown; days?: unknown }>;
+  back?: unknown;
   days?: unknown;
   start_date?: unknown;
   end_date?: unknown;
@@ -52,21 +56,43 @@ const wholeDays = (v: unknown) => (Number.isInteger(v) && (v as number) >= 1 && 
 const isoDate = (v: unknown) => (typeof v === "string" && isValidIsoDate(v.trim()) ? v.trim() : null);
 const oneOf = <T extends string>(v: unknown, values: readonly T[]) => (values.includes(v as T) ? (v as T) : null);
 
+/** A request that names a year ("Christmas 2028", "next year", in the site's languages) is taken in that year. */
+const NAMES_A_YEAR =
+  /\b(?:19|20)\d{2}\b|\b(?:next year|prossimo anno|anno prossimo|año que viene|próximo año|ano que vem|próximo ano)\b/i;
+/** `date` as written, so many years earlier. */
+const yearsEarlier = (date: string, years: number) => `${Number(date.slice(0, 4)) - years}${date.slice(4)}`;
+
 /**
- * What the answer says, checked: places that can be destinations, dates no
- * earlier than today and in order, the canonical vibes only.
+ * Dates read for a request that names no year, as the next such days from today: the answer now and then puts them
+ * years on (New Year's Eve read five years from now). They move back by whole years while still from today on; a day
+ * the year it would move to hasn't (29 February) stays as read.
  */
-export function readingOf(answer: ReadingAnswer, today: string): RequestReading {
+function nextSuch(start: string | null, end: string | null, today: string): [string | null, string | null] {
+  if (start === null) return [start, end];
+  let years = 0;
+  while (yearsEarlier(start, years + 1) >= today) years++;
+  const moved = yearsEarlier(start, years);
+  if (years === 0 || !isValidIsoDate(moved)) return [start, end];
+  const movedEnd = end === null ? null : yearsEarlier(end, years);
+  return [moved, movedEnd !== null && isValidIsoDate(movedEnd) ? movedEnd : null];
+}
+
+/**
+ * What the answer says, checked: places that can be destinations, dates no earlier than today and in order (the
+ * next such days, when the request's `text` names no year), the canonical vibes only.
+ */
+export function readingOf(answer: ReadingAnswer, today: string, text = ""): RequestReading {
   const places = (Array.isArray(answer.places) ? answer.places : [])
     .map((p) => ({ name: typeof p?.name === "string" ? p.name.trim() : "", days: wholeDays(p?.days) }))
     .filter((p) => p.name.length >= 2 && p.name.length <= PLACE_NAME_MAX && DESTINATION_ALLOWLIST.test(p.name));
-  const start = isoDate(answer.start_date);
-  const end = isoDate(answer.end_date);
+  const read: [string | null, string | null] = [isoDate(answer.start_date), isoDate(answer.end_date)];
+  const [start, end] = NAMES_A_YEAR.test(text) ? read : nextSuch(read[0], read[1], today);
   const startsOk = start !== null && start >= today;
   const vibes = Array.isArray(answer.vibes) ? answer.vibes.filter((v): v is TripVibe => TRIP_VIBES.includes(v as TripVibe)) : [];
   const month = Number.isInteger(answer.month) && (answer.month as number) >= 1 && (answer.month as number) <= 12 ? (answer.month as number) : null;
   return {
     places,
+    back: answer.back === true,
     days: wholeDays(answer.days),
     startDate: startsOk ? start : null,
     endDate: startsOk && end !== null && end >= start ? end : null,
@@ -128,17 +154,32 @@ function placesLabel(names: string[]): string {
 }
 
 /**
+ * A round trip's places: those it stays in, in order, then its first place again for the way back, for the days the
+ * request gives it there when it lists it again, else one. Null when it has fewer than two places to stay in.
+ */
+function roundTrip(places: RequestReading["places"]): { stays: RequestReading["places"]; back: { city: string; nights: number } } | null {
+  const [first, last] = [places[0], places[places.length - 1]];
+  const listed = places.length > 2 && isSameDestination(first.name, last.name);
+  const stays = (listed ? places.slice(0, -1) : places).slice(0, MAX_CITIES - 1);
+  if (stays.length < 2) return null;
+  return { stays, back: { city: first.name, nights: Math.min(ROUTE_STOP_NIGHTS_MAX, (listed ? last.days : null) ?? 1) } };
+}
+
+/**
  * Step 1's fields from a reading, or null when it says nothing step 1 holds.
  * Dates the traveller picked stay; otherwise the request's, else pencilled in
  * as for a one-sentence trip. Several places make a route when multi-city is
- * on, and a trip never runs past the most days it may have. A request with no
- * place keeps its time and who's going for the place picked next.
+ * on, a round trip's ending back at its first place, and a trip never runs
+ * past the most days it may have. A request with no place keeps its time and
+ * who's going for the place picked next.
  */
 export function fillOf(
   reading: RequestReading,
   opts: { today: string; multiCity: boolean; chosen: { start: string; end: string } | null }
 ): RequestFill | null {
-  const places = reading.places.slice(0, MAX_CITIES);
+  const round = opts.multiCity && reading.back ? roundTrip(reading.places) : null;
+  const places = round?.stays ?? reading.places.slice(0, MAX_CITIES);
+  const backNights = round?.back.nights ?? 0;
   // With no place, what it says for the place picked next: a time, who's going.
   const timed = reading.days !== null || reading.startDate !== null || reading.month !== null;
   if (places.length === 0 && !timed && !reading.who && reading.vibes.length === 0 && !reading.budget) return null;
@@ -146,13 +187,16 @@ export function fillOf(
   const cap = isRoute ? MAX_TRIP_DAYS_MULTI : MAX_TRIP_DAYS;
 
   const ownDays =
-    places.length > 0 && places.every((p) => p.days !== null) ? places.reduce((sum, p) => sum + (p.days ?? 0), 0) : null;
+    places.length > 0 && places.every((p) => p.days !== null) ? places.reduce((sum, p) => sum + (p.days ?? 0), 0) + backNights : null;
   const dates = opts.chosen ?? (reading.startDate && reading.endDate ? { start: reading.startDate, end: reading.endDate } : null);
-  const asked = dates ? tripSpanDays(dates.start, dates.end) : (reading.days ?? ownDays ?? (isRoute ? places.length * 3 : 5));
-  const length = Math.max(isRoute ? places.length : 2, Math.min(asked, cap));
+  const stops = places.length + (round ? 1 : 0);
+  const asked = dates ? tripSpanDays(dates.start, dates.end) : (reading.days ?? ownDays ?? (isRoute ? stops * 3 : 5));
+  const length = Math.max(isRoute ? stops : 2, Math.min(asked, cap));
   const startDate = dates?.start ?? reading.startDate ?? pencilledDates({ days: length, month: reading.month }, opts.today).start;
 
-  const route = isRoute ? routeRows(places, length) : null;
+  // The way back has its days only as far as they leave a day for each place before it.
+  const back = round ? { ...round.back, nights: Math.max(1, Math.min(round.back.nights, length - places.length)) } : null;
+  const route = isRoute ? [...routeRows(places, length - (back?.nights ?? 0)), ...(back ? [back] : [])] : null;
   const endDate = addIsoDays(startDate, (route ? total(route) : length) - 1) ?? startDate;
   // No place and no time: the dates stay as they are.
   const dated = places.length > 0 || timed;

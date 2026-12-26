@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Planificador de Viajes Multidestino — Itinerarios con AI",
-    "description": "Planifica Tokio→Kioto→Osaka en un solo itinerario. Añade etapas y noches — la AI reparte los días por ciudad automáticamente. Gratis, hasta 5 ciudades y 21 días."
+    "description": "Planifica Tokio→Kioto→Osaka en un solo itinerario. Añade etapas y noches — la AI reparte los días por ciudad automáticamente. Gratis, hasta 8 ciudades y 21 días."
   },
   "breadcrumbs": {
     "home": "Inicio",
@@ -15,7 +15,7 @@
     "secondaryCta": "Mira Cómo Funciona",
     "trustSignals": {
       "free": "Gratis para siempre",
-      "cities": "Hasta 5 ciudades",
+      "cities": "Hasta 8 ciudades",
       "days": "Hasta 21 días"
     }
   },
@@ -40,8 +40,8 @@
         "description": "Una cinta ciudad por ciudad muestra toda tu ruta de un vistazo: dónde empiezas, cuánto te quedas, adónde sigues. Sin hojas de cálculo."
       },
       "citiesAndDays": {
-        "title": "Hasta 5 Ciudades y 21 Días",
-        "description": "Encadena hasta cinco ciudades y tres semanas en un solo itinerario — suficiente para la Ruta Dorada de Japón, un salto entre islas griegas o un gran tour por Italia."
+        "title": "Hasta 8 Ciudades y 21 Días",
+        "description": "Encadena hasta ocho ciudades y tres semanas en un solo itinerario — suficiente para la Ruta Dorada de Japón, un salto entre islas griegas o un gran tour por Italia."
       },
       "groupVoting": {
         "title": "Votación en Grupo",
@@ -103,7 +103,7 @@
       },
       "cityLimit": {
         "question": "¿Cuántas ciudades puedo añadir a un viaje?",
-        "answer": "Hasta cinco ciudades en un solo itinerario. Eso cubre la mayoría de las rutas clásicas — Tokio–Kioto–Osaka, Roma–Florencia–Venecia o un salto por tres islas griegas — dejando en cada parada tiempo suficiente para disfrutarla."
+        "answer": "Hasta ocho ciudades en un solo itinerario. Eso cubre la mayoría de las rutas clásicas — Tokio–Kioto–Osaka, Roma–Florencia–Venecia o un salto por tres islas griegas — dejando en cada parada tiempo suficiente para disfrutarla."
       },
       "longTrips": {
         "question": "¿Puedo planificar un viaje de más de 2 semanas?",

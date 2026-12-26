@@ -19,7 +19,7 @@ import { haversineKm } from "@/lib/map/geo";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { isMealStop } from "@/lib/trip/pace";
 import { isSameDestination } from "@/lib/trips/sameDestination";
-import { DESTINATION_MAX_LENGTH } from "@/lib/trips/request-limits";
+import { DESTINATION_MAX_LENGTH, MAX_CITIES } from "@/lib/trips/request-limits";
 import { countryCode, foldText } from "./destination-key";
 
 /**
@@ -64,8 +64,7 @@ function withCarried(days: ItineraryDay[], left: ItineraryDay["activities"]): It
   return out;
 }
 
-/** Max cities per trip in v1 (caps complexity + generation quality). */
-export const MAX_CITIES = 5;
+export { MAX_CITIES };
 
 /** One leg of a multi-city trip: a city + how many nights/days it gets. */
 export interface CityLeg {
@@ -155,6 +154,9 @@ export function validateLegs(legs: CityLeg[], expectedTotalNights?: number): voi
   for (const leg of legs) {
     if (!leg.city || !leg.city.trim()) {
       throw new MultiCityError("every city must have a name");
+    }
+    if (leg.city.trim().length > DESTINATION_MAX_LENGTH) {
+      throw new MultiCityError("Destination name too long");
     }
     if (!Number.isInteger(leg.nights) || leg.nights < 1) {
       throw new MultiCityError(`"${leg.city}" must have at least 1 night`);

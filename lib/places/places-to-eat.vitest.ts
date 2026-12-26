@@ -312,6 +312,52 @@ describe("placesToEatCheck", () => {
     expect(placesToEatCheck({ destination: "Lisbon", dietary: [], withoutDiet: true, budgetTier: "balanced" })).toBeNull();
   });
 
+  describe("on a halal trip", () => {
+    const halal = (dietary = ["halal"]) =>
+      placesToEatCheck({ destination: "Shanghai, China", dietary, withoutDiet: true, budgetTier: "balanced", language: "en" })!;
+    const yangs = () => activity("Yang's Dumplings", { id: "act_yangs", tips: ["Try the original pork Sheng Jian Bao."] });
+
+    it("replaces an open place whose own tips say to order pork, and puts in none like it", async () => {
+      answers({ "Yang's Dumplings": [place("Yang's Dumplings")], "Grandma's Home": [place("Grandma's Home")], "Hong Chang Xing": [place("Hong Chang Xing")] });
+      options.mockResolvedValueOnce([
+        activity("Grandma's Home", { tips: ["Try the braised pork belly."] }),
+        activity("Hong Chang Xing", { description: "Halal hot pot, no pork." }),
+      ]);
+      const plan = [day(yangs())];
+
+      const result = await halal().finish(plan);
+
+      expect(plan[0].activities.map((a) => a.name)).toEqual(["Hong Chang Xing"]);
+      expect(result).toMatchObject({ checked: 1, closed: 0, missing: 0, unsuited: 1, replaced: 1, dropped: 0, kept: 0 });
+      expect(result.changes).toEqual([{ day: 1, id: "act_yangs", name: "Yang's Dumplings", to: plan[0].activities[0] }]);
+      expect(options.mock.calls[0][0].existingActivityNames).toContain("Yang's Dumplings");
+      expect(searchedFor()).toEqual(["Hong Chang Xing, Shanghai, China"]);
+    });
+
+    it("leaves it out when every option names pork too, and doesn't offer the same ones twice", async () => {
+      answers({});
+      const grandmas = activity("Grandma's Home", { tips: ["Try the braised pork belly."] });
+      options.mockResolvedValueOnce([grandmas]).mockResolvedValueOnce([grandmas]);
+      const plan = [day(yangs(), activity("Yu Garden", { type: "landmark" }))];
+
+      const result = await halal().finish(plan);
+
+      expect(plan[0].activities.map((a) => a.name)).toEqual(["Yu Garden"]);
+      expect(result).toMatchObject({ unsuited: 1, replaced: 0, dropped: 1, kept: 0 });
+      expect(options.mock.calls[1][0].existingActivityNames).toContain("Grandma's Home");
+    });
+
+    it("leaves the same place alone on a trip whose diet allows it", async () => {
+      answers({ "Yang's Dumplings": [place("Yang's Dumplings")] });
+      const plan = [day(yangs())];
+
+      const result = await halal(["gluten-free"]).finish(plan);
+
+      expect(plan[0].activities.map((a) => a.name)).toEqual(["Yang's Dumplings"]);
+      expect(result).toMatchObject({ checked: 1, unsuited: 0, changes: [] });
+    });
+  });
+
   describe("on a kept trip with no diet", () => {
     const noDiet = () => placesToEatCheck({ destination: "Lisbon, Portugal", dietary: [], withoutDiet: true, budgetTier: "balanced", language: "en" })!;
 

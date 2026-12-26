@@ -3,12 +3,12 @@ title: 'Cerejeiras no Japão 2027: o guia completo do sakura'
 slug: japan-cherry-blossom-season-guide
 description: >-
   Tudo o que você precisa para planejar uma viagem ao Japão na época das
-  cerejeiras em 2027 — datas médias de floração, quando saem as previsões,
-  melhores cidades e parques, etiqueta do hanami, dicas de orçamento e
+  cerejeiras em 2027 — datas médias de floração, a primeira previsão
+  para 2027, melhores cidades e parques, etiqueta do hanami, dicas de orçamento e
   alternativas de floração tardia em Hokkaido.
 author: Emanuela P.
 publishedAt: '2026-02-20'
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-21"
 category: "Seasonal Travel"
 tags: ["sazonal", "viagem de primavera", "japão", "ásia", "tóquio", "quioto"]
 image: /images/blog/japan-cherry-blossom-season-guide.jpg
@@ -19,7 +19,7 @@ seo:
   title: 'Cerejeiras no Japão 2027: guia completo do sakura'
   description: >-
     Florada das cerejeiras no Japão 2027: datas médias em Tóquio, Quioto, Osaka
-    e Sapporo, quando saem as previsões, os melhores lugares e dicas de hanami.
+    e Sapporo, a primeira previsão de 2027, os melhores lugares e dicas de hanami.
   keywords:
     - temporada das cerejeiras no japão
     - temporada sakura japão 2027
@@ -41,7 +41,7 @@ Para saber o que vale a pena planejar nos outros meses, veja o [calendário de v
 
 A temporada das cerejeiras no Japão geralmente vai do **fim de março ao meio de abril** na maior parte da ilha principal (Honshu). Mas o momento exato muda a cada ano, dependendo das temperaturas do inverno e do calor do início da primavera.
 
-Ainda não há previsão para 2027, então este é o calendário de referência: as datas médias da Agência Meteorológica do Japão (JMA) para cada cidade, com base nas normais climatológicas de 1991-2020:
+A primeira previsão para 2027 já saiu (veja mais abaixo). Comece pela referência com a qual ela é comparada: as datas médias da Agência Meteorológica do Japão (JMA) para cada cidade, com base nas normais climatológicas de 1991-2020:
 
 | Região | Primeira Floração | Plena Floração (Mankai) |
 |--------|-------------------|-------------------------|
@@ -58,11 +58,26 @@ Ainda não há previsão para 2027, então este é o calendário de referência:
 
 **Importante:** "Primeira floração" (kaika) significa que 5 ou 6 flores se abriram na árvore de referência. A **plena floração** (mankai) — quando 80% das flores estão abertas — geralmente chega cerca de uma semana depois (de 4 a 9 dias nas datas médias acima). A melhor janela para apreciar é da plena floração até cerca de 5 dias depois, antes que as pétalas comecem a cair de verdade.
 
-As primeiras previsões da temporada de 2026 saíram entre 18 de dezembro de 2025 e 29 de janeiro de 2026, então as primeiras previsões para 2027 devem aparecer entre dezembro de 2026 e o fim de janeiro de 2027. Até 5 de outubro de 2026, nenhuma havia sido publicada.
+### A primeira previsão para 2027
+
+A Japan Meteorological Corporation (JMC) publicou a primeira previsão para a temporada de 2027 em 17 de dezembro de 2026. Ela aponta para uma primavera adiantada: de 2 a 5 dias antes da média em Tóquio, Quioto, Osaka e Hiroshima, na data média em Fukuoka e de 8 a 12 dias antes em Sendai, Aomori e Sapporo.
+
+| Cidade | Primeira floração (previsão) | Plena floração (previsão) | Primeira floração em relação à média |
+|---|---|---|---|
+| Fukuoka | 22 de março | 31 de março | mesmo dia |
+| Hiroshima | 21 de março | 31 de março | 4 dias antes |
+| Quioto | 24 de março | 1º de abril | 2 dias antes |
+| Osaka | 24 de março | 31 de março | 3 dias antes |
+| Tóquio | 19 de março | 27 de março | 5 dias antes |
+| Sendai | 31 de março | 5 de abril | 8 dias antes |
+| Aomori (perto de Hirosaki) | 10 de abril | 14 de abril | 12 dias antes |
+| Sapporo | 20 de abril | 23 de abril | 11 dias antes |
+
+É uma previsão de longo prazo, feita três meses antes da floração, e as datas são aproximadas. A JMC a revisa a cada poucas semanas (na temporada passada publicou 14 previsões) e a próxima atualização está prevista para 5 de janeiro de 2027, então as datas ainda podem mudar em alguns dias. A Japan Weather Association, a Weathernews e a Weather Map não tinham publicado nenhuma previsão para 2027 até 21 de dezembro de 2026; na temporada passada, suas primeiras previsões saíram em 29 de janeiro, 8 de janeiro e 22 de janeiro. A tabela-resumo da JMC não inclui Nara, Yokohama nem Hakodate; a página de previsões dela tem mais cidades.
 
 Na temporada passada, a JMA registrou a plena floração em Tóquio em 28 de março (3 dias antes da média), em Quioto em 30 de março (5 dias antes), em Osaka em 3 de abril (1 dia antes) e em Sapporo em 24 de abril (12 dias antes).
 
-**O ponto ideal para a maioria dos viajantes:** do fim de março até a primeira semana de abril, você tem as melhores chances para Tóquio e Quioto. Se você só puder escolher uma semana, mire em **28 de março a 5 de abril**.
+**O ponto ideal para a maioria dos viajantes:** do fim de março até a primeira semana de abril, você tem as melhores chances para Tóquio e Quioto. Se você só puder escolher uma semana, mire em **28 de março a 5 de abril**. A primeira previsão para 2027 combina com essa semana: plena floração por volta de 27 de março em Tóquio e de 1º de abril em Quioto.
 
 ## Como Acompanhar a Previsão de Floração das Cerejeiras
 
@@ -70,17 +85,17 @@ Não reserve uma viagem para ver as sakuras sem checar a previsão. Estas são a
 
 ### Japan Meteorological Corporation (JMC)
 
-O padrão-ouro. Para a temporada de 2026, a JMC divulgou sua primeira previsão em 18 de dezembro de 2025, mais cedo do que nos anos anteriores graças a um novo modelo de previsão de longo prazo com IA, e publicou 14 previsões no total, a última em 23 de abril de 2026. Ela cobre cerca de 1.000 locais com cerejeiras Somei-yoshino, de Hokkaido a Kagoshima.
+O padrão-ouro. A JMC divulgou sua primeira previsão para a temporada de 2027 em 17 de dezembro de 2026, e a próxima atualização está prevista para 5 de janeiro de 2027. Para a temporada de 2026, divulgou sua primeira previsão em 18 de dezembro de 2025, mais cedo do que nos anos anteriores graças a um novo modelo de previsão de longo prazo com IA, e publicou 14 previsões no total, a última em 23 de abril de 2026. Ela cobre cerca de 1.000 locais com cerejeiras Somei-yoshino, de Hokkaido a Kagoshima.
 
 - **Site:** [n-kishou.com/corp/news-contents/sakura](https://n-kishou.com/corp/news-contents/sakura/) (em japonês, com versão em inglês)
-- **Primeira previsão:** 18 de dezembro de 2025 (para a temporada de 2026)
+- **Primeira previsão:** 17 de dezembro de 2026 (para a temporada de 2027)
 
 ### Japan Weather Association
 
 Outra grande previsora, que publica as projeções de floração cidade por cidade no site tenki.jp.
 
 - **Site:** [tenki.jp/sakura/expectation](https://tenki.jp/sakura/expectation/) (em japonês)
-- **Primeira previsão:** 29 de janeiro de 2026 (para a temporada de 2026)
+- **Primeira previsão:** 29 de janeiro de 2026 (para a temporada de 2026); nenhuma ainda para 2027 até 21 de dezembro de 2026
 
 ### Weathernews Sakura Channel
 
@@ -88,14 +103,14 @@ A opção mais fácil de usar para quem fala inglês. O aplicativo deles permite
 
 - **Site:** [weathernews.jp/sakura](https://weathernews.jp/sakura/)
 - **App:** disponível para iOS e Android
-- **Primeira previsão:** 8 de janeiro de 2026 (para a temporada de 2026)
+- **Primeira previsão:** 8 de janeiro de 2026 (para a temporada de 2026); nenhuma ainda para 2027 até 21 de dezembro de 2026
 
 ### Weather Map
 
 A Weather Map Co. faz previsões para os 53 pontos de observação da JMA fora de Amami e Okinawa, com atualizações semanais em fevereiro e duas vezes por semana a partir de março.
 
 - **Site:** [sakura.weathermap.jp](https://sakura.weathermap.jp/) (em japonês, mas o Google Tradutor funciona bem)
-- **Primeira previsão:** 22 de janeiro de 2026 (para a temporada de 2026)
+- **Primeira previsão:** 22 de janeiro de 2026 (para a temporada de 2026); nenhuma ainda para 2027 até 21 de dezembro de 2026
 
 ### Atualizações em Tempo Real
 
@@ -167,7 +182,7 @@ Se você for visitar em meados ou no fim de abril e já tiver perdido a floraç�
 
 **Melhores lugares:**
 
-- **Parque do Castelo de Hirosaki** — 2.600 cerejeiras ao redor de um castelo e seu fosso. O "túnel de cerejeiras" ao longo do fosso externo e o "tapete de pétalas" (hanaikada) — uma camada sólida de pétalas cor-de-rosa caídas flutuando sobre a água do fosso — são imagens que você não verá em nenhum outro lugar. O parque é gratuito; a área do Honmaru e do Kita-no-kuruwa, ao redor da torre do castelo, custa ¥320 nos horários pagos do festival (preço de 2026). O festival de 2027 está marcado de 16 de abril a 5 de maio, e os organizadores podem mudar as datas se a floração vier adiantada ou atrasada.
+- **Parque do Castelo de Hirosaki** — 2.600 cerejeiras ao redor de um castelo e seu fosso. O "túnel de cerejeiras" ao longo do fosso externo e o "tapete de pétalas" (hanaikada) — uma camada sólida de pétalas cor-de-rosa caídas flutuando sobre a água do fosso — são imagens que você não verá em nenhum outro lugar. O parque é gratuito; a área do Honmaru e do Kita-no-kuruwa, ao redor da torre do castelo, custa ¥320 nos horários pagos do festival (preço de 2026). O festival de 2027 está marcado de 16 de abril a 5 de maio, e os organizadores podem mudar as datas se a floração vier adiantada ou atrasada. A primeira previsão da JMC para 2027 indica a plena floração na vizinha cidade de Aomori por volta de 14 de abril, 12 dias antes da média, então confira a previsão mais recente antes de fechar suas datas.
 
 ## Hanami: A Arte de Contemplar as Cerejeiras
 
@@ -252,7 +267,7 @@ Perdeu a floração principal? Ou prefere evitar de vez as multidões da alta te
 - **Matsumae** — a cidade-castelo mais ao norte do Japão e o lugar de sakura mais famoso de Hokkaido. Mais de 10.000 árvores de mais de 250 variedades florescem do fim de abril ao fim de maio.
 - **Forte Goryokaku (Hakodate)** — um forte de estilo ocidental em formato de estrela, cercado por 1.600 cerejeiras. Veja do alto da Torre Goryokaku para ter a melhor perspectiva. ¥1.200 pela torre.
 - **Parque Asahiyama (Asahikawa)** — 3.500 árvores florescem do início ao meio de maio, muitas vezes com vista para picos ainda nevados.
-- **Sapporo** — o Parque Odori e o Santuário de Hokkaido são os principais pontos. A floração costuma chegar no início de maio.
+- **Sapporo** — o Parque Odori e o Santuário de Hokkaido são os principais pontos. A floração costuma chegar no início de maio. A primeira previsão para 2027 a antecipa: primeira floração por volta de 20 de abril e plena floração por volta de 23 de abril.
 
 ## Roteiro de Exemplo de 7 Dias para Ver as Cerejeiras
 
@@ -282,7 +297,7 @@ A AI da MonkeyTravel cria um **roteiro personalizado para a temporada das sakura
 
 ### Qual é a melhor época para ver as cerejeiras no Japão?
 
-Para Tóquio e Quioto, a melhor janela de contemplação costuma ser do **fim de março ao início de abril** — especificamente nos últimos dias de março até 5 de abril. A plena floração (mankai) dura cerca de 7 a 10 dias antes de as pétalas começarem a cair. As primeiras previsões para 2027 devem sair entre dezembro de 2026 e o fim de janeiro de 2027; use-as para definir com mais precisão as datas da sua viagem.
+Para Tóquio e Quioto, a melhor janela de contemplação costuma ser do **fim de março ao início de abril** — especificamente nos últimos dias de março até 5 de abril. A plena floração (mankai) dura cerca de 7 a 10 dias antes de as pétalas começarem a cair. A primeira previsão para 2027 (JMC, 17 de dezembro de 2026) indica a plena floração por volta de 27 de março em Tóquio e de 1º de abril em Quioto. As previsões são revisadas a cada poucas semanas, então confira a mais recente antes de reservar.
 
 ### Quanto tempo duram as cerejeiras no Japão?
 

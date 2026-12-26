@@ -3,11 +3,11 @@ title: 'Japan Cherry Blossom Season 2027: The Complete Sakura Guide'
 slug: japan-cherry-blossom-season-guide
 description: >-
   Everything you need to plan a cherry blossom trip to Japan in 2027 — average
-  bloom dates, when the forecasts arrive, best cities and parks, hanami
+  bloom dates, the first 2027 forecast, best cities and parks, hanami
   etiquette, budget tips, and late-blooming alternatives in Hokkaido.
 author: Emanuela P.
 publishedAt: '2026-02-20'
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-21"
 category: Seasonal Travel
 tags: ["seasonal", "spring travel", "japan", "asia", "tokyo", "kyoto"]
 image: /images/blog/japan-cherry-blossom-season-guide.jpg
@@ -17,7 +17,7 @@ seo:
   title: 'Japan Cherry Blossom Season 2027: Complete Sakura Guide'
   description: >-
     Japan cherry blossom season 2027: average bloom dates in Tokyo, Kyoto, Osaka
-    and Sapporo, when forecasts start, top sakura spots and hanami tips.
+    and Sapporo, the first 2027 forecast, top sakura spots and hanami tips.
   keywords:
     - japan cherry blossom season
     - sakura season japan 2027
@@ -39,7 +39,7 @@ For what is worth planning around in every other month, see the [month-by-month 
 
 The cherry blossom season in Japan typically runs from **late March to mid-April** in most of the main island (Honshu). But the exact timing shifts every year depending on winter temperatures and early spring warmth.
 
-No 2027 forecast exists yet, so here's the timeline to plan around: the average dates from the Japan Meteorological Agency (JMA) for each city, based on its 1991-2020 normals:
+The first 2027 forecast is out (see below). Start with the baseline it is measured against: the average dates from the Japan Meteorological Agency (JMA) for each city, based on its 1991-2020 normals:
 
 | Region | First Bloom | Full Bloom (Mankai) |
 |--------|-------------|---------------------|
@@ -56,11 +56,26 @@ No 2027 forecast exists yet, so here's the timeline to plan around: the average 
 
 **Important:** "First bloom" (kaika) means 5-6 flowers have opened on the sample tree. **Full bloom** (mankai) — when 80% of blossoms are open — usually arrives about a week later (4 to 9 days in the normals above). The best viewing window is from full bloom through about 5 days after, before petals start falling in earnest.
 
-The first forecasts for the 2026 season came out between December 18, 2025 and January 29, 2026, so the first 2027 forecasts are likely to appear between December 2026 and late January 2027. As of October 5, 2026, none has been published.
+### The First 2027 Forecast
+
+Japan Meteorological Corporation (JMC) published the first forecast for the 2027 season on December 17, 2026. It points to an early spring: 2 to 5 days ahead of normal in Tokyo, Kyoto, Osaka and Hiroshima, on the normal date in Fukuoka, and 8 to 12 days early in Sendai, Aomori and Sapporo.
+
+| City | First Bloom (forecast) | Full Bloom (forecast) | First bloom vs. normal |
+|---|---|---|---|
+| Fukuoka | March 22 | March 31 | same day |
+| Hiroshima | March 21 | March 31 | 4 days early |
+| Kyoto | March 24 | April 1 | 2 days early |
+| Osaka | March 24 | March 31 | 3 days early |
+| Tokyo | March 19 | March 27 | 5 days early |
+| Sendai | March 31 | April 5 | 8 days early |
+| Aomori (near Hirosaki) | April 10 | April 14 | 12 days early |
+| Sapporo | April 20 | April 23 | 11 days early |
+
+This is a long-range forecast made three months before the bloom, and the dates are approximate. JMC revises it every few weeks (it published 14 forecasts last season) and the next update is due on January 5, 2027, so the dates can still move by several days. The Japan Weather Association, Weathernews and Weather Map had not published a 2027 forecast as of December 21, 2026; last season their first forecasts came out on January 29, January 8 and January 22. JMC's summary table does not list Nara, Yokohama or Hakodate; its forecast page has more cities.
 
 Last season, the JMA recorded full bloom in Tokyo on March 28 (3 days before normal), Kyoto on March 30 (5 days early), Osaka on April 3 (1 day early) and Sapporo on April 24 (12 days early).
 
-**The sweet spot for most travelers:** Late March through the first week of April gives you the best odds for Tokyo and Kyoto. If you can only pick one week, aim for **March 28 - April 5**.
+**The sweet spot for most travelers:** Late March through the first week of April gives you the best odds for Tokyo and Kyoto. If you can only pick one week, aim for **March 28 - April 5**. The first 2027 forecast fits that week, with full bloom around March 27 in Tokyo and April 1 in Kyoto.
 
 ## How to Track the Cherry Blossom Forecast
 
@@ -68,17 +83,17 @@ Don't book a sakura trip without checking the forecast. These are the most relia
 
 ### Japan Meteorological Corporation (JMC)
 
-The gold standard. For the 2026 season, JMC issued its first forecast on December 18, 2025, earlier than in past years thanks to a new AI long-range model, and published 14 forecasts in all, the last on April 23, 2026. It covers about 1,000 Somei-yoshino spots from Hokkaido to Kagoshima.
+The gold standard. JMC issued its first forecast for the 2027 season on December 17, 2026, with the next update due on January 5, 2027. For the 2026 season, it issued its first forecast on December 18, 2025, earlier than in past years thanks to a new AI long-range model, and published 14 forecasts in all, the last on April 23, 2026. It covers about 1,000 Somei-yoshino spots from Hokkaido to Kagoshima.
 
 - **Website:** [n-kishou.com/corp/news-contents/sakura](https://n-kishou.com/corp/news-contents/sakura/) (Japanese, with an English version)
-- **First forecast:** December 18, 2025 (for the 2026 season)
+- **First forecast:** December 17, 2026 (for the 2027 season)
 
 ### Japan Weather Association
 
 Another major forecaster that publishes bloom predictions city-by-city on its tenki.jp site.
 
 - **Website:** [tenki.jp/sakura/expectation](https://tenki.jp/sakura/expectation/) (Japanese)
-- **First forecast:** January 29, 2026 (for the 2026 season)
+- **First forecast:** January 29, 2026 (for the 2026 season); none yet for 2027 as of December 21, 2026
 
 ### Weathernews Sakura Channel
 
@@ -86,14 +101,14 @@ The most user-friendly option for English speakers. Their app lets you check ind
 
 - **Website:** [weathernews.jp/sakura](https://weathernews.jp/sakura/)
 - **App:** Available on iOS and Android
-- **First forecast:** January 8, 2026 (for the 2026 season)
+- **First forecast:** January 8, 2026 (for the 2026 season); none yet for 2027 as of December 21, 2026
 
 ### Weather Map
 
 Weather Map Co. forecasts the 53 JMA observation sites outside Amami and Okinawa, updating weekly in February and twice a week from March.
 
 - **Website:** [sakura.weathermap.jp](https://sakura.weathermap.jp/) (Japanese, but Google Translate works well)
-- **First forecast:** January 22, 2026 (for the 2026 season)
+- **First forecast:** January 22, 2026 (for the 2026 season); none yet for 2027 as of December 21, 2026
 
 ### Real-Time Updates
 
@@ -165,7 +180,7 @@ If you're visiting in mid-to-late April and have already missed the Kanto/Kansai
 
 **Top spots:**
 
-- **Hirosaki Castle Park** — 2,600 cherry trees around a castle and moat. The "cherry blossom tunnel" along the outer moat and the "petal carpet" (hanaikada) — a solid layer of fallen pink petals floating on the moat water — are sights you won't see anywhere else. The park is free; the Honmaru and Kita-no-kuruwa area around the keep costs ¥320 during the festival's paid hours (2026 price). The 2027 festival is scheduled for April 16 to May 5, and the organizers may move the dates if the bloom runs early or late.
+- **Hirosaki Castle Park** — 2,600 cherry trees around a castle and moat. The "cherry blossom tunnel" along the outer moat and the "petal carpet" (hanaikada) — a solid layer of fallen pink petals floating on the moat water — are sights you won't see anywhere else. The park is free; the Honmaru and Kita-no-kuruwa area around the keep costs ¥320 during the festival's paid hours (2026 price). The 2027 festival is scheduled for April 16 to May 5, and the organizers may move the dates if the bloom runs early or late. JMC's first 2027 forecast has nearby Aomori city in full bloom around April 14, 12 days ahead of normal, so check the latest forecast before fixing your dates.
 
 ## Hanami: The Art of Cherry Blossom Viewing
 
@@ -250,7 +265,7 @@ Missed the main bloom? Or prefer to avoid the peak-season crowds entirely? Hokka
 - **Matsumae** — Japan's northernmost castle town and Hokkaido's most famous sakura site. Over 10,000 trees of 250+ varieties bloom from late April through late May.
 - **Goryokaku Fort (Hakodate)** — A star-shaped Western-style fort surrounded by 1,600 cherry trees. View from Goryokaku Tower for the best perspective. ¥1,200 for the tower.
 - **Asahiyama Park (Asahikawa)** — 3,500 trees bloom in early to mid-May, often with views of still-snowy peaks.
-- **Sapporo** — Odori Park and Hokkaido Shrine are the main spots. Bloom typically arrives in early May.
+- **Sapporo** — Odori Park and Hokkaido Shrine are the main spots. Bloom typically arrives in early May. The first 2027 forecast puts it earlier: first bloom around April 20 and full bloom around April 23.
 
 ## Sample 7-Day Cherry Blossom Itinerary
 
@@ -280,7 +295,7 @@ MonkeyTravel's AI builds a **personalized sakura season itinerary** in seconds �
 
 ### When is the best time to see cherry blossoms in Japan?
 
-For Tokyo and Kyoto, the best viewing window is typically **late March to early April** — specifically the last few days of March through April 5. Full bloom (mankai) lasts about 7-10 days before petals start falling. The first 2027 forecasts are likely to appear between December 2026 and late January 2027; use them to narrow down the exact dates for your trip.
+For Tokyo and Kyoto, the best viewing window is typically **late March to early April** — specifically the last few days of March through April 5. Full bloom (mankai) lasts about 7-10 days before petals start falling. The first 2027 forecast (JMC, December 17, 2026) expects full bloom around March 27 in Tokyo and April 1 in Kyoto. Forecasts are revised every few weeks, so check the latest one before you book.
 
 ### How long do cherry blossoms last in Japan?
 
