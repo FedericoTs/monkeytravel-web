@@ -328,6 +328,11 @@ describe("mergeCityItineraries: the way back", () => {
     const day = lastDay(mergeCityItineraries(route, cities(), "2026-05-10", { hops }));
     expect(day[1]).toMatchObject({ name: "Flight to Bangkok", duration_minutes: 230 });
   });
+  it("ends in the last city when the trip home begins there", () => {
+    const day = lastDay(mergeCityItineraries(route, cities(), "2026-05-10", { wayBack: false }));
+    expect(day.map((a) => a.name)).toEqual(["Krabi sight"]);
+    expect(lastDay(mergeCityItineraries(route, cities(), "2026-05-10", { wayBack: true }))).toHaveLength(2);
+  });
   it("leaves the way back out of the trip's total: the way home may start where the trip ends", () => {
     const merged = mergeCityItineraries(route, cities(), "2026-05-10");
     const between = merged.days.flatMap((d) => d.activities).filter((a) => a.transport_mode && a.location !== "Krabi");

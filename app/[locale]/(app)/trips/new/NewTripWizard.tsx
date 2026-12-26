@@ -1535,6 +1535,8 @@ export default function NewTripPage({
         fresh: opts.fresh,
         coordinates: destinationCoords && coordsPlace === destination ? destinationCoords : null,
         routeFrom: MULTI_CITY_ENABLED && multiCityMode ? routeFrom : null,
+        // A ride back to the first city they had taken out stays out of the plan made again.
+        plans: [generatedItinerary, ...[...sessionTrips].reverse().map((trip) => trip.itinerary)],
       });
       reportGenerationAsks({ anchored: request.isAnchored, anchors, mustDos, startDate, endDate });
       // Each try streams its days into GenerationProgress as they arrive.
