@@ -1,26 +1,26 @@
 ---
-title: 'Layla AI Review 2026: Pricing, Features & the Best Free Alternatives'
+title: 'Layla AI Review 2027: Free AI Planning, Advisor-Booked Trips & the Best Alternatives'
 slug: layla-ai-review-2026
 description: >-
-  An honest 2026 review of Layla AI — what the free tier actually gives you,
-  what the $49/year premium unlocks, what to check before you pay, and the
-  best free alternatives if you don't want a paywall on your itinerary.
+  An honest 2027 review of Layla AI: free AI planning on the web, human travel
+  advisors who book the trip, a recommended €100 per person per night budget,
+  the iOS Premium plan, and the best free alternatives.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-10-28'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["ai trip planner", "review", "comparison", "travel technology"]
 image: /images/blog/ai-travel-planning-2026.jpg
 imageAlt: AI trip planning shown on a laptop and phone screen
-readingTime: 9
+readingTime: 8
 seo:
-  title: 'Layla AI Review 2026: Pricing + Best Free Alternatives'
+  title: 'Layla AI Review 2027: Pricing, Advisors + Alternatives'
   description: >-
-    Is Layla AI worth $49/year? We compared the free tier and premium. Here's
-    what Layla does well, what the paywall covers, and the best free
-    alternatives that give you the full day-by-day itinerary.
+    Is Layla AI free in 2027? Planning is, on the web. We explain the advisor
+    booking model, the €100/night budget, iOS Premium and the best alternatives.
   keywords:
     - layla ai review
+    - layla ai review 2027
     - layla ai alternative
     - layla ai pricing
     - layla vs mindtrip
@@ -29,110 +29,113 @@ seo:
 schema: Article
 ---
 
-# Layla AI Review 2026: Pricing, Features & the Best Free Alternatives
+# Layla AI Review 2027: Free AI Planning, Advisor-Booked Trips & the Best Alternatives
 
-> **Update, 28 October 2026:** Layla has changed since this was written. Its website now plans trips for free and hands them to a human travel expert who books them as a package, and it no longer names its live-pricing partners or PriceLock. The iOS app still sells Premium at $49.99/year or $9.99/month. The sections below describe Layla as it was earlier in 2026; our [AI trip planner comparison](/blog/best-ai-trip-planners-2026-compared) has the current picture.
+Layla is not the product it was a year ago. It started as an AI chat that drafted itineraries, and for a while it sold a premium plan built around live fares and price alerts. Today layla.ai calls itself an AI travel agent that plans and books: you plan with the AI for free, and a human travel advisor can then book the trip for you. Since 31 July 2026 Layla has also belonged to Expedia Group.
 
-Layla is one of the most talked-about AI travel planners of 2026 — 4.6 stars on the iOS App Store and 4.7 on Google Play (as of September 2026), a homepage counter past 2.35 million trips planned, a slick interface that leans on video for destination inspiration, and, since 31 July 2026, a new owner in Expedia Group. But the question we get asked most is simpler than any feature list: *is it actually free, or do you hit a paywall the moment you want the details?*
+So the question people ask most, *is Layla free?*, now has a clearer answer, and a different catch. This review covers what Layla does well in 2027, what it costs when you actually travel with it, what the iOS app still charges for, and the best alternatives if you only want a plan.
 
-We compared Layla's free tier and its premium plan. This is the honest version — what Layla does genuinely well, where the paywall sits, what to check before you enter a card, and the best alternatives if you'd rather not pay to see your own itinerary.
-
-We're not affiliated with Layla and we don't earn a commission from it. Layla itself is no longer independent — Expedia Group acquired it on 31 July 2026, and a planner owned by a booking company has an interest in where your bookings land. MonkeyTravel is one of the alternatives below, and we'll tell you plainly where Layla beats us.
+We're not affiliated with Layla and we don't earn a commission from it. MonkeyTravel is one of the alternatives below, and we'll tell you plainly where Layla beats us.
 
 ## Quick Verdict
 
-Layla is a well-built tool with one of the few live-pricing integrations in this category that actually works. If you travel often and you're flexible on dates, the $49/year premium can pay for itself in fare savings alone.
+Layla is now a planning-plus-booking service. Planning on the website is free, with no subscription or planning fee. The business is the trip itself: once you're happy with the plan, you can book it yourself, or a travel advisor refines it and books hotels, flights, transfers and activities for you. Layla specialises in tailor-made trips and recommends a minimum budget of **€100 per person, per night**.
 
-But where the free tier stops has moved during 2026. Early-2026 reviews found a trip overview and a total price, with the actual **day-by-day breakdown gated** behind a three-day trial or the annual premium plan; Layla's own June-2026 copy says free now covers full itinerary generation and premium buys live pricing plus PriceLock. If you just want a full itinerary to look at and share without paying, check what Layla's free tier shows you today before you count on it.
+If you want someone to put a whole trip together and look after you while you travel, that's a real service, and the free planning is a fair way to try it. If you just want a day-by-day plan to read, share and book yourself on a budget, a free planner built for that job fits better.
 
-## Layla AI Pricing (2026)
+## Layla AI Pricing (2027)
 
-| Plan | Price | What you get |
+| What | Price | Notes |
 |---|---|---|
-| Free | $0 | Trip overview and total estimated price; whether the full day-by-day is included has moved during 2026 (Layla's June-2026 copy says it is) — check |
-| Premium | ~$49/year on Layla's site ($49.99/year or $9.99/month on iOS) | Live pricing from Skyscanner, Booking.com and GetYourGuide, PriceLock fare tracking and alerts, PDF export, priority support — and the full day-by-day wherever the free tier stops short |
-| Trial | If offered | Early-2026 reviews described a three-day one; premium auto-renews after it |
+| AI planning on layla.ai | Free | No subscription or planning fee, per Layla's FAQ |
+| Travel advisor | No fee | You pay for the travel arrangements you book; recommended minimum budget €100 per person, per night |
+| Ready-made trips | Per person | Community trips show per-person prices; flights are not included in those prices |
+| Layla Premium (iOS app) | $49.99/year or $9.99/month | Sold in the App Store; auto-renews unless turned off at least 24 hours before the period ends |
 
-*Pricing and features reflect Layla's publicly listed information as of September 2026 and can change — check [layla.ai](https://layla.ai) for the latest.*
+*Prices and terms reflect layla.ai and Layla's App Store listing as of December 2026 and can change. Check [layla.ai](https://layla.ai) before you book.*
 
-The human-expert finalization step is included either way, which is a genuinely nice touch — you're not left entirely to the algorithm.
+The website and the app don't tell quite the same story. The website says planning has no subscription; the iOS app still sells a Premium subscription that gives "unlimited access to the app". If you plan in the app, check what you're subscribing to before you confirm.
 
 ## Where Layla Wins
 
-**Live pricing that works.** Layla's premium tier pulls real fares from Skyscanner and Booking.com, and its PriceLock feature alerts you when prices on a saved route drop. Most tools in this category *claim* live pricing; Layla is one of the few where it holds up. If you're price-sensitive and flexible, this is the reason to consider premium.
+**A person books it and stays with you.** Layla's advisors check the details, book the trip and stay in touch on WhatsApp, and Layla offers 24/7 support during the trip. For a honeymoon, a family trip or a multi-country route where a missed connection is a real problem, that is something no pure AI planner gives you.
 
-**Inspiration-first feel.** The video-led destination discovery gives Layla a different texture from the text-heavy competition. For the dreaming phase of a trip, it's genuinely pleasant to use.
+**Free planning, with a choice at the end.** You can explore and build an itinerary with the AI at no cost, then either book it yourself or hand it to an advisor. You're not forced into the human step.
 
-**Responsive product.** The founder reportedly handles support personally, and it shows — the tool is polished and the team iterates fast.
+**Ready-made trips to start from.** The homepage carries trips built by travel creators, from a Rome, Florence and Venice rail trip to Japan in autumn, each with a per-person price you can make your own. For the "where should we even go" phase, that's a pleasant starting point.
 
 ## Where Layla Falls Short
 
-**The paywall has sat on the part you actually want.** A trip overview and a total price aren't a plan. Early-2026 reviews put the day-by-day schedule — the thing you open the tool for — behind the trial or the ~$49/year premium; Layla's own June-2026 copy says generation is now free and premium buys live pricing. Check which you're getting. For a category where "free AI trip planner" is the single most-searched phrase, that's a meaningful gap.
+**It's built for trips with a budget.** A recommended minimum of €100 per person, per night rules out a lot of hostel and shoestring travel. Layla says the right budget depends on destination, dates and accommodation, but the service is pitched at tailor-made trips.
 
-**It auto-renews.** Premium renews automatically, including after any trial Layla offers you (early-2026 reviews described a three-day one). If you're only testing it, check the current cancellation terms and set a calendar reminder to cancel before renewal.
+**The plan leads to a sale.** Layla earns when you book through it, and its owner, Expedia Group, is a booking company. That's not sinister, but read hotel and flight suggestions knowing where the flow is meant to end.
 
-**Language support is unclear.** Layla's App Store listing says English, while its website claims 16 languages — if you plan in Spanish, Italian, or Portuguese, check what you actually get before you rely on it.
+**Displayed prices leave out flights.** The per-person prices on Layla's ready-made trips exclude flights, so the number you see is not the trip total.
 
-## The Best Layla Alternatives in 2026
+**English-first app.** Layla's iOS listing names English as its only language. If you plan in Spanish, Italian or Portuguese, check what you get before you rely on it.
 
-If Layla's live pricing isn't your priority — and for most travelers, a solid day-by-day plan matters more than fare tracking — here's where to look instead.
+**The app subscription auto-renews.** If you subscribe to Premium in the iOS app, it renews automatically unless you turn renewal off at least 24 hours before the period ends. Set a reminder if you're only testing it.
+
+## The Best Layla Alternatives in 2027
+
+If you don't need a human to book for you, and for most trips a solid day-by-day plan matters more, here's where to look.
 
 | Alternative | Price | Full itinerary free? | Best for |
 |---|---|---|---|
 | **MonkeyTravel** | Free | ✅ Yes, no signup | Full day-by-day plans, groups, multilingual travelers |
-| **Mindtrip** | Free | ✅ Yes | Research + booking in one place |
-| **Wonderplan** | Free | ✅ Yes | Single-destination budget trips |
+| **Mindtrip** | Free | ✅ Yes (a free account saves trips) | Research + booking in one place |
+| **Wonderplan** | Free | ✅ Yes (log in for all features) | Single-destination budget trips |
 
-### 1. MonkeyTravel — the free, no-paywall alternative
+### 1. MonkeyTravel — the free alternative when you'll book it yourself
 
-Where Layla gates the day-by-day, [MonkeyTravel](/) gives you the whole thing free — real venue names, estimated prices, three genuinely different budget tiers, and smart day routing — without creating an account. You can go from destination to a shareable plan in about 30 seconds.
+[MonkeyTravel](/) gives you the whole day-by-day plan free: real venue names, estimated prices, three budget tiers and day routing, without creating an account. You can go from destination to a shareable plan in about 30 seconds, and there's no minimum budget, so it works as well for a hostel weekend as for a two-week trip.
 
-One thing Layla doesn't do at all: MonkeyTravel has a built-in **group voting** system for when your travel companions can't agree on what to do. It also plans in **English, Spanish, Italian, and Portuguese** — Layla's language support is unclear (its App Store listing says English, its website claims 16 languages), so check before you count on it. If you're planning with friends, it's not a close call.
+It also has built-in **group voting** for when travel companions can't agree, and it plans in **English, Spanish, Italian and Portuguese**. Layla's iOS app lists English only.
 
-What Layla still wins on: live flight and hotel pricing. MonkeyTravel focuses on the itinerary, not booking — you'll open a separate tab to book. If catching a fare drop is the whole point of your search, Layla premium is the better fit.
+What Layla still wins on: a human who books everything and answers on WhatsApp mid-trip. MonkeyTravel plans; you book in a separate tab. If being looked after is the point, Layla is the better fit.
 
 ### 2. Mindtrip — if you want to book in the same place
 
-Mindtrip is free with no paywall and folds booking (Priceline, Viator) into the same interface, on top of a large points-of-interest database and strong maps. It asks you to create an account before you plan, but for research-plus-booking without tab-switching, it's the most complete free option. More in our [full comparison of the best AI trip planners](/blog/best-ai-trip-planners-2026-compared).
+Mindtrip is free for consumers, with no subscription or paid features, and folds booking into the same interface through partners including Priceline, Viator and Expedia. Its assistant remembers your preferences and budget across trips, and travel companions can comment and vote inside a trip. A free account saves your trips across devices. For research plus booking without tab-switching, it's the most complete free option. More in our [full comparison of the best AI trip planners](/blog/best-ai-trip-planners-2026-compared).
 
 ### 3. Wonderplan — for quick budget trips
 
-Wonderplan is free and budget-first, with clean PDF export. Reviewers often describe it as closer to a template generator than a deeply personalized planner, but for a single-destination budget trip you want fast, it does the job.
+Wonderplan is free, plans around your interests and budget, and saves plans as PDFs for offline use; you log in to unlock all features. Reviewers often describe it as closer to a template generator than a deeply personalized planner, but for a single-destination budget trip you want fast, it does the job.
 
 ## Who Should Actually Use Layla
 
-Layla premium is worth it if you: travel several times a year, are flexible on dates, and want live pricing and drop alerts baked into your planner. For that traveler, $49/year is easily recovered in savings.
+Layla makes sense if you want a tailor-made trip booked and supported by a real person, your budget sits at €100 per person per night or more, and you'd rather pay for a finished trip than assemble one. Couples, families and multi-country routes are where the advisor earns their keep.
 
-For everyone else — anyone who mainly wants a full, shareable day-by-day itinerary, plans in a group, or plans in a language other than English — a free alternative like [MonkeyTravel](/) gets you there without the paywall or the trial-cancellation dance.
+For everyone else, anyone who mainly wants a full, shareable day-by-day itinerary, travels on a tight budget, plans in a group, or plans in a language other than English, a free planner like [MonkeyTravel](/) gets you there without a sales step.
 
-**Want the full itinerary free, right now?** [Plan your trip with MonkeyTravel](/trips/new) — no signup, no card, no paywall on the day-by-day.
+**Want the full itinerary free, right now?** [Plan your trip with MonkeyTravel](/trips/new): no signup, no card, no minimum budget.
 
 ## Frequently Asked Questions
 
 ### Is Layla AI free?
 
-Partly — and the line has moved during 2026. Early-2026 reviews found the free tier stops at a trip overview with a total price, with the full day-by-day detail behind a three-day trial or the ~$49/year premium plan; Layla's own June-2026 copy says free covers full itinerary generation and premium buys live pricing and PriceLock. Check before you rely on either. Tools like MonkeyTravel, Mindtrip, and Wonderplan give you the full itinerary free.
+Planning is. Layla's FAQ says using layla.ai to plan your trip is free, with no subscription or planning fee, and its advisors charge no fee. You pay for the travel arrangements if you book through Layla, and Layla recommends a minimum budget of €100 per person, per night. The iOS app separately sells a Premium subscription.
 
 ### How much does Layla AI cost?
 
-The premium plan is about $49/year on Layla's website ($49.99/year or $9.99/month on iOS). It buys live pricing from Skyscanner, Booking.com and GetYourGuide, PriceLock fare tracking and alerts, PDF export — and, depending on where Layla's free/paid line sits when you look, the full day-by-day itinerary.
+On the web, nothing to plan. A trip booked through Layla costs whatever its hotels, flights, transfers and activities cost, with a recommended minimum of €100 per person, per night. In the iOS app, Layla Premium is listed at $49.99/year or $9.99/month (as of December 2026).
 
 ### What's the best free alternative to Layla?
 
-For a full day-by-day itinerary with no paywall, [MonkeyTravel](/) is the closest free alternative — and it adds group voting, and plans in Spanish, Italian, and Portuguese (Layla's language support is unclear: its App Store listing says English, its website claims 16 languages). Mindtrip is the best free option if you also want in-app booking.
+For a full day-by-day itinerary with no account and no minimum budget, [MonkeyTravel](/) is the closest free alternative, and it adds group voting and plans in Spanish, Italian and Portuguese. Mindtrip is the best free option if you also want in-app booking.
 
 ### Is Layla or Mindtrip better?
 
-Layla is stronger on live pricing and fare tracking (and has been owned by Expedia Group since 31 July 2026); Mindtrip is stronger on breadth (Mindtrip says 11M+ points of interest) and in-app booking, and it's fully free. If you want a plan without paying, Mindtrip or MonkeyTravel; if you want fare drop alerts, Layla premium.
+They now do different jobs. Layla is the better fit if you want a human advisor to book and support a tailor-made trip (it has been owned by Expedia Group since 31 July 2026). Mindtrip is the better fit if you want a free assistant that plans, remembers your preferences and books through partners, with no minimum budget. If you just want a plan, Mindtrip or MonkeyTravel.
 
-### Does Layla AI auto-renew after the free trial?
+### Does Layla AI auto-renew?
 
-Yes. Layla's premium plan auto-renews, including after any trial it offers you (early-2026 reviews described a three-day one). If you're only testing premium, check the current terms and set a reminder to cancel before it renews.
+The iOS Premium subscription does: per Layla's App Store listing, it renews automatically unless auto-renew is turned off at least 24 hours before the end of the current period. Planning on layla.ai has no subscription to renew.
 
 ## Sources
 
-- Layla trip counter, pricing and features — layla.ai (accessed September 2026); app ratings — Apple App Store and Google Play (read September 2026)
+- Layla's model, free planning, advisor service, €100 per person per night recommended budget, booking options and 24/7 support — layla.ai home page and FAQ (read December 2026)
+- Layla Premium prices ($49.99/year, $9.99/month), auto-renewal terms and English-only language listing — Apple App Store listing "Layla – AI Trip Planner" (read December 2026)
 - Expedia Group's acquisition of Layla (31 July 2026) — Expedia Group investor relations
-- Layla AI review and pricing details — aitravel.tools, futurepedia.io, toolworthy.ai (2026)
-- Mindtrip features and pricing — mindtrip.ai (2026)
-- Wonderplan features — wonderplan.ai (2026)
+- Mindtrip pricing, booking partners, memory and group features — mindtrip.ai and Mindtrip traveler FAQs (read December 2026)
+- Wonderplan features — wonderplan.ai (read December 2026)
