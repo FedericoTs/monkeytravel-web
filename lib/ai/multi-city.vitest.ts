@@ -66,10 +66,12 @@ vi.mock("./known-places", () => ({
 /** What happened, in order: the question of each hop's way, and each city's plan. */
 const events: string[] = [];
 let hopsAnswer: Array<{ mode: string; minutes: number } | undefined> = [];
+/** Where visitors fly home from, as answered when the question asks it. */
+let homeFromLast: boolean | undefined;
 vi.mock("./transfer-question", () => ({
-  askForTransfers: async (cities: string[]) => {
+  askForTransfers: async (cities: string[], opts?: { wayBack?: boolean }) => {
     events.push(`hops ${cities.join(" > ")}`);
-    return { hops: hopsAnswer, costUsd: 0 };
+    return { hops: hopsAnswer, ...(opts?.wayBack ? { homeFromLast } : {}), costUsd: 0 };
   },
 }));
 
@@ -251,6 +253,30 @@ describe("generateMultiCityItinerary", () => {
     events.length = 0;
     await generateMultiCityItinerary(base, [{ city: "Brussels", nights: 1 }, { city: "Paris", nights: 1 }, { city: "brussels ", nights: 1 }], "2027-05-01");
     expect(events[0]).toBe("hops Brussels > Paris > brussels");
+    placesFor = null;
+  });
+
+  it("ends in the last city when visitors fly home from there, or this traveller does", async () => {
+    placesFor = (p) => (p.destination === "Rome" ? [[["Colosseum", 41.8902, 12.4922]]] : [[["Duomo", 45.4642, 9.19]]]);
+    hopsAnswer = [{ mode: "train", minutes: 180 }, { mode: "train", minutes: 180 }];
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    const legs = [{ city: "Rome", nights: 1 }, { city: "Milan", nights: 1 }];
+    const lastStops = async (own?: boolean) => {
+      events.length = 0;
+      const plan = await generateMultiCityItinerary(base, legs, "2027-05-01", undefined, undefined, own);
+      return plan.days[1].activities.map((a) => a.name);
+    };
+    homeFromLast = true;
+    expect(await lastStops()).toEqual(["Train to Milan", "Duomo"]);
+    expect(events[0]).toBe("hops Rome > Milan > Rome");
+    // Lima and Cusco, say, or no answer to it: the way back stays.
+    homeFromLast = false;
+    expect(await lastStops()).toEqual(["Train to Milan", "Duomo", "Train to Rome"]);
+    homeFromLast = undefined;
+    expect(await lastStops()).toEqual(["Train to Milan", "Duomo", "Train to Rome"]);
+    // Theirs to say: nothing is asked about the way back.
+    expect(await lastStops(true)).toEqual(["Train to Milan", "Duomo"]);
+    expect(events[0]).toBe("hops Rome > Milan");
     placesFor = null;
   });
 

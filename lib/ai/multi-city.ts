@@ -69,16 +69,20 @@ export async function generateMultiCityItinerary(
   legs: CityLeg[],
   tripStartDate: string,
   options?: Parameters<typeof generateItinerary>[1],
-  onTransfers?: (report: TransfersReport) => void
+  onTransfers?: (report: TransfersReport) => void,
+  /** The trip home begins in the last city, as the traveller has it: no ride back to the first. */
+  homeFromLastCity = false
 ): Promise<GeneratedItinerary> {
   validateLegs(legs);
 
   // How travellers make each hop, asked while the cities are planned: the
   // cards between them take the answer where it can be right. The same
-  // question asks the way back to the first city, unless the route ends there.
+  // question asks the way back to the first city, and whether visitors take it at all, unless the route ends there or
+  // the traveller goes home from its last city.
   const cities = legs.map((leg) => leg.city.trim());
   const endsWhereItBegan = cities[cities.length - 1].toLowerCase() === cities[0].toLowerCase();
-  const transfersAsked = askForTransfers(endsWhereItBegan ? cities : [...cities, cities[0]]);
+  const wayBack = !endsWhereItBegan && !homeFromLastCity;
+  const transfersAsked = askForTransfers(wayBack ? [...cities, cities[0]] : cities, { wayBack });
   // Where each city is, for its own sunrise and sunset: a route sends no one
   // place's coordinates. A curated destination of that name first (the table
   // has no "Santorini"; its biggest "Bali" is in India), then the cities
@@ -181,10 +185,11 @@ export async function generateMultiCityItinerary(
   }
   // Transfer-leg labels follow the same language the per-city generations
   // used — it rides on the generation options, not the base params.
-  const { hops } = await transfersAsked;
+  const { hops, homeFromLast } = await transfersAsked;
   const merged = mergeCityItineraries(legs, placed.results, tripStartDate, {
     language: options?.language,
     hops,
+    wayBack: wayBack && homeFromLast !== true,
   });
   const cityDays = placed.results.map((r) => r.days ?? []);
   onTransfers?.({
