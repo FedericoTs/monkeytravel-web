@@ -45,10 +45,10 @@ vi.mock("@/lib/images/activity", () => ({ fetchActivityImages: async () => {} })
 vi.mock("@/lib/ai/observability", () => ({ recordAiOutcome: async () => {} }));
 vi.mock("@/lib/trips/request-validation", () => ({ validateTripParams: () => ({ valid: true }) }));
 vi.mock("@/lib/gemini", () => ({ generateItinerary: async () => null }));
-let multiCity: () => Promise<unknown>;
+let multiCity: (...asked: unknown[]) => Promise<unknown>;
 vi.mock("@/lib/ai/multi-city", () => ({
   validateLegs: () => {},
-  generateMultiCityItinerary: () => multiCity(),
+  generateMultiCityItinerary: (...asked: unknown[]) => multiCity(...asked),
 }));
 
 const { POST } = await import("./route");
@@ -89,6 +89,20 @@ beforeEach(() => {
   logged.length = 0;
   multiCity = async () => structuredClone(itinerary);
   vi.spyOn(console, "log").mockImplementation(() => {});
+});
+
+describe("a route", () => {
+  it("is planned home from its last city only when the page says so", async () => {
+    const asked: unknown[][] = [];
+    multiCity = async (...args) => {
+      asked.push(args);
+      return structuredClone(itinerary);
+    };
+    await post({}, { homeFromLastCity: true });
+    await post({}, { homeFromLastCity: "yes" });
+    await post({});
+    expect(asked.map((args) => args[5])).toEqual([true, false, false]);
+  });
 });
 
 describe("a finished generation", () => {
