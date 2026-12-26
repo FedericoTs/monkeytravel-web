@@ -427,6 +427,42 @@ describe("keepMustDos", () => {
   });
 });
 
+// A cave at the other end of the country went in between two of the day's sights: only the days it was moved to were
+// checked for how far it is.
+describe("withMustDos: how far from the day the answer chose", () => {
+  const free = () => [
+    { day_number: 1, date: "2026-12-03", activities: [at("10:00", "Senso-ji")] },
+    { day_number: 2, date: "2026-12-04", activities: [at("10:00", "Meiji Shrine", 35.6764, 139.6993)] },
+    { day_number: 3, date: "2026-12-05", activities: [at("10:00", "Tokyo Tower", 35.6586, 139.7454)] },
+  ];
+  const asked = (name: string, lat: number, lng: number, activity: Record<string, unknown> = {}, entry: Record<string, unknown> = {}) =>
+    withMustDos(free(), [name], {
+      added: [{ must_do: 1, day_number: 2, ...entry, activity: { start_time: "14:00", duration_minutes: 90, name, type: "attraction", description: "", location: "", coordinates: { lat, lng }, ...activity } }],
+    });
+  const wholeDay = [{ start_time: "08:00", duration_minutes: 600 }, { whole_day: true }] as const;
+
+  it("puts a visit within a day's return trip", () => {
+    expect(asked("Nikko Toshogu", 36.758, 139.5989).added).toEqual(["Nikko Toshogu"]);
+  });
+
+  it("leaves out a visit further away, though the day has room", () => {
+    const out = asked("Fushimi Inari Shrine", 34.9671, 135.7727);
+    expect(out.added).toEqual([]);
+    expect(out.days).toEqual(free());
+  });
+
+  it("takes a whole day further, as far as a fast train goes", () => {
+    expect(asked("Fushimi Inari Shrine", 34.9671, 135.7727, ...wholeDay).added).toEqual(["Fushimi Inari Shrine"]);
+    expect(asked("Itsukushima Shrine", 34.296, 132.3199, ...wholeDay).added).toEqual([]);
+  });
+
+  it("puts it where the answer says on a day with no pins to tell from", () => {
+    const days = [{ day_number: 1, date: "2026-12-03", activities: [at("10:00", "Senso-ji")] }, { day_number: 2, date: "2026-12-04", activities: [] }];
+    const added = [{ must_do: 1, day_number: 2, activity: { start_time: "14:00", duration_minutes: 90, name: "Fushimi Inari Shrine", type: "attraction", description: "", location: "", coordinates: { lat: 34.9671, lng: 135.7727 } } }];
+    expect(withMustDos(days, ["Fushimi Inari Shrine"], { added }).added).toEqual(["Fushimi Inari Shrine"]);
+  });
+});
+
 // A day trip the traveller named (a boat to an island, a ski day) was left out: it fits no free hour and
 // replacing one stop isn't enough, so the answer said it couldn't fit without disrupting the plan.
 describe("withMustDos: a day trip asked for by name", () => {
