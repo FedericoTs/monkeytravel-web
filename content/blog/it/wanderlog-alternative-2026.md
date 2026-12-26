@@ -79,11 +79,11 @@ Dove Wanderlog ti chiede di costruire (o di pagare per l'AI), [MonkeyTravel](/) 
 
 | | Wanderlog | MonkeyTravel |
 |---|---|---|
-| Generazione itinerario con AI | Limitata nel gratuito; illimitata nel Pro ($39.99/anno) | Gratis, senza limiti |
+| Generazione itinerario con AI | Limitata nel gratuito; illimitata nel Pro ($39.99/anno) | Gratis, fino a 30 piani al mese |
 | Lingue | 30 sul web (l'app iOS risulta in inglese) | EN, ES, IT, PT |
 | Funzione di gruppo | Co-modifica | Votazione (decidi, non solo modifichi) |
 | Importazione prenotazioni | ✅ | ❌ (focus sulla pianificazione) |
-| App mobile | ✅ Matura | ✅ |
+| App mobile | ✅ Matura | ❌ (funziona nel browser del telefono) |
 
 La cosa che MonkeyTravel fa e Wanderlog no: la sua **votazione di gruppo** permette a tutti di dire la loro e di definire il piano — vedi la guida al [pianificatore di viaggi di gruppo](/group-trip-planner). (Entrambi pianificano in spagnolo, italiano e portoghese, quindi la lingua da sola non è un motivo per cambiare.) È la controparte AI-first dell'approccio "costruiscilo da te" di Wanderlog.
 
@@ -92,7 +92,7 @@ Dove Wanderlog vince ancora: importazione delle prenotazioni, anni di rifinitura
 ## Chi dovrebbe usare cosa
 
 - **Usa Wanderlog** se ami costruire i viaggi a mano, vuoi l'importazione delle prenotazioni e un'app mobile di primissimo livello, e non ti dispiace pagare 39,99 $/anno per l'AI illimitata.
-- **Usa [MonkeyTravel](/)** se vuoi che l'AI costruisca gratis la prima bozza senza limiti di messaggi, o pianifichi in un gruppo che vota.
+- **Usa [MonkeyTravel](/)** se vuoi che l'AI costruisca gratis la prima bozza, o pianifichi in un gruppo che vota.
 
 Molti viaggiatori usano entrambi: MonkeyTravel per generare l'itinerario in pochi secondi, poi uno strumento più pratico per rifinire e importare le prenotazioni. Per un quadro più ampio, guarda il nostro [confronto tra i migliori pianificatori di viaggio con AI](/blog/best-ai-trip-planners-2026-compared). Un viaggio on the road? La nostra guida [alternativa a Roadtrippers](/blog/roadtrippers-alternative) confronta gli strumenti per la strada. Per tenere le prenotazioni in un unico posto e ricevere gli avvisi sui voli, leggi la nostra guida alle [alternative a TripIt](/blog/tripit-alternative). Per tracciare il viaggio mentre sei in giro e farne un libro di viaggio, guarda la nostra guida alle [alternative a Polarsteps](/blog/polarsteps-alternatives).
 
@@ -110,7 +110,7 @@ Sì. [MonkeyTravel](/) è un'alternativa gratuita e AI-first che genera un itine
 
 ### L'AI di Wanderlog è gratis?
 
-In parte. Il piano gratuito include un assistente AI limitato — una prova pratica di febbraio 2026 ha contato circa 5 messaggi AI per viaggio. L'assistenza AI illimitata richiede il piano Pro da 39,99 $/anno. Se vuoi pianificazione AI gratuita e senza limiti, MonkeyTravel è la scelta migliore.
+In parte. Il piano gratuito include un assistente AI limitato — una prova pratica di febbraio 2026 ha contato circa 5 messaggi AI per viaggio. L'assistenza AI illimitata richiede il piano Pro da 39,99 $/anno. Se vuoi che l'AI pianifichi gratis viaggi interi, MonkeyTravel è la scelta migliore.
 
 ### È meglio Wanderlog o MonkeyTravel?
 
