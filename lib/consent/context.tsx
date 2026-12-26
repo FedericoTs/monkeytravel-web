@@ -24,6 +24,7 @@ import {
   FULL_CONSENT_STATE,
   CONSENT_CHANGE_EVENT,
   CONSENT_ORIGINS,
+  type ConsentMethod,
   type ConsentOrigin,
 } from "./types";
 
@@ -43,6 +44,7 @@ import {
   loadConsentFromSupabase,
 } from "./storage";
 import { buildConsentEvent, sendConsentEvent } from "./consent-event-client";
+import type { ConsentEventKind, ConsentEventPayload } from "./consent-event-schema";
 
 /**
  * Consent context with default values
@@ -72,6 +74,41 @@ function dispatchConsentChange(consent: ConsentState): void {
       new CustomEvent(CONSENT_CHANGE_EVENT, { detail: consent })
     );
   }
+}
+
+/**
+ * Run `fn` once, after the browser has painted the frame the current tap
+ * produced: a frame callback runs just before the paint, a task queued from it
+ * runs after. A hidden tab paints no frame and a page being left may not get
+ * one, so the timer and pagehide run it too.
+ */
+function afterNextPaint(fn: () => void): void {
+  let ran = false;
+  const run = () => {
+    if (ran) return;
+    ran = true;
+    window.removeEventListener("pagehide", run);
+    fn();
+  };
+  window.addEventListener("pagehide", run);
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => setTimeout(run, 0));
+  }
+  setTimeout(run, 1000);
+}
+
+/**
+ * What a decision sets off: the change event (the tags and PostHog listen to
+ * it), the decision's record, and the account's copy when signed in.
+ */
+function announceConsent(
+  consent: ConsentState,
+  event: ConsentEventPayload,
+  userId: string | null | undefined
+): void {
+  dispatchConsentChange(consent);
+  sendConsentEvent(event);
+  if (userId) syncConsentToSupabase(userId, consent);
 }
 
 /**
@@ -136,37 +173,31 @@ export function ConsentProvider({ children, userId }: ConsentProviderProps) {
     initializeConsent();
   }, [userId]);
 
-  // Accept all cookies
-  const acceptAll = useCallback((origin?: ConsentOrigin) => {
-    const newConsent = FULL_CONSENT_STATE;
-    setConsent(newConsent);
-    setHasConsented(true);
-    setBannerStatus("hidden");
-    saveLocalConsent(newConsent, "banner_accept_all");
-    dispatchConsentChange(newConsent);
-    sendConsentEvent(buildConsentEvent("accept_all", newConsent, { origin: asOrigin(origin) }));
+  // The card's two answers (and the minimised bar's). The tap itself only
+  // hides the card and keeps the choice; what the choice sets off waits for
+  // that to be painted, or it holds the card on screen.
+  const decide = useCallback(
+    (newConsent: ConsentState, method: ConsentMethod, kind: ConsentEventKind, origin?: ConsentOrigin) => {
+      setConsent(newConsent);
+      setHasConsented(true);
+      setBannerStatus("hidden");
+      saveLocalConsent(newConsent, method);
+      // Built now, so it names the page the choice was made on.
+      const event = buildConsentEvent(kind, newConsent, { origin: asOrigin(origin) });
+      afterNextPaint(() => announceConsent(newConsent, event, userId));
+    },
+    [userId]
+  );
 
-    // Sync to Supabase if logged in
-    if (userId) {
-      syncConsentToSupabase(userId, newConsent);
-    }
-  }, [userId]);
+  const acceptAll = useCallback(
+    (origin?: ConsentOrigin) => decide(FULL_CONSENT_STATE, "banner_accept_all", "accept_all", origin),
+    [decide]
+  );
 
-  // Accept essential only
-  const acceptEssentialOnly = useCallback((origin?: ConsentOrigin) => {
-    const newConsent = DEFAULT_CONSENT_STATE;
-    setConsent(newConsent);
-    setHasConsented(true);
-    setBannerStatus("hidden");
-    saveLocalConsent(newConsent, "banner_essential_only");
-    dispatchConsentChange(newConsent);
-    sendConsentEvent(buildConsentEvent("essential_only", newConsent, { origin: asOrigin(origin) }));
-
-    // Sync to Supabase if logged in
-    if (userId) {
-      syncConsentToSupabase(userId, newConsent);
-    }
-  }, [userId]);
+  const acceptEssentialOnly = useCallback(
+    (origin?: ConsentOrigin) => decide(DEFAULT_CONSENT_STATE, "banner_essential_only", "essential_only", origin),
+    [decide]
+  );
 
   // Update specific category
   const updateCategory = useCallback(

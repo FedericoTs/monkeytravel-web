@@ -731,6 +731,10 @@
     "hotelsLabel": "Hoteles",
     "flightsLabel": "Vuelos"
   },
+  "photoCredit": {
+    "text": "Foto: {author} · {license}",
+    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>"
+  },
   "destination": {
     "back": "Volver",
     "activities": "{count} actividades",
@@ -764,7 +768,8 @@
     "previousImage": "Imagen anterior",
     "nextImage": "Siguiente imagen",
     "viewPhoto": "Ver foto {index}",
-    "photoBy": "Foto: {attribution}",
+    "photoBy": "Foto: <author>{attribution}</author>",
+    "originalPhoto": "Foto original",
     "thumbnail": "Miniatura {index}",
     "photosUnavailable": "Inicia sesión para cargar fotos de Google"
   },

@@ -10,7 +10,7 @@ import { NextRequest } from "next/server";
  */
 
 const CHANGES = [{ day: 1, id: "a1", name: "Dinner at Arkhe", to: { id: "act_new", name: "Plant Base", type: "restaurant" } }];
-const RESULT = { checked: 3, closed: 1, missing: 0, replaced: 1, dropped: 0, kept: 0, unanswered: 0, costUsd: 0.0004, changes: CHANGES };
+const RESULT = { checked: 3, closed: 1, missing: 0, unsuited: 0, replaced: 1, dropped: 0, kept: 0, unanswered: 0, costUsd: 0.0004, changes: CHANGES };
 const NOTE = { checkedAt: "2026-11-06T18:00:00.000Z", checked: 3, changed: 1 };
 
 let trip: Record<string, unknown>;
@@ -136,6 +136,7 @@ describe("places-to-eat on a kept trip's first open", () => {
       checked: 3,
       closed: 1,
       missing: 0,
+      unsuited: 0,
       replaced: 1,
       dropped: 0,
       kept: 0,

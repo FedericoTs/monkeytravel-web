@@ -131,7 +131,27 @@ const terseClaims = [
   "Movido o museu para a manhã.",
 ];
 
+// A route or trip said to be what it now is, with nothing changed: "Your route is now: Orlando (2 days) → …".
+const nowIsClaims = [
+  "Your route is now: Orlando (2 days) → Key West (2 days) → Miami (2 days), ending with a flight back from Miami as requested.",
+  "The itinerary is now: Orlando → Miami.",
+  "Tu ruta ahora es: Orlando → Key West → Miami.",
+  "Il tuo percorso ora è: Orlando → Key West → Miami.",
+  "O seu roteiro agora é: Orlando → Key West → Miami.",
+];
+
 describe("claimsItineraryChange", () => {
+  it.each(nowIsClaims)("catches a route said to be what it now is: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "Your route could start in Orlando and end in Miami: press the button to plan it.",
+    "Right now the trip ends in Miami.",
+  ])("leaves a route it only offers alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it.each(productionClaims)("catches a production false claim: %s", (text) => {
     expect(claimsItineraryChange(text)).toBe(true);
   });
@@ -186,6 +206,34 @@ describe("claimsItineraryChange", () => {
     "Deixei o dia 1 livre para você descansar.",
   ])("catches a day said to be left empty: %s", (text) => {
     expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  // Several days, and in Spanish, Italian and Portuguese the word for free before them too.
+  it.each([
+    "I've left the last two days free for shopping.",
+    "I have kept Days 5 and 6 open.",
+    "We've left both days empty, as you asked.",
+    "I've left the arrival day clear.",
+    "He dejado los dos últimos días libres para que descanséis.",
+    "He dejado libres los días 5 y 6.",
+    "Hemos dejado el último día vacío.",
+    "Ho lasciato gli ultimi due giorni liberi.",
+    "Ho lasciato liberi i giorni 5 e 6.",
+    "Ho lasciato l'ultimo giorno libero.",
+    "Deixei os dois últimos dias livres.",
+    "Deixei livres os dias 5 e 6.",
+  ])("catches days said to be left empty: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "I can leave the last two days free if you like.",
+    "He dejado intactos los días libres que ya tenías.",
+    "Puedo dejar los dos últimos días libres si quieres.",
+    "Ho lasciato invariati i giorni liberi.",
+    "Deixei intactos os dias livres.",
+  ])("leaves free days kept as they were, or an offer, alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
   });
 
   it.each([
@@ -433,6 +481,50 @@ describe("claims the guard used to miss", () => {
   });
 });
 
+// "Put" and "adjusted" were known in some languages and forms and not in others: a rating said to be put beside every
+// restaurant, and trip dates said to be adjusted, went out with nothing changed.
+describe("put and adjusted, in every language and form", () => {
+  const missed = [
+    "Coloquei a nota de cada restaurante no roteiro, em todos os dias.",
+    "Ajustei as datas da viagem para abril.",
+    "Inseri o museu no dia 2.",
+    "Modifiquei o dia 3 para começar mais tarde.",
+    "As datas da viagem foram ajustadas para abril.",
+    "O museu foi colocado no dia 2.",
+    "Puse el museo en el día 2.",
+    "Coloqué la cena en el día 3.",
+    "He colocado la cena en el día 3.",
+    "Ajusté las fechas del viaje a abril.",
+    "El museo ha sido colocado en el día 2.",
+    "Ho messo il museo nel giorno 2.",
+    "Ho impostato le date del viaggio ad aprile.",
+    "Il museo è stato messo nel giorno 2.",
+    "Le date del viaggio sono state impostate ad aprile.",
+    "I adjusted the trip dates to April.",
+    "I set the trip dates to April.",
+  ];
+  it.each(missed)("catches: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  const honestPuts = [
+    "Coloquei algumas ideias abaixo para o dia 3.",
+    "Coloquei aqui uma lista de restaurantes perto do hotel.",
+    "Não coloquei nada no roteiro.",
+    "Posso colocar o museu no dia 2.",
+    "Não ajustei as datas.",
+    "Puse algunas ideas abajo para el día 3.",
+    "No puse nada en el plan.",
+    "Ho messo alcune idee qui sotto per il giorno 3.",
+    "Ho messo qui una lista di ristoranti vicino all'hotel.",
+    "Non ho messo nulla nel piano.",
+    "I set out a few options for Day 3 below.",
+  ];
+  it.each(honestPuts)("leaves an honest reply alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+});
+
 describe("wizard replies that read as done before Apply", () => {
   // Shapes of live wizard replies that went out without the "Not applied yet"
   // lead while their edit still waited for Apply; places are replaced.
@@ -635,6 +727,40 @@ describe("the replies that stand in for a missing answer", () => {
 });
 
 describe("more claims the guard used to miss", () => {
+  // "I've finalized your trip with the best picks" came with nothing changed, and they left without saving.
+  it.each([
+    "I've finalized your Rome trip with the best picks for every day.",
+    "I have tailored your 5-day itinerary to a slower pace.",
+    "We've optimized the route so you walk less.",
+    "I've finalized Day 3 with a sunset cruise.",
+    "He finalizado tu viaje a Roma con los mejores sitios.",
+    "Personalicé tu itinerario para que sea más tranquilo.",
+    "Ho finalizzato il tuo viaggio a Roma con i posti migliori.",
+    "Ho ottimizzato l'itinerario per camminare meno.",
+    "Finalizei sua viagem a Roma com os melhores lugares.",
+    "Personalizei o roteiro para um ritmo mais calmo.",
+  ])("catches a trip said to be finished or fitted to them: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(true);
+  });
+
+  it.each([
+    "I can tailor Day 2 to your budget.",
+    "I've tailored these picks to your love of seafood:",
+    "I've tailored the suggestions for your trip below.",
+    "I've curated a list of the best pizza spots near your hotel.",
+    "Would you like me to finalize your trip?",
+    "I haven't finalized your trip yet.",
+    "Your itinerary is tailored to a relaxed pace already.",
+    "No he finalizado tu viaje todavía.",
+    "He adaptado las sugerencias para tu viaje.",
+    "Non ho finalizzato il tuo viaggio, ma posso farlo.",
+    "Ho migliorato i consigli per il tuo viaggio.",
+    "Não finalizei sua viagem ainda.",
+    "Personalizei as dicas para a sua viagem.",
+  ])("leaves an offer, or picks fitted to them, alone: %s", (text) => {
+    expect(claimsItineraryChange(text)).toBe(false);
+  });
+
   it("catches a day said to be free, in each language", () => {
     expect(claimsItineraryChange("Com certeza! O dia 22 de dezembro e o dia 2 de janeiro estão agora livres para você aproveitar como preferir.")).toBe(true);
     expect(claimsItineraryChange("Day 3 is now free for you to explore.")).toBe(true);

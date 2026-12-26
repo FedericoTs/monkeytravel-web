@@ -4,7 +4,7 @@ import { errors, apiSuccess } from "@/lib/api/response-wrapper";
 import { recordAnonymousGeneration, refundAnonymousGeneration } from "@/lib/anonymous/rate-limit";
 import { generateItinerary } from "@/lib/gemini";
 import { validateTripParams } from "@/lib/trips/request-validation";
-import { DESTINATION_MAX_LENGTH, MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI } from "@/lib/trips/request-limits";
+import { DESTINATION_MAX_LENGTH, MAX_TRIP_DAYS, MAX_TRIP_DAYS_MULTI, ROUTE_NAME_MAX_LENGTH } from "@/lib/trips/request-limits";
 import { bookingLinksFor } from "@/lib/ai/server-fields";
 import { getModelForPurpose } from "@/lib/ai/model-router";
 import { GeminiCostMeter } from "@/lib/ai/gemini-cost";
@@ -28,17 +28,18 @@ import {
 } from "@/lib/ai/multi-city";
 import { generateAnchoredItinerary, validateAnchors } from "@/lib/ai/anchored";
 import { knownPlacesFor } from "@/lib/ai/known-places";
-import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours } from "@/lib/ai/closing-days";
+import { keepOffClosingDays, keepOffClosingDaysByCity, keepVisitsInHours, whyLeft, type SwapStuck } from "@/lib/ai/closing-days";
 import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
-import { askForReplacements, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
+import { askForReplacements, leftOut, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
 import { atTheSunset, sunStopsLog } from "@/lib/ai/sun-stops";
 import { askForLunches, daysWithoutLunch, fullEnds, lunchesLeftTogether, withLunches } from "@/lib/ai/lunches";
 import { swapClosedStops } from "@/lib/ai/closed-swaps";
 import { withoutLongClosures } from "@/lib/ai/long-closures";
+import { stepTimes } from "@/lib/ai/step-times";
 import { askedByName, keepMustDos } from "@/lib/ai/must-dos";
 import { keepNamesInOneScript } from "@/lib/ai/one-script-names";
 import { inPlanCurrency } from "@/lib/ai/plan-currency";
@@ -60,6 +61,8 @@ export async function POST(request: NextRequest) {
 
 async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
   const startTime = Date.now();
+  // When each step after the writing was done (lib/ai/step-times.ts).
+  const steps = stepTimes(startTime);
   // The wizard's id for this request: the plan is kept under it, for a
   // browser that loses the answer (lib/ai/generation-result.ts).
   const generationId = generationIdOf(request);
@@ -76,8 +79,8 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     const { supabase, user, isAnonymous, body, access, profilePreferences, userLanguage } = caller;
     console.log(`[AI Generate] User language: ${userLanguage} (anonymous=${isAnonymous})`);
 
-    // A place typed and not picked gets its point from the cities table.
-    const params = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
+    // A place typed and not picked gets its point from the name it is typed as.
+    const { params, point: placePoint } = await withTypedPlace(tripParamsFromBody(body, profilePreferences), body);
 
     // "Try Different Version": the traveller gets a new plan, not the one on
     // screen (lib/ai/cache-policy).
@@ -130,7 +133,11 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // Validate input — the whole-trip date ceiling depends on the trip shape:
     // single-city stays at 14 days, multi-city may span up to 21 (per-city
     // parallel generation keeps each leg small).
-    const validation = validateTripParams(params, { maxDays: isMultiCity ? MAX_TRIP_DAYS_MULTI : MAX_TRIP_DAYS });
+    // A route's name is its cities joined, so it may be longer too; validateLegs holds each city's.
+    const validation = validateTripParams(
+      params,
+      isMultiCity ? { maxDays: MAX_TRIP_DAYS_MULTI, maxDestination: ROUTE_NAME_MAX_LENGTH } : { maxDays: MAX_TRIP_DAYS }
+    );
     if (!validation.valid) {
       return errors.badRequest(validation.error);
     }
@@ -236,14 +243,17 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       }
     }
 
+    steps.done("model");
     // A must-do the plan holds nowhere gets one short question, and goes in
     // where it fits (lib/ai/must-dos.ts).
     const mustDosIn = await keepMustDos(itinerary, params.destination, params.mustDos, userLanguage);
     itinerary = mustDosIn.itinerary;
+    steps.done("must_dos");
     // A name with two writing systems in one word ("Green波 Restaurant") gets
     // its usual name (lib/ai/one-script-names.ts).
     const namesIn = await keepNamesInOneScript(itinerary, params.destination, userLanguage);
     itinerary = namesIn.itinerary;
+    steps.done("names");
 
     // No stop at a place shut for the whole trip (lib/ai/long-closures.ts), a
     // cached plan's or a must-do's included.
@@ -266,13 +276,21 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       taken: placesToEat(itinerary.days),
     };
     const lunchesAsked = askForLunches(lunchesWanted, lunchOptions);
+    // When a question about a place shut on every date was asked and answered (steps_ms): the plan waits on it. Each
+    // city of a route asks its own, all at once, and the last answer is the one the plan waited on.
+    const swapIn =
+      (city: string): SwapStuck =>
+      (days, stuck) => {
+        steps.done("swaps_asked");
+        return steps.answered("swaps", swapClosedStops(city, days, stuck, userLanguage));
+      };
     const closing = isMultiCity
       ? await keepOffClosingDaysByCity(
           itinerary,
           params.destination,
           undefined,
           undefined,
-          (city) => (days, stuck) => swapClosedStops(city, days, stuck, userLanguage),
+          swapIn,
           undefined,
           named
         )
@@ -282,12 +300,13 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
             params.destination,
             undefined,
             undefined,
-            (days, stuck) => swapClosedStops(params.destination, days, stuck, userLanguage),
+            swapIn(params.destination),
             undefined,
             named
           )
         : null;
     if (closing) itinerary = closing.itinerary;
+    steps.done("closing_days");
     // The days can have moved: a first or last day, planned without lunch, now
     // in the middle of the trip. Its lunch is asked for now; nothing is asked
     // when none moved.
@@ -299,6 +318,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     const movedLunches = withLunches(lunches.days, movedLunchesWanted, (await movedLunchesAsked).answer);
     const lunchesLeft = lunchesLeftTogether(lunches.left, movedLunches.left);
     itinerary = { ...itinerary, days: movedLunches.days };
+    steps.done("lunches");
 
     // Each visit to a place of known hours inside them (lib/ai/visit-hours.ts):
     // visits trade slots within their own day, and one its day can't fit moves
@@ -315,6 +335,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // Every price is in US dollars first, so each meal is read against the budget
     // (lib/ai/plan-currency.ts); the conversion below takes what comes in later.
     await inPlanCurrency(itinerary);
+    steps.done("currency");
     const dinnersWanted = daysWithoutDinner(itinerary.days, params.destination, eatsEarly(params));
     const { repeats: repeatsWanted, priced: pricedWanted } = mealsToReplace(itinerary.days, params.destination, {
       budgetTier: params.budgetTier,
@@ -335,11 +356,12 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       dinners: dinnersWanted,
       early: eatsEarly(params),
     });
+    // Each answer's time is noted as it comes: the last is the one the plan waited on.
     const [dinnersAsked, repeatsAsked, sightsAsked, gapsAsked] = await Promise.all([
-      askForDinners(dinnersWanted, mealOptions),
-      askForReplacements(mealsWanted, mealOptions),
-      askForSights(sightsWanted, { language: userLanguage, taken: sightNames(itinerary.days) }),
-      askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(itinerary.days) }),
+      steps.answered("dinners", askForDinners(dinnersWanted, mealOptions)),
+      steps.answered("repeats", askForReplacements(mealsWanted, mealOptions)),
+      steps.answered("sights", askForSights(sightsWanted, { language: userLanguage, taken: sightNames(itinerary.days) })),
+      steps.answered("gaps", askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(itinerary.days) })),
     ]);
     const dinners = withDinners(itinerary.days, dinnersWanted, dinnersAsked.answer);
     itinerary = { ...itinerary, days: dinners.days };
@@ -370,8 +392,10 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       console.error("[AI Generate] Error fetching activity images:", imageError);
       // Continue without images - not critical
     }
+    steps.done("photos");
     // Every price in one currency, a cached or grounded plan included.
     await inPlanCurrency(itinerary);
+    steps.done("currency_last");
 
     // Held to when they arrive and leave (lib/ai/travel-days.ts), after the model's own fit is measured for the log.
     const travelDays = travelDaysFit(itinerary.days, params);
@@ -401,12 +425,16 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         user_id: user?.id ?? "anonymous",
         is_anonymous: isAnonymous,
         destination: params.destination,
+        // Where its place came from: picked, a route, or found by the name typed (lib/ai/generation-caller.ts).
+        place_point: placePoint,
         vibes: params.vibes,
         duration: totalDays,
         generated_days: generatedDays,
         is_admin: userIsAdmin,
         // "Try Different Version": a regenerate that skipped the cache.
         fresh: wantsFresh,
+        // When each step after the writing was done: the step before a long gap is what the plan waited on.
+        steps_ms: steps.ms(),
         ...(profilePreferences.dietaryPreferences?.length ? { dietary: profilePreferences.dietaryPreferences } : {}),
         // Must-dos the plan held nowhere, and how many of them went in.
         ...(mustDosIn.missing > 0 ? { must_dos: { missing: mustDosIn.missing, added: mustDosIn.added } } : {}),
@@ -459,17 +487,33 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
           : {}),
         // The plan's own dinners moved to the local hour.
         ...(atHour.moved > 0 ? { dinners_at_hour: atHour.moved } : {}),
+        // Restaurants named again on a later day, how many got another, why the rest didn't (RepeatLeftOut).
         ...(repeatsWanted.length > 0
-          ? { repeated_restaurants: { found: repeatsWanted.length, replaced: repeats.done.filter((w) => w.why !== "over_budget").length } }
+          ? {
+              repeated_restaurants: {
+                found: repeatsWanted.length,
+                replaced: repeats.done.filter((w) => w.why !== "over_budget").length,
+                left: leftOut(repeatsWanted, repeats),
+              },
+            }
           : {}),
-        // Meals priced past the trip's budget, and how many got another.
+        // Meals priced past the trip's budget, how many got another, why the rest didn't.
         ...(pricedWanted.length > 0
-          ? { over_budget_meals: { found: pricedWanted.length, replaced: repeats.done.filter((w) => w.why === "over_budget").length } }
+          ? {
+              over_budget_meals: {
+                found: pricedWanted.length,
+                replaced: repeats.done.filter((w) => w.why === "over_budget").length,
+                left: leftOut(pricedWanted, repeats),
+              },
+            }
           : {}),
-        // Sights visited again on another day, and how many got another place.
-        ...(sightsWanted.length > 0 ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced } } : {}),
-        // Full days below their pace with three hours free, and how many got a place.
-        ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled } } : {}),
+        // Sights visited again on another day, how many got another place, why the rest didn't (SightLeftOut).
+        ...(sightsWanted.length > 0
+          ? { repeated_sights: { found: sightsWanted.length, replaced: sights.replaced, left: leftOut(sightsWanted, sights) } }
+          : {}),
+        // Full days below their pace with three hours free, how many got a place,
+        // and why the rest didn't (GapLeftOut).
+        ...(gapsWanted.length > 0 ? { long_gaps: { found: gapsWanted.length, filled: gaps.filled, left: leftOut(gapsWanted, gaps) } } : {}),
         // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
         ...sunStopsLog(sunStops),
         // Stops on a day they're shut before and after the closing step, as the stream logs them.
@@ -477,6 +521,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
           ? {
               closing_days: {
                 asked: closing.asked,
+                ...(closing.holidays > 0 ? { holidays: closing.holidays } : {}),
                 known: closing.known,
                 shut_before: closing.shutBefore,
                 shut_listed: closing.shutListed,
@@ -485,6 +530,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
                 stops_moved: closing.stopsMoved,
                 swapped: closing.swapped,
                 ...(closing.leftShut.length > 0 ? { left: closing.leftShut.slice(0, 5) } : {}),
+                ...whyLeft(closing),
               },
             }
           : {}),

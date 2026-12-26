@@ -4,7 +4,7 @@ slug: "where-to-go-in-february"
 description: "February packs more into 28 days than any month should: Rio's Carnival, Lunar New Year across Asia, the Serengeti's calving season, and Iceland's aurora with the light coming back. It is also the last cheap month before spring pricing starts. Twelve destinations where February is the main event, with real daily costs and the trade-offs no one writes about."
 author: "Emanuela P."
 publishedAt: "2026-09-03"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "winter travel", "best destinations"]
 image: "/images/blog/where-to-go-in-february.jpg"
@@ -27,14 +27,14 @@ It is also the last genuinely cheap month in the Northern Hemisphere before spri
 
 | Destination | Why February | Daily budget (mid-range, pp) | Crowds |
 |---|---|---|---|
-| Rio de Janeiro & Salvador | Carnival, 5–13 February | $90–160 | Extreme (Carnival week) |
+| Rio de Janeiro & Salvador | Carnival: Rio 5–13, Salvador 4–9 February | $90–160 | Extreme (Carnival week) |
 | Serengeti & Ndutu, Tanzania | Calving season at its peak | $250–450 | Moderate |
 | Hokkaido & Tohoku, Japan | Snow festivals and deep powder | $120–180 | High (early Feb) |
 | Iceland | Aurora plus usable daylight | $150–230 | Moderate |
 | Egypt | The last perfect month before the heat | $50–90 | Moderate–high |
 | Zanzibar & the Swahili coast | Hot, dry, between the rains | $60–100 | Moderate |
-| Vietnam & Taiwan | Lunar New Year, 6 February | $40–75 | High (festival week) |
-| Andalusia, Spain | Almond blossom, 17–19°C, empty | $70–110 | Low |
+| Vietnam & Taiwan | Lunar New Year, 6 February | Vietnam $40–75, Taiwan $90–150 | High (festival week) |
+| Andalusia, Spain | Almond blossom, 15–19°C, empty | $70–110 | Low |
 | Oaxaca & Mexico City | Dry season, clear skies | $45–80 | Moderate |
 | Luang Prabang, Laos | Cool, dry, and still quiet | $35–60 | Low–moderate |
 | Cartagena & Colombia's coast | The driest weeks of the year | $60–100 | Moderate–high |
@@ -42,11 +42,11 @@ It is also the last genuinely cheap month in the Northern Hemisphere before spri
 
 ### The cheapest places to travel in February 2027
 
-On a mid-range budget, four of the twelve cost the least per person per day: Luang Prabang in Laos ($35–60), Vietnam and Taiwan ($40–75, with prices up around Lunar New Year on 6 February), Oaxaca and Mexico City ($45–80), and Egypt ($50–90). Flights are the other half of the bill, so compare fares from your home airport before you choose.
+On a mid-range budget, four of the twelve cost the least per person per day: Luang Prabang in Laos ($35–60, though the burning-season haze can arrive in late February), Vietnam ($40–75, with prices up around Lunar New Year on 6 February), Oaxaca and Mexico City ($45–80), and Egypt ($50–90, with Ramadan expected to begin on 8 February). Flights are the other half of the bill, so compare fares from your home airport before you choose.
 
 ## 1. Rio de Janeiro & Salvador — Carnival
 
-Carnival 2027 runs 5–13 February, with Carnival Tuesday on the 9th. Rio is the version everyone pictures — the Sambadrome parades, and the street *blocos* that are the part locals actually go to. Salvador runs a different and, for many, better Carnival: less parade, more crowd, trio elétrico trucks and Afro-Brazilian percussion for a week straight.
+Carnival 2027 runs 5–13 February in Rio and [4–9 February in Salvador](https://atarde.com.br/carnaval/13-dias-de-folia-bruno-reis-anuncia-novas-datas-do-carnaval-de-2027-1379972), with Carnival Tuesday on the 9th. Rio is the version everyone pictures — the Sambadrome parades, and the street *blocos* that are the part locals actually go to. Salvador runs a different and, for many, better Carnival: less parade, more crowd, trio elétrico trucks and Afro-Brazilian percussion for a week straight.
 
 **Cost reality:** $90–160/day outside the festival, and multiples of that during it — Rio hotels routinely demand four- or five-night minimums at three to four times normal rates.
 **The trade-off:** Carnival week is the single hardest booking on this list; rooms go six months out and prices only rise. If the festival is not the goal, arrive from the 16th onward and get the same city, warm and half-price.
@@ -60,7 +60,7 @@ February is the reason to go to Tanzania rather than Kenya. The wildebeest herds
 
 ## 3. Hokkaido & Tohoku, Japan — Snow Festivals and Deep Powder
 
-Sapporo's snow festival fills early February with monumental ice sculpture, and the powder is still at full depth on Niseko, Furano and the Tohoku resorts. Add the Jigokudani snow monkeys, drift ice off the Okhotsk coast, and onsen towns under a metre of snow — Japan does winter better than anywhere.
+[Sapporo's snow festival](https://www.sapporo.travel/en/event/event-list/sapporo_snow_festival/) fills the city with monumental ice sculpture from 4 to 11 February 2027, and the powder is still at full depth on Niseko, Furano and the Tohoku resorts. Add the Jigokudani snow monkeys in Nagano, drift ice off the Okhotsk coast, and onsen towns under a metre of snow — Japan does winter better than anywhere.
 
 **Cost reality:** $120–180/day; the snow-festival week in Sapporo is the exception and behaves like a festival everywhere else does.
 **The trade-off:** early February is the busiest window of the Japanese ski season and overlaps Lunar New Year travel from across Asia. Mid-to-late February has the same snow with noticeably fewer people. For the Alps, and the February school-holiday weeks to avoid there, see [where to ski this winter](/blog/where-to-ski-this-winter).
@@ -90,12 +90,12 @@ February sits in the hot, dry gap between Zanzibar's two rainy seasons: 30°C+, 
 
 Tết in Vietnam and Lunar New Year in Taiwan both fall on 6 February 2027, and the fortnight around it is the most atmospheric time to be in either — flower markets, temple crowds, families everywhere, Taipei's lantern displays building toward the Lantern Festival on the 20th.
 
-**Cost reality:** $40–75/day outside the holiday; domestic transport and hotels spike sharply during it.
-**The trade-off:** this is the honest warning nobody gives. In the three or four days around New Year itself, a large share of restaurants, shops and family-run guesthouses simply close, and domestic transport sells out to people going home. Arrive a week before or a few days after and you get the atmosphere without the shutters.
+**Cost reality:** $40–75/day in Vietnam and $90–150 in Taiwan outside the holiday; domestic transport and hotels spike sharply during it.
+**The trade-off:** this is the honest warning nobody gives. In the three or four days around New Year itself, a large share of restaurants, shops and family-run guesthouses simply close, and domestic transport sells out to people going home. Taiwan's [official holiday](https://www.dgpa.gov.tw/information?uid=30&pid=12982) and Vietnam's [Tết break](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm) both run 4–10 February 2027. Arrive a week before or a few days after and you get the atmosphere without the shutters.
 
 ## 8. Andalusia, Spain — Almond Blossom and Nobody There
 
-Seville, Córdoba and Granada in February run 17–19°C in the afternoons, the almond blossom comes out across the hills, and the queues that define these cities from April onward do not exist. The Alhambra without a three-week booking window is worth the month on its own. ([Visit Sevilla](https://visitasevilla.es/en/) covers the city's calendar.)
+Seville, Córdoba and Granada in February run 15–19°C in the afternoons, the almond blossom comes out across the hills, and the queues that define these cities from April onward do not exist. The Alhambra without a three-week booking window is worth the month on its own. ([Visit Sevilla](https://visitasevilla.es/en/) covers the city's calendar.)
 
 **Cost reality:** $70–110/day — Spanish shoulder-season pricing, which is to say very good value for what you get.
 **The trade-off:** it is warm in the sun and cold in the shade, evenings drop quickly, and some coastal and rural places close for the winter. This is a city-and-monument month, not a beach one.
@@ -119,7 +119,7 @@ February is the tail of the cool dry season on the Mekong: comfortable days, low
 December to March is Colombia's Caribbean dry season and February is its centre: Cartagena's old town, the Rosario islands, Tayrona's beaches and Santa Marta all get sun with the trade winds keeping the heat honest. Inland, Medellín's spring-like weather is unaffected all year.
 
 **Cost reality:** $60–100/day — Cartagena's walled city is priced well above the rest of Colombia; a night or two there and the rest elsewhere stretches the budget a long way.
-**The trade-off:** it is peak season, so Cartagena is busy and the Rosario day trips are crowded. Tayrona also closes for several weeks each year for ecological rest — check the current closure dates before building a trip around it.
+**The trade-off:** it is peak season, so Cartagena is busy and the Rosario day trips are crowded. Tayrona also closes for several weeks each year for ecological rest (in 2026 the first closure was 1–15 February) — check the current closure dates before building a trip around it.
 
 ## 12. New Zealand — The Better Half of Summer
 
@@ -163,4 +163,4 @@ Northern Vietnam and northern India stay cold and often foggy. The Mediterranean
 
 *How to read the numbers: temperatures are typical monthly averages for each destination, not forecasts — individual days vary widely. Daily budgets are mid-range, per-person editorial estimates covering accommodation, food, local transport and activities; they are a planning guide, not surveyed data, and move with season, booking window and exchange rate. Festival and season dates are sourced below and were verified for 2027.*
 
-*Sources: [Chinese New Year — 2027 dates](https://chinesenewyear.net/), [Visit Iceland](https://www.visiticeland.com/), [Visit Sevilla](https://visitasevilla.es/en/).*
+*Sources: [Chinese New Year — 2027 dates](https://chinesenewyear.net/), [Salvador's Carnival 2027 dates](https://atarde.com.br/carnaval/13-dias-de-folia-bruno-reis-anuncia-novas-datas-do-carnaval-de-2027-1379972), [Sapporo Snow Festival](https://www.sapporo.travel/en/event/event-list/sapporo_snow_festival/), [Visit Iceland](https://www.visiticeland.com/), [Taiwan's 2027 holiday calendar](https://www.dgpa.gov.tw/information?uid=30&pid=12982), [Vietnam's Tết 2027 break](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm), [Visit Sevilla](https://visitasevilla.es/en/).*

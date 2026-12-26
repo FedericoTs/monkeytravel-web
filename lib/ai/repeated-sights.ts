@@ -10,6 +10,7 @@
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
+import { ASKS, inParts, numberedAsOne } from "@/lib/ai/in-parts";
 import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
@@ -18,6 +19,7 @@ import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { haversineKm } from "@/lib/map/geo";
+import { dayOfRepeat } from "@/lib/ai/repeated-meals";
 import type { Activity } from "@/types";
 
 type Stop = Partial<Activity> & { name?: string; type?: string; start_time?: string; duration_minutes?: number };
@@ -182,8 +184,10 @@ export function sightQuestion(wanted: SightRepeat[], opts: SightOptions): string
 }
 
 /**
- * Another place for each repeat, as the model sees them. No answer when there is nothing to ask, no key, or the
- * question fails or takes too long: the repeats then stay.
+ * Another place for each repeat, as the model sees them, asked about a few repeats at a time and each part ASKS
+ * times at once (lib/ai/in-parts.ts): every first answer's places, then every second's, so a repeat no place in
+ * the first answer could replace takes the second's. No answer when there is nothing to ask or no key, and none
+ * from a question that fails or takes too long.
  */
 export async function askForSights(wanted: SightRepeat[], opts: SightOptions): Promise<{ answer: SightAnswer; costUsd: number }> {
   if (wanted.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { answer: {}, costUsd: 0 };
@@ -197,15 +201,23 @@ export async function askForSights(wanted: SightRepeat[], opts: SightOptions): P
       thinkingConfig: thinkingConfigFor(modelName),
     },
   });
-  try {
-    const result = await withTimeout(model.generateContent(sightQuestion(wanted, opts)), TIMEOUT_MS, "Repeated sights");
-    const usage = result.response.usageMetadata;
-    recordGeminiUsage(modelName, usage);
-    return { answer: JSON.parse(result.response.text()) as SightAnswer, costUsd: geminiCostUsd(modelName, usage) };
-  } catch (err) {
-    console.warn("[repeated-sights] not asked:", err instanceof Error ? err.message : String(err));
-    return { answer: {}, costUsd: 0 };
-  }
+  const askOnce = async (part: SightRepeat[]): Promise<{ answer: SightAnswer; costUsd: number }> => {
+    try {
+      const result = await withTimeout(model.generateContent(sightQuestion(part, opts)), TIMEOUT_MS, "Repeated sights");
+      const usage = result.response.usageMetadata;
+      recordGeminiUsage(modelName, usage);
+      return { answer: JSON.parse(result.response.text()) as SightAnswer, costUsd: geminiCostUsd(modelName, usage) };
+    } catch (err) {
+      console.warn("[repeated-sights] not asked:", err instanceof Error ? err.message : String(err));
+      return { answer: {}, costUsd: 0 };
+    }
+  };
+  const parts = inParts(wanted);
+  const rounds = await Promise.all(Array.from({ length: ASKS }, () => Promise.all(parts.map((part) => askOnce(part)))));
+  return {
+    answer: { replacements: rounds.flatMap((answers) => numberedAsOne(parts, answers.map((a) => a.answer.replacements))) },
+    costUsd: rounds.flat().reduce((sum, a) => sum + a.costUsd, 0),
+  };
 }
 
 /** The names of the plan's sights, for the question's "none the plan already has". */
@@ -214,39 +226,70 @@ export function sightNames(days: Day[]): string[] {
 }
 
 /**
- * The days with each visit's first offered place that can go in, in the repeat's place, at its time, length and
- * kind. An offer can't go in when it isn't a real place within 5 km of the place it was chosen near or the plan
- * already holds it; a visit keeps its repeat when none can, or when the repeat is gone from its day by now. Pure.
+ * Why a repeated sight asked about keeps its place: no answer for it, the repeat is gone from its day by now, it is
+ * a fixed plan, or the answer's first offer is no real place (no name, no pin, or only words any place could have),
+ * is farther than 5 km from the place it was chosen near, or is one the plan already holds.
  */
-export function withSightReplacements<D extends Day>(days: D[], wanted: SightRepeat[], answer: SightAnswer): { days: D[]; replaced: number } {
+export type SightLeftOut = "unanswered" | "gone" | "fixed" | "unreal" | "far" | "taken";
+
+/**
+ * The days with each visit's first offered place that can go in, in the repeat's place (on its day wherever the
+ * closing days have put it: dayOfRepeat), at its time, length and kind. An offer can't go in when it isn't a real
+ * place within 5 km of the place it was chosen near or the plan already holds it; a visit keeps its repeat when none
+ * can, or when the repeat is gone from its day by now. Pure. `done`: the repeats replaced; `reasons`: for each repeat
+ * an answer was turned away for, the first reason (leftOut in lib/ai/repeated-meals.ts counts them).
+ */
+export function withSightReplacements<D extends Day>(
+  days: D[],
+  wanted: SightRepeat[],
+  answer: SightAnswer
+): { days: D[]; replaced: number; done: SightRepeat[]; reasons: Map<SightRepeat, SightLeftOut> } {
   let out = days;
   let replaced = 0;
+  const done: SightRepeat[] = [];
+  const reasons = new Map<SightRepeat, SightLeftOut>();
   for (const entry of answer.replacements ?? []) {
     const want = typeof entry.n === "number" ? wanted[entry.n - 1] : undefined;
     if (!want || !Array.isArray(entry.places)) continue;
-    const at = out.findIndex((d) => d.date === want.date);
+    const turnedAway = (reason: SightLeftOut) => void (reasons.has(want) || reasons.set(want, reason));
+    const at = dayOfRepeat(out, want);
     const index = at < 0 ? -1 : (out[at].activities ?? []).findIndex((s) => s.name === want.name && s.start_time === want.start_time);
-    if (index < 0) continue;
+    if (index < 0) {
+      turnedAway("gone");
+      continue;
+    }
     const repeat = out[at].activities![index];
     // A fixed plan stays where the traveller put it, whatever was asked.
-    if (isLockedActivity(repeat)) continue;
+    if (isLockedActivity(repeat)) {
+      turnedAway("fixed");
+      continue;
+    }
     const planned = out.flatMap((d) => d.activities ?? []).map((s) => nameTokens(s.name ?? ""));
-    const sight = (entry.places as unknown[])
+    const offers = (entry.places as unknown[])
       .slice(0, MAX_OFFERS)
       .map((place) =>
         place && typeof place === "object"
           ? activityOf({ ...(place as Record<string, unknown>), type: want.type, start_time: want.start_time, duration_minutes: repeat.duration_minutes || 90 })
           : null
-      )
-      .find((activity) => {
-        if (!activity?.coordinates || haversineKm(activity.coordinates, want.at) > NEAR_KM) return false;
-        const words = nameTokens(activity.name);
-        return words.length > 0 && !planned.some((name) => samePlace(words, name));
-      });
-    if (!sight) continue;
+      );
+    // Why an offer can't go in, in the order it is checked; null when it can.
+    const whyNot = (activity: (typeof offers)[number]): SightLeftOut | null => {
+      if (!activity?.coordinates) return "unreal";
+      if (haversineKm(activity.coordinates, want.at) > NEAR_KM) return "far";
+      const words = nameTokens(activity.name);
+      if (words.length === 0) return "unreal";
+      return planned.some((name) => samePlace(words, name)) ? "taken" : null;
+    };
+    const sight = offers.find((activity) => whyNot(activity) === null);
+    if (!sight) {
+      // The first offer's reason: the place the answer put first.
+      if (offers.length > 0) turnedAway(whyNot(offers[0])!);
+      continue;
+    }
     const placed = { ...sight, type: want.type } as Activity;
     out = out.map((d, i) => (i === at ? { ...d, activities: (d.activities ?? []).map((s, j) => (j === index ? placed : s)) } : d));
     replaced++;
+    done.push(want);
   }
-  return { days: out, replaced };
+  return { days: out, replaced, done, reasons };
 }

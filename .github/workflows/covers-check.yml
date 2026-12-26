@@ -24,3 +24,5 @@ jobs:
           node-version: 22
       - name: Every destination in data.ts has a cover image
         run: node scripts/destination-covers.mjs --check
+      - name: Every picture in public/ has a recorded source
+        run: node scripts/public-images.mjs --check

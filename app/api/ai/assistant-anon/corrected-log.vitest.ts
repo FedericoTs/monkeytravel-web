@@ -73,6 +73,23 @@ describe("the log row of a corrected answer", () => {
     await ask();
     expect(rows[0]?.edit).not.toHaveProperty("corrected");
     expect(rows[0]?.edit).not.toHaveProperty("meal_repeats");
+    expect(rows[0]?.edit).not.toHaveProperty("longer_dinners");
+    expect(rows[0]?.edit).not.toHaveProperty("meals_kept");
+    expect(rows[0]?.edit).not.toHaveProperty("sun_stops");
+    expect(rows[0]?.edit).not.toHaveProperty("visit_hours");
+    expect(rows[0]?.edit).not.toHaveProperty("day_trips");
+  });
+
+  it("counts the changed days out of town missing a ride there or back, and how many got it", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      tripLength: 7,
+      edits: [{ day_number: 6, summary: "", activities: [{ name: "Train to Évora" }, { name: "Chapel of Bones" }, { name: "Train to Lisbon" }] }],
+      dayTrips: { found: 1, added: 1 },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({ days: [6], day_trips: { found: 1, added: 1 } });
   });
 
   it("counts the restaurants the change put on two days, and how many got another", async () => {
@@ -84,5 +101,44 @@ describe("the log row of a corrected answer", () => {
     });
     await ask();
     expect(rows[0]?.edit).toMatchObject({ days: [3], meal_repeats: { found: 1, replaced: 1 } });
+  });
+
+  it("counts a longer trip's days with no dinner asked about, and how many got one", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      tripLength: 6,
+      edits: [{ day_number: 5, summary: "", activities: [{ name: "Pena Palace" }, { name: "Tascantiga" }] }],
+      longerDinners: { asked: 2, added: 1 },
+      mealsKept: { dropped: 3, back: 2 },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({ days: [5], longer_dinners: { asked: 2, added: 1 }, meals_kept: { dropped: 3, back: 2 } });
+  });
+
+  it("counts the stops for the sunset on the changed days, and what became of them", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      edits: [{ day_number: 2, summary: "", activities: [{ name: "Terrazza del Pincio" }] }],
+      sunStops: { found: 2, onTime: 1, moved: 1, left: { closesFirst: 0, noRoom: 0 } },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({ days: [2], sun_stops: { found: 2, on_time: 1, moved: 1 } });
+    expect((rows[0]?.edit as { sun_stops: object }).sun_stops).not.toHaveProperty("closes_first");
+  });
+
+  it("counts the visits to places of known hours on the changed days, and names the ones left outside them", async () => {
+    assistTrip.mockResolvedValue({
+      reply: "Done.",
+      edits: [{ day_number: 2, summary: "", activities: [{ name: "Colosseum" }] }],
+      visitHours: { checked: 2, outside: 1, moved: 0, shortened: 0, left: ["Colosseum (2026-12-16 17:30)"] },
+      meta,
+    });
+    await ask();
+    expect(rows[0]?.edit).toMatchObject({
+      days: [2],
+      visit_hours: { checked: 2, outside: 1, moved: 0, shortened: 0, left: ["Colosseum (2026-12-16 17:30)"] },
+    });
   });
 });

@@ -672,6 +672,21 @@ describe("buildPrompt", () => {
     expect(one).toContain("New days in the middle of the trip move the later days along");
   });
 
+  // New days after the last kept that day as the one they leave, ending early with no dinner, mid-trip.
+  it("names the day a longer trip was planned to leave on, so its evening is planned too", () => {
+    const at = (name: string, start_time: string, type = "attraction") => ({ name, start_time, type, time_slot: "morning", duration_minutes: 90 });
+    const dined = (n: number) => ({ day_number: n, date: `2027-05-0${n}`, activities: [at("Belém Tower", "10:00"), at("Taberna da Rua das Flores", "19:30", "restaurant")] });
+    const out = { day_number: 4, date: "2027-05-04", activities: [at("LX Factory", "09:00"), at("Transfer to the airport", "13:00", "transport")] };
+    const lisbon = [dined(1), dined(2), dined(3), out] as unknown as ItineraryDay[];
+    const ask = (days: ItineraryDay[], canAddDays?: boolean) =>
+      buildPrompt({ message: "add 2 more days", destination: "Lisbon", tripTitle: "Lisbon", days, locale: "en", canAddDays });
+    expect(ask(lisbon)).toContain("Day 4, the last day now, is planned as the day they leave");
+    expect(ask(lisbon)).toContain("the way out (to the airport or station, the check-out) on the new last day");
+    // A last day with dinner like the others has nothing to say; nor a traveller who can't add days.
+    expect(ask([dined(1), dined(2), dined(3), dined(4)] as unknown as ItineraryDay[])).not.toContain("planned as the day they leave");
+    expect(ask(lisbon, false)).not.toContain("planned as the day they leave");
+  });
+
   // A late arrival said early on still shapes Day 1 several messages later.
   it("keeps what the traveller said before the last six turns, in their words only", () => {
     const history = [
@@ -868,6 +883,41 @@ describe("a free day", () => {
     expect(asksForFreeDay("keep everything and add a museum")).toBe(false);
     expect(asksForFreeDay("todo bien, añade un museo")).toBe(false);
     expect(asksForFreeDay("tutto ok, aggiungi un museo il giorno 2")).toBe(false);
+  });
+
+  // "remove the activities of day 5": the model emptied day 5, the empty day was dropped, and the reply said nothing
+  // had changed.
+  it("is asked for as one day's activities taken out, in each language", () => {
+    for (const message of [
+      "remove the activities of day 5",
+      "clear the activities of the last day",
+      "quita las actividades del último día",
+      "togli le attività del primo giorno",
+      "retire as atividades dos dias 3 e 4",
+      "Delete all the activities on day 5",
+      "take out the activities from day 5",
+      "clear out all of the stops for the last day",
+      "quita las actividades del día 5",
+      "eliminar todas las actividades del último día",
+      "togli le attività del giorno 5",
+      "rimuovi tutte le attività dal giorno 5",
+      "retirar as actividades do dia 5",
+      "Apagar as atividades do dia 13",
+      "remova todas as atividades dos dias 5 e 6",
+    ])
+      expect(asksForFreeDay(message), message).toBe(true);
+    for (const message of [
+      "remove the museum from day 5",
+      "remove the evening activities on day 5",
+      "remove the other activities from day 5",
+      "remove two of the activities on day 5",
+      "quita una de las actividades del día 5",
+      "togli le attività serali del giorno 5",
+      "retirar esta actividade do dia 5",
+      "retire as atividades caras do dia 5",
+      "what are the activities of day 5?",
+    ])
+      expect(asksForFreeDay(message), message).toBe(false);
   });
 
   it("empties a day only when the traveller asked for one", () => {

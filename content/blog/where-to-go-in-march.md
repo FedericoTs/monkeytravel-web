@@ -4,7 +4,7 @@ slug: "where-to-go-in-march"
 description: "March is the pivot: Japan's cherry blossom, Holi on 22 March, Semana Santa filling Andalusia, Patagonia's calmest weeks, and the desert Southwest before the heat. It is also the month Easter pricing arrives — on 28 March in 2027 — so the first three weeks and the last one are different trips. Twelve destinations with real daily costs and the trade-offs no one writes about."
 author: "Emanuela P."
 publishedAt: "2026-09-03"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "spring travel", "shoulder season", "best destinations"]
 image: "/images/blog/where-to-go-in-march.jpg"
@@ -29,7 +29,7 @@ The first three weeks are shoulder season: mild, quiet, cheap. Then it turns. Ea
 |---|---|---|---|
 | Japan (Kyoto, Tokyo) | Cherry blossom, late in the month | $130–200 | High (bloom week) |
 | Rajasthan & North India | Holi on 22 March, before the heat | $35–60 | Moderate |
-| Andalusia, Spain | Semana Santa, 21–27 March | $75–120 | Extreme (Holy Week) |
+| Andalusia, Spain | Semana Santa, 21–28 March | $75–120 | Extreme (Holy Week) |
 | Patagonia | Calmest weeks, autumn colour | $100–160 | Low–moderate |
 | Jordan (Petra & Wadi Rum) | Spring hiking, wildflowers | $80–130 | Moderate |
 | Morocco (Atlas & coast) | Spring green, before the furnace | $50–85 | Moderate |
@@ -46,10 +46,10 @@ On a mid-range budget, four of the twelve cost the least per person per day: Raj
 
 ## 1. Japan — Cherry Blossom, Timed Carefully
 
-The blossom is why March is Japan's most contested month. Tokyo and Kyoto typically open in the last week of March and peak within a few days of it, but the front moves north across weeks and the exact dates shift year to year with late-winter temperatures — Kyushu goes first, Tokyo and Kyoto next, Tohoku and Hokkaido not until April or May. Our [cherry blossom season guide](/blog/japan-cherry-blossom-season-guide) tracks how the front moves; [Kyoto's official travel site](https://kyoto.travel/en) posts local timing.
+The blossom is why March is Japan's most contested month. Tokyo and Kyoto typically open in the last week of March and peak within a few days of it, but the front moves north across weeks and the exact dates shift year to year with late-winter temperatures — Kyushu goes first, Tokyo and Kyoto next, Tohoku and Hokkaido not until April or May. Our [cherry blossom season guide](/blog/japan-cherry-blossom-season-guide) tracks how the front moves; [Kyoto's official travel site](https://kyoto.travel/en/seasonal-info/cherryblossom/) posts local timing.
 
 **Cost reality:** $130–200/day — bloom week is the single most expensive week of the Japanese year outside New Year, and hotels price accordingly.
-**The trade-off:** you cannot book peak bloom, only guess at it, and a warm February can pull it a week early. Build a trip that works regardless — early March in Kyushu, or a route with enough latitude range that you intersect the front somewhere.
+**The trade-off:** you cannot book peak bloom, only guess at it, and a warm February can pull it a week early. Build a trip that works regardless — a route with enough latitude range that you intersect the front somewhere.
 
 ## 2. Rajasthan & North India — Holi, and the Last Comfortable Weeks
 
@@ -60,7 +60,7 @@ The blossom is why March is Japan's most contested month. Tokyo and Kyoto typica
 
 ## 3. Andalusia — Semana Santa
 
-Holy Week runs 21–27 March in 2027, and Seville's Semana Santa is one of Europe's great spectacles: nightly processions, brotherhoods carrying *pasos* through packed streets, the city awake until dawn. Málaga, Córdoba and Granada each run their own version. Our [Easter 2027 guide](/blog/where-to-go-at-easter) compares Seville, Málaga and Granada, with the long weekends by country.
+Seville's Semana Santa runs from Palm Sunday to Easter Sunday, [21–28 March in 2027](https://visitasevilla.es/en/sevilles-traditions-and-festivals/), and it is one of Europe's great spectacles: nightly processions, brotherhoods carrying *pasos* through packed streets, the city awake until dawn. Málaga, Córdoba and Granada each run their own version. Our [Easter 2027 guide](/blog/where-to-go-at-easter) compares Seville, Málaga and Granada, with the long weekends by country.
 
 **Cost reality:** $75–120/day in normal March weeks; Holy Week itself runs far above that with minimum-stay requirements in Seville.
 **The trade-off:** this is either the reason you came or a problem to avoid — there is no middle. During Holy Week the centre of Seville is impassable at procession times and rooms book many months out. The first three weeks of March give you the same city, mild and genuinely quiet.
@@ -95,7 +95,7 @@ Greece in March is a walking and archaeology destination rather than a beach one
 
 ## 8. Utah & Arizona — The Desert's Perfect Window
 
-Zion, Bryce, Arches, Canyonlands and the Grand Canyon's South Rim in March: daytime in the high teens to low 20s°C, cold clear nights, and none of the summer heat that makes midday hiking genuinely dangerous. Spring runoff also means the desert washes and waterfalls actually have water.
+Zion, Bryce, Arches, Canyonlands and the Grand Canyon's South Rim in March: average highs of 18–19°C at Zion, Arches and Canyonlands but only 7–10°C on the high rims at Bryce and the South Rim, cold clear nights, and none of the summer heat that makes midday hiking genuinely dangerous. Spring runoff also means the desert washes and waterfalls actually have water.
 
 **Cost reality:** $110–170/day — a rental car is mandatory and is the biggest single line.
 **The trade-off:** it overlaps American spring break, so mid-to-late March fills Zion and the Grand Canyon and the shuttle queues get long. Bryce sits above 2,400m and still gets snow. Go early in the month or pick the quieter parks.
@@ -131,7 +131,7 @@ The spring season starts in March: stable weather, warming days, and the rhodode
 ## Practical Tips for March Travel
 
 - **The month splits in two: before and after 21 March.** Holy Week (21–27 March) and Easter (28 March) drive European and Latin American prices up hard, and Holi falls on the 22nd. The first three weeks are shoulder season; the last one is not.
-- **Cherry blossom cannot be booked, only bet on.** Tokyo and Kyoto usually peak in the last days of March, but the date moves with the winter. Build a route with enough north–south range that you meet the front somewhere rather than staking a whole trip on one city and one week.
+- **Cherry blossom cannot be booked, only bet on.** Tokyo and Kyoto usually peak around the turn of March and April, but the date moves with the winter. Build a route with enough north–south range that you meet the front somewhere rather than staking a whole trip on one city and one week.
 - **March is the desert's month.** Jordan, Morocco, Rajasthan, Utah and Arizona are all in the narrow window between winter cold and summer heat. By May, several of them are genuinely unpleasant.
 - **Check what has actually reopened.** March is a transition month, and seasonal hotels, ferries, mountain huts and park roads reopen on wildly different dates. Confirm rather than assume, especially in Greece, Iceland and Patagonia.
 - **Compare it with the months either side before you lock in.** [February](/blog/where-to-go-in-february) is cheaper up north and [April](/blog/where-to-go-in-april) is warmer — see how the [2027 travel calendar](/blog/2027-travel-calendar) stacks up before you commit to dates.
@@ -144,11 +144,11 @@ Pick a destination above, and [build a day-by-day March itinerary](/trips/new) w
 
 ### Where is the best place to go in March 2027?
 
-For a single unmissable event, Japan's cherry blossom in the last week of March and Seville's Semana Santa (21–27 March). For the best weather-to-price ratio, Jordan, Morocco and Rajasthan are all in their perfect window. For quiet, Crete and the Peloponnese are beautiful and nearly empty. And Patagonia in March is calmer and cheaper than in January.
+For a single unmissable event, Japan's cherry blossom in the last week of March and Seville's Semana Santa (21–28 March). For the best weather-to-price ratio, Jordan, Morocco and Rajasthan are all in their perfect window. For quiet, Crete and the Peloponnese are beautiful and nearly empty. And Patagonia in March is calmer and cheaper than in January.
 
 ### When is Easter 2027 and does it affect March travel?
 
-Easter Sunday is 28 March 2027, so Holy Week runs 21–27 March. That week raises prices and fills accommodation across Spain, Italy and Latin America, and it is when Seville's Semana Santa takes over the city. Orthodox Easter is separate and much later — 2 May 2027 — so Greece stays quiet through March.
+Easter Sunday is 28 March 2027, so Holy Week runs 21–27 March. That week raises prices and fills accommodation across Spain, Italy and Latin America, and Seville's processions take over the city from Palm Sunday to Easter Sunday (21–28 March). Orthodox Easter is separate and much later — 2 May 2027 — so Greece stays quiet through March.
 
 ### Where is it warm in March?
 
@@ -162,4 +162,4 @@ Northern Laos and Thailand are in the agricultural burning season and the haze c
 
 *How to read the numbers: temperatures are typical monthly averages for each destination, not forecasts — individual days vary widely. Daily budgets are mid-range, per-person editorial estimates covering accommodation, food, local transport and activities; they are a planning guide, not surveyed data, and move with season, booking window and exchange rate. Festival and season dates are sourced below and were verified for 2027.*
 
-*Sources: [Drik Panchang — Holi 2027](https://www.drikpanchang.com/hindu-festivals/holi/holi.html), [Kyoto City Official Travel Guide](https://kyoto.travel/en), [Visit Iceland](https://www.visiticeland.com/).*
+*Sources: [Drik Panchang — Holi 2027](https://www.drikpanchang.com/hindu-festivals/holi/holi.html), [Visit Sevilla — Seville's traditions and festivals](https://visitasevilla.es/en/sevilles-traditions-and-festivals/), [Kyoto City Official Travel Guide](https://kyoto.travel/en/seasonal-info/cherryblossom/), [Visit Iceland](https://www.visiticeland.com/).*

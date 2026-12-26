@@ -323,6 +323,12 @@ export default function PlaceGallery({
             </button>
           )}
         </div>
+        {/* Google's details and photos shown without its map name Google Maps, in its own words, on one
+            line, regular, 12 px (as such: a phone's smaller root size makes text-xs less), in its grey. A photo's
+            author is named in the larger view. */}
+        <p translate="no" className="whitespace-nowrap font-sans text-[12px] leading-4 font-normal tracking-normal text-[#5E5E5E]">
+          Google Maps
+        </p>
       </div>
 
       {/* Image Carousel Lightbox */}
@@ -333,10 +339,13 @@ export default function PlaceGallery({
             thumbnailUrl: photo.thumbnailUrl,
             alt: `${placeName} photo`,
             attribution: photo.attribution,
+            authors: photo.authors,
+            mapsUri: photo.mapsUri,
           }))}
           initialIndex={selectedPhotoIndex}
           onClose={() => setSelectedPhotoIndex(null)}
           placeName={placeName}
+          fromGoogleMaps
         />
       )}
     </>

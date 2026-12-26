@@ -35,6 +35,18 @@ function track(event: string, props: Record<string, unknown>) {
  * stretch around a holiday with what each amount of leave buys there, and the holidays themselves. Every run opens the
  * planner on its own days.
  */
+/** The picker's places under their group headings, the groups in the order they first come. */
+function placeGroups<T extends { group?: string }>(regions: readonly T[]): { group: string | null; places: T[] }[] {
+  const groups: { group: string | null; places: T[] }[] = [];
+  for (const r of regions) {
+    const group = r.group ?? null;
+    const found = groups.find((g) => g.group === group);
+    if (found) found.places.push(r);
+    else groups.push({ group, places: [r] });
+  }
+  return groups;
+}
+
 export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }) {
   const { calendar } = LONG_WEEKEND_PAGES[slug];
   const copy = COPY[slug];
@@ -52,6 +64,8 @@ export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }
   const free = useMemo(() => readyMade(bridges), [bridges]);
   const hasOptional = calendar.holidays.some((h) => h.optional);
   const regionName = (code: string) => calendar.regions.find((r) => r.code === code)?.name ?? code;
+  // Where the chosen place's own days come from, on a page that names one for each place.
+  const placeSource = region !== null ? calendar.regionSources?.[region] : undefined;
 
   // Every holiday of the year that applies where the reader is, weekends and optional days included, for the list.
   const yearHolidays = calendar.holidays.filter(
@@ -118,11 +132,23 @@ export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }
                   className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-base font-normal"
                 >
                   {!calendar.regionRequired && <option value="">{copy.noRegion}</option>}
-                  {calendar.regions.map((r) => (
-                    <option key={r.code} value={r.code}>
-                      {r.name}
-                    </option>
-                  ))}
+                  {placeGroups(calendar.regions).map(({ group, places }) =>
+                    group === null ? (
+                      places.map((r) => (
+                        <option key={r.code} value={r.code}>
+                          {r.name}
+                        </option>
+                      ))
+                    ) : (
+                      <optgroup key={group} label={group}>
+                        {places.map((r) => (
+                          <option key={r.code} value={r.code}>
+                            {r.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ),
+                  )}
                 </select>
               </label>
             )}
@@ -141,6 +167,17 @@ export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }
               </label>
             )}
           </div>
+        )}
+        {placeSource && region !== null && copy.regionSource && (
+          <p className="-mt-3 mb-5 text-sm">
+            <a
+              href={placeSource.url}
+              rel="noopener"
+              className="inline-flex items-center text-[var(--foreground-muted)] underline underline-offset-4 pointer-coarse:min-h-[44px]"
+            >
+              {copy.regionSource(regionName(region))}
+            </a>
+          </p>
         )}
 
         <p id="lw-leave-question" className="text-base font-semibold text-[var(--foreground)]">
@@ -307,7 +344,7 @@ export default function LongWeekendsExplorer({ slug }: { slug: LongWeekendSlug }
           {yearHolidays.map((h) => {
             const notes = [
               isWeekend(h.date) ? copy.onWeekend : null,
-              h.scope !== "national" && region !== null ? copy.regional(regionName(region)) : null,
+              h.scope !== "national" && region !== null ? (h.local && copy.local ? copy.local : copy.regional(regionName(region))) : null,
               h.optional ? copy.optionalNote : null,
             ].filter((n): n is string => n !== null);
             return (

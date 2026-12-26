@@ -73,6 +73,51 @@
       }
     }
   },
+  "proof": {
+    "title": "Un piano che sa quando i luoghi sono chiusi",
+    "intro": "Ogni piano lo scrive un'AI. Prima che ti arrivi, controlliamo i giorni di chiusura e i festivi dei luoghi che contiene, e spostiamo quelli che sarebbero chiusi.",
+    "firstDraft": {
+      "term": "La prima bozza dell'AI",
+      "detail": "dei piani metteva un luogo famoso in un giorno di chiusura."
+    },
+    "afterCheck": {
+      "term": "Dopo il nostro controllo",
+      "detail": "dei piani può averne ancora uno."
+    },
+    "counted": "Contati nei nostri piani, novembre 2026.",
+    "studyLink": "Come li abbiamo contati",
+    "day": {
+      "title": "Giornata di esempio: un martedì a Parigi",
+      "stops": {
+        "sainteChapelle": {
+          "name": "Sainte-Chapelle"
+        },
+        "notreDame": {
+          "name": "Cattedrale di Notre-Dame"
+        },
+        "lunch": {
+          "name": "Pranzo a Saint-Germain"
+        },
+        "orsay": {
+          "name": "Museo d'Orsay",
+          "note": "Chiuso il lunedì, oggi è aperto."
+        },
+        "tuileries": {
+          "name": "Giardino delle Tuileries"
+        }
+      },
+      "moved": {
+        "name": "Museo del Louvre",
+        "note": "chiuso il martedì, quindi il piano lo mette in un altro giorno del viaggio."
+      },
+      "rideNote": "I tempi tra le tappe sono stime, come nel tuo piano."
+    },
+    "ride": {
+      "walk": "~{minutes} min a piedi",
+      "transit": "~{minutes} min in metro o autobus",
+      "car": "~{minutes} min in auto"
+    }
+  },
   "problem": {
     "title": "Pianificare un viaggio richiede ancora 47 schede",
     "subtitle": "Ti suona familiare? Non sei solo.",

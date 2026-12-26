@@ -54,6 +54,15 @@ const ask = (body: unknown) =>
     })
   );
 
+const askAs = (body: unknown, cookie: string) =>
+  POST(
+    new NextRequest("http://localhost/api/wizard/route-plan", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify(body),
+    })
+  );
+
 const THAILAND = {
   stops: [
     { name: "Bangkok", country: "Thailand", days: 3 },
@@ -117,6 +126,25 @@ describe("asking a route", () => {
       { status: 429, error: "burst" },
       { status: 429, error: "daily cap (per IP)" },
     ]);
+  });
+
+  // The daily report reads the visit's page views to tell people's asks from robots'.
+  it("logs the visit that asked, answered or refused, and nothing for a visit it can't name", async () => {
+    s.answer = THAILAND;
+    await askAs({ place: "Thailand", days: 14 }, "mt_session_id=visit-1");
+    expect(s.logged[0]).toMatchObject({ status: 200, metadata: { days: 14, stops: 3, session_id: "visit-1" } });
+
+    s.burstAllowed = false;
+    await askAs({ place: "Thailand", days: 14 }, `mt_session_id=${"v".repeat(150)}`);
+    expect(s.logged[1]).toMatchObject({ status: 429, metadata: { session_id: "v".repeat(100) } });
+
+    s.burstAllowed = true;
+    await ask({ place: "Thailand", days: 14 });
+    expect(s.logged[2].metadata).toEqual({ days: 14, stops: 3 });
+
+    s.allowed = false;
+    await ask({ place: "Thailand", days: 14 });
+    expect(s.logged[3].metadata).toBeUndefined();
   });
 
   // Step 1 asks each time typing pauses, and refused asks count too.

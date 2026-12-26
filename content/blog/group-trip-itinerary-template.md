@@ -198,13 +198,13 @@ It's simple, everyone can access it, and you can mark cells with "ANCHOR" or "FL
 
 ### The Planning App Method
 
-Dedicated trip planning apps keep everything in one place: itinerary, cost estimates, maps, votes, and RSVPs. The advantage over a spreadsheet is that people can interact with it — vote on activities, suggest alternatives, mark what they're joining — instead of just reading a grid.
+Dedicated trip planning apps keep everything in one place: itinerary, cost estimates, maps, votes, and RSVPs. The advantage over a spreadsheet is that people can interact with it — vote on activities, suggest alternatives, mark what they're joining — instead of just reading a grid. For which app covers which part, and who has to sign up or install it, see our [comparison of group trip apps](/blog/best-group-trip-planner-apps).
 
 ## Let AI Build Your First Draft
 
 The hardest part of making a group itinerary isn't the template — it's filling it in. Researching restaurants, checking opening hours, estimating travel times between activities, finding things to do that match your budget.
 
-[MonkeyTravel's free AI trip planner](/) generates a complete day-by-day itinerary with real venues, cost estimates, and smart geographic routing — in about 30 seconds. Share it with your group via our [group trip planner](/group-trip-planner), vote on anchors, swap out anything that doesn't fit, and you've got a trip plan that took minutes instead of weeks.
+[MonkeyTravel's free AI trip planner](/) generates a complete day-by-day itinerary with real venues, cost estimates, and smart geographic routing — in about 30 seconds. Share it with your group using [MonkeyTravel for groups](/group-trip-planner), vote on anchors, swap out anything that doesn't fit, and you've got a trip plan that took minutes instead of weeks.
 
 [Generate a Group Itinerary — Free](/group-trip-planner)
 

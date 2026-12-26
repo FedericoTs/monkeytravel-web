@@ -20,6 +20,8 @@ import type { Activity, ItineraryDay } from "@/types";
 import { isPlaceholderPoint } from "@/lib/trip/placeholder-point";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import { isDaytimeSight, keepsToTheDay } from "@/lib/trip/day-room";
+import { isRide } from "@/lib/trip/far-pins";
+import { eatsAtMidday, LUNCH_FOLLOWS_RIDE_IN_BY } from "@/lib/trip/midday";
 
 /**
  * "ground" names no mode: a car, or a hop estimated from distance where trains aren't the usual way. A bus or a
@@ -386,6 +388,10 @@ const minutesOf = (time?: string): number | null => {
   const m = /^(\d{1,2}):(\d{2})/.exec(time ?? "");
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
+/** The latest a ride timed to its day leaves (arrivalDay): rooms are given back by noon. */
+const LEAVES_BY = 12 * 60;
+/** The part of the day a time is in. */
+const slotOf = (at: number): Activity["time_slot"] => (at < 12 * 60 ? "morning" : at < 17 * 60 ? "afternoon" : "evening");
 /** Time from arriving to the first stop in the new city. */
 const ARRIVAL_BUFFER_MINUTES = 30;
 /** Latest an activity moved past the transfer may end. */
@@ -398,6 +404,36 @@ const LUNCH_UNTIL = 16 * 60;
 const LUNCH_LATEST = 14 * 60 + 30;
 const MEAL = /\b(?:restaurant|cafe|food\w*|bar|dining|meal|breakfast|brunch|lunch|dinner|colazione|pranzo|cena|desayuno|almuerzo|almoco|jantar)\b/;
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** A station, a terminal or an airport by its name. */
+const STATION =
+  /\b(?:station|stazione|estacion|estacao|gare|hbf|hb|terminal|terminus|termini|centrale|centraal|central|railway|airport|aeroporto|aeropuerto|aeroport|flughafen)\b|bahnhof|駅|空港/;
+/** Words that make a name a way somewhere ("Subway from Kyoto Station"), not a place. */
+const WAY = /\b(?:to|from|towards?|via|into|per|verso|nach|vers|para|hacia|desde)\b|→|->|から/;
+/**
+ * How long after the ride gets in the plan's own stop there can start. The plan was told an arrival worked out from the
+ * distance (lib/ai/trip-prompt.ts), while the ride takes the time travellers gave where it can be right (fromAnswer),
+ * asked as the cities are planned: on a faster ride, the plan's day and its stop at the station come well after it.
+ */
+const GETS_IN_WITHIN = 120;
+
+/**
+ * The plan's own stop for getting in where the ride ends ("Train to Milan", then an hour at "Milano Centrale Railway
+ * Station"): of the ride's kind with no way of travelling of its own, named for a station and not a way somewhere, from
+ * the ride leaving to two hours after it gets in, and not a plan the traveller fixed. A taxi to where they stay isn't.
+ */
+function getsIn(a: Activity, at: number | null, leave: number, getsInAt: number): boolean {
+  const name = plain(a.name ?? "");
+  return (
+    at !== null &&
+    at >= leave &&
+    at <= getsInAt + GETS_IN_WITHIN &&
+    !a.transport_mode &&
+    !a.locked &&
+    isRide(a) &&
+    STATION.test(name) &&
+    !WAY.test(name)
+  );
+}
 
 /**
  * The next city's first day with the transfer in it. What overlaps the
@@ -421,21 +457,47 @@ export function dayWithTransfer(transfer: Activity, activities: Activity[]): Act
  * `lunchOnArriving` (a plan being written), the day's lunch moves to arriving
  * while it can start by half past two, however far that is from its time: the
  * plan's lunch is the meal on arriving. An edit the traveller timed keeps the
- * hour and a half.
+ * hour and a half. With `noStationStop` (a plan being written, told the ride
+ * and getting in are on its day: lib/ai/trip-prompt.ts), the plan's own stop
+ * for getting in at the station the ride ends at goes too: its time is the way
+ * on to where they stay. With `timedToTheDay` (a plan being written), the ride
+ * leaves as late as gets it in half an hour before the day's first stop, on the
+ * quarter hour and by noon, when rooms are given back: the plan was written to
+ * begin when it gets in, and the morning before a ride is the traveller's own.
+ * On a day with no lunch of its own, a ride that could get in by one o'clock
+ * still does, so lunch follows it there (lib/ai/lunches.ts). A day with no
+ * stop, or with one in the ride's way, keeps the ride's time.
  */
 export function arrivalDay(
   transfer: Activity,
   activities: Activity[],
-  { daytime = false, lunchOnArriving = false }: { daytime?: boolean; lunchOnArriving?: boolean } = {}
+  {
+    daytime = false,
+    lunchOnArriving = false,
+    noStationStop = false,
+    timedToTheDay = false,
+  }: { daytime?: boolean; lunchOnArriving?: boolean; noStationStop?: boolean; timedToTheDay?: boolean } = {}
 ): { activities: Activity[]; left: Activity[] } {
-  const leave = minutesOf(transfer.start_time) ?? 8 * 60 + 30;
-  const arrive = leave + (transfer.duration_minutes || 0) + ARRIVAL_BUFFER_MINUTES;
+  const ride = transfer.duration_minutes || 0;
+  const leaves = minutesOf(transfer.start_time) ?? RIDE_LEAVES;
   const length = (a: Activity) => a.duration_minutes || 60;
   const lastCity = transfer.location ? plain(transfer.location) : "";
+  const own = activities.filter(
+    (a) =>
+      !(lastCity && a.type === "transport" && plain(a.name ?? "").includes(lastCity)) &&
+      !(noStationStop && getsIn(a, minutesOf(a.start_time), leaves, leaves + ride))
+  );
+  const starts = own.map((a) => minutesOf(a.start_time)).filter((at): at is number => at !== null);
+  // A day with no lunch of its own is given one after a ride getting in by one o'clock (lib/ai/lunches.ts).
+  const lunchFollows = leaves + ride <= LUNCH_FOLLOWS_RIDE_IN_BY && !eatsAtMidday(own);
+  const getsInBy = Math.min(Math.min(...starts) - ARRIVAL_BUFFER_MINUTES, lunchFollows ? LUNCH_FOLLOWS_RIDE_IN_BY : Infinity);
+  const latest = Math.floor((getsInBy - ride) / 15) * 15;
+  const leave = timedToTheDay && starts.length > 0 ? Math.max(leaves, Math.min(LEAVES_BY, latest)) : leaves;
+  const leaving = leave === leaves ? transfer : { ...transfer, start_time: formatMinutesToTime(leave), time_slot: slotOf(leave) };
+  const arrive = leave + ride + ARRIVAL_BUFFER_MINUTES;
   const kept: Activity[] = [];
   const overlapping: Activity[] = [];
-  for (const a of activities) {
-    if (lastCity && a.type === "transport" && plain(a.name ?? "").includes(lastCity)) continue;
+  for (const a of own) {
     const at = minutesOf(a.start_time);
     if (at === null || at >= arrive || at + length(a) <= leave) kept.push(a);
     else overlapping.push(a);
@@ -466,10 +528,10 @@ export function arrivalDay(
     if (meal && (lunch ? at > LUNCH_LATEST : at - planned > MEAL_MOVE_MINUTES)) continue;
     busy.push([at, at + length(a)]);
     from = at + length(a);
-    moved.push({ ...a, start_time: formatMinutesToTime(at), time_slot: at < 12 * 60 ? "morning" : at < 17 * 60 ? "afternoon" : "evening" });
+    moved.push({ ...a, start_time: formatMinutesToTime(at), time_slot: slotOf(at) });
   }
   const order = (a: Activity) => minutesOf(a.start_time) ?? 24 * 60;
-  return { activities: [transfer, ...kept, ...moved].sort((x, y) => order(x) - order(y)), left };
+  return { activities: [leaving, ...kept, ...moved].sort((x, y) => order(x) - order(y)), left };
 }
 
 /** A route that ends at least this far from its first city closes with the way back to it. */
@@ -516,8 +578,7 @@ export function dayWithWayBack(back: Activity, activities: Activity[]): Activity
     const room = Math.floor((doneBy - at) / 5) * 5;
     return room >= Math.max(SHORTEST_CUT, length / 2) ? [{ ...a, duration_minutes: room }] : [];
   });
-  const timeSlot = leave < 12 * 60 ? "morning" : leave < 17 * 60 ? "afternoon" : "evening";
-  return [...kept, { ...back, start_time: formatMinutesToTime(leave), time_slot: timeSlot }];
+  return [...kept, { ...back, start_time: formatMinutesToTime(leave), time_slot: slotOf(leave) }];
 }
 
 export interface JourneyStopWithTransit {

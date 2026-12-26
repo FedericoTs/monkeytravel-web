@@ -12,6 +12,7 @@ import {
   type Bridge,
   type Holiday,
 } from "./bridges";
+import { CALENDARS_2027 } from "./calendars-2027";
 
 /**
  * The runs of days off around a year's holidays, on the holidays the 2027 calendar post lists (Italy, England and
@@ -338,10 +339,153 @@ describe("planLeave", () => {
     }
   });
 
+  it("gives Milan a ponte of five days for one day of leave, where the national days alone need two", () => {
+    const december = (city: string | null) =>
+      bridgesIn(2027, holidaysFor(CALENDARS_2027.IT.holidays, city)).filter((b) => b.start.startsWith("2027-12-0"));
+    expect(december("MI").filter((b) => b.leave.length === 1)).toEqual([
+      expect.objectContaining({ start: "2027-12-04", end: "2027-12-08", daysOff: 5, leave: ["2027-12-06"] }),
+    ]);
+    expect(december(null).some((b) => b.leave.length === 1 && b.daysOff >= 5)).toBe(false);
+    // A fifth run for one day of leave: five of those now beat New Year's six days for two.
+    const plan = planLeave(bridgesIn(2027, holidaysFor(CALENDARS_2027.IT.holidays, "MI")), 5);
+    expect(plan.daysOff).toBe(21);
+    expect(plan.bridges.map((b) => `${b.start} ${b.end}`)).toEqual([
+      "2027-01-01 2027-01-04",
+      "2027-03-27 2027-03-30",
+      "2027-10-02 2027-10-05",
+      "2027-10-30 2027-11-02",
+      "2027-12-04 2027-12-08",
+    ]);
+  });
+
+  it("plans India's leave around the compulsory days, and Delhi's and Uttarakhand's around their own three too", () => {
+    const india = (region: string | null) => bridgesIn(2027, holidaysFor(CALENDARS_2027.IN.holidays, region));
+    // No day stands in for a holiday on a weekend: Independence Day, a Sunday, makes no run.
+    expect(india(null).some((b) => b.start <= "2027-08-15" && "2027-08-15" <= b.end)).toBe(false);
+    // Five days of leave: five four-day weekends, Republic Day's, Easter's, Mahavir Jayanti's and May's two.
+    const plan = planLeave(india(null), 5);
+    expect(plan.daysOff).toBe(20);
+    expect(plan.bridges.map((b) => `${b.start} ${b.end}`)).toEqual([
+      "2027-01-23 2027-01-26",
+      "2027-03-26 2027-03-29",
+      "2027-04-17 2027-04-20",
+      "2027-05-15 2027-05-18",
+      "2027-05-20 2027-05-23",
+    ]);
+    // Ram Navami, the Thursday before Mahavir Jayanti's Monday, makes five days off for one day of leave.
+    for (const region of ["DL", "UT"]) {
+      expect(planLeave(india(region), 1).bridges, region).toEqual([
+        expect.objectContaining({ start: "2027-04-15", end: "2027-04-19", daysOff: 5, leave: ["2027-04-16"] }),
+      ]);
+      expect(planLeave(india(region), 5).daysOff, region).toBe(21);
+    }
+  });
+
+  it("finds the long weekends the 2027 calendar post names for Canada, Australia, Singapore and Malaysia", () => {
+    const runs = (code: "CA" | "AU" | "SG" | "MY", place: string | null) =>
+      bridgesIn(2027, holidaysFor(CALENDARS_2027[code].holidays, place));
+    const free = (bridges: Bridge[]) => readyMade(bridges).map((b) => `${b.start} ${b.end}`);
+    const run = (start: string, end: string, daysOff: number, leave: string[]) =>
+      expect.objectContaining({ start, end, daysOff, leave });
+
+    // Canada: the Monday and Friday holidays make three-day weekends; one Friday turns a Thursday holiday into four.
+    expect(free(runs("CA", "ON"))).toEqual([
+      "2027-01-01 2027-01-03",
+      "2027-02-13 2027-02-15",
+      "2027-03-26 2027-03-28",
+      "2027-05-22 2027-05-24",
+      "2027-09-04 2027-09-06",
+      "2027-10-09 2027-10-11",
+    ]);
+    expect(runs("CA", "ON")).toContainEqual(run("2027-07-01", "2027-07-04", 4, ["2027-07-02"]));
+    expect(runs("CA", "BC")).toContainEqual(run("2027-09-30", "2027-10-03", 4, ["2027-10-01"]));
+    expect(runs("CA", "BC")).toContainEqual(run("2027-11-11", "2027-11-14", 4, ["2027-11-12"]));
+    // Quebec: St-Jean-Baptiste Day and Canada Day, a week apart, joined by five days of leave.
+    expect(runs("CA", "QC")).toContainEqual(
+      run("2027-06-24", "2027-07-04", 11, ["2027-06-25", "2027-06-28", "2027-06-29", "2027-06-30", "2027-07-02"]),
+    );
+
+    // Australia, in every state and territory: Easter, Australia Day and Christmas into the new year.
+    for (const state of ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]) {
+      const au = runs("AU", state);
+      expect(free(au), state).toEqual(expect.arrayContaining(["2027-03-26 2027-03-29", "2027-12-25 2027-12-28"]));
+      expect(au, state).toContainEqual(run("2027-03-26", "2027-03-30", 5, ["2027-03-30"]));
+      expect(au, state).toContainEqual(
+        run("2027-03-26", "2027-04-04", 10, ["2027-03-30", "2027-03-31", "2027-04-01", "2027-04-02"]),
+      );
+      expect(au, state).toContainEqual(run("2027-01-23", "2027-01-26", 4, ["2027-01-25"]));
+      expect(au, state).toContainEqual(run("2027-12-25", "2028-01-03", 10, ["2027-12-29", "2027-12-30", "2027-12-31"]));
+    }
+
+    // Singapore: five three-day weekends for no leave, then Hari Raya Haji to Vesak Day, Hari Raya Puasa, Deepavali.
+    const sg = runs("SG", null);
+    expect(free(sg)).toEqual([
+      "2027-01-01 2027-01-03",
+      "2027-02-06 2027-02-08",
+      "2027-03-26 2027-03-28",
+      "2027-05-15 2027-05-17",
+      "2027-08-07 2027-08-09",
+    ]);
+    expect(sg).toContainEqual(run("2027-05-15", "2027-05-23", 9, ["2027-05-18", "2027-05-19", "2027-05-21"]));
+    expect(sg).toContainEqual(run("2027-03-10", "2027-03-14", 5, ["2027-03-11", "2027-03-12"]));
+    expect(sg).toContainEqual(run("2027-10-28", "2027-10-31", 4, ["2027-10-29"]));
+
+    // Kuala Lumpur: four days in June for no leave, beside six three-day weekends; Sarawak's Gawai Dayak.
+    const kl = runs("MY", "KUL");
+    expect(free(kl)).toEqual([
+      "2027-01-01 2027-01-03",
+      "2027-01-22 2027-01-24",
+      "2027-01-30 2027-02-01",
+      "2027-02-06 2027-02-08",
+      "2027-05-15 2027-05-17",
+      "2027-06-05 2027-06-08",
+      "2027-08-14 2027-08-16",
+    ]);
+    expect(kl).toContainEqual(run("2027-03-10", "2027-03-14", 5, ["2027-03-12"]));
+    expect(kl).toContainEqual(run("2027-05-15", "2027-05-23", 9, ["2027-05-18", "2027-05-19", "2027-05-21"]));
+    expect(kl).toContainEqual(run("2027-08-28", "2027-08-31", 4, ["2027-08-30"]));
+    expect(kl).toContainEqual(run("2027-09-16", "2027-09-19", 4, ["2027-09-17"]));
+    expect(kl).toContainEqual(run("2027-10-28", "2027-10-31", 4, ["2027-10-29"]));
+    expect(runs("MY", "SWK")).toContainEqual(run("2027-05-29", "2027-06-02", 5, ["2027-05-31"]));
+  });
+
   it("plans Italy's five days of leave as the calendar would", () => {
     const plan = planLeave(bridgesIn(2027, ITALY), 5);
     expect(plan.daysOff).toBe(18);
     expect(plan.bridges.map((b) => b.start)).toEqual(["2027-01-01", "2027-03-27", "2027-10-02", "2027-10-30"]);
+  });
+
+  it("gives Gondomar four days in October for no leave, its own day beside the Republic's, and Funchal Madeira's days", () => {
+    const portugal = (place: string | null) => bridgesIn(2027, holidaysFor(CALENDARS_2027.PT.holidays, place));
+    const runs = (bridges: Bridge[]) => readyMade(bridges).map((b) => `${b.start} ${b.end}`);
+    expect(runs(portugal("GDM"))).toContain("2027-10-02 2027-10-05");
+    expect(runs(portugal(null))).not.toContain("2027-10-02 2027-10-05");
+    // A week of leave: one more day off in Gondomar, the October run now five days for one.
+    expect(planLeave(portugal(null), 5).daysOff).toBe(20);
+    const gondomar = planLeave(portugal("GDM"), 5);
+    expect(gondomar.daysOff).toBe(21);
+    expect(gondomar.bridges.map((b) => `${b.start} ${b.end}`)).toContain("2027-10-02 2027-10-06");
+    // Madeira's Dia da Autonomia is a long weekend of its own, and its July day takes seven days of leave further.
+    expect(runs(portugal("FNC"))).toContain("2027-04-02 2027-04-04");
+    expect(planLeave(portugal(null), 7).daysOff).toBe(25);
+    expect(planLeave(portugal("FNC"), 7).daysOff).toBe(28);
+  });
+
+  it("gives Madrid the Almudena's bridge on top of its Comunidad's days, and Navarra a December long weekend", () => {
+    const spain = (place: string | null) => bridgesIn(2027, holidaysFor(CALENDARS_2027.ES.holidays, place));
+    const runs = (bridges: Bridge[]) => readyMade(bridges).map((b) => `${b.start} ${b.end}`);
+    // San Francisco Javier on Friday 3 December and the Constitution's Monday: four days off in Navarra for no leave.
+    expect(runs(spain("NC"))).toContain("2027-12-03 2027-12-06");
+    expect(runs(spain(null))).not.toContain("2027-12-03 2027-12-06");
+    // The Almudena on Tuesday 9 November: the Monday's leave makes four days off, in the city and not its Comunidad.
+    expect(run(spain("MAD"), "2027-11-06", "2027-11-09")?.leave).toEqual(["2027-11-08"]);
+    expect(run(spain("MD"), "2027-11-06", "2027-11-09")).toBeUndefined();
+    // Eight days of leave reach it: two more days off in the city than in its Comunidad.
+    expect(planLeave(spain("MD"), 8).daysOff).toBe(32);
+    const madrid = planLeave(spain("MAD"), 8);
+    expect(madrid.daysOff).toBe(34);
+    expect(madrid.bridges.map((b) => `${b.start} ${b.end}`)).toContain("2027-11-06 2027-11-09");
+    expect(planLeave(spain("NC"), 5).daysOff).toBe(24);
   });
 
   it("takes no runs with no leave, a negative amount or a fraction rounded down", () => {

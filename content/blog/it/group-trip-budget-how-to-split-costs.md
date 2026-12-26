@@ -113,7 +113,7 @@ Non ti serve un foglio Excel. Esistono diverse app pensate esattamente per quest
 
 **Per la pianificazione del budget di viaggio:** Il [pianificatore AI di MonkeyTravel](/it/free-ai-trip-planner) genera itinerari con tre fasce di budget — Economico, Bilanciato e Premium — con un costo stimato per ogni attività e ristorante. Tutti nel gruppo possono vedere più o meno quanto costerà ogni giorno prima di impegnarsi.
 
-**Per la massima trasparenza:** Un foglio Google condiviso con tre colonne (data, spesa, chi ha pagato) funziona bene se il tuo gruppo preferisce qualcosa di manuale. Aggiornalo ogni sera a cena.
+**Per la massima trasparenza:** Un foglio Google condiviso con tre colonne (data, spesa, chi ha pagato) funziona bene se il tuo gruppo preferisce qualcosa di manuale. Aggiornalo ogni sera a cena. Per capire cosa offre un foglio condiviso rispetto a Splitwise e Tricount, e a chi servono un account o l'app, leggi il nostro [confronto tra le app per organizzare viaggi di gruppo](/blog/best-group-trip-planner-apps).
 
 ## La conversazione sui soldi prima del viaggio (modello)
 
@@ -147,7 +147,7 @@ Fodor's Travel consiglia di affrontare queste conversazioni entro la prima setti
 
 Pianificare un viaggio di gruppo è già abbastanza complicato. Capire quanto costa davvero ogni giorno — tra città diverse, valute diverse e livelli di attività diversi — non dovrebbe richiedere ore di ricerche.
 
-Il [pianificatore di viaggi di gruppo di MonkeyTravel](/it/group-trip-planner) genera itinerari con tre fasce di budget e un costo stimato per ogni attività. Tutti vedono i costi prima di impegnarsi. Votate le attività, sostituite con alternative, e sapete più o meno quanto spenderete prima ancora di partire. Nessun foglio Excel necessario.
+[MonkeyTravel per i gruppi](/it/group-trip-planner) genera itinerari con tre fasce di budget e un costo stimato per ogni attività. Tutti vedono i costi prima di impegnarsi. Votate le attività, sostituite con alternative, e sapete più o meno quanto spenderete prima ancora di partire. Nessun foglio Excel necessario.
 
 [Pianifica un viaggio di gruppo — Gratis](/it/group-trip-planner)
 

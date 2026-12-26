@@ -1,18 +1,24 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { Fragment, useState, useEffect, useCallback, useRef } from "react";
 import { useChanged } from "@/hooks/useChanged";
 import { useImageLoaded } from "@/hooks/useImageLoaded";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useModalBehavior } from "@/hooks/useModalBehavior";
 import { useIsClient } from "@/hooks/useIsClient";
+import type { PhotoAuthor } from "@/lib/places/photo-credit";
 
 interface CarouselImage {
   url: string;
   thumbnailUrl?: string;
   alt?: string;
+  /** The short credit, used when no authors are given. */
   attribution?: string;
+  /** Each author, linked to their profile when there is one. */
+  authors?: PhotoAuthor[];
+  /** The photo's own page on Google Maps. */
+  mapsUri?: string;
 }
 
 interface ImageCarouselProps {
@@ -20,6 +26,8 @@ interface ImageCarouselProps {
   initialIndex?: number;
   onClose: () => void;
   placeName?: string;
+  /** The photos come from Google Maps, which is then named under each one. */
+  fromGoogleMaps?: boolean;
 }
 
 export default function ImageCarousel({
@@ -27,6 +35,7 @@ export default function ImageCarousel({
   initialIndex = 0,
   onClose,
   placeName,
+  fromGoogleMaps = false,
 }: ImageCarouselProps) {
   const t = useTranslations("common.gallery");
   const tc = useTranslations("common.buttons");
@@ -247,6 +256,12 @@ export default function ImageCarousel({
   // A hook, so it stays above the `!mounted` early return.
   const [imageLoaded, setImageLoaded] = useImageLoaded(imageRef, currentImage?.url);
 
+  const authors: PhotoAuthor[] = currentImage?.authors?.length
+    ? currentImage.authors
+    : currentImage?.attribution
+      ? [{ name: currentImage.attribution }]
+      : [];
+
   if (!mounted) return null;
 
   const carouselContent = (
@@ -288,17 +303,12 @@ export default function ImageCarousel({
           </span>
         </button>
 
-        {/* Title and Attribution */}
+        {/* Title */}
         {placeName && (
           <div className="absolute left-1/2 -translate-x-1/2 text-center">
             <h2 className="text-sm sm:text-base font-medium text-white/90 truncate max-w-[200px] sm:max-w-none">
               {placeName}
             </h2>
-            {currentImage.attribution && (
-              <p className="text-[10px] text-white/55 mt-0.5 truncate max-w-[180px] sm:max-w-none">
-                {t("photoBy", { attribution: currentImage.attribution })}
-              </p>
-            )}
           </div>
         )}
 
@@ -413,6 +423,58 @@ export default function ImageCarousel({
 
       {/* Premium Bottom Navigation */}
       <div className="relative z-20 pb-safe">
+        {/* The photo's credit: its authors, Google Maps for Google's photos (in its own words, on one
+            line, regular, 12 px, white), and the photo's page there. 12 px is set as such: a phone's smaller root
+            size makes text-xs less than that. */}
+        {(authors.length > 0 || fromGoogleMaps || currentImage.mapsUri) && (
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 pb-3 text-[12px] leading-4 text-white/80">
+            {authors.length > 0 && (
+              <p className="max-w-full break-words">
+                {t.rich("photoBy", {
+                  attribution: authors.map((author) => author.name).join(", "),
+                  // The names in <author> are drawn one by one, each linked to its author's profile.
+                  author: () =>
+                    authors.map((author, i) => (
+                      <Fragment key={i}>
+                        {i > 0 && ", "}
+                        {author.uri ? (
+                          <a
+                            href={author.uri}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="py-2 underline underline-offset-2 hover:text-white"
+                          >
+                            {author.name}
+                          </a>
+                        ) : (
+                          author.name
+                        )}
+                      </Fragment>
+                    )),
+                })}
+              </p>
+            )}
+            {fromGoogleMaps && (
+              <span translate="no" className="whitespace-nowrap font-sans text-[12px] leading-4 font-normal tracking-normal text-white">
+                Google Maps
+              </span>
+            )}
+            {currentImage.mapsUri && (
+              <a
+                href={currentImage.mapsUri}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 whitespace-nowrap py-2 underline underline-offset-2 hover:text-white"
+              >
+                {t("originalPhoto")}
+                <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5h5v5m0-5L10 14M19 14v5H5V5h5" />
+                </svg>
+              </a>
+            )}
+          </div>
+        )}
+
         {/* iOS-style progress bar - shows position in gallery */}
         {images.length > 1 && (
           <div className="flex justify-center pb-3">

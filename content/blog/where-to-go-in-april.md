@@ -4,7 +4,7 @@ slug: "where-to-go-in-april"
 description: "Easter falls on 28 March in 2027, so April opens in plain shoulder season and the pressure shifts to Songkran (13–15 April), Seville's Feria (expected 13–18 April) and a crowded last week: Greek Holy Week, King's Day and Japan's Golden Week. Twelve destinations with real April costs, weather and trade-offs."
 author: "Emanuela P."
 publishedAt: "2026-05-30"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "spring travel", "shoulder season", "best destinations"]
 image: "/images/blog/where-to-go-in-april.jpg"
@@ -21,7 +21,7 @@ schema: "Article"
 
 April is the month spring stops being a forecast. Japan's blossom is still on the trees, the Dutch bulb fields turn into stripes of colour, the Mediterranean and North Africa sit in their warm-but-not-hot window, and Southeast Asia throws its biggest party of the year. April also runs on dates, and they move every year.
 
-The 2027 version is unusually kind. Easter falls on 28 March, so Holy Week and its prices are over before April begins and the month opens in plain shoulder season. The pressure moves instead: Songkran (13–15 April) and Seville's Feria (expected 13–18 April) crowd the middle, and the last week stacks Greek Holy Week (26 April–1 May), King's Day (27 April) and Japan's Golden Week (from 29 April). Plan around those and April 2027 is excellent value. Twelve places where April is the point, with the dates that matter.
+The 2027 version is unusually kind. Easter falls on 28 March, so Holy Week and its prices are over before April begins and the month opens in plain shoulder season. The pressure moves instead: Songkran (13–15 April) and Seville's Feria (13–18 April) crowd the middle, and the last week stacks Greek Holy Week (26 April–1 May), King's Day (27 April) and Japan's Golden Week (from 29 April). Plan around those and April 2027 is excellent value. Twelve places where April is the point, with the dates that matter.
 
 ## Quick-Pick Comparison: 12 April Destinations
 
@@ -29,7 +29,7 @@ The 2027 version is unusually kind. Easter falls on 28 March, so Holy Week and i
 |---|---|---|---|
 | Japan (Kyoto, Tokyo, Tohoku) | Late blossom, then the north | $130–210 | High (bloom, Golden Week) |
 | The Netherlands | Tulips; King's Day, 27 April | $120–190 | High (King's Day) |
-| Seville & Andalusia | Feria de Abril, expected 13–18 April | $75–120 | Extreme (Feria week) |
+| Seville & Andalusia | Feria de Abril, 13–18 April | $75–120 | Extreme (Feria week) |
 | Thailand | Songkran, 13–15 April | $40–80 | High (Songkran) |
 | Greece | Quiet ruins, then Holy Week, 26 April–1 May | $75–125 | Low, then high (Easter) |
 | Istanbul | Tulip season on the Bosphorus | $70–120 | Moderate–high |
@@ -39,6 +39,10 @@ The 2027 version is unusually kind. Easter falls on 28 March, so Holy Week and i
 | New Orleans | French Quarter Fest and Jazz Fest | $150–250 | High (festival weekends) |
 | Costa Rica (Pacific coast) | Last weeks of the dry season | $100–170 | Moderate |
 | New Zealand (South Island) | Autumn colour, settled weather | $120–190 | Low–moderate |
+
+### The cheapest places to travel in April 2027
+
+On a mid-range budget, three of the twelve cost the least per person per day: Nepal ($40–70 on the trail, though spring haze softens the mountain views), Thailand ($40–80, in its hottest month, with Songkran filling hotels and trains on 13–15 April), and Marrakech and the Atlas ($50–90). Istanbul and the Algarve come next, both at $70–120, though the Algarve's sea is still cold. Flights are the other half of the bill, so compare fares from your home airport before you choose.
 
 ## 1. Japan — The Last of the Blossom, Then the North
 
@@ -56,10 +60,10 @@ April opens with cherry blossom still on the trees in central Japan, then the fr
 
 ## 3. Seville — The Feria, With Holy Week Out of the Way
 
-With Holy Week over in March, April 2027 belongs to Seville's other great week: the Feria de Abril. [Feria Wednesday, 14 April, is a 2027 local holiday](https://www.juntadeandalucia.es/boja/2026/210/25), published in the regional government's official bulletin on 29 October 2026, which points to the fair on 13–18 April (check the final dates before booking): lanterns switched on at midnight on Monday the 12th after the *pescaíto* dinner, closing fireworks on the Sunday night. In between, a temporary town of more than a thousand *casetas*, horse carriages, flamenco dresses and *sevillanas* until dawn, in highs around 23°C. Either side of it, Andalusia is in pure shoulder season. Our [Fallas and April Fair guide](/blog/fallas-and-feria-de-abril) lists the public casetas and how to get to the fairground.
+With Holy Week over in March, April 2027 belongs to Seville's other great week: the Feria de Abril, which the city's official tourism board [lists for 13–18 April 2027](https://visitasevilla.es/en/sevilles-traditions-and-festivals/). [Feria Wednesday, 14 April, is a local holiday](https://www.juntadeandalucia.es/boja/2026/210/25), the lanterns are switched on at midnight on Monday the 12th after the *pescaíto* dinner, and fireworks close it on the Sunday night. In between, a temporary town of more than a thousand *casetas*, horse carriages, flamenco dresses and *sevillanas* until dawn, in highs around 23°C. Either side of it, Andalusia is in pure shoulder season. Our [Fallas and April Fair guide](/blog/fallas-and-feria-de-abril) lists the public casetas and how to get to the fairground.
 
 **Cost reality:** $75–120/day in a normal April week; Feria week runs far higher, often with minimum stays.
-**The trade-off:** most *casetas* are private, for members and their guests, so without a local connection you'll be in the public ones — fun, but far less intimate. After the Holy Week processions instead? In 2027 they fall on 21–27 March; see our [March guide](/blog/where-to-go-in-march).
+**The trade-off:** most *casetas* are private, for members and their guests, so without a local connection you'll be in the public ones — fun, but far less intimate. After the Holy Week processions instead? In 2027 they fall on 21–28 March; see our [March guide](/blog/where-to-go-in-march).
 
 ## 4. Thailand — Songkran in the Hottest Month
 
@@ -105,7 +109,7 @@ If [March](/blog/where-to-go-in-march) opens Nepal's spring trekking season, Apr
 
 ## 10. New Orleans — Two Festivals Before the Heat
 
-April is New Orleans' festival month and its last mild one before the summer steam. The French Quarter Festival fills the old quarter with local music on 8–11 April 2027, free to attend. Then the big one: [Jazz Fest runs 22–25 April and 29 April–2 May 2027](https://www.nojazzfest.com/faq/) at the Fair Grounds — two long weekends of jazz, gospel, zydeco, brass bands and headliners. In between, crawfish season is in full swing and afternoons sit around 25°C.
+April is New Orleans' festival month and its last mild one before the summer steam. The [French Quarter Festival](https://frenchquarterfest.org/) fills the old quarter with local music on 8–11 April 2027, free to attend. Then the big one: [Jazz Fest runs 22–25 April and 29 April–2 May 2027](https://www.nojazzfest.com/faq/) at the Fair Grounds — two long weekends of jazz, gospel, zydeco, brass bands and headliners. In between, crawfish season is in full swing and afternoons sit around 25°C.
 
 **Cost reality:** $150–250/day in a normal week; Jazz Fest weekends push hotels far higher, often with minimum stays.
 **The trade-off:** Jazz Fest is hot, crowded and sometimes muddy, and good-value rooms go months ahead — if you want the city rather than the festival, come earlier in April. Spring thunderstorms can be violent, and humidity is building by month's end.
@@ -140,7 +144,7 @@ Pick a destination above, and [build a day-by-day April itinerary](/trips/new) w
 
 ### Where is the best place to go in April 2027?
 
-For a once-a-year spectacle: the Dutch bulb fields, Seville's Feria (expected 13–18 April) or Songkran (13–15 April). For blossom, Kyoto in the first days of April or northern Japan later. For weather and value, Marrakech, the Algarve and Istanbul. For something different, Nepal's rhododendrons or New Zealand's autumn.
+For a once-a-year spectacle: the Dutch bulb fields, Seville's Feria (13–18 April) or Songkran (13–15 April). For blossom, Kyoto in the first days of April or northern Japan later. For weather and value, Marrakech, the Algarve and Istanbul. For something different, Nepal's rhododendrons or New Zealand's autumn.
 
 ### When is Easter 2027 and does it affect April travel?
 
@@ -158,4 +162,4 @@ Kenya and Tanzania are in the long rains, and some safari camps close. North Ind
 
 *How to read the numbers: temperatures are typical monthly averages for each destination, not forecasts — individual days vary widely. Daily budgets are mid-range, per-person editorial estimates covering accommodation, food, local transport and activities; they are a planning guide, not surveyed data, and move with season, booking window and exchange rate. Festival and season dates are sourced below and were verified for 2027.*
 
-*Sources: [Japan Meteorological Agency — full-bloom normals](https://www.data.jma.go.jp/sakura/data/sakura004_07.html), [japan-guide.com — sakura forecast](https://www.japan-guide.com/sakura/), [Cabinet Office of Japan — holidays](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Keukenhof](https://keukenhof.nl/en/), [Bloemencorso Bollenstreek](https://bloemencorso-bollenstreek.nl/en/), [BOJA — Seville 2027 holidays](https://www.juntadeandalucia.es/boja/2026/210/25), Office Holidays 2027: [Netherlands](https://www.officeholidays.com/countries/netherlands/2027), [Greece](https://www.officeholidays.com/countries/greece/2027), [Thailand](https://www.officeholidays.com/countries/thailand/2027), [Morocco](https://www.officeholidays.com/countries/morocco/2027), [Vaisakhi in Punjab](https://www.officeholidays.com/holidays/india/punjab/vaisakhi), [Go Türkiye — Emirgan Park](https://goturkiye.com/istanbul/emirgan-park), [Jazz Fest — FAQ](https://www.nojazzfest.com/faq/), [Arrowtown Autumn Festival](https://www.arrowtownautumnfestival.co.nz/), [National Cherry Blossom Festival](https://nationalcherryblossomfestival.org/), [NPS — Bloom Watch](https://www.nps.gov/subjects/cherryblossom/bloom-watch.htm).*
+*Sources: [Japan Meteorological Agency — full-bloom normals](https://www.data.jma.go.jp/sakura/data/sakura004_07.html), [japan-guide.com — sakura forecast](https://www.japan-guide.com/sakura/), [Cabinet Office of Japan — holidays](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Keukenhof](https://keukenhof.nl/en/), [Bloemencorso Bollenstreek](https://bloemencorso-bollenstreek.nl/en/), [BOJA — Seville 2027 holidays](https://www.juntadeandalucia.es/boja/2026/210/25), [Visit Sevilla — 2027 festival dates](https://visitasevilla.es/en/sevilles-traditions-and-festivals/), Office Holidays 2027: [Netherlands](https://www.officeholidays.com/countries/netherlands/2027), [Greece](https://www.officeholidays.com/countries/greece/2027), [Thailand](https://www.officeholidays.com/countries/thailand/2027), [Morocco](https://www.officeholidays.com/countries/morocco/2027), [Vaisakhi in Punjab](https://www.officeholidays.com/holidays/india/punjab/vaisakhi), [Go Türkiye — Emirgan Park](https://goturkiye.com/istanbul/emirgan-park), [French Quarter Festival](https://frenchquarterfest.org/), [Jazz Fest — FAQ](https://www.nojazzfest.com/faq/), [Arrowtown Autumn Festival](https://www.arrowtownautumnfestival.co.nz/), [National Cherry Blossom Festival](https://nationalcherryblossomfestival.org/), [NPS — Bloom Watch](https://www.nps.gov/subjects/cherryblossom/bloom-watch.htm).*

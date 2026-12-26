@@ -14,7 +14,8 @@ vi.mock("next-intl", () => ({
 const prefs = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 vi.mock("@/lib/locale", () => ({ useLocale: () => ({ setPreferredCurrency: vi.fn(), ...prefs.current }) }));
 vi.mock("@/lib/posthog/events", () => ({ capture: vi.fn(), captureRefineSuggestionClicked: vi.fn() }));
-vi.mock("@/lib/trip/refine-suggestions", () => ({ deriveRefineSuggestions: () => [] }));
+const derive = vi.hoisted(() => vi.fn((..._args: unknown[]): unknown[] => []));
+vi.mock("@/lib/trip/refine-suggestions", () => ({ deriveRefineSuggestions: derive }));
 
 import AnonAssistantPanel from "./AnonAssistantPanel";
 import { capture } from "@/lib/posthog/events";
@@ -77,6 +78,11 @@ describe("who the trip is for", () => {
     await ask();
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty("trip");
+  });
+
+  it("sets the pace its ideas for this plan are read at, as the plan's packed note is", () => {
+    render(<AnonAssistantPanel destination="Lisbon, Portugal" tripTitle="Lisbon" days={days} onApplyEdits={() => "edit-1"} facts={{ pace: "relaxed" }} />);
+    expect(derive).toHaveBeenCalledWith(days, 3, "relaxed");
   });
 });
 

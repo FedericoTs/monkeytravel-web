@@ -144,6 +144,21 @@ describe("assistTrip records the correction it made", () => {
     expect((await run(onDay1)).corrected).toBeUndefined();
   });
 
+  // Asked to add a place the plan has under its English name, the answer gave it the French one: nothing went.
+  it("records nothing when the answer gave a saved stop its name in another language", async () => {
+    const paris = {
+      ...input,
+      destination: "Paris, France",
+      tripTitle: "Paris",
+      message: "add the Jardin du Luxembourg and a crêpe stop on day 1",
+      days: [{ day_number: 1, date: "2027-11-11", activities: [{ name: "Luxembourg Gardens", time_slot: "morning" }] }, day(2)] as unknown as ItineraryDay[],
+    };
+    generateContent.mockResolvedValueOnce(edited(1, ["Jardin du Luxembourg", "Crêpes at Breizh Café"]));
+    const out = await run(paris);
+    expect(out.corrected).toBeUndefined();
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Luxembourg Gardens", "Crêpes at Breizh Café"]);
+  });
+
   // A first answer that stood took something out: the logs name it, so whether that was fair can be read.
   it("names what the first answer took out when the rule is about keeping it, whichever answer stood", async () => {
     const swapped = edited(1, ["Gelato at Giolitti"]);
@@ -153,6 +168,15 @@ describe("assistTrip records the correction it made", () => {
     expect((await run(onDay1)).corrected).toEqual({ rule: "only_add", answer: "second", takenOut: ["Day 1 thing"] });
     generateContent.mockResolvedValueOnce(swapped).mockRejectedValueOnce(overloaded());
     expect((await run(onDay1)).corrected).toEqual({ rule: "only_add", answer: "none", takenOut: ["Day 1 thing"] });
+  });
+
+  // Asked to take a stop out with remove mistyped, the swap was made, then undone as if they had only asked to add.
+  it("lets a swap stand when remove was mistyped", async () => {
+    generateContent.mockResolvedValueOnce(edited(1, ["Gelato at Giolitti"]));
+    const out = await run({ ...input, message: "the day 1 thing, removw it and add a gelato stop" });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(out.corrected).toBeUndefined();
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Gelato at Giolitti"]);
   });
 });
 
@@ -867,6 +891,149 @@ describe("assistTrip adding more days than one reply holds", () => {
     expect(out.tripLength).toBeUndefined();
     expect(out.edits).toEqual([]);
     expect(out.reply).toMatch(/^Non ho modificato il tuo piano/);
+  });
+});
+
+// New days after a last day planned as the one they leave: that day comes back with its evening, and the way to the
+// airport goes on the new last day. The old day's way home no longer holds it.
+describe("assistTrip making a trip longer after the day it was planned to leave on", () => {
+  const at = (name: string, start_time: string, type = "attraction") => ({ name, start_time, type, time_slot: "morning", duration_minutes: 90 });
+  const dined = (n: number) => ({ day_number: n, date: `2027-05-0${n}`, activities: [at("Belém Tower", "10:00"), at("Taberna da Rua das Flores", "19:30", "restaurant")] });
+  const lisbon = [
+    dined(1),
+    dined(2),
+    dined(3),
+    { day_number: 4, date: "2027-05-04", activities: [at("LX Factory", "09:00"), at("Transfer to the airport", "13:00", "transport")] },
+  ] as unknown as ItineraryDay[];
+  const longer = { ...input, message: "add 2 more days", destination: "Lisbon, Portugal", tripTitle: "Lisbon", days: lisbon };
+
+  it("takes the old last day planned through the evening, with no note that they leave on it", async () => {
+    generateContent.mockResolvedValueOnce({
+      response: {
+        text: () =>
+          JSON.stringify({
+            reply: "Here are two more days, and Day 4 now goes on into the evening.",
+            trip_length: 6,
+            edits: [
+              { day_number: 4, summary: "Day 4", activities: [at("LX Factory", "09:00"), at("Gulbenkian Museum", "14:00"), at("Cervejaria Ramiro", "19:30", "restaurant")] },
+              { day_number: 5, summary: "Day 5", activities: [at("Pena Palace", "10:00"), at("Tascantiga", "19:30", "restaurant")] },
+              { day_number: 6, summary: "Day 6", activities: [at("Cascais", "10:00"), at("Transfer to the airport", "15:00", "transport")] },
+            ],
+          }),
+      },
+    });
+    const out = await run(longer);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(out.tripLength).toBe(6);
+    expect(out.edits.find((e) => e.day_number === 4)?.activities.map((a) => a.name)).toContain("Cervejaria Ramiro");
+    expect(out.reply).not.toContain("you leave at 13:00");
+  });
+
+  // A new day in Sintra came back with no dinner: the plan's own dinner step gives it one, as it does a new plan's.
+  const pin = (name: string, start_time: string, lat: number, lng: number, type = "attraction") => ({
+    ...at(name, start_time, type),
+    coordinates: { lat, lng },
+  });
+  const pinned = [
+    { day_number: 1, date: "2027-05-01", activities: [pin("São Jorge Castle", "10:00", 38.7139, -9.1335), pin("Taberna da Rua das Flores", "19:30", 38.7105, -9.1434, "restaurant")] },
+    { day_number: 2, date: "2027-05-02", activities: [pin("Jerónimos Monastery", "10:00", 38.6979, -9.2068), pin("Cervejaria Ramiro", "19:30", 38.7206, -9.1355, "restaurant")] },
+    { day_number: 3, date: "2027-05-03", activities: [pin("Gulbenkian Museum", "10:00", 38.7372, -9.1545), pin("Zé da Mouraria", "20:00", 38.7166, -9.136, "restaurant")] },
+    { day_number: 4, date: "2027-05-04", activities: [pin("LX Factory", "09:00", 38.7037, -9.1784), pin("Transfer to the airport", "13:00", 38.7742, -9.1342, "transport")] },
+  ] as unknown as ItineraryDay[];
+  const sintra = {
+    reply: "Here are two more days, and Day 4 now goes on into the evening.",
+    trip_length: 6,
+    edits: [
+      { day_number: 4, summary: "Day 4", activities: [pin("LX Factory", "09:00", 38.7037, -9.1784), pin("Carmo Archaeological Museum", "14:00", 38.712, -9.1405), pin("Belcanto", "20:00", 38.7099, -9.1416, "restaurant")] },
+      { day_number: 5, summary: "Day 5", activities: [pin("Pena Palace", "10:00", 38.7876, -9.3906), pin("Quinta da Regaleira", "14:00", 38.7963, -9.3961)] },
+      { day_number: 6, summary: "Day 6", activities: [pin("Cascais", "10:00", 38.6967, -9.4207), pin("Transfer to the airport", "15:00", 38.7742, -9.1342, "transport")] },
+    ],
+  };
+  const dinnerAnswer = {
+    response: {
+      text: () => JSON.stringify({ dinners: [{ n: 1, name: "Tascantiga", description: "Small plates in the old town", location: "Sintra", coordinates: { lat: 38.7979, lng: -9.388 } }] }),
+      usageMetadata: { promptTokenCount: 2000, candidatesTokenCount: 300, totalTokenCount: 2300 },
+    },
+  };
+  const isDinnerQuestion = (req: unknown) => JSON.stringify(req).includes("Name one real restaurant for dinner on each of these evenings");
+
+  it("gives a new day that came back with no dinner one from the plan's dinner step", async () => {
+    generateContent.mockImplementation((req: unknown) =>
+      Promise.resolve(isDinnerQuestion(req) ? dinnerAnswer : { response: { text: () => JSON.stringify(sintra) } }),
+    );
+    const out = await run({ ...longer, days: pinned });
+    expect(out.tripLength).toBe(6);
+    expect(generateContent.mock.calls.filter(([req]) => isDinnerQuestion(req)).length).toBeGreaterThan(0);
+    const day5 = out.edits.find((e) => e.day_number === 5)?.activities ?? [];
+    expect(day5.map((a) => a.name)).toEqual(["Pena Palace", "Quinta da Regaleira", "Tascantiga"]);
+    expect(day5.at(-1)).toMatchObject({ type: "restaurant", start_time: "19:30" });
+    // Day 4 had its dinner; the new last day is the day they leave.
+    expect(out.edits.find((e) => e.day_number === 4)?.activities.map((a) => a.name)).toEqual(["LX Factory", "Carmo Archaeological Museum", "Belcanto"]);
+    expect(out.edits.find((e) => e.day_number === 6)?.activities.map((a) => a.name)).toEqual(["Cascais", "Transfer to the airport"]);
+    expect(out.longerDinners).toEqual({ asked: 1, added: 1 });
+    // The dinner question is paid for like the rest of the turn (the change itself, here, costs nothing).
+    expect(out.meta.costUsd).toBeGreaterThan(0);
+  });
+
+  // A lighter or a cheaper trip came back with its dinners gone, and the reply said nothing of them.
+  const lighter = {
+    reply: "Day 2 is calmer now, with one sight and time to wander.",
+    edits: [{ day_number: 2, summary: "Day 2", activities: [pin("Jerónimos Monastery", "10:00", 38.6979, -9.2068)] }],
+  };
+  const cheapDinner = { n: 1, name: "Pastéis e Petiscos", description: "Plates to share", location: "Belém", coordinates: { lat: 38.6975, lng: -9.2061 } };
+  const answerLighter = () =>
+    generateContent.mockImplementation((req: unknown) =>
+      Promise.resolve({ response: { text: () => JSON.stringify(isDinnerQuestion(req) ? { dinners: [cheapDinner] } : lighter) } }),
+    );
+
+  it("puts back the dinner a lighter day lost, without asking for another", async () => {
+    answerLighter();
+    const out = await run({ ...longer, message: "too packed", days: pinned });
+    expect(generateContent.mock.calls.filter(([req]) => isDinnerQuestion(req))).toHaveLength(0);
+    expect(out.edits[0]?.activities.map((a) => `${a.start_time} ${a.name}`)).toEqual(["10:00 Jerónimos Monastery", "19:30 Cervejaria Ramiro"]);
+    expect(out.mealsKept).toEqual({ dropped: 1, back: 1 });
+  });
+
+  it("asks for an inexpensive dinner on the day a cheaper trip left without", async () => {
+    answerLighter();
+    const out = await run({ ...longer, message: "make it cheaper", days: pinned });
+    const asked = generateContent.mock.calls.filter(([req]) => isDinnerQuestion(req));
+    expect(asked.length).toBeGreaterThan(0);
+    expect(JSON.stringify(asked[0]?.[0])).toMatch(/budget|inexpensive/i);
+    expect(out.edits[0]?.activities.map((a) => a.name)).toEqual(["Jerónimos Monastery", "Pastéis e Petiscos"]);
+    expect(out.mealsKept).toEqual({ dropped: 1, back: 0 });
+  });
+
+  it("puts the day's own dinner back when a cheaper one doesn't come", async () => {
+    generateContent.mockImplementation((req: unknown) =>
+      isDinnerQuestion(req) ? Promise.reject(new Error("503")) : Promise.resolve({ response: { text: () => JSON.stringify(lighter) } }),
+    );
+    const out = await run({ ...longer, message: "make it cheaper", days: pinned });
+    expect(out.edits[0]?.activities.map((a) => a.name)).toEqual(["Jerónimos Monastery", "Cervejaria Ramiro"]);
+    expect(out.mealsKept).toEqual({ dropped: 1, back: 1 });
+  });
+
+  it("asks for no dinner when the traveller's message is about food", async () => {
+    generateContent.mockImplementation((req: unknown) =>
+      Promise.resolve(isDinnerQuestion(req) ? dinnerAnswer : { response: { text: () => JSON.stringify(sintra) } }),
+    );
+    const out = await run({ ...longer, message: "add 2 more days, street food only", days: pinned });
+    expect(generateContent.mock.calls.filter(([req]) => isDinnerQuestion(req))).toHaveLength(0);
+    expect(out.edits.find((e) => e.day_number === 5)?.activities.map((a) => a.name)).toEqual(["Pena Palace", "Quinta da Regaleira"]);
+    expect(out.longerDinners).toBeUndefined();
+  });
+
+  it("asks for no dinner when the request a yes answers was about food", async () => {
+    generateContent.mockImplementation((req: unknown) =>
+      Promise.resolve(isDinnerQuestion(req) ? dinnerAnswer : { response: { text: () => JSON.stringify(sintra) } }),
+    );
+    const history = [
+      { role: "user" as const, text: "could we stay two more days? we'll have dinner at the hotel" },
+      { role: "assistant" as const, text: "Want me to add 2 more days?" },
+    ];
+    const out = await run({ ...longer, message: "yes", history, days: pinned });
+    expect(generateContent.mock.calls.filter(([req]) => isDinnerQuestion(req))).toHaveLength(0);
+    expect(out.longerDinners).toBeUndefined();
   });
 });
 
@@ -1723,7 +1890,9 @@ describe("assistTrip on a change that puts one restaurant on two of its days", (
   it("gives the later day another restaurant near the stop before it, at the same time", async () => {
     generateContent.mockImplementation(answering());
     const out = await run({ ...meals, facts: { budgetTier: "budget", dietary: ["vegetarian"] } });
-    expect(questions()).toHaveLength(1);
+    // Asked twice at once (ASKS in lib/ai/in-parts.ts).
+    expect(questions()).toHaveLength(2);
+    expect(questions()[1]).toBe(questions()[0]);
     expect(questions()[0]).toContain("2027-05-03 at 19:30, near LX Factory");
     expect(questions()[0]).toContain("instead of Cervejaria Ramiro");
     expect(questions()[0]).toContain('The traveller asked: "add lunch and dinner every day"');

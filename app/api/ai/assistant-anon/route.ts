@@ -19,11 +19,14 @@ import { assistTrip } from "@/lib/ai/assistant/engine";
 import { readTripFacts } from "@/lib/ai/assistant/trip-facts";
 import { MAX_TRIP_DAYS_MULTI } from "@/lib/ai/assistant/structural";
 import { placeLabel } from "@/lib/ai/assistant/elsewhere";
+import { sunStopsLog } from "@/lib/ai/sun-stops";
+import { visitHoursLog } from "@/lib/ai/assistant/hours-edits";
 import { GeminiCostMeter } from "@/lib/ai/gemini-cost";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { signedInUserId } from "@/lib/supabase/server";
 import type { ItineraryDay } from "@/types";
 import { readJsonBody } from "@/lib/api/json-body";
+import { PLAN_NAME_MAX_LENGTH } from "@/lib/trips/request-limits";
 import { isModelOutOfCredit } from "@/lib/ai/model-outage";
 
 // Fire-and-forget observability write (anon_assistant_logs, service-role
@@ -82,8 +85,8 @@ const BodySchema = z.object({
   // People paste a whole day's plan ("day 3 - Route Quito → Cotopaxi…"), and answer
   // the assistant's questions in a word: "sì", "ok", "2".
   message: z.string().trim().min(1).max(1500),
-  destination: z.string().trim().min(1).max(120),
-  tripTitle: z.string().trim().min(1).max(160),
+  destination: z.string().trim().min(1).max(PLAN_NAME_MAX_LENGTH),
+  tripTitle: z.string().trim().min(1).max(PLAN_NAME_MAX_LENGTH),
   days: z.array(z.unknown()).min(1).max(MAX_TRIP_DAYS_MULTI),
   startDate: z.string().trim().max(10).optional(),
   endDate: z.string().trim().max(10).optional(),
@@ -236,6 +239,11 @@ export async function POST(request: NextRequest) {
               ...(result.route ? { route: result.route.map((s) => `${placeLabel(s)}: ${s.days}`) } : {}),
               ...(result.corrected ? { corrected: result.corrected } : {}),
               ...(result.mealRepeats ? { meal_repeats: result.mealRepeats } : {}),
+              ...(result.longerDinners ? { longer_dinners: result.longerDinners } : {}),
+              ...(result.mealsKept ? { meals_kept: result.mealsKept } : {}),
+              ...(result.sunStops ? sunStopsLog(result.sunStops) : {}),
+              ...(result.visitHours ? visitHoursLog(result.visitHours) : {}),
+              ...(result.dayTrips ? { day_trips: result.dayTrips } : {}),
               ...(body.autoApply && (result.edits.length > 0 || result.tripLength !== undefined) ? { auto_applied: true } : {}),
             }
           : undefined,

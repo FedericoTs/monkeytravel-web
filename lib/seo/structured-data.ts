@@ -484,7 +484,8 @@ export interface ArticleSchemaInput {
   title: string;
   description: string;
   url: string;
-  image?: string;
+  /** One picture, or several with the one to show first leading. */
+  image?: string | string[];
   datePublished: string;
   dateModified: string;
   /**

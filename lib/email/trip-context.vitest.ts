@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import {
   buildContextBlocks,
   FORECAST_SLOTS,
+  shutStopDays,
   shutStopItems,
   stripInventedWeatherRationale,
   type ContextLabels,
@@ -151,6 +152,14 @@ describe("stops planned on a day they're shut", () => {
   it("names a place once, on its first such day", () => {
     const twice = [...days, { date: "2026-12-22", activities: [{ name: "Louvre Museum", type: "museum" }] }];
     expect(shutStopItems(twice, "Paris", on)).toEqual([{ text: "Louvre Museum", meta: "on 2026-12-15" }]);
+  });
+
+  it("knows each day such a stop is planned on, for the email about that day", () => {
+    const twice = [...days, { date: "2026-12-22", activities: [{ name: " Louvre Museum ", type: "museum" }] }];
+    expect(shutStopDays(twice, "Paris")).toEqual([
+      { name: "Louvre Museum", date: "2026-12-15" },
+      { name: "Louvre Museum", date: "2026-12-22" },
+    ]);
   });
 
   it("finds a place by its day's own city on a trip through several", () => {

@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/lib/i18n/routing";
 import { getAllSlugs, getAllFrontmatter, getPostBySlug, getRelatedPosts, getPrevNextPosts, extractToc, hasLocaleTranslation, tOr } from "@/lib/blog/api";
 import { getAuthorByFrontmatterId } from "@/lib/blog/authors";
+import { articleImages } from "@/lib/blog/article-images";
 import type { BlogFrontmatter } from "@/lib/blog/types";
 import { getDestinationsForBlogPost } from "@/lib/cross-links";
 import { seasonalDestinationsForPost } from "@/lib/blog/seasonal-destinations";
@@ -172,9 +173,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
     title: seoTitle,
     description: seoDescription,
     url: pageUrl,
-    image: frontmatter.image
-      ? `${SITE_URL}${frontmatter.image}`
-      : undefined,
+    image: articleImages(frontmatter, SITE_URL),
     datePublished: frontmatter.publishedAt,
     dateModified: frontmatter.updatedAt,
     author: namedAuthor

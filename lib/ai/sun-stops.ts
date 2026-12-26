@@ -75,6 +75,21 @@ export function isForTheSunset(stop: { name?: string; type?: string; description
   return NAMED_FOR_IT.test(stop.name ?? "") || DESCRIBED_FOR_IT.test(stop.description ?? "");
 }
 
+/** Where a sentence ends: not at the full stop of "St." or "Mt.", which a place's name goes on after. */
+const SENTENCE_END = /(?<!\b(?:St|Mt|Ste|Sta|Sto|Dr|Av|Ave)\.)(?<=[.!?])\s+/;
+
+/**
+ * A description without its sentences that make watching the sunset the point, for a stop now at an hour the sun
+ * doesn't set in. The rest of what it says about the place stays as it was written.
+ */
+export function withoutTheSunset(description: string): string {
+  if (!DESCRIBED_FOR_IT.test(description)) return description;
+  return description
+    .split(SENTENCE_END)
+    .filter((sentence) => !DESCRIBED_FOR_IT.test(sentence))
+    .join(" ");
+}
+
 /** A stop this step may move: for the sunset, out in the open (or the sunset tour), and not a fixed plan. */
 const movable = (stop: Stop) =>
   isForTheSunset(stop) &&
@@ -123,6 +138,8 @@ export interface SunStops<D> {
   /** Of those, the ones the sun already set in. */
   onTime: number;
   moved: number;
+  /** Each stop moved: its day's place in `days`, its name, the sunset it moved for and when it starts now. */
+  moves: { day: number; name: string; sunset: string; start: string }[];
   left: { closesFirst: number; noRoom: number };
 }
 
@@ -145,8 +162,9 @@ export function atTheSunset<D extends Day>(days: D[], destination: string): SunS
   let found = 0;
   let onTime = 0;
   let moved = 0;
+  const moves: SunStops<D>["moves"] = [];
   const left = { closesFirst: 0, noRoom: 0 };
-  const out = days.map((day) => {
+  const out = days.map((day, index) => {
     const date = day.date ?? "";
     const stops = day.activities ?? [];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || stops.some((s) => minutesOf(s.start_time) === null)) return day;
@@ -181,8 +199,9 @@ export function atTheSunset<D extends Day>(days: D[], destination: string): SunS
       }
       current = next;
       moved++;
+      moves.push({ day: index, name: stop.name ?? "", sunset: formatMinutesToTime(sunset), start: formatMinutesToTime(target) });
     }
     return current === stops ? day : { ...day, activities: current };
   });
-  return { days: moved > 0 ? out : days, found, onTime, moved, left };
+  return { days: moved > 0 ? out : days, found, onTime, moved, moves, left };
 }

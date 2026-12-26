@@ -4,7 +4,8 @@
  * closing-day check has ordered the days and moved what it could
  * (lib/ai/closing-days.ts), a sight still shut on its day gets one short
  * question: up to three places to go instead, best first, open that date, near
- * that day's other places. Each is put to the closing-day question on its date,
+ * that day's other places. It is asked twice at once, and the plan goes on with
+ * the first answer that offers a place. Each is put to the closing-day question on its date,
  * and the first open one goes in, in the closed place's time and length, when
  * it is a real place the plan doesn't already hold; otherwise the closed place
  * stays. One offer often isn't enough: on a Monday in Rome the museums a model
@@ -17,7 +18,7 @@ import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
 import { activityOf, held } from "@/lib/ai/must-dos";
 import { nameTokens } from "@/lib/ai/assistant/saved-activities";
-import { WEEKDAYS, askClosingDays, stopShutOn, type StuckStop } from "@/lib/ai/closing-days";
+import { WEEKDAYS, askClosingDays, stopShutOn, type StuckStop, type SwapMisses } from "@/lib/ai/closing-days";
 import { withKnownClosings } from "@/lib/ai/known-closings";
 import { formatMinutesToTime } from "@/lib/datetime/format";
 import type { Activity } from "@/types";
@@ -107,10 +108,17 @@ function dayLine(day: Day): string {
 }
 
 /**
- * Places to go instead of each closed one, as the model sees them. No answer
- * when there is no key, or the question fails or takes too long: the plan then
- * stays as it was. The cost goes to the running request's meter, and is
- * returned for a route that sums its own.
+ * How many times the question is asked, all at once. The plan waits on its answer, and the same question takes far
+ * longer some times than others: the first answer that offers a place is the one used (firstOffering).
+ */
+const ASKS = 2;
+
+/**
+ * Places to go instead of each closed one, as the model sees them: the first
+ * answer back that offers one. No answer when there is no key, or every
+ * question fails, takes too long or offers nothing: the plan then stays as it
+ * was. The cost goes to the running request's meter, and the cost of the
+ * answers back by then is returned for a route that sums its own.
  */
 export async function askForSwaps(
   destination: string,
@@ -139,15 +147,40 @@ export async function askForSwaps(
     "For each, give up to three places to go instead, best first, each at that time on that day and open to visitors on that date: of the same kind when one is open then (a museum for a museum, a garden or park for a garden), otherwise anything worth that time nearby (a church, a park, a market, a viewpoint); near that day's other places, and not one the plan already has. Give none when there is no such place.",
     `Write each name as Google Maps shows it, and the description (about 20 words) in ${LANGUAGE_NAMES[language]}.`,
   ].join("\n");
-  try {
-    const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, "Closed swaps");
-    const usage = result.response.usageMetadata;
-    recordGeminiUsage(modelName, usage);
-    return { answer: JSON.parse(result.response.text()) as SwapAnswer, costUsd: geminiCostUsd(modelName, usage) };
-  } catch (err) {
-    console.warn("[closed-swaps] not asked:", err instanceof Error ? err.message : String(err));
-    return { answer: {}, costUsd: 0 };
-  }
+  const askOnce = async (): Promise<{ answer: SwapAnswer; costUsd: number }> => {
+    try {
+      const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, "Closed swaps");
+      const usage = result.response.usageMetadata;
+      recordGeminiUsage(modelName, usage);
+      return { answer: JSON.parse(result.response.text()) as SwapAnswer, costUsd: geminiCostUsd(modelName, usage) };
+    } catch (err) {
+      console.warn("[closed-swaps] not asked:", err instanceof Error ? err.message : String(err));
+      return { answer: {}, costUsd: 0 };
+    }
+  };
+  return firstOffering(Array.from({ length: ASKS }, askOnce), stuck);
+}
+
+/**
+ * The first answer back that offers a real place (offersOf), with what the answers back by then cost; when none
+ * does, no answer once all are back. A later answer isn't waited for. Unit-tested.
+ */
+export function firstOffering(
+  asked: Array<Promise<{ answer: SwapAnswer; costUsd: number }>>,
+  stuck: StuckStop[]
+): Promise<{ answer: SwapAnswer; costUsd: number }> {
+  return new Promise((resolve) => {
+    let costUsd = 0;
+    let left = asked.length;
+    if (left === 0) resolve({ answer: {}, costUsd });
+    const take = (got: { answer: SwapAnswer; costUsd: number }) => {
+      costUsd += got.costUsd;
+      left--;
+      if (offersOf(got.answer, stuck).length > 0) resolve({ answer: got.answer, costUsd });
+      else if (left === 0) resolve({ answer: {}, costUsd });
+    };
+    for (const ask of asked) ask.then(take, () => take({ answer: {}, costUsd: 0 }));
+  });
 }
 
 /** The real places an answer offers, best first for each closed place, at most three each. Pure; unit-tested. */
@@ -208,8 +241,25 @@ export function withSwaps<D extends Day>(days: D[], offers: Offer[]): { days: D[
 }
 
 /**
+ * Why each closed place still on its day stayed, one reason each: no place offered for it, every place offered shut
+ * that date (none `open`), or every open one already in the plan or the closed place itself (withSwaps). A closed
+ * place swapped out has none. Pure; unit-tested.
+ */
+export function swapMisses(days: Day[], stuck: StuckStop[], offers: Offer[], open: Offer[]): SwapMisses {
+  const missed: SwapMisses = { unoffered: 0, offersShut: 0, offersHeld: 0 };
+  for (const stop of stuck) {
+    const day = days.find((d) => d.day_number === stop.day);
+    if (!(day?.activities ?? []).some((a) => a?.name === stop.name)) continue;
+    if (!offers.some((o) => o.closed === stop)) missed.unoffered++;
+    else if (!open.some((o) => o.closed === stop)) missed.offersShut++;
+    else missed.offersHeld++;
+  }
+  return missed;
+}
+
+/**
  * The days with the closed places swapped where the model offers an open one,
- * how many, and what the questions cost. Every offer is asked about as the
+ * how many, what the questions cost, and why the others stayed. Every offer is asked about as the
  * plan's places were (askClosingDays), on its closed place's date, and the
  * checked list decides the places it holds, as it does for the plan's own
  * (lib/ai/known-closings.ts); one shut that day too is passed over for the
@@ -224,16 +274,17 @@ export async function swapClosedStops<D extends Day>(
   ask: typeof askForSwaps = askForSwaps,
   check: typeof askClosingDays = askClosingDays,
   checked: typeof withKnownClosings = withKnownClosings
-): Promise<{ days: D[]; swapped: number; costUsd: number }> {
-  if (stuck.length === 0) return { days, swapped: 0, costUsd: 0 };
+): Promise<{ days: D[]; swapped: number; costUsd: number; missed: SwapMisses }> {
+  if (stuck.length === 0) return { days, swapped: 0, costUsd: 0, missed: swapMisses(days, stuck, [], []) };
   const { answer, costUsd } = await ask(destination, days, stuck, language);
   const offers = offersOf(answer, stuck);
-  if (offers.length === 0) return { days, swapped: 0, costUsd };
+  if (offers.length === 0) return { days, swapped: 0, costUsd, missed: swapMisses(days, stuck, offers, []) };
   const names = [...new Set(offers.map((o) => o.activity.name))];
   const answered = await check(destination, names, [...new Set(offers.map((o) => o.closed.date))]);
   // Each offer on the date it would take: the list's answer for the places it holds, the model's for the rest.
   const offered = offers.map((o) => ({ date: o.closed.date, activities: [{ name: o.activity.name, type: o.activity.type }] }));
   const shut = { ...answered, ...checked(answered, offered, destination) };
   const open = offers.filter((o) => !stopShutOn({ name: o.activity.name }, o.closed.date, shut.closings, shut.shutDates));
-  return { ...withSwaps(days, open), costUsd: costUsd + shut.costUsd };
+  const swaps = withSwaps(days, open);
+  return { ...swaps, costUsd: costUsd + shut.costUsd, missed: swapMisses(swaps.days, stuck, offers, open) };
 }

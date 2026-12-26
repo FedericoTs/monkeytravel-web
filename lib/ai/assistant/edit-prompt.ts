@@ -21,6 +21,10 @@ import { IDEAS_RULE, turnedDown } from "./ideas-rule";
 import { tripFactsLines, type TripFacts } from "./trip-facts";
 import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { placeOfDay } from "@/lib/trips/destination";
+import { daylightFor } from "@/lib/ai/daylight";
+import { isRealPoint } from "@/lib/trip/placeholder-point";
+import { listedHoursLines } from "./listed-hours";
+import { leavingDay } from "./leaving-day";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -111,7 +115,7 @@ export interface AssistInput {
  * page that can plan one, for a trip with no fixed plans, which a plan made
  * anew could not keep.
  */
-export function canOfferRoute(input: AssistInput): boolean {
+export function canOfferRoute(input: Pick<AssistInput, "canPlanRoute" | "days">): boolean {
   return input.canPlanRoute === true && input.days.every((d) => lockedActivityNames(d).length === 0);
 }
 
@@ -154,6 +158,18 @@ export function tripSpan(days: ItineraryDay[], startDate?: string): TripSpan | n
   return from && to ? { from, to, days: days.length } : null;
 }
 
+/**
+ * When the sun sets that day, in local time, where its first stop with a pin is: told nothing, a reply put a stop for
+ * the sunset an hour after dark in winter. Nothing without a pin.
+ */
+function sunsetWords(day: ItineraryDay, date: string): string {
+  const pin = (Array.isArray(day.activities) ? day.activities : []).map((a) => a?.coordinates).find(isRealPoint);
+  const sun = pin ? daylightFor({ lat: pin.lat, lng: pin.lng }, date, date)?.first : undefined;
+  if (sun?.polar === "day") return ", the sun doesn't set";
+  if (sun?.polar === "night") return ", the sun doesn't rise";
+  return sun?.sunset ? `, sunset ${sun.sunset}` : "";
+}
+
 const PROMPT_DATE = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const promptDate = (iso: string) => PROMPT_DATE.format(new Date(`${iso}T00:00:00Z`));
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -190,7 +206,7 @@ function buildContext(days: ItineraryDay[], display?: DisplayCurrency, startDate
       const label = d.theme || d.title || "";
       const city = d.city ? ` [${d.city}]` : "";
       const date = dateOf(d, startDate);
-      return `Day ${d.day_number}${date ? ` (${promptDate(date)})` : ""}${city}${label ? ` — ${label}` : ""}: ${acts}`;
+      return `Day ${d.day_number}${date ? ` (${promptDate(date)}${sunsetWords(d, date)})` : ""}${city}${label ? ` — ${label}` : ""}: ${acts}`;
     })
     .join("\n");
 }
@@ -274,8 +290,17 @@ export function buildPrompt(input: AssistInput): string {
   const lengthLine = tripLengthLine(input.days, input.startDate);
   const firstDay = tripSpan(input.days, input.startDate)?.from;
   const multiCity = input.days.some((d) => d.city);
+  // New days after a last day planned as the one they leave would keep it so, mid-trip (assistant/leaving-day.ts).
+  const leaving = leavingDay(input.days);
+  const leavingLine = leaving
+    ? ` Day ${leaving}, the last day now, is planned as the day they leave, with no dinner: when new days go after it, it no longer is, so return it too, its morning as it is and its afternoon and evening planned like the other days, with dinner, and the way out (to the airport or station, the check-out) on the new last day.`
+    : "";
   const elsewhere = canOfferElsewhere(input);
   const route = canOfferRoute(input);
+  const listedHours = listedHoursLines(
+    input.message,
+    input.days.map((d) => ({ day: d.day_number, place: d.city || input.destination, date: dateOf(d, input.startDate) })),
+  );
   const unsaved = input.unsaved?.length
     ? `Not saved yet: your last reply prepared this change, the traveller hasn't saved it, and the itinerary above already includes it. Saving your reply saves it too.\n${input.unsaved.map((l) => `- ${l}`).join("\n")}\nIf they turn it down, undo it in your edits: take out what it added and put back what it took out.\n`
     : "";
@@ -285,11 +310,11 @@ Trip: ${input.tripTitle}
 Destination: ${input.destination}
 ${lengthLine}
 Currency: ${cur}
-${tripFactsLines(input.facts ?? {})}Itinerary:
+${tripFactsLines(input.facts ?? {}, input.days)}Itinerary:
 ${buildContext(input.days, input.display, input.startDate)}
 ${costLines(costs)}${unsaved}${buildHistory(input.history, input.message)}
 Traveller's new message: "${input.message}"
-
+${listedHours}
 First work out what the traveller actually wants, the way a good travel agent would:
 - A statement about their trip asks you to fit the plan to it: "we have a car", "my hotel is near X", "we land at 11:00 on day 1", "my wife is vegetarian", "I'm travelling with my 70-year-old mother". Change every day it affects.
 - A limit on distance or time ("close to the wineries", "walkable", "no more than 20 minutes from the hotel") holds for the whole plan, not just the stop it mentions. Check every stop it touches on your first answer, and move the stay or the stops until they fit. Say in "reply" which stop still can't.
@@ -322,8 +347,10 @@ ${
   }- A request to CHANGE the plan: return every day that changes, each rewritten in full, in "edits". Change only what was asked: keep every other activity exactly as it is, under its exact name (never translate or rename activities), and leave days that don't need to change alone.
   - An activity marked [fixed plan] is the traveller's own booking: on every day you return, keep it exactly as it is, under its exact name and at its time, and plan the rest of that day around it. You can't move, change or remove one: if they ask to, say they can change it themselves in the plan, and make the rest of what they asked.
   - A change about the whole trip ("every day", "all the dinners", "cheaper", "less packed", a car, a diet) applies to every day it concerns, not just one.
+  - A lighter or slower day loses one or two sights, the least important, and never its lunch or dinner: two or three sights with both meals is a light day. A cheaper one swaps a dear meal or ticket for a cheaper one, and keeps both meals. Leave a meal out only when they say so ("no restaurants", "we'll cook").
   - A day the traveller names is the day to change. If that clashes with the day's plan, still make the change there and note the trade-off in "reply".
   - Something already in the plan: say on which day. If they want it on another day or at another time, move it there instead of adding it twice.
+  - A stop for the sunset (to watch it, "at sunset", a sunset cruise) is under way when the sun sets on its day: each day's sunset is on its line above, in local time. A place that closes before then can't be one: say so, keep the visit inside its opening hours, and offer a spot nearby to watch the sunset from.
   - Moving or swapping activities between days changes BOTH days: return both.
   - Something to add with no day named ("add a cooking class", "suggest a restaurant to add"): pick the day with the most room where it fits, add it there without removing anything, and name that day in "reply". Don't ask which day.
   - Adding never removes an activity unless the day can't fit both. When a change leaves an activity already in the plan without room (what they add, a late arrival, a closure, a long drive), move that activity to another day with room rather than dropping it, and say where it went.
@@ -334,7 +361,7 @@ ${
   - ${
     input.canAddDays === false
       ? `Only the trip's owner can change how many days it has, and this traveller isn't the owner: keep "trip_length" null and add no days. Asked for more days, say that only the owner can add them, and give your ideas for those days in "reply" instead, one short line each.`
-      : `Adding or removing days when asked, or changing how many nights a city gets: set "trip_length" to the new total number of days (1-${maxDays}) and return every day whose content changes, including each NEW day in full. New days come first, before any existing day you also change. ${multiCity ? `On this trip through several cities each city's days stay where they are: new days go after the last day, in the city they ask for (the trip then ends there), never between its cities; say in "reply" where the new days went.` : "New days in the middle of the trip move the later days along, so those days change too, up to the new last day."} Days beyond "trip_length" are removed. The trip starts on Day 1${firstDay ? ` (${promptDate(firstDay)})` : ""} and can't start earlier here: if they arrive on an earlier date, change no day for it, and in "reply" tell them they can change the trip's dates to start that day, which moves every day's plan with it.`
+      : `Adding or removing days when asked, or changing how many nights a city gets: set "trip_length" to the new total number of days (1-${maxDays}) and return every day whose content changes, including each NEW day in full. New days come first, before any existing day you also change. ${multiCity ? `On this trip through several cities each city's days stay where they are: new days go after the last day, in the city they ask for (the trip then ends there), never between its cities; say in "reply" where the new days went.` : "New days in the middle of the trip move the later days along, so those days change too, up to the new last day."}${leavingLine} Days beyond "trip_length" are removed. The trip starts on Day 1${firstDay ? ` (${promptDate(firstDay)})` : ""} and can't start earlier here: if they arrive on an earlier date, change no day for it, and in "reply" tell them they can change the trip's dates to start that day, which moves every day's plan with it.`
   }${multiCity ? `
   - This is a multi-city trip: each day is in the city shown in [ ] and its places are in that city. Every change, regrouping or reordering keeps each city's places on that city's days; a place on a day of another city goes back to a day of its own city. A stop they ask for on the way to a day's city is the exception: it stays on that day, before they arrive. ${route ? `Every day keeps its city: a change of where they stay (days moved to another city, a city added or dropped, a return to one) is a new route, and goes in "route" with "edits": []` : "A day changes city only when they ask to change where they stay"}. Give each edited day its "city".` : ""}
   - Hotels in the plan: use only hotel names the traveller gives you or that already appear in the itinerary. If they mention hotels you can't see ("the hotels I added"), ask for the names and return "edits": []. When they name where they're staying for certain nights, add a short "Check in at <place>" activity in the evening of the first of those days. The plan doesn't track hotel prices; give a typical range if they ask.

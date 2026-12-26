@@ -210,7 +210,13 @@ export async function POST(request: NextRequest) {
     const previousAsk = conversation.messages.filter((m) => m.role === "user").at(-1)?.content;
     const askedDates = assistantRole === "owner" && tripSpan ? askedTripDates(message, previousAsk, tripSpan) : null;
     const reply = offerTripDates(
-      assistantMessage(parsedResponse, { ...honesty, corrected: tripEdits?.corrected, mealRepeats: tripEdits?.mealRepeats }),
+      assistantMessage(parsedResponse, {
+        ...honesty,
+        corrected: tripEdits?.corrected,
+        mealRepeats: tripEdits?.mealRepeats,
+        sunStops: tripEdits?.sunStops,
+        visitHours: tripEdits?.visitHours,
+      }),
       askedDates,
       tripSpan,
       userLanguage,

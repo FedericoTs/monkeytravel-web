@@ -25,6 +25,11 @@ vi.mock("@/lib/supabase/cache-admin", () => ({
 vi.mock("@/lib/api/rate-limit", () => ({
   createRateLimiter: () => ({ check: async () => ({ allowed: s.allowed }) }),
 }));
+// The real list names its authors by a fingerprint; this one stands in for them.
+vi.mock("@/lib/images/wikimedia-credit", async (importOriginal) => {
+  const m = await importOriginal<typeof import("@/lib/images/wikimedia-credit")>();
+  return { ...m, withdrawnStandIn: (id: string, author: string) => m.withdrawnStandIn(id, author, new Set([m.authorKey("Withdrawn Author")])) };
+});
 
 const { commonsPhotoId } = await import("@/lib/images/wikimedia");
 const { GET } = await import("./route");
@@ -199,6 +204,38 @@ describe("GET /api/images/wikimedia/[file]", () => {
     const res = await get(`${ID}-500.jpg`);
     expect(res.status).toBe(429);
     expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(commons).not.toHaveBeenCalled();
+    expect(s.downloads).toEqual([]);
+  });
+});
+
+describe("GET /api/images/wikimedia/[file], for a photo the site no longer shows", () => {
+  const LISBON = "5aaefd053513ea3039ee";
+  const LOCAL = new Uint8Array([0xff, 0xd8, 0xff, 0x01]);
+
+  it("serves the licensed local photo in its place, from this site, never from Commons or storage", async () => {
+    commons.mockResolvedValue(new Response(LOCAL, { status: 200, headers: { "content-type": "image/jpeg" } }));
+    const res = await get(`${LISBON}-1920.jpg`, "?a=Someone&l=CC+BY-SA+2.0&f=Some.jpg");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/jpeg");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(LOCAL);
+    expect(commons.mock.calls.map(([url]) => String(url))).toEqual(["https://monkeytravel.app/images/destinations/lisbon.jpg"]);
+    expect(s.downloads).toEqual([]);
+  });
+
+  it("serves nothing for one without a local photo, or when that photo can't be read", async () => {
+    const res = await get("aa88985714eee8246b9d-960.jpg", "");
+    expect(res.status).toBe(404);
+    expect(commons).not.toHaveBeenCalled();
+    expect(s.downloads).toEqual([]);
+    answers(500);
+    expect((await get(`${LISBON}-960.jpg`, "")).status).toBe(404);
+    expect(s.downloads).toEqual([]);
+  });
+
+  it("serves nothing for a photo by an author whose photos it no longer shows", async () => {
+    const res = await get(`${ID}-1920.jpg`, `?a=Withdrawn+Author&l=CC+BY+2.0&f=${encodeURIComponent(NAME)}`);
+    expect(res.status).toBe(404);
     expect(commons).not.toHaveBeenCalled();
     expect(s.downloads).toEqual([]);
   });

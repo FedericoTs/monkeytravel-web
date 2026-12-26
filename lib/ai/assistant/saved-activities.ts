@@ -86,6 +86,44 @@ export function sameWord(a: string, b: string): boolean {
   return (p >= 4 && p >= 0.6 * short) || oneEditApart(a, b);
 }
 
+// The words for one kind of place, in the four languages and in the French, Catalan and German that names keep
+// ("Jardin du Luxembourg", "Parc Güell", "Schloss Neuschwanstein"), written as nameTokens leaves them. A word of
+// two kinds is in both.
+const KIND_WORDS = [
+  "garden gardens jardin jardines jardins giardino giardini jardim jardi garten",
+  "square squares plaza plazas piazza piazze praca pracas placa platz",
+  "church churches iglesia iglesias chiesa chiese igreja igrejas eglise esglesia kirche",
+  "cathedral catedral cattedrale cathedrale duomo",
+  "palace palacio palazzo palais palau reggia chateau schloss",
+  "castle castles castillo castello castelo castell chateau schloss burg",
+  "bridge bridges puente puentes ponte ponti pont brucke",
+  "tower towers torre torres torri turm",
+  "market markets mercado mercados mercato mercati mercat marche markt",
+  "park parks parque parques parco parchi parc parcs",
+  "beach beaches playa playas spiaggia spiagge praia praias plage plages platja",
+  "station estacion stazione estacao estacio gare bahnhof",
+  "lake lakes lago laghi lac lacs llac",
+  "island islands isla islas isola isole ilha ilhas ile iles illa insel",
+  "gallery galleries galeria galerias galleria gallerie galerie",
+  "theatre theater teatro teatre",
+  "viewpoint lookout mirador miradouro mirante belvedere",
+  "chapel capilla cappella capela chapelle capella",
+  "abbey abadia abbazia abbaye abtei",
+  "mosque mezquita moschea mesquita mosquee moschee",
+  "library biblioteca bibliotheque bibliothek",
+  "cemetery cementerio cimitero cemiterio cimetiere friedhof",
+  "waterfall waterfalls falls cascada cascadas cascata cascate cachoeira cascade cascades cataratas wasserfall",
+  "neighbourhood neighborhood barrio barri bairro quartiere quartier quarter viertel",
+].map((line) => line.split(" "));
+const KINDS_OF = new Map<string, Set<number>>();
+KIND_WORDS.forEach((words, kind) => words.forEach((word) => KINDS_OF.set(word, new Set([...(KINDS_OF.get(word) ?? []), kind]))));
+
+/** Two words for the same kind of place, in one language or two: "jardin" and "gardens", "parc" and "park". */
+export function sameKind(a: string, b: string): boolean {
+  const kinds = KINDS_OF.get(a);
+  return kinds !== undefined && [...(KINDS_OF.get(b) ?? [])].some((kind) => kinds.has(kind));
+}
+
 /**
  * The model rewrites whole days and sometimes renames what it kept (it
  * translated "Explore Plaza Botero…" for a Spanish reader). A returned
@@ -137,14 +175,17 @@ function withoutPlace(name: string, place: string): string {
  * the share of the saved name's words it has, when it has no words of its own
  * and isn't a meal for a sight or a sight for a meal. `place` is where the saved
  * one is: its name put around the returned one's ("Barcelona: …") is no word of its own.
+ * Its kind of place in another language is its word: "Jardin du Luxembourg" asked
+ * for by name on a plan that has "Luxembourg Gardens" is the saved stop.
  */
 export function sameActivityScore(saved: Activity, returned: Activity, place = ""): number {
   const name = place ? withoutPlace(returned.name, place) : returned.name;
   if (saved.name.trim().toLowerCase() === name.trim().toLowerCase()) return 2;
   const mine = nameTokens(name);
   const theirs = nameTokens(saved.name);
-  if (!mine.length || isMeal(saved) !== isMeal(returned) || !mine.every((t) => theirs.some((u) => sameWord(t, u)))) return 0;
-  return theirs.filter((u) => mine.some((t) => sameWord(t, u))).length / theirs.length;
+  const same = (t: string, u: string) => sameWord(t, u) || sameKind(t, u);
+  if (!mine.length || isMeal(saved) !== isMeal(returned) || !mine.every((t) => theirs.some((u) => same(t, u)))) return 0;
+  return theirs.filter((u) => mine.some((t) => same(t, u))).length / theirs.length;
 }
 
 export function keepSavedActivities(

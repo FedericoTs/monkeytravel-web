@@ -265,7 +265,8 @@ describe("withTypedPlace", () => {
   it("finds a bare name in the cities table, for its sun and what's on", async () => {
     places.points = { Prague: PRAGUE };
     places.looked.length = 0;
-    const params = await placed(december);
+    const { params, point } = await placed(december);
+    expect(point).toBe("found");
     expect(places.looked).toEqual([["Prague"]]);
     expect(params.daylight?.first.sunset).toMatch(/^1[56]:[0-5]\d$/);
     expect(params.whatsOn).toEqual([expect.stringMatching(/Christmas markets are open/)]);
@@ -275,36 +276,51 @@ describe("withTypedPlace", () => {
   it("gives a region typed by name its own sun, through the curated destinations", async () => {
     places.points = { Bali: { lat: -8.34, lng: 115.09 } };
     places.looked.length = 0;
-    const params = await placed({ ...december, destination: "Bali" });
+    const { params, point } = await placed({ ...december, destination: "Bali" });
+    expect(point).toBe("found");
     expect(places.looked).toEqual([["Bali"]]);
     expect(params.daylight?.first.sunset).toMatch(/^18:[0-5]\d$/);
+  });
+
+  // A name typed with its country was never looked up, so its plan had no sun and wasn't told what's on.
+  it("finds a name typed with its country, asked for whole so it stays in that country", async () => {
+    places.points = { "Prague, Czechia": PRAGUE };
+    places.looked.length = 0;
+    const { params, point } = await placed({ ...december, destination: "Prague, Czechia" });
+    expect(point).toBe("found");
+    expect(places.looked).toEqual([["Prague, Czechia"]]);
+    expect(params.whatsOn).toEqual([expect.stringMatching(/Christmas markets are open/)]);
   });
 
   it("keeps a picked place's own point, and looks nothing up", async () => {
     places.points = { Prague: { lat: 0.1, lng: 0.1 } };
     places.looked.length = 0;
     const picked = { ...december, destination: "Prague", destinationCoords: { latitude: PRAGUE.lat, longitude: PRAGUE.lng } };
-    const params = await placed(picked);
+    const { params, point } = await placed(picked);
+    expect(point).toBe("picked");
     expect(places.looked).toEqual([]);
     expect(params.whatsOn).toHaveLength(1);
   });
 
-  it("doesn't guess for a name typed with its country, a route, or a name the table doesn't have", async () => {
+  it("doesn't guess for a place it can't tell, a route, or a name the table doesn't have, and says which", async () => {
     places.points = { Prague: PRAGUE, Paris: { lat: 48.8566, lng: 2.3522 } };
     places.looked.length = 0;
     const route = [
       { city: "Prague", nights: 2 },
       { city: "Vienna", nights: 2 },
     ];
+    const points: string[] = [];
     for (const body of [
       { ...december, destination: "Paris, Texas" },
       { ...december, destination: "Prague & Vienna", destinations: route },
       { ...december, destination: "Cantabria" },
     ]) {
-      const params = await placed(body);
+      const { params, point } = await placed(body);
+      points.push(point);
       expect(params).not.toHaveProperty("daylight");
       expect(params).not.toHaveProperty("whatsOn");
     }
+    expect(points).toEqual(["unclear", "route", "missing"]);
     expect(places.looked).toEqual([["Cantabria"]]);
   });
 });

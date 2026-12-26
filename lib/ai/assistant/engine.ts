@@ -37,7 +37,7 @@ import { planCosts, planCurrency } from "@/lib/ai/assistant/plan-costs";
 import { dayMentioned } from "@/lib/ai/assistant/day-target";
 import { currencyRequested } from "@/lib/ai/assistant/currency-request";
 import { readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
-import { planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
+import { orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
 import { askForRoute, routeOfferReply } from "@/lib/ai/assistant/route-reading";
 import type { ItineraryDay } from "@/types";
 import {
@@ -50,6 +50,10 @@ import {
   tripSpan,
 } from "./edit-prompt";
 import { type DayEdit, SHORTEST_STOP_MINUTES, validateEdits, plainText, str, num } from "./edit-validation";
+import { sunsetOnEdits } from "./sunset-edits";
+import { hoursOnEdits, type HoursOnEdits } from "./hours-edits";
+import { dayTripsOnEdits } from "./day-trip-edits";
+import type { SunStops } from "@/lib/ai/sun-stops";
 import { keepSavedActivities, nameTokens, sameWord, takenOut } from "./saved-activities";
 import {
   asksForFreeDay,
@@ -72,15 +76,29 @@ import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
 import { asksAboutGettingAround } from "./getting-around";
 import { tellsChildrenComing } from "./children-coming";
 import { dropLeftoverMeals } from "./leftover-meals";
-import { type TravelTime, readTravelTimes, toldTravelTimes, outsideTravelTimes, fitTravelTimes, minutesOf, keepDepartureTime, withPlanDeparture } from "./travel-times";
+import {
+  type TravelTime,
+  readTravelTimes,
+  toldTravelTimes,
+  outsideTravelTimes,
+  fitTravelTimes,
+  minutesOf,
+  keepDepartureTime,
+  planDeparture,
+  withPlanDeparture,
+} from "./travel-times";
 import { composeReply, withoutFixedPlanClaims, type PlaceOnDay } from "./edit-reply";
 import { maxTripDays } from "./structural";
 import { offeredAgain } from "./ideas-rule";
 import { askForNames, gluedNames, renamesOf, withNames } from "@/lib/ai/one-script-names";
 import { resolveAiLanguage } from "@/lib/ai/language";
 import { askForReplacements } from "@/lib/ai/repeated-meals";
-import { placesToEat } from "@/lib/ai/dinners";
+import { askForDinners, placesToEat } from "@/lib/ai/dinners";
+import { eatsEarly } from "@/lib/ai/meal-hours";
+import { asksForCheaper, cheaperDinners, droppedMeals, withMealsBack } from "./kept-meals";
+import { longerTripDinners, withLongerTripDinners } from "./longer-dinners";
 import { changeRepeats, withChangeReplacements, type ChangeRepeat, type MealRepeats } from "./change-repeats";
+import { leavingDay } from "./leaving-day";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY || "");
 /** A change about more days asks for the rest at once, if it can start by now… */
@@ -113,6 +131,16 @@ export interface AssistResult {
   corrected?: Corrected;
   /** Restaurants the change put on two days, and how many got another (change-repeats.ts); only when it found some. */
   mealRepeats?: MealRepeats;
+  /** A longer trip's days with no dinner asked about, and how many got one (longer-dinners.ts); only when it asked. */
+  longerDinners?: { asked: number; added: number };
+  /** The changed days' lunches and dinners the model left out unasked, and how many are back (kept-meals.ts). */
+  mealsKept?: { dropped: number; back: number };
+  /** Stops for the sunset on the changed days, and what became of them (sunset-edits.ts); only when it found some. */
+  sunStops?: Pick<SunStops<unknown>, "found" | "onTime" | "moved" | "left">;
+  /** Visits to places of known hours on the changed days, and what became of them (hours-edits.ts); only when it checked some. */
+  visitHours?: Pick<HoursOnEdits<unknown>, "checked" | "outside" | "moved" | "shortened" | "left">;
+  /** Changed days out of town missing a ride there or back, and how many got it (day-trip-edits.ts); when any. */
+  dayTrips?: { found: number; added: number };
 }
 
 type Outcome = ReturnType<typeof validateEdits> & {
@@ -500,6 +528,7 @@ export type CorrectionRule =
   | "longer_unasked"
   | "trip_length"
   | "longer_incomplete"
+  | "longer_last_day"
   | "no_change"
   | "kept_everything"
   | "only_add"
@@ -509,7 +538,8 @@ export type CorrectionRule =
   | "claimed_change"
   | "children_coming"
   | "budget_unshown"
-  | "turned_down";
+  | "turned_down"
+  | "route_order";
 
 /** A rule a reply broke, and what the model is told for its one more try. */
 export interface Correction {
@@ -539,15 +569,22 @@ const theirWords = (input: Pick<AssistInput, "message" | "history">): string =>
 
 /** What a reply got wrong that one more try may fix, and the rule it broke, or null. Pure; unit-tested. */
 export function correctionWithRule(
-  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> & Partial<Pick<AssistInput, "destination" | "ownLead">>,
+  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> & Partial<Pick<AssistInput, "destination" | "ownLead" | "canPlanRoute">>,
   o: Pick<Outcome, "reply" | "edits" | "tripLength"> &
-    Partial<Pick<Outcome, "travelTimes" | "elsewhere" | "lengthRefused" | "moreDays" | "lockedDays" | "overCap" | "wantsMore">>,
+    Partial<Pick<Outcome, "travelTimes" | "elsewhere" | "lengthRefused" | "moreDays" | "lockedDays" | "overCap" | "wantsMore" | "route">>,
   /** Hold the reply to a list of places they asked to add (on by default). */
   rules: { list?: boolean } = {},
 ): Correction | null {
   // Other places offered for the whole trip: there are no days to correct.
   if ((o.elsewhere?.length ?? 0) > 0) return null;
   const current = input.days.length;
+  // The cities given in another order than the plan's, with no route offered: days moved under the old route keep its
+  // order ("we land in Vienna on the 16th, then Salzburg" got Innsbruck's days changed). Only the page plans a route.
+  const now = planRoute(input.days);
+  const order = canOfferRoute(input) && (o.route?.length ?? 0) === 0 ? orderTold(input.message, now) : [];
+  if (order.length > 0) {
+    return said("route_order", `They named the trip's cities in this order: ${order.join(", ")}. The plan goes ${now.map((s) => s.name).join(" → ")}. If that's the order they want to travel in, it's the route told anew: put every stop in "route" in their order, each with its days, the days adding up to ${current}, and keep "edits" empty. If they meant something else, such as a day trip or a comparison, answer that as before.`);
+  }
   // More days than a trip may have: "here is the new Day 15, ready to save" on a
   // 14-day trip was dropped in silence, four times running.
   if (o.overCap) {
@@ -603,7 +640,7 @@ export function correctionWithRule(
   // The days this reply changes, and every day when the message gives a time:
   // that is when the plan must first be fitted to it.
   const timed = TELLS_TIME.test(input.message) ? withEdits(input.days, o.edits) : o.edits;
-  const outside = outsideTravelTimes(timed, withPlanDeparture(o.travelTimes ?? [], input.days))[0];
+  const outside = outsideTravelTimes(timed, withPlanDeparture(o.travelTimes ?? [], input.days, o.tripLength))[0];
   if (outside) {
     const late = outside.from !== null && minutesOf(outside.from) >= 22 * 60;
     // A day that leaves one place for another has its plans before the ride and after it.
@@ -640,6 +677,15 @@ export function correctionWithRule(
       ? "new days go after the last day, each city's days staying where they are"
       : "new days in the middle of the trip move the later days along";
     return said("longer_incomplete", `The longer trip didn't come back whole. The trip has ${current} days. Set "trip_length" to the new total, and return every day from the first new one to the new last day, in "edits" or listed in "more_days": ${where}. If you can't, change nothing and say why in "reply".`);
+  }
+  // New days after a last day planned as the one they leave kept it so, mid-trip: ending early with no dinner, or
+  // still holding its way home.
+  const leaving = input.canAddDays !== false && o.tripLength !== undefined && o.tripLength > current ? leavingDay(input.days) : null;
+  const back = leaving ? o.edits.find((e) => e.day_number === leaving) : undefined;
+  const home = back ? planDeparture(input.days) : null;
+  const goesHomeStill = !!home && !!back?.activities.some((a) => a.name === home.name || (!!home.id && a.id === home.id));
+  if (leaving && !(o.moreDays ?? []).includes(leaving) && (!back || leavesDayAsItWas(input.days, back) || goesHomeStill)) {
+    return said("longer_last_day", `Day ${leaving} was planned as the day they leave, and with the new days after it, it no longer is. Return Day ${leaving} too: its morning as it is, its afternoon and evening planned like the other days, with dinner; the way out (to the airport or station, the check-out) goes on the new last day, now the day they leave.`);
   }
   if (o.edits.length > 0 && o.tripLength === undefined && o.edits.every((e) => leavesDayAsItWas(input.days, e))) {
     return said("no_change", `Your edits left every day as it was. Make the change the traveller asked for, or say plainly in "reply" that you didn't.`);
@@ -871,12 +917,25 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
       const moreOfList =
         missingFromList(input, retried.edits).length < missingFromList(input, outcome.edits).length &&
         !correctionFor(input, fixed, { list: false });
-      const better = !correctionFor(input, fixed) || betterThanNothing(input, outcome, retried) || moreOfList;
+      // The route in the order they gave, which "route_order" asked for, stands whatever its reply says.
+      const routed = correction.rule === "route_order" && retried.route.length > 0;
+      const better = routed || !correctionFor(input, fixed) || betterThanNothing(input, outcome, retried) || moreOfList;
       if (better) outcome = retried;
       corrected = { rule: correction.rule, answer: better ? "second" : "first", ...takenOutFirst };
     } catch (err) {
       console.warn("assistant-anon: correction failed, keeping the first reply:", err instanceof Error ? err.message : err);
     }
+  }
+  // A route the second answer offers is offered as a whole, as one the first answer offers is. Only a second answer
+  // can still hold one here, so the correction is always there to log.
+  if (outcome.route.length > 0) {
+    return {
+      reply: routeOfferReply(input.locale, outcome.route, planRoute(input.days), input.days.length),
+      edits: [],
+      route: outcome.route,
+      corrected,
+      meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
+    };
   }
   const { reply, lockedDays } = outcome;
   // Stops asked for shorter than a stop can be, from this reply and any later parts.
@@ -1168,14 +1227,72 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
       console.warn("assistant-anon: asking for other restaurants than the repeated ones failed:", err instanceof Error ? err.message : err);
     }
   }
+  // A longer trip's days that came back with no dinner get one from the plan's own dinner step, near each day's last
+  // place (longer-dinners.ts), asked once while there's time.
+  const newDayDinners = longerTripDinners({ ...input, said: askedNow(input) }, withEdits(input.days, edits), edits, tripLength);
+  // A changed day that lost its lunch or dinner unasked gets it back (kept-meals.ts); a cheaper trip's dinner is asked
+  // for first with those, as an inexpensive one. A regroup plans its days anew.
+  const agreedTo = isConfirmation(input.message) ? ((input.history ?? []).at(-1)?.text ?? "") : "";
+  const dropped = regroup
+    ? []
+    : droppedMeals(input.days, edits, { said: `${askedNow(input)}\n${agreedTo}`, message: input.message, reply });
+  const cheaper = asksForCheaper(input.message)
+    ? cheaperDinners(newDayDinners.days, dropped, input.destination, !!input.facts && eatsEarly(input.facts))
+    : [];
+  const dinnersWanted = { days: newDayDinners.days, wanted: [...newDayDinners.wanted, ...cheaper] };
+  let longerDinners: AssistResult["longerDinners"];
+  if (dinnersWanted.wanted.length > 0 && Date.now() - startedAt < FILL_START_MS) {
+    try {
+      const dinners = await within(
+        askForDinners(dinnersWanted.wanted, {
+          budgetTier: cheaper.length > 0 ? "budget" : input.facts?.budgetTier,
+          diets: input.facts?.dietary,
+          language: resolveAiLanguage(input.locale),
+          taken: placesToEat(dinnersWanted.days),
+        }),
+        MORE_DAYS_DEADLINE_MS - (Date.now() - startedAt),
+      );
+      costUsd += dinners.costUsd;
+      const fed = withLongerTripDinners(edits, dinnersWanted, dinners.answer);
+      edits = fed.edits;
+      longerDinners = { asked: dinnersWanted.wanted.length, added: fed.added };
+    } catch (err) {
+      console.warn("assistant-anon: asking for dinners on the changed days failed:", err instanceof Error ? err.message : err);
+    }
+  }
+  const kept = withMealsBack(edits, dropped);
+  edits = kept.edits;
   // A changed day that still plans past a time the traveller gave, after the
   // correction, is held to it here, and the reply says what moved, was cut or
   // came out. The plan's own way home is only its guess at when they leave: a
   // day that still plans past it, or anything else that can't fit, is named,
   // rather than left for the airport.
+  // A stop for the sunset the change put at another hour goes to its day's sunset, then a visit it put outside its
+  // place's listed hours goes inside them, as the plan's own do, unless the message gives a time: theirs keeps the
+  // last word, as do the times they travel at, held next. The sunset step moves a stop only to a time inside its
+  // place's hours, and the hours step leaves alone a stop for the sunset that keeps them: neither undoes the other.
+  const timeGiven = TELLS_TIME.test(input.message);
+  const travelDays = outcome.travelTimes.map((t) => t.day);
+  const sun = timeGiven ? null : sunsetOnEdits(edits, input, travelDays);
+  if (sun) edits = sun.days;
+  const inHours = timeGiven ? null : hoursOnEdits(edits, input, travelDays);
+  if (inHours) edits = inHours.days;
+  // A changed day far from where the trip is based gets its way there and back, as a new plan's days do, once its
+  // visits keep their hours (day-trip-edits.ts), unless the message gives a time: theirs keeps the last word. When
+  // they leave on the last day (morning, afternoon or evening, as they answered) that day may be the way home.
+  const dayTrips = timeGiven
+    ? null
+    : dayTripsOnEdits(edits, input, {
+        tripLength,
+        travelDays,
+        currency: planCurrency(input.days),
+        language: resolveAiLanguage(input.locale),
+        leaving: !!input.facts?.departure,
+      });
+  if (dayTrips) edits = dayTrips.days;
   const held = fitTravelTimes(edits, outcome.travelTimes);
   edits = held.edits;
-  const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days));
+  const outsideTimes = outsideTravelTimes(edits, withPlanDeparture(outcome.travelTimes, input.days, tripLength));
   // A list that still came back short says what's missing, whatever the reply claims.
   const listMissing = daysLeft.length === 0 ? missingFromList(input, edits) : [];
 
@@ -1209,6 +1326,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     daysLeft,
     notAdded,
     outsideTimes,
+    hoursChanges: inHours?.changes,
+    sunsetMoves: sun?.moves,
     timesFitted: held.fits,
     askedForMoreDays: asksForMoreDays(input.message, input.days.length),
     // Unless they asked for something to go for good: a swap can take out more than they named.
@@ -1241,6 +1360,13 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ...(outcome.elsewhere.length > 0 ? { elsewhere: outcome.elsewhere } : {}),
     ...(corrected ? { corrected } : {}),
     ...(mealsWanted.length > 0 ? { mealRepeats: { found: mealsWanted.length, replaced: mealsDone.length } } : {}),
+    ...(longerDinners ? { longerDinners } : {}),
+    ...(dropped.length > 0 ? { mealsKept: { dropped: dropped.length, back: kept.back } } : {}),
+    ...(sun && sun.found > 0 ? { sunStops: { found: sun.found, onTime: sun.onTime, moved: sun.moved, left: sun.left } } : {}),
+    ...(inHours && inHours.checked > 0
+      ? { visitHours: { checked: inHours.checked, outside: inHours.outside, moved: inHours.moved, shortened: inHours.shortened, left: inHours.left } }
+      : {}),
+    ...(dayTrips && dayTrips.found > 0 ? { dayTrips: { found: dayTrips.found, added: dayTrips.added } } : {}),
     meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
   };
 }

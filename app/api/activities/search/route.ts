@@ -218,8 +218,8 @@ async function searchLocalActivities(
   });
 
   // More rows than shown, as the ones far away or not activities are left out
-  // below; where the place is, from the destination's first part ("Kyoto" of
-  // "Kyoto, Japan"), asked alongside (lib/ai/place-point.ts).
+  // below; where the place is, in the country the destination names
+  // ("Kyoto, Japan"), asked alongside (lib/ai/place-point.ts).
   const [{ data, error }, near] = await Promise.all([
     supabase.rpc("search_activities", {
       q: query ?? "",
@@ -227,7 +227,7 @@ async function searchLocalActivities(
       types: expandedTypes.size > 0 ? Array.from(expandedTypes) : null,
       lim: Math.min(limit * 3, 25),
     }),
-    placePointFor(destination.split(",")[0].trim()),
+    placePointFor(destination),
   ]);
 
   if (error) {

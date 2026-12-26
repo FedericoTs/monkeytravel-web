@@ -28,14 +28,16 @@ const defaultLocale = "en";
 // behind the newest commit touching the files it covers, so the rot cannot
 // happen silently. Update the constant AND the path list together when
 // content moves.
-const LASTMOD_HOMEPAGE = "2026-11-26";
-const LASTMOD_LANDING = "2026-12-04";
+const LASTMOD_HOMEPAGE = "2026-12-09";
+// The author bio pages keep their own, so a change to the home page doesn't date them.
+const LASTMOD_AUTHORS = "2026-11-26";
+const LASTMOD_LANDING = "2026-12-22";
 const LASTMOD_TOOLS = "2026-12-04";
 const LASTMOD_EXPLORE = "2026-10-28";
-const LASTMOD_DESTINATIONS = "2026-12-04";
+const LASTMOD_DESTINATIONS = "2026-12-09";
 const LASTMOD_LEGAL = "2026-11-26";
 const LASTMOD_HOSTS = "2026-12-01";
-const LASTMOD_LONG_WEEKENDS = "2026-12-07";
+const LASTMOD_LONG_WEEKENDS = "2026-12-08";
 
 // The pt content only exists from LASTMOD_PT_CONTENT on. pt pages must NEVER
 // carry an en/es/it date that PRE-DATES that (Google discounts pre-creation
@@ -293,7 +295,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // canonicalized to the EN version (see app/[locale]/about/authors/[slug]).
   const authorPages: MetadataRoute.Sitemap = getAllAuthors().map((author) => ({
     url: `${SITE_URL}/about/authors/${author.slug}`,
-    lastModified: LASTMOD_HOMEPAGE,
+    lastModified: LASTMOD_AUTHORS,
     changeFrequency: "monthly",
     priority: 0.5,
   }));

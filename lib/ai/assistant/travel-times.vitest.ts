@@ -48,6 +48,13 @@ describe("withPlanDeparture", () => {
   it("leaves it out when they told when they leave that day", () => {
     expect(withPlanDeparture([{ day: 2, leaves: "20:00", by: "flight" }], days)).toEqual([{ day: 2, leaves: "20:00", by: "flight" }]);
   });
+
+  // The way home goes on the new last day: the old one is a day like the others, its evening theirs to plan.
+  it("leaves it out when the change makes the trip longer, and keeps it when the trip stays as long", () => {
+    expect(withPlanDeparture([{ day: 1, arrives: "11:00" }], days, 4)).toEqual([{ day: 1, arrives: "11:00" }]);
+    expect(withPlanDeparture([], days, 2)).toEqual([{ day: 2, leaves: "18:00", by: "flight" }]);
+    expect(withPlanDeparture([], days, 1)).toEqual([{ day: 2, leaves: "18:00", by: "flight" }]);
+  });
 });
 
 describe("keepDepartureTime", () => {

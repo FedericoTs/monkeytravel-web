@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { answer, costUsd } = await askForReading(body.text, body.today, resolveAiLanguage(body.locale));
-  const reading = answer ? readingOf(answer, body.today) : null;
+  const reading = answer ? readingOf(answer, body.today, body.text) : null;
   waitUntil(
     logApiCall({
       apiName: "gemini",
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       costUsd,
       exactCost: true,
       error: answer ? null : "not read",
-      metadata: reading ? { places: reading.places.length, dates: reading.startDate !== null } : undefined,
+      metadata: reading ? { places: reading.places.length, dates: reading.startDate !== null, back: reading.back } : undefined,
     }).catch(() => undefined)
   );
   return apiSuccess({ reading });

@@ -69,7 +69,7 @@ O Organizador para de ser o gargalo e vira o que sempre deveria ter sido: a pess
 
 ## Três regras para o planejamento por votação
 
-**Vote em atividades, não em tudo.** Datas e destino são decisões âncora — [tome-as cedo e com firmeza](/blog/how-to-plan-a-group-trip), porque os voos não esperam consenso. A votação é para a camada onde mora o gosto: o que fazer de fato em cada dia.
+**Vote em atividades, não em tudo.** Datas e destino são decisões âncora — [tome-as cedo e com firmeza](/blog/how-to-plan-a-group-trip), porque os voos não esperam consenso. A votação é para a camada onde mora o gosto: o que fazer de fato em cada dia. Para as datas e o dinheiro, veja qual ferramenta serve para cada coisa na nossa [comparação de apps para planejar viagem em grupo](/blog/best-group-trip-planner-apps).
 
 **Defina um prazo.** "A votação fecha domingo à noite" transforma a participação de favor em jogo. Silêncio depois do prazo conta como sim — anuncie essa regra e veja o Fantasma se materializar.
 

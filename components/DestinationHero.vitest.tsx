@@ -1,17 +1,25 @@
 /** @vitest-environment jsdom */
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import DestinationHero from "./DestinationHero";
 import { atStoredWidth, withCredit } from "@/lib/images/wikimedia-credit";
 
-vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string, values?: { count?: number; author?: string; license?: string }) =>
+vi.mock("next-intl", () => {
+  const t = (key: string, values?: { count?: number; author?: string; license?: string }) =>
     values?.author !== undefined
       ? `Photo: ${values.author} · ${values.license}`
       : values?.count === undefined
         ? key
-        : `${values.count} activities`,
-}));
+        : `${values.count} activities`;
+  // The credit with its two links, worded as the messages word it.
+  t.rich = (_key: string, v: { author: string; license: string; source: (c: ReactNode) => ReactNode; deed: (c: ReactNode) => ReactNode }) => (
+    <>
+      Photo: {v.source(v.author)} · {v.deed(v.license)}
+    </>
+  );
+  return { useTranslations: () => t };
+});
 vi.mock("@/lib/locale", () => ({
   useCurrency: () => ({ convert: (amount: number, currency: string) => ({ formatted: `${amount} ${currency}` }) }),
 }));
@@ -125,16 +133,18 @@ describe("DestinationHero Wikimedia credits", () => {
   const credit = { author: "Basile Morin", license: "CC BY-SA 4.0", file: "Kyoto street.jpg" };
   const cover = withCredit("/api/images/wikimedia/0123456789abcdef0123-1920.jpg", credit);
 
-  it("credits a stored cover and offers phones its 960px copy", () => {
-    const { getByText, container } = render(
+  it("credits a stored cover, its author linked to its page and its licence to the licence, and offers phones its 960px copy", () => {
+    const { getByRole, container } = render(
       <DestinationHero destination="Kyoto" title="Kyoto Trip" disableApiCalls coverImageUrl={cover} />
     );
-    const link = getByText("Photo: Basile Morin · CC BY-SA 4.0").closest("a");
-    expect(link?.getAttribute("href")).toBe("https://commons.wikimedia.org/wiki/File:Kyoto_street.jpg");
-    expect(link?.getAttribute("rel")).toContain("noopener");
+    const link = getByRole("link", { name: "Basile Morin" });
+    expect(link.getAttribute("href")).toBe("https://commons.wikimedia.org/wiki/File:Kyoto_street.jpg");
+    expect(link.getAttribute("rel")).toContain("noopener");
     // The size of its words on a phone, whatever the page's rule for tap targets.
-    expect(link?.className).toContain("min-h-0!");
-    expect(link?.className).toContain("min-w-0!");
+    expect(link.className).toContain("min-h-0!");
+    expect(link.className).toContain("min-w-0!");
+    expect(getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
+    expect(link.parentElement?.textContent).toBe("Photo: Basile Morin · CC BY-SA 4.0");
     const img = container.querySelector<HTMLImageElement>('img[alt="Kyoto"]')!;
     expect(img.getAttribute("srcset")).toBe(`${atStoredWidth(cover, 960)} 960w, ${cover} 1920w`);
   });

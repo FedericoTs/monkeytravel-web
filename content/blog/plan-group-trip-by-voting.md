@@ -61,7 +61,7 @@ The Planner stops being the bottleneck and becomes what they always should have 
 
 ## Three Rules for Voting-First Planning
 
-**Vote on activities, not on everything.** Dates and destination are anchor decisions — [make them early and firmly](/blog/how-to-plan-a-group-trip), because flights don't wait for consensus. Voting is for the layer where taste lives: what to actually do each day.
+**Vote on activities, not on everything.** Dates and destination are anchor decisions — [make them early and firmly](/blog/how-to-plan-a-group-trip), because flights don't wait for consensus. Voting is for the layer where taste lives: what to actually do each day. For the dates and the money, see which tool does each job in our [comparison of group trip apps](/blog/best-group-trip-planner-apps).
 
 **Set a deadline.** "Votes close Sunday night" turns participation from a favor into a game. Silence after the deadline counts as a yes — announce that rule and watch the Ghost materialize.
 

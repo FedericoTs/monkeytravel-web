@@ -29,7 +29,7 @@ import { withClosingNotes, withKnownClosings, type OpenHours } from "@/lib/ai/kn
 import { insideHours, keepInsideHours, knownHoursFor, type InsideHours } from "@/lib/ai/visit-hours";
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
-import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
+import { getModelForPurpose, thinkingConfigFor, type GeminiModelId } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { rewordMovedDays, type WordDay, type WordStop } from "@/lib/ai/moved-day-words";
 import { askSeasonalClosings, placesForTheSeason, tripDates, withSeasonalClosings } from "@/lib/ai/seasonal-closings";
@@ -72,9 +72,17 @@ const GATED = /\b(?:botani\w*|gardens?|jardin\w*|giardin\w*|jardim\w*|\w*garten|
 const isAsked = (stop: { name?: string; type?: string }): boolean =>
   ASKED.has(String(stop.type)) ||
   (stop.type === "nature" && GATED.test((stop.name ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()));
-/** At most this many places in one question. */
+/** At most this many of a plan's places asked about. */
 const MAX_PLACES = 40;
 const TIMEOUT_MS = 5000;
+/**
+ * A question with dates goes to a stronger model (model-router.ts, holiday-closings): on sights whose own pages give
+ * their holiday hours, the plans' model called open ones shut on a holiday far more often, and missed more of the
+ * real closures. Asked a whole plan's places at once it answers too slowly for the plan to wait, so it gets them a few
+ * to a question, all asked at once, each question with its own time limit.
+ */
+const DATED_GROUP = 5;
+const DATED_TIMEOUT_MS = 8000;
 
 const placeKey = (name: string) => name.trim().toLowerCase();
 
@@ -155,31 +163,9 @@ function schemaFor(dates: string[]): ResponseSchema {
   };
 }
 
-/**
- * Each place's weekly closing days, and which of the given holiday dates it is
- * shut on. None when there is no key, or the question fails or takes too
- * long: the plan then keeps its order. The cost goes to the running request's
- * meter, and is returned for a route that sums its own.
- */
-export async function askClosingDays(
-  destination: string,
-  places: string[],
-  dates: string[] = []
-): Promise<{ closings: Closings; shutDates: ShutDates; costUsd: number }> {
-  const closings: Closings = new Map();
-  const shutDates: ShutDates = new Map();
-  if (places.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { closings, shutDates, costUsd: 0 };
-  const modelName = getModelForPurpose("trip-generation");
-  const model = genAI.getGenerativeModel({
-    model: modelName,
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema: schemaFor(dates),
-      maxOutputTokens: 2048,
-      thinkingConfig: thinkingConfigFor(modelName),
-    },
-  });
-  const question = [
+/** The question about some of a plan's places, numbered from 1. */
+function closingQuestion(destination: string, places: string[], dates: string[]): string {
+  return [
     `On which days of the week is each of these places in ${destination} closed to visitors, every week? Leave out public holidays and seasonal closures. A place open every day has an empty list.`,
     ...(dates.length > 0
       ? [
@@ -190,15 +176,71 @@ export async function askClosingDays(
       : []),
     ...places.map((place, i) => `${i + 1}. ${place}`),
   ].join("\n");
+}
+
+type Entry = { n?: unknown; closed?: unknown; shutOn?: unknown };
+
+/** One question's answer and what it cost, or null when it fails or takes too long: its places are left unchecked. */
+async function askOnce(
+  model: ReturnType<typeof genAI.getGenerativeModel>,
+  modelName: GeminiModelId,
+  question: string,
+  timeoutMs: number
+): Promise<{ places: Entry[]; costUsd: number } | null> {
   try {
-    const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, "Closing days");
+    const result = await withTimeout(model.generateContent(question), timeoutMs, "Closing days");
     const usage = result.response.usageMetadata;
     recordGeminiUsage(modelName, usage);
-    const answer = JSON.parse(result.response.text()) as {
-      places?: Array<{ n?: unknown; closed?: unknown; shutOn?: unknown }>;
-    };
-    for (const entry of answer.places ?? []) {
-      const place = typeof entry.n === "number" ? places[entry.n - 1] : undefined;
+    const answer = JSON.parse(result.response.text()) as { places?: unknown };
+    const places = Array.isArray(answer.places) ? answer.places.filter((entry): entry is Entry => !!entry && typeof entry === "object") : [];
+    return { places, costUsd: geminiCostUsd(modelName, usage) };
+  } catch (err) {
+    console.warn("[closing-days] not checked:", err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+const inGroupsOf = <T>(size: number, items: T[]): T[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+/**
+ * Each place's weekly closing days, and which of the given holiday dates it is
+ * shut on. None when there is no key, or the question fails or takes too
+ * long: the plan then keeps its order. Asked with dates, the places go a few
+ * to a question, and a question that fails leaves only its own places
+ * unchecked. The cost goes to the running request's meter, and is returned
+ * for a route that sums its own.
+ */
+export async function askClosingDays(
+  destination: string,
+  places: string[],
+  dates: string[] = []
+): Promise<{ closings: Closings; shutDates: ShutDates; costUsd: number }> {
+  const closings: Closings = new Map();
+  const shutDates: ShutDates = new Map();
+  if (places.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { closings, shutDates, costUsd: 0 };
+  const dated = dates.length > 0;
+  const modelName = getModelForPurpose(dated ? "holiday-closings" : "trip-generation");
+  const model = genAI.getGenerativeModel({
+    model: modelName,
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: schemaFor(dates),
+      maxOutputTokens: 2048,
+      thinkingConfig: thinkingConfigFor(modelName),
+    },
+  });
+  const groups = dated ? inGroupsOf(DATED_GROUP, places) : [places];
+  const answers = await Promise.all(
+    groups.map((group) => askOnce(model, modelName, closingQuestion(destination, group, dates), dated ? DATED_TIMEOUT_MS : TIMEOUT_MS))
+  );
+  let costUsd = 0;
+  answers.forEach((answer, g) => {
+    if (!answer) return;
+    costUsd += answer.costUsd;
+    for (const entry of answer.places) {
+      // Each question numbers its own places from 1.
+      const place = typeof entry.n === "number" ? groups[g][entry.n - 1] : undefined;
       if (!place) continue;
       const days = Array.isArray(entry.closed)
         ? WEEKDAYS.filter((weekday) => (entry.closed as unknown[]).includes(weekday))
@@ -207,11 +249,8 @@ export async function askClosingDays(
       const shut = Array.isArray(entry.shutOn) ? dates.filter((date) => (entry.shutOn as unknown[]).includes(date)) : [];
       if (shut.length > 0) shutDates.set(placeKey(place), shut);
     }
-    return { closings, shutDates, costUsd: geminiCostUsd(modelName, usage) };
-  } catch (err) {
-    console.warn("[closing-days] not checked:", err instanceof Error ? err.message : String(err));
-    return { closings: new Map(), shutDates: new Map(), costUsd: 0 };
-  }
+  });
+  return { closings, shutDates, costUsd };
 }
 
 const weekdayOf = (date?: string): Weekday | null =>
@@ -518,8 +557,26 @@ export function stopsStillShut(days: Day[], closings: Closings, shutDates: ShutD
   );
 }
 
-/** Swaps stuck stops for open places (lib/ai/closed-swaps.ts): the days, how many went in, and what it cost. */
-export type SwapStuck = (days: Day[], stuck: StuckStop[]) => Promise<{ days: Day[]; swapped: number; costUsd: number }>;
+/**
+ * Why a swap left each stuck stop it didn't replace: no place offered for it, every place offered shut that date
+ * too, or every open one already in the plan or the stop itself by another name.
+ */
+export interface SwapMisses {
+  unoffered: number;
+  offersShut: number;
+  offersHeld: number;
+}
+
+const NO_MISSES: SwapMisses = { unoffered: 0, offersShut: 0, offersHeld: 0 };
+
+/**
+ * Swaps stuck stops for open places (lib/ai/closed-swaps.ts): the days, how many went in, what it cost, and why the
+ * rest stayed.
+ */
+export type SwapStuck = (
+  days: Day[],
+  stuck: StuckStop[]
+) => Promise<{ days: Day[]; swapped: number; costUsd: number; missed?: SwapMisses }>;
 
 /**
  * A plan with its days in the order that keeps its places off their closing
@@ -542,6 +599,8 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   itinerary: T;
   costUsd: number;
   asked: number;
+  /** The plan's holiday dates asked about (holidayDatesToAsk): tells a holiday plan from the rest in the log. */
+  holidays: number;
   /** Stops whose closing days came from the checked list. */
   known: number;
   /** Stops shut on their day by their own closing days, the season aside. */
@@ -553,6 +612,10 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   shutAfter: number;
   /** The stops still on a day they're shut at the end, as "name (date)": what a miss was. */
   leftShut: string[];
+  /** Of leftShut, the sights the traveller named: never swapped, they keep their day and its closed note. */
+  namedLeft: number;
+  /** Of leftShut, the others, with a swap: why it didn't replace each. */
+  missed: SwapMisses;
   reworded: number;
   stopsMoved: number;
   swapped: number;
@@ -574,7 +637,15 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   return report(itinerary, settled, answer.costUsd + season.costUsd, places.length, known, closings, shutDates, allShut, listed, destination);
 }
 
-type Settled<D> = { days: D[]; costUsd: number; reworded: number; stopsMoved: number; swapped: number };
+type Settled<D> = {
+  days: D[];
+  costUsd: number;
+  reworded: number;
+  stopsMoved: number;
+  swapped: number;
+  namedLeft: number;
+  missed: SwapMisses;
+};
 
 /** Days put in their closing order, moved days re-worded, stops still shut moved or swapped: the steps after the question. */
 async function settleDays<D extends Day>(
@@ -593,9 +664,19 @@ async function settleDays<D extends Day>(
   // A trade keeps each sight inside the hours the checked list knows for it, in this city.
   const stops = moveShutStops(words.days, closings, shutDates, named, (stop, date) => (date ? knownHoursFor(stop.name, destination, date) : null));
   // A sight they named is never swapped for another: still shut, it keeps its day and its closed note.
-  const stuck = swap ? stopsStillShut(stops.days, closings, shutDates).filter((s) => !named?.({ name: s.name })) : [];
+  const still = stopsStillShut(stops.days, closings, shutDates);
+  const namedLeft = still.filter((s) => named?.({ name: s.name })).length;
+  const stuck = swap ? still.filter((s) => !named?.({ name: s.name })) : [];
   const swaps = swap && stuck.length > 0 ? await swap(stops.days, stuck) : { days: stops.days, swapped: 0, costUsd: 0 };
-  return { days: swaps.days as D[], costUsd: words.costUsd + swaps.costUsd, reworded: words.reworded, stopsMoved: stops.moved, swapped: swaps.swapped };
+  return {
+    days: swaps.days as D[],
+    costUsd: words.costUsd + swaps.costUsd,
+    reworded: words.reworded,
+    stopsMoved: stops.moved,
+    swapped: swaps.swapped,
+    namedLeft,
+    missed: swaps.missed ?? NO_MISSES,
+  };
 }
 
 /** What keepOffClosingDays and keepOffClosingDaysByCity give back. */
@@ -619,12 +700,15 @@ function report<T extends { days: Day[] }>(
     itinerary: days === itinerary.days ? itinerary : { ...itinerary, days },
     costUsd: askedUsd + settled.costUsd,
     asked,
+    holidays: holidayDatesToAsk(itinerary.days).length,
     known,
     shutBefore,
     shutListed: shutStops(itinerary.days, new Map(), listed),
     seasonal: shutStops(itinerary.days, closings, allShut) - shutBefore,
     shutAfter: shutStops(days, closings, allShut),
     leftShut: stopsStillShut(days, closings, allShut).map((stop) => `${stop.name} (${stop.date})`),
+    namedLeft: settled.namedLeft,
+    missed: settled.missed,
     reworded: settled.reworded,
     stopsMoved: settled.stopsMoved,
     swapped: settled.swapped,
@@ -681,8 +765,24 @@ export async function keepOffClosingDaysByCity<T extends { days: Day[] }>(
     reworded: runs.reduce((sum, run) => sum + run.reworded, 0),
     stopsMoved: runs.reduce((sum, run) => sum + run.stopsMoved, 0),
     swapped: runs.reduce((sum, run) => sum + run.swapped, 0),
+    namedLeft: runs.reduce((sum, run) => sum + run.namedLeft, 0),
+    missed: {
+      unoffered: runs.reduce((sum, run) => sum + run.missed.unoffered, 0),
+      offersShut: runs.reduce((sum, run) => sum + run.missed.offersShut, 0),
+      offersHeld: runs.reduce((sum, run) => sum + run.missed.offersHeld, 0),
+    },
   };
   return report(itinerary, settled, answer.costUsd + season.costUsd, places.length, known, closings, shutDates, allShut, listed, destination);
+}
+
+/**
+ * Why the stops still shut at the end stayed, for the plan's log: sights the traveller named, and what the swap
+ * found for the rest. With a swap, the four add up to the stops left. Nothing when none was left.
+ */
+export function whyLeft(result: { leftShut: string[]; namedLeft: number; missed: SwapMisses }) {
+  if (result.leftShut.length === 0) return {};
+  const { unoffered, offersShut, offersHeld } = result.missed;
+  return { why_left: { named: result.namedLeft, unoffered, offers_shut: offersShut, offers_held: offersHeld } };
 }
 
 /**

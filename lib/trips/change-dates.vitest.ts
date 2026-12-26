@@ -11,6 +11,13 @@ const day = (n: number, name: string): ItineraryDay =>
     activities: [{ id: `a${n}`, name, type: "attraction", time_slot: "morning", start_time: "09:00", duration_minutes: 60, description: "", location: "", estimated_cost: { amount: 0, currency: "EUR", tier: "free" } }],
   }) as unknown as ItineraryDay;
 
+/** A day with its dinner at 19:30. */
+const dined = (n: number, name: string): ItineraryDay => {
+  const d = day(n, name);
+  const dinner = { ...d.activities[0], id: `d${n}`, name: `Dinner near ${name}`, type: "restaurant", time_slot: "evening", start_time: "19:30" };
+  return { ...d, activities: [...d.activities, dinner] } as ItineraryDay;
+};
+
 const trip = [day(1, "Colosseum"), day(2, "Vatican"), day(3, "Trastevere"), day(4, "Borghese"), day(5, "Ostia")];
 
 describe("inclusiveDays", () => {
@@ -139,6 +146,16 @@ describe("extraDaysAsk", () => {
   it("speaks the page's language for a plan without its own", () => {
     expect(ask(3, { itinerary: { ...itinerary, language: undefined } as GeneratedItinerary }).locale).toBe("en");
   });
+
+  it("asks again for a last day planned as the day they leave, its morning kept", () => {
+    const leaving = moveItineraryDates([dined(1, "Belém"), dined(2, "Alfama"), day(3, "LX Factory")], "2027-05-10", 3);
+    expect(ask(5, { moved: leaving, current: 3 }).message).toBe(
+      "Add 2 more days at the end of the trip (Days 4 to 5), planned like the other days, and set trip_length to 5. Day 3 is no longer the day they leave: return it too, its morning as it is and its afternoon and evening planned like the other days. Leave the other days as they are."
+    );
+    // A last day with its dinner is a full day: it stays as it is.
+    const full = moveItineraryDates([dined(1, "Belém"), dined(2, "Alfama"), dined(3, "LX Factory")], "2027-05-10", 3);
+    expect(ask(5, { moved: full, current: 3 }).message).toMatch(/set trip_length to 5\. Leave the existing days as they are\.$/);
+  });
 });
 
 describe("extraDaysFrom", () => {
@@ -153,6 +170,17 @@ describe("extraDaysFrom", () => {
 
   it("reads a reply with or without its data wrapper, never past the trip's length", () => {
     expect(extraDaysFrom({ edits: [edit(3)], tripLength: 9 }, 2, 3)).toEqual({ planned: 3, newDays: [edit(3)] });
+  });
+
+  it("keeps the last day planned again when it was planned as the day they leave", () => {
+    const reply = { data: { edits: [edit(2), edit(3), edit(4), edit(5)], tripLength: 5 } };
+    const leaving = [dined(1, "Belém"), dined(2, "Alfama"), day(3, "LX Factory")];
+    expect(extraDaysFrom(reply, 3, 5, leaving).newDays).toEqual([edit(3), edit(4), edit(5)]);
+    // A full last day, or no plan given: the new days only.
+    expect(extraDaysFrom(reply, 3, 5, [dined(1, "Belém"), dined(2, "Alfama"), dined(3, "LX Factory")]).newDays).toEqual([edit(4), edit(5)]);
+    expect(extraDaysFrom(reply, 3, 5).newDays).toEqual([edit(4), edit(5)]);
+    // A reply that doesn't make the trip longer brings nothing, that day included.
+    expect(extraDaysFrom({ data: { edits: [edit(3)] } }, 3, 5, leaving)).toEqual({ planned: 0, newDays: [] });
   });
 
   it("finds nothing in a reply without days or a length", () => {

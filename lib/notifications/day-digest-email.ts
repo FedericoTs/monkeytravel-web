@@ -7,12 +7,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getTranslations } from "next-intl/server";
 import { dispatchEmail, type EmailTemplate } from "@/lib/email/send";
 import { buildParticipantUnsubscribeUrl } from "@/lib/email/unsubscribe";
-import { type ContextBlock } from "@/lib/email/trip-context";
+import { shutStopDays, type ContextBlock } from "@/lib/email/trip-context";
+import { getTripDestination } from "@/lib/trips/destination";
 import { verifyRenderedEmail, blockingDefects, summarizeDefects } from "@/lib/email/verify-render";
 import { digestParticipantRecipients } from "@/lib/notifications/digest";
 import { daySendUrl, digestDayUrl, tripDayDate } from "@/lib/trips/day-link";
 import { dayRouteMapsUrl } from "@/lib/trips/maps-links";
-import { resolveLocale } from "@/lib/email/reminder-locale";
+import { formatDayMonth, resolveLocale } from "@/lib/email/reminder-locale";
 import { isParticipantDigestEnabled } from "@/lib/participants/flag";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { type SlotRow, type TripEmailRow, assertTranslated, persistOutcome } from "./slot-row";
@@ -24,6 +25,8 @@ type Stop = Parameters<typeof dayRouteMapsUrl>[0][number];
  * is one template parameterised by day number. Same `common.` mounting rule.
  */
 const DIGEST_NS = "common.tripDayDigestEmail";
+// The heading over the day's stops shut that day: the reminders' own (lib/email/trip-context.ts).
+const CONTEXT_NS = "common.emailContext";
 // A guest said they're going and gave their address, as in the plan email.
 const GUEST_FOOTER_NS = "common.participantPlanEmail";
 
@@ -67,6 +70,14 @@ export async function dispatchDayDigest(
             : "",
     }))
     .filter((a) => a.name);
+
+  // The day's stops their official page says are shut on its date, named above the plan with that date: a trip saved
+  // before the checked list held its places would otherwise send the traveller to a closed door.
+  const dayDate = dayObj && typeof dayObj.date === "string" ? dayObj.date : undefined;
+  const shutThatDay = dayDate
+    ? shutStopDays(trip.itinerary, getTripDestination({ title: trip.title, trip_meta: { destination: trip.trip_destination ?? undefined } }))
+        .filter((s) => s.date === dayDate && acts.some((a) => a.name === s.name))
+    : [];
 
   const MAX_ACTIVITIES = 5;
   const shown = acts.slice(0, MAX_ACTIVITIES);
@@ -113,12 +124,30 @@ export async function dispatchDayDigest(
       ...(maps ? { mapsLabel: maps.label } : {}),
     });
     if (unresolved) return { ok: false, status: "failed", error: unresolved, i18n: true };
-    // Tomorrow's plan as ONE context block: label = the day's title (not
+    // The stops shut that day first, under the reminders' heading, each with the day's date in this language (left
+    // out if the heading can't be had). Their dates are this trip's own, like its stops.
+    let closedLabel = "";
+    if (shutThatDay.length > 0) {
+      try {
+        closedLabel = (await getTranslations({ locale: loc, namespace: CONTEXT_NS }))("closedThatDay");
+      } catch {
+        closedLabel = "";
+      }
+    }
+    const closed =
+      closedLabel && !closedLabel.includes("emailContext.")
+        ? shutThatDay.map((s) => ({ text: s.name, meta: formatDayMonth(s.date, loc) || undefined }))
+        : [];
+    const own = [...ownStrings, ...closed.flatMap((c) => (c.meta ? [c.meta] : []))];
+    // Then tomorrow's plan as one context block: label = the day's title (not
     // containment-checked), items = activities (name + time, which ARE — and
-    // come from this trip, so they pass).
+    // come from this trip, so they pass). The "+N more" line follows it.
     const blocks: ContextBlock[] =
       shown.length > 0
-        ? [{ label: dayTitle || heading, items: shown.map((a) => ({ text: a.name, meta: a.time || undefined })) }]
+        ? [
+            ...(closed.length > 0 ? [{ label: closedLabel, items: closed }] : []),
+            { label: dayTitle || heading, items: shown.map((a) => ({ text: a.name, meta: a.time || undefined })) },
+          ]
         : [];
     const template: EmailTemplate = {
       id: "trip_day_digest",
@@ -131,10 +160,16 @@ export async function dispatchDayDigest(
       idempotencyKey: `${template.id}:${row.trip_id}:${row.slot}${idemSuffix}`,
       locale: loc,
       template,
-      metadata: { scheduled_notification_id: row.id, slot: row.slot, trip_id: row.trip_id, ...(idemSuffix ? { participant_key: idemSuffix.slice(1) } : {}) },
+      metadata: {
+        scheduled_notification_id: row.id,
+        slot: row.slot,
+        trip_id: row.trip_id,
+        ...(idemSuffix ? { participant_key: idemSuffix.slice(1) } : {}),
+        ...(closed.length > 0 ? { closed_stops: closed.length } : {}),
+      },
       verify: ({ html, subject }) => {
         const defects = blockingDefects(
-          verifyRenderedEmail({ subject, html, destination, ctaUrl, contextBlocks: blocks, ownStrings })
+          verifyRenderedEmail({ subject, html, destination, ctaUrl, contextBlocks: blocks, ownStrings: own })
         );
         return defects.length ? { ok: false, reason: summarizeDefects(defects) } : { ok: true };
       },

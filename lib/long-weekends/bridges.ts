@@ -18,6 +18,8 @@ export interface Holiday {
   optional?: boolean;
   /** The weekend holiday this weekday stands in for (UK substitute days, US observed days). */
   substituteFor?: string;
+  /** A town's own day (Portugal's feriado municipal) on a page whose places also have a region's days. */
+  local?: boolean;
 }
 
 /** A run of days off around at least one holiday that falls on a working day. */

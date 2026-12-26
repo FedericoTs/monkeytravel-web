@@ -40,6 +40,8 @@ const DEFAULT_MINUTES = 90;
 const MEAL_SLACK_MINUTES = 90;
 /** The shortest a visit may be cut to so it fits a slot: an hour, and never under half the visit. */
 const SHORTEST_MINUTES = 60;
+/** The shortest a visit of `length` minutes may be cut to: an hour, and never under half of it. */
+export const shortestCut = (length: number): number => Math.max(SHORTEST_MINUTES, length / 2);
 
 const minutesOf = (time?: string): number | null => {
   const m = /^(\d{1,2}):(\d{2})/.exec(time ?? "");
@@ -71,7 +73,7 @@ export function shortenedToFit<S extends TimedStop>(stop: S, others: TimedStop[]
   const end = Math.min(LATEST_SIGHT_END, closesAt ?? LATEST_SIGHT_END, ...after.map((time) => time - BETWEEN_MINUTES));
   if (start + length <= end) return stop;
   const room = Math.floor((end - start) / 5) * 5;
-  return room >= Math.max(SHORTEST_MINUTES, length / 2) ? { ...stop, duration_minutes: room } : null;
+  return room >= shortestCut(length) ? { ...stop, duration_minutes: room } : null;
 }
 
 /** `stop` starting at `opens` (minutes after midnight) when it would start before then; as it is otherwise. */
@@ -193,7 +195,7 @@ export function withRoomClearedFor<T extends DayOfStops>(
   hours?: { open: number; close: number; lastEntry?: number } | null
 ): T | null {
   const length = stop.duration_minutes || DEFAULT_MINUTES;
-  const shortest = Math.max(SHORTEST_MINUTES, length / 2);
+  const shortest = shortestCut(length);
   const stops = (day.activities ?? []) as TimedStop[];
   const spanOf = (other: TimedStop): [number, number] | null => {
     const start = minutesOf(other.start_time);

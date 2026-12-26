@@ -227,6 +227,21 @@ describe("what must stay", () => {
     expect(asksToRemove("No, cambia el museo por un parque")).toBe(true);
   });
 
+  // A slip on remove's last key still asks for it to go: read as "only add", the place stayed.
+  it("asks for a removal however its last key was hit", () => {
+    expect(asksToRemove("the night market, removw it and add a boat tour")).toBe(true);
+    expect(asksToRemove("removr the night market")).toBe(true);
+    expect(asksToRemove("remov the night market and add a boat tour")).toBe(true);
+    expect(asksToTakeOut("removw the night market")).toBe(true);
+    // Something already gone isn't asked to go, and a remote place is no removal.
+    expect(asksToRemove("you removed the night market, add it back")).toBe(false);
+    expect(asksToRemove("its removal was a mistake, add it back")).toBe(false);
+    expect(asksToRemove("add a remote beach on day 2")).toBe(false);
+    // Nor is what must stay, however it's typed.
+    expect(asksToRemove("add a boat tour but don't removw anything")).toBe(false);
+    expect(keepsEverything("add a boat tour, dont removw anything")).toBe(true);
+  });
+
   // From a real conversation: a regroup asked "instead of jumping around".
   it("nor is how to plan it", () => {
     expect(asksToRemove("cluster the itinerary by areas to explore instead of jumping around different areas")).toBe(false);
@@ -605,6 +620,44 @@ describe("correctionFor", () => {
     expect(correctionFor({ message, days }, claimed)).toContain("new days in the middle of the trip move the later days along");
   });
 
+  // "Add 2 more days" came back as two new days after the last, which stayed the day they leave: a morning and the way
+  // to the airport, no dinner, now in the middle of the trip.
+  it("sends a longer trip back for the day it was planned to leave on, when the new days go after it", () => {
+    const dined = (n: number) =>
+      ({ day_number: n, activities: [act("Belém Tower", "10:00"), act("Taberna da Rua das Flores", "19:30", { type: "restaurant" })] }) as unknown as ItineraryDay;
+    const last = { day_number: 4, activities: [act("LX Factory", "09:00"), act("Transfer to the airport", "13:00", { type: "transport" })] } as unknown as ItineraryDay;
+    const lisbon = [dined(1), dined(2), dined(3), last];
+    const message = "add 2 more days";
+    const longer = { reply: "I've added two more days.", tripLength: 6, edits: [edit(5, ["Sintra"]), edit(6, ["Cascais"])] };
+    const asked = correctionFor({ message, days: lisbon }, longer) ?? "";
+    expect(asked).toContain("Day 4 was planned as the day they leave");
+    expect(asked).toContain("its afternoon and evening planned like the other days, with dinner");
+    expect(asked).toContain("the way out (to the airport or station, the check-out) goes on the new last day");
+    // Day 4 came back as it was: still the day they leave.
+    const same: DayEdit = { day_number: 4, summary: "Day 4", activities: last.activities as unknown as DayEdit["activities"] };
+    expect(correctionFor({ message, days: lisbon }, { ...longer, edits: [same, ...longer.edits] })).toContain("Day 4 was planned");
+    // A last day planned short, a morning and lunch with no way home on it, that came back as it was.
+    const short = { day_number: 4, activities: [act("LX Factory", "09:00"), act("A Brasileira", "12:00", { type: "restaurant" })] } as unknown as ItineraryDay;
+    const asItWas: DayEdit = { day_number: 4, summary: "Day 4", activities: short.activities as unknown as DayEdit["activities"] };
+    expect(correctionFor({ message, days: [dined(1), dined(2), dined(3), short] }, { ...longer, edits: [asItWas, ...longer.edits] })).toContain(
+      "Day 4 was planned",
+    );
+    // Day 4 came back planned through the evening, the way out on the new last day; or it is listed for a later part.
+    const filled = [edit(4, ["LX Factory", "Gulbenkian Museum", "Cervejaria Ramiro"]), edit(5, ["Sintra"]), edit(6, ["Cascais", "Transfer to the airport"])];
+    expect(correctionFor({ message, days: lisbon }, { ...longer, edits: filled })).toBeNull();
+    expect(correctionFor({ message, days: lisbon }, { ...longer, moreDays: [4] })).toBeNull();
+    // Day 4 came back with an evening but still holding the way to the airport, now in the middle of the trip.
+    const stays = [edit(4, ["LX Factory", "Transfer to the airport", "Cervejaria Ramiro"]), edit(5, ["Sintra"]), edit(6, ["Cascais"])];
+    expect(correctionFor({ message, days: lisbon }, { ...longer, edits: stays })).toContain("Day 4 was planned");
+    // Its last day has dinner like the others: nothing tells it apart.
+    expect(correctionFor({ message, days: [dined(1), dined(2), dined(3), dined(4)] }, longer)).toBeNull();
+    // Not a longer trip, nor one kept as long.
+    expect(correctionFor({ message: "make day 2 lighter", days: lisbon }, { reply: "Day 2 is lighter.", edits: [edit(2, ["Belém Tower"])] })).toBeNull();
+    expect(correctionFor({ message: "make day 2 lighter", days: lisbon }, { reply: "Day 2 is lighter.", tripLength: 4, edits: [edit(2, ["Belém Tower"])] })).toBeNull();
+    // A traveller who can't add days: the new days are only ideas, and the trip still ends on Day 4.
+    expect(correctionFor({ message, days: lisbon, canAddDays: false }, longer)).toBeNull();
+  });
+
   it("asks again around a fixed plan the reply moved or took out", () => {
     const fixed = [day(1, ["A"]), { day_number: 2, activities: [act("B"), act("Wedding", "15:00", { locked: true })] } as unknown as ItineraryDay];
     const moved = { reply: "Here's Day 2, with the wedding later.", edits: [edit(2, ["B", "Wedding"])], lockedDays: [{ dayNumber: 2, names: ["Wedding"] }] };
@@ -784,6 +837,14 @@ describe("correctionFor", () => {
     expect(correctionFor({ message: "show prices in dollars", days }, { reply: "I've updated the prices to USD.", edits: [] })).toBeNull();
     // With the change attached, the words are true.
     expect(correctionFor({ message: "add a beer spa on day 2", days }, { reply: "Here's the proposal.", edits: [edit(2, ["B", "Beer spa"])] })).toBeNull();
+  });
+
+  it("asks for the change when a reply says days were left free with no edits", () => {
+    const told = { message: "the last two days are already full for us", days };
+    expect(correctionWithRule(told, { reply: "He dejado los dos últimos días libres para que descanséis.", edits: [] })?.rule).toBe("claimed_change");
+    expect(correctionWithRule(told, { reply: "Ho lasciato liberi gli ultimi due giorni.", edits: [] })?.rule).toBe("claimed_change");
+    // With the days emptied in "edits", the words are true.
+    expect(correctionWithRule(told, { reply: "He dejado los dos últimos días libres.", edits: [edit(4, []), edit(5, [])] })).toBeNull();
   });
 
   // The saved trip's page: a yes got "…your plan is all set and ready to save!" with no change. On that page "ready

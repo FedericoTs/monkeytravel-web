@@ -56,7 +56,9 @@ const stop = (start_time: string, name: string, type: string, lat = 35.0, lng = 
   coordinates: { lat, lng },
 });
 let kitchoUsd: number | undefined;
-// Days written from facts price each place in its own currency: yen here, 150 to the dollar.
+// What the answer for the meal priced past the budget costs a person, in dollars: under the ceiling unless a test says.
+let inariUsd = 18;
+// A plan can price a place in its own currency: yen here, 150 to the dollar.
 let kitchoCurrency = "USD";
 vi.mock("@/lib/locale/currency", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/locale/currency")>()),
@@ -89,13 +91,13 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   genAI: {
     getGenerativeModel: () => ({
       generateContent: async (question: string) => {
-        const repeat = question.includes("Name one other real restaurant for each of these meals");
+        const repeat = question.includes("Name three other real restaurants for each of these meals, best first");
         if (repeat) repeatQuestions.push(question);
         const answer = repeat
           ? {
               replacements: [
                 { n: 1, name: "Pontocho Kappa", description: "Kushikatsu by the river.", location: "Pontocho", coordinates: { lat: 35.0049, lng: 135.7712 }, cost_per_person_usd: 35 },
-                { n: 2, name: "Inari Sushi Koji", description: "Inari sushi by the shrine.", location: "Fushimi", coordinates: { lat: 34.9688, lng: 135.7722 }, cost_per_person_usd: 18 },
+                { n: 2, name: "Inari Sushi Koji", description: "Inari sushi by the shrine.", location: "Fushimi", coordinates: { lat: 34.9688, lng: 135.7722 }, cost_per_person_usd: inariUsd },
               ],
             }
           : { places: [] };
@@ -128,6 +130,7 @@ beforeEach(() => {
   repeatQuestions.length = 0;
   kitchoUsd = undefined;
   kitchoCurrency = "USD";
+  inariUsd = 18;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -141,11 +144,13 @@ describe("a plan that names the same restaurant on two days", () => {
     const days = await complete();
     expect(days[2]).toEqual(["09:00 Nijo Castle", "17:00 Pontocho Alley", "19:00 Pontocho Kappa"]);
     expect(days[0]).toContain("19:00 Gion Karyo");
-    expect(repeatQuestions).toHaveLength(1);
+    // Asked twice at once (ASKS in lib/ai/in-parts.ts).
+    expect(repeatQuestions).toHaveLength(2);
+    expect(repeatQuestions[1]).toBe(repeatQuestions[0]);
     expect(repeatQuestions[0]).toMatch(/^This trip names the same restaurant on two days/);
     expect(repeatQuestions[0]).toContain("1. Kyoto, Japan, 2027-04-07 at 19:00, near Pontocho Alley (35.00450, 135.77080), instead of Gion Karyo");
     const row = await loggedRow();
-    expect(row.repeated_restaurants).toEqual({ found: 1, replaced: 1 });
+    expect(row.repeated_restaurants).toEqual({ found: 1, replaced: 1, left: {} });
     expect(row).not.toHaveProperty("over_budget_meals");
   });
 });
@@ -156,12 +161,13 @@ describe("a meal priced past the trip's budget", () => {
     const days = await complete({ budgetTier: "balanced" });
     expect(days[1]).toEqual(["09:00 Fushimi Inari", "19:00 Inari Sushi Koji"]);
     expect(days[2]).toEqual(["09:00 Nijo Castle", "17:00 Pontocho Alley", "19:00 Pontocho Kappa"]);
-    expect(repeatQuestions).toHaveLength(1);
+    expect(repeatQuestions).toHaveLength(2);
+    expect(repeatQuestions[1]).toBe(repeatQuestions[0]);
     expect(repeatQuestions[0]).toContain("1. Kyoto, Japan, 2027-04-07 at 19:00, near Pontocho Alley (35.00450, 135.77080), instead of Gion Karyo, named on another day too");
     expect(repeatQuestions[0]).toContain("2. Kyoto, Japan, 2027-04-06 at 19:00, near Fushimi Inari (35.00000, 135.77000), instead of Kitcho Arashiyama, priced past this trip's budget");
     const row = await loggedRow();
-    expect(row.repeated_restaurants).toEqual({ found: 1, replaced: 1 });
-    expect(row.over_budget_meals).toEqual({ found: 1, replaced: 1 });
+    expect(row.repeated_restaurants).toEqual({ found: 1, replaced: 1, left: {} });
+    expect(row.over_budget_meals).toEqual({ found: 1, replaced: 1, left: {} });
   });
 
   it("stays when the traveller asked for fine dining, named the place, or it is the special trip's evening", async () => {
@@ -180,17 +186,28 @@ describe("a meal priced past the trip's budget", () => {
     }
   });
 
+  it("stays when the answer costs as much, and the log says why apart from the repeats", async () => {
+    kitchoUsd = 450;
+    inariUsd = 140;
+    const days = await complete({ budgetTier: "balanced" });
+    expect(days[1]).toContain("19:00 Kitcho Arashiyama");
+    expect(days[2]).toContain("19:00 Pontocho Kappa");
+    const row = await loggedRow();
+    expect(row.repeated_restaurants).toEqual({ found: 1, replaced: 1, left: {} });
+    expect(row.over_budget_meals).toEqual({ found: 1, replaced: 0, left: { pricey: 1 } });
+  });
+
   it("stays on a premium trip", async () => {
     kitchoUsd = 450;
     const days = await complete({ budgetTier: "premium" });
     expect(days[1]).toContain("19:00 Kitcho Arashiyama");
   });
 
-  it("is read in dollars when the plan priced it in the local currency, as days written from facts do", async () => {
+  it("is read in dollars when the plan priced it in the local currency", async () => {
     kitchoUsd = 67500;
     kitchoCurrency = "JPY";
     const days = await complete({ budgetTier: "balanced" });
     expect(days[1]).toEqual(["09:00 Fushimi Inari", "19:00 Inari Sushi Koji"]);
-    expect((await loggedRow()).over_budget_meals).toEqual({ found: 1, replaced: 1 });
+    expect((await loggedRow()).over_budget_meals).toEqual({ found: 1, replaced: 1, left: {} });
   });
 });

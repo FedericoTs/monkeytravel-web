@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { waitUntil } from "@vercel/functions";
 import { logApiCall } from "@/lib/api-gateway";
+import { isWithdrawnUrl } from "@/lib/images/wikimedia-credit";
 import { buildLandmarkPhoto, type LandmarkQuery } from "@/lib/images/wikimedia-landmark";
 import { cacheAdminDb } from "@/lib/supabase/cache-admin";
 import { logWriteError } from "@/lib/supabase/log-write-error";
@@ -36,7 +37,11 @@ const canLookUp = (l: LandmarkLookup): l is LandmarkLookup & LandmarkQuery => ty
 
 const cacheKey = (key: string) => createHash("md5").update(`wikimedia_landmark_v1:${key}`).digest("hex");
 
-/** The cached answer per activity key: its photo URL, or null when the place has none. Unknown keys are absent. */
+/**
+ * The cached answer per activity key: its photo URL, or null when the place has
+ * none. Unknown keys are absent, and so are keys cached with a photo the site no
+ * longer shows: they are looked up again.
+ */
 export async function cachedLandmarkPhotos(keys: string[]): Promise<Map<string, string | null>> {
   const found = new Map<string, string | null>();
   const db = cacheAdminDb();
@@ -52,8 +57,9 @@ export async function cachedLandmarkPhotos(keys: string[]): Promise<Map<string, 
     const key = byHash.get(row.place_id as string);
     const cached = row.data as { url?: unknown; v?: unknown } | null;
     if (!key) continue;
-    if (typeof cached?.url === "string") found.set(key, cached.url);
-    else if (Number(cached?.v ?? 0) >= NONE_VERSION) found.set(key, null);
+    if (typeof cached?.url === "string") {
+      if (!isWithdrawnUrl(cached.url)) found.set(key, cached.url);
+    } else if (Number(cached?.v ?? 0) >= NONE_VERSION) found.set(key, null);
   }
   return found;
 }

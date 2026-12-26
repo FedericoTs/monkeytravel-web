@@ -11,6 +11,11 @@ import TripReminderEmail, {
   tripReminderSubject,
   type TripReminderEmailProps,
 } from "@/lib/email/templates/TripReminder";
+import TripDayDigestEmail, {
+  tripDayDigestEmailText,
+  tripDayDigestSubject,
+  type TripDayDigestEmailProps,
+} from "@/lib/email/templates/TripDayDigest";
 import { verifyDayLink } from "@/lib/trips/day-link";
 import { verifyFeedbackToken } from "@/lib/feedback/token";
 
@@ -1034,6 +1039,101 @@ describe("the day digest's button", () => {
   });
 });
 
+describe("on the trip's own clock", () => {
+  const TOKYO = { lat: 35.7148, lng: 139.7967 };
+  const HONOLULU = { lat: 21.2766, lng: -157.8266 };
+  const placed = (id: string, coordinates: { lat: number; lng: number } | null, extra: Record<string, unknown> = {}) => {
+    const day = { day_number: 1, title: "Day one", activities: [{ name: "First stop", ...(coordinates ? { coordinates } : {}) }] };
+    return trip(id, { start_date: "2027-03-17", end_date: "2027-03-20", itinerary: [day], day1: day, ...extra });
+  };
+  const stampedFor10March = (id: string, tripId: string, slot = "visa_check_7d", extra: Record<string, unknown> = {}) =>
+    due(id, tripId, slot, { scheduled_for: "2027-03-10T06:00:00.000Z", ...extra });
+  const at = async (iso: string) => {
+    vi.setSystemTime(new Date(iso));
+    return run();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("goes at 07:00 in Tokyo, the evening before in UTC, and not an hour earlier", async () => {
+    trips = [placed("tokyo", TOKYO)];
+    rows = [stampedFor10March("row-t", "tokyo")];
+    // 06:30 on 10 March in Tokyo.
+    expect((await at("2027-03-09T21:30:00Z")).body).toMatchObject({ due: 0, waiting: 1, sent: 0 });
+    expect(row("row-t").status).toBe("pending");
+    // 07:05.
+    expect((await at("2027-03-09T22:05:00Z")).body).toMatchObject({ due: 1, sent: 1 });
+    expect(row("row-t").status).toBe("sent");
+  });
+
+  it("waits for the morning in Honolulu, where 06:00 UTC is the evening before", async () => {
+    trips = [placed("honolulu", HONOLULU)];
+    rows = [stampedFor10March("row-h", "honolulu")];
+    // 20:30 on 9 March in Honolulu: the old daily run would have sent it now.
+    expect((await at("2027-03-10T06:30:00Z")).body).toMatchObject({ due: 0, waiting: 1, sent: 0 });
+    expect(sends()).toEqual([]);
+    // 07:05 on 10 March.
+    expect((await at("2027-03-10T17:05:00Z")).body).toMatchObject({ due: 1, sent: 1 });
+  });
+
+  it("keeps its stamp where the trip's place isn't known", async () => {
+    trips = [placed("nowhere", null)];
+    rows = [stampedFor10March("row-n", "nowhere")];
+    expect((await at("2027-03-10T05:30:00Z")).body).toMatchObject({ due: 0, waiting: 1, sent: 0 });
+    expect((await at("2027-03-10T06:05:00Z")).body).toMatchObject({ due: 1, sent: 1 });
+  });
+
+  it("counts one email a day on the trip's own calendar", async () => {
+    trips = [placed("tokyo", TOKYO)];
+    rows = [
+      // Sent at 07:00 UTC on 9 March under the old schedule: 16:00 on 9 March in Tokyo.
+      due("row-before", "tokyo", "pack_early_14d", { status: "sent", sent_at: "2027-03-09T07:00:30.000Z", scheduled_for: "2027-03-03T06:00:00.000Z" }),
+      stampedFor10March("row-t", "tokyo"),
+    ];
+    // 07:05 on 10 March in Tokyo, still 9 March in UTC: a new day there.
+    expect((await at("2027-03-09T22:05:00Z")).body).toMatchObject({ sent: 1 });
+    expect(row("row-t").status).toBe("sent");
+  });
+
+  it("still sends a trip one email a day there", async () => {
+    trips = [placed("tokyo", TOKYO)];
+    rows = [
+      due("row-before", "tokyo", "pack_early_14d", { status: "sent", sent_at: "2027-03-09T21:10:00.000Z", scheduled_for: "2027-03-03T06:00:00.000Z" }),
+      stampedFor10March("row-t", "tokyo"),
+    ];
+    // 06:10 on 10 March in Tokyo had a send already; at 07:05 the other row waits for another day.
+    await at("2027-03-09T22:05:00Z");
+    expect(sends()).toEqual([]);
+    expect(row("row-t")).toMatchObject({ status: "suppressed", skipped_reason: "rate_limit_sibling_same_day" });
+  });
+
+  it("counts the UTC day after the trip, where the row keeps its stamp", async () => {
+    cameBack = true;
+    trips = [placed("tokyo", TOKYO)];
+    rows = [
+      // Another of the trip's emails went at 05:00 on 24 March in Tokyo, still 23 March in UTC.
+      due("row-before", "tokyo", "pack_early_14d", { status: "sent", sent_at: "2027-03-23T20:00:00.000Z", scheduled_for: "2027-03-03T06:00:00.000Z" }),
+      due("row-f", "tokyo", "followup_return_3d", { scheduled_for: "2027-03-24T06:00:00.000Z" }),
+    ];
+    await at("2027-03-24T06:05:00Z");
+    expect(row("row-f").status).toBe("sent");
+  });
+
+  it("reads far enough ahead for the zone furthest east", async () => {
+    trips = [placed("tokyo", TOKYO)];
+    rows = [stampedFor10March("row-t", "tokyo")];
+    await at("2027-03-09T12:00:00Z");
+    const select = queries.find((q) => q.table === "scheduled_notifications" && q.op === "select");
+    const ahead = select?.filters.find(([op, column]) => op === "lte" && column === "scheduled_for")?.[2];
+    expect(Date.parse(String(ahead)) - Date.parse("2027-03-09T12:00:00Z")).toBeGreaterThanOrEqual(13 * 3_600_000);
+  });
+});
+
 // A trip saved before the checked list of closing days held its places can have a stop on the very day it's shut.
 describe("a stop planned on a day it's shut", () => {
   // The plan's days: Monday 14 to Wednesday 16 December 2026, in Paris. The Louvre shuts on Tuesdays and is planned
@@ -1102,5 +1202,41 @@ describe("a stop planned on a day it's shut", () => {
       expect(blocks.map((b) => b.label).at(-1), slot).toBe(closed);
       expect(blocks.at(-1)?.items, slot).toEqual([{ text: "Louvre Museum", meta: "December 15" }]);
     }
+  });
+
+  type DigestProps = TripDayDigestEmailProps & { blocks: Array<{ label: string; items: unknown[] }> };
+  const digestOf = () => sends()[0].template.props as unknown as DigestProps;
+
+  it("is named first in the evening email before that day, above the day's plan, and the email passes the check", async () => {
+    trips = [paris({ start_date: daysFromNow(1), end_date: daysFromNow(3) })];
+    rows = [due("row-a", "a", "in_trip_day_2")];
+    await run();
+    const props = { ...digestOf(), locale: sends()[0].locale as TripDayDigestEmailProps["locale"] };
+    expect(props.blocks[0]).toEqual({ label: messages("en").emailContext.closedThatDay, items: [{ text: "Louvre Museum", meta: "December 15" }] });
+    expect(props.blocks[1].items).toEqual([
+      { text: "Louvre Museum", meta: "10:00" },
+      { text: "Café du Louvre", meta: "13:00" },
+    ]);
+    expect(logged()).toMatchObject({ closed_stops: 1 });
+    const html = await render(TripDayDigestEmail(props));
+    expect(html).toContain("December 15");
+    expect(sends()[0].verify({ html, text: tripDayDigestEmailText(props), subject: tripDayDigestSubject(props) })).toEqual({ ok: true });
+  });
+
+  it("says nothing in the evening email before a day the places are open, nor without where the trip goes", async () => {
+    const closed = messages("en").emailContext.closedThatDay;
+    // The Wednesday: the Musée d'Orsay shuts on Mondays only, and the Louvre, planned again, opens that day.
+    const days = paris().itinerary as Array<{ day_number: number; date: string; activities: object[] }>;
+    const again = days.map((d) => (d.day_number === 3 ? { ...d, activities: [...d.activities, { name: "Louvre Museum", type: "museum", start_time: "15:00" }] } : d));
+    trips = [paris({ start_date: daysFromNow(1), end_date: daysFromNow(3), itinerary: again })];
+    rows = [due("row-a", "a", "in_trip_day_3")];
+    await run();
+    expect(digestOf().blocks.map((b) => b.label)).not.toContain(closed);
+    expect(logged()).not.toHaveProperty("closed_stops");
+    dispatchEmail.mockClear();
+    trips = [paris({ id: "b", start_date: daysFromNow(1), end_date: daysFromNow(3), trip_destination: null })];
+    rows = [due("row-b", "b", "in_trip_day_2")];
+    await run();
+    expect(digestOf().blocks.map((b) => b.label)).not.toContain(closed);
   });
 });

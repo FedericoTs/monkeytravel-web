@@ -23,6 +23,8 @@ import { resolveAiLanguage, type SupportedLanguage } from "@/lib/ai/language";
 import { note } from "./notes";
 import { SHORTEST_STOP_MINUTES } from "./edit-validation";
 import { applyButtonLabel } from "./apply-button";
+import type { HoursChange } from "./hours-edits";
+import { REMOVE } from "./message-asks";
 import type { StructuredAssistantResponse } from "@/types";
 
 const L = "\\p{L}";
@@ -61,8 +63,40 @@ const PT_FUTURES = words(
   "atualizarei|adicionarei|acrescentarei|ajustarei|mudarei|alterarei|moverei|removerei|retirarei|substituirei|agendarei|incluirei|modificarei|encurtarei|prolongarei|trocarei|criarei|gerarei|refarei"
 );
 
+// A trip said to be finished or fitted to them: "I've finalized your Rome trip with the best picks" came with nothing
+// changed. Only with the trip as what was done, since "I've tailored these picks to you" answers a question, and
+// never across a link word, so "the suggestions for your trip" stays an answer too.
+const LINK_WORD = "(?:to|for|with|of|in|on|at|around|across|into|from|about|and|by|a|al|ao|de|del|do|da|dos|das|para|con|com|en|em|no|na|por|y|e|di|della|dello|per|su|tra|fra)";
+const BETWEEN = (n: number) => `(?:(?!${LINK_WORD}\\s)[${L}\\d'’-]+\\s+){0,${n}}?`;
+const EN_FITTED = words(
+  "finali[sz]ed|tailored|optimi[sz]ed|perfected|polished|refined|personali[sz]ed|customi[sz]ed|fine-tuned|tweaked|curated|crafted|streamlined|improved|enhanced|upgraded|adapted"
+);
+const EN_THE_TRIP = `(?:(?:your|the|this|that)\\s+${BETWEEN(4)}(?:trip|itinerary|plan|schedule|route|days?(?:\\s+\\d+)?|vacation|holiday|getaway)|days?\\s+\\d+)`;
+const ES_FITTED = words("finalizado|personalizado|optimizado|perfeccionado|pulido|refinado|adaptado|mejorado|afinado");
+const ES_FITTED_PAST = words("finalicé|personalicé|optimicé|perfeccioné|pulí|refiné|adapté|mejoré|afiné");
+const ES_THE_TRIP = `(?:tu|tus|su|sus|el|la|los|las|este|esta|estos|estas|vuestro|vuestra)\\s+${BETWEEN(2)}(?:viaje|itinerario|plan|recorrido|ruta|días?(?:\\s+\\d+)?|escapada|vacaciones|programa)`;
+const IT_FITTED = words("finalizzato|personalizzato|ottimizzato|perfezionato|rifinito|adattato|migliorato|definito");
+const IT_THE_TRIP = `(?:(?:il|lo|la|i|gli|le|questo|questa|questi|queste)\\s+|l['’])(?:(?:tuo|tua|tuoi|tue|vostro|vostra|vostri|vostre)\\s+)?${BETWEEN(2)}(?:viaggio|itinerario|piano|programma|percorso|giorn[oi](?:\\s+\\d+)?|vacanza|soggiorno)`;
+const PT_FITTED = words("finalizei|personalizei|otimizei|aperfeiçoei|refinei|adaptei|melhorei");
+const PT_THE = "(?:o|a|os|as|este|esta|esse|essa|estes|estas|esses|essas)";
+const PT_THE_TRIP = `(?:(?:${PT_THE}\\s+)?(?:seu|sua|seus|suas|teu|tua)\\s+|${PT_THE}\\s+)${BETWEEN(2)}(?:viagem|roteiro|plano|itinerário|programa|percurso|dias?(?:\\s+\\d+)?|férias|estadia)`;
+
 // Where a sentence can start, for a claim that opens with its verb.
 const SENTENCE_START = `(?:^|[.!?:]\\s+|\\n\\s*)`;
+
+// Days said to be left empty: "Day 1", "Days 5 and 6", "the last two days", "both days". In Spanish, Italian and
+// Portuguese "free" comes after the days or before them, and only counting words come before the days, since
+// "los días libres" is also just what the free days are called.
+const EN_DAYS = `(?:days?\\s+\\d+(?:\\s*(?:,|and|&|-|–|to)\\s*(?:day\\s+)?\\d+)*|(?:the|those|these|both|your)\\s+(?:[${L}\\d]+\\s+){0,2}?days?|that\\s+day)`;
+const ES_DAYS = `(?:(?:el|los|esos|estos|ambos|tus|vuestros)\\s+)?(?:(?:dos|tres|cuatro|cinco|\\d+|[uú]ltim[oa]s?|primer[oa]?s?|siguientes|restantes)\\s+){0,2}d[ií]as?(?:\\s+\\d+(?:\\s*(?:,|y|-|–)\\s*\\d+)*)?`;
+const IT_DAYS = `(?:(?:il|i|gli|quei|questi|entrambi\\s+i)\\s+|l['’])?(?:(?:due|tre|quattro|cinque|\\d+|ultim[oiae]|prim[oiae]|successiv[oiae]|restanti)\\s+){0,2}giorn[oi](?:\\s+\\d+(?:\\s*(?:,|e|-|–)\\s*\\d+)*)?`;
+const PT_DAYS = `(?:(?:o|os|esses|estes|ambos\\s+os|seus|teus)\\s+)?(?:(?:dois|duas|tr[eê]s|quatro|cinco|\\d+|[uú]ltim[oa]s?|primeir[oa]s?|seguintes|restantes)\\s+){0,2}dias?(?:\\s+\\d+(?:\\s*(?:,|e|-|–)\\s*\\d+)*)?`;
+const ES_EMPTY = "(?:libres?|vac[ií][oa]s?|en\\s+blanco)";
+const IT_EMPTY = "(?:liber[oiae]|vuot[oiae]|in\\s+bianco)";
+const PT_EMPTY = "(?:livres?|vazi[oa]s?|em\\s+branco)";
+
+// "Put" also sets ideas out for them ("coloquei algumas ideias abaixo"), which changes nothing: not a claim.
+const NOT_IDEAS = `(?!\\s+(?:[${L}\\d]+\\s+){0,3}?(?:ide[ei]as?|ideas?|idee|sugest[õo]es|sugerencias|suggerimenti|opç[õo]es|opciones|opzioni|lista|dicas|consejos|consigli)${end})`;
 
 const CLAIM_PATTERNS: RegExp[] = [
   // With no subject, as a terser model writes: "Added a gelato stop to Day 2".
@@ -73,40 +107,53 @@ const CLAIM_PATTERNS: RegExp[] = [
   // English
   new RegExp(`${start}(?:has|have)\\s+been\\s+(?:now\\s+|also\\s+|successfully\\s+)?${EN_VERBS}${end}`, "iu"),
   new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)\\s+(?:now\\s+|also\\s+|just\\s+|already\\s+|successfully\\s+)?${EN_VERBS}${end}`, "iu"),
-  new RegExp(`${start}(?:i|we)\\s+(?:just\\s+|also\\s+|now\\s+)?(?:added|updated|removed|replaced|moved|changed|swapped|deleted|scheduled|rescheduled|put|condensed|combined|merged|reworked|rearranged|reorganized|reorganised|restructured|trimmed)${end}`, "iu"),
+  new RegExp(`${start}(?:i|we)\\s+(?:just\\s+|also\\s+|now\\s+)?(?:added|updated|removed|replaced|moved|changed|swapped|deleted|scheduled|rescheduled|put|set(?!\\s+out)|adjusted|condensed|combined|merged|reworked|rearranged|reorganized|reorganised|restructured|trimmed)${end}`, "iu"),
   new RegExp(`${start}(?:is|are|it['’]s|that['’]s)\\s+now\\s+(?:dedicated|scheduled|included|set|booked|planned|structured|organized|organised|arranged|aligned|adjusted|updated|optimized|optimised|reorganized|reorganised|rearranged|part\\s+of|on\\s+day|in\\s+your)${end}`, "iu"),
   new RegExp(`${start}(?:now|will\\s+now)\\s+(?:includes?|features?|contains?|reflects?)${end}`, "iu"),
   // "This update integrates Akihabara…", "Day 3, now with a sunset cruise".
   new RegExp(`${start}(?:this|the)\\s+(?:update|change|revision|new\\s+version|updated\\s+plan|revised\\s+plan)\\s+(?:now\\s+)?(?:integrates|incorporates|includes|adds|brings|puts)${end}`, "iu"),
   new RegExp(`${start}(?:day\\s+\\d+|your\\s+(?:trip|itinerary|plan|day)),?\\s+now\\s+with${end}`, "iu"),
-  // A day said to be emptied: "I've left Day 1 blank", "I have kept the first day free".
-  new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)?\\s+(?:now\\s+|also\\s+|just\\s+)?(?:left|kept)\\s+(?:day\\s+\\d+|the\\s+[\\p{L}]+\\s+day|that\\s+day)\\s+(?:blank|empty|free|open|clear)${end}`, "iu"),
-  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+dejado|dejé)\\s+(?:el\\s+)?(?:d[ií]a\\s+\\d+|primer\\s+d[ií]a)\\s+(?:libre|vac[ií]o|en\\s+blanco)${end}`, "iu"),
-  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:lasciato|tenuto)\\s+(?:il\\s+)?(?:giorno\\s+\\d+|primo\\s+giorno)\\s+(?:libero|vuoto|in\\s+bianco)${end}`, "iu"),
-  new RegExp(`${start}(?<!não\\s)(?:deixei|deixamos)\\s+(?:o\\s+)?(?:dia\\s+\\d+|primeiro\\s+dia)\\s+(?:livre|vazio|em\\s+branco)${end}`, "iu"),
+  // Days said to be emptied: "I've left Day 1 blank", "I have kept the last two days free", "he dejado libres los días 5 y 6".
+  new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)?\\s+(?:now\\s+|also\\s+|just\\s+)?(?:left|kept)\\s+${EN_DAYS}\\s+(?:blank|empty|free|open|clear)${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+dejado|dejé)\\s+(?:${ES_DAYS}\\s+${ES_EMPTY}|${ES_EMPTY}\\s+${ES_DAYS})${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:lasciato|tenuto)\\s+(?:${IT_DAYS}\\s+${IT_EMPTY}|${IT_EMPTY}\\s+${IT_DAYS})${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)(?:deixei|deixamos)\\s+(?:${PT_DAYS}\\s+${PT_EMPTY}|${PT_EMPTY}\\s+${PT_DAYS})${end}`, "iu"),
   // A changed plan handed over as finished: "Here's an updated Day 1".
   new RegExp(`${start}here(?:['’]s|\\s+is|\\s+are)\\s+(?:an?\\s+|the\\s+|your\\s+)?(?:updated|revised|adjusted|modified|reworked)\\s+(?:\\d+-day\\s+)?(?:plan|itinerary|version|schedule|trip|days|day(?:\\s+\\d+)?)${end}`, "iu"),
   // Spanish
   new RegExp(`${start}(?<!no\\s)(?:he|hemos)\\s+(?:ya\\s+)?${words("añadido|agregado|actualizado|eliminado|quitado|borrado|vaciado|limpiado|liberado|reemplazado|sustituido|cambiado|movido|incluido|programado|guardado|puesto|ajustado|condensado|combinado|fusionado|reorganizado|reestructurado|reducido|acortado|incorporado|integrado|modificado|unificado|intercambiado|revertido")}${end}`, "iu"),
-  new RegExp(`${start}(?:ha|han)\\s+sido\\s+${words("añadid|agregad|actualizad|eliminad|quitad|borrad|reemplazad|sustituid|cambiad|movid|incluid|programad|guardad|ajustad|condensad|combinad|fusionad|reorganizad|reestructurad|reducid|acortad|incorporad|integrad|modificad|unificad|intercambiad|revertid")}[oa]s?${end}`, "iu"),
-  new RegExp(`${start}(?<!no\\s)${words("añadí|agregué|actualicé|eliminé|quité|borré|vacié|limpié|liberé|reemplacé|sustituí|cambié|moví|incluí|programé|condensé|combiné|fusioné|reorganicé|reestructuré|acorté|incorporé|integré|modifiqué|unifiqué|intercambié")}${end}`, "iu"),
+  new RegExp(`${start}(?:ha|han)\\s+sido\\s+${words("añadid|agregad|actualizad|eliminad|quitad|borrad|reemplazad|sustituid|cambiad|movid|incluid|programad|guardad|ajustad|condensad|combinad|fusionad|reorganizad|reestructurad|reducid|acortad|incorporad|integrad|modificad|unificad|intercambiad|revertid|colocad")}[oa]s?${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)${words("ajusté|añadí|agregué|actualicé|eliminé|quité|borré|vacié|limpié|liberé|reemplacé|sustituí|cambié|moví|incluí|programé|condensé|combiné|fusioné|reorganicé|reestructuré|acorté|incorporé|integré|modifiqué|unifiqué|intercambié")}${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+(?:ya\\s+)?colocado|puse|coloqué)${end}${NOT_IDEAS}`, "iu"),
   new RegExp(`${start}ahora\\s+(?:incluye|está\\s+(?:dedicad|programad|organizad|estructurad|ajustad|alinead|actualizad)[oa])${end}`, "iu"),
   new RegExp(`${start}aquí\\s+(?:tienes|está|están)\\s+(?:el|la|los|las|tu|tus|un|una)\\s+(?:plan|itinerario|versión|días?(?:\\s+\\d+)?)\\s+(?:actualizad|revisad|modificad|ajustad)[oa]s?${end}`, "iu"),
   // Italian
-  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${words("aggiunto|aggiornato|rimosso|eliminato|cancellato|svuotato|liberato|tolto|sostituito|spostato|cambiato|inserito|incluso|programmato|salvato|modificato|condensato|combinato|unito|riorganizzato|ristrutturato|ridotto|accorciato|scambiato|incorporato|integrato|unificato|ripristinato")}${end}`, "iu"),
-  new RegExp(`${start}(?:è|sono)\\s+stat[oaie]\\s+${words("aggiunt|aggiornat|rimoss|eliminat|cancellat|svuotat|tolt|sostituit|spostat|cambiat|inserit|inclus|programmat|salvat|modificat|condensat|combinat|unit|riorganizzat|ristrutturat|ridott|accorciat|scambiat|incorporat|integrat|unificat|ripristinat")}[oaie]${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${words("aggiunto|aggiornato|rimosso|eliminato|cancellato|svuotato|liberato|tolto|sostituito|spostato|cambiato|inserito|incluso|programmato|salvato|modificato|condensato|combinato|unito|riorganizzato|ristrutturato|ridotto|accorciato|scambiato|incorporato|integrato|unificato|ripristinato|impostato")}${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?messo${end}${NOT_IDEAS}`, "iu"),
+  new RegExp(`${start}(?:è|sono)\\s+stat[oaie]\\s+${words("mess|impostat|aggiunt|aggiornat|rimoss|eliminat|cancellat|svuotat|tolt|sostituit|spostat|cambiat|inserit|inclus|programmat|salvat|modificat|condensat|combinat|unit|riorganizzat|ristrutturat|ridott|accorciat|scambiat|incorporat|integrat|unificat|ripristinat")}[oaie]${end}`, "iu"),
   new RegExp(`${start}(?:ora|adesso)\\s+(?:include|comprende|è\\s+(?:dedicat|organizzat|strutturat|allineat|aggiornat)[oa])${end}`, "iu"),
   new RegExp(`${start}ecco\\s+(?:(?:il|la|i|le|un|una|il\\s+tuo|la\\s+tua|i\\s+tuoi)\\s+|l['’])(?:piano|itinerario|versione|giorn[oi](?:\\s+\\d+)?)\\s+(?:aggiornat|rivist|modificat)[oaie]${end}`, "iu"),
   // Portuguese
-  new RegExp(`${start}(?<!não\\s)${words("adicionei|acrescentei|atualizei|removi|apaguei|excluí|limpei|esvaziei|liberei|retirei|substituí|troquei|mudei|movi|incluí|agendei|guardei|salvei|alterei|condensei|combinei|juntei|reorganizei|reestruturei|reduzi|encurtei|incorporei|integrei|unifiquei|reverti")}${end}`, "iu"),
-  new RegExp(`${start}(?:foi|foram)\\s+${words("adicionad|acrescentad|atualizad|removid|apagad|excluíd|limpad|esvaziad|retirad|substituíd|trocad|mudad|movid|incluíd|agendad|guardad|salv|alterad|condensad|combinad|juntad|reorganizad|reestruturad|reduzid|encurtad|incorporad|integrad|unificad|revertid")}[oa]s?${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)coloquei${end}${NOT_IDEAS}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)${words("ajustei|inseri|modifiquei|adicionei|acrescentei|atualizei|removi|apaguei|excluí|limpei|esvaziei|liberei|retirei|substituí|troquei|mudei|movi|incluí|agendei|guardei|salvei|alterei|condensei|combinei|juntei|reorganizei|reestruturei|reduzi|encurtei|incorporei|integrei|unifiquei|reverti")}${end}`, "iu"),
+  new RegExp(`${start}(?:foi|foram)\\s+${words("colocad|ajustad|inserid|modificad|adicionad|acrescentad|atualizad|removid|apagad|excluíd|limpad|esvaziad|retirad|substituíd|trocad|mudad|movid|incluíd|agendad|guardad|salv|alterad|condensad|combinad|juntad|reorganizad|reestruturad|reduzid|encurtad|incorporad|integrad|unificad|revertid")}[oa]s?${end}`, "iu"),
   new RegExp(`${start}agora\\s+(?:inclui|está\\s+(?:dedicad|organizad|estruturad|alinhad|ajustad|atualizad)[oa])${end}`, "iu"),
   new RegExp(`${start}aqui\\s+(?:está|estão)\\s+(?:o|a|os|as|seu|sua|seus|suas|o\\s+seu|a\\s+sua)\\s+(?:plano|itinerário|versão|dias?(?:\\s+\\d+)?)\\s+(?:atualizad|revisad|modificad|ajustad)[oa]s?${end}`, "iu"),
+  // A trip said to be finished or fitted to them (EN_FITTED above).
+  new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)?\\s+(?:now\\s+|also\\s+|just\\s+|already\\s+|successfully\\s+)?${EN_FITTED}\\s+${EN_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)(?:(?:he|hemos)\\s+(?:ya\\s+)?${ES_FITTED}|${ES_FITTED_PAST})\\s+${ES_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)(?:ho|abbiamo)\\s+(?:già\\s+|anche\\s+|ora\\s+)?${IT_FITTED}\\s+${IT_THE_TRIP}${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)${PT_FITTED}\\s+${PT_THE_TRIP}${end}`, "iu"),
   // A day said to be free now: "Day 3 is now free", "o dia 2 está agora livre".
   new RegExp(`${start}(?:is|are|it['’]s|they['’]re|that['’]s)\\s+now\\s+(?:free|clear|empty)${end}`, "iu"),
   new RegExp(`${start}(?:(?:está|están)\\s+ahora\\s+libres?|ahora\\s+(?:está|están|quedan?)\\s+libres?|(?:quedó|quedaron|ha\\s+quedado|han\\s+quedado)\\s+libres?)${end}`, "iu"),
   new RegExp(`${start}(?:(?:è|sono)\\s+ora\\s+liber[oiae]|ora\\s+(?:è|sono)\\s+liber[oiae]|(?:è|sono)\\s+stat[oaie]\\s+liberat[oaie])${end}`, "iu"),
   new RegExp(`${start}(?:(?:está|estão)\\s+agora\\s+livres?|agora\\s+(?:está|estão|fica|ficam)\\s+livres?|(?:ficou|ficaram)\\s+livres?)${end}`, "iu"),
+  // A route or trip said to be what it now is: "Your route is now: Orlando → …", "il tuo percorso ora è…".
+  new RegExp(`${start}(?:your|the)\\s+(?:new\\s+)?(?:route|trip|itinerary|plan)\\s+(?:is\\s+now|now\\s+is)${end}`, "iu"),
+  new RegExp(`${start}(?:tu|su|el|la)\\s+(?:nuev[oa]\\s+)?(?:ruta|recorrido|itinerario|viaje|plan)\\s+(?:es\\s+ahora|ahora\\s+es)${end}`, "iu"),
+  new RegExp(`${start}(?:il\\s+tuo|la\\s+tua|il|la)\\s+(?:nuov[oa]\\s+)?(?:percorso|itinerario|viaggio|piano)\\s+(?:è\\s+ora|ora\\s+è)${end}`, "iu"),
+  new RegExp(`${start}(?:o\\s+seu|a\\s+sua|seu|sua|o|a)\\s+(?:nov[oa]\\s+)?(?:roteiro|percurso|itinerário|viagem|plano)\\s+(?:é\\s+agora|agora\\s+é)${end}`, "iu"),
 ];
 
 // Promises (see EN_PROMISE_VERBS above)
@@ -679,6 +726,30 @@ export function travelTimesFitNotes(
   return notes;
 }
 
+/** Appended when a changed day's stop for the sunset moved to that day's sunset (lib/ai/assistant/sunset-edits.ts). */
+export function sunsetMovedNote(language: string | undefined, move: { day: number; name: string; sunset: string; start: string }): string {
+  return note(language, "sunsetMoved", { day: String(move.day), name: move.name, sunset: move.sunset, start: move.start });
+}
+
+/** Appended for each visit on a changed day kept inside its place's hours, or left outside them (hours-edits.ts). */
+export function hoursNote(language: string | undefined, change: HoursChange): string {
+  const values = {
+    day: String(change.day),
+    name: change.name,
+    start: change.start,
+    open: change.open,
+    close: change.close,
+    // Said only when the visit was planned after the last entry, the reason a place still open turned it away.
+    last: change.last ?? "none",
+    other: change.with ?? "",
+    sunset: change.sunset ?? "",
+  };
+  if (change.done === "opens") return note(language, "hoursOpens", values);
+  if (change.done === "swapped") return note(language, change.sunset ? "hoursSwappedSunset" : "hoursSwapped", values);
+  if (change.done === "shortened") return note(language, change.sunset ? "hoursShortenedSunset" : "hoursShortened", values);
+  return note(language, change.sunset ? "hoursLeftSunset" : "hoursLeft", values);
+}
+
 export function travelTimesNote(
   language: string | undefined,
   v: { day: number; arrives?: string; leaves?: string; from: string | null; until: string | null; journey?: true; names: string[] },
@@ -730,7 +801,7 @@ export function planCostsReply(
 // Asking for something to go: "remove", "take out", "instead", "quita", "togli"…
 const REMOVAL_ASK = new RegExp(
   `${start}${words(
-    "remove|removing|take\\s+out|delete|drop|skip|cut|get\\s+rid|without|replace|replacing|instead|swap|no\\s+more|quita|quite|quitar|elimina|elimine|eliminar|borra|borre|sin|en\\s+vez|en\\s+lugar|sustituye|sustituya|cambia|cambie|togli|tolga|togliere|rimuovi|rimuova|cancella|cancelli|senza|invece|sostituisci|sostituisca|tira|tire|tirar|retire|retirar|remova|exclua|apaga|apague|sem|em\\s+vez|troca|troque|substitua"
+    REMOVE + "|removing|take\\s+out|delete|drop|skip|cut|get\\s+rid|without|replace|replacing|instead|swap|no\\s+more|quita|quite|quitar|elimina|elimine|eliminar|borra|borre|sin|en\\s+vez|en\\s+lugar|sustituye|sustituya|cambia|cambie|togli|tolga|togliere|rimuovi|rimuova|cancella|cancelli|senza|invece|sostituisci|sostituisca|tira|tire|tirar|retire|retirar|remova|exclua|apaga|apague|sem|em\\s+vez|troca|troque|substitua"
   )}${end}`,
   "iu"
 );
@@ -739,7 +810,7 @@ const REMOVAL_ASK = new RegExp(
 // "don't replace the dinner", "sin quitar nada", "senza togliere niente".
 const KEPT = new RegExp(
   `${start}${words("don['’]?t|do\\s+not|never|without|não|nao|nunca|sem|no|sin|non|mai|senza")}\\s+(?:[${L}'’]+\\s+){0,3}?${words(
-    "remove|removing|take\\s+out|taking\\s+out|delete|deleting|drop|dropping|cut|cutting|replace|replacing|swap|swapping|skip|skipping|lose|losing|touch|touching|change|changing|quites|quitar|quitando|elimines|eliminar|borres|borrar|sustituyas|sustituir|reemplaces|reemplazar|cambies|cambiar|saques|sacar|toques|tocar|togliere|togli|togliendo|rimuovere|rimuovi|eliminare|elimina|cancellare|cancella|sostituire|sostituisci|cambiare|cambia|toccare|tocca|remova|remover|removendo|retire|retirar|tire|tirar|exclua|excluir|apague|apagar|substitua|substituir|troque|trocar|elimine|mexa|mexer|mude|mudar"
+    REMOVE + "|removing|take\\s+out|taking\\s+out|delete|deleting|drop|dropping|cut|cutting|replace|replacing|swap|swapping|skip|skipping|lose|losing|touch|touching|change|changing|quites|quitar|quitando|elimines|eliminar|borres|borrar|sustituyas|sustituir|reemplaces|reemplazar|cambies|cambiar|saques|sacar|toques|tocar|togliere|togli|togliendo|rimuovere|rimuovi|eliminare|elimina|cancellare|cancella|sostituire|sostituisci|cambiare|cambia|toccare|tocca|remova|remover|removendo|retire|retirar|tire|tirar|exclua|excluir|apague|apagar|substitua|substituir|troque|trocar|elimine|mexa|mexer|mude|mudar"
   )}${end}`,
   "giu"
 );
@@ -762,7 +833,7 @@ export function asksToRemove(message: string | null | undefined): boolean {
 // A swap ("replace them with Seoul sights", "instead") changes what a day holds.
 const TAKE_OUT = new RegExp(
   `${start}${words(
-    "remove|removing|take\\s+out|delete|drop|skip|cut|get\\s+rid|no\\s+more|quita|quite|quitar|elimina|elimine|eliminar|borra|borre|togli|tolga|togliere|rimuovi|rimuova|cancella|cancelli|tira|tire|tirar|retire|retirar|remova|exclua|apaga|apague"
+    REMOVE + "|removing|take\\s+out|delete|drop|skip|cut|get\\s+rid|no\\s+more|quita|quite|quitar|elimina|elimine|eliminar|borra|borre|togli|tolga|togliere|rimuovi|rimuova|cancella|cancelli|tira|tire|tirar|retire|retirar|remova|exclua|apaga|apague"
   )}${end}`,
   "iu"
 );

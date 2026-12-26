@@ -117,6 +117,29 @@ describe("a dinner answered", () => {
     expect(names(out.days[1])).toEqual(["09:00 Fushimi Inari", "12:30 Lunch"]);
   });
 
+  // A day can end at a place an earlier day holds too (where they stay, a street walked twice): its dinner is its own.
+  it("goes on the day it was asked for when an earlier day holds the place it follows too", () => {
+    const twice = plan();
+    twice[0].activities = [stop("15:00", "Gion", "attraction", 120, at(35.0037, 135.7788)), stop("18:30", "Kikunoi", "restaurant")];
+    const asked = daysWithoutDinner(twice, "Kyoto");
+    expect(asked.map((w) => w.date)).toEqual(["2027-04-06"]);
+    const out = withDinners(twice, asked, { dinners: [gionDinner] });
+    expect(out.added).toBe(1);
+    expect(names(out.days[1])).toEqual(["09:00 Fushimi Inari", "12:30 Lunch", "15:00 Gion", "18:30 Gion Karyo"]);
+    expect(names(out.days[0])).toEqual(names(twice[0]));
+  });
+
+  it("goes on each of two evenings that end at the same place, its own on each", () => {
+    const four = plan();
+    const nijo = four.pop()!;
+    four.push(day("2027-04-07", [stop("10:00", "Nishiki Market", "market"), stop("15:30", "Gion", "attraction", 60, at(35.0037, 135.7788))]));
+    four.push({ ...nijo, date: "2027-04-08" });
+    const out = withDinners(four, daysWithoutDinner(four, "Kyoto"), { dinners: [gionDinner, { ...gionDinner, n: 2, name: "Kikunoi Honten" }] });
+    expect(out.added).toBe(2);
+    expect(names(out.days[1])).toContain("18:30 Gion Karyo");
+    expect(names(out.days[2])).toContain("18:30 Kikunoi Honten");
+  });
+
   it("is left out when it would start after 21:00, is far from that place, or is a place the plan holds, and says which", () => {
     const late = plan();
     late[1].activities[2] = { ...late[1].activities[2], start_time: "19:00", duration_minutes: 120 };
@@ -287,6 +310,27 @@ describe("a dinner after a day out of town", () => {
     expect(names(withDinners(cairns("17:30"), wanted, { dinners: [byTheGorge] }).days[1]).at(-1)).toBe("20:00 Mossman Gorge Cafe");
   });
 
+  it("back in town comes once the day's own ride back is in; by the gorge, it is over before that ride leaves", () => {
+    const back = (leaves: string) => {
+      const p = cairns();
+      p[1].activities.push(stop(leaves, "Bus back to Cairns", "transport", 120, at(-16.47, 145.77)));
+      return p;
+    };
+    const wanted = daysWithoutDinner(back("17:00"), "Cairns");
+    // The bus leaves the gorge at 17:00 and is in town at 19:00: dinner there from 19:30, not 18:45 on the way.
+    const home = withDinners(back("17:00"), wanted, { dinners: [inTown] });
+    expect(names(home.days[1]).slice(-2)).toEqual(["17:00 Bus back to Cairns", "19:30 Ochre Restaurant"]);
+    expect(home.days[1].activities.at(-1)).toMatchObject({ duration_minutes: 90 });
+    // By the gorge, the bus has left by then.
+    expect(withDinners(back("17:00"), wanted, { dinners: [byTheGorge] })).toMatchObject({ added: 0, left: { late: 1 } });
+    // A bus at 20:30: dinner by the gorge before it; back in town after it, from 23:00, is too late.
+    expect(names(withDinners(back("20:30"), wanted, { dinners: [byTheGorge] }).days[1]).slice(-2)).toEqual([
+      "18:30 Mossman Gorge Cafe",
+      "20:30 Bus back to Cairns",
+    ]);
+    expect(withDinners(back("20:30"), wanted, { dinners: [inTown] })).toMatchObject({ added: 0, left: { late: 1 } });
+  });
+
   it("tells a day out of town by its own city's days on a route", () => {
     const route = [
       day("2027-06-08", [stop("10:00", "South Bank", "park", 90, at(-27.48, 153.02)), stop("13:00", "Lone Pine", "attraction", 90, at(-27.53, 152.97))], "Brisbane"),
@@ -302,6 +346,184 @@ describe("a dinner after a day out of town", () => {
     expect(dinnerQuestion(daysWithoutDinner(cairns(), "Cairns"), { language: "en" })).toContain(
       "1. Cairns, 2027-06-11, dinner from 18:30: the day ends out of town at Mossman Gorge (-16.47000, 145.77000), and dinner is back in town: near (-16.92000, 145.77000)"
     );
+  });
+});
+
+// A day that ended at a bar or a show from 20:00 had no dinner: one after it would start past the last dinner hour,
+// and the answer was turned away as late. It now goes before that place, when an hour fits before it.
+describe("a dinner on a day that rides on after its last place", () => {
+  // Kyoto: Gion until 17:00, then a ride of the plan's own.
+  const riding = (leaves: string, name: string, minutes = 60) => {
+    const p = plan();
+    p[1].activities.push(stop(leaves, name, "transport", minutes, at(34.43, 135.23)));
+    return p;
+  };
+  const dinner = (p: ReturnType<typeof plan>) => withDinners(p, daysWithoutDinner(p, "Kyoto"), { dinners: [gionDinner] });
+
+  it("counts as a ride after that place a stop with a way of travelling, and not a stop with no pin that stays", () => {
+    // A train by its way of travelling, from 18:00: dinner from 18:30 would be after leaving.
+    const train = plan();
+    train[1].activities.push({ ...stop("18:00", "Shinkansen to Tokyo", "activity", 140), coordinates: undefined, transport_mode: "train" } as Stop);
+    expect(dinner(train)).toMatchObject({ added: 0, left: { late: 1 } });
+    // One of another kind with a pin ends the day, as before: dinner near it once it's done, not cut short by itself.
+    const ferry = plan();
+    ferry[1].activities.push({ ...stop("18:00", "Ferry to Osaka", "activity", 60, at(34.69, 135.5)), transport_mode: "ferry" } as Stop);
+    expect(daysWithoutDinner(ferry, "Kyoto")).toMatchObject([{ after: "Ferry to Osaka" }]);
+    const osaka = { ...gionDinner, name: "Dotonbori Kushikatsu", location: "Dotonbori", coordinates: { lat: 34.6687, lng: 135.5013 } };
+    const byTheFerry = withDinners(ferry, daysWithoutDinner(ferry, "Kyoto"), { dinners: [osaka] });
+    expect(names(byTheFerry.days[1]).slice(-2)).toEqual(["18:00 Ferry to Osaka", "19:30 Dotonbori Kushikatsu"]);
+    // The morning's ride is the way there: dinner as on any day.
+    const morning = plan();
+    morning[1].activities.unshift(stop("08:00", "Train to Kyoto", "transport", 45));
+    expect(names(dinner(morning).days[1]).at(-1)).toBe("18:30 Gion Karyo");
+    // Checking in from 17:00, with no pin: dinner from 18:30 as on any day.
+    const checkIn = plan();
+    checkIn[1].activities.push({ ...stop("17:00", "Check in", "activity", 30), coordinates: undefined });
+    expect(names(dinner(checkIn).days[1]).slice(-2)).toEqual(["17:00 Check in", "18:30 Gion Karyo"]);
+  });
+
+  it("is had near that place before the ride leaves, and is late when the ride leaves before an hour of it", () => {
+    // To the airport at 18:00, or at 19:00: dinner from 18:30 would be after leaving, or half an hour.
+    expect(dinner(riding("18:00", "Kansai Airport"))).toMatchObject({ added: 0, left: { late: 1 } });
+    expect(dinner(riding("19:00", "Kansai Airport"))).toMatchObject({ added: 0, left: { late: 1 } });
+    // A night train at 19:30: dinner from 18:30, the hour there is; at 20:00, the usual hour and a half.
+    const night = dinner(riding("19:30", "Night train to Tokyo", 600));
+    expect(names(night.days[1]).slice(-2)).toEqual(["18:30 Gion Karyo", "19:30 Night train to Tokyo"]);
+    expect(night.days[1].activities[3]).toMatchObject({ name: "Gion Karyo", duration_minutes: 60 });
+    expect(dinner(riding("20:00", "Night train to Tokyo", 600)).days[1].activities[3]).toMatchObject({ name: "Gion Karyo", duration_minutes: 90 });
+  });
+});
+
+describe("a dinner before the evening's place", () => {
+  const show = at(35.0069, 135.7713);
+  // Kyoto: Gion until 17:00, then a show in Pontocho.
+  const evening = (starts = "20:00", minutes = 120, type = "entertainment", name = "Kamogawa Odori") => {
+    const p = plan();
+    p[1].activities.push(stop(starts, name, type, minutes, show));
+    return p;
+  };
+  const byTheShow = { ...gionDinner, name: "Pontocho Robin", location: "Pontocho", coordinates: { lat: 35.0062, lng: 135.7709 } };
+  const before = { from: 18 * 60, by: 21 * 60 };
+
+  it("goes before it when one after it would start past the last dinner hour, near it, from half an hour before the hour", () => {
+    expect(daysWithoutDinner(evening(), "Kyoto")).toEqual([
+      { after: "Gion", at: show, date: "2027-04-06", city: "Kyoto", hours: before, before: { name: "Kamogawa Odori", starts: 20 * 60 } },
+    ]);
+  });
+
+  it("ends as that place starts: an hour and a half, or the hour there is", () => {
+    const out = withDinners(evening(), daysWithoutDinner(evening(), "Kyoto"), { dinners: [byTheShow] });
+    expect(out).toMatchObject({ added: 1, left: {} });
+    expect(names(out.days[1])).toEqual(["09:00 Fushimi Inari", "12:30 Lunch", "15:00 Gion", "18:00 Pontocho Robin", "20:00 Kamogawa Odori"]);
+    expect(out.days[1].activities[3]).toMatchObject({ type: "restaurant", duration_minutes: 90 });
+    const sooner = evening("19:15");
+    const fit = withDinners(sooner, daysWithoutDinner(sooner, "Kyoto"), { dinners: [byTheShow] });
+    expect(names(fit.days[1]).slice(3)).toEqual(["18:00 Pontocho Robin", "19:15 Kamogawa Odori"]);
+    expect(fit.days[1].activities[3].duration_minutes).toBe(75);
+    // An hour exactly: from 18:00 to the show at 19:00.
+    const hour = evening("19:00");
+    expect(withDinners(hour, daysWithoutDinner(hour, "Kyoto"), { dinners: [byTheShow] }).days[1].activities[3]).toMatchObject({
+      name: "Pontocho Robin",
+      start_time: "18:00",
+      duration_minutes: 60,
+    });
+  });
+
+  it("is not asked for with less than an hour before it, nor when dinner after it starts by the last hour", () => {
+    // From 18:45 to 20:45: dinner after it would start at 21:15, and 18:00 leaves 45 minutes before it.
+    expect(daysWithoutDinner(evening("18:45"), "Kyoto")).toEqual([
+      { after: "Kamogawa Odori", at: show, date: "2027-04-06", city: "Kyoto", hours: { from: 18 * 60 + 30, by: 21 * 60 } },
+    ]);
+    // An hour from 19:30: dinner after it, at 21:00.
+    expect(daysWithoutDinner(evening("19:30", 60), "Kyoto")[0]).toMatchObject({ after: "Kamogawa Odori" });
+    expect(daysWithoutDinner(evening("19:30", 60), "Kyoto")[0].before).toBeUndefined();
+    // A club from 23:30 after Gion until 21:00: dinner before it would start at 21:30, past the last dinner hour.
+    const club = evening("23:30", 120, "nightlife", "Club Metro");
+    club[1].activities[2] = { ...club[1].activities[2], start_time: "19:00" };
+    expect(daysWithoutDinner(club, "Kyoto")[0]).toMatchObject({ after: "Club Metro" });
+    expect(daysWithoutDinner(club, "Kyoto")[0].before).toBeUndefined();
+    // Gion until 19:15: dinner from 19:45 leaves a quarter of an hour before the show at 20:00.
+    const busy = evening();
+    busy[1].activities[2] = { ...busy[1].activities[2], duration_minutes: 255 };
+    expect(daysWithoutDinner(busy, "Kyoto")[0]).toMatchObject({ after: "Kamogawa Odori" });
+    expect(daysWithoutDinner(busy, "Kyoto")[0].before).toBeUndefined();
+  });
+
+  it("goes after the place before, wherever that ends: not before half an hour after it", () => {
+    const longer = evening();
+    longer[1].activities[2] = { ...longer[1].activities[2], duration_minutes: 180 };
+    // Gion until 18:00: dinner from 18:30, an hour and a half to the show at 20:00.
+    expect(names(withDinners(longer, daysWithoutDinner(longer, "Kyoto"), { dinners: [byTheShow] }).days[1]).slice(3)).toEqual([
+      "18:30 Pontocho Robin",
+      "20:00 Kamogawa Odori",
+    ]);
+  });
+
+  it("comes after a ride between the place before and that place, and is late when the ride takes the hour", () => {
+    // A train from 17:30 to 19:00, then the show at 20:00: dinner from 19:30 has half an hour, too little.
+    const train = evening();
+    train[1].activities.splice(3, 0, stop("17:30", "Train to Pontocho", "transport", 90));
+    expect(withDinners(train, daysWithoutDinner(train, "Kyoto"), { dinners: [byTheShow] })).toMatchObject({ added: 0, left: { late: 1 } });
+    // A bus from 17:15 to 17:45: dinner from 18:15, an hour and three quarters before the show.
+    const bus = evening();
+    bus[1].activities.splice(3, 0, stop("17:15", "Bus to Pontocho", "transport", 30));
+    const out = withDinners(bus, daysWithoutDinner(bus, "Kyoto"), { dinners: [byTheShow] });
+    expect(names(out.days[1]).slice(3)).toEqual(["17:15 Bus to Pontocho", "18:15 Pontocho Robin", "20:00 Kamogawa Odori"]);
+    expect(out.days[1].activities[4]).toMatchObject({ name: "Pontocho Robin", duration_minutes: 90 });
+    // Anything between the two, not only a ride: a tea ceremony with no pin until 19:00 leaves half an hour too.
+    const tea = evening();
+    tea[1].activities.splice(3, 0, { ...stop("17:30", "Tea ceremony", "experience", 90), coordinates: undefined });
+    expect(withDinners(tea, daysWithoutDinner(tea, "Kyoto"), { dinners: [byTheShow] })).toMatchObject({ added: 0, left: { late: 1 } });
+    // A taxi back after the show is none of dinner's business.
+    const home = evening();
+    home[1].activities.push(stop("22:15", "Taxi back", "transport", 20));
+    expect(names(withDinners(home, daysWithoutDinner(home, "Kyoto"), { dinners: [byTheShow] }).days[1]).slice(3)).toEqual([
+      "18:00 Pontocho Robin",
+      "20:00 Kamogawa Odori",
+      "22:15 Taxi back",
+    ]);
+  });
+
+  it("is left out as late when that place now starts too soon for an hour, as gone when it left the day, and as far away from it", () => {
+    const wanted = daysWithoutDinner(evening(), "Kyoto");
+    expect(withDinners(evening("18:45"), wanted, { dinners: [byTheShow] })).toMatchObject({ added: 0, left: { late: 1 } });
+    expect(withDinners(plan(), wanted, { dinners: [byTheShow] })).toMatchObject({ added: 0, left: { gone: 1 } });
+    // By Gion, 650 m from the show: near enough. In Arashiyama, 8 km away: far.
+    expect(withDinners(evening(), wanted, { dinners: [gionDinner] })).toMatchObject({ added: 1 });
+    const arashiyama = { ...byTheShow, coordinates: { lat: 35.0094, lng: 135.6668 } };
+    expect(withDinners(evening(), wanted, { dinners: [arashiyama] })).toMatchObject({ added: 0, left: { far: 1 } });
+  });
+
+  it("is asked for as one before that place, near it", () => {
+    expect(dinnerQuestion(daysWithoutDinner(evening(), "Kyoto"), { language: "en" })).toContain(
+      "1. Kyoto, 2027-04-06, dinner from 18:00: before Kamogawa Odori at 20:00, near it (35.00690, 135.77130)"
+    );
+  });
+
+  it("in Spain, from 20:00: before a show at 21:30, none before one at 20:00", () => {
+    const madrid = (showAt: string) => [
+      day("2027-04-05", [stop("10:00", "Royal Palace", "attraction", 90, at(40.418, -3.7143))]),
+      day("2027-04-06", [
+        stop("10:00", "Retiro Park", "park", 90, at(40.4153, -3.6845)),
+        stop("15:00", "Prado Museum", "museum", 120, at(40.4138, -3.6921)),
+        stop(showAt, "Corral de la Moreria", "entertainment", 120, at(40.4133, -3.7146)),
+      ]),
+      day("2027-04-07", [stop("10:00", "Reina Sofia", "museum", 90, at(40.4086, -3.6943))]),
+    ];
+    expect(daysWithoutDinner(madrid("21:30"), "Madrid")[0]).toMatchObject({ after: "Prado Museum", hours: { from: 20 * 60, by: 22 * 60 } });
+    expect(daysWithoutDinner(madrid("20:00"), "Madrid")[0]).toMatchObject({ after: "Corral de la Moreria", hours: { from: 20 * 60 + 30, by: 22 * 60 } });
+  });
+
+  it("is not wanted when the evening is at a night market or a food hall, where dinner is had; a Christmas market is no dinner", () => {
+    expect(daysWithoutDinner(evening("19:00", 120, "market", "Nishiki Night Market"), "Kyoto")).toEqual([]);
+    for (const name of ["Mercado de San Fernando", "Mercat de Sant Antoni", "Lau Pa Sat Hawker Centre", "Eataly Food Hall", "Old Town Street Food Walk"]) {
+      expect(daysWithoutDinner(evening("19:30", 90, "attraction", name), "Kyoto")).toEqual([]);
+    }
+    expect(daysWithoutDinner(evening("18:00", 90, "market", "Mercado de Navidad"), "Kyoto")).toHaveLength(1);
+    // A market at lunch is no dinner either.
+    const midday = plan();
+    midday[1].activities.push(stop("12:00", "Nishiki Food Market", "market", 60));
+    expect(daysWithoutDinner(midday, "Kyoto")).toHaveLength(1);
   });
 });
 

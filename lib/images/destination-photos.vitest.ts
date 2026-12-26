@@ -142,6 +142,36 @@ describe("readNear", () => {
   });
 });
 
+describe("destinationPhotos, for a stored photo the site no longer shows", () => {
+  const withdrawn = "/api/images/wikimedia/5aaefd053513ea3039ee-1920.jpg?a=X&l=CC+BY-SA+2.0&f=X.jpg";
+
+  it("looks a stored cover the site no longer shows up again, and stores what it finds in its place", async () => {
+    cachedRow = { data: { ...photos, cover: withdrawn } };
+    build.mockResolvedValue(photos);
+    expect(await destinationPhotos("Lisbon", request)).toEqual(photos);
+    expect(upserts).toHaveLength(1);
+    expect(upserts[0]).toMatchObject({ data: photos });
+  });
+
+  it("stores none in its place when that finds nothing, and gives none while new lookups are capped", async () => {
+    cachedRow = { data: { ...photos, cover: withdrawn } };
+    build.mockResolvedValue(null);
+    expect(await destinationPhotos("Lisbon", request)).toBeNull();
+    expect(upserts[0]).toMatchObject({ data: { none: true } });
+    upserts.length = 0;
+    allowed.mockReturnValue(false);
+    expect(await destinationPhotos("Lisbon", request)).toBeNull();
+    expect(upserts).toEqual([]);
+  });
+
+  it("leaves a gallery photo the site no longer shows out of a stored answer", async () => {
+    const gallery = ["/api/images/wikimedia/cccccccccccccccccccc-330.jpg?a=Z&l=CC0&f=Z.jpg"];
+    cachedRow = { data: { ...photos, gallery: [withdrawn.replace("-1920.jpg", "-330.jpg"), ...gallery] } };
+    expect(await destinationPhotos("Lisbon", request)).toEqual({ ...photos, gallery });
+    expect(build).not.toHaveBeenCalled();
+  });
+});
+
 describe("destinationPhotos for a trip, when new lookups are capped", () => {
   it("still gives a photo stored before places were kept, as before", async () => {
     cachedRow = { data: photos };

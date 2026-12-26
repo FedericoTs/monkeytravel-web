@@ -250,7 +250,7 @@ Generate a complete day-by-day itinerary in JSON format with this exact structur
 Rules:
 1. Return ONLY valid JSON, no markdown or extra text
 2. All dates must be in YYYY-MM-DD format starting from the trip start date given in the request
-3. Match the requested travel pace: the request quantifies it as a target activities-per-day and a daily time budget — keep every day's total scheduled activity time (sum of duration_minutes) within that budget
+3. Match the requested travel pace as the request quantifies it, on every full day
 4. Use REAL place names that exist on Google Maps
 5. INCLUDE official_website for major attractions, museums, restaurants, and hotels (they almost always have websites!). Only use null for small local shops/street vendors
 6. Activities should flow logically through each day
@@ -360,10 +360,19 @@ const BY_RIDE: Record<NonNullable<TripCreationParams["arrivesBy"]>["mode"], stri
   ground: "by road",
 };
 
+/** Where each way of riding gets in, for the words that say the plan needs no stop there. */
+const GETS_IN_AT: Partial<Record<NonNullable<TripCreationParams["arrivesBy"]>["mode"], string>> = {
+  train: "the station",
+  flight: "the airport",
+  bus: "the bus station",
+  ferry: "the port",
+};
+
 /**
  * A later city of a route: its first day begins when the ride from the city before gets in, and the day from half an
  * hour after it: lunch near where they arrive when that is by half past two, as late as a lunch starts
- * (lib/ai/lunches.ts). Only ever these fixed words.
+ * (lib/ai/lunches.ts). The ride is put on the day (lib/ai/transfer-legs.ts arrivalDay), so the plan gives no stop of
+ * its own to it or to getting in. Only ever these fixed words.
  */
 function rideInLine(destination: string, arrivesBy: NonNullable<TripCreationParams["arrivesBy"]>): string {
   const m = /^(\d{1,2}):(\d{2})$/.exec(arrivesBy.at);
@@ -371,10 +380,14 @@ function rideInLine(destination: string, arrivesBy: NonNullable<TripCreationPara
   const start = Number(m[1]) * 60 + Number(m[2]) + 30;
   const startText = `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
   const head = `They reach ${destination} on day 1 ${BY_RIDE[arrivesBy.mode] ?? "by road"} from ${arrivesBy.from}, in at about ${arrivesBy.at}:`;
-  if (start <= 14 * 60 + 30) return `${head} plan nothing that day before about ${startText}, then lunch near where they arrive, and the afternoon.`;
-  if (start <= 17 * 60) return `${head} plan nothing that day before about ${startText}, then a light afternoon, and dinner.`;
-  if (start <= 20 * 60 + 30) return `${head} plan only dinner that day, close to where they're staying.`;
-  return `${head} plan nothing that day but the arrival and the check-in.`;
+  const at = GETS_IN_AT[arrivesBy.mode];
+  const own = at
+    ? `The ride and getting in at ${at} are already on the day: plan no stop for either.`
+    : "The ride is already on the day: plan no stop for it.";
+  if (start <= 14 * 60 + 30) return `${head} plan nothing that day before about ${startText}, then lunch near where they arrive, and the afternoon. ${own}`;
+  if (start <= 17 * 60) return `${head} plan nothing that day before about ${startText}, then a light afternoon, and dinner. ${own}`;
+  if (start <= 20 * 60 + 30) return `${head} plan only dinner that day, close to where they're staying. ${own}`;
+  return `${head} plan nothing that day but the arrival and the check-in. ${own}`;
 }
 
 /**
@@ -539,6 +552,7 @@ ${options.anchorBrief}
     : "";
 
   const part = options?.part;
+  const paceLine = paceBudgetPromptClause(params.pace);
   const partSection = part
     ? `## This Request: Days ${part.from}–${part.to} of ${duration}
 The trip is written in parts at the same time. Write ONLY days ${part.from} to ${part.to}: the "days" array holds exactly those days, numbered ${part.from} to ${part.to}, dated ${addIsoDays(params.startDate, part.from - 1)} to ${addIsoDays(params.startDate, part.to - 1)}.
@@ -608,7 +622,7 @@ ${params.mustDos.map((m) => `- ${m}`).join("\n")}
 - Dates: ${params.startDate} to ${params.endDate}
 ${days ? `- ${days}\n` : ""}${route ? `- ${route}\n` : ""}${planned ? `- ${planned}\n` : ""}- Duration: ${duration} days
 - Budget Tier: ${params.budgetTier}
-- Travel Pace: ${params.pace} — ${paceBudgetPromptClause(params.pace)}
+- Travel Pace: ${params.pace} — ${paceLine}
 ${travellers ? `- ${travellers}\n` : ""}${occasion ? `- ${occasion}\n` : ""}${travelDays ? `- ${travelDays}\n` : ""}${altitude ? `- ${altitude}\n` : ""}${daylight ? `- ${daylight}\n` : ""}${whatsOnLines}${stay ? `- ${stay}\n` : ""}${closed ? `- ${closed}\n` : ""}
 ${travelStyleSection}${vibeSection}${seasonalSection}## Traveler Preferences
 - Interests: ${params.interests.length > 0 ? params.interests.join(", ") : "general sightseeing"}

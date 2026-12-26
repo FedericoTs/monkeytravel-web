@@ -10,9 +10,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * asked about too.
  */
 
-let answer: () => Promise<{ response: { text: () => string; usageMetadata?: object } }>;
-const generateContent = vi.fn((_question: string) => answer());
-let modelConfig: { generationConfig?: { responseSchema?: unknown } } | undefined;
+let answer: (question: string) => Promise<{ response: { text: () => string; usageMetadata?: object } }>;
+const generateContent = vi.fn((question: string) => answer(question));
+let modelConfig: { model?: string; generationConfig?: { responseSchema?: unknown } } | undefined;
 vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/gemini-call")>()),
   genAI: {
@@ -34,11 +34,13 @@ import {
   placesToAsk,
   shutStops,
   stopsStillShut,
+  whyLeft,
   type Closings,
   type StuckStop,
   type ShutDates,
 } from "./closing-days";
 import type { Move, WordDay } from "./moved-day-words";
+import { geminiCostUsd } from "./gemini-cost";
 
 type Stop = [name: string, type: string];
 const day = (n: number, date: string, stops: Stop[]) => ({
@@ -990,6 +992,28 @@ describe("a stop shut on every date it could go to", () => {
     expect(open.swapped).toBe(0);
     expect(open.leftShut).toEqual([]);
   });
+
+  it("says why a stop still shut stayed: a sight they named, or what the swap found for it", async () => {
+    const none = { unoffered: 0, offersShut: 0, offersHeld: 0 };
+    const nothingOpen = vi.fn(async (days: WordDay[], _stuck: StuckStop[]) => ({ days, swapped: 0, costUsd: 0, missed: { ...none, offersShut: 1 } }));
+    // Named, the museum is never handed to the swap: it keeps its day.
+    const named = (stop: { name?: string }) => stop.name === "Tokyo National Museum";
+    const kept = await keepOffClosingDays({ days: tokyo() }, "Tokyo", ask, undefined, nothingOpen, undefined, named);
+    expect(nothingOpen).not.toHaveBeenCalled();
+    expect(kept).toMatchObject({ leftShut: ["Tokyo National Museum (2027-12-29)"], namedLeft: 1, missed: none });
+    // Not named, it is handed to the swap, which says why it stayed.
+    const left = await keepOffClosingDays({ days: tokyo() }, "Tokyo", ask, undefined, nothingOpen);
+    expect(left).toMatchObject({ leftShut: ["Tokyo National Museum (2027-12-29)"], namedLeft: 0, missed: { ...none, offersShut: 1 } });
+  });
+});
+
+describe("whyLeft", () => {
+  it("gives the log why the stops still shut stayed, when some did", () => {
+    const missed = { unoffered: 1, offersShut: 0, offersHeld: 2 };
+    const leftShut = ["A (2027-12-29)", "B (2027-12-29)", "C (2027-12-30)", "D (2027-12-30)"];
+    expect(whyLeft({ leftShut, namedLeft: 1, missed })).toEqual({ why_left: { named: 1, unoffered: 1, offers_shut: 0, offers_held: 2 } });
+    expect(whyLeft({ leftShut: [], namedLeft: 0, missed: { unoffered: 0, offersShut: 0, offersHeld: 0 } })).toEqual({});
+  });
 });
 
 describe("the places asked about", () => {
@@ -1145,6 +1169,89 @@ describe("the question", () => {
       costUsd: 0,
     });
   });
+
+  // Asked a whole plan's places in one question, the stronger model answered too slowly for the plan to wait.
+  const paris = ["Louvre Museum", "Musée d'Orsay", "Sainte-Chapelle", "Musée Rodin", "Musée de l'Orangerie", "Centre Pompidou", "Petit Palais"];
+  const usage = { promptTokenCount: 100, candidatesTokenCount: 40 };
+  const answered = (places: unknown[]) => ({ response: { text: () => JSON.stringify({ places }), usageMetadata: usage } });
+
+  it("asks about dates on the stronger model, five places to a question, each answer read by its own question's numbers", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test-key");
+    // The second question holds two places: its 1 is the Centre Pompidou, and a 3 there is no place at all.
+    answer = async (question) =>
+      question.includes("Centre Pompidou")
+        ? answered([
+            { n: 1, closed: ["Tuesday"], shutOn: ["2026-12-25"] },
+            { n: 3, closed: ["Monday"], shutOn: ["2026-12-25"] },
+          ])
+        : answered([
+            { n: 1, closed: ["Tuesday"], shutOn: ["2026-12-25"] },
+            { n: 5, closed: ["Monday"], shutOn: [] },
+          ]);
+    const found = await askClosingDays("Paris", paris, ["2026-12-25", "2027-01-01"]);
+    expect(modelConfig?.model).toBe("gemini-3.6-flash");
+    const questions = generateContent.mock.calls.map(([question]) => question);
+    expect(questions).toHaveLength(2);
+    expect(questions[0]).toContain("1. Louvre Museum\n2. Musée d'Orsay\n3. Sainte-Chapelle\n4. Musée Rodin\n5. Musée de l'Orangerie");
+    expect(questions[0]).not.toContain("Centre Pompidou");
+    expect(questions[1]).toContain("1. Centre Pompidou\n2. Petit Palais");
+    expect(questions[1]).not.toContain("Louvre");
+    expect([...found.closings]).toEqual([
+      ["louvre museum", ["Tuesday"]],
+      ["musée de l'orangerie", ["Monday"]],
+      ["centre pompidou", ["Tuesday"]],
+    ]);
+    expect([...found.shutDates]).toEqual([
+      ["louvre museum", ["2026-12-25"]],
+      ["centre pompidou", ["2026-12-25"]],
+    ]);
+    // Both questions' cost.
+    expect(found.costUsd).toBeCloseTo(2 * geminiCostUsd("gemini-3.6-flash", usage), 12);
+  });
+
+  it("leaves only a failed question's own places unchecked", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test-key");
+    answer = async (question) => {
+      if (question.includes("Centre Pompidou")) throw new Error("503");
+      return answered([{ n: 1, closed: [], shutOn: ["2026-12-25"] }]);
+    };
+    const found = await askClosingDays("Paris", paris, ["2026-12-25"]);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect([...found.shutDates]).toEqual([["louvre museum", ["2026-12-25"]]]);
+    expect(found.costUsd).toBeCloseTo(geminiCostUsd("gemini-3.6-flash", usage), 12);
+  });
+
+  it("waits longer for a question with dates, the stronger model's, than for one without", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubEnv("GOOGLE_AI_API_KEY", "test-key");
+      // Six seconds: past the limit of a question without dates, inside that of one with them.
+      answer = () =>
+        new Promise((resolve) => setTimeout(() => resolve(answered([{ n: 1, closed: ["Monday"], shutOn: ["2026-12-25"] }])), 6000));
+      const dated = askClosingDays("Paris", ["Louvre Museum"], ["2026-12-25"]);
+      const undated = askClosingDays("Paris", ["Louvre Museum"]);
+      await vi.advanceTimersByTimeAsync(6000);
+      expect([...(await dated).shutDates]).toEqual([["louvre museum", ["2026-12-25"]]]);
+      expect((await undated).closings.size).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("reads past an entry of an answer that is not a place", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test-key");
+    answer = async () => answered([null, 7, { n: 1, closed: ["Monday"] }]);
+    expect([...(await askClosingDays("Seville", ["Museo de Bellas Artes"])).closings]).toEqual([["museo de bellas artes", ["Monday"]]]);
+  });
+
+  it("asks a question without dates as before: all its places at once, on the plans' model", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test-key");
+    answer = async () => answered([{ n: 7, closed: ["Monday"] }]);
+    const found = await askClosingDays("Paris", paris);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(modelConfig?.model).toBe("gemini-3.5-flash-lite");
+    expect([...found.closings]).toEqual([["petit palais", ["Monday"]]]);
+  });
 });
 
 describe("a plan kept off its closing days", () => {
@@ -1158,7 +1265,7 @@ describe("a plan kept off its closing days", () => {
     const result = await keepOffClosingDays(plan, "Seville", ask);
     expect(ask).toHaveBeenCalledWith("Seville", ["Real Alcázar", "Plaza de España", "Museo de Bellas Artes"], []);
     expect(names(result.itinerary.days)[1]).toBe("Museo de Bellas Artes");
-    expect(result).toMatchObject({ costUsd: 0.0004, asked: 3, shutBefore: 1, shutAfter: 0 });
+    expect(result).toMatchObject({ costUsd: 0.0004, asked: 3, holidays: 0, shutBefore: 1, shutAfter: 0 });
     expect(result.itinerary.destination).toBe(plan.destination);
   });
 
@@ -1187,7 +1294,8 @@ describe("a plan kept off its closing days", () => {
     );
     expect(names(result.itinerary.days)[1]).toBe("Musée d'Orsay");
     // The model's word alone: nothing the checked list stands behind.
-    expect(result).toMatchObject({ shutBefore: 1, shutListed: 0, shutAfter: 0 });
+    // Four holiday dates: the log tells this plan from the rest by them.
+    expect(result).toMatchObject({ holidays: 4, shutBefore: 1, shutListed: 0, shutAfter: 0 });
   });
 
   it("hands the days it moved to be re-worded, with the dates they were written for", async () => {
@@ -1317,6 +1425,43 @@ describe("a trip through several cities", () => {
     expect(swaps).toEqual(["Seville: Museo de Bellas Artes"]);
     expect(result.swapped).toBe(1);
     expect(result.costUsd).toBeCloseTo(0.0007, 10);
+  });
+
+  it("adds up why the stops still shut in each city stayed", async () => {
+    const plan = {
+      days: [
+        cityDay(1, "2026-11-30", "Seville", [sight("Museo de Bellas Artes"), sight("Real Alcázar", "14:00")]),
+        cityDay(2, "2026-12-01", "Granada", [train("Granada"), sight("Alhambra", "12:30"), sight("Generalife", "15:00")]),
+      ],
+    };
+    const named = (stop: { name?: string }) => stop.name === "Museo de Bellas Artes";
+    // Seville's swap found nothing to offer; Granada's offers were one shut that day, one already in the plan.
+    const reasons: Record<string, { unoffered: number; offersShut: number; offersHeld: number }> = {
+      Seville: { unoffered: 1, offersShut: 0, offersHeld: 0 },
+      Granada: { unoffered: 0, offersShut: 1, offersHeld: 1 },
+    };
+    const handed: string[] = [];
+    const swapIn = (city: string) =>
+      vi.fn(async (days: WordDay[], stuck: StuckStop[]) => {
+        handed.push(`${city}: ${stuck.map((s) => s.name).join(", ")}`);
+        return { days, swapped: 0, costUsd: 0, missed: reasons[city] };
+      });
+    const shut = closedOn([
+      ["Museo de Bellas Artes", ["Monday"]],
+      ["Real Alcázar", ["Monday"]],
+      ["Alhambra", ["Tuesday"]],
+      ["Generalife", ["Tuesday"]],
+    ]);
+    const result = await keepOffClosingDaysByCity(plan, "Seville & Granada", shut, asReword, swapIn, modelOnly, named);
+    expect(handed).toEqual(["Seville: Real Alcázar", "Granada: Alhambra, Generalife"]);
+    expect(result.leftShut).toEqual([
+      "Museo de Bellas Artes (2026-11-30)",
+      "Real Alcázar (2026-11-30)",
+      "Alhambra (2026-12-01)",
+      "Generalife (2026-12-01)",
+    ]);
+    // The named museum and one reason for each of the other three: four, as many as were left.
+    expect(result).toMatchObject({ namedLeft: 1, missed: { unoffered: 1, offersShut: 1, offersHeld: 1 } });
   });
 
   it("leaves a trip whose places are all open as it was", async () => {

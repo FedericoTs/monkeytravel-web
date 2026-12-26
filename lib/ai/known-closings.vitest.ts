@@ -300,6 +300,15 @@ describe("which stop is a listed place", () => {
     expect(knownClosingFor("Louvre Museum", "London")).toBeUndefined();
     expect(knownClosingFor(undefined, "Paris")).toBeUndefined();
   });
+
+  it("knows the Orsay and the Musée de Montmartre by the names a plan in each language gives them", () => {
+    for (const name of ["Musée d'Orsay", "Orsay Museum", "Museo de Orsay", "Museo d'Orsay", "Museu d'Orsay", "Museu de Orsay"]) {
+      expect(knownClosingFor(name, "París, Francia")?.source, name).toContain("musee-d-orsay");
+    }
+    for (const name of ["Musée de Montmartre", "Museo de Montmartre", "Museo di Montmartre", "Museu de Montmartre"]) {
+      expect(knownClosingFor(name, "Paris")?.source, name).toContain("museedemontmartre");
+    }
+  });
 });
 
 describe("the list decides its places over the model's answer", () => {
@@ -694,7 +703,7 @@ describe("the most planned sights' official hours", () => {
     expect(at("Bukchon Hanok Village", "Seoul, South Korea", "2027-01-28")).toEqual({ open: hm("10:00"), close: hm("17:00") });
   });
 
-  // Seen in three of three Seoul trips written from facts: Jongmyo Shrine on a Tuesday, the model calling it shut on
+  // Seen in three of three Seoul trips: Jongmyo Shrine on a Tuesday, the model calling it shut on
   // Wednesdays or never. Its neighbours Deoksugung and Changgyeonggung shut on Mondays, from the same official page.
   it("shut Jongmyo on Tuesdays, and Deoksugung and Changgyeonggung on Mondays", () => {
     // Tuesday 26 January 2027; Monday 25 January; Thursday 15 July; Wednesday 10 February.
@@ -1100,5 +1109,63 @@ describe("Casa Milà", () => {
   it("leaves its evening shows alone, and another city's house of the same name", () => {
     expect(knownClosingFor("La Pedrera Night Experience", barcelona)).toBeUndefined();
     expect(knownClosingFor("Casa Milà", "Madrid")).toBeUndefined();
+  });
+});
+
+// Read from kept plans 12-02: the Fine Arts Museum's entry missed "Vietnam Fine Arts Museum", the name plans give it,
+// so its Mondays and hours never held; the Museum of History and N Seoul Tower had none.
+describe("Hanoi's national museums and N Seoul Tower", () => {
+  it("knows the Fine Arts Museum by the names plans give it: shut on Mondays, open 8:30 to 17:00", () => {
+    for (const name of ["Vietnam Fine Arts Museum", "Vietnam Museum of Fine Arts", "Vietnam National Fine Arts Museum", "Museo de Bellas Artes de Vietnam"]) {
+      expect(knownClosingFor(name, "Hanoi")?.source, name).toBe("https://vnfam.vn/");
+    }
+    const entry = knownClosingFor("Vietnam Fine Arts Museum", "Hanoi")!;
+    // Monday 14 and Tuesday 15 December 2026.
+    expect(shutBy(entry, "2026-12-14")).toBe(true);
+    expect(hoursOn(entry, "2026-12-15")).toEqual({ open: 510, close: 1020 });
+  });
+
+  it("knows the Museum of History: shut on each month's first Monday only, and around Tết as the year before", () => {
+    const entry = knownClosingFor("Vietnam National Museum of History", "Hanoi")!;
+    expect(entry.source).toBe("https://baotanglichsu.vn/en/Articles/3196/opening-time");
+    expect(knownClosingFor("Museum of Vietnamese History", "Hanoi")).toBe(entry);
+    expect(knownClosingFor("Vietnam History Museum", "Hanoi")).toBe(entry);
+    // Monday 7 December is the month's first; Monday 14 December isn't.
+    expect(saidShut(entry, "2026-12-07")).toBe(true);
+    expect(saidShut(entry, "2026-12-14")).toBe(false);
+    expect(saidShut(entry, "2027-01-04")).toBe(true);
+    // Tết 2027 isn't posted yet: the plan keeps it off the eve and the first day, as in 2026, and no note names them.
+    expect(shutBy(entry, "2027-02-06")).toBe(true);
+    expect(saidShut(entry, "2027-02-06")).toBe(false);
+    // Another museum of the city, with a word in between.
+    expect(knownClosingFor("Vietnam Military History Museum", "Hanoi")).toBeUndefined();
+  });
+
+  it("knows N Seoul Tower's observatory: open every day, later at weekends, and not the park around it", () => {
+    const tower = knownClosingFor("N Seoul Tower", "Seoul")!;
+    expect(tower.source).toBe("https://www.nseoultower.co.kr/eng/visit/use.asp");
+    expect(knownClosingFor("Namsan Seoul Tower", "Seoul")).toBe(tower);
+    // Saturday 12 and Monday 14 December 2026.
+    expect(hoursOn(tower, "2026-12-12")).toEqual({ open: 600, close: 1380, lastEntry: 1350 });
+    expect(hoursOn(tower, "2026-12-14")).toEqual({ open: 600, close: 1350, lastEntry: 1320 });
+    expect(knownClosingFor("Namsan Park", "Seoul")).not.toBe(tower);
+  });
+
+  it("knows the Bangkok National Museum: shut Mondays and Tuesdays, for the royal cremation and on New Year's Eve", () => {
+    const museum = knownClosingFor("Bangkok National Museum", "Bangkok")!;
+    expect(museum.source).toBe("https://www.finearts.go.th/museumbangkok/view/67198");
+    expect(knownClosingFor("National Museum Bangkok", "Bangkok")).toBe(museum);
+    // Monday 14, Tuesday 15, Wednesday 16 (the cremation) and Thursday 31 December 2026.
+    for (const date of ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-31"]) expect(saidShut(museum, date), date).toBe(true);
+    expect(saidShut(museum, "2026-12-17")).toBe(false);
+    expect(hoursOn(museum, "2026-12-17")).toEqual({ open: 510, close: 960 });
+    // Another of the city's national museums, and the chapel that opens on the museum's shut days.
+    expect(knownClosingFor("National Museum of Royal Barges", "Bangkok")).not.toBe(museum);
+    expect(knownClosingFor("Buddhaisawan Chapel, Bangkok National Museum", "Bangkok")).not.toBe(museum);
+  });
+
+  it("knows Madrid's Retiro written with the article apart, as plans do", () => {
+    expect(knownClosingFor("Parque de El Retiro", "Madrid")).toBe(knownClosingFor("Parque del Retiro", "Madrid"));
+    expect(knownClosingFor("Parque de El Retiro", "Madrid")).toBeDefined();
   });
 });

@@ -70,7 +70,7 @@ Il Pianificatore smette di essere il collo di bottiglia e diventa ciò che avreb
 
 ## Tre regole per la pianificazione basata sul voto
 
-**Votate le attività, non tutto.** Date e destinazione sono decisioni àncora — [prendile presto e con fermezza](/blog/how-to-plan-a-group-trip), perché i voli non aspettano il consenso. Il voto è per lo strato dove abita il gusto: cosa fare davvero ogni giorno.
+**Votate le attività, non tutto.** Date e destinazione sono decisioni àncora — [prendile presto e con fermezza](/blog/how-to-plan-a-group-trip), perché i voli non aspettano il consenso. Il voto è per lo strato dove abita il gusto: cosa fare davvero ogni giorno. Per le date e i soldi, vedi quale strumento serve a cosa nel nostro [confronto tra le app per organizzare viaggi di gruppo](/blog/best-group-trip-planner-apps).
 
 **Fissa una scadenza.** "Le votazioni chiudono domenica sera" trasforma la partecipazione da favore a gioco. Il silenzio dopo la scadenza vale come un sì — annuncia la regola e guarda il Fantasma materializzarsi.
 

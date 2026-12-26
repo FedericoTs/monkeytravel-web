@@ -355,7 +355,7 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
   { names: /\bgrand palace\b|\bwat phra kaew\b|\bemerald buddha\b|\bgran palacio\b|\bgrande? palazzo reale\b|\bgrande pal[aá]cio\b/i, city: BANGKOK, rules: OPEN_EVERY_DAY, hours: [{ from: "01-01", to: "12-31", open: "08:30", close: "16:30", lastEntry: "15:30" }], source: "https://www.royalgrandpalace.th/en/visit/practical-information" },
   // Paris
   {
-    names: /\bmus[eé]e d.orsay\b|\borsay museum\b|\bmuseo d.orsay\b|\bmuseu d.orsay\b/i,
+    names: /\bmus[eé]e d.orsay\b|\borsay museum\b|\bmuse[ou] d(?:e |.)orsay\b/i,
     city: PARIS,
     rules: [{ weekly: ["Monday"] }, yearly("05-01"), yearly("12-25")],
     hours: [
@@ -397,7 +397,7 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     source: "https://www.paris.fr/lieux/marche-couvert-des-enfants-rouges-5461",
   },
   { names: /\bsacr[eé][- ]c(?:œ|oe|o)ur\b/i, city: PARIS, rules: OPEN_EVERY_DAY, hours: [{ from: "01-01", to: "12-31", open: "06:30", close: "22:30" }], source: "https://www.sacre-coeur-montmartre.com/en/info-and-visits/practical-information/hours-and-directions/" },
-  { names: /\bmus[eé]e de montmartre\b|\bjardins? renoir\b/i, city: PARIS, rules: OPEN_EVERY_DAY, hours: [{ from: "03-01", to: "09-30", open: "10:00", close: "19:00", lastEntry: "18:15" }, { from: "10-01", to: "02-29", open: "10:00", close: "18:00", lastEntry: "17:15" }], source: "https://www.museedemontmartre.fr/en/practical-informations" },
+  { names: /\bmus[eé]e de montmartre\b|\bmuse[ou] d[ei] montmartre\b|\bjardins? renoir\b/i, city: PARIS, rules: OPEN_EVERY_DAY, hours: [{ from: "03-01", to: "09-30", open: "10:00", close: "19:00", lastEntry: "18:15" }, { from: "10-01", to: "02-29", open: "10:00", close: "18:00", lastEntry: "17:15" }], source: "https://www.museedemontmartre.fr/en/practical-informations" },
   // Rome
   {
     names: /\bcastel sant.?angelo\b|\bcastillo de sant.?angelo\b|\bcastelo de sant.?angelo\b|\bmausoleum of hadrian\b/i,
@@ -1272,6 +1272,18 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     hours: [{ from: "01-01", to: "12-31", open: "10:00", close: "17:00" }],
     source: "https://english.seoul.go.kr/notice-on-restrictions-for-tourist-visits-to-bukchon-special-management-area-effective-from-november-2024/",
   },
+  {
+    // The observatory: open every day of the year, to 22:30 on weekdays and 23:00 at weekends (and on holidays, which
+    // the list doesn't date here), closed to new visitors half an hour before. Weather may change the hours.
+    names: /\bn ?seoul tower\b|\bnamsan (?:seoul )?tower\b|\btorre (?:n )?(?:de |di |da )?(?:seoul|se[uú]l)\b|\btorre namsan\b|남산서울타워|엔서울타워/i,
+    city: SEOUL,
+    rules: OPEN_EVERY_DAY,
+    hours: [
+      { from: "01-01", to: "12-31", days: ["Saturday", "Sunday"], open: "10:00", close: "23:00", lastEntry: "22:30" },
+      { from: "01-01", to: "12-31", open: "10:00", close: "22:30", lastEntry: "22:00" },
+    ],
+    source: "https://www.nseoultower.co.kr/eng/visit/use.asp",
+  },
   // Bangkok
   {
     names: /\bbangkok art (?:and|&) culture cent(?:re|er)\b|\bbacc\b/i,
@@ -1279,6 +1291,17 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     rules: [{ weekly: ["Monday"] }],
     hours: [{ from: "01-01", to: "12-31", open: "10:00", close: "20:00" }],
     source: "https://www.bacc.or.th/en/plan-your-visit",
+  },
+  {
+    // Wednesday to Sunday. Its December 2026 calendar also shuts it on 16 December (Queen Sirikit's royal cremation)
+    // and opens only the Buddhaisawan Chapel on 28, 29 and 31 December; the chapel isn't held to the museum's days.
+    // Its later months' calendars weren't out on 2 December.
+    names: /\bbangkok national museum\b|\bnational museum,? bangkok\b|\bnational museum of bangkok\b|\bmuseo nacional de bangkok\b|\bmuseo nazionale di bangkok\b|\bmuseu nacional de bang(?:kok|uecoque)\b|พิพิธภัณฑสถานแห่งชาติ\s*พระนคร/i,
+    notNames: /\bbuddhaisawan\b/i,
+    city: BANGKOK,
+    rules: [{ weekly: ["Monday", "Tuesday"] }, day("2026-12-16"), day("2026-12-31")],
+    hours: [{ from: "01-01", to: "12-31", open: "08:30", close: "16:00" }],
+    source: "https://www.finearts.go.th/museumbangkok/view/67198",
   },
   // Rome
   {
@@ -1356,7 +1379,7 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
   },
   {
     // The park's gates; the palaces inside it keep their own hours.
-    names: /\bparque del retiro\b|\bretiro park\b|\bbuen retiro\b|\bparco del retiro\b/i,
+    names: /\bparque del retiro\b|\bparque de el retiro\b|\bretiro park\b|\bbuen retiro\b|\bparco del retiro\b/i,
     notNames: /\bpalacio de cristal\b|\bcrystal palace\b|\bpalacio de vel[aá]zquez\b/i,
     city: MADRID,
     rules: OPEN_EVERY_DAY,
@@ -1515,11 +1538,25 @@ export const KNOWN_CLOSINGS: KnownClosing[] = [
     source: "https://hoangthanhthanglong.vn/",
   },
   {
-    names: /\bvietnam national (?:museum of )?fine arts?(?: museum)?\b|\bnational (?:museum of )?fine arts? museum\b/i,
+    // Plans mostly call it the Vietnam Fine Arts Museum.
+    names:
+      /\bvietnam(?: national)? (?:museum of )?fine arts?(?: museum)?\b|\bnational (?:museum of )?fine arts? museum\b|\bmuseo (?:nacional )?de bellas artes de vietnam\b|\bmuseo (?:nazionale )?(?:di|delle) belle arti (?:del )?vietnam\b|\bmuseu (?:nacional )?de belas[- ]artes do vietn[aã]\b/i,
     city: HANOI,
     rules: [{ weekly: ["Monday"] }],
     hours: [{ from: "01-01", to: "12-31", open: "08:30", close: "17:00" }],
     source: "https://vnfam.vn/",
+  },
+  {
+    // Shut on the first Monday of every month (dated through the checked window), open 8:00 to 12:00 and 13:30 to
+    // 17:00: the list's hours hold one span a day, so they are left out rather than letting a visit run through the
+    // midday closure. Tết 2027 isn't posted yet; in 2026 it shut the year's last day and the first (16-17 February).
+    // Its 1 Trang Tien building has been shut since 15 December 2025; the one at 216 Tran Quang Khai is open.
+    names:
+      /\bvietnam(?:ese)? (?:national )?(?:museum of (?:vietnamese )?history|history museum)\b|\bnational museum of vietnamese history\b|\bmuseum of vietnamese history\b|\bmuseo (?:nacional )?de historia (?:de |del )?vietnam\b|\bmuseo (?:nazionale )?di storia (?:del )?vietnam\b|\bmuseu (?:nacional )?de hist[oó]ria do vietn[aã]\b/i,
+    city: HANOI,
+    rules: [day("2026-12-07"), day("2027-01-04"), day("2027-02-01"), day("2027-03-01")],
+    unposted: [{ from: "2027-02-05", to: "2027-02-06" }],
+    source: "https://baotanglichsu.vn/en/Articles/3196/opening-time",
   },
   // London
   {

@@ -4,7 +4,7 @@ slug: "low-season-travel"
 description: "Quando è la bassa stagione nel 2027? La Spagna mese per mese con i prezzi e l'occupazione degli hotel dell'INE per coste, isole, città e montagna, le feste, i ponti e le vacanze scolastiche 2027 che la interrompono, quanto si risparmia davvero e la bassa stagione in sette mete all'estero."
 author: "Emanuela P."
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["stagionale", "viaggi economici", "mezza stagione", "pianificazione viaggi"]
 image: "/images/blog/low-season-travel.jpg"
@@ -146,7 +146,7 @@ La bassa stagione si ferma con i ponti, le vacanze scolastiche e le grandi feste
 | 27 febbraio–1 marzo | Ponte (lunedì 1° marzo) | Andalusia, Baleari |
 | 15–19 marzo | [Fallas](/blog/fallas-and-feria-de-abril); San José (San Giuseppe) venerdì 19 | Valencia; San José è festa anche in Galizia, a Madrid, in Murcia e in Navarra |
 | 19 marzo–5 aprile | Settimana Santa e Pasqua (21–28 marzo) e vacanze scolastiche di Pasqua | Ovunque; niente scuola dal 19 al 29 marzo a Madrid, dal 20 al 29 marzo in Catalogna e dal 25 marzo al 5 aprile nella Comunità Valenciana |
-| Settimana del 14 aprile | Feria di Siviglia (prevista) | Siviglia |
+| Settimana del 14 aprile | Feria di Siviglia | Siviglia |
 | 23–25 aprile | Ponte (venerdì 23 aprile) | Aragona, Castiglia e León |
 | 15–17 maggio | Ponte (lunedì 17 maggio) | Galizia |
 | 27 e 31 maggio | Corpus Domini (giovedì 27) e Giornata di Castiglia-La Mancia (lunedì 31) | Castiglia-La Mancia |

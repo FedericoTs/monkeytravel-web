@@ -7,7 +7,7 @@ description: >-
   actually works.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-02-18'
+updatedAt: '2026-12-07'
 category: Trip Planning
 tags: ["viajes en grupo", "planificación de viajes"]
 image: /images/blog/group-trip-planning.jpg
@@ -125,7 +125,7 @@ Estas conversaciones evitan la mayoría de los [errores en viajes en grupo que a
 
 ## Paso 7: Usa una herramienta que no requiera un doctorado
 
-Hojas de cálculo, chats de grupo, tableros de Pinterest, Google Docs compartidos — todos empiezan organizados y acaban en caos para el Día 3 de planificación.
+Hojas de cálculo, chats de grupo, tableros de Pinterest, Google Docs compartidos — todos empiezan organizados y acaban en caos para el Día 3 de planificación. Para saber qué app hace cada cosa y cuáles tendría que instalar todo el grupo, consulta nuestra [comparativa de apps para organizar viajes en grupo](/blog/best-group-trip-planner-apps).
 
 Lo que realmente necesitas es un solo lugar donde:
 - Todos puedan ver el itinerario
@@ -133,10 +133,10 @@ Lo que realmente necesitas es un solo lugar donde:
 - Alguien pueda proponer alternativas sin descarrilar el plan
 - Los cambios sean visibles para todos al instante
 
-Esto es exactamente por lo que creamos la [planificación de viajes colaborativa de MonkeyTravel](/es/group-trip-planner). El [AI genera un itinerario inicial](/es/free-ai-trip-planner) basado en el destino, presupuesto e intereses de tu grupo. Después, cada persona del grupo puede:
+Esto es exactamente por lo que creamos la [planificación de viajes colaborativa de MonkeyTravel](/es/group-trip-planner). El [AI genera un itinerario inicial](/es/free-ai-trip-planner) basado en el destino, presupuesto e intereses de tu grupo. Después, el grupo puede:
 
-- **Votar** actividades con un sistema de 4 niveles (Me encanta / Flexible / Dudas / Paso)
-- **Proponer** alternativas para cualquier franja horaria
+- **Votar** actividades: cualquiera con el enlace para compartir da a cada una un pulgar arriba o abajo, sin cuenta, y los amigos que invitas a editar (con una cuenta gratuita cada uno) eligen ¡Me encanta!, Abierto a ello, Tengo dudas o Pasar
+- **Proponer** alternativas para cualquier franja horaria (los amigos que invitas a editar)
 - **Ver** lo que opina el grupo en tiempo real — se acabó el "¿han visto todos mi mensaje?"
 
 Un enlace para compartir. Sin descargas. Sin "¿cuál es la versión actual de la hoja de cálculo?"

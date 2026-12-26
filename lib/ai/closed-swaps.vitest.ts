@@ -23,7 +23,8 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   },
 }));
 
-import { askForSwaps, offersOf, swapClosedStops, withSwaps, type SwapAnswer } from "./closed-swaps";
+import { askForSwaps, firstOffering, offersOf, swapClosedStops, swapMisses, withSwaps, type SwapAnswer } from "./closed-swaps";
+import { geminiCostUsd } from "./gemini-cost";
 
 const at = (start_time: string, name: string, extra: Partial<Activity> = {}) =>
   ({ start_time, duration_minutes: 150, name, type: "museum", description: "", location: "Ueno", coordinates: { lat: 35.7188, lng: 139.7765 }, tips: [], booking_required: false, time_slot: "morning", ...extra }) as Activity;
@@ -45,6 +46,14 @@ const answerOf = (...places: unknown[]): SwapAnswer => ({ swaps: [{ n: 1, places
 const names = (days: Array<{ day_number: number; activities: Activity[] }>) =>
   days.map((d) => `${d.day_number}: ${d.activities.map((a) => `${a.start_time} ${a.duration_minutes} ${a.name}`).join(" | ")}`);
 const swapIn = (days: ReturnType<typeof tokyo>, a: SwapAnswer) => withSwaps(days, offersOf(a, [museum]));
+const reply = (value: unknown, usageMetadata?: object) => ({ response: { text: () => JSON.stringify(value), usageMetadata } });
+const after = (ms: number, value: unknown, usageMetadata?: object) =>
+  new Promise<ReturnType<typeof reply>>((resolve) => setTimeout(() => resolve(reply(value, usageMetadata)), ms));
+/** Each question asked gets the next of these replies, in the order asked. */
+const replying = (...replies: Array<() => Promise<ReturnType<typeof reply>>>) => {
+  answer = () => replies.shift()!();
+};
+const offered = (a: SwapAnswer) => offersOf(a, [museum]).map((o) => o.activity.name);
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -105,6 +114,21 @@ describe("withSwaps", () => {
   });
 });
 
+describe("swapMisses", () => {
+  const gallery: StuckStop = { day: 2, date: "2027-12-30", name: "teamLab Planets TOKYO DMM", start_time: "10:00", duration_minutes: 150 };
+  const forGallery = offersOf({ swaps: [{ n: 2, places: [mori] }] }, [museum, gallery]);
+
+  it("gives each closed place still on its day one reason: nothing offered, every offer shut, or every open one held", () => {
+    expect(swapMisses(tokyo(), [museum, gallery], forGallery, [])).toEqual({ unoffered: 1, offersShut: 1, offersHeld: 0 });
+    expect(swapMisses(tokyo(), [museum, gallery], forGallery, forGallery)).toEqual({ unoffered: 1, offersShut: 0, offersHeld: 1 });
+  });
+
+  it("gives none to a closed place swapped out", () => {
+    const offers = offersOf(answerOf(mori), [museum]);
+    expect(swapMisses(withSwaps(tokyo(), offers).days, [museum], offers, offers)).toEqual({ unoffered: 0, offersShut: 0, offersHeld: 0 });
+  });
+});
+
 describe("swapClosedStops", () => {
   const allOpen = vi.fn(async () => ({ closings: new Map(), shutDates: new Map(), costUsd: 0.0002 }));
 
@@ -112,7 +136,12 @@ describe("swapClosedStops", () => {
     const ask = vi.fn();
     const check = vi.fn();
     const days = tokyo();
-    expect(await swapClosedStops("Tokyo", days, [], "en", ask, check)).toEqual({ days, swapped: 0, costUsd: 0 });
+    expect(await swapClosedStops("Tokyo", days, [], "en", ask, check)).toEqual({
+      days,
+      swapped: 0,
+      costUsd: 0,
+      missed: { unoffered: 0, offersShut: 0, offersHeld: 0 },
+    });
     expect(ask).not.toHaveBeenCalled();
     expect(check).not.toHaveBeenCalled();
   });
@@ -136,14 +165,31 @@ describe("swapClosedStops", () => {
     const thatDay = await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutThatDay);
     expect(thatDay.swapped).toBe(0);
     expect(thatDay.costUsd).toBeCloseTo(0.0006, 10);
+    // The log says why it stayed: every place offered was shut that day too.
+    expect(thatDay.missed).toEqual({ unoffered: 0, offersShut: 1, offersHeld: 0 });
     expect((await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutWednesdays)).swapped).toBe(0);
-    expect((await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutAnotherDay)).swapped).toBe(1);
+    const anotherDay = await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, shutAnotherDay);
+    expect(anotherDay.swapped).toBe(1);
+    expect(anotherDay.missed).toEqual({ unoffered: 0, offersShut: 0, offersHeld: 0 });
+  });
+
+  it("says a closed place stayed for its open offers being in the plan already, or the closed place by another name", async () => {
+    const already = async () => ({ answer: answerOf(place("teamLab Planets TOKYO DMM")), costUsd: 0.0004 });
+    const heldOut = await swapClosedStops("Tokyo", tokyo(), [museum], "en", already, allOpen);
+    expect(heldOut).toMatchObject({ swapped: 0, missed: { unoffered: 0, offersShut: 0, offersHeld: 1 } });
+    const itself = async () => ({ answer: answerOf(place("Tokyo National Museum Heiseikan")), costUsd: 0.0004 });
+    expect((await swapClosedStops("Tokyo", tokyo(), [museum], "en", itself, allOpen)).missed).toEqual({ unoffered: 0, offersShut: 0, offersHeld: 1 });
   });
 
   it("asks no check when the answer offers nothing that could go in", async () => {
     const check = vi.fn();
     const ask = async () => ({ answer: { swaps: [{ n: 1, places: [place("x", { coordinates: { lat: 0, lng: 0 } })] }, { n: 7, places: [mori] }] }, costUsd: 0.0004 });
-    expect(await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, check)).toMatchObject({ swapped: 0, costUsd: 0.0004 });
+    expect(await swapClosedStops("Tokyo", tokyo(), [museum], "en", ask, check)).toMatchObject({
+      swapped: 0,
+      costUsd: 0.0004,
+      // Nothing it could take was offered for the museum.
+      missed: { unoffered: 1, offersShut: 0, offersHeld: 0 },
+    });
     expect(check).not.toHaveBeenCalled();
   });
 
@@ -213,6 +259,68 @@ describe("askForSwaps", () => {
     expect(await askForSwaps("Tokyo", tokyo(), [], "en")).toEqual({ answer: {}, costUsd: 0 });
     vi.stubEnv("GOOGLE_AI_API_KEY", "");
     expect(await askForSwaps("Tokyo", tokyo(), [museum], "en")).toEqual({ answer: {}, costUsd: 0 });
-    expect(generateContent).toHaveBeenCalledTimes(1);
+    // The failed question was asked twice at once; none was asked without a key or a closed place.
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  // The plan waits on this answer, and the same question takes far longer some times than others.
+  it("asks twice at once and goes on with the first answer that offers a place, not waiting for the other", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test");
+    let lateBack = false;
+    replying(
+      () =>
+        after(300, answerOf(mori)).then((late) => {
+          lateBack = true;
+          return late;
+        }),
+      async () => reply(answerOf(place("Nezu Museum")))
+    );
+    const out = await askForSwaps("Tokyo", tokyo(), [museum], "en");
+    expect(offered(out.answer)).toEqual(["Nezu Museum"]);
+    expect(lateBack).toBe(false);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(generateContent.mock.calls[1][0]).toBe(generateContent.mock.calls[0][0]);
+  });
+
+  it("waits for the other answer when the first back offers no place, or its question fails", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test");
+    replying(
+      () => after(50, answerOf(place("Nezu Museum"))),
+      async () => reply({ swaps: [{ n: 1, places: [] }] })
+    );
+    expect(offered((await askForSwaps("Tokyo", tokyo(), [museum], "en")).answer)).toEqual(["Nezu Museum"]);
+    replying(
+      () => after(50, answerOf(place("Nezu Museum"))),
+      async () => {
+        throw new Error("overloaded");
+      }
+    );
+    expect(offered((await askForSwaps("Tokyo", tokyo(), [museum], "en")).answer)).toEqual(["Nezu Museum"]);
+  });
+
+  it("counts what every answer back by then cost, and answers nothing once all are back when none offers a place", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test");
+    const usage = { promptTokenCount: 1500, candidatesTokenCount: 300 };
+    const cost = geminiCostUsd("gemini-3.6-flash", usage);
+    expect(cost).toBeGreaterThan(0);
+    replying(
+      () => after(50, answerOf(mori), usage),
+      async () => reply({ swaps: [] }, usage)
+    );
+    const used = await askForSwaps("Tokyo", tokyo(), [museum], "en");
+    expect(offered(used.answer)).toEqual(["Mori Art Museum"]);
+    expect(used.costUsd).toBe(cost * 2);
+    replying(
+      () => after(50, { swaps: [] }, usage),
+      async () => reply({ swaps: [{ n: 1, places: [{ name: "" }] }] }, usage)
+    );
+    expect(await askForSwaps("Tokyo", tokyo(), [museum], "en")).toEqual({ answer: {}, costUsd: cost * 2 });
+  });
+
+  it("answers nothing when nothing was asked, and takes a question that failed for one that offered nothing", async () => {
+    expect(await firstOffering([], [museum])).toEqual({ answer: {}, costUsd: 0 });
+    const failed = Promise.reject(new Error("overloaded"));
+    const empty = Promise.resolve({ answer: { swaps: [] }, costUsd: 0.5 });
+    expect(await firstOffering([failed, empty], [museum])).toEqual({ answer: {}, costUsd: 0.5 });
   });
 });

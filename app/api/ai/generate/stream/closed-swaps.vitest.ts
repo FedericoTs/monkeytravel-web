@@ -123,7 +123,9 @@ describe("a sight shut on every date of the trip", () => {
     const first = done.itinerary.days[0].activities[0];
     expect(first).toMatchObject({ name: "Mori Art Museum", start_time: "10:00", duration_minutes: 120, location: "Roppongi" });
     expect(JSON.stringify(done.itinerary)).not.toContain("Tokyo National Museum");
-    expect(asked.filter((q) => q.includes("to go instead"))).toHaveLength(1);
+    // Asked twice at once, the same question: the plan goes on with the first answer that offers a place.
+    expect(asked.filter((q) => q.includes("to go instead"))).toHaveLength(2);
+    expect(new Set(asked.filter((q) => q.includes("to go instead"))).size).toBe(1);
     expect(asked.find((q) => q.includes("to go instead"))).toContain("Day 1 (Thursday 2027-12-30), 10:00-12:00: Tokyo National Museum");
     // The swap itself was asked about on its date before it went in.
     expect(asked.some((q) => q.includes("1. Mori Art Museum") && q.includes("2027-12-30 (Thursday)"))).toBe(true);
@@ -131,10 +133,12 @@ describe("a sight shut on every date of the trip", () => {
     expect(logged.find((row) => row.status === 200)?.metadata).toMatchObject({
       // shut_listed 0: the list holds the museum's year-end closure for this season only, so on 30 December 2027 the
       // closure is the model's word.
-      closing_days: { asked: 3, known: 3, shut_before: 1, shut_listed: 0, shut_after: 0, stops_moved: 0, swapped: 1 },
+      // Three holiday dates, 30 December to New Year's Day.
+      closing_days: { asked: 3, holidays: 3, known: 3, shut_before: 1, shut_listed: 0, shut_after: 0, stops_moved: 0, swapped: 1 },
     });
-    // Nothing left shut: no names.
+    // Nothing left shut: no names, and no reasons.
     expect((logged.find((row) => row.status === 200)?.metadata?.closing_days as Record<string, unknown>).left).toBeUndefined();
+    expect((logged.find((row) => row.status === 200)?.metadata?.closing_days as Record<string, unknown>).why_left).toBeUndefined();
   });
 
   it("counts the museum's closure as the list's own in the season the list was checked for", async () => {
@@ -153,8 +157,14 @@ describe("a sight shut on every date of the trip", () => {
     expect(done.itinerary.days[0].activities[0].name).toBe("Tokyo National Museum");
     await vi.waitFor(() => expect(logged.find((row) => row.status === 200)).toBeTruthy());
     expect(logged.find((row) => row.status === 200)?.metadata).toMatchObject({
-      // The log names the stop left shut, and its date.
-      closing_days: { shut_before: 1, shut_after: 1, swapped: 0, left: ["Tokyo National Museum (2027-12-30)"] },
+      // The log names the stop left shut, its date, and why it stayed: the place offered was shut too.
+      closing_days: {
+        shut_before: 1,
+        shut_after: 1,
+        swapped: 0,
+        left: ["Tokyo National Museum (2027-12-30)"],
+        why_left: { named: 0, unoffered: 0, offers_shut: 1, offers_held: 0 },
+      },
     });
   });
 });

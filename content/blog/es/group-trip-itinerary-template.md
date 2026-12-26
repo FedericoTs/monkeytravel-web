@@ -198,7 +198,7 @@ Es sencillo, todo el mundo puede acceder, y puedes marcar las celdas con "ANCLA"
 
 ### El Método de la App de Planificación
 
-Las apps de planificación de viajes lo tienen todo en un mismo sitio: itinerario, estimaciones de costes, mapas, votaciones y confirmaciones de asistencia. La ventaja sobre una hoja de cálculo es que la gente puede interactuar — votar actividades, sugerir alternativas, indicar a qué se apuntan — en lugar de simplemente mirar una cuadrícula.
+Las apps de planificación de viajes lo tienen todo en un mismo sitio: itinerario, estimaciones de costes, mapas, votaciones y confirmaciones de asistencia. La ventaja sobre una hoja de cálculo es que la gente puede interactuar — votar actividades, sugerir alternativas, indicar a qué se apuntan — en lugar de simplemente mirar una cuadrícula. Para saber qué app cubre cada parte y quién tiene que registrarse o instalarla, consulta nuestra [comparativa de apps para organizar viajes en grupo](/blog/best-group-trip-planner-apps).
 
 ## Deja que la AI Cree Tu Primer Borrador
 

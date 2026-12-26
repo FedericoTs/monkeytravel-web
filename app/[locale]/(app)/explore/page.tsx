@@ -225,7 +225,7 @@ export default async function ExplorePage({
           className="pointer-events-none absolute top-1/2 left-1/3 w-64 h-64 rounded-full bg-rose-200/30 blur-3xl"
         />
 
-        <div className="relative max-w-7xl mx-auto px-4 py-7 sm:py-8">
+        <div className="relative max-w-7xl mx-auto px-4 below-navbar pb-7 sm:pb-8">
           <div className="max-w-3xl">
             {/* Status pill — pulse dot signals "live community feed" */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/70 backdrop-blur-sm border border-[var(--primary)]/20 mb-3 shadow-sm">

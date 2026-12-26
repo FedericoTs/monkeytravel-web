@@ -37,9 +37,10 @@ describe("routeFor", () => {
     expect(routeFor({ stops: "Bangkok" }, "Thailand", 14)).toEqual([]);
   });
 
-  it("offers nothing for more than five bases", () => {
-    const six = ["A1", "B2", "C3", "D4", "E5", "F6"].map((n) => stop(`City ${n.toLowerCase()}`, 2));
-    expect(routeFor({ stops: six }, "Thailand", 12)).toEqual([]);
+  it("keeps up to eight bases, as the places typed can be, and offers nothing for more", () => {
+    const bases = ["A1", "B2", "C3", "D4", "E5", "F6", "G7", "H8", "I9"].map((n) => stop(`City ${n.toLowerCase()}`, 2));
+    expect(routeFor({ stops: bases.slice(0, 8) }, "Thailand", 16)).toHaveLength(8);
+    expect(routeFor({ stops: bases }, "Thailand", 18)).toEqual([]);
   });
 });
 
@@ -68,5 +69,17 @@ describe("routeQuestion", () => {
     expect(q).toContain("through at least 2 of its countries");
     // And a country, or a region inside one, keeps to it.
     expect(q).toContain("Otherwise it is one country or a region inside one");
+  });
+
+  // Asked for no going back and forth, a trip typed as going somewhere and back left out where it starts, or put it
+  // only at the end: the plan began elsewhere, and its way back went there.
+  it("asks a trip from a place and back to it to start there and end there", () => {
+    const q = routeQuestion("Lisbon to the Algarve and back", 8, 5, "en");
+    expect(q).toContain("When the text itself says the trip goes from a place and back to it");
+    expect(q).toContain("that place is the first base and the last, a day or more at each end");
+    // A country's route doesn't come back to its first base unless the text asks for it.
+    expect(q).toContain("No going back and forth, and no base twice, besides coming back at the end of a trip the text says goes back;");
+    // A base between its ends still asks for its days, as on any route.
+    expect(q).toContain("at least 2 days and at most 10 in each");
   });
 });

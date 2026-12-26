@@ -23,7 +23,12 @@ vi.mock("@/lib/anonymous/rate-limit", () => ({
 vi.mock("@/lib/ai/user-context", () => ({
   loadUserContext: async () => ({ profilePreferences: {}, userLanguage: "en" }),
 }));
-vi.mock("@/lib/api-gateway", () => ({ checkApiAccess: async () => ({ allowed: true }), logApiCall: async () => {} }));
+/** Each call the route logs. */
+const logged = vi.hoisted(() => [] as Array<{ endpoint?: string; metadata?: Record<string, unknown> }>);
+vi.mock("@/lib/api-gateway", () => ({
+  checkApiAccess: async () => ({ allowed: true }),
+  logApiCall: async (row: { endpoint?: string; metadata?: Record<string, unknown> }) => void logged.push(row),
+}));
 vi.mock("@/lib/usage-limits", () => ({
   checkUsageLimit: async () => ({ allowed: true, used: 0, remaining: 10, limit: 10 }),
   incrementUsage: async () => {},
@@ -80,6 +85,7 @@ const { POST } = await import("./route");
 
 beforeEach(() => {
   asked.length = 0;
+  logged.length = 0;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -96,5 +102,7 @@ describe("the JSON route, for a place typed and not picked", () => {
     expect(asked).toHaveLength(1);
     expect(asked[0].whatsOn).toEqual([expect.stringMatching(/Christmas markets are open/)]);
     expect(asked[0].daylight?.first.sunset).toMatch(/^1[56]:[0-5]\d$/);
+    // Logged, so how often a typed place is found can be read.
+    expect(logged.find((row) => row.endpoint === "/api/ai/generate")?.metadata).toMatchObject({ place_point: "found" });
   });
 });

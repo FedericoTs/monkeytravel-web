@@ -4,7 +4,7 @@ slug: "where-to-go-in-may"
 description: "May is the last shoulder month before summer pricing: Greece after Orthodox Easter on 2 May, Japan once Golden Week ends, Córdoba's patios, Peru's dry season and Chelsea on 18–22 May. The quiet weeks between its long weekends are where the value is. Twelve destinations with real daily costs and honest trade-offs."
 author: "Emanuela P."
 publishedAt: "2026-10-02"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "spring travel", "shoulder season", "best destinations"]
 image: "/images/blog/where-to-go-in-may.jpg"
@@ -40,6 +40,10 @@ The catch in 2027 is the calendar. Golden Week runs to 5 May, Orthodox Easter la
 | London | Chelsea Flower Show, 18–22 May | $170–260 | High (Chelsea week) |
 | Seychelles | Calm seas between the trade winds | $220–330 | Low–moderate |
 
+### The cheapest places to travel in May 2027
+
+On a mid-range budget, four of the twelve cost the least per person per day: Uzbekistan's Samarkand and Bukhara ($50–90), Córdoba and Andalusia ($65–110), Istanbul and Cappadocia ($75–125), and Peru's Cusco and Machu Picchu ($75–130). Three catches: patio weekends push up Córdoba's central hotels, Turkey's Kurban Bayramı (15–19 May) fills buses and hotels, and Peru's figure leaves out the train and the Machu Picchu ticket. Flights are the other half of the bill, so compare fares from your home airport before you choose.
+
 ## 1. Japan — The Quiet Weeks After Golden Week
 
 Golden Week, one of Japan's busiest travel periods, runs from Thursday 29 April to Wednesday 5 May in 2027 ([Cabinet Office holiday list](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)). The day it ends, Japan opens into one of its best windows: fresh green maples, 20–25°C days, low humidity. Kyoto's [Aoi Matsuri](https://kyoto.travel/en/travel-inspiration/aoi-matsuri-festival/) falls on Saturday 15 May — 511 people in Heian-court dress, 36 horses and two ox-drawn carriages, leaving the Imperial Palace at 10:30 (a day later if it rains). Tokyo's Kanda Matsuri, held in full only in odd-numbered years, also lands in mid-May. Our [Golden Route itinerary](/blog/japan-golden-route-itinerary) links the two cities.
@@ -56,7 +60,7 @@ Orthodox Easter is late in 2027 — [2 May](https://en.wikipedia.org/wiki/List_o
 
 ## 3. Córdoba & Andalusia — The Month of Patios
 
-The Festival de los Patios, UNESCO-listed since 2012, opens dozens of private, flower-filled courtyards for free; in 2026 it ran 4–17 May with 53 patios ([official site](https://patios.cordoba.es/)). The 2027 dates were not yet announced at the time of writing; the festival reliably fills the first half of May, before the Feria at the month's end (22–30 May in 2026). West of Seville, Pentecost brings El Rocío, one of Spain's largest pilgrimages: in the early hours of Whit Monday, 17 May 2027, the Virgin is carried out of her shrine through the crowd ([Rocío dates](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio)).
+The Festival de los Patios, UNESCO-listed since 2012, opens dozens of private, flower-filled courtyards for free; in 2026 it ran 4–17 May with 53 patios ([official site](https://patios.cordoba.es/)). For 2027 the city council has set it for 3–16 May, before the Feria at the month's end on 22–29 May ([2027 calendar](https://www.eldebate.com/espana/la-voz-de-cordoba/actualidad/20261005/este-calendario-fiestas-populares-cordoba-2027_466194.html)). West of Seville, Pentecost brings El Rocío, one of Spain's largest pilgrimages: in the early hours of Whit Monday, 17 May 2027, the Virgin is carried out of her shrine through the crowd ([Rocío dates](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio)).
 
 **Cost reality:** $65–110/day — cheaper than Seville, though patio weekends push central hotels up.
 **The trade-off:** the famous patios of the San Basilio quarter draw long weekend queues, so go early. By late May Córdoba passes 30°C, and El Rocío is hundreds of thousands of pilgrims, not a show with seats.
@@ -84,7 +88,7 @@ For weeks before Buddha's Birthday — Thursday 13 May in 2027 ([holiday dates](
 
 ## 7. Prague — Prague Spring
 
-Prague's great music festival is named for the season and starts on a fixed date: since 1952 it has opened on 12 May, the anniversary of Bedřich Smetana's death, with his cycle *Má vlast* ([festival history](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival)). In 2027 that is a Wednesday, and tickets for the 82nd edition go on sale in early November 2026 ([Prague Spring](https://festival.cz/en/)). Around it the city is at its best: blossom on Petřín Hill, beer gardens reopened at Letná and Riegrovy sady, 18–20°C afternoons.
+Prague's great music festival is named for the season and starts on a fixed date: since 1952 it has opened on 12 May, the anniversary of Bedřich Smetana's death, with his cycle *Má vlast* ([festival history](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival)). In 2027 that is a Wednesday, and tickets for the 82nd edition have been on sale since 4 November 2026 ([Prague Spring](https://festival.cz/en/all-about-tickets/)). Around it the city is at its best: blossom on Petřín Hill, beer gardens reopened at Letná and Riegrovy sady, 18–20°C afternoons.
 
 **Cost reality:** $85–135/day — no longer Central Europe's bargain, but still below Vienna or Munich.
 **The trade-off:** Prague is busy in every month but deep winter, and the Ascension and Whitsun long weekends (6–9 and 15–17 May) bring short-break crowds from Germany and Austria. Sleep in Vinohrady or Karlín, and cross the Charles Bridge before 8 am.
@@ -126,7 +130,7 @@ The Seychelles has two calm seasons a year, and May closes the first. Between th
 
 ## Practical Tips for May Travel
 
-- **Plan around the long weekends.** The holidays above push prices up wherever they fall, and China's Labour Day holiday (usually 1–5 May) adds a domestic travel surge of its own. The gaps — roughly 10–14 May and 20–26 May — are where the shoulder pricing lives.
+- **Plan around the long weekends.** The holidays above push prices up wherever they fall, and China's Labour Day holiday, set for 1–5 May in 2027 ([State Council notice](https://www.gov.cn/zhengce/content/202611/content_7085101.htm)), adds a domestic travel surge of its own. The gaps — roughly 10–14 May and 20–26 May — are where the shoulder pricing lives.
 - **May is the Mediterranean's last shoulder month.** The sea reaches only about 19–20°C, and prices start climbing in the last week: go late to swim, early for value.
 - **The monsoon line moves at the end of the month.** Thailand, Sri Lanka's south-west coast and India's west coast turn wet around late May, while Bali dries out — see our [monsoon guide](/blog/monsoon-season-where-to-go-and-avoid).
 - **Book the fixed things first.** Inca Trail permits, Chelsea tickets, Golden Week trains and Easter-weekend island rooms sell out long before flights get expensive.
@@ -144,7 +148,7 @@ For a single event: Kyoto's Aoi Matsuri (15 May), Seoul's lanterns (13 May), Có
 
 ### When are the big holidays in May 2027?
 
-Golden Week runs 29 April–5 May, Orthodox Easter is 2 May, and China's Labour Day holiday usually covers 1–5 May. Ascension is 6 May and Pentecost 16 May, with Whit Monday on the 17th — also Norway's national day. Kurban Bayramı runs 15–19 May in Turkey, and 31 May is a holiday in Britain and the US.
+Golden Week runs 29 April–5 May, Orthodox Easter is 2 May, and China's Labour Day holiday covers 1–5 May. Ascension is 6 May and Pentecost 16 May, with Whit Monday on the 17th — also Norway's national day. Kurban Bayramı runs 15–19 May in Turkey, and 31 May is a holiday in Britain and the US.
 
 ### Where is it warm in May?
 
@@ -158,4 +162,4 @@ India's northern plains, where 40°C+ is routine; mainland Southeast Asia in its
 
 *How to read the numbers: temperatures are typical monthly averages for each destination, not forecasts — individual days vary widely. Daily budgets are mid-range, per-person editorial estimates covering accommodation, food, local transport and activities; they are a planning guide, not surveyed data, and move with season, booking window and exchange rate. Festival and holiday dates are sourced below and were verified for 2027; where an organiser had not yet announced its 2027 dates, the text says so and gives the usual pattern.*
 
-*Sources: [Japan's 2027 holidays](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Aoi Matsuri](https://kyoto.travel/en/travel-inspiration/aoi-matsuri-festival/), [Easter dates](https://en.wikipedia.org/wiki/List_of_dates_for_Easter), [Patios de Córdoba](https://patios.cordoba.es/), [Rocío dates](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio), [Corpus Christi](https://en.wikipedia.org/wiki/Feast_of_Corpus_Christi), [Kurban Bayramı dates](https://turkeytravelplanner.com/religion/kurban_bayrami_dates.html), [Korean holidays](https://publicholidays.co.kr/buddhas-birthday/), [Prague Spring](https://festival.cz/en/), [Prague Spring history](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival), [US federal holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/), [Hardanger blossom](https://hardangerfjord.com/en/blossoming-in-hardanger), [RHS Chelsea](https://www.rhs.org.uk/shows-events/rhs-chelsea-flower-show), [UK bank holidays](https://www.gov.uk/bank-holidays).*
+*Sources: [Japan's 2027 holidays](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html), [Aoi Matsuri](https://kyoto.travel/en/travel-inspiration/aoi-matsuri-festival/), [Easter dates](https://en.wikipedia.org/wiki/List_of_dates_for_Easter), [Patios de Córdoba](https://patios.cordoba.es/), [Córdoba's 2027 calendar](https://www.eldebate.com/espana/la-voz-de-cordoba/actualidad/20261005/este-calendario-fiestas-populares-cordoba-2027_466194.html), [Rocío dates](https://icalendario.net/fiestas-religiosas/catolicas-principales/romeria-del-rocio), [Corpus Christi](https://en.wikipedia.org/wiki/Feast_of_Corpus_Christi), [Kurban Bayramı dates](https://turkeytravelplanner.com/religion/kurban_bayrami_dates.html), [Korean holidays](https://publicholidays.co.kr/buddhas-birthday/), [Prague Spring](https://festival.cz/en/), [Prague Spring history](https://en.wikipedia.org/wiki/Prague_Spring_International_Music_Festival), [US federal holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/), [Hardanger blossom](https://hardangerfjord.com/en/blossoming-in-hardanger), [RHS Chelsea](https://www.rhs.org.uk/shows-events/rhs-chelsea-flower-show), [UK bank holidays](https://www.gov.uk/bank-holidays), [China's 2027 holidays](https://www.gov.cn/zhengce/content/202611/content_7085101.htm).*

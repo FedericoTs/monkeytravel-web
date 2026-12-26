@@ -10,6 +10,7 @@ import {
   returnStayRepeats,
   placesInOtherCities,
   withoutOtherCitiesPlaces,
+  routeCountry,
   type CityLeg,
 } from "./multi-city-core";
 import { buildJourneyStops } from "./transfer-legs";
@@ -64,6 +65,60 @@ describe("joinCities", () => {
   });
 });
 
+describe("routeCountry", () => {
+  const country = (cities: string[], countries: string[]) => routeCountry(joinCities(cities), cities, countries);
+
+  it("names the one country a route stays in, however each city's plan writes it", () => {
+    expect(country(["Kyoto", "Osaka"], ["Japan", "Japan"])).toBe("Japan");
+    expect(country(["Denver", "Boulder"], ["United States", "USA"])).toBe("United States");
+    expect(country(["Kyoto", "Osaka"], ["", " Japan "])).toBe("Japan");
+    expect(country(["Kyoto", "Osaka"], [" Japan ", "Japan"])).toBe("Japan");
+    expect(country(["Kyoto", "Osaka"], ["", ""])).toBe("");
+    // One that is a stop as well: the country is all there is to say.
+    expect(country(["Singapore", "Sentosa"], ["Singapore", "Singapore"])).toBe("Singapore");
+  });
+
+  it("names every country a route crosses, once each, in the order it gets there", () => {
+    expect(country(["Vienna", "Budapest"], ["Austria", "Hungary"])).toBe("Austria & Hungary");
+    expect(country(["Vienna", "Budapest", "Graz"], ["Austria", "Hungary", "Österreich"])).toBe("Austria & Hungary");
+    const north = country(["Seattle", "Vancouver", "Whistler"], ["United States", "Canada", "Canada"]);
+    expect(north).toBe("United States & Canada");
+    const central = country(["Prague", "Vienna", "Budapest"], ["Czechia", "Austria", "Hungary"]);
+    expect(central).toBe("Czechia, Austria & Hungary");
+    // A place the names don't know as a country still counts once, by its words.
+    expect(country(["Prague", "Vienna"], ["Atlantis", "atlantis"])).toBe("Atlantis");
+  });
+
+  it("leaves out a country that is itself one of the stops", () => {
+    expect(country(["Lisbon", "Spain", "Morocco"], ["Portugal", "Spain", "Morocco"])).toBe("Portugal");
+    expect(country(["Edinburgh", "Ireland"], ["Scotland", "Ireland"])).toBe("Scotland");
+    expect(country(["Johor Bahru", "Singapur"], ["Malaysia", "Singapore"])).toBe("Malaysia");
+  });
+
+  it("keeps the first country when no other is left to add or the label would grow too long", () => {
+    expect(country(["Portugal", "Spain"], [" Portugal ", "Spain"])).toBe("Portugal");
+    expect(country(["Scotland", "Norway"], ["United Kingdom", "Norway"])).toBe("United Kingdom");
+    const far = ["Santiago de Compostela", "Saint-Jean-Pied-de-Port", "Rio de Janeiro", "Ho Chi Minh City", "Lima"];
+    expect(country(far, ["Spain", "France", "Brazil", "Vietnam", "Peru"])).toBe("Spain");
+    // A city whose plan named no country is passed over.
+    expect(country(far, ["", "France", "Brazil", "Vietnam", "Peru"])).toBe("France");
+    // Exactly as long as the destination field takes is still short enough.
+    const city = "A".repeat(100 - ", Spain & France".length - " & B".length);
+    expect(routeCountry(`${city} & B`, [city, "B"], ["Spain", "France"])).toBe("Spain & France");
+    expect(routeCountry(`${city}A & B`, [`${city}A`, "B"], ["Spain", "France"])).toBe("Spain");
+  });
+
+  it("gives the merged route its countries", () => {
+    const vienna = cityResult("Vienna", 2);
+    vienna.destination.country = "Austria";
+    const budapest = cityResult("Budapest", 2);
+    budapest.destination.country = "Hungary";
+    const legs = [{ city: "Vienna", nights: 2 }, { city: "Budapest", nights: 2 }];
+    const merged = mergeCityItineraries(legs, [vienna, budapest], "2026-05-10");
+    expect(merged.destination).toMatchObject({ name: "Vienna & Budapest", country: "Austria & Hungary" });
+  });
+});
+
 describe("addDaysISO", () => {
   it("adds days and crosses a month boundary", () => {
     expect(addDaysISO("2026-05-10", 0)).toBe("2026-05-10");
@@ -86,16 +141,11 @@ describe("validateLegs", () => {
   });
   it("rejects empty / too many", () => {
     expect(() => validateLegs([])).toThrow(MultiCityError);
-    expect(() =>
-      validateLegs([
-        { city: "A", nights: 1 },
-        { city: "B", nights: 1 },
-        { city: "C", nights: 1 },
-        { city: "D", nights: 1 },
-        { city: "E", nights: 1 },
-        { city: "F", nights: 1 },
-      ])
-    ).toThrow(/at most 5/);
+    const legs = (n: number) => Array.from({ length: n }, (_, i) => ({ city: `City ${i + 1}`, nights: 1 }));
+    expect(() => validateLegs(legs(8))).not.toThrow();
+    expect(() => validateLegs(legs(9))).toThrow(/at most 8/);
+    expect(() => validateLegs([{ city: "a".repeat(100), nights: 1 }])).not.toThrow();
+    expect(() => validateLegs([{ city: "a".repeat(101), nights: 1 }])).toThrow(/too long/);
   });
   it("rejects missing name / bad nights", () => {
     expect(() => validateLegs([{ city: "  ", nights: 1 }])).toThrow(/name/);
@@ -163,6 +213,36 @@ describe("mergeCityItineraries", () => {
     expect(merged.trip_summary.packing_suggestions).toEqual(["shoes", "umbrella"]);
     expect(merged.trip_summary.highlights).toEqual(["Colosseum", "Louvre"]);
   });
+  // Seen on real trips through several cities: the ride in, then the plan's own hour at "Milano Centrale".
+  it("lets the ride into a city stand for the plan's own stop at the station it gets in to", () => {
+    const milan = cityResult("Milan", 2);
+    milan.days[0].activities = [
+      { name: "Milano Centrale", type: "transport", start_time: "11:45", duration_minutes: 60, time_slot: "morning" } as Activity,
+      { name: "Duomo di Milano", type: "landmark", start_time: "13:00", duration_minutes: 90, time_slot: "afternoon" } as Activity,
+    ];
+    const route = mergeCityItineraries([{ city: "Florence", nights: 2 }, { city: "Milan", nights: 2 }], [cityResult("Florence", 2), milan], "2026-05-10");
+    const arrival = route.days[2].activities;
+    expect(arrival.filter((a) => a.transport_mode)).toHaveLength(1);
+    expect(arrival.filter((a) => !a.transport_mode).map((a) => `${a.start_time} ${a.name}`)).toEqual(["13:00 Duomo di Milano"]);
+  });
+
+  it("times the ride into a city to the day it begins, in by one o'clock on a day with no lunch of its own", () => {
+    const duomo = { name: "Duomo di Milano", type: "landmark", start_time: "14:00", duration_minutes: 90, time_slot: "afternoon" } as Activity;
+    const lunch = { name: "Lunch at Luini", type: "restaurant", start_time: "13:00", duration_minutes: 60, time_slot: "afternoon" } as Activity;
+    const arrival = (stops: Activity[]) => {
+      const milan = cityResult("Milan", 2);
+      milan.days[0].activities = stops;
+      // No stop has a point, so the ride takes three hours.
+      const legs = [{ city: "Florence", nights: 2 }, { city: "Milan", nights: 2 }];
+      const route = mergeCityItineraries(legs, [cityResult("Florence", 2), milan], "2026-05-10");
+      return route.days[2].activities.map((a) => `${a.start_time} ${a.transport_mode ? "ride" : a.name}`);
+    };
+    // In at one o'clock, an hour before the Duomo: lunch goes between (lib/ai/lunches.ts).
+    expect(arrival([duomo])).toEqual(["10:00 ride", "14:00 Duomo di Milano"]);
+    // Half an hour before the day's own lunch.
+    expect(arrival([lunch, duomo])).toEqual(["09:30 ride", "13:00 Lunch at Luini", "14:00 Duomo di Milano"]);
+  });
+
   it("searches a stay per city, to the morning the next city starts, and flies one way into the first", () => {
     const hotels = merged.booking_links?.hotels ?? [];
     expect(hotels.map((h) => `${h.provider} · ${h.city}`)).toEqual([

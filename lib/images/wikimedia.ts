@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import { haversineKm, type LatLng } from "@/lib/map/geo";
-import { WIKIMEDIA_IMAGE_PATH, withCredit } from "@/lib/images/wikimedia-credit";
+import { WIKIMEDIA_IMAGE_PATH, withCredit, withdrawnStandIn } from "@/lib/images/wikimedia-credit";
 
 /**
  * Destination photos from Wikimedia Commons, under free licences. The cover is
@@ -75,7 +75,7 @@ const sameName = (a: string, b: string) => a.replace(/_/g, " ").toLowerCase() ==
 /**
  * Big enough (a hero by default), landscape, a JPEG photo, under a free
  * licence; under an attribution licence (CC BY, CC BY-SA), with an author we
- * can name.
+ * can name; and not one the site no longer shows.
  */
 export function isUsablePhoto(f: CommonsFile, minWidth = 1280): boolean {
   return isUsableView(f, minWidth, 1.2);
@@ -90,7 +90,8 @@ export function isUsableView(f: CommonsFile, minWidth: number, minRatio: number)
     FREE_LICENSE.test(f.license.trim()) &&
     (f.artist !== "" || !/^cc by/i.test(f.license.trim())) &&
     !/trademark/i.test(f.restrictions) &&
-    !NOT_A_VIEW.test(f.name.replace(/_/g, " "))
+    !NOT_A_VIEW.test(f.name.replace(/_/g, " ")) &&
+    withdrawnStandIn(commonsPhotoId(f.name), f.artist) === undefined
   );
 }
 

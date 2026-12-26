@@ -1,0 +1,90 @@
+[
+  {
+    "file": "trip-barcelona-hero.png",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "AXP Photography",
+        "url": "https://www.pexels.com/photo/the-view-from-the-top-of-the-sagrada-familia-in-barcelona-27348447/",
+        "pexels_id": 27348447
+      }
+    ]
+  },
+  {
+    "file": "trip-barcelona-hero.webp",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "AXP Photography",
+        "url": "https://www.pexels.com/photo/the-view-from-the-top-of-the-sagrada-familia-in-barcelona-27348447/",
+        "pexels_id": 27348447
+      }
+    ]
+  },
+  {
+    "file": "trip-barcelona-itinerary.png",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Rajeev  Singh",
+        "url": "https://www.pexels.com/photo/la-sagrada-familia-in-sunlit-glory-28785385/",
+        "pexels_id": 28785385
+      }
+    ]
+  },
+  {
+    "file": "trip-barcelona-itinerary.webp",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Rajeev  Singh",
+        "url": "https://www.pexels.com/photo/la-sagrada-familia-in-sunlit-glory-28785385/",
+        "pexels_id": 28785385
+      }
+    ]
+  },
+  {
+    "file": "trip-lisbon-hero.png",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Guilherme Marques",
+        "url": "https://www.pexels.com/photo/cityscape-of-lisbon-26288655/",
+        "pexels_id": 26288655
+      }
+    ]
+  },
+  {
+    "file": "trip-lisbon-hero.webp",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Guilherme Marques",
+        "url": "https://www.pexels.com/photo/cityscape-of-lisbon-26288655/",
+        "pexels_id": 26288655
+      }
+    ]
+  },
+  {
+    "file": "trip-porto-hero.png",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Jérémy Glineur",
+        "url": "https://www.pexels.com/photo/scenic-view-of-ribeira-district-in-porto-portugal-35510407/",
+        "pexels_id": 35510407
+      }
+    ]
+  },
+  {
+    "file": "trip-porto-hero.webp",
+    "own": "A screenshot of MonkeyTravel's planner showing a sample plan, taken by MonkeyTravel",
+    "photos": [
+      {
+        "photographer": "Jérémy Glineur",
+        "url": "https://www.pexels.com/photo/scenic-view-of-ribeira-district-in-porto-portugal-35510407/",
+        "pexels_id": 35510407
+      }
+    ]
+  }
+]

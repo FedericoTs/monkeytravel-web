@@ -72,6 +72,45 @@ export function leftOutUnnamed(current: Array<{ name: string }>, route: Array<{ 
     .filter((name) => !said.includes(` ${plain(name)} `));
 }
 
+// What puts places in order, in the four languages, as `plain` writes it: a word ("then", "first", "arrive"), a day
+// number, or a date. "May" and "March" count only beside a day of the month.
+const MONTHS =
+  "january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gennaio|febbraio|aprile|maggio|giugno|luglio|settembre|ottobre|dicembre|janeiro|fevereiro|marco|maio|junho|julho|setembro|outubro|dezembro";
+const ORDERED = new RegExp(
+  [
+    "\\b(?:then|first|start|starting|begin|arrive|arriving|land|landing|after|before|next|finally|last|end|order|reverse)\\b",
+    "\\b(?:luego|despues|primero|empezar|empezamos|comenzamos|llegar|llegamos|antes|hasta|orden|invertir)\\b",
+    "\\b(?:poi|prima|dopo|iniziare|iniziamo|cominciamo|arrivare|arriviamo|infine|ordine|invertire)\\b",
+    "\\b(?:depois|primeiro|comecar|comecamos|chegar|chegamos|ordem|inverter)\\b",
+    "\\b(?:day|dia|giorno) \\d{1,2}\\b",
+    `\\b\\d{1,2}(?:st|nd|rd|th)?(?: of| de| di)? (?:${MONTHS})\\b`,
+    `\\b(?:${MONTHS}) \\d{1,2}\\b`,
+    "\\b\\d{1,2}(?:st|nd|rd|th)\\b",
+  ].join("|"),
+);
+/** A visit for a day, not where they sleep ("a day trip from Salzburg to Vienna"). */
+const DAY_TRIP = /\b(?:day trip|daytrip|excursion|excursao|gita|bate volta)\b/;
+
+/**
+ * The plan's cities in the order a message puts them, when it names two or more of them in an order the plan doesn't
+ * have and orders them ("we land in Vienna on the 16th, then Salzburg"), as the plan writes them, each once; none when
+ * it compares them ("Salzburg or Vienna?"), names one, or speaks of a day trip. Names are matched as `leftOutUnnamed`
+ * matches them, so a city written another way ("Wien" for "Vienna") isn't read.
+ */
+export function orderTold(message: string, now: Array<{ name: string }>): string[] {
+  const said = ` ${plain(message)} `;
+  if (!ORDERED.test(said) || DAY_TRIP.test(said)) return [];
+  const cities = now.map((stop) => stop.name).filter((name, i, all) => all.findIndex((other) => isSameDestination(other, name)) === i);
+  const named = cities
+    .map((name) => ({ name, at: said.indexOf(` ${plain(name)} `) }))
+    .filter((city) => city.at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map((city) => city.name);
+  const compared = named.some((a, i) => named.slice(i + 1).some((b) => new RegExp(` ${plain(a)} (?:or|o|ou|oppure|vs|versus) ${plain(b)} `).test(said)));
+  const planOrder = cities.filter((name) => named.includes(name));
+  return compared || named.every((name, i) => name === planOrder[i]) ? [] : named;
+}
+
 /**
  * How long a route may make the trip: its own `length` unless the traveller asked for more days ("add a week in X":
  * up to `longest`) or fewer ("one night less in Lisbon": down to `shortest`). The page plans a route of another

@@ -136,7 +136,7 @@ export default async function PassportPage({ params }: PageProps) {
       <Navbar />
 
       <main className="min-h-screen bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 below-navbar pb-12">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
             <span aria-hidden="true">{summary.flag}</span>{" "}
             {t("h1", { country: summary.name })}

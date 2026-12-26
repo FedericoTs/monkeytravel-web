@@ -4,7 +4,7 @@ slug: "low-season-travel"
 description: "When is low season in 2027? Spain month by month from INE's hotel prices and occupancy for coasts, islands, cities and mountains, the 2027 holidays and school breaks that interrupt it, how much cheaper it really is, and the low season in seven places abroad."
 author: "Emanuela P."
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal","budget travel","shoulder season","trip planning"]
 image: "/images/blog/low-season-travel.jpg"
@@ -146,7 +146,7 @@ Low season stops on long weekends, school holidays and big local fiestas, when S
 | 27 February–1 March | Long weekend (Monday 1 March) | Andalusia, the Balearics |
 | 15–19 March | [Fallas](/blog/fallas-and-feria-de-abril); San José on Friday 19 | Valencia; San José also in Galicia, Madrid, Murcia and Navarre |
 | 19 March–5 April | Holy Week and Easter (21–28 March) and school Easter breaks | Everywhere; schools are off 19–29 March in Madrid, 20–29 March in Catalonia, 25 March–5 April in the Valencia region |
-| Week of 14 April | Seville's Feria (expected) | Seville |
+| Week of 14 April | Seville's Feria | Seville |
 | 23–25 April | Long weekend (Friday 23 April) | Aragon, Castile and León |
 | 15–17 May | Long weekend (Monday 17 May) | Galicia |
 | 27 and 31 May | Corpus Christi (Thursday 27) and Castilla-La Mancha Day (Monday 31) | Castilla-La Mancha |

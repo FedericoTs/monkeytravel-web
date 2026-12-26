@@ -4,7 +4,7 @@ slug: "where-to-go-in-june"
 description: "June is the hinge of the travel year: Midsummer in Sweden on 25 June, Santo António in Lisbon on the 12th, Inti Raymi in Cusco on the 24th, Glastonbury back after its fallow year, and dry seasons from Bali to the Serengeti. It is also two months in one — shoulder prices until mid-month, then the busiest ten days of the early summer. Twelve destinations with real costs and honest trade-offs."
 author: "Emanuela P."
 publishedAt: "2026-10-02"
-updatedAt: "2026-10-02"
+updatedAt: "2026-12-07"
 category: "Seasonal Travel"
 tags: ["seasonal", "monthly travel guide", "summer travel", "best destinations"]
 image: "/images/blog/where-to-go-in-june.jpg"
@@ -28,7 +28,7 @@ The catch is the calendar. The first half of June is still shoulder season acros
 | Destination | Why June | Daily budget (mid-range, pp) | Crowds |
 |---|---|---|---|
 | Stockholm & the archipelago | Midsummer Eve, 25 June | $140–210 | High (Midsummer weekend) |
-| Lisbon & Porto | Santo António, São João | $80–130 | High (festival nights) |
+| Lisbon & Porto | Santo António, São João | $100–160 | High (festival nights) |
 | Cusco & Machu Picchu | Inti Raymi, 24 June | $80–130 | Very high (Inti Raymi week) |
 | Greek islands & the Peloponnese | Warm sea, before August crowds | $90–160 | Moderate–high |
 | Bali, Indonesia | Dry season, before the July peak | $40–70 | Moderate–high |
@@ -39,6 +39,10 @@ The catch is the calendar. The first half of June is still shoulder season acros
 | Montreal, Canada | Jazz festival from 25 June | $120–180 | High (festival weeks) |
 | Ladakh, India | Dry as the monsoon arrives | $45–80 | Moderate |
 | Kruger, South Africa | Dry-season game viewing | $100–160 | Low–moderate (until 25 June) |
+
+### The cheapest places to travel in June 2027
+
+On a mid-range budget, four of the twelve cost the least per person per day: Bali ($40–70), Ladakh ($45–80, though the altitude costs you two idle days in Leh), Cusco and Machu Picchu ($80–130, not counting the train and Machu Picchu ticket, and dearest in Inti Raymi week), and Hokkaido ($80–130; book early for Sapporo's Yosakoi week, 9–13 June). Flights are the other half of the bill, so compare fares from your home airport before you choose.
 
 ## 1. Stockholm & the Archipelago — Midsummer, 25 June
 
@@ -51,7 +55,7 @@ Midsummer is Sweden's real national holiday, and Midsummer Eve is always the Fri
 
 June in Portugal belongs to the popular saints. Lisbon's big night is Santo António's eve: on 12 June the [marchas populares parade down Avenida da Liberdade](https://www.timeout.com/lisbon/nightlife/your-survival-guide-for-the-popular-saints-festivals-in-lisbon), Alfama and Mouraria become one long street party of grilled sardines and *pimba* music, and 13 June is the city's holiday — in 2027 the big night is a Saturday. Porto answers on the night of 23 June with São João: [plastic hammers, leeks and basil, and midnight fireworks over the Ribeira](https://visitporto.travel/en-GB/poi/660590da43ba490001ad5645). Can only do one? See [Lisbon vs Porto](/blog/lisbon-vs-porto).
 
-**Cost reality:** $80–130/day — central Lisbon prices up hard around the 12th; Porto stays cheaper.
+**Cost reality:** $100–160/day — central Lisbon prices up hard around the 12th; Porto stays cheaper.
 **The trade-off:** the festival nights are loud, packed and run until dawn; a room in Alfama on 12 June means sleeping inside the party. The Atlantic stays bracing, around 17–18°C even in late June.
 
 ## 3. Cusco & Machu Picchu — Inti Raymi and the Dry Season
@@ -94,7 +98,7 @@ June is when the Great Migration's herds typically push into the Serengeti's Wes
 England saves its biggest fixtures for June, and 2027 stacks them up: [Royal Ascot from Tuesday 15 to Saturday 19 June](https://www.ascot.com/royal-ascot), [Glastonbury on 23–27 June](https://www.glastonburyfestivals.co.uk/news/glastonbury-2027-ticket-information-confirmed/) after its 2026 fallow year, and [Wimbledon from 28 June](https://www.wimbledon.com/en_GB/the_championships/dates), billed as 150 years of The Championships. In between, London has its longest evenings — sunset after 9pm — and its parks at their best.
 
 **Cost reality:** $170–260/day — London's normal prices, plus event-week surcharges around Ascot and Wimbledon.
-**The trade-off:** tickets are the hard part. Glastonbury's general sale is 4 October 2026, for pre-registered buyers only (£408 including the booking fee); Wimbledon's public ballot for 2027 has already closed, which leaves the Queue. Ascot is the easiest to attend, dress code permitting. Plan around London; treat the events as bonuses.
+**The trade-off:** tickets are the hard part. Glastonbury sold out within an hour of its general sale on 4 October 2026 (£408 including the booking fee); returned tickets go back on sale in a spring 2027 resale, for pre-registered buyers only. Wimbledon's public ballot for 2027 has also closed, which leaves the Queue. Ascot is the easiest to attend, dress code permitting. Plan around London; treat the events as bonuses.
 
 ## 9. Hokkaido — Japan Without the Rainy Season
 

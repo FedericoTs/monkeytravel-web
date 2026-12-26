@@ -32,4 +32,12 @@ describe("a part of a long trip", () => {
   it("builds its days with their lunch and dinner, and never uses another day's place or restaurant", () => {
     expect(prompt).toContain("with lunch and dinner where the day has them. Never use a place or a restaurant listed for another day.");
   });
+
+  // Told the whole day's hours with the meals in, a day couldn't fit its sights: it dropped one and left the afternoon.
+  it("is told the hours its sights take, the meals not counted, as a trip written whole is", () => {
+    expect(prompt).toContain(
+      "- Travel Pace: moderate — aim for ~3 sights and activities a day besides lunch and dinner, and keep their own time (sum of their duration_minutes, lunch and dinner not counted) under 6 hours\n"
+    );
+    expect(prompt).not.toContain("meals included");
+  });
 });

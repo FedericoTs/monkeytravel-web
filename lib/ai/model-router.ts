@@ -20,6 +20,7 @@
  *   assistant-edits             | gemini-3.5-flash-lite  | The assistant's edit engine (wizard + trip page)
  *   assistant-chat              | gemini-3.5-flash-lite  | The trip assistant's reply when the engine gave none
  *   closed-swaps                | gemini-3.6-flash       | An open place for a sight shut on every date of a trip
+ *   holiday-closings            | gemini-3.6-flash       | Which of a plan's holiday dates each of its sights is shut on
  *   dinners                     | gemini-3.5-flash-lite  | A real restaurant for a full day the plan left without dinner
  *   transfers                   | gemini-3.5-flash-lite  | How travellers make each hop of a trip through several cities
  *   route-plan                  | gemini-3.5-flash-lite  | The bases of a trip typed as a whole country or region
@@ -46,6 +47,7 @@ export type GeminiPurpose =
   | "anchor-import"
   | "request-reading"
   | "closed-swaps"
+  | "holiday-closings"
   | "dinners"
   | "transfers"
   | "route-plan"
@@ -82,6 +84,11 @@ const PURPOSE_TO_MODEL: Record<GeminiPurpose, GeminiModelId> = {
   // model offers places shut over the same holiday, this one keeps to open
   // ones. Asked only for those sights, so its price barely counts.
   "closed-swaps": "gemini-3.6-flash",
+  // Which of a plan's holiday dates each of its sights is shut on
+  // (lib/ai/closing-days.ts): the lite model calls open sights shut on a
+  // holiday, and the plan then moves or swaps them. Asked only for a plan
+  // or a swap with dates, a few places to a question.
+  "holiday-closings": "gemini-3.6-flash",
   // A restaurant near the place a day ends at, for a full day the plan left
   // without dinner (lib/ai/dinners.ts): the plans' own model knows them.
   dinners: "gemini-3.5-flash-lite",

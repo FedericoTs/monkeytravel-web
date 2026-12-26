@@ -26,7 +26,7 @@ vi.mock("@/lib/supabase/server", () => ({
 // Where the cities table puts a city; any other place is unknown.
 const POINTS: Record<string, { lat: number; lng: number }> = {
   Florence: { lat: 43.7696, lng: 11.2558 },
-  Kyoto: { lat: 35.0116, lng: 135.7681 },
+  "Kyoto, Japan": { lat: 35.0116, lng: 135.7681 },
   // Within NEAR_KM of the placeholder pin (48, 10) a place with no known location gets.
   Augsburg: { lat: 48.3705, lng: 10.8978 },
   // No curated destination is called "Costa Rica", and the cities table's is a town in Brazil.
@@ -150,10 +150,11 @@ describe("suggestions from the trips we know", () => {
     expect(await suggest("Costa Rica")).toEqual(["Arenal Volcano", "Manuel Antonio", "La Fortuna Waterfall"]);
   });
 
-  it("finds the city by the destination's first part", async () => {
+  // Asked whole, so "Valencia, Spain" is the one in Spain and "Paris, Texas" isn't guessed as the one in France.
+  it("finds the city in the country the destination names", async () => {
     localRows = [row("Fushimi Inari", { lat: 34.9671, lng: 135.7727 }), prague];
     expect(await suggest("Kyoto, Japan")).toEqual(["Fushimi Inari"]);
-    expect(pointsAsked).toEqual(["Kyoto"]);
+    expect(pointsAsked).toEqual(["Kyoto, Japan"]);
   });
 
   it("leaves out a place with no real pin where the city is known", async () => {

@@ -9,6 +9,7 @@
 import { ARRIVING, DIET_LABELS, LEAVING, travellersLine } from "@/lib/ai/trip-prompt";
 import { paceBudgetPromptClause } from "@/lib/trip/pace";
 import { dietsFrom, type Diet } from "@/lib/trips/diet";
+import { dietInName, ruledOutStops } from "@/lib/trips/diet-text";
 import {
   childAgeBands,
   isArrival,
@@ -19,7 +20,7 @@ import {
   type ChosenTripIntent,
   type Departure,
 } from "@/lib/wizard/answers";
-import { isBudgetTier, TRIP_PACES, type BudgetTier, type GettingAround, type TripPace } from "@/types";
+import { isBudgetTier, TRIP_PACES, type BudgetTier, type GettingAround, type ItineraryDay, type TripPace } from "@/types";
 
 export interface TripFacts {
   tripIntent?: ChosenTripIntent;
@@ -75,8 +76,26 @@ export function tripFactsFromMeta(meta: unknown, budget: unknown): TripFacts {
   });
 }
 
+/**
+ * What may be said of whether the plan's places suit the diet. The assistant
+ * reads names, not kitchens: asked "is the food all halal?", it answered yes for
+ * a plan whose own tips said to order the pork.
+ */
+function dietAnswerLine(diets: Diet[], days: readonly ItineraryDay[]): string {
+  const list = (stops: { day: number; name: string }[]) => stops.map((s) => `${s.name} (Day ${s.day})`).join(", ");
+  const against = ruledOutStops(days, diets);
+  const named = dietInName(days, diets).filter((s) => !against.some((a) => a.day === s.day && a.name === s.name));
+  return (
+    "Nobody has checked the kitchens of the places in the plan. Asked whether the food or a place suits the diet, never say that all of it does, or that a place is certified or safe: " +
+    `${named.length > 0 ? `say that only these have it in their name: ${list(named)}` : "say that no place in the plan has it in its name"}; that the other places are not confirmed; and to ask each restaurant before eating there` +
+    (against.length > 0
+      ? `. The plan's own notes mention pork at ${list(against)}: say so plainly, and offer to replace ${against.length > 1 ? "them" : "it"}.`
+      : ", and offer to replace any they doubt.")
+  );
+}
+
 /** The prompt's lines for them, or nothing when nothing is known. */
-export function tripFactsLines(facts: TripFacts): string {
+export function tripFactsLines(facts: TripFacts, days: readonly ItineraryDay[] = []): string {
   const lines = [
     travellersLine({ tripIntent: facts.tripIntent, childrenAges: facts.childrenAges }),
     facts.budgetTier ? `Budget: ${facts.budgetTier}` : "",
@@ -84,6 +103,7 @@ export function tripFactsLines(facts: TripFacts): string {
     facts.dietary?.length
       ? `Diet: ${facts.dietary.map((d) => DIET_LABELS[d] ?? d).join(", ")}. Every place to eat or drink you add must suit it.`
       : "",
+    facts.dietary?.length ? dietAnswerLine(facts.dietary, days) : "",
     facts.arrival ? ARRIVING[facts.arrival] : "",
     facts.departure ? LEAVING[facts.departure] : "",
   ].filter(Boolean);

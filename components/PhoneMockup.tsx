@@ -1,4 +1,5 @@
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
+import { preload } from 'react-dom';
 
 interface PhoneMockupProps {
   screenImage?: string;
@@ -9,6 +10,12 @@ interface PhoneMockupProps {
    * eager loading. Use ONLY for the above-the-fold hero instance.
    */
   priority?: boolean;
+  /**
+   * Load first, but only on screens where this media query matches. For a
+   * mockup hidden on the others: `priority` would make every screen download
+   * it, hidden or not.
+   */
+  priorityMedia?: string;
   /**
    * What the screenshot actually shows, in a sentence.
    *
@@ -23,6 +30,8 @@ interface PhoneMockupProps {
   alt?: string;
 }
 
+const SIZES = '(max-width: 768px) 60vw, 280px';
+
 const scaleStyles = {
   sm: 'w-48 h-auto',
   md: 'w-64 h-auto',
@@ -34,8 +43,21 @@ export default function PhoneMockup({
   className = '',
   scale = 'lg',
   priority = false,
+  priorityMedia,
   alt = 'MonkeyTravel app showing a day-by-day trip itinerary',
 }: PhoneMockupProps) {
+  if (screenImage && priorityMedia) {
+    // The hint names the same files the image chooses from, so the image uses
+    // what the hint fetched; elsewhere the image stays lazy and, hidden, is never fetched.
+    const { props } = getImageProps({ src: screenImage, alt, fill: true, sizes: SIZES });
+    preload(props.src, {
+      as: 'image',
+      imageSrcSet: props.srcSet,
+      imageSizes: props.sizes,
+      fetchPriority: 'high',
+      media: priorityMedia,
+    });
+  }
   return (
     <div className={`relative ${scaleStyles[scale]} ${className}`}>
       {/* Phone Frame */}
@@ -60,7 +82,7 @@ export default function PhoneMockup({
                 src={screenImage}
                 alt={alt}
                 fill
-                sizes="(max-width: 768px) 60vw, 280px"
+                sizes={SIZES}
                 priority={priority}
                 className="object-cover object-top"
               />

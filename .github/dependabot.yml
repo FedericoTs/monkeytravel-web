@@ -24,6 +24,11 @@ updates:
       # source-guard scripts and tests parse code with (ts.forEachChild, ...).
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # The Capacitor packages move together: one alone at a new major can't install against
+      # the others' @capacitor/core (npm ERESOLVE). No store app is being built, so their
+      # majors wait until one is, and then go in one change.
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -122,9 +122,22 @@ const FREE_DAY =
 const CLEAR_ALL =
   /(?<![\p{L}])(?:(?:delete|remove|clear|erase|wipe|scrap|empty)\s+(?:out\s+)?(?:all|everything)|(?:borr|elimin|quit|vac[ií])\p{L}*\s+tod[oa]s?|(?:cancell|elimin|togli|rimuov|svuot)\p{L}*\s+tutt[oie]|(?:apag|exclu|remov|tir|limp)\p{L}*\s+(?:tudo|tod[oa]s)|from\s+scratch|(?:desde|de)\s+cero|da\s+(?:zero|capo)|do\s+zero)(?![\p{L}])/iu;
 
+// One day's activities taken out, all of them: "remove the activities of day 5", "retirar as actividades do dia 5".
+// Only the bare plural: "the evening activities", "the other activities" and "two of the activities" keep the rest.
+const DAY_OF = `(?:[${L}\\d]+\\s+)?`;
+const CLEAR_DAY = new RegExp(
+  `(?<![${L}])(?:${[
+    `(?:remov[ewr]?|delete|clear|erase|cancel|drop|take)\\s+(?:out\\s+|off\\s+|away\\s+)?(?:all\\s+(?:of\\s+)?)?(?:the\\s+|my\\s+|our\\s+)?(?:activities|stops|plans)\\s+(?:of|from|on|for|in)\\s+(?:the\\s+)?${DAY_OF}days?`,
+    `(?:quit|elimin|borr|retir|sac|cancel)\\p{L}*\\s+(?:todas\\s+)?(?:las|mis)\\s+(?:actividades|paradas|visitas)\\s+(?:del?|de\\s+los|en\\s+el|para\\s+el)\\s+${DAY_OF}d[ií]as?`,
+    `(?:togli|toglie|rimuov|elimin|cancell|lev)\\p{L}*\\s+(?:tutte\\s+)?le\\s+(?:attivit[àa]['’]?|tappe|visite)\\s+(?:del|dei|dal|dai|nel|per\\s+il)\\s+${DAY_OF}giorn[oi]`,
+    `(?:retir|remov|apag|exclu|tir|elimin|limp|cancel)\\p{L}*\\s+(?:todas\\s+)?as\\s+(?:minhas\\s+)?(?:ac?tividades|paradas|visitas)\\s+(?:dos?|nos?|para\\s+o)\\s+${DAY_OF}dias?`,
+  ].join("|")})(?![${L}])`,
+  "iu",
+);
+
 /** Does the message ask for a day, or every day, with nothing planned? */
 export function asksForFreeDay(message: string): boolean {
-  return FREE_DAY.test(message) || CLEAR_ALL.test(message);
+  return FREE_DAY.test(message) || CLEAR_ALL.test(message) || CLEAR_DAY.test(message);
 }
 
 // Telling, not asking, where they stay: "our hotel is Hotel Arts", "we're
@@ -153,11 +166,17 @@ export function asksToAdd(message: string): boolean {
   return ADD_ASK.test(message);
 }
 
+/**
+ * Remove in a pattern's list of words, also with its last key slipped or left out ("removw", "removr", "remov").
+ * Not "removed" or "removal": what has already gone isn't asked to go.
+ */
+export const REMOVE = "remov[ewr]?";
+
 // Everything already planned stays: "não remova nada", "somente adicione",
 // "don't remove anything", "just add", "sin quitar nada", "non togliere niente".
 const KEEP_ALL = new RegExp(
   [
-    "(?:don['’]?t|do\\s+not|never|without)\\s+(?:remove|removing|take\\s+out|taking\\s+out|delete|deleting|drop|dropping|replace|replacing|change|changing|touch|touching)\\s+(?:anything|any\\s+of)",
+    "(?:don['’]?t|do\\s+not|never|without)\\s+(?:" + REMOVE + "|removing|take\\s+out|taking\\s+out|delete|deleting|drop|dropping|replace|replacing|change|changing|touch|touching)\\s+(?:anything|any\\s+of)",
     "(?:only|just)\\s+add",
     "keep\\s+(?:everything|all\\s+(?:of\\s+)?(?:the|what|my))",
     "(?:não|nao|nunca|sem)\\s+(?:\\p{L}+\\s+){0,3}?(?:remova|remover|tire|tirar|retire|retirar|exclua|excluir|substitua|substituir|apague|apagar|mexa|mexer)\\s+(?:nada|em\\s+nada|nenhum)",
