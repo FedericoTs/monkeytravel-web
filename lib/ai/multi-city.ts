@@ -119,6 +119,8 @@ export async function generateMultiCityItinerary(
       ...(daylight ? { daylight } : {}),
       whatsOn: whatsOn(points[i], cityStart, cityEnd),
       ...(ride ? { arrivesBy: { from: legs[i - 1].city.trim(), ...ride } } : {}),
+      // The ride on is the next city's first morning, so this city's last day is a full one.
+      ...(i < legs.length - 1 ? { ridesOnTo: legs[i + 1].city.trim() } : {}),
     };
   });
 

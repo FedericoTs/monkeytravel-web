@@ -15,6 +15,8 @@ const daylights: Array<{ destination: string; daylight: TripCreationParams["dayl
 const whatsOns: Array<{ destination: string; whatsOn: TripCreationParams["whatsOn"] }> = [];
 /** How each city was told its first day begins. */
 const arrivals: Array<{ destination: string; arrivesBy: TripCreationParams["arrivesBy"] }> = [];
+/** The city each one was told the trip rides on to. */
+const ridesOn: Array<{ destination: string; to: string | undefined }> = [];
 /** What each stay was told an earlier stay in its city already has. */
 const alreadyPlannedAsks: Array<{ destination: string; startDate: string; alreadyPlanned: TripCreationParams["alreadyPlanned"] }> = [];
 /** Where the cities table puts each city, when a test says, and each list of names asked of it. */
@@ -39,6 +41,7 @@ vi.mock("@/lib/gemini", () => ({
     daylights.push({ destination: p.destination, daylight: p.daylight });
     whatsOns.push({ destination: p.destination, whatsOn: p.whatsOn });
     arrivals.push({ destination: p.destination, arrivesBy: p.arrivesBy });
+    ridesOn.push({ destination: p.destination, to: p.ridesOnTo });
     alreadyPlannedAsks.push({ destination: p.destination, startDate: p.startDate, alreadyPlanned: p.alreadyPlanned });
     events.push(`plan ${p.destination}`);
     generated.push({ destination: p.destination, knownPlaces: options.knownPlaces });
@@ -132,6 +135,18 @@ describe("generateMultiCityItinerary", () => {
     expect(of("Nowhere")).toBeUndefined();
     pointsByCity = {};
     for (const list of [generated, asked, routes, events, daylights, arrivals] as unknown[][]) list.length = 0;
+  });
+
+  it("tells each city but the last which one the trip rides on to, so its last day is a full one", async () => {
+    ridesOn.length = 0;
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    await generateMultiCityItinerary(base, [{ city: "Rome", nights: 2 }, { city: "Florence", nights: 2 }, { city: " Rome ", nights: 1 }], "2027-03-10");
+    expect(ridesOn).toEqual([
+      { destination: "Rome", to: "Florence" },
+      { destination: "Florence", to: "Rome" },
+      { destination: " Rome ", to: undefined },
+    ]);
+    for (const list of [generated, asked, routes, events, daylights, arrivals, ridesOn] as unknown[][]) list.length = 0;
   });
 
   it("tells each city what's on there, on its own dates", async () => {
