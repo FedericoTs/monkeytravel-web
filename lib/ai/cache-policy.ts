@@ -30,6 +30,7 @@ export function cachePolicy(params: TripCreationParams, fresh: boolean, totalDay
         params.occasion ||
         params.arrival ||
         params.arrivesBy ||
+        params.ridesOnTo ||
         params.departure ||
         altitudeLine(params)
     ),
