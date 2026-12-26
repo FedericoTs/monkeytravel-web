@@ -27,10 +27,13 @@ let calls: Call[] = [];
 let made = 0;
 /** How many of the next saves fail, as on a lost connection or a busy server. */
 let failing = 0;
+/** While set, each answer waits for it: a slow connection. */
+let slow: Promise<void> | null = null;
 
 beforeEach(() => {
   calls = [];
   failing = 0;
+  slow = null;
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.stubGlobal(
     "fetch",
@@ -43,8 +46,10 @@ beforeEach(() => {
         keepalive: init.keepalive === true,
         body: init.body ? JSON.parse(String(init.body)) : null,
       });
-      if (failing > 0) {
-        failing -= 1;
+      const fails = failing > 0;
+      if (fails) failing -= 1;
+      if (slow) await slow;
+      if (fails) {
         return new Response("{}", { status: 503 });
       }
       if (url === "/api/plans") {
@@ -325,6 +330,23 @@ describe("a save that fails", () => {
     hook.rerender({ plan: plan("2027-03-19"), enabled: true });
     await wait(100_000);
     expect(calls.map((c) => c.body?.plan.endDate)).toEqual(["2027-03-17", "2027-03-18", "2027-03-19"]);
+  });
+
+  it("gives way to a change made while it was on its way", async () => {
+    const hook = harness("retry-during", plan());
+    await settle();
+    failing = 1;
+    let answer = () => {};
+    slow = new Promise<void>((resolve) => (answer = resolve));
+    hook.rerender({ plan: plan("2027-03-18"), enabled: true });
+    await wait(2500);
+    hook.rerender({ plan: plan("2027-03-19"), enabled: true });
+    await settle();
+    slow = null;
+    answer();
+    await wait(100_000);
+    expect(calls.map((c) => c.body?.plan.endDate)).toEqual(["2027-03-17", "2027-03-18", "2027-03-19"]);
+    expect(readKeptPlans().some((e) => e.endDate === "2027-03-19")).toBe(true);
   });
 
   it("goes no further once the plan is off the screen", async () => {
