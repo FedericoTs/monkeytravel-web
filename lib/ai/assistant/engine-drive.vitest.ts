@@ -5,7 +5,7 @@ import type { ItineraryDay } from "@/types";
 /**
  * "Travel by car for the whole trip" on a trip through two cities got the drives once, a talk about driving the
  * next time, and twice "I can't keep details like that" from the model. The engine now makes the change itself, the
- * same every time, without asking the model; anything else about the car still goes to the model.
+ * same every time, and asks the model only how long each drive takes; anything else about the car still goes to it.
  */
 
 const generateContent = vi.fn();
@@ -59,12 +59,26 @@ beforeEach(() => {
 });
 
 describe("assistTrip told they'll go by car for the whole trip", () => {
-  it("puts a drive in place of the train, without asking the model", async () => {
+  const drives = (minutes: number) => ({ response: { text: () => JSON.stringify({ drives: [{ n: 1, minutes }] }), usageMetadata: {} } });
+
+  it("puts a drive in place of the train, asking only how long it takes", async () => {
+    generateContent.mockResolvedValue(drives(300));
     const out = await assistTrip({ ...input, message: "travel by car for the whole trip" });
-    expect(generateContent).not.toHaveBeenCalled();
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(generateContent.mock.calls[0][0]).toContain("1. Lisbon to Porto");
+    generateContent.mockResolvedValue(drives(200));
+    const quicker = await assistTrip({ ...input, message: "travel by car for the whole trip" });
+    expect((out.edits[0].activities[0].duration_minutes ?? 0) - (quicker.edits[0].activities[0].duration_minutes ?? 0)).toBe(100);
     expect(out.edits.map((e) => e.day_number)).toEqual([2]);
     expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Drive to Porto", "Livraria Lello"]);
     expect(out.reply).toMatch(/^Here are the rides between your cities as drives: Lisbon to Porto, about \d+ h/);
+  });
+
+  it("makes the drive from the distance when the question fails", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    generateContent.mockRejectedValue(new Error("fetch failed"));
+    const out = await assistTrip({ ...input, message: "travel by car for the whole trip" });
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Drive to Porto", "Livraria Lello"]);
     expect(out.meta).toMatchObject({ model: "none", costUsd: 0 });
   });
 
