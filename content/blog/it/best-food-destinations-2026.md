@@ -1,29 +1,29 @@
 ---
-title: Le 12 Migliori Destinazioni Gastronomiche del Mondo per il 2026
+title: "Le 12 Migliori Destinazioni Gastronomiche del Mondo per il 2027"
 slug: best-food-destinations-2026
 description: >-
-  Le migliori destinazioni al mondo per il turismo gastronomico nel 2026 — dal
+  Le migliori destinazioni al mondo per il turismo gastronomico nel 2027 — dal
   patrimonio mediterraneo di Creta alla precisione artigianale di Tokyo alle
   tradizioni culinarie vive di Oaxaca. Budget giornalieri reali, piatti da non
   perdere e consigli locali.
 author: Francesca A.
 publishedAt: '2026-03-25'
-updatedAt: '2026-03-25'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["viaggi enogastronomici", "migliori destinazioni"]
 image: /images/blog/best-food-destinations-2026.jpg
 imageAlt: Colorata varietà di piatti di diverse cucine su un tavolo di mercato
 readingTime: 11
 seo:
-  title: 12 Migliori Destinazioni Gastronomiche del Mondo 2026 | MonkeyTravel
+  title: "12 Migliori Destinazioni Gastronomiche del Mondo 2027"
   description: >-
-    Le 12 migliori destinazioni gastronomiche per il 2026 — piatti tipici,
+    Le 12 migliori destinazioni gastronomiche per il 2027 — piatti tipici,
     mercati alimentari, budget giornalieri e consigli locali per Creta, Tokyo,
     Città del Messico, Lima, Istanbul, Bangkok, Bologna, Lione, Seoul, Oaxaca,
     Hanoi e San Sebastián.
   keywords:
-    - migliori destinazioni gastronomiche 2026
-    - turismo culinario 2026
+    - migliori destinazioni gastronomiche 2027
+    - turismo culinario 2027
     - viaggi gastronomici
     - migliori citta per mangiare
     - destinazioni foodie mondo
@@ -31,25 +31,48 @@ seo:
 schema: Article
 ---
 
-# Le 12 Migliori Destinazioni Gastronomiche del Mondo per il 2026
+# Le 12 Migliori Destinazioni Gastronomiche del Mondo per il 2027
 
-Il turismo culinario è oggi un mercato globale da 137,8 miliardi di dollari — e le "foodcation" (vacanze gastronomiche) sono diventate la seconda ragione più comune per cui le persone prenotano i voli, subito dopo il turismo esperienziale in senso lato. Non è più una tendenza. È semplicemente come si viaggia.
+Ci sono viaggi che si organizzano intorno a un museo. Questa lista è per quelli che si organizzano intorno al pranzo.
 
-Il problema è che la maggior parte delle liste "migliori destinazioni gastronomiche" sono riciclate dal 2019 e riempite con città che l'autore non ha mai visitato. Cosa è cambiato davvero: Creta è stata nominata Regione Europea della Gastronomia per il 2026. L'Arabia Saudita ha ricevuto la propria Guida MICHELIN. Le esperienze iper-locali — bancarelle di famiglia nei mercati, approfondimenti sugli ingredienti regionali, cucinare con le nonne — stanno ora superando il vecchio modello incentrato sul vino. I viaggiatori vogliono patrimonio culinario e storytelling autentico, non un menu turistico con una foto stock di paella.
+Il problema è che la maggior parte delle liste "migliori destinazioni gastronomiche" sono riciclate dal 2019 e riempite con città che l'autore non ha mai visitato. Cosa è cambiato davvero: TasteAtlas ha pubblicato la classifica 2026/27 a dicembre 2026. Il titolo di Regione Europea della Gastronomia passa nel 2027 alla Dalmazia Centrale (Croazia) e alla contea di Harghita (Romania). E il mercato municipale di Chania, a Creta, ha riaperto il 4 dicembre 2026 dopo quasi quattro anni di restauro. I viaggiatori vogliono patrimonio culinario e storytelling autentico, non un menu turistico con una foto stock di paella.
 
-Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: cosa mangiare, dove mangiarlo, quanto costa e la cosa che la maggior parte dei visitatori si perde.
+Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2027: cosa mangiare, dove mangiarlo, quanto costa e la cosa che la maggior parte dei visitatori si perde.
+
+---
+
+## Qual è la migliore cucina del mondo nel 2027?
+
+Secondo il voto del pubblico, quella italiana. I TasteAtlas Awards 26/27, pubblicati a dicembre 2026, si basano su 704.804 valutazioni valide di 18.647 cibi e piatti. Queste sono le dieci cucine con il punteggio più alto:
+
+| Posizione | Cucina | Punteggio |
+|---|---|---|
+| 1 | Italia | 4,65 |
+| 2 | Grecia | 4,60 |
+| 3 | Portogallo | 4,54 |
+| 4 | Turchia | 4,53 |
+| 5 | Spagna | 4,48 |
+| 6 | Giappone | 4,46 |
+| 7 | Francia | 4,45 |
+| 8 | Perù | 4,45 |
+| 9 | Messico | 4,43 |
+| 10 | Cina | 4,40 |
+
+Il Vietnam è 19º (4,31), la Corea del Sud 20ª (4,31) e la Thailandia 35ª (4,18). Nella stessa edizione le migliori città per mangiare sono Tokyo, Parigi e Istanbul; Roma è quarta, Napoli quinta, Lima settima e Bologna ottava.
+
+La lista qui sotto non è una classifica di paesi: sono dodici città e regioni dove mangiare bene giustifica il viaggio, e nove si trovano in paesi di quella top ten.
 
 ---
 
 ## 1. Creta, Grecia
 
-**Perché il 2026:** Creta è la Regione Europea della Gastronomia per il 2026, e la cucina greca è stata classificata come la migliore al mondo da TasteAtlas. Non è marketing — la cucina cretese precede la maggior parte delle cucine europee di secoli. L'isolamento dell'isola ha preservato ingredienti e tecniche che la Grecia continentale ha in gran parte abbandonato.
+**Perché il 2027:** La cucina greca è seconda al mondo nei TasteAtlas Awards 26/27, e Creta è stata Regione Europea della Gastronomia nel 2026. Non è marketing: la cucina cretese precede la maggior parte delle cucine europee di secoli. L'isolamento dell'isola ha preservato ingredienti e tecniche che la Grecia continentale ha in gran parte abbandonato.
 
 **Piatti tipici:** Dakos (frisella d'orzo con pomodoro, olio d'oliva e mizithra), agnello con stamnagathi (erbe selvatiche), gamopilafo (riso del matrimonio cotto nel brodo di carne), apaki (maiale affumicato), riccio di mare fresco dal porto.
 
 **Posti da non perdere:** Peskesi a Heraklion per la cucina cretese di patrimonio usando solo ingredienti autoctoni; Thalassino Ageri a Chania per pesce fresco su una terrazza sulle scogliere; qualsiasi kafeneio nei villaggi di montagna della Valle di Amari per l'agnello cotto a fuoco lento.
 
-**Mercati alimentari:** Mercato Municipale di Chania (costruito nel 1911, arcata a croce) per formaggi, olive e spezie. Mercato del sabato di Heraklion a Vikelaia per prodotti di stagione e miele locale.
+**Mercati alimentari:** Mercato Municipale di Chania (una galleria a croce, riaperta il 4 dicembre 2026 dopo un lungo restauro, con i banchi che aprono per fasi) per formaggi, olive e spezie. Mercato del sabato di Heraklion a Vikelaia per prodotti di stagione e miele locale.
 
 **Budget giornaliero cibo:** 35–55 €/persona (inclusi pasti al ristorante, spuntini e vino locale)
 
@@ -59,7 +82,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 2. Tokyo, Giappone
 
-**Perché il 2026:** [Tokyo](/destinations/tokyo) ha più stelle MICHELIN di qualsiasi altra città al mondo. È un fatto che viene ripetuto così spesso da perdere significato — finché non ci mangi davvero. Ciò che la statistica non trasmette è la *cultura*: gli chef qui passano decenni a perfezionare un singolo piatto. Un maestro del ramen che prepara la stessa ricetta da 40 anni non è una curiosità a Tokyo. È lo standard.
+**Perché il 2027:** [Tokyo](/destinations/tokyo) ha più stelle MICHELIN di qualsiasi altra città al mondo, e TasteAtlas la mette al primo posto tra le città per mangiare nei premi 26/27. Quello delle stelle è un fatto che viene ripetuto così spesso da perdere significato — finché non ci mangi davvero. Ciò che la statistica non trasmette è la *cultura*: gli chef qui passano decenni a perfezionare un singolo piatto. Un maestro del ramen che prepara la stessa ricetta da 40 anni non è una curiosità a Tokyo. È lo standard.
 
 **Piatti tipici:** Sushi omakase (selezione dello chef, il meglio di quella mattina), ramen tonkotsu, yakiniku di wagyu, kaiseki (cucina stagionale multibocconata), tamagoyaki (frittata giapponese), yakitori su carbone binchōtan.
 
@@ -75,7 +98,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 3. Città del Messico, Messico
 
-**Perché il 2026:** Città del Messico è passata da "scena gastronomica interessante" a una delle prime tre destinazioni ristorativive al mondo. Pujol è nella World's 50 Best da anni. Ma la vera ragione per andarci non è la alta cucina — è il fatto che puoi mangiare straordinariamente bene per 3 € a una bancarella di mercato e il taco all'angolo della strada è fatto nello stesso modo da 50 anni.
+**Perché il 2027:** Città del Messico è passata da "scena gastronomica interessante" a una delle prime tre destinazioni ristorativive al mondo. Quintonil è quarto nella World's 50 Best Restaurants 2026. Ma la vera ragione per andarci non è la alta cucina — è il fatto che puoi mangiare straordinariamente bene per 3 € a una bancarella di mercato e il taco all'angolo della strada è fatto nello stesso modo da 50 anni.
 
 **Piatti tipici:** Tacos al pastor (maiale allo spiedo con ananas), mole negro, tlayudas, cochinita pibil (maiale cotto lentamente), pozole, esquites (mais con lime e peperoncino) e tamales di Tamales Madre.
 
@@ -91,7 +114,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 4. Lima, Perù
 
-**Perché il 2026:** Lima è probabilmente la capitale gastronomica più sottovalutata al mondo. Central, Maido e Astrid & Gastón compaiono regolarmente nella top 10 della World's 50 Best. La cucina è il risultato di 500 anni di immigrazione a strati — andina indigena, coloniale spagnola, giapponese (Nikkei), cinese (Chifa) e africana — e quella complessità produce sapori che genuinamente non trovi da nessun'altra parte.
+**Perché il 2027:** Lima è probabilmente la capitale gastronomica più sottovalutata al mondo. Maido è stato eletto miglior ristorante del mondo nel 2025, e nella lista 2026 Kjolle è settimo e Mérito tredicesimo. La cucina è il risultato di 500 anni di immigrazione a strati — andina indigena, coloniale spagnola, giapponese (Nikkei), cinese (Chifa) e africana — e quella complessità produce sapori che genuinamente non trovi da nessun'altra parte.
 
 **Piatti tipici:** Ceviche (l'originale peruviano — leche de tigre, choclo, patata dolce), lomo saltado (saltato di manzo in stile Nikkei), causa rellena, anticuchos (cuore di manzo alla griglia su spiedini), ají de gallina e tiradito Nikkei.
 
@@ -107,7 +130,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 5. Istanbul, Turchia
 
-**Perché il 2026:** [Istanbul](/destinations/istanbul) si trova all'intersezione di Europa, Asia e Medio Oriente — e il suo cibo riflette 2.000 anni di impero. La cucina ottomana è stata una delle tradizioni culinarie più sofisticate della storia, e la Istanbul moderna l'ha sia preservata che evoluta.
+**Perché il 2027:** [Istanbul](/destinations/istanbul) si trova all'intersezione di Europa, Asia e Medio Oriente — e il suo cibo riflette 2.000 anni di impero. La cucina ottomana è stata una delle tradizioni culinarie più sofisticate della storia, e la Istanbul moderna l'ha sia preservata che evoluta.
 
 **Piatti tipici:** İskender kebab, balık ekmek (panino con sgombro fresco sul Ponte di Galata), börek (sfoglia con formaggio o carne), menemen (uova con pomodoro e peperone), midye dolma (cozze ripiene vendute dai venditori ambulanti) e baklava che non assomiglia in nulla a quello che hai mangiato prima.
 
@@ -123,11 +146,11 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 6. Bangkok, Thailandia
 
-**Perché il 2026:** [Bangkok](/destinations/bangkok) è il punto di riferimento per la cultura dello street food. La città ha più bancarelle di street food con stella MICHELIN di qualsiasi altra al mondo — un dato che ancora sorprende chi pensa che Michelin e street food siano incompatibili. Il profilo di sapore — acido, salato, dolce e piccante nello stesso piatto — è tecnicamente impegnativo da eseguire, e Bangkok lo fa su scala.
+**Perché il 2027:** [Bangkok](/destinations/bangkok) è il punto di riferimento per la cultura dello street food. Jay Fai è un locale di street food e ha una stella MICHELIN nella guida 2027, cosa che sorprende chi pensa che Michelin e street food siano incompatibili. Inoltre cinque ristoranti di Bangkok sono nella World's 50 Best 2026, con Gaggan al secondo posto. Il profilo di sapore — acido, salato, dolce e piccante nello stesso piatto — è tecnicamente impegnativo da eseguire, e Bangkok lo fa su scala.
 
 **Piatti tipici:** Pad kra pao (saltato di basilico sacro con uovo fritto), noodles della barca (brodo intenso di maiale, nel vicolo dei noodles della barca vicino a Victory Monument), mango con riso glutinoso, tom yum goong, khao soi (zuppa di noodles al curry del nord) e som tum (insalata di papaya verde).
 
-**Posti da non perdere:** Jay Fai per la frittata di granchio (fai la fila dalle 15 per il servizio serale); Thip Samai per il pad thai preparato alla maniera originale; Or Tor Kor Market per il cibo preparato di qualità più elevata della città; Phor Jae in Chinatown per l'anatra brasata che richiede 12 ore di cottura.
+**Posti da non perdere:** Jay Fai per la frittata di granchio (controlla prima i giorni di apertura e metti in conto la fila); Thip Samai per il pad thai preparato alla maniera originale; Or Tor Kor Market per il cibo preparato di qualità più elevata della città; Phor Jae in Chinatown per l'anatra brasata che richiede 12 ore di cottura.
 
 **Mercati alimentari:** Or Tor Kor Market (qualità migliore, adiacente a Chatuchak). Mercato Notturno Talad Neon a Ratchapruek per cibo di quartiere locale. Yaowarat Road in Chinatown dopo il tramonto.
 
@@ -139,7 +162,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 7. Bologna, Italia
 
-**Perché il 2026:** Bologna si chiama "La Grassa" — e non è un insulto. È la capitale culinaria dell'Emilia-Romagna, una regione che produce Parmigiano-Reggiano, Prosciutto di Parma, Mortadella e il ragù bolognese originale (che non contiene concentrato di pomodoro ed è molto più antico della versione americana). La città è criminalmente sottovisitata rispetto a Firenze e Venezia.
+**Perché il 2027:** Bologna si chiama "La Grassa" — e non è un insulto. È la capitale culinaria dell'Emilia-Romagna, una regione che produce Parmigiano-Reggiano, Prosciutto di Parma, Mortadella e il ragù bolognese originale (che non contiene concentrato di pomodoro ed è molto più antico della versione americana). La città è criminalmente sottovisitata rispetto a Firenze e Venezia.
 
 **Piatti tipici:** Tagliatelle al ragù (la versione autentica — fatta con le tagliatelle, mai con gli spaghetti), tortellini in brodo, mortadella in rosetta, gramigna con salsiccia e crescentine fritte con squacquerone.
 
@@ -155,7 +178,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 8. Lione, Francia
 
-**Perché il 2026:** Lione è la capitale gastronomica della Francia, il che la rende probabilmente la capitale gastronomica d'Europa. Paul Bocuse ha costruito qui la sua eredità. La città ha più bouchon — tradizionali bistrot lionesi — pro capite di qualsiasi altro posto, e servono il tipo di cucina senza fronzoli, precisa e sostanziosa che ha reso la cucina francese lo standard globale.
+**Perché il 2027:** Lione è la capitale gastronomica della Francia, il che la rende probabilmente la capitale gastronomica d'Europa. Paul Bocuse ha costruito qui la sua eredità. La città ha più bouchon — tradizionali bistrot lionesi — pro capite di qualsiasi altro posto, e servono il tipo di cucina senza fronzoli, precisa e sostanziosa che ha reso la cucina francese lo standard globale.
 
 **Piatti tipici:** Quenelles de brochet (polpette di luccio in salsa di gamberi di fiume), andouillette (salsiccia di trippa — impegnatevi al massimo o lasciate perdere), salade lyonnaise (insalata riccia con lardons e uovo in camicia), tête de veau (testa di vitello, un classico del bouchon), crostata di pralinés e formaggio Saint-Marcellin a temperatura ambiente.
 
@@ -171,7 +194,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 9. Seoul, Corea del Sud
 
-**Perché il 2026:** La scena gastronomica di Seoul va dalla tradizione fermentata alla cultura ristorativa d'avanguardia senza soluzione di continuità. La città ha reso popolare il barbecue coreano a livello globale — ma quello è un solo piatto in una cucina di straordinaria profondità: fermentato, in salamoia, brasato, alla griglia e crudo, tutto costruito su basi di umami che hanno richiesto decenni per svilupparsi.
+**Perché il 2027:** La scena gastronomica di Seoul va dalla tradizione fermentata alla cultura ristorativa d'avanguardia senza soluzione di continuità. La città ha reso popolare il barbecue coreano a livello globale — ma quello è un solo piatto in una cucina di straordinaria profondità: fermentato, in salamoia, brasato, alla griglia e crudo, tutto costruito su basi di umami che hanno richiesto decenni per svilupparsi.
 
 **Piatti tipici:** Samgyeopsal (pancetta di maiale spessa su griglia da tavolo), galbi jjim (costine brasate), kimchi jjigae, bibimbap, haemul pajeon (frittella di cipollotto con frutti di mare), naengmyeon (noodles freddi di grano saraceno) e ddukbokki (tteok piccante).
 
@@ -187,7 +210,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 10. Oaxaca, Messico
 
-**Perché il 2026:** Oaxaca è dove la cucina messicana fa sul serio. La città è sede di sette varietà di mole, tlayudas grandi come il vostro torso e una cultura del mezcal legata direttamente alle piante di agave che crescono nelle valli circostanti. È una Città Creativa della Gastronomia UNESCO e le tradizioni qui — molte precedenti alla conquista spagnola — sono ancora praticate attivamente.
+**Perché il 2027:** Oaxaca è dove la cucina messicana fa sul serio. La città è sede di sette varietà di mole, tlayudas grandi come il vostro torso e una cultura del mezcal legata direttamente alle piante di agave che crescono nelle valli circostanti. È una Città Creativa della Gastronomia UNESCO e le tradizioni qui — molte precedenti alla conquista spagnola — sono ancora praticate attivamente.
 
 **Piatti tipici:** Mole negro (richiede oltre 30 ingredienti, tra cui cioccolato e peperoncino carbonizzato), tlayuda (tortilla grande con fagioli, quesillo e tasajo), chapulines (cavallette tostate con lime e peperoncino), memelas e tejate (bevanda precolombiana al cacao).
 
@@ -203,7 +226,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 11. Hanoi, Vietnam
 
-**Perché il 2026:** Hanoi è la città dove il cibo è strutturale all'esistenza urbana. Le strade sono organizzate intorno a ciò che vendono, i caffè traboccano dalle 5 del mattino e una colazione completa costa 1–2 €. La tecnica culinaria è contenuta — il cibo vietnamita usa pochissimo olio rispetto ai vicini — e il risultato è pulito, preciso e stratificato. Se vuoi leggere di più su come pianificare una prima visita, la nostra guida al [primo viaggio in Vietnam](/blog/first-trip-to-vietnam-2026) copre tutta la logistica.
+**Perché il 2027:** Hanoi è la città dove il cibo è strutturale all'esistenza urbana. Le strade sono organizzate intorno a ciò che vendono, i caffè traboccano dalle 5 del mattino e una colazione completa costa 1–2 €. La tecnica culinaria è contenuta — il cibo vietnamita usa pochissimo olio rispetto ai vicini — e il risultato è pulito, preciso e stratificato. Se vuoi leggere di più su come pianificare una prima visita, la nostra guida al [primo viaggio in Vietnam](/blog/first-trip-to-vietnam-2026) copre tutta la logistica.
 
 **Piatti tipici:** Phở bò (zuppa di noodles con manzo, brodo più leggero rispetto alla versione meridionale), bún chả (polpette di maiale alla griglia con noodles e brodo intingolo — il pranzo di Obama con Anthony Bourdain), bánh mì, chả cá Lã Vọng (pesce alla curcuma con aneto), xôi (riso glutinoso) e caffè all'uovo (cà phê trứng).
 
@@ -219,7 +242,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## 12. San Sebastián, Spagna
 
-**Perché il 2026:** San Sebastián (Donostia) ha più stelle MICHELIN pro capite di qualsiasi città al mondo — Tokyo compresa. Una città di 180.000 abitanti e oltre 20 ristoranti con stella MICHELIN. Ma la ragione per andarci non è l'alta cucina. Sono i bar di pintxos nella Parte Vieja, dove i locali mangiano in piedi per 2,50 € al pezzo e la qualità rivaleggia con qualsiasi menu degustazione per cui altrove pagheresti 200 €.
+**Perché il 2027:** San Sebastián (Donostia) ha una delle più alte concentrazioni di stelle MICHELIN al mondo: sette ristoranti stellati in città e 14 contando i dintorni, per meno di 200.000 abitanti. Anche Asador Etxebarri, miglior ristorante del mondo nella lista 50 Best 2026, è nei Paesi Baschi, ad Atxondo. Ma la ragione per andarci non è l'alta cucina. Sono i bar di pintxos nella Parte Vieja, dove i locali mangiano in piedi per 2,50 € al pezzo e la qualità rivaleggia con qualsiasi menu degustazione per cui altrove pagheresti 200 €.
 
 **Piatti tipici:** Pintxos (tapas basche su pane — la gilda con l'acciuga è l'originale), marmitako (stufato di tonno), kokotxas al pil-pil (guance di merluzzo in salsa emulsionata), txangurro (gratin di granchio), e la torta di formaggio basca (bruciata, cremosa, nulla a che vedere con lo stile di New York).
 
@@ -235,7 +258,7 @@ Questa lista copre 12 destinazioni che mantengono davvero le promesse nel 2026: 
 
 ## La Tendenza "Foodcation": Cosa Sta Cambiando Davvero
 
-La cifra di mercato da 137,8 miliardi di dollari del turismo culinario non rappresenta semplicemente più persone che mangiano al ristorante all'estero. La natura del viaggio sta cambiando.
+Il turismo gastronomico non è semplicemente più gente che mangia al ristorante all'estero. La natura del viaggio sta cambiando.
 
 I viaggiatori prenotano ora partendo dal cibo: scelgono la destinazione in base a cosa vogliono mangiare, poi risolvono la logistica. Questo ribalta il vecchio modello in cui il cibo era una delle tante attività. Una "foodcation" a Oaxaca significa pianificare intorno al mercato domenicale di Tlacolula, un laboratorio di mole e una visita a un palenque di mezcal — con alloggio e date strutturati attorno a questi pilastri.
 
@@ -258,7 +281,7 @@ Hanoi è la vincitrice indiscussa — puoi mangiare in modo straordinario per 10
 Sì — ma l'assunzione che Tokyo sia cara per il cibo è sbagliata. Il ramen di strada costa 7 €. L'onigiri del convenience store costa 1,50 € ed è genuinamente buono. Le opzioni con stella MICHELIN sono costose, ma la qualità di base del cibo quotidiano è più alta che quasi ovunque, e i prezzi quotidiani sono paragonabili all'Europa Occidentale.
 
 **Qual è il periodo migliore dell'anno per visitare Creta per il cibo?**
-Fine primavera (maggio–giugno) e inizio autunno (settembre–ottobre). Il caldo estivo orienta la cucina verso piatti più leggeri, ma la primavera porta erbe selvatiche, olio d'oliva fresco e meno turisti. Le tradizioni culinarie della Pasqua di aprile sono eccezionali se riesci a coordinare le date.
+Fine primavera (maggio–giugno) e inizio autunno (settembre–ottobre). Il caldo estivo orienta la cucina verso piatti più leggeri, ma la primavera porta erbe selvatiche, olio d'oliva fresco e meno turisti. Le tradizioni culinarie della Pasqua sono eccezionali se riesci a coordinare le date: nel 2027 la Pasqua ortodossa cade il 2 maggio.
 
 **Come trovo il cibo autentico in una città invece della versione turistica?**
 Mangia dove non c'è menu in inglese. Arriva affamato ai mercati locali tra le 7 e le 9. Segui i fattorini del cibo quando mangiano durante la pausa. Chiedi al personale del tuo alloggio, non al concierge. Nella maggior parte delle città di questa lista, allontanarsi di due strade dall'asse turistico principale dimezza i prezzi e raddoppia la qualità.
@@ -270,11 +293,13 @@ Hanoi (il cibo vietnamita usa poca carne in molti piatti e ci sono ristoranti bu
 
 ## Fonti
 
-- Grand View Research: Culinary Tourism Market Size Report 2026 — https://www.grandviewresearch.com/industry-analysis/culinary-tourism-market
-- TasteAtlas World Rankings 2025–2026 — https://www.tasteatlas.com/best-countries
+- TasteAtlas Awards 26/27: 100 Best Cuisines — https://www.tasteatlas.com/best/cuisines
+- TasteAtlas Awards 26/27: 100 Best Food Cities — https://www.tasteatlas.com/best/cities
 - Guida MICHELIN Tokyo — https://guide.michelin.com/jp/en/tokyo/restaurants
 - Guida MICHELIN San Sebastián — https://guide.michelin.com/es/en/pais-vasco/san-sebastian/restaurants
 - Regione Europea della Gastronomia 2026 (Creta) — https://regions-of-gastronomy.com/regions/crete/
-- The World's 50 Best Restaurants 2025 — https://www.theworlds50best.com/list/1-50
+- Regione Europea della Gastronomia 2027 (Dalmazia Centrale) — https://www.europeanregionofgastronomy.org/central-dalmatia-officially-awarded-european-region-of-gastronomy-2027/
+- Regione Europea della Gastronomia 2027 (Harghita) — https://www.romania-insider.com/life/harghita-romania-european-region-gastronomy-2027
+- Riapertura del mercato municipale di Chania — https://www.cretetip.com/chanias-historic-market-reopens-after-restoration/
+- The World's 50 Best Restaurants 2026 — https://www.the50.com/restaurants/best-in-the-world/list/1-50
 - UNWTO: Food Tourism Report — https://www.unwto.org/tourism-and-food-culture
-- OAG Aviation Data 2026 — https://www.oag.com/reports
