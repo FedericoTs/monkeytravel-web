@@ -1,13 +1,13 @@
 ---
-title: 'Lisboa vs Porto: Qual Cidade Portuguesa Você Deveria Visitar em 2026?'
+title: 'Lisboa vs Porto: Qual Cidade Portuguesa Você Deveria Visitar em 2027?'
 slug: lisbon-vs-porto
 description: >-
-  Uma comparação honesta entre Lisboa e Porto para 2026 — orçamento,
+  Uma comparação honesta entre Lisboa e Porto para 2027 — orçamento,
   gastronomia, vinho, vida noturna, cultura, praias e qual delas vence para cada
   tipo de viajante.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-11-20'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["comparação", "guia da cidade", "europa"]
 image: /images/blog/lisbon-vs-porto.jpg
@@ -17,29 +17,27 @@ imageAlt: >-
 readingTime: 10
 seo:
   # Tradução pt-BR (Português do Brasil) do artigo "Lisbon vs Porto".
-  title: 'Lisboa vs Porto 2026: Qual Cidade Portuguesa É Certa para Você?'
+  title: 'Lisboa vs Porto 2027: Qual Cidade Portuguesa Escolher?'
   description: >-
-    Lisboa ou Porto em 2026? Comparamos custos, comida, vinho, vida noturna e
-    cultura para você escolher a cidade portuguesa perfeita para o seu estilo de
-    viagem e orçamento.
+    Lisboa ou Porto em 2027? Comparamos custos, comida, vinho, vida noturna e cultura para você escolher a cidade portuguesa certa para sua viagem.
   keywords:
     - lisboa vs porto
     - lisboa ou porto
     - lisboa vs porto custo
-    - lisboa vs porto 2026
+    - lisboa vs porto 2027
     - lisboa vs porto comida
     - comparação viagem portugal
     - qual cidade em portugal
 schema: Article
 ---
 
-# Lisboa vs Porto: Qual Cidade Portuguesa Você Deveria Visitar em 2026?
+# Lisboa vs Porto: Qual Cidade Portuguesa Você Deveria Visitar em 2027?
 
 Portugal é um dos destinos com melhor custo-benefício da Europa, e suas duas principais cidades oferecem experiências notavelmente diferentes. Lisboa é a capital glamorosa — extensa, banhada de sol e cosmopolita. O Porto é a cidade do norte cheia de personalidade — compacta, embebida em vinho e autêntica sem pedir desculpas.
 
 As duas são excepcionais. As duas são acessíveis para os padrões da Europa Ocidental. Mas atraem viajantes diferentes por razões diferentes.
 
-Este guia detalha as diferenças reais com preços atualizados de 2026 e conselhos práticos, para você parar de ler artigos do tipo "visite as duas!" e finalmente tomar uma decisão.
+Este guia detalha as diferenças reais com preços conferidos em dezembro de 2026 (a maioria são estimativas: confirme antes de ir) e conselhos práticos, para você parar de ler artigos do tipo "visite as duas!" e finalmente tomar uma decisão.
 
 ---
 
@@ -162,11 +160,11 @@ Uma taça de vinho numa tasca: €1-3. Uma degustação numa cave: €15-25.
 Lisboa tem o peso de uma capital. Só o distrito de Belém — a Torre de Belém, o Mosteiro dos Jerónimos e o museu MAAT — poderia preencher um dia inteiro. O bairro de Alfama é um dos mais atmosféricos da Europa: vielas estreitas, fachadas de azulejos, música de fado flutuando das janelas abertas. O moderno complexo LX Factory e a área do Cais do Sodré mostram a reinvenção criativa de Lisboa.
 
 **Imperdíveis:**
-- **Torre de Belém + Mosteiro dos Jerónimos** — €10 combinado. Arquitetura manuelina no seu auge.
+- **Torre de Belém + Mosteiro dos Jerónimos** — ingressos pagos separados, confira os preços atuais nos sites oficiais (os dois grátis com o Lisboa Card). Arquitetura manuelina no seu auge.
 - **Bairro de Alfama** — Grátis para passear. Perca-se nas vielas. Melhor ao amanhecer ou ao entardecer.
-- **Castelo de São Jorge** — €10. Vistas panorâmicas da cidade e do rio.
+- **Castelo de São Jorge** — cerca de €15 (estimativa de 2026). Vistas panorâmicas da cidade e do rio.
 - **LX Factory** — Grátis. Mercado criativo, livrarias, restaurantes em um complexo industrial reconvertido.
-- **Museu Nacional do Azulejo** — €5. Único em Lisboa — séculos de azulejaria portuguesa.
+- **Museu Nacional do Azulejo** — cerca de €10 (estimativa de 2026). Único em Lisboa — séculos de azulejaria portuguesa.
 
 ### Porto
 
@@ -174,9 +172,9 @@ O Porto é menor, mas mais concentrado. A orla da Ribeira é Patrimônio Mundial
 
 **Imperdíveis:**
 - **Distrito da Ribeira** — Grátis. Orla UNESCO. Melhor fotografada do lado de Gaia.
-- **Livraria Lello** — €5 (abatível na compra de um livro). Deslumbrante livraria neogótica. Vá cedo para evitar as multidões.
+- **Livraria Lello** — entrada paga, abatível na compra de um livro (confira o preço atual no site da livraria). Deslumbrante livraria neogótica. Vá cedo para evitar as multidões.
 - **Estação de São Bento** — Grátis. 20.000 azulejos retratando a história portuguesa. Uma estação de trem que funciona como museu.
-- **Torre dos Clérigos** — €8. Suba 240 degraus para a melhor vista panorâmica do Porto.
+- **Torre dos Clérigos** — cerca de €8 (estimativa de 2026). Suba 240 degraus para a melhor vista panorâmica do Porto.
 - **Ponte Dom Luís I** — Grátis. Atravesse o nível superior ao pôr do sol.
 
 ### Veredito: Cultura
@@ -251,7 +249,7 @@ O centro do Porto é compacto e caminhável. As ladeiras são mais suaves que as
 
 - Bilhete único de metrô: €1,60
 - Passe diário Andante Tour: €7,00
-- Metrô do aeroporto: €2,60
+- Metrô do aeroporto: €2,60 (as tarifas do Porto são estimativas de 2026)
 
 ### Veredito: Como Circular
 

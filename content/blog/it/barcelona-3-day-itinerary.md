@@ -1,5 +1,5 @@
 ---
-title: 'Itinerario di 3 Giorni a Barcellona: Guida Giorno per Giorno 2026'
+title: 'Itinerario di 3 Giorni a Barcellona: Guida Giorno per Giorno 2027'
 slug: barcelona-3-day-itinerary
 description: >-
   Un itinerario pratico di Barcellona giorno per giorno con prezzi reali, luoghi
@@ -7,7 +7,7 @@ description: >-
   altro senza sprecare tempo o denaro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guida città", "europa", "viaggio weekend", "barcellona"]
 image: /images/blog/barcelona-3-day-itinerary.jpg
@@ -16,25 +16,22 @@ imageAlt: >-
   Familia e il Mar Mediterraneo al tramonto
 readingTime: 8
 seo:
-  title: 'Itinerario 3 Giorni Barcellona 2026: Guida Giorno per Giorno | MonkeyTravel'
-  description: >-
-    Pianifica 3 giorni perfetti a Barcellona con questo itinerario giorno per
-    giorno. Prezzi reali, percorsi intelligenti e consigli locali per Sagrada
-    Familia, Quartiere Gotico e altro.
+  title: 'Itinerario 3 Giorni Barcellona 2027: Guida Giorno per Giorno'
+  description: 'Itinerario di 3 giorni a Barcellona per il 2027, giorno per giorno: prezzi aggiornati e consigli per Sagrada Familia, Quartiere Gotico e Park Güell.'
   keywords:
     - itinerario 3 giorni barcellona
     - barcellona in 3 giorni
     - cosa vedere a barcellona 3 giorni
-    - guida barcellona 2026
+    - guida barcellona 2027
     - viaggio a barcellona itinerario
 schema: Article
 ---
 
-# Itinerario di 3 Giorni a Barcellona: Guida Giorno per Giorno 2026
+# Itinerario di 3 Giorni a Barcellona: Guida Giorno per Giorno 2027
 
 Barcellona è una di quelle città rare dove ogni quartiere sembra un mondo diverso. Puoi iniziare la mattina in un vicolo medievale, passare il pomeriggio a fissare una facciata di Gaudí che sembra sciogliersi e finire la giornata con i piedi nella sabbia guardando il sole calare dietro il porto.
 
-Tre giorni sono stretti ma gestibili. Questo itinerario è costruito con distanze reali a piedi, orari di apertura aggiornati e prezzi reali del 2026. Niente "passeggia e vedi cosa succede" — quel consiglio spreca metà del viaggio nella zona sbagliata dell'Eixample.
+Tre giorni sono stretti ma gestibili. Questo itinerario è costruito con distanze reali a piedi, orari di apertura aggiornati e prezzi dei biglietti verificati a dicembre 2026 (quelli di cibo, hotel e trasporti sono stime 2026). Niente "passeggia e vedi cosa succede" — quel consiglio spreca metà del viaggio nella zona sbagliata dell'Eixample.
 
 ## Prima di Partire: Le Cose Pratiche
 
@@ -124,9 +121,9 @@ Per cena, evita i ristoranti sul lungomare e spostati di un isolato verso l'inte
 
 ### Mattina: Sagrada Familia (9:00)
 
-Il pezzo forte. La basilica incompiuta di Gaudí è in costruzione dal 1882 e il completamento è previsto per il 2026 (in coincidenza con il centenario della morte di Gaudí). Che le torri finali siano finite o meno quando visiti, è l'edificio più straordinario che la maggior parte delle persone vedrà nella vita.
+Il pezzo forte. La basilica incompiuta di Gaudí è in costruzione dal 1882. La torre centrale di Gesù Cristo ha raggiunto l'altezza definitiva a febbraio 2026, l'anno del centenario della morte di Gaudí, ma i lavori continuano: il belvedere della torre dovrebbe aprire nel 2027 e la facciata della Gloria negli anni 2030. A qualunque punto siano i lavori quando visiti, è l'edificio più straordinario che la maggior parte delle persone vedrà nella vita.
 
-- **Biglietti:** €26 ingresso base, €36 con audioguida, €40 con visita guidata. Accesso alle torri (facciata della Natività o della Passione) costa €36.
+- **Biglietti:** €26 ingresso base (audioguida nell'app inclusa), €30 con visita guidata, €36 con accesso alle torri (facciata della Natività o della Passione). Sono prezzi 2026: controlla quelli 2027 su sagradafamilia.org.
 - **Orari:** 9:00 - 20:00 (varia per stagione)
 - **Tempo necessario:** 1,5-2,5 ore
 - **Prenota su:** sagradafamilia.org — **i biglietti si esauriscono con giorni di anticipo.** Prenota almeno 1-2 settimane prima.
@@ -159,7 +156,7 @@ Per chi bada al portafoglio: prendi una fetta di pizza da **NAP Neapolitan** o u
 
 Prendi la metro (L3 fino a Vallcarca o Lesseps, poi sali a piedi 15-20 minuti) o l'autobus 24 diretto.
 
-- **Biglietti per la Zona Monumentale:** €10 online (€13 alla cassa — ma si esauriscono, quindi compra online)
+- **Biglietti per la Zona Monumentale:** circa €18 per gli adulti a dicembre 2026 (costava €10 fino a gennaio 2026). I biglietti si comprano solo online e in anticipo
 - **Orari:** Variabili per stagione, tipicamente 9:30 - 19:30 in primavera/estate
 - **Tempo necessario:** 1-1,5 ore per la Zona Monumentale, più 30-60 minuti per le aree gratuite
 - **Prenota su:** parkguell.barcelona
@@ -307,4 +304,4 @@ Barcellona è molto sicura per essere una grande città europea, ma i borseggi e
 
 ---
 
-*Fonti: [Sagrada Familia Ufficiale](https://sagradafamilia.org), [Park Güell Ufficiale](https://parkguell.barcelona), [TMB Trasporti di Barcellona](https://www.tmb.cat), [Casa Batlló](https://www.casabatllo.es), [Fundació Joan Miró](https://www.fmirobcn.org), [Turismo di Barcellona](https://www.barcelonaturisme.com)*
+*Fonti: [Sagrada Familia Ufficiale](https://sagradafamilia.org), [Park Güell Ufficiale](https://parkguell.barcelona), [TMB Trasporti di Barcellona](https://www.tmb.cat), [Casa Batlló](https://www.casabatllo.es), [Fundació Joan Miró](https://www.fmirobcn.org), [Turismo di Barcellona](https://www.barcelonaturisme.com), [Time Out: la Sagrada Familia nel 2026](https://www.timeout.com/news/is-the-sagrada-familia-finally-complete-heres-what-visitors-can-expect-in-2026-061126)*

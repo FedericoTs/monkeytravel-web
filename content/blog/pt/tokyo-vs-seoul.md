@@ -1,13 +1,13 @@
 ---
-title: 'Tóquio vs Seul: Qual Megacidade Asiática Você Deve Visitar em 2026?'
+title: 'Tóquio vs Seul: Qual Megacidade Asiática Você Deve Visitar em 2027?'
 slug: tokyo-vs-seoul
 description: >-
-  Uma comparação honesta entre Tóquio e Seul para 2026 — orçamento, gastronomia,
+  Uma comparação honesta entre Tóquio e Seul para 2027 — orçamento, gastronomia,
   vida noturna, cultura, transporte e qual cidade vence para cada tipo de
   viajante.
 author: Enrico E.
 publishedAt: '2026-04-15'
-updatedAt: '2026-04-15'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["comparação", "guia da cidade", "ásia", "seul"]
 image: /images/blog/tokyo-vs-seoul.jpg
@@ -17,29 +17,26 @@ imageAlt: >-
 readingTime: 10
 seo:
   # GSC pt-BR: tradução em português do Brasil deste artigo (pt-BR translation)
-  title: 'Tóquio vs Seul 2026: Qual Cidade Você Deve Visitar Primeiro?'
-  description: >-
-    Tóquio ou Seul em 2026? Comparamos custos, comida, vida noturna, cultura e
-    transporte para você escolher a megacidade asiática perfeita para o seu
-    estilo de viagem e orçamento.
+  title: 'Tóquio vs Seul 2027: Qual Cidade Você Deve Visitar Primeiro?'
+  description: 'Tóquio ou Seul em 2027? Comparamos custos, comida, vida noturna, cultura e transporte para você escolher a megacidade asiática ideal para o seu estilo.'
   keywords:
     - tóquio vs seul
     - tóquio ou seul
     - tóquio vs seul custo
-    - tóquio vs seul 2026
+    - tóquio vs seul 2027
     - tóquio vs seul comida
     - tóquio vs seul vida noturna
     - comparação viagem ásia
 schema: Article
 ---
 
-# Tóquio vs Seul: Qual Megacidade Asiática Você Deve Visitar em 2026?
+# Tóquio vs Seul: Qual Megacidade Asiática Você Deve Visitar em 2027?
 
 Tóquio e Seul são as duas cidades sobre as quais mais debatem os viajantes que visitam a Ásia pela primeira vez. Ambas são ultramodernas, seguras, eficientes e obcecadas por comida. Ambas combinam templos ancestrais com ruas iluminadas por neon. Ambas vão recalibrar a sua compreensão do que uma cidade pode ser.
 
 Mas elas são diferentes de maneiras que importam. Tóquio é vasta, precisa e silenciosamente intensa. Seul é compacta, enérgica e agressivamente social. Tóquio aperfeiçoa tudo que toca. Seul inova em alta velocidade e desafia você a acompanhar.
 
-Este guia compara as duas de forma honesta — com preços reais de 2026 — para que você escolha a cidade que combina com o seu estilo de viagem.
+Este guia compara as duas de forma honesta — com preços estimados de 2026 — para que você escolha a cidade que combina com o seu estilo de viagem.
 
 ---
 
@@ -61,7 +58,7 @@ Este guia compara as duas de forma honesta — com preços reais de 2026 — par
 
 ## Orçamento
 
-O iene fraco deixou Tóquio significativamente mais barata para visitantes internacionais em 2025-2026. Mas Seul ainda vence nos custos diários.
+O iene fraco deixou Tóquio significativamente mais barata para visitantes internacionais nos últimos anos. Mas Seul ainda vence nos custos diários.
 
 ### Tóquio: Detalhamento do Orçamento Diário
 
@@ -91,7 +88,7 @@ O iene fraco deixou Tóquio significativamente mais barata para visitantes inter
 
 **Seul é 25-35% mais barata que Tóquio em todas as categorias.** As maiores economias vêm da comida e da hospedagem. Um quarto de hotel de qualidade no centro de Seul custa o que um hotel executivo em Tóquio custa. A comida de rua em Seul sai por $3-6 por uma refeição completa; a comida de rua equivalente em Tóquio é $7-12. Para viajantes econômicos, Seul é uma das grandes cidades mais acessíveis do mundo desenvolvido — dá para comer extremamente bem e dormir confortavelmente com $60-80 por dia.
 
-Dito isso, Tóquio em 2026 está muito mais barata do que era cinco anos atrás por causa das taxas de câmbio. Viajantes econômicos conseguem fazer Tóquio funcionar com $80-100 por dia fazendo escolhas inteligentes.
+Dito isso, as taxas de câmbio deixaram Tóquio muito mais barata do que era alguns anos atrás. Viajantes econômicos conseguem fazer Tóquio funcionar com $80-100 por dia fazendo escolhas inteligentes.
 
 ---
 
@@ -143,7 +140,7 @@ Tóquio é uma cidade de bairros, e cada um parece uma cidade diferente. Shibuya
 - **Templo Senso-ji (Asakusa)** — Gratuito. O templo mais antigo de Tóquio. A rua de compras Nakamise que leva até ele faz parte da experiência.
 - **Santuário Meiji (Harajuku)** — Gratuito. Um oásis arborizado no meio da cidade. Chegue cedo para aproveitar a tranquilidade.
 - **Cruzamento de Shibuya** — Gratuito. O cruzamento mais movimentado do mundo. Assista do Starbucks acima ou atravesse no meio dele.
-- **teamLab Borderless / Planets** — ¥3.800-4.600 ($25-30). Arte digital imersiva que rende boas fotos e impressiona de verdade.
+- **teamLab Borderless / Planets** — ¥3.800-4.600 ($25-30, estimativa de 2026). Arte digital imersiva que rende boas fotos e impressiona de verdade.
 - **Mercado Externo de Tsukiji** — Gratuito para passear. As barracas externas do mercado de peixes original ainda vendem frutos do mar frescos, tamagoyaki e comida de rua.
 - **Akihabara** — Gratuito para explorar. Eletrônicos, anime, mangá e cultura de fliperama.
 
@@ -152,7 +149,7 @@ Tóquio é uma cidade de bairros, e cada um parece uma cidade diferente. Shibuya
 Seul combina história e hipermodernidade a uma distância caminhável. Um palácio de 600 anos fica ao lado de um arranha-céu de vidro e aço. As vilas hanok tradicionais ficam a 10 minutos a pé das lojas de produtos de K-pop. A cidade veste as duas identidades simultaneamente e com naturalidade.
 
 **Imperdíveis:**
-- **Palácio Gyeongbokgung** — ₩3.000 ($2,20). Entrada gratuita se você estiver vestindo um hanbok (traje tradicional). Vale programar a visita em torno da cerimônia de troca da guarda.
+- **Palácio Gyeongbokgung** — ₩3.000 ($2,20) em dezembro de 2026; um aumento da tarifa está em estudo, sem data definida. Entrada gratuita se você estiver vestindo um hanbok (traje tradicional). Vale programar a visita em torno da cerimônia de troca da guarda.
 - **Vila Bukchon Hanok** — Gratuito. Casas coreanas tradicionais em ruelas estreitas entre os palácios Gyeongbokgung e Changdeokgung. Vá cedo para evitar as multidões.
 - **Torre Namsan (N Seoul Tower)** — ₩16.000 ($12) pelo observatório. Vistas panorâmicas da cidade, especialmente ao pôr do sol.
 - **Bairro de Hongdae** — Gratuito para explorar. Artistas de rua, lojas indie, cafés e o coração da cultura jovem de Seul.
@@ -237,10 +234,10 @@ A desvantagem: o sistema de Tóquio é complexo. Múltiplos operadores, linhas s
 
 O metrô de Seul é mais novo, mais limpo e mais simples que o de Tóquio. 23 linhas cobrem toda a área metropolitana. A sinalização está em coreano, inglês e chinês. O sistema é intuitivo até para quem visita pela primeira vez, e o cartão T-money funciona no metrô, nos ônibus e nos táxis.
 
-- Viagem única de metrô: ₩1.400-2.400 ($1-1,80)
+- Viagem única de metrô: a partir de ₩1.550 ($1,15) com T-money (tarifa base desde junho de 2025)
 - Cartão T-money: encoste e passe, funciona em todo o transporte
 - Passe diário: pouco usado — o T-money é mais prático
-- Translado do aeroporto (AREX a partir de Incheon): ₩9.500 ($7)
+- Translado do aeroporto (AREX a partir de Incheon): cerca de ₩13.000 ($9,75) no expresso ou ₩4.750-5.350 ($3,55-4,00) no parador, em dezembro de 2026
 
 Seul também é mais fácil de explorar a pé do que Tóquio — bairros importantes como Hongdae, Insadong e Myeongdong são compactos o suficiente para serem explorados inteiramente a pé.
 

@@ -1,13 +1,13 @@
 ---
-title: 'Lisboa vs Oporto: ¿Qué Ciudad Portuguesa Deberías Visitar en 2026?'
+title: 'Lisboa vs Oporto: ¿Qué Ciudad Portuguesa Deberías Visitar en 2027?'
 slug: lisbon-vs-porto
 description: >-
-  Una comparación honesta entre Lisboa y Oporto para 2026 — presupuesto,
+  Una comparación honesta entre Lisboa y Oporto para 2027 — presupuesto,
   gastronomía, vino, vida nocturna, cultura, playas y cuál gana para cada tipo
   de viajero.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-11-20'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["comparación", "guía de ciudad", "europa"]
 image: /images/blog/lisbon-vs-porto.jpg
@@ -16,29 +16,27 @@ imageAlt: >-
   Ribeira en Oporto junto al río Duero
 readingTime: 10
 seo:
-  title: 'Lisboa vs Oporto 2026: ¿Cuál Es la Ciudad Portuguesa Perfecta para Ti?'
+  title: 'Lisboa vs Oporto 2027: ¿Qué Ciudad Portuguesa Elegir?'
   description: >-
-    ¿Lisboa u Oporto en 2026? Comparamos costes, comida, vino, vida nocturna y
-    cultura para que elijas la ciudad portuguesa ideal para tu estilo de viaje y
-    presupuesto.
+    ¿Lisboa u Oporto en 2027? Comparamos costes, comida, vino, vida nocturna y cultura para que elijas la ciudad portuguesa ideal para tu viaje.
   keywords:
     - lisboa vs oporto
     - lisboa o oporto
     - lisboa vs oporto coste
-    - lisboa vs oporto 2026
+    - lisboa vs oporto 2027
     - lisboa vs oporto comida
     - comparación portugal
     - qué ciudad en portugal
 schema: Article
 ---
 
-# Lisboa vs Oporto: ¿Qué Ciudad Portuguesa Deberías Visitar en 2026?
+# Lisboa vs Oporto: ¿Qué Ciudad Portuguesa Deberías Visitar en 2027?
 
 Portugal es uno de los destinos europeos con mejor relación calidad-precio, y sus dos ciudades principales ofrecen experiencias notablemente diferentes. Lisboa es la capital glamurosa — extensa, bañada por el sol y cosmopolita. Oporto es la ciudad norteña con carácter — compacta, empapada de vino y auténtica sin complejos.
 
 Ambas son excepcionales. Ambas son asequibles para los estándares de Europa Occidental. Pero atraen a viajeros diferentes por razones diferentes.
 
-Esta guía desglosa las diferencias reales con precios actuales de 2026 y consejos prácticos, para que dejes de leer artículos de "visita ambas" y tomes una decisión de verdad.
+Esta guía desglosa las diferencias reales con precios revisados en diciembre de 2026 (la mayoría son estimaciones: confírmalos antes de ir) y consejos prácticos, para que dejes de leer artículos de "visita ambas" y tomes una decisión de verdad.
 
 ---
 
@@ -161,11 +159,11 @@ Copa de vino en una tasca: 1-3 €. Cata en bodega: 15-25 €.
 Lisboa tiene el peso de una capital. Solo el distrito de Belém — la Torre de Belém, el Monasterio de los Jerónimos y el museo MAAT — podría llenar un día entero. El barrio de Alfama es uno de los más atmosféricos de Europa: callejones estrechos, fachadas de azulejos, música de fado flotando desde las ventanas abiertas.
 
 **Imprescindibles:**
-- **Torre de Belém + Monasterio de los Jerónimos** — 10 € combinado. Arquitectura manuelina en su máximo esplendor.
+- **Torre de Belém + Monasterio de los Jerónimos** — entradas de pago por separado, consulta los precios actuales en las webs oficiales (ambas gratis con la Lisboa Card). Arquitectura manuelina en su máximo esplendor.
 - **Barrio de Alfama** — Gratis. Piérdete por los callejones. Mejor al amanecer o al atardecer.
-- **Castillo de San Jorge** — 10 €. Vistas panorámicas de la ciudad y el río.
+- **Castillo de San Jorge** — unos 15 € (estimación de 2026). Vistas panorámicas de la ciudad y el río.
 - **LX Factory** — Gratis. Mercado creativo, librerías, restaurantes en un complejo industrial reconvertido.
-- **Museo Nacional del Azulejo** — 5 €. Único en Lisboa — siglos de azulejería portuguesa.
+- **Museo Nacional del Azulejo** — unos 10 € (estimación de 2026). Único en Lisboa — siglos de azulejería portuguesa.
 
 ### Oporto
 
@@ -173,9 +171,9 @@ Oporto es más pequeña pero más concentrada. La ribera es Patrimonio de la Hum
 
 **Imprescindibles:**
 - **Distrito de Ribeira** — Gratis. Ribera UNESCO. Mejor fotografiada desde el lado de Gaia.
-- **Livraria Lello** — 5 € (canjeables en compra de libro). Impresionante librería neogótica. Ve temprano.
+- **Livraria Lello** — entrada de pago, canjeable en la compra de un libro (consulta el precio actual en la web de la librería). Impresionante librería neogótica. Ve temprano.
 - **Estación de São Bento** — Gratis. 20.000 azulejos representando la historia portuguesa. Una estación de tren que funciona como museo.
-- **Torre dos Clérigos** — 8 €. Sube 240 escalones para la mejor vista panorámica de Oporto.
+- **Torre dos Clérigos** — unos 8 € (estimación de 2026). Sube 240 escalones para la mejor vista panorámica de Oporto.
 - **Puente Dom Luís I** — Gratis. Cruza el nivel superior al atardecer.
 
 ### Veredicto: Cultura
@@ -250,7 +248,7 @@ El centro de Oporto es compacto y peatonal. Las colinas son más suaves que las 
 
 - Billete sencillo de metro: 1,60 €
 - Andante Tour abono diario: 7,00 €
-- Metro al aeropuerto: 2,60 €
+- Metro al aeropuerto: 2,60 € (las tarifas de Oporto son estimaciones de 2026)
 
 ### Veredicto: Transporte
 

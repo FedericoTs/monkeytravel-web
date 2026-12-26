@@ -1,13 +1,13 @@
 ---
-title: 'Lisbona vs Porto: Quale Città Portoghese Dovresti Visitare nel 2026?'
+title: 'Lisbona vs Porto: Quale Città Portoghese Dovresti Visitare nel 2027?'
 slug: lisbon-vs-porto
 description: >-
-  Un confronto onesto tra Lisbona e Porto per il 2026 — budget, gastronomia,
+  Un confronto onesto tra Lisbona e Porto per il 2027 — budget, gastronomia,
   vino, vita notturna, cultura, spiagge e quale vince per ogni tipo di
   viaggiatore.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-11-20'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["confronto", "guida città", "europa"]
 image: /images/blog/lisbon-vs-porto.jpg
@@ -16,29 +16,27 @@ imageAlt: >-
   Ribeira di Porto lungo il fiume Douro
 readingTime: 10
 seo:
-  title: 'Lisbona vs Porto 2026: Quale Città Portoghese È Giusta per Te?'
+  title: 'Lisbona vs Porto 2027: Quale Città Portoghese Scegliere?'
   description: >-
-    Lisbona o Porto nel 2026? Confrontiamo costi, cibo, vino, vita notturna e
-    cultura per scegliere la città portoghese perfetta per il tuo stile di
-    viaggio e budget.
+    Lisbona o Porto nel 2027? Confrontiamo costi, cibo, vino, vita notturna e cultura per scegliere la città portoghese giusta per il tuo viaggio.
   keywords:
     - lisbona vs porto
     - lisbona o porto
     - lisbona vs porto costi
-    - lisbona vs porto 2026
+    - lisbona vs porto 2027
     - lisbona vs porto cibo
     - confronto portogallo
     - quale città in portogallo
 schema: Article
 ---
 
-# Lisbona vs Porto: Quale Città Portoghese Dovresti Visitare nel 2026?
+# Lisbona vs Porto: Quale Città Portoghese Dovresti Visitare nel 2027?
 
 Il Portogallo è una delle destinazioni europee con il miglior rapporto qualità-prezzo, e le sue due città principali offrono esperienze notevolmente diverse. Lisbona è la capitale glamour — estesa, baciata dal sole e cosmopolita. Porto è la città del nord con carattere — compatta, immersa nel vino e autenticamente senza compromessi.
 
 Entrambe sono eccezionali. Entrambe sono accessibili per gli standard dell'Europa Occidentale. Ma attraggono viaggiatori diversi per ragioni diverse.
 
-Questa guida analizza le differenze reali con prezzi aggiornati al 2026 e consigli pratici, così puoi smettere di leggere articoli "visitale entrambe!" e prendere una decisione vera.
+Questa guida analizza le differenze reali con prezzi verificati a dicembre 2026 (quasi tutti sono stime: controllali prima di partire) e consigli pratici, così puoi smettere di leggere articoli "visitale entrambe!" e prendere una decisione vera.
 
 ---
 
@@ -161,11 +159,11 @@ Calice di vino in una tasca: 1-3 €. Degustazione in cantina: 15-25 €.
 Lisbona ha il peso di una capitale. Il solo quartiere di Belém — la Torre di Belém, il Monastero dos Jerónimos e il museo MAAT — potrebbe riempire un giorno intero. Il quartiere Alfama è uno dei più atmosferici d'Europa: vicoli stretti, facciate di azulejos, musica fado che si diffonde dalle finestre aperte.
 
 **Da non perdere:**
-- **Torre di Belém + Monastero dos Jerónimos** — 10 € combinato. Architettura manuelina al suo meglio.
+- **Torre di Belém + Monastero dos Jerónimos** — biglietti a pagamento separati, controlla i prezzi attuali sui siti ufficiali (entrambi gratis con la Lisboa Card). Architettura manuelina al suo meglio.
 - **Quartiere Alfama** — Gratis. Perditi nei vicoli. Meglio all'alba o al tramonto.
-- **Castello di São Jorge** — 10 €. Viste panoramiche della città e del fiume.
+- **Castello di São Jorge** — circa 15 € (stima 2026). Viste panoramiche della città e del fiume.
 - **LX Factory** — Gratis. Mercato creativo, librerie, ristoranti in un complesso industriale riconvertito.
-- **Museo Nazionale dell'Azulejo** — 5 €. Unico a Lisbona — secoli di arte degli azulejos portoghesi.
+- **Museo Nazionale dell'Azulejo** — circa 10 € (stima 2026). Unico a Lisbona — secoli di arte degli azulejos portoghesi.
 
 ### Porto
 
@@ -173,9 +171,9 @@ Porto è più piccola ma più concentrata. La Ribeira è Patrimonio dell'Umanit�
 
 **Da non perdere:**
 - **Quartiere Ribeira** — Gratis. Lungofiume UNESCO. Meglio fotografata dal lato di Gaia.
-- **Livraria Lello** — 5 € (riscattabili sull'acquisto di un libro). Splendida libreria neogotica. Vai presto.
+- **Livraria Lello** — ingresso a pagamento, scalabile dall'acquisto di un libro (controlla il prezzo attuale sul sito della libreria). Splendida libreria neogotica. Vai presto.
 - **Stazione di São Bento** — Gratis. 20.000 azulejos che raffigurano la storia portoghese. Una stazione ferroviaria che funziona come museo.
-- **Torre dos Clérigos** — 8 €. Sali 240 gradini per la migliore vista panoramica di Porto.
+- **Torre dos Clérigos** — circa 8 € (stima 2026). Sali 240 gradini per la migliore vista panoramica di Porto.
 - **Ponte Dom Luís I** — Gratis. Attraversa il livello superiore al tramonto.
 
 ### Verdetto: Cultura
@@ -250,7 +248,7 @@ Il centro di Porto è compatto e pedonale. Le colline sono più dolci di quelle 
 
 - Biglietto metro singolo: 1,60 €
 - Andante Tour abbonamento giornaliero: 7,00 €
-- Metro per l'aeroporto: 2,60 €
+- Metro per l'aeroporto: 2,60 € (le tariffe di Porto sono stime 2026)
 
 ### Verdetto: Trasporti
 
