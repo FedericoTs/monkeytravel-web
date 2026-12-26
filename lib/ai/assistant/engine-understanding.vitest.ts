@@ -853,6 +853,13 @@ describe("correctionFor", () => {
     expect(correctionWithRule(told, { reply: "He dejado los dos últimos días libres.", edits: [edit(4, []), edit(5, [])] })).toBeNull();
   });
 
+  it("asks for the change when a reply only promises how the days will be", () => {
+    const asked = { message: "fit in as many sights as you can, even if the days are full", days };
+    const promise = "Got it! I'll make sure every sight stays in your days.";
+    expect(correctionWithRule(asked, { reply: promise, edits: [] })?.rule).toBe("proposal_without_edits");
+    expect(correctionWithRule(asked, { reply: promise, edits: [edit(2, ["B", "City walls"])] })).toBeNull();
+  });
+
   // The saved trip's page: a yes got "…your plan is all set and ready to save!" with no change. On that page "ready
   // to save" can only hand a change over; in the planner a new plan is.
   it("on the saved trip's page, asks for the change a reply says is ready to save", () => {
