@@ -1,13 +1,13 @@
 ---
-title: 'Seoul 5-Day Itinerary: The Practical Day-by-Day Guide for 2026'
+title: 'Seoul 5-Day Itinerary: The Practical Day-by-Day Guide for 2027'
 slug: seoul-5-day-itinerary
 description: >-
   A practical day-by-day Seoul itinerary covering palaces, K-beauty, DMZ,
-  Gangnam, and Hongdae. Real 2026 prices, subway tips, and the glow-cation guide
-  built in.
+  Gangnam, and Hongdae. Updated for 2027, with prices, subway tips, and the
+  glow-cation guide built in.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-11-21'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "city guide", "asia", "week-long trip", "seoul"]
 image: /images/blog/seoul-5-day-itinerary.jpg
@@ -16,14 +16,11 @@ imageAlt: >-
   Korea
 readingTime: 14
 seo:
-  title: 'Seoul 5-Day Itinerary 2026: Day-by-Day Guide | MonkeyTravel'
-  description: >-
-    Plan 5 perfect days in Seoul with this day-by-day itinerary. Palaces,
-    K-beauty clinics, DMZ day trip, Korean BBQ, Hongdae, and jjimjilbang — with
-    real 2026 prices and subway tips.
+  title: 'Seoul 5-Day Itinerary 2027: Day-by-Day Guide'
+  description: 'Plan 5 days in Seoul for 2027: palaces, K-beauty clinics, a DMZ day trip, Korean BBQ and Hongdae, with price guides and subway tips.'
   keywords:
     - seoul 5 day itinerary
-    - seoul itinerary 2026
+    - seoul itinerary 2027
     - 5 days in seoul
     - seoul travel guide
     - what to do in seoul
@@ -32,9 +29,9 @@ seo:
 schema: Article
 ---
 
-# Seoul 5-Day Itinerary: The Practical Day-by-Day Guide for 2026
+# Seoul 5-Day Itinerary: The Practical Day-by-Day Guide for 2027
 
-Seoul is one of the fastest-rising travel destinations for 2026, and the reasons are more concrete than hype. K-beauty "glow-cations" — trips built around skincare clinics and beauty shopping — are driving a new wave of visitors. And the city serves arguably the world's best street food, from Gwangjang Market's mung bean pancakes to 2 AM convenience store ramen eaten on a plastic stool. The numbers back this up: South Korea saw a 47% increase in international arrivals in 2025, with Seoul accounting for the majority.
+Seoul is one of the most rewarding city trips you can plan for 2027, and the reasons are more concrete than hype. K-beauty "glow-cations" — trips built around skincare clinics and beauty shopping — are driving a new wave of visitors. And the city serves arguably the world's best street food, from Gwangjang Market's mung bean pancakes to 2 AM convenience store ramen eaten on a plastic stool.
 
 But Seoul is also a city that rewards preparation. The subway is exceptional — cheap, punctual, English-friendly — but only if you load a T-money card. Kakao Map outperforms Google Maps for local navigation. And the DMZ day trip requires advance booking or you'll spend your morning in a queue that goes nowhere. This guide handles all of it.
 
@@ -46,7 +43,7 @@ Seoul's Metro is one of the best urban transit systems in the world. Nine color-
 
 **T-money Card** — Get one immediately. It's a rechargeable transit card that works on the subway, buses, and even taxis. Available at any convenience store (GS25, CU, 7-Eleven) for ₩2,500 ($1.85) plus your first load. Reload at convenience stores or subway machines.
 
-- **Single subway ride:** ₩1,400-1,750 ($1.05-1.30) depending on distance
+- **Single subway ride:** from ₩1,550 ($1.15) with T-money, more for longer trips (base fare since June 2025)
 - **T-money saves:** ₩100 per subway ride and ₩100 per bus ride vs. single-use tickets
 - **Daily cap:** No daily cap — but 5-7 rides per day is common, so budget ₩7,000-10,000 ($5.25-7.50) for transit
 
@@ -55,7 +52,7 @@ Seoul's Metro is one of the best urban transit systems in the world. Nine color-
 **Airport to City Center:**
 
 From Incheon International Airport (ICN):
-- **AREX (Airport Railroad Express):** Two options. The all-stop train takes 66 minutes to Seoul Station, ₩4,450 ($3.35). The express train takes 43 minutes to Seoul Station, ₩11,000 ($8.25). T-money works on both.
+- **AREX (Airport Railroad Express):** Two options. The all-stop train takes 66 minutes to Seoul Station, about ₩4,750-5,350 ($3.55-4.00) depending on terminal. The express train takes 43 minutes to Seoul Station, about ₩13,000 ($9.75) at the counter (as of December 2026). T-money works on both.
 - **Bus:** ₩10,000-17,000 ($7.50-12.75) depending on destination. Good for hotels not near Seoul Station.
 - **Taxi:** ₩65,000-90,000 ($48-67) to central Seoul. 60-90 minutes depending on traffic. Kakao Taxi is the app-based alternative to street taxis.
 
@@ -69,7 +66,7 @@ From Incheon International Airport (ICN):
 | Activities/day | ₩1,000-5,000 ($0.75-3.75) | ₩15,000-50,000 ($11-37) |
 | **Daily Total** | **$30-55** | **$80-130** |
 
-Seoul is excellent value. A full meal of bibimbap or sundubu jjigae at a neighborhood restaurant costs ₩8,000-12,000 ($6-9). Korean BBQ per person at a proper restaurant runs ₩20,000-35,000 ($15-26). A subway ride is $1.05. Budget travelers who eat street food and stay in hostels can get by on $50/day comfortably.
+Seoul is excellent value. A full meal of bibimbap or sundubu jjigae at a neighborhood restaurant costs ₩8,000-12,000 ($6-9). Korean BBQ per person at a proper restaurant runs ₩20,000-35,000 ($15-26). A subway ride starts at about $1.15. Budget travelers who eat street food and stay in hostels can get by on $50/day comfortably.
 
 ### Best Time to Visit
 
@@ -89,7 +86,7 @@ Seoul is excellent value. A full meal of bibimbap or sundubu jjigae at a neighbo
 
 Start your Seoul trip with the city's most iconic landmark. **Gyeongbokgung** ("Palace Greatly Blessed by Heaven") was built in 1395 as the primary royal palace of the Joseon Dynasty. The scale is stunning — 60 buildings across 410,000 square meters, flanked by Bukhansan mountain to the north.
 
-- **Entry:** ₩3,000 ($2.25). One of the best value tourist attractions in any Asian capital.
+- **Entry:** ₩3,000 ($2.25) as of December 2026; a fee increase is under review, with no date set. One of the best value tourist attractions in any Asian capital.
 - **Hours:** 9:00 AM - 6:00 PM (March-October), 9:00 AM - 5:00 PM (November-February). Closed Tuesdays.
 - **Changing of the Guard ceremony:** 10:00 AM and 2:00 PM at Gwanghwamun Gate. Free to watch, takes about 20 minutes. Colorful traditional uniforms and drumming.
 - **Hanbok rental:** Dozens of shops near the palace gate rent traditional Korean dress (hanbok) for ₩15,000-30,000 ($11-22) for 2-3 hours. Entry to the palace is free with hanbok. It sounds touristy — it's genuinely fun.
@@ -315,7 +312,7 @@ Seoul's K-beauty tourism goes well beyond sheet masks. South Korea is one of the
 - Many clinics have English-speaking staff and dedicated foreign patient coordinators
 - No stigma — Korean culture is openly pro-skincare and pro-aesthetic treatment
 
-**Popular treatments and typical costs (2026):**
+**Popular treatments and typical costs (2026 estimates):**
 
 | Treatment | Seoul Cost | Estimated US/Europe Cost |
 |-----------|------------|--------------------------|
@@ -342,7 +339,7 @@ Use [MonkeyTravel's free AI trip planner](/trips/new?destination=seoul&days=5) t
 
 ## How Much Does 5 Days in Seoul Cost?
 
-Realistic per-person budget for 5 days, including the DMZ day trip:
+Realistic per-person budget for 5 days, including the DMZ day trip (2026 estimates; check current rates):
 
 | Category | Budget | Mid-Range |
 |----------|--------|-----------|
@@ -369,7 +366,7 @@ This guide gives you a framework. But your Seoul might look very different — m
 
 [MonkeyTravel's AI trip planner](/trips/new?destination=seoul&days=5) builds a personalized Seoul itinerary in 30 seconds — with real restaurants, actual subway directions, and K-beauty clinic timing factored in. It's free, and it handles the routing logic that makes Seoul easy to navigate.
 
-Also worth reading: [What to know before your first trip to Japan](/blog/first-trip-to-japan-what-you-need-to-know), [Seoul destination guide](/destinations/seoul), and [best food destinations for 2026](/blog/best-food-destinations-2026).
+Also worth reading: [What to know before your first trip to Japan](/blog/first-trip-to-japan-what-you-need-to-know), [Seoul destination guide](/destinations/seoul), and [best food destinations worldwide](/blog/best-food-destinations-2026).
 
 ---
 
@@ -403,4 +400,4 @@ Usually early April. On the Korea Meteorological Administration's averages, the 
 
 ---
 
-*Sources: [Korea Tourism Organization](https://english.visitkorea.or.kr/), [Seoul Metro](https://www.seoulmetro.co.kr/en/), [T-money Card](https://www.tmoney.co.kr/), [Kakao Map](https://map.kakao.com/), [USO Korea DMZ Tours](https://www.uso.org/korea), [Panmunjom Travel Center](http://www.panmunjomtour.com/), [Gyeongbokgung Palace](https://www.royalpalace.go.kr/), [Korea Health Industry Development Institute — Medical Tourism](https://www.khidi.or.kr/mec), [Starfield Library COEX](https://www.starfield.co.kr/coexmall/), [Korea Meteorological Administration](https://www.weather.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html)*
+*Sources: [Korea Tourism Organization](https://english.visitkorea.or.kr/), [Seoul Metro](https://www.seoulmetro.co.kr/en/), [T-money Card](https://www.tmoney.co.kr/), [Kakao Map](https://map.kakao.com/), [USO Korea DMZ Tours](https://www.uso.org/korea), [Panmunjom Travel Center](http://www.panmunjomtour.com/), [Gyeongbokgung Palace](https://www.royalpalace.go.kr/), [Korea Health Industry Development Institute — Medical Tourism](https://www.khidi.or.kr/mec), [Starfield Library COEX](https://www.starfield.co.kr/coexmall/), [Korea Meteorological Administration](https://www.weather.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html), [Korea JoongAng Daily: subway fare rise](https://www.koreajoongangdaily.com/korea/seoul-subway-prices-rising-to-1550-won-on-june-28/11965075), [The Korea Times: palace fee review](https://www.koreatimes.co.kr/southkorea/20261008/govt-undecided-on-plan-to-raise-admission-fees-to-royal-palaces-tombs)*

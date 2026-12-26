@@ -1,23 +1,23 @@
 ---
-title: "Golden Route del Giappone: itinerario tra Tokyo, Kyoto e Osaka in 10–14 giorni (2026)"
+title: "Golden Route del Giappone: itinerario tra Tokyo, Kyoto e Osaka in 10–14 giorni (2027)"
 slug: "japan-golden-route-itinerary"
 description: "Il corridoio Tokyo–Kyoto–Osaka è il classico primo viaggio in Giappone, e c'è un motivo. Come dividere 10–14 giorni tra le tre città, uno scheletro giorno per giorno, perché i conti del JR Pass non tornano più dal 2023, quando andare e budget giornalieri realistici in yen."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-11-20'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["itinerario", "giappone", "asia", "viaggio multi-città", "viaggio di una settimana"]
 image: "/images/blog/japan-golden-route-itinerary.jpg"
 imageAlt: "Shinkansen che sfreccia davanti al monte Fuji tra Tokyo e Kyoto"
 readingTime: 10
 seo:
-  title: "Golden Route Giappone 2026: Tokyo, Kyoto e Osaka"
-  description: "Pianifica la Golden Route Tokyo–Kyoto–Osaka: la divisione ideale dei giorni, uno scheletro di 12 giorni, i conti del JR Pass dopo il rincaro del 2023, le finestre stagionali e budget reali 2026."
-  keywords: ["golden route giappone", "itinerario tokyo kyoto osaka", "itinerario giappone 10 giorni", "itinerario giappone 14 giorni", "itinerario giappone 2026", "jr pass conviene 2026"]
+  title: "Golden Route Giappone 2027: Tokyo, Kyoto e Osaka"
+  description: 'Pianifica la Golden Route Tokyo–Kyoto–Osaka nel 2027: divisione dei giorni, scheletro di 12 giorni, conti del JR Pass, stagioni e budget al giorno in yen.'
+  keywords: ["golden route giappone", "itinerario tokyo kyoto osaka", "itinerario giappone 10 giorni", "itinerario giappone 14 giorni", "itinerario giappone 2027", "jr pass conviene 2027"]
 schema: "Article"
 ---
 
-# Golden Route del Giappone: itinerario tra Tokyo, Kyoto e Osaka in 10–14 giorni (2026)
+# Golden Route del Giappone: itinerario tra Tokyo, Kyoto e Osaka in 10–14 giorni (2027)
 
 Ogni primo viaggio in Giappone converge sulle stesse tre città, e non c'è nessun buon motivo per opporsi. [Tokyo](/destinations/tokyo) per la scala pura della cosa, [Kyoto](/destinations/kyoto) per la capitale millenaria, [Osaka](/destinations/osaka) per la cena. L'industria turistica giapponese chiama questo corridoio Golden Route da quando il treno proiettile è entrato in servizio nel 1964, e il nome sopravvive perché la rotta continua a funzionare: tre città che sembrano tre paesi diversi, su una sola linea Shinkansen con un treno ogni dieci minuti.
 
@@ -66,7 +66,7 @@ Osaka è l'inverso: una città che migliora dopo il buio. Due notti sono il mini
 
 **Per allungare a 14 giorni:** aggiungi una giornata a Nikko o Kamakura da Tokyo, concedi a Fushimi Inari una mattina lenta — e metti in calendario un giorno vuoto. Un giorno senza programma a Kyoto o Osaka è la cosa che i viaggiatori rimpiangono più spesso di non avere.
 
-## Il JR Pass nel 2026: fai i conti prima di comprarlo
+## Il JR Pass nel 2027: fai i conti prima di comprarlo
 
 Per due decenni il Japan Rail Pass nazionale è stato il primo acquisto automatico di qualsiasi viaggio in Giappone. È finita nell'ottobre 2023, quando i prezzi sono saliti di circa il 69%: il pass ordinario da 7 giorni è passato da ¥29,650 a ¥50,000, quello da 14 giorni a ¥80,000, quello da 21 giorni a ¥100,000 — prezzi correnti sul sito ufficiale del [Japan Rail Pass](https://japanrailpass.net/en/).
 
@@ -88,13 +88,13 @@ Il pass ripaga solo quando accumuli parecchie tratte lunghe in una settimana —
 
 **Autunno — novembre.** Il fogliame di Kyoto raggiunge il picco tra metà e fine novembre, con 10–17°C per camminare e cieli secchi e nitidi. Per una prima Golden Route è probabilmente la finestra migliore: la stessa resa di colore della primavera, treni più calmi, hotel ancora prenotabili a settembre.
 
-**Evita la Golden Week e l'Obon.** La Golden Week va dal 29 aprile al 6 maggio nel 2026; l'Obon culmina attorno al 13–16 agosto. Sono le due grandi ondate di viaggi interni del Giappone: i treni a lunga percorrenza si esauriscono e le tariffe schizzano in tutto il paese. Avvertenze minori: da inizio giugno a metà luglio è stagione delle piogge, e agosto supera i 35°C in tutte e tre le città.
+**Evita la Golden Week e l'Obon.** La Golden Week va dal 29 aprile al 5 maggio nel 2027; l'Obon culmina attorno al 13–16 agosto. Sono le due grandi ondate di viaggi interni del Giappone: i treni a lunga percorrenza si esauriscono e le tariffe schizzano in tutto il paese. Avvertenze minori: da inizio giugno a metà luglio è stagione delle piogge, e agosto supera i 35°C in tutte e tre le città.
 
 **La finestra sottovalutata: dicembre–febbraio.** Freddo, secco e limpido — la migliore visibilità del Fuji dal treno di tutto l'anno, le tariffe più basse, giardini dei templi senza nessuno nell'inquadratura. Il calendario della JNTO su [japan.travel](https://www.japan.travel/en/) elenca le illuminazioni invernali che valgono una serata.
 
-## Quanto costa al giorno nel 2026
+## Quanto costa al giorno nel 2027
 
-A persona, al giorno: camera, cibo, trasporto locale e un ingresso a pagamento. I voli e le tratte in treno una tantum (~¥15,000 per l'intera rotta) restano fuori dalla cifra giornaliera. Con lo yen vicino a ¥150 per dollaro, il Giappone resta il 25–30% più economico per la maggior parte dei visitatori occidentali rispetto a cinque anni fa.
+A persona, al giorno: camera, cibo, trasporto locale e un ingresso a pagamento. I voli e le tratte in treno una tantum (~¥15,000 per l'intera rotta) restano fuori dalla cifra giornaliera. Le cifre qui sotto sono stime 2026 in yen; verifica tariffe e cambio attuali prima di fare il budget.
 
 | Fascia | Al giorno | Come si presenta |
 |--------|-----------|------------------|
@@ -102,7 +102,7 @@ A persona, al giorno: camera, cibo, trasporto locale e un ingresso a pagamento. 
 | Media | ¥25,000–40,000 (≈ 170–270 USD) | Business hotel o doppia 3 stelle, ¥9,000–14,000 a persona; una cena vera ¥4,000–6,000; treni per le gite e biglietti a orario |
 | Alta | ¥60,000+ (≈ 400+ USD) | Notte in ryokan con kaiseki ¥40,000–80,000 a persona; omakase ¥15,000–30,000; posti in carrozza Green; taxi senza pensarci |
 
-Tre note. Osaka costa il 10–15% meno di Tokyo o Kyoto a parità di categoria — alcuni viaggiatori dormono lì tutte le notti del Kansai e vanno a Kyoto in giornata, scambiando i templi all'alba con il risparmio. Le settimane dei sakura e i weekend di novembre aggiungono un 50–60% alla voce camera a Kyoto in particolare. E porta monete: le biglietterie dei templi e le macchinette dei ramen vogliono ancora contanti nel 2026.
+Tre note. Osaka costa il 10–15% meno di Tokyo o Kyoto a parità di categoria — alcuni viaggiatori dormono lì tutte le notti del Kansai e vanno a Kyoto in giornata, scambiando i templi all'alba con il risparmio. Le settimane dei sakura e i weekend di novembre aggiungono un 50–60% alla voce camera a Kyoto in particolare. E porta monete: le biglietterie dei templi e le macchinette dei ramen vogliono ancora contanti.
 
 ## La logistica che rende facile la rotta
 
@@ -140,7 +140,7 @@ La rotta è standardizzata; la tua versione no. Le date dei sakura si spostano, 
 
 Dieci giorni sono il minimo comodo — quattro per Tokyo, tre per Kyoto, due per Osaka, più le mattine di trasferimento. In dodici entrano Nara e Hakone senza tagliare niente; quattordici aggiungono una seconda gita e un giorno libero. Otto giorni funzionano come 3/3/2 con una sola gita, ma sotto quella soglia stai facendo pendolarismo, non un viaggio — meglio togliere una città che limare ogni tappa.
 
-### Il JR Pass conviene nel 2026?
+### Il JR Pass conviene nel 2027?
 
 Non per la Golden Route standard. I biglietti singoli sommano meno di ¥15,000 a tratta — circa ¥14,000 per Tokyo–Kyoto sul Nozomi più ¥580 per Kyoto–Osaka — contro i ¥50,000 del pass da 7 giorni a prezzi ufficiali (japanrailpass.net). Anche tornando su Tokyo arrivi solo a circa ¥29,000. Il pass si ripaga solo accumulando diverse tratte lunghe in una settimana, per esempio proseguendo per Hiroshima e Kanazawa; altrimenti compra biglietti singoli.
 

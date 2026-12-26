@@ -1,13 +1,13 @@
 ---
-title: 'Roteiro de 7 Dias em Bali: O Guia Prático Dia a Dia para 2026'
+title: 'Roteiro de 7 Dias em Bali: O Guia Prático Dia a Dia para 2027'
 slug: bali-7-day-itinerary
 description: >-
-  Um roteiro realista de 7 dias em Bali cobrindo Ubud, Seminyak, Uluwatu e Nusa
-  Penida com preços reais de 2026, nomes de restaurantes de verdade e conselhos
+  Um roteiro realista de 7 dias em Bali para 2027 cobrindo Ubud, Seminyak, Uluwatu e Nusa
+  Penida com preços estimados de 2026, nomes de restaurantes de verdade e conselhos
   honestos sobre transporte.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["roteiro", "ásia", "viagem de uma semana", "bali"]
 image: /images/blog/bali-7-day-itinerary.jpg
@@ -15,25 +15,24 @@ imageAlt: 'Terraços de arroz de Tegallalang em Ubud, Bali, com níveis verdejan
 readingTime: 9
 seo:
   # Tradução pt-BR (Brazilian Portuguese)
-  title: 'Roteiro de 7 Dias em Bali 2026: Guia Dia a Dia | MonkeyTravel'
+  title: 'Roteiro de 7 Dias em Bali 2027: Guia Dia a Dia'
   description: >-
-    Planeje 7 dias perfeitos em Bali com este roteiro prático. Preços reais,
-    restaurantes de verdade e rotas inteligentes para Ubud, Seminyak, Uluwatu e
-    Nusa Penida.
+    Planeje 7 dias em Bali em 2027: roteiro prático com preços estimados,
+    restaurantes de verdade e rotas para Ubud, Seminyak, Uluwatu e Nusa Penida.
   keywords:
     - roteiro 7 dias bali
     - roteiro bali 7 dias
     - 7 dias em bali
-    - guia de viagem bali 2026
+    - guia de viagem bali 2027
     - o que fazer em bali em uma semana
 schema: Article
 ---
 
-# Roteiro de 7 Dias em Bali: O Guia Prático Dia a Dia para 2026
+# Roteiro de 7 Dias em Bali: O Guia Prático Dia a Dia para 2027
 
 Bali recebe muito hype. Parte dele é merecido — os terraços de arroz são genuinamente deslumbrantes, a comida é absurdamente barata, e uma villa com piscina privativa custa menos do que um hotel econômico na maioria das cidades europeias. Parte é fantasia de Instagram. A realidade está em algum lugar no meio.
 
-Este roteiro de 7 dias foi feito para quem vai pela primeira vez e quer ver os destaques sem passar metade da viagem preso no trânsito entre Kuta e Ubud. Ele é baseado em distâncias reais, preços reais de 2026 e lugares de verdade que recomendaríamos a um amigo — não o que pagou mais caro para aparecer no TripAdvisor.
+Este roteiro de 7 dias foi feito para quem vai pela primeira vez e quer ver os destaques sem passar metade da viagem preso no trânsito entre Kuta e Ubud. Ele é baseado em distâncias reais, preços conferidos em 2026 (considere-os estimativas) e lugares de verdade que recomendaríamos a um amigo — não o que pagou mais caro para aparecer no TripAdvisor.
 
 ## Antes de Ir: O Lado Prático
 
@@ -58,7 +57,7 @@ O transporte é o maior ponto fraco de Bali. Não existe sistema de transporte p
 
 ### Dinheiro e Custos
 
-Bali usa a **Rupia Indonésia (IDR)**. A taxa de câmbio no início de 2026 fica em torno de 15.800 IDR para US$ 1. Os preços nas áreas turísticas costumam ser cotados em dólares, especialmente para hospedagem.
+Bali usa a **Rupia Indonésia (IDR)**. As conversões em dólar deste guia são aproximadas, a cerca de 16.000 IDR por US$ 1; confira a cotação atual antes de viajar. Os preços nas áreas turísticas costumam ser cotados em dólares, especialmente para hospedagem.
 
 Os caixas eletrônicos estão por toda parte nas zonas turísticas. Use os do BCA, Mandiri ou CIMB — eles cobram tarifas mais baixas. Saque valores maiores para reduzir a taxa por transação (normalmente 30.000-50.000 IDR / US$ 2-3).
 
@@ -348,7 +347,7 @@ A AI da MonkeyTravel cria um **roteiro personalizado de Bali, dia a dia**, em 30
 
 Sete dias cobrem as áreas essenciais: Ubud (cultura e natureza), Seminyak/Canggu (praias e vida noturna), Uluwatu (templos e penhascos) e um bate-volta a Nusa Penida. É apertado, mas viável. Se você tiver 10 dias, acrescente as Ilhas Gili ou passe mais tempo em Ubud explorando os vulcões e as fontes termais do norte.
 
-### Bali é seguro para turistas em 2026?
+### Bali é seguro para turistas em 2027?
 
 Bali é um dos destinos mais seguros do Sudeste Asiático. Crimes violentos contra turistas são extremamente raros. Os principais riscos são acidentes de scooter (a causa nº 1 de ferimentos em turistas), pequenos furtos (não deixe objetos de valor na praia) e correntes de retorno em algumas praias. Faça um seguro de viagem que cubra o uso de moto se você pretende dirigir.
 
@@ -358,7 +357,7 @@ Depende do seu estilo. **Ubud** para cultura, natureza e bem-estar. **Seminyak**
 
 ### Preciso de visto para Bali?
 
-A maioria das nacionalidades recebe um **Visto na Chegada (VOA)** válido por 30 dias, custando 500.000 IDR (cerca de US$ 32). Ele pode ser estendido uma vez por mais 30 dias. Em 2026, a Indonésia também oferece um e-VOA que você pode comprar on-line antes de chegar, em molina.imigrasi.go.id — economiza tempo no aeroporto.
+A maioria das nacionalidades recebe um **Visto na Chegada (VOA)** válido por 30 dias, custando 500.000 IDR (cerca de US$ 32) em dezembro de 2026 (um aumento foi proposto em agosto de 2026, então confira o portal oficial antes de viajar). Ele pode ser estendido uma vez por mais 30 dias. A Indonésia também oferece um e-VOA que você pode comprar on-line antes de chegar, em evisa.imigrasi.go.id, o que economiza tempo no aeroporto. Além disso, Bali cobra dos visitantes estrangeiros uma taxa turística de 150.000 IDR por pessoa, paga on-line em lovebali.baliprov.go.id antes do voo.
 
 ### Qual é a época mais barata para visitar Bali?
 
@@ -366,4 +365,4 @@ A maioria das nacionalidades recebe um **Visto na Chegada (VOA)** válido por 30
 
 ---
 
-*Fontes: [Bali Tourism Board](https://www.balitourismboard.id), [Ministério do Turismo da Indonésia](https://www.indonesia.travel), [Lonely Planet Bali](https://www.lonelyplanet.com/indonesia/bali), [Guia de Bali do Nomadic Matt](https://www.nomadicmatt.com/travel-guides/bali-travel-tips/), [Imigração da Indonésia (e-VOA)](https://molina.imigrasi.go.id), [Nusa Penida Info](https://www.nusapenida.org)*
+*Fontes: [Bali Tourism Board](https://www.balitourismboard.id), [Ministério do Turismo da Indonésia](https://www.indonesia.travel), [Lonely Planet Bali](https://www.lonelyplanet.com/indonesia/bali), [Guia de Bali do Nomadic Matt](https://www.nomadicmatt.com/travel-guides/bali-travel-tips/), [Imigração da Indonésia (e-VOA)](https://molina.imigrasi.go.id), [Nusa Penida Info](https://www.nusapenida.org), [Indonesia e-Visa](https://evisa.imigrasi.go.id), [Taxa turística Love Bali](https://lovebali.baliprov.go.id)*

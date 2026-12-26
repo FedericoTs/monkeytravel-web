@@ -1,13 +1,13 @@
 ---
-title: 'The Perfect 5-Day Italy Itinerary: Rome, Florence & Beyond (2026)'
+title: 'The Perfect 5-Day Italy Itinerary: Rome, Florence & Beyond (2027)'
 slug: 5-day-italy-itinerary
 description: >-
   A practical day-by-day Italy itinerary covering Rome, Florence, and a day trip
-  to Venice or the Amalfi Coast. Real 2026 prices, real restaurants, and smart
+  to Venice or the Amalfi Coast. Updated 2027 ticket prices, real restaurants, and smart
   train routing.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "italy", "europe", "week-long trip", "multi-city trip", "rome"]
 image: /images/blog/5-day-italy-itinerary.jpg
@@ -16,26 +16,23 @@ imageAlt: >-
   Michelangelo
 readingTime: 9
 seo:
-  title: '5-Day Italy Itinerary 2026: Rome, Florence & Day Trip Guide | MonkeyTravel'
-  description: >-
-    Plan 5 perfect days in Italy with this day-by-day itinerary. Rome, Florence,
-    and Venice or Amalfi Coast — real prices, train times, and local restaurant
-    picks.
+  title: '5-Day Italy Itinerary 2027: Rome, Florence & Day Trip Guide'
+  description: 'A 5-day Italy itinerary for 2027: Rome, Florence and a Venice or Amalfi day trip, with updated ticket prices, train times and local restaurant picks.'
   keywords:
     - 5 day italy itinerary
     - italy itinerary 5 days
     - rome florence venice itinerary
     - 5 days in italy
-    - italy travel guide 2026
+    - italy travel guide 2027
     - rome to florence itinerary
 schema: Article
 ---
 
-# The Perfect 5-Day Italy Itinerary: Rome, Florence & Beyond (2026)
+# The Perfect 5-Day Italy Itinerary: Rome, Florence & Beyond (2027)
 
 Five days in Italy is the sweet spot for a first trip. Enough to get the big hits in Rome and Florence without sprinting through them, plus a day trip that gives you either Venice's canals or the Amalfi Coast's cliffs. Less than five days and you're rushing. More and you should add a third base city.
 
-This itinerary is built on real train schedules, real opening hours, and real 2026 prices. Every restaurant recommendation is a place we'd actually eat at — not just the first result on Google Maps.
+This itinerary is built on real train schedules, real opening hours, and ticket prices checked in December 2026, including the increases already announced for 2027. Restaurant, hotel and tour prices are 2026 estimates, so check them before you go. Every restaurant recommendation is a place we'd actually eat at — not just the first result on Google Maps.
 
 ## Before You Go: The Practical Stuff
 
@@ -84,11 +81,11 @@ Italy's high-speed trains are the backbone of this trip. Two operators — **Tre
 
 Start early. The Colosseum opens at 8:30 AM and the first hour is the calmest you'll get. Book the **Full Experience** ticket which includes the Colosseum, Roman Forum, and Palatine Hill — it's valid for two consecutive days, so you can split the visit.
 
-- **Full Experience ticket:** €22 (arena floor access adds €24 for the €46 total — worth it)
+- **Full Experience ticket (with the arena floor):** about €24, and the basic 24-hour ticket (no arena) about €18, as of December 2026. Check ticketing.colosseo.it for 2027 prices.
 - **Hours:** 8:30 AM - 7:00 PM (April-September), shorter in winter
 - **Time needed:** 1.5 hours for Colosseum, 1.5-2 hours for Forum + Palatine
 
-**Important:** Online booking is mandatory in 2026. Walk-up ticket sales are extremely limited. Book at colosseo.it at least 1 week ahead, especially April-October.
+**Important:** A time-slot reservation is compulsory for the Colosseum, and sales open 30 days before the visit date. Book at ticketing.colosseo.it as soon as your date opens, especially April-October.
 
 Walk through the **Roman Forum** afterwards — it's included in your ticket and you're already right there. Don't skip **Palatine Hill** above the Forum: fewer crowds than the main ruins, better views, and shaded gardens for when the sun gets intense.
 
@@ -102,11 +99,11 @@ Walk 10 minutes north from the Forum to **Monti**, Rome's coolest neighborhood t
 
 ### Afternoon: Trevi Fountain, Pantheon & Piazza Navona (2:30 PM)
 
-These three are within a 15-minute walking triangle of each other — and they're all free.
+These three are within a 15-minute walking triangle of each other, and they cost little: Piazza Navona is free, the Pantheon has a €5 ticket and the Trevi basin a €2 one.
 
-**Trevi Fountain:** Arrive after 2 PM (morning crowds thin out). The fountain underwent a thorough cleaning in 2024 and looks stunning. Toss your coin with your right hand over your left shoulder. Don't sit on the fountain edge — police fine people €250 for this.
+**Trevi Fountain:** Arrive after 2 PM (morning crowds thin out). The fountain underwent a thorough cleaning in 2024 and looks stunning. Toss your coin with your right hand over your left shoulder. Don't sit on the fountain edge — police fine people €250 for this. Since 2 February 2026, walking down to the basin costs €2 every day from 9 AM to 10 PM (free for Rome residents and children under 5), and Rome lists the scheme through 31 December 2027. Watching from the piazza above is still free.
 
-**Pantheon:** Open daily, free entry (timed tickets required since 2023 — book at pantheon.cultura.gov.it, €5 ticket). The oculus in the dome is still the world's largest unreinforced concrete dome, 2,000 years later. Give it 20-30 minutes.
+**Pantheon:** Open daily, with a €5 ticket since 2023 (book at pantheon.cultura.gov.it). The oculus in the dome is still the world's largest unreinforced concrete dome, 2,000 years later. Give it 20-30 minutes.
 
 **Piazza Navona:** Bernini's Fountain of the Four Rivers, street artists, and some of Rome's most beautiful baroque architecture. Grab a gelato from **Frigidarium** on Via del Governo Vecchio (5 minutes away, €3-4) — one of Rome's highest-rated gelaterias.
 
@@ -128,9 +125,9 @@ After dinner, walk along the Tiber. The view from **Ponte Sisto** at night — l
 
 Book the earliest entry slot (8:00 AM). By 10 AM, the museums hit 20,000+ visitors and the Sistine Chapel becomes a shoulder-to-shoulder shuffle.
 
-- **Standard ticket:** €17 (book at museivaticani.va)
+- **Standard ticket:** €20 at the ticket office, or €25 booked online with the €5 skip-the-line fee (the only official site is tickets.museivaticani.va)
 - **Skip-the-line with guided tour:** €30-40 (often worth it for Raphael Rooms context)
-- **Hours:** 8:00 AM - 6:30 PM (last entry 4:30 PM). Closed Sundays except the last Sunday of the month (free entry, massive crowds).
+- **Hours:** vary by season, so check the museum calendar. Closed Sundays except the last Sunday of the month (free entry, massive crowds).
 
 **Strategy:** Speed through the first galleries (Egyptian, tapestries) and slow down for the **Raphael Rooms** and **Sistine Chapel**. Total time: 2.5-3 hours with focus.
 
@@ -200,7 +197,7 @@ Walk 5 minutes north to the **Mercato Centrale** (ground floor for fresh produce
 
 The **Uffizi** holds the definitive collection of Renaissance art — Botticelli's Birth of Venus and Primavera, Leonardo's Annunciation, Caravaggio's Medusa. It's not optional on a Florence trip.
 
-- **Tickets:** €25 (€4 booking fee). Timed entry mandatory — book at uffizi.it.
+- **Tickets:** from 1 January 2027, €26 bought on the day or €30 booked in advance (2026: €25 and €29). Entry after 4 PM costs €20 (€24 in advance). Book a timed slot at uffizi.it.
 - **Hours:** 8:15 AM - 6:30 PM. Closed Mondays.
 - **Time needed:** 2-3 hours.
 
@@ -226,7 +223,7 @@ After dinner, walk to **Piazzale Michelangelo** (20 minutes uphill from Ponte Ve
 
 See Michelangelo's **David** — the original, not the replica in the piazza. It's bigger and more detailed than any photograph prepares you for. The gallery is small, so 45-60 minutes is plenty.
 
-- **Tickets:** €16 (€4 booking fee). Book at galleriaaccademiafirenze.it.
+- **Tickets:** €20 (since February 2026; €23 while the Michelangelo exhibition runs, 15 December 2026 to 2 May 2027). Book at galleriaaccademiafirenze.it.
 - **Hours:** 8:15 AM - 6:50 PM. Closed Mondays.
 
 Book the first slot (8:15-8:30 AM). You'll practically have David to yourself.
@@ -235,7 +232,7 @@ Book the first slot (8:15-8:30 AM). You'll practically have David to yourself.
 
 Walk 5 minutes to the **Basilica di San Lorenzo** and the attached **Medici Chapels** — Michelangelo's architecture and sculptures for the powerful family that funded the Renaissance.
 
-- **Medici Chapels:** €9. Closed 1st and 3rd Monday of the month.
+- **Medici Chapels:** €11 (since February 2026). Closed 1st and 3rd Monday of the month.
 - **Time needed:** 45 minutes.
 
 Browse the **San Lorenzo leather market** outside — but bargain hard. Starting prices are 50-100% inflated. Real leather goods start around €40-60 for a decent wallet, €150+ for bags. If it smells like plastic, it's not leather.
@@ -254,7 +251,7 @@ Walk to the **Santa Croce** neighborhood:
 
 The Medici's massive palace on the Oltrarno side. The **Palatine Gallery** inside has works by Raphael, Titian, and Caravaggio in rooms that are as impressive as the art.
 
-- **Tickets:** €16 (palace + Boboli Gardens combo). Valid 3 days.
+- **Tickets:** €22 for the palace + Boboli Gardens combo on the day, €25 booked in advance (no change announced for 2027).
 - **Time needed:** 2-3 hours.
 
 The **Boboli Gardens** behind the palace are a perfect afternoon wander — Renaissance landscaping, hidden grottos, and views over the Tuscan hills.
@@ -282,7 +279,7 @@ You have two outstanding options. Choose based on your interests:
 
 ### Option A: Venice Day Trip
 
-Take the 7:00 or 7:30 AM Frecciarossa from **Firenze SMN** to **Venezia Santa Lucia** (2h 05m, €22-55). You'll arrive by 9:15 AM and have a full day.
+Take the 7:00 or 7:30 AM Frecciarossa from **Firenze SMN** to **Venezia Santa Lucia** (2h 05m, €22-55). You'll arrive by 9:15 AM and have a full day. Venice has charged day-trippers an access fee on set peak days since 2024, so check whether your date is on the 2027 calendar at veneziaunica.it.
 
 **Morning (9:15 AM - 12:30 PM):**
 Walk out of the station directly onto the **Grand Canal** — the most dramatic arrival of any city in the world. Turn right and walk toward **Piazza San Marco** (30-40 minutes on foot through the maze of alleys — getting slightly lost is part of the experience).
@@ -385,7 +382,7 @@ Trenitalia Frecciarossa and Italo trains run the Rome-Florence route in 1h 30m. 
 
 ### Do I need to book museums in advance in Italy?
 
-Yes, especially in 2026. The Colosseum, Vatican Museums, Uffizi, and Accademia Gallery all require timed-entry reservations. Walk-up tickets sell out daily during peak season. Book at least 1-2 weeks ahead. The Borghese Gallery can sell out a month ahead for popular time slots.
+Yes. The Colosseum, Vatican Museums, Uffizi, and Accademia Gallery all require timed-entry reservations. Walk-up tickets sell out daily during peak season. Book at least 1-2 weeks ahead. The Borghese Gallery can sell out a month ahead for popular time slots.
 
 ### Venice or Amalfi Coast for a day trip from Florence?
 
@@ -393,4 +390,4 @@ Venice is easier: a direct 2-hour train each way with a compact, walkable city. 
 
 ---
 
-*Sources: [Trenitalia Official](https://www.trenitalia.com), [Italo Treno](https://www.italotreno.it), [Colosseum Official](https://colosseo.it), [Vatican Museums](https://museivaticani.va), [Uffizi Gallery](https://www.uffizi.it), [Galleria dell'Accademia](https://www.galleriaaccademiafirenze.it), [Florence Cathedral](https://duomo.firenze.it), [Venice Tourism](https://www.veneziaunica.it), [Numbeo Cost of Living 2026](https://www.numbeo.com)*
+*Sources: [Trenitalia Official](https://www.trenitalia.com), [Italo Treno](https://www.italotreno.it), [Colosseum Official](https://colosseo.it), [Vatican Museums](https://museivaticani.va), [Uffizi Gallery](https://www.uffizi.it), [Galleria dell'Accademia](https://www.galleriaaccademiafirenze.it), [Florence Cathedral](https://duomo.firenze.it), [Venice Tourism](https://www.veneziaunica.it), [Numbeo Cost of Living 2026](https://www.numbeo.com), [Turismo Roma: Trevi Fountain fee](https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols), [Vatican Museums fares](https://www.museivaticani.va/content/museivaticani/it/organizza-visita/tariffe-e-biglietti.html), [Uffizi Galleries tickets](https://www.uffizi.it/en/tickets), [Finestre sull'Arte: 2027 state museum prices](https://www.finestresullarte.info/en/museums/starting-in-january-2027-there-will-be-new-and-significant-increases-in-admission-fees-for-state-museums)*

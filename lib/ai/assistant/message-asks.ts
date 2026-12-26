@@ -88,6 +88,8 @@ const FEWER_DAYS = new RegExp(
     `(?<![${L}])${DAY_WORD}\\s+(?:less|fewer|earlier|sooner|before|menos|antes|in\\s+meno|prima|a\\s+menos)(?![${L}])`,
     `(?<![${L}])${WEEK_WORD}\\s+(?:less|fewer|earlier|sooner|menos|in\\s+meno|a\\s+menos)(?![${L}])`,
     `(?<![${L}\\p{N}])\\d{1,2}(?:\\s*|-)(?:${DAY_WORD}|${WEEK_WORD})(?![${L}])`,
+    // "I'm only there for a day", "solo un giorno", "só dois dias".
+    `(?<![${L}])(?:only|just|s[oó]lo|solamente|soltanto|s[oó]|somente|apenas)\\s+(?:[\\p{L}'’]+\\s+){0,3}?(?:an?|one|two|three|four|five|un[oa]?|dos|tres|cuatro|cinco|due|tre|quattro|cinque|uma?|dois|duas|três|quatro)\\s+${DAY_WORD}(?![${L}])`,
   ].join("|"),
   "iu",
 );

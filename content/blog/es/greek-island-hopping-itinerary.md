@@ -1,27 +1,27 @@
 ---
-title: "De isla en isla por Grecia: Atenas, Santorini y Mykonos en 7–10 días (2026)"
+title: "De isla en isla por Grecia: Atenas, Santorini y Mykonos en 7–10 días (2027)"
 slug: "greek-island-hopping-itinerary"
-description: "La ruta clásica de las Cícladas sin los errores clásicos — cuántos días merece de verdad cada parada, Blue Star vs SeaJets vs avión, junio frente a septiembre en 2026, costes reales por día en euros y la aritmética de multitudes de Santorini que nadie publica."
+description: "La ruta clásica de las Cícladas sin los errores clásicos — cuántos días merece de verdad cada parada, Blue Star vs SeaJets vs avión, junio frente a septiembre en 2027, costes estimados por día en euros y la aritmética de multitudes de Santorini que nadie publica."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["itinerario", "europa", "viaje de una semana", "viaje multiciudad"]
 image: "/images/blog/greek-island-hopping-itinerary.jpg"
 imageAlt: "Casas encaladas sobre la caldera de Santorini al atardecer con un ferry cruzando el Egeo abajo"
 readingTime: 9
 seo:
-  title: "Islas griegas 2026: Atenas, Santorini y Mykonos en 7–10 días"
-  description: "Planifica la ruta Atenas–Santorini–Mykonos en 2026: el reparto de días que funciona, ferry o avión con precios reales, las ventanas de junio y septiembre, costes por día en euros y el cambio de valor por Naxos."
-  keywords: ["itinerario islas griegas", "itinerario atenas santorini mykonos", "grecia en 10 días", "ferry santorini 2026", "itinerario cícladas"]
+  title: "Islas griegas 2027: Atenas, Santorini y Mykonos en 7–10 días"
+  description: "Planifica la ruta Atenas–Santorini–Mykonos en 2027: reparto de días, ferry o avión, junio y septiembre, costes diarios en euros y el cambio por Naxos."
+  keywords: ["itinerario islas griegas", "itinerario atenas santorini mykonos", "grecia en 10 días", "ferry santorini 2027", "itinerario cícladas"]
 schema: "Article"
 ---
 
-# De isla en isla por Grecia: Atenas, Santorini y Mykonos en 7–10 días (2026)
+# De isla en isla por Grecia: Atenas, Santorini y Mykonos en 7–10 días (2027)
 
 Cada verano la misma ruta sube a lo más alto: aterrizar en Atenas, entrar en las Cícladas en ferry y volver a casa con el móvil lleno de fotos de la caldera. Atenas–Santorini–Mykonos es una de las cadenas multi-destino más construidas por los usuarios en MonkeyTravel, y se gana el puesto con honestidad: la geografía coopera. Dos de las islas más fotografiadas de Grecia están sobre la misma columna vertebral de ferris, ambas tienen aeropuerto con vuelos de 40 minutos de regreso a Atenas, y el circuito completo cabe en unas vacaciones normales sin una sola conexión desperdiciada. Móntala como una sola cadena en un [planificador de viajes multi-destino](/multi-city-trip-planner) y la logística casi se resuelve sola.
 
-Lo que no se resuelve solo es la proporción. La ruta fracasa cuando la gente le da cuatro días a Atenas, mete cinco islas en una semana o reserva un ferry a las 07:00 el mismo día del vuelo internacional de vuelta. Esta guía es la proporción, la aritmética de los ferris y el calendario específico de 2026 — con precios reales en euros.
+Lo que no se resuelve solo es la proporción. La ruta fracasa cuando la gente le da cuatro días a Atenas, mete cinco islas en una semana o reserva un ferry a las 07:00 el mismo día del vuelo internacional de vuelta. Esta guía es la proporción, la aritmética de los ferris y el calendario de 2027 — con precios estimados de 2026 en euros.
 
 ## La ruta de un vistazo
 
@@ -29,7 +29,7 @@ Lo que no se resuelve solo es la proporción. La ruta fracasa cuando la gente le
 
 **10 días:** Atenas (1–2 noches) → Santorini (3 noches) → Naxos o Paros (3 noches) → Mykonos (2 noches).
 
-| Trayecto | Opción | Tiempo | Precio 2026 (solo ida) |
+| Trayecto | Opción | Tiempo | Precio solo ida (estimación 2026) |
 |---|---|---|---|
 | Atenas → Santorini | Vuelo (Aegean, Olympic, Sky Express) | 45 min | €60–180 |
 | El Pireo → Santorini | Ferry convencional Blue Star | 7h45–8h15 | €45–55 en cubierta |
@@ -43,7 +43,7 @@ La cadena funciona en ambos sentidos. Lo que importa es dejar holgura en las úl
 
 ## Atenas: un día, dos como máximo
 
-Atenas es la puerta de entrada, no el destino — palabras duras sobre una ciudad que me gusta, pero en julio la cuenca del Ática se mueve entre 33 y 38°C y no volaste hasta aquí por el hormigón caliente. Un día completo cubre lo esencial: la Acrópolis a la apertura de las 08:00 (la entrada combinada de €30 añade seis recintos más y vale cinco días), el Museo de la Acrópolis antes de los grupos, comida en el mercado central de Varvakios y la tarde-noche en Psyrri o bajo la roca, en Anafiotika.
+Atenas es la puerta de entrada, no el destino — palabras duras sobre una ciudad que me gusta, pero en julio la cuenca del Ática se mueve entre 33 y 38°C y no volaste hasta aquí por el hormigón caliente. Un día completo cubre lo esencial: la Acrópolis a la apertura de las 08:00 (la entrada a la Acrópolis cuesta €30; la antigua entrada combinada de siete recintos desapareció en abril de 2025), el Museo de la Acrópolis antes de los grupos, comida en el mercado central de Varvakios y la tarde-noche en Psyrri o bajo la roca, en Anafiotika.
 
 Un segundo día funciona mejor al final del viaje, como noche colchón antes del vuelo de vuelta, que al principio. Si lo gastas al inicio, úsalo para posicionarte: duerme cerca de Monastiraki y recuerda que El Pireo queda a 20–30 minutos del centro en metro — el Blue Star de las 07:25 hacia Santorini es un despertador que no perdona.
 
@@ -51,13 +51,13 @@ Un segundo día funciona mejor al final del viaje, como noche colchón antes del
 
 [Santorini](/destinations/santorini) merece tres días porque la isla son en realidad tres experiencias: los pueblos del borde de la caldera (Oia, Imerovigli, Firostefani, Fira), el interior vinícola y la costa este de arena negra. Los excursionistas de un día ven solo la primera y se van declarando la isla "vista en un día". Vieron una cola, no una isla.
 
-La aritmética de las multitudes, con honestidad: Santorini recibe aproximadamente 1,3 millones de cruceristas al año además de unos 2 millones de visitantes que pernoctan, y en los días con varios barcos más de 8.000 visitantes de un día se concentran en Fira y Oia entre las 11:00 y las 17:00. Esa es la ventana para estar en otra parte. Desde mediados de 2025 Grecia cobra a los cruceristas una tasa de desembarco de €20 en Santorini y Mykonos en temporada alta (junio–septiembre), y la isla ahora gestiona la asignación de atraques para repartir las llegadas — los picos de mediodía de 2026 vienen recortados, no eliminados.
+La aritmética de las multitudes, con honestidad: Santorini recibe aproximadamente 1,3 millones de cruceristas al año además de unos 2 millones de visitantes que pernoctan, y en los días con varios barcos más de 8.000 visitantes de un día se concentran en Fira y Oia entre las 11:00 y las 17:00. Esa es la ventana para estar en otra parte. Desde mediados de 2025 Grecia cobra a los cruceristas una tasa de desembarco de €20 en Santorini y Mykonos en temporada alta (junio–septiembre), y la isla ahora gestiona la asignación de atraques para repartir las llegadas — los picos de mediodía vienen recortados, no eliminados.
 
 Una estructura que funciona:
 
 - **Día 1 — llegada y borde de la caldera a la hora dorada.** Check-in y después el paseo Fira → Firostefani → Imerovigli por el sendero de la caldera (40 minutos) mientras cae la luz. Cena una calle por detrás del borde, donde las mismas croquetas de tomate cuestan un 40% menos que en las mesas con vistas.
 - **Día 2 — la caminata de la caldera y después vino.** Fira → Oia: 10,5 km, 3–4 horas, sin sombra. Si sales a las 08:00 terminas antes del calor y de las multitudes; vuelta en autobús o taxi de ~€25. Por la tarde, dos bodegas al borde de la caldera (Santo Wines y Venetsanos; catas de €25–45). El assyrtiko cultivado en ceniza volcánica es la verdadera obra maestra de la isla.
-- **Día 3 — la otra Santorini.** Akrotiri, la ciudad de la Edad del Bronce conservada bajo la ceniza (€12, ve a las 08:00), y luego la playa de arena negra de Perissa o Perivolos — hamaca y sombrilla por €15–25 el día. La tarde en Pyrgos, el pueblo en lo alto que la mayoría de visitantes nunca pisa.
+- **Día 3 — la otra Santorini.** Akrotiri, la ciudad de la Edad del Bronce conservada bajo la ceniza (ve a las 08:00), y luego la playa de arena negra de Perissa o Perivolos — hamaca y sombrilla por €15–25 el día. La tarde en Pyrgos, el pueblo en lo alto que la mayoría de visitantes nunca pisa.
 
 **La cuestión del atardecer de Oia.** En agosto la gente ocupa sitio a las 18:30 para una puesta de sol a las 20:15 y se apila en cinco filas junto a los muros del castillo. O te comprometes pronto con una bebida en la mano, o lo cambias por la roca de Skaros en Imerovigli o por tu propia mesa junto al borde. Es el mismo sol. Oia es mejor a las 08:00 que al atardecer, y moriré defendiendo esta colina — es una colina con muy buenas vistas.
 
@@ -65,7 +65,7 @@ Una estructura que funciona:
 
 Mykonos funciona con otra economía. Chora, el pueblo principal, es realmente preciosa — callejones cicládicos, la Pequeña Venecia al anochecer, los molinos — y el ecosistema de playas es el argumento: Ornos y Psarou tranquilas, Paradise y Super Paradise ruidosas, Agios Sostis en la costa norte sin urbanizar y gratis. Las hamacas de los clubes con nombre cuestan €50–150 por pareja antes de pedir siquiera agua; Agios Sostis no cuesta nada porque allí no hay nada que venderte.
 
-Dos días cubren Chora, un día completo de playa y la excursión que demasiada gente se salta: Delos, la isla arqueológica a 30 minutos de la costa (barcos desde el puerto viejo a partir de las 09:00, ~€25 ida y vuelta más €12 de entrada). Una ciudad sagrada entera del Egeo antiguo, sin sombra, lleva agua.
+Dos días cubren Chora, un día completo de playa y la excursión que demasiada gente se salta: Delos, la isla arqueológica a 30 minutos de la costa (barcos desde el puerto viejo a partir de las 09:00, ~€25 ida y vuelta más la entrada al recinto). Una ciudad sagrada entera del Egeo antiguo, sin sombra, lleva agua.
 
 Una particularidad logística: la isla opera, famosamente, con solo unos 30 taxis. Usa el SeaBus del puerto (€2), los autobuses KTEL (€2–2,60) o traslados reservados con antelación en agosto.
 
@@ -90,7 +90,7 @@ Si solo tienes 7 días y las multitudes te preocupan más que los iconos, cambia
 
 **El Pireo vs Rafina.** El Pireo es el puerto principal: conectado por metro, con todas las salidas a Santorini. Rafina es más pequeño y está mucho más cerca del aeropuerto de Atenas — 25–30 minutos y €2,60 en autobús KTEL, frente a alrededor de una hora hasta El Pireo — y tiene los cruces más cortos a Mykonos (desde 2h15). ¿Aterrizas en ATH y vas directo a Mykonos? Rafina te ahorra al menos una hora. ¿Empiezas por Santorini? Entonces, El Pireo.
 
-## Cuándo ir en 2026
+## Cuándo ir en 2027
 
 **Junio — el primer punto dulce.** Mar a 22–23°C, puestas de sol hacia las 20:40, todo abierto y precios un 20–30% por debajo de agosto. La primera quincena de junio todavía se siente pre-temporada alta.
 
@@ -100,9 +100,9 @@ Si solo tienes 7 días y las multitudes te preocupan más que los iconos, cambia
 
 **Mayo y octubre — el trueque de temporada media.** Precios un 30–40% por debajo del pico y los recintos en su momento más tranquilo, pero el mar está a 19–20°C en mayo, y la infraestructura de playa o está despertando (mayo) o está recogiendo (desde mediados de octubre). Los horarios de ferry se reducen notablemente después del 15 de octubre. Excelente para senderistas y fotógrafos; equivocado para un viaje centrado en el baño.
 
-Para ver cómo encaja esta ventana con el resto del año, consulta el [calendario de viajes 2026](/blog/2026-travel-calendar).
+Para ver cómo encaja esta ventana con el resto del año, consulta el [calendario de viajes 2027](/blog/2027-travel-calendar).
 
-## Cuánto cuesta por día (por persona, 2026)
+## Cuánto cuesta por día (por persona, estimaciones de 2026)
 
 | Nivel | Santorini / Mykonos | Naxos / Paros | Cómo se ve |
 |---|---|---|---|
@@ -138,13 +138,13 @@ Tres, contando los días de llegada y salida — y dos islas más Atenas es la v
 
 Avión, en la mayoría de los casos. El vuelo dura 45 minutos y cuesta €60–180 con antelación; el ferry son 5 horas (SeaJets, €80–95) u 8 horas (Blue Star, €45–55). El ferry se gana su sitio si de todos modos paras en Naxos o Paros, si una aerolínea te cobraría el equipaje a precio de castigo, o si las horas de cubierta sobre el Egeo son parte del viaje para ti. Si te mareas con el movimiento, elige los barcos convencionales de Blue Star antes que los catamaranes, sobre todo en julio–agosto.
 
-### ¿Cuál es el mejor mes para ir de isla en isla en 2026?
+### ¿Cuál es el mejor mes para ir de isla en isla en 2027?
 
 Junio y septiembre, y no hay color. Junio trae los días más largos y precios pre-pico; septiembre trae el mar más cálido (24–25°C), vientos que amainan y playas que se vacían. Agosto es el mes más caro y más ventoso, y el que antes se agota. Mayo y octubre ahorran un 30–40% — a cambio de agua fría en mayo y cierres progresivos desde mediados de octubre.
 
 ### ¿Merece la pena Santorini con las multitudes?
 
-Sí — si duermes en la isla y estructuras el día alrededor de la ventana de los cruceros. Entre las 11:00 y las 17:00 de los días con varios barcos, Fira y Oia absorben a más de 8.000 visitantes de un día; a las 08:00 Oia está casi vacía y el sendero de la caldera es tuyo. La temporada 2026 funciona además bajo la tasa griega a los cruceros (€20 por pasajero en temporada alta) y una gestión de atraques más estricta, que recorta los peores atascos sin borrarlos. Si tu tolerancia a las multitudes es realmente cero, dale a Santorini una noche por la caldera y gasta las noches ahorradas en Naxos.
+Sí — si duermes en la isla y estructuras el día alrededor de la ventana de los cruceros. Entre las 11:00 y las 17:00 de los días con varios barcos, Fira y Oia absorben a más de 8.000 visitantes de un día; a las 08:00 Oia está casi vacía y el sendero de la caldera es tuyo. La temporada 2027 funciona además bajo la tasa griega a los cruceros (€20 por pasajero en temporada alta) y una gestión de atraques más estricta, que recorta los peores atascos sin borrarlos. Si tu tolerancia a las multitudes es realmente cero, dale a Santorini una noche por la caldera y gasta las noches ahorradas en Naxos.
 
 ---
 

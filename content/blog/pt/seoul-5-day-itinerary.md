@@ -1,13 +1,13 @@
 ---
-title: 'Roteiro de 5 Dias em Seul: O Guia Prático Dia a Dia para 2026'
+title: 'Roteiro de 5 Dias em Seul: O Guia Prático Dia a Dia para 2027'
 slug: seoul-5-day-itinerary
 description: >-
   Um roteiro prático de Seul dia a dia cobrindo palácios, K-beauty, DMZ,
-  Gangnam e Hongdae. Preços reais de 2026, dicas de metrô e o guia glow-cation
-  já incluído.
+  Gangnam e Hongdae. Atualizado para 2027, com preços, dicas de metrô e o guia
+  glow-cation já incluído.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-11-21'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["roteiro", "guia da cidade", "ásia", "viagem de uma semana", "seul"]
 image: /images/blog/seoul-5-day-itinerary.jpg
@@ -17,14 +17,11 @@ imageAlt: >-
 readingTime: 14
 seo:
   # GSC: tradução pt-BR desta página (versão brasileira do artigo original), não confundir com pt-PT
-  title: 'Roteiro de 5 Dias em Seul 2026: Guia Dia a Dia | MonkeyTravel'
-  description: >-
-    Planeje 5 dias perfeitos em Seul com este roteiro dia a dia. Palácios,
-    clínicas de K-beauty, bate-volta à DMZ, churrasco coreano, Hongdae e
-    jjimjilbang — com preços reais de 2026 e dicas de metrô.
+  title: 'Roteiro de 5 Dias em Seul 2027: Guia Dia a Dia'
+  description: 'Planeje 5 dias em Seul em 2027: palácios, clínicas de K-beauty, bate-volta à DMZ, churrasco coreano e Hongdae, com preços de referência e dicas de metrô.'
   keywords:
     - roteiro 5 dias seul
-    - roteiro seul 2026
+    - roteiro seul 2027
     - 5 dias em seul
     - guia de viagem seul
     - o que fazer em seul
@@ -33,9 +30,9 @@ seo:
 schema: Article
 ---
 
-# Roteiro de 5 Dias em Seul: O Guia Prático Dia a Dia para 2026
+# Roteiro de 5 Dias em Seul: O Guia Prático Dia a Dia para 2027
 
-Seul é um dos destinos de viagem que mais cresce para 2026, e os motivos são mais concretos do que o hype. As "glow-cations" de K-beauty — viagens organizadas em torno de clínicas de cuidados com a pele e compras de cosméticos — estão atraindo uma nova onda de visitantes. E a cidade serve, possivelmente, a melhor comida de rua do mundo, das panquecas de feijão mungo do Mercado Gwangjang ao lámen de convenience store comido às 2 da manhã sentado num banquinho de plástico. Os números confirmam: a Coreia do Sul registrou um aumento de 47% nas chegadas internacionais em 2025, com Seul respondendo pela maior parte.
+Seul é uma das viagens urbanas que mais valem a pena em 2027, e os motivos são mais concretos do que o hype. As "glow-cations" de K-beauty — viagens organizadas em torno de clínicas de cuidados com a pele e compras de cosméticos — estão atraindo uma nova onda de visitantes. E a cidade serve, possivelmente, a melhor comida de rua do mundo, das panquecas de feijão mungo do Mercado Gwangjang ao lámen de convenience store comido às 2 da manhã sentado num banquinho de plástico.
 
 Mas Seul também é uma cidade que recompensa o preparo. O metrô é excepcional — barato, pontual, amigável para quem fala inglês — mas só se você carregar um cartão T-money. O Kakao Map supera o Google Maps na navegação local. E o bate-volta à DMZ exige reserva antecipada, ou você vai passar a manhã numa fila que não anda. Este guia cuida de tudo isso.
 
@@ -47,7 +44,7 @@ O metrô de Seul é um dos melhores sistemas de transporte urbano do mundo. Nove
 
 **Cartão T-money** — Pegue um imediatamente. É um cartão de transporte recarregável que funciona no metrô, nos ônibus e até nos táxis. Disponível em qualquer convenience store (GS25, CU, 7-Eleven) por ₩2.500 ($1,85) mais a sua primeira recarga. Recarregue em convenience stores ou nas máquinas do metrô.
 
-- **Viagem única de metrô:** ₩1.400-1.750 ($1,05-1,30) dependendo da distância
+- **Viagem única de metrô:** a partir de ₩1.550 ($1,15) com T-money, mais em trajetos longos (tarifa base desde junho de 2025)
 - **O T-money economiza:** ₩100 por viagem de metrô e ₩100 por viagem de ônibus em relação aos bilhetes avulsos
 - **Limite diário:** Não há limite diário — mas 5-7 viagens por dia é comum, então reserve ₩7.000-10.000 ($5,25-7,50) para o transporte
 
@@ -56,7 +53,7 @@ O metrô de Seul é um dos melhores sistemas de transporte urbano do mundo. Nove
 **Do Aeroporto ao Centro da Cidade:**
 
 Do Aeroporto Internacional de Incheon (ICN):
-- **AREX (Airport Railroad Express):** Duas opções. O trem que para em todas as estações leva 66 minutos até a Estação de Seul, ₩4.450 ($3,35). O trem expresso leva 43 minutos até a Estação de Seul, ₩11.000 ($8,25). O T-money funciona nos dois.
+- **AREX (Airport Railroad Express):** Duas opções. O trem que para em todas as estações leva 66 minutos até a Estação de Seul, cerca de ₩4.750-5.350 ($3,55-4,00) dependendo do terminal. O trem expresso leva 43 minutos até a Estação de Seul, cerca de ₩13.000 ($9,75) no guichê (em dezembro de 2026). O T-money funciona nos dois.
 - **Ônibus:** ₩10.000-17.000 ($7,50-12,75) dependendo do destino. Bom para hotéis que não ficam perto da Estação de Seul.
 - **Táxi:** ₩65.000-90.000 ($48-67) até o centro de Seul. 60-90 minutos dependendo do trânsito. O Kakao Taxi é a alternativa por aplicativo aos táxis de rua.
 
@@ -70,7 +67,7 @@ Do Aeroporto Internacional de Incheon (ICN):
 | Atividades/dia | ₩1.000-5.000 ($0,75-3,75) | ₩15.000-50.000 ($11-37) |
 | **Total Diário** | **$30-55** | **$80-130** |
 
-Seul tem um custo-benefício excelente. Uma refeição completa de bibimbap ou sundubu jjigae num restaurante de bairro custa ₩8.000-12.000 ($6-9). O churrasco coreano por pessoa num restaurante de verdade fica em ₩20.000-35.000 ($15-26). Uma viagem de metrô custa $1,05. Viajantes econômicos que comem comida de rua e ficam em hostels conseguem se virar confortavelmente com $50/dia.
+Seul tem um custo-benefício excelente. Uma refeição completa de bibimbap ou sundubu jjigae num restaurante de bairro custa ₩8.000-12.000 ($6-9). O churrasco coreano por pessoa num restaurante de verdade fica em ₩20.000-35.000 ($15-26). Uma viagem de metrô sai a partir de cerca de $1,15. Viajantes econômicos que comem comida de rua e ficam em hostels conseguem se virar confortavelmente com $50/dia.
 
 ### Melhor Época para Visitar
 
@@ -90,7 +87,7 @@ Seul tem um custo-benefício excelente. Uma refeição completa de bibimbap ou s
 
 Comece sua viagem a Seul pelo marco mais icônico da cidade. O **Gyeongbokgung** ("Palácio Grandemente Abençoado pelos Céus") foi construído em 1395 como o principal palácio real da Dinastia Joseon. A escala é impressionante — 60 edifícios em 410.000 metros quadrados, ladeados pela montanha Bukhansan ao norte.
 
-- **Entrada:** ₩3.000 ($2,25). Uma das atrações turísticas com melhor custo-benefício de qualquer capital asiática.
+- **Entrada:** ₩3.000 ($2,25) em dezembro de 2026; um aumento da tarifa está em estudo, sem data definida. Uma das atrações turísticas com melhor custo-benefício de qualquer capital asiática.
 - **Horário:** 9h00 - 18h00 (março-outubro), 9h00 - 17h00 (novembro-fevereiro). Fechado às terças.
 - **Cerimônia de Troca da Guarda:** 10h00 e 14h00 no Portão Gwanghwamun. Gratuito para assistir, dura cerca de 20 minutos. Uniformes tradicionais coloridos e tambores.
 - **Aluguel de hanbok:** Dezenas de lojas perto do portão do palácio alugam o traje tradicional coreano (hanbok) por ₩15.000-30.000 ($11-22) por 2-3 horas. A entrada no palácio é gratuita usando hanbok. Parece coisa de turista — e é genuinamente divertido.
@@ -316,7 +313,7 @@ O turismo de K-beauty de Seul vai muito além das máscaras faciais. A Coreia do
 - Muitas clínicas têm equipe que fala inglês e coordenadores dedicados a pacientes estrangeiros
 - Sem estigma — a cultura coreana é abertamente favorável aos cuidados com a pele e aos tratamentos estéticos
 
-**Tratamentos populares e custos típicos (2026):**
+**Tratamentos populares e custos típicos (estimativas de 2026):**
 
 | Tratamento | Custo em Seul | Custo Estimado EUA/Europa |
 |------------|---------------|---------------------------|
@@ -343,7 +340,7 @@ Use o [planejador de viagens com AI gratuito da MonkeyTravel](/trips/new?destina
 
 ## Quanto Custam 5 Dias em Seul?
 
-Orçamento realista por pessoa para 5 dias, incluindo o bate-volta à DMZ:
+Orçamento realista por pessoa para 5 dias, incluindo o bate-volta à DMZ (estimativas de 2026; confira as tarifas atuais):
 
 | Categoria | Econômico | Intermediário |
 |-----------|-----------|---------------|
@@ -370,7 +367,7 @@ Este guia te dá um esqueleto. Mas a sua Seul pode ser bem diferente — talvez 
 
 O [planejador de viagens com AI da MonkeyTravel](/trips/new?destination=seoul&days=5) monta um roteiro personalizado de Seul em 30 segundos — com restaurantes reais, indicações de metrô de verdade e o timing das clínicas de K-beauty já considerado. É gratis e cuida da lógica de rotas que torna Seul fácil de navegar.
 
-Também vale a leitura: [O que saber antes da sua primeira viagem ao Japão](/blog/first-trip-to-japan-what-you-need-to-know), [guia do destino Seul](/destinations/seoul) e [melhores destinos gastronômicos para 2026](/blog/best-food-destinations-2026).
+Também vale a leitura: [O que saber antes da sua primeira viagem ao Japão](/blog/first-trip-to-japan-what-you-need-to-know), [guia do destino Seul](/destinations/seoul) e [melhores destinos gastronômicos do mundo](/blog/best-food-destinations-2026).
 
 ---
 
@@ -404,4 +401,4 @@ Geralmente no início de abril. Pelas médias da Administração Meteorológica 
 
 ---
 
-*Fontes: [Korea Tourism Organization](https://english.visitkorea.or.kr/), [Seoul Metro](https://www.seoulmetro.co.kr/en/), [T-money Card](https://www.tmoney.co.kr/), [Kakao Map](https://map.kakao.com/), [USO Korea DMZ Tours](https://www.uso.org/korea), [Panmunjom Travel Center](http://www.panmunjomtour.com/), [Gyeongbokgung Palace](https://www.royalpalace.go.kr/), [Korea Health Industry Development Institute — Medical Tourism](https://www.khidi.or.kr/mec), [Starfield Library COEX](https://www.starfield.co.kr/coexmall/), [Administração Meteorológica da Coreia](https://www.weather.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html)*
+*Fontes: [Korea Tourism Organization](https://english.visitkorea.or.kr/), [Seoul Metro](https://www.seoulmetro.co.kr/en/), [T-money Card](https://www.tmoney.co.kr/), [Kakao Map](https://map.kakao.com/), [USO Korea DMZ Tours](https://www.uso.org/korea), [Panmunjom Travel Center](http://www.panmunjomtour.com/), [Gyeongbokgung Palace](https://www.royalpalace.go.kr/), [Korea Health Industry Development Institute — Medical Tourism](https://www.khidi.or.kr/mec), [Starfield Library COEX](https://www.starfield.co.kr/coexmall/), [Administração Meteorológica da Coreia](https://www.weather.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html), [Korea JoongAng Daily: aumento da tarifa do metrô](https://www.koreajoongangdaily.com/korea/seoul-subway-prices-rising-to-1550-won-on-june-28/11965075), [The Korea Times: revisão das tarifas dos palácios](https://www.koreatimes.co.kr/southkorea/20261008/govt-undecided-on-plan-to-raise-admission-fees-to-royal-palaces-tombs)*

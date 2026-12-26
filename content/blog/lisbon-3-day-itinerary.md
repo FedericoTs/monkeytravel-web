@@ -1,26 +1,24 @@
 ---
-title: 'Lisbon 3-Day Itinerary: The Practical Day-by-Day Guide for 2026'
+title: 'Lisbon 3-Day Itinerary: The Practical Day-by-Day Guide for 2027'
 slug: lisbon-3-day-itinerary
 description: >-
   A day-by-day Lisbon itinerary covering Alfama, Belem, Bairro Alto, and Sintra
-  day trip. Real 2026 prices, pasteis de nata spots, tram routes.
+  day trip. Updated prices, pasteis de nata spots, tram routes.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerary", "city guide", "europe", "weekend trip", "lisbon"]
 image: /images/blog/lisbon-3-day-itinerary.jpg
 imageAlt: Colorful tram 28 winding through Alfama's narrow streets in Lisbon
 readingTime: 11
 seo:
-  title: 'Lisbon 3-Day Itinerary 2026: Day-by-Day Guide | MonkeyTravel'
+  title: 'Lisbon 3-Day Itinerary 2027: Day-by-Day Guide'
   description: >-
-    Plan 3 perfect days in Lisbon with this day-by-day itinerary. Real 2026
-    prices, tram routes, pasteis de nata spots, Alfama, Belem, and a Sintra day
-    trip.
+    Plan 3 days in Lisbon for 2027: a day-by-day itinerary with Alfama, Belem, Bairro Alto, a Sintra day trip, tram tips and updated prices.
   keywords:
     - lisbon 3 day itinerary
-    - lisbon itinerary 2026
+    - lisbon itinerary 2027
     - 3 days in lisbon
     - lisbon travel guide
     - lisbon day by day
@@ -30,11 +28,11 @@ seo:
 schema: Article
 ---
 
-# Lisbon 3-Day Itinerary: The Practical Day-by-Day Guide for 2026
+# Lisbon 3-Day Itinerary: The Practical Day-by-Day Guide for 2027
 
 Lisbon is a city that rewards you for getting lost. You turn a corner in Alfama and suddenly there's a miradouro with the whole Tagus River laid out below you. You follow a tram track uphill and end up at a tiny ginjinha bar where the owner pours from a bottle older than you are. You chase the smell of pasteis de nata and find yourself in a bakery that's been open since the 1800s.
 
-Three days is the sweet spot. Enough to cover the essential neighborhoods, take a day trip to Sintra's fairy-tale palaces, and still have time for long lunches and sunset drinks. This itinerary is built on actual walking routes, real 2026 prices, and the kind of specific recommendations you won't find in a generic "top 10" list.
+Three days is the sweet spot. Enough to cover the essential neighborhoods, take a day trip to Sintra's fairy-tale palaces, and still have time for long lunches and sunset drinks. This itinerary is built on actual walking routes, prices checked in December 2026 (ticket and restaurant prices are estimates, so confirm before you go), and the kind of specific recommendations you won't find in a generic "top 10" list.
 
 ## Before You Go: The Practical Stuff
 
@@ -42,10 +40,10 @@ Three days is the sweet spot. Enough to cover the essential neighborhoods, take 
 
 Lisbon's public transport system is good — but the city's hills are no joke. You'll want a combination of trams, metro, and walking.
 
-- **Navegante card:** Buy a reusable card (€0.50) at any metro station and load it with "Zapping" credit. Single rides drop to **€1.72** instead of the on-board price. Works on metro, buses, trams, ferries, and the Santa Justa Elevator.
+- **Navegante card:** Buy a reusable card (€0.50) at any metro station and load it with "Zapping" credit. Single rides drop to **€1.72** (2026 Carris/Metro fare) instead of the on-board price. Works on metro, buses, trams, ferries, and the Santa Justa Elevator.
 - **24-hour pass:** **€7.25** for unlimited travel on all Lisbon public transport including trams and funiculars. Worth it if you plan 4+ rides in a day.
 - **Tram 28 single ticket:** **€3.30** bought on board. Use Zapping or the 24-hour pass to save money — Tram 28 gets very crowded and you might ride it several times.
-- **Lisboa Card:** **€22/24h, €37/48h, or €46/72h.** Includes unlimited public transport plus free entry to 50+ museums and monuments including Castelo de Sao Jorge, Jeronimos Monastery, Torre de Belem, and the National Tile Museum. The 72-hour card pays for itself easily over 3 days.
+- **Lisboa Card:** **€31/24h, €51/48h, or €62/72h** (2026 prices). Includes unlimited public transport plus free entry to 50+ museums and monuments including Castelo de Sao Jorge, Jeronimos Monastery, Torre de Belem, and the National Tile Museum. The 72-hour card pays for itself easily over 3 days.
 
 **From the airport:** The metro Red Line runs directly from Aeroporto station to the city center in about 25 minutes (€1.72 with Zapping + €0.50 for the card). Taxis cost a flat **€20** to the center with no luggage surcharge. Uber is widely available and usually €12-18.
 
@@ -148,7 +146,7 @@ Take the **Tram 15E** from Praca da Figueira or Cais do Sodre to Belem (20 minut
 
 **First stop: Pasteis de Belem (8:00 AM if you can)**
 
-Before the monuments, before anything — go to **Pasteis de Belem**. This bakery has been making pasteis de nata from a secret monastery recipe since 1837, turning out over 20,000 tarts per day. The original location is under renovation in 2026, but their new next-door space is open and serves the same tarts.
+Before the monuments, before anything — go to **Pasteis de Belem**. This bakery has been making pasteis de nata from a secret monastery recipe since 1837, turning out over 20,000 tarts per day.
 
 - **Price:** About €1.40 per tart at the counter (cheaper than sitting at a table)
 - **Tip:** Eat them warm, dusted with cinnamon and powdered sugar. Order at least two — you'll want a second one immediately.
@@ -166,7 +164,7 @@ The **Mosteiro dos Jeronimos** is Lisbon's most impressive building and a UNESCO
 
 A 10-minute walk west along the waterfront brings you to the **Torre de Belem**, the iconic 16th-century tower that's become Lisbon's most photographed landmark. It's smaller than you expect in person.
 
-- **Entry:** €8 adults. Free with Lisboa Card. **Note:** The tower is under renovation until May 2026 — check current status before visiting. You can still see the exterior and the surrounding area.
+- **Entry:** €8 adults. Free with Lisboa Card. Book a timed slot online; Lisboa Card holders need one too, and their daily slots are limited.
 - **Time needed:** 30-45 minutes (if open)
 
 **Also in Belem:**
@@ -294,7 +292,7 @@ If you've seen enough palaces, spend Day 3 at the coast. **Cascais** is a charmi
 
 ## Money-Saving Tips
 
-- **Get the Lisboa Card (72h):** At €46, it's cheaper than buying individual tickets to Castelo de Sao Jorge (€15) + Jeronimos (€21) + Torre de Belem (€8) + National Tile Museum (€10) + unlimited transport. It pays for itself by mid-Day 2.
+- **Get the Lisboa Card (72h):** At €62, it still costs less than individual tickets to Castelo de Sao Jorge (€15) + Jeronimos (€21) + Torre de Belem (€8) + National Tile Museum (€10) plus three 24-hour transport passes (€21.75).
 - **Eat lunch, not dinner:** Like most southern European cities, the menu of the day at lunch (prato do dia) is €7-10 at most tascas. The same quality food at dinner costs double.
 - **Drink at kiosks:** The miradouro kiosks sell beer for €2-3 and sangria for €4-5. Bars in Bairro Alto charge double that.
 - **Walk downhill, ride uphill:** Use trams and funiculars for the steep climbs, then walk the downhill stretches to save on fares.
@@ -343,8 +341,8 @@ Lisbon is very safe for a European capital. Violent crime affecting tourists is 
 
 ### Is the Lisboa Card worth it?
 
-For a 3-day trip, the 72-hour Lisboa Card (€46) is almost always worth it. The free entry to major monuments alone (Castelo, Jeronimos, Belem Tower, Tile Museum) totals over €54 at full price. Add unlimited metro, tram, and bus rides, and it's a clear saving — plus you skip ticket queues at several sites.
+For a 3-day trip, the 72-hour Lisboa Card (€62) is usually worth it. The free entry to major monuments alone (Castelo, Jeronimos, Belem Tower, Tile Museum) totals over €54 at full price. Add three days of unlimited metro, tram, and bus rides (€7.25 a day on a 24-hour pass), and it still comes out ahead — plus you skip ticket queues at several sites.
 
 ---
 
-*Sources: [Lisboa Card Official](https://www.lisboacard.org), [Castelo de Sao Jorge](https://castelodesaojorge.pt), [Jeronimos Monastery](https://www.mosteirojeronimos.gov.pt), [Parques de Sintra](https://www.parquesdesintra.pt), [Metropolitano de Lisboa](https://www.metrolisboa.pt), [Visit Lisboa](https://www.visitlisboa.com)*
+*Sources: [Lisboa Card Official](https://www.lisboacard.org), [Castelo de Sao Jorge](https://castelodesaojorge.pt), [Jeronimos Monastery](https://www.mosteirojeronimos.gov.pt), [Parques de Sintra](https://www.parquesdesintra.pt), [Metropolitano de Lisboa](https://www.metrolisboa.pt), [Visit Lisboa](https://www.visitlisboa.com), [Carris fares](https://www.carris.pt)*

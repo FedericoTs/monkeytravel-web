@@ -1,39 +1,37 @@
 ---
-title: 'Itinerario di 4 Giorni a Londra: Guida Pratica Giorno per Giorno 2026'
+title: 'Itinerario di 4 Giorni a Londra: Guida Pratica Giorno per Giorno 2027'
 slug: london-4-day-itinerary
 description: >-
   Itinerario di Londra giorno per giorno con Westminster, South Bank, Camden,
-  Shoreditch e altro. Prezzi reali 2026, ristoranti reali, percorsi intelligenti
+  Shoreditch e altro. Prezzi aggiornati, ristoranti reali, percorsi intelligenti
   in metro.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["itinerario", "guida città", "europa", "viaggio weekend", "londra"]
 image: /images/blog/london-4-day-itinerary.jpg
 imageAlt: Big Ben e le Houses of Parliament lungo il Tamigi a Londra
 readingTime: 12
 seo:
-  title: 'Itinerario 4 Giorni Londra 2026: Guida Giorno per Giorno | MonkeyTravel'
+  title: 'Itinerario 4 Giorni Londra 2027: Guida Giorno per Giorno'
   description: >-
-    Pianifica 4 giorni perfetti a Londra con questo itinerario giorno per
-    giorno. Westminster, British Museum, Torre di Londra, Borough Market,
-    Camden, Notting Hill — con prezzi reali 2026 e consigli sulla metro.
+    Pianifica 4 giorni a Londra nel 2027: Westminster, British Museum, Torre di Londra, Borough Market, Camden e Notting Hill, con consigli sulla metro.
   keywords:
     - itinerario 4 giorni londra
-    - londra itinerario 2026
+    - londra itinerario 2027
     - 4 giorni a londra
-    - guida di viaggio londra 2026
+    - guida di viaggio londra 2027
     - cosa fare a londra in 4 giorni
     - londra giorno per giorno
 schema: Article
 ---
 
-# Itinerario di 4 Giorni a Londra: Guida Pratica Giorno per Giorno 2026
+# Itinerario di 4 Giorni a Londra: Guida Pratica Giorno per Giorno 2027
 
 Quattro giorni a Londra sono il tempo ideale. Abbastanza per vedere le icone — Big Ben, la Torre, i musei — e ancora perderti in un pub che versa birre da prima che il tuo paese esistesse. Non basta per vedere tutto, ma abbastanza per sentire di averci davvero vissuto per un attimo.
 
-Questo itinerario è costruito con connessioni reali della Tube (metropolitana), prezzi aggiornati al 2026 e tempi di percorrenza onesti. Londra è ingannevolmente grande — quartieri che sembrano vicini sulla mappa possono distare 40 minuti a piedi. La metro è la tua ancora di salvezza, e sapere quali linee prendere ti fa risparmiare ore nell'arco di quattro giorni.
+Questo itinerario è costruito con connessioni reali della Tube (metropolitana), prezzi verificati a dicembre 2026 (attrazioni e ristoranti sono stime: controllali prima di partire) e tempi di percorrenza onesti. Londra è ingannevolmente grande — quartieri che sembrano vicini sulla mappa possono distare 40 minuti a piedi. La metro è la tua ancora di salvezza, e sapere quali linee prendere ti fa risparmiare ore nell'arco di quattro giorni.
 
 ## Prima di Partire: Le Cose Pratiche
 
@@ -41,14 +39,16 @@ Questo itinerario è costruito con connessioni reali della Tube (metropolitana),
 
 Dimentica i biglietti di carta. Hai due opzioni:
 
-- **Carta bancaria contactless o telefono:** Tocca semplicemente all'ingresso e all'uscita ai tornelli della metro. Il sistema ha un tetto giornaliero di £8,10 (Zone 1-2), quindi non spenderai mai più di così in un giorno. L'opzione più facile per la maggior parte dei visitatori.
-- **Oyster card:** Deposito rimborsabile di £7, poi carichi il credito. Stesso tetto di £8,10. Utile se non vuoi usare la tua carta bancaria o se la tua carta ha commissioni sulle transazioni estere.
+- **Carta bancaria contactless o telefono:** Tocca semplicemente all'ingresso e all'uscita ai tornelli della metro. Il sistema ha un tetto giornaliero di £8,90 (Zone 1-2, tariffe 2026), quindi non spenderai mai più di così in un giorno. L'opzione più facile per la maggior parte dei visitatori.
+- **Oyster card:** Costo della carta non rimborsabile (non è più un deposito; controlla l'importo attuale su tfl.gov.uk), poi carichi il credito. Stesso tetto di £8,90. Utile se non vuoi usare la tua carta bancaria o se la tua carta ha commissioni sulle transazioni estere.
 
-**Una singola corsa in metro** nelle Zone 1-2 costa £2,80 nelle ore di punta / £2,70 fuori punta. Gli autobus costano £1,75 a tariffa fissa indipendentemente dalla distanza. Una giornata tipica di visite prevede 4-6 corse in metro, per un costo di £6-8 prima che scatti il tetto.
+**Una singola corsa in metro** costa £3,10 nelle ore di punta / £3,00 fuori punta all'interno della Zona 1, e £3,60 / £3,10 tra le Zone 1-2 (tariffe dal 1° marzo 2026). Gli autobus costano £1,85 a tariffa fissa indipendentemente dalla distanza (dal 1° novembre 2026). Una giornata tipica di visite prevede 4-6 corse in metro, quindi di solito raggiungerai il tetto giornaliero. TfL di norma cambia le tariffe ogni marzo: controlla tfl.gov.uk per quelle del 2027.
 
 > **Consiglio:** Il tetto giornaliero si azzera alle 4:30 del mattino, non a mezzanotte. Se fai tardi, le corse notturne contano per il tetto del giorno corrente.
 
 ### Dall'Aeroporto
+
+Le tariffe dall'aeroporto qui sotto sono stime 2026; controlla il sito dell'operatore prima di partire.
 
 **Da Heathrow (LHR):**
 - **Tube (Linea Piccadilly):** 50-60 minuti fino al centro di Londra, £5,50. Economico ma lento, e nessuna garanzia di trovare posto a sedere nelle ore di punta.
@@ -86,7 +86,7 @@ Attraversa il **Westminster Bridge** per la foto classica — il Parlamento da u
 
 Torna alla **Parliament Square** per vedere le statue di Churchill, Mandela, Gandhi e Lincoln. Poi cammina 5 minuti fino all'**Abbazia di Westminster**.
 
-- **Biglietti Abbazia di Westminster:** £29 adulti (prenota online per ingresso con orario su westminster-abbey.org). Gratis per le funzioni religiose — l'Evensong alle 17:00 nella maggior parte dei giorni feriali è un modo stupendo di vivere l'Abbazia senza pagare l'ingresso.
+- **Biglietti Abbazia di Westminster:** £32 adulti a ottobre 2026 (prenota online per ingresso con orario su westminster-abbey.org). Gratis per le funzioni religiose — l'Evensong alle 17:00 nella maggior parte dei giorni feriali è un modo stupendo di vivere l'Abbazia senza pagare l'ingresso.
 - **Orario:** 9:30 - 15:30 (ultimo ingresso). Chiusa la domenica tranne per le funzioni.
 - **Tempo necessario:** 1,5-2 ore
 
@@ -178,7 +178,7 @@ Il West End di Londra è secondo solo a Broadway — e i biglietti spesso costan
 - **Biglietteria TKTS** (Leicester Square): Biglietti scontati per il giorno stesso di spettacoli importanti, 20-50% di sconto. Fai la coda dalle 10:00 per la migliore selezione. Nessuna commissione.
 - **Biglietti a sorteggio:** Molti spettacoli offrono biglietti a £20-25 in prima fila tramite sorteggio giornaliero sull'app TodayTix. Controlla la mattina della tua visita.
 
-> **Migliori spettacoli in corso (2026):** Consulta londontheatre.co.uk per il programma aggiornato. Gli spettacoli del West End cambiano frequentemente. Prenota almeno una settimana prima per quelli più popolari.
+> **Migliori spettacoli in corso (2027):** Consulta londontheatre.co.uk per il programma aggiornato. Gli spettacoli del West End cambiano frequentemente. Prenota almeno una settimana prima per quelli più popolari.
 
 Cena pre-teatro vicino ai teatri:
 
@@ -194,7 +194,7 @@ Cena pre-teatro vicino ai teatri:
 
 Arriva all'apertura. La Torre di Londra è una di quelle rare attrazioni turistiche che è davvero all'altezza della sua fama — 1.000 anni di storia in un'unica fortezza.
 
-- **Biglietti:** £33,60 adulti (prenota online su hrp.org.uk per un leggero sconto). Audioguida inclusa.
+- **Biglietti:** da £37 adulti, a seconda della data (prenota online su hrp.org.uk). Audioguida inclusa.
 - **Orario:** 9:00 - 17:30 (estate), 9:00 - 16:30 (inverno). Ultimo ingresso 1 ora prima della chiusura.
 - **Tempo necessario:** 2,5-3 ore
 
@@ -330,7 +330,7 @@ Scegli la tua ultima serata londinese:
 
 ## Quanto Costano 4 Giorni a Londra?
 
-Budget realistico per 4 giorni, a persona:
+Budget realistico per 4 giorni, a persona (stime 2026):
 
 | Categoria | Economico | Medio |
 |-----------|-----------|-------|
@@ -388,4 +388,4 @@ Da maggio a settembre offre il clima migliore (15-25°C), più ore di luce ed ev
 
 ---
 
-*Fonti: [Transport for London](https://tfl.gov.uk), [Historic Royal Palaces](https://www.hrp.org.uk), [British Museum](https://www.britishmuseum.org), [Westminster Abbey](https://www.westminster-abbey.org), [Tate Modern](https://www.tate.org.uk), [Borough Market](https://boroughmarket.org.uk), [Natural History Museum](https://www.nhm.ac.uk), [V&A Museum](https://www.vam.ac.uk), [London Theatre Guide](https://www.londontheatre.co.uk)*
+*Fonti: [Transport for London](https://tfl.gov.uk), [Historic Royal Palaces](https://www.hrp.org.uk), [British Museum](https://www.britishmuseum.org), [Westminster Abbey](https://www.westminster-abbey.org), [Tate Modern](https://www.tate.org.uk), [Borough Market](https://boroughmarket.org.uk), [Natural History Museum](https://www.nhm.ac.uk), [V&A Museum](https://www.vam.ac.uk), [London Theatre Guide](https://www.londontheatre.co.uk), [Variazioni tariffarie TfL, marzo 2026](https://www.london.gov.uk/md3464-march-2026-transport-london-fare-changes), [Variazioni tariffarie TfL, luglio 2026](https://www.london.gov.uk/md3517-july-2026-fare-changes)*
