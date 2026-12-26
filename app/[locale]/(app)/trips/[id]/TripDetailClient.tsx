@@ -485,7 +485,8 @@ export default function TripDetailClient({
   // The owner changes the trip's dates from the hero, as in the planner: the
   // days move with them, and a longer trip's new days come empty
   // (lib/trips/change-dates.ts), in one write with the dates.
-  const [showChangeDates, setShowChangeDates] = useState(false);
+  // The planner's note about a trip already saved sends ?open=dates (components/wizard/SavedTripDates.tsx).
+  const [showChangeDates, setShowChangeDates] = useState(openParam === "dates");
   // Dates the traveller asked the assistant for: Change dates opens on them.
   const [askedDates, setAskedDates] = useState<{ start: string; end: string } | null>(null);
   // What the assistant opens with when a button asks it for something.

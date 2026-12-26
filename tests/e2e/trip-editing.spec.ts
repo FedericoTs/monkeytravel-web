@@ -11,7 +11,8 @@
  *   - a stop added at a time lands in its place, with the length picked, and
  *     no made-up place on the map;
  *   - new dates move the days, add empty ones, and the assistant opens asking
- *     for them.
+ *     for them;
+ *   - planning the same place again, the planner points to this trip, and its link opens the dates.
  *
  * Isolation as in move-between-days.spec.ts: every test creates its own
  * throwaway trip for the e2e owner and deletes it afterwards.
@@ -323,5 +324,17 @@ test.describe("Editing a saved trip by hand", () => {
     await reopen(page);
     // The day itself; an empty day's drop strip only shows during a drag.
     await expect(page.locator("#trip-day-5")).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("planning the same place again points to this trip, and opens its dates", async ({ page }) => {
+    // A place no other test plans: the note names the last trip saved there.
+    const { error } = await admin.from("trips").update({ trip_meta: { destination: "Trieste, Italy", e2e_fixture: true } }).eq("id", tripId);
+    expect(error).toBeNull();
+    await page.goto("/trips/new?destination=Trieste", { waitUntil: "domcontentloaded" });
+    await declineConsent(page);
+    await page.locator("[data-saved-trip-dates]").getByRole("link", { name: "Change its dates instead" }).click({ timeout: 30_000 });
+    await expect(page).toHaveURL(new RegExp(`/trips/${tripId}\\?open=dates`), { timeout: 30_000 });
+    await expect(page.getByLabel("Start", { exact: true })).toHaveValue(iso(30), { timeout: 30_000 });
+    await expect(page.getByLabel("End", { exact: true })).toHaveValue(iso(32));
   });
 });
