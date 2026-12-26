@@ -114,7 +114,7 @@ Em parte. A versão gratuita inclui um assistente de AI limitado — um teste pr
 
 ### Wanderlog ou MonkeyTravel: qual é melhor?
 
-Eles resolvem problemas diferentes. O Wanderlog é um planejador maduro e manual em primeiro lugar, com importação de reservas — melhor se você gosta de montar viagens na mão. O MonkeyTravel é grátis e com AI em primeiro lugar — melhor se você quer um roteiro completo gerado para você em segundos. O Wanderlog cobra pela AI ilimitada; o MonkeyTravel não a limita.
+Eles resolvem problemas diferentes. O Wanderlog é um planejador maduro e manual em primeiro lugar, com importação de reservas — melhor se você gosta de montar viagens na mão. O MonkeyTravel é grátis e com AI em primeiro lugar — melhor se você quer um roteiro completo gerado para você em segundos. O Wanderlog cobra pela AI ilimitada; a do MonkeyTravel é grátis, até 30 roteiros por mês.
 
 ### O Wanderlog funciona em outros idiomas?
 

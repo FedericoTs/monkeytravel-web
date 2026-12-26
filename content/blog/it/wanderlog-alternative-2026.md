@@ -44,7 +44,7 @@ Non siamo affiliati a Wanderlog. MonkeyTravel è il nostro prodotto ed è l'alte
 
 Wanderlog è lo strumento migliore se ti piace costruire a mano un viaggio dettagliato con gli amici, vuoi buone funzioni di importazione delle prenotazioni e per il mobile, e non ti dispiace pagare 39,99 $/anno per l'aiuto illimitato dell'AI.
 
-Se vuoi che un'AI generi un itinerario completo giorno per giorno gratis — in 30 secondi, senza registrarti e senza un limite di messaggi AI — allora ti serve invece uno strumento AI-first. È questa la lacuna che MonkeyTravel colma.
+Se vuoi che un'AI generi un itinerario completo giorno per giorno gratis — in 30 secondi, senza registrarti e senza un piano a pagamento — allora ti serve invece uno strumento AI-first. È questa la lacuna che MonkeyTravel colma.
 
 ## Costo di Wanderlog Pro (2027)
 
@@ -114,7 +114,7 @@ In parte. Il piano gratuito include un assistente AI limitato — una prova prat
 
 ### È meglio Wanderlog o MonkeyTravel?
 
-Risolvono problemi diversi. Wanderlog è un pianificatore maturo, manuale prima di tutto, con importazione delle prenotazioni — l'ideale se ti piace costruire i viaggi a mano. MonkeyTravel è AI-first e gratuito — l'ideale se vuoi un itinerario completo generato per te in pochi secondi. Wanderlog fa pagare l'AI illimitata; MonkeyTravel non la limita.
+Risolvono problemi diversi. Wanderlog è un pianificatore maturo, manuale prima di tutto, con importazione delle prenotazioni — l'ideale se ti piace costruire i viaggi a mano. MonkeyTravel è AI-first e gratuito — l'ideale se vuoi un itinerario completo generato per te in pochi secondi. Wanderlog fa pagare l'AI illimitata; quella di MonkeyTravel è gratis, fino a 30 piani al mese.
 
 ### Wanderlog funziona in altre lingue?
 
