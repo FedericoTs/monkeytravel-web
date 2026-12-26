@@ -565,6 +565,11 @@ export interface TripCreationParams {
    * when it gets in (lib/ai/multi-city.ts), so its plan starts then rather than having its morning moved after it.
    */
   arrivesBy?: { from: string; mode: "train" | "flight" | "bus" | "ferry" | "ground"; at: string };
+  /**
+   * On a trip through several cities, the city they ride on to from this one, the morning after its last day
+   * (lib/ai/multi-city.ts): that day is a full one, not the day they leave.
+   */
+  ridesOnTo?: string;
   /** Sunrise and sunset at the destination, worked out by the server (lib/ai/daylight.ts). */
   daylight?: TripDaylight;
   /**
