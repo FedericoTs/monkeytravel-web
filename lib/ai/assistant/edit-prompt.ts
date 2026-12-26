@@ -111,6 +111,11 @@ export interface AssistInput {
    * between cities, and the page plans the trip anew along it, for the same dates.
    */
   canPlanRoute?: boolean;
+  /**
+   * The route the assistant offered last, not planned yet: a message about the route ("make it 12 days", "swap the
+   * last two") is about that one, not about the plan still on screen.
+   */
+  offeredRoute?: unknown;
 }
 
 /**
