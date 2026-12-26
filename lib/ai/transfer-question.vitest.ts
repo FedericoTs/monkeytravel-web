@@ -47,6 +47,23 @@ describe("the question of how travellers make each hop", () => {
     expect(asked.costUsd).toBe(0.0002);
   });
 
+  it("asks where they fly home from when the last hop is the way back, and only then", async () => {
+    const said = (home_from: unknown) => ({ response: { text: () => JSON.stringify({ hops: [], home_from }), usageMetadata: {} } });
+    generateContent.mockResolvedValueOnce(said("last"));
+    expect(await askForTransfers(["Rome", "Florence", "Milan", "Rome"], { wayBack: true })).toMatchObject({ homeFromLast: true });
+    const question = generateContent.mock.calls[0][0] as string;
+    expect(question).toContain("once the stays end in Milan.");
+    expect(question).toContain("would connect through Rome.");
+    generateContent.mockResolvedValueOnce(said("first"));
+    expect(await askForTransfers(["Lima", "Cusco", "Lima"], { wayBack: true })).toMatchObject({ homeFromLast: false });
+    generateContent.mockResolvedValueOnce(said("either"));
+    expect(await askForTransfers(["Lima", "Cusco", "Lima"], { wayBack: true })).not.toHaveProperty("homeFromLast");
+    // A route with no way back asks no such thing, and reads no answer to it.
+    generateContent.mockResolvedValueOnce(said("last"));
+    expect(await askForTransfers(["Lima", "Cusco"])).not.toHaveProperty("homeFromLast");
+    expect(generateContent.mock.calls[3][0]).not.toContain("home_from");
+  });
+
   it("asks nothing for one city, or without a key", async () => {
     expect(await askForTransfers(["Rome"])).toEqual({ hops: [], costUsd: 0 });
     delete process.env.GOOGLE_AI_API_KEY;

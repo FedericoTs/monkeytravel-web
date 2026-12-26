@@ -26,6 +26,7 @@ import { writtenDays, writtenDaysLines } from "./written-days";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { listedHoursLines } from "./listed-hours";
 import { leavingDay } from "./leaving-day";
+import { datedTimes, datedTimesLine } from "./dated-times";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -315,7 +316,7 @@ Currency: ${cur}
 ${tripFactsLines(input.facts ?? {}, input.days)}Itinerary:
 ${buildContext(input.days, input.display, input.startDate)}
 ${costLines(costs)}${unsaved}${buildHistory(input.history, input.message)}
-Traveller's new message: "${input.message}"
+Traveller's new message: "${input.message}"${datedTimesLine(datedTimes(input.message, input.days, input.startDate))}
 ${listedHours}
 First work out what the traveller actually wants, the way a good travel agent would:
 - A statement about their trip asks you to fit the plan to it: "we have a car", "my hotel is near X", "we land at 11:00 on day 1", "my wife is vegetarian", "I'm travelling with my 70-year-old mother". Change every day it affects.

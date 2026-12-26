@@ -72,6 +72,7 @@ import {
   asksForEveryDay,
 } from "./message-asks";
 import { alsoInTheirCity, daysOfCity, keepDayCities, placesAway, withoutPlacesAway, type PlacesAway } from "./city-days";
+import { datedTimes, datedTimesLine } from "./dated-times";
 import { keepRides } from "./rides";
 import { askLanguage, asksToDriveTheRoute, driveTheRoute } from "./drive-rides";
 import { asksAboutGettingAround } from "./getting-around";
@@ -539,7 +540,8 @@ export type CorrectionRule =
   | "children_coming"
   | "budget_unshown"
   | "turned_down"
-  | "route_order";
+  | "route_order"
+  | "dated_time";
 
 /** A rule a reply broke, and what the model is told for its one more try. */
 export interface Correction {
@@ -639,6 +641,12 @@ export function correctionWithRule(
   const day = dayMentioned(input.message);
   if (day && day <= current && o.edits.length > 0 && !o.edits.some((e) => e.day_number === day)) {
     return said("named_day", `The traveller named Day ${day}. Make the change on Day ${day}, keeping its other activities unless they can't fit. If Day ${day} really can't work, change nothing and say why in "reply", suggesting another day.`);
+  }
+  // "19 at 17th" on a trip from the 16th to the 19th, put at 17:00 on the 19th.
+  const dated = o.edits.length > 0 ? datedTimes(input.message, input.days, input.startDate) : [];
+  const missed = dated.find((t) => !o.edits.some((e) => e.day_number === t.day));
+  if (missed) {
+    return said("dated_time", `"${missed.said}" is on Day ${missed.day}, which your "edits" leave as it was. Put what they told you on the day of its date:${datedTimesLine(dated)} Return every one of those days, each with its own plan at its own time, and leave the other days as they were.`);
   }
   if (tellsWhereTheyStay(input.message) && !o.edits.some((e) => e.activities.some((a) => CHECK_IN.test(a.name)))) {
     return said("stay_check_in", `The traveller told you where they are staying. Add a short "Check in at <place>" activity on the first day of that stay (evening, or after their arrival), keeping everything else.`);

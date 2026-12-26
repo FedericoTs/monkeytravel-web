@@ -347,6 +347,8 @@ export function mergeCityItineraries(
      * the last city is the way back to the first.
      */
     hops?: Array<KnownHop | undefined>;
+    /** false: the trip home begins in the last city, so its last day has no ride back to the first. */
+    wayBack?: boolean;
   }
 ): GeneratedItinerary {
   if (legs.length !== results.length) {
@@ -410,10 +412,10 @@ export function mergeCityItineraries(
     globalIndex += own.length;
   }
 
-  // A route that ends far from where it began closes with the way back to its first city. It stays out of the
-  // trip's total: the way home may start where the trip ends.
+  // A route that ends far from where it began closes with the way back to its first city, unless the trip home begins
+  // where the route ends (Rome to Milan). It stays out of the trip's total.
   const lastDay = mergedDays.length - 1;
-  if (insertTransfers && legs.length > 1 && lastDay >= 0) {
+  if (insertTransfers && opts?.wayBack !== false && legs.length > 1 && lastDay >= 0) {
     const back = buildWayBack({
       fromCity: legs[legs.length - 1].city.trim(),
       toCity: legs[0].city.trim(),
