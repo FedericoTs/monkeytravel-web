@@ -106,6 +106,19 @@ describe("generationRequest", () => {
     expect([stream, isMultiCity, isAnchored]).toEqual([false, true, false]);
   });
 
+  it("says a route planned again goes home from its last city, as the plan before it did", () => {
+    const legs = [
+      { city: "Rome", nights: 1 },
+      { city: "Venice", nights: 1 },
+    ];
+    const at = (date: string, city: string) => ({ day_number: 1, date, city, activities: [] });
+    const before = { days: [at("2027-05-10", "Rome"), at("2027-05-11", "Venice")] };
+    expect(generationRequest(answers, { ...extra, legs, plans: [null, before] }).body.homeFromLastCity).toBe(true);
+    expect(generationRequest(answers, { ...extra, legs, plans: [null] }).body).not.toHaveProperty("homeFromLastCity");
+    expect(generationRequest(answers, { ...extra, legs }).body).not.toHaveProperty("homeFromLastCity");
+    expect(generationRequest(answers, { ...extra, plans: [before] }).body).not.toHaveProperty("homeFromLastCity");
+  });
+
   it("sends where they're staying, and where that is when it was picked, on a one-city trip only", () => {
     const stay = { name: "Memmo Alfama", coordinates: { lat: 38.7111, lng: -9.1306 } };
     const picked = generationRequest({ ...answers, stay }, extra).body;

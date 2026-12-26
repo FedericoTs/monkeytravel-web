@@ -18,6 +18,8 @@ import {
 const LINKS_KEY = "mt_kept_by_trip";
 // Edits come in bursts (the assistant, a date change, photos arriving).
 const CHANGE_DELAY_MS = 2500;
+// A save that fails (the connection, a server that is busy) is tried again this long after each failure.
+const RETRY_DELAYS_MS = [5_000, 20_000, 60_000];
 // A page that doesn't say otherwise has no changes of the planner's own.
 const NOT_CHANGED = () => false;
 
@@ -78,7 +80,8 @@ export interface KeptState {
  * Keeps the plan on screen for a signed-out planner (lib/plans/kept-plan.ts).
  * A plan is kept the first time it is seen; each change after that is sent
  * once it settles, and a change still waiting when the planner goes is sent on
- * the way out. `planId` is the plan's id in this tab (useSessionTripStack):
+ * the way out. A save that fails is tried again a few times while the plan is
+ * on screen, and a change still unsaved then goes out with the page. `planId` is the plan's id in this tab (useSessionTripStack):
  * the same through edits, a new one for a new plan.
  *
  * A plan opened from its link (adoptOpened) is not kept again; changed in a
@@ -102,8 +105,12 @@ export function useKeptPlan({
 }): { kept: KeptState | null; adoptOpened: (token: string, opened: KeptPlan, expiresAt: string) => void } {
   const openedRef = useRef<{ token: string; plan: KeptPlan; expiresAt: string } | null>(null);
   const keepingRef = useRef(new Set<string>());
-  const pendingRef = useRef<{ planId: string; link: Link; plan: KeptPlan; fingerprint: string } | null>(null);
+  const pendingRef = useRef<{ planId: string; link: Link; plan: KeptPlan; fingerprint: string; failed?: number } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const keepTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onScreenRef = useRef<{ planId: string; plan: KeptPlan; fingerprint: string } | null>(null);
+  /** The two saves below, for their own later tries. */
+  const againRef = useRef<{ keep: (id: string, plan: KeptPlan, fingerprint: string, failed: number) => void; send: () => void } | null>(null);
   const changedRef = useRef(changedByPlanner);
   useEffect(() => {
     changedRef.current = changedByPlanner;
@@ -119,12 +126,20 @@ export function useKeptPlan({
     openedRef.current = { token: openedToken, plan: opened, expiresAt: openedExpiresAt };
   }, []);
 
-  const keepNew = useCallback(async (id: string, current: KeptPlan, fingerprint: string) => {
+  const keepNew = useCallback(async (id: string, current: KeptPlan, fingerprint: string, failed = 0) => {
     if (keepingRef.current.has(id)) return;
     keepingRef.current.add(id);
     const made = await keepPlan(current);
     keepingRef.current.delete(id);
-    if (!made) return;
+    if (!made) {
+      if (failed >= RETRY_DELAYS_MS.length) return;
+      clearTimeout(keepTimerRef.current);
+      keepTimerRef.current = setTimeout(() => {
+        const now = onScreenRef.current;
+        if (now?.planId === id && !allLinks()[id]) againRef.current?.keep(id, now.plan, now.fingerprint, failed + 1);
+      }, RETRY_DELAYS_MS[failed]);
+      return;
+    }
     trackPlanKept({ days: current.itinerary.days.length });
     rememberKeptPlan(entryFor(made.token, current, made.expiresAt, made.key));
     setLink(id, { token: made.token, key: made.key, expiresAt: made.expiresAt, fingerprint });
@@ -145,12 +160,30 @@ export function useKeptPlan({
       if (allLinks()[id]?.token === sent.token) {
         setLink(id, { token: sent.token, key: sent.key, expiresAt: result.expiresAt, fingerprint });
       }
+    } else if (!pendingRef.current && onScreenRef.current?.planId === id) {
+      // Not saved, and nothing newer waits: it waits again, for the next try or the way out.
+      const failed = (pending.failed ?? 0) + 1;
+      pendingRef.current = { ...pending, failed };
+      if (failed <= RETRY_DELAYS_MS.length) timerRef.current = setTimeout(() => againRef.current?.send(), RETRY_DELAYS_MS[failed - 1]);
     }
   }, [keepNew]);
 
   useEffect(() => {
+    againRef.current = {
+      keep: (id, current, fingerprint, failed) => void keepNew(id, current, fingerprint, failed),
+      send: () => void sendPending(),
+    };
+  }, [keepNew, sendPending]);
+
+  useEffect(() => {
+    const fingerprint = plan ? planFingerprint(plan) : "";
+    onScreenRef.current = enabled && planId && plan ? { planId, plan, fingerprint } : null;
+    // A change that failed to save goes no further once its plan is saved to an account, or another is on screen.
+    if (pendingRef.current?.failed && pendingRef.current.planId !== onScreenRef.current?.planId) {
+      clearTimeout(timerRef.current);
+      pendingRef.current = null;
+    }
     if (!enabled || !planId || !plan) return;
-    const fingerprint = planFingerprint(plan);
     let current = allLinks()[planId];
     if (!current) {
       const opened = openedRef.current;
@@ -217,6 +250,8 @@ export function useKeptPlan({
     return () => {
       window.removeEventListener("pagehide", flush);
       flush();
+      clearTimeout(keepTimerRef.current);
+      onScreenRef.current = null;
     };
   }, []);
 

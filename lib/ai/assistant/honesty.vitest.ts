@@ -330,7 +330,47 @@ const notOffers = [
   "Here is the plan for your first day: the castle, then lunch.",
 ];
 
+// How the days will be, promised with nothing prepared.
+const planPromises = [
+  "Sounds good! I'll make sure every single stop fits into your days.",
+  "We'll ensure that all the sights you named are in the plan.",
+  "I will also see to it that your evenings and the dinners stay close to the hotel.",
+  "Me aseguraré de que cada actividad tenga su sitio.",
+  "Voy a asegurarme de incluir todos los lugares que quieres ver.",
+  "Mi assicurerò che ogni giornata sia piena.",
+  "Farò in modo che tutte le attività ci stiano.",
+  "Vou garantir que todas as atividades caibam no roteiro.",
+  "Vou me certificar de que cada dia fique cheio.",
+  "Let's keep your days nicely packed!",
+  "We'll keep every day full.",
+  "Vamos a mantener los días llenos y aprovechar tu estancia.",
+  "Manterremo le giornate belle piene.",
+  "Vamos manter os dias bem aproveitados e cheios de atrações.",
+  "Mantendremos el itinerario completo y lleno de actividades.",
+  "Terremo il programma bello ricco.",
+  "Vou manter o roteiro bem completo.",
+];
+const noPlanPromises = [
+  "Once you send me the list, I'll make sure every place is in the plan.",
+  "I'll make sure to explain it better next time.",
+  "I'll keep the plan as it is.",
+  "I'll make sure you have a great day by the river.",
+  "Let's keep the day free for the beach.",
+  "Make sure your days start early: the museum fills up by 10:00.",
+  "No me aseguraré de que cada día sea igual.",
+  "Non farò in modo che tutte le tappe cambino.",
+  "Não vou garantir que todas as atividades caibam.",
+];
+
 describe("announcesProposal", () => {
+  it.each(planPromises)("catches a promise about the days: %s", (text) => {
+    expect(announcesProposal(text)).toBe(true);
+  });
+
+  it.each(noPlanPromises)("leaves other words about making sure alone: %s", (text) => {
+    expect(announcesProposal(text)).toBe(false);
+  });
+
   it.each(handedOver)("catches a change handed over: %s", (text) => {
     expect(announcesProposal(text)).toBe(true);
   });

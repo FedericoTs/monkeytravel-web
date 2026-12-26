@@ -11,6 +11,7 @@ describe("cachePolicy", () => {
   // The shared pool is keyed without dates: a plan told the Christmas markets are open would answer a July trip.
   it("counts a route city told when its ride gets in as tailored: the shared plans have no arrival", () => {
     expect(cachePolicy(trip({ arrivesBy: { from: "London", mode: "train", at: "13:15" } }), false, 3).tailored).toBe(true);
+    expect(cachePolicy(trip({ ridesOnTo: "Venice" }), false, 3).tailored).toBe(true);
   });
 
   it("counts a plan told what's on at its dates as tailored", () => {
