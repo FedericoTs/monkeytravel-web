@@ -6,7 +6,7 @@ description: >-
   sempre di sabato, e cosa cambia davvero nel 2027 con il Ferragosto di domenica.
 author: Riccardo P.
 publishedAt: '2026-08-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["stagionale", "guida mensile ai viaggi", "italia", "europa", "pianificazione viaggi"]
 image: /images/blog/spring-summer-travel-guide.jpg

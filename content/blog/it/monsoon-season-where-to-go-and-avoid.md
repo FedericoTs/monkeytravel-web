@@ -7,7 +7,7 @@ description: >-
   risparmiare il 30-50%.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["stagionale", "asia", "viaggi economici"]
 image: /images/blog/monsoon-season-where-to-go-and-avoid.jpg

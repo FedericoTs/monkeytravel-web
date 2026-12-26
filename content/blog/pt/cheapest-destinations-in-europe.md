@@ -7,7 +7,7 @@ description: >-
   cerveja e transporte conferidos em 2026, mais os meses mais baratos para ir.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Budget Travel"
 tags: ["viagem econômica", "melhores destinos", "europa"]
 image: /images/blog/cheapest-destinations-in-europe.jpg

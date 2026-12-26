@@ -7,7 +7,7 @@ description: >-
   Sunday Ferragosto changes in 2027.
 author: Riccardo P.
 publishedAt: '2026-08-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["seasonal", "monthly travel guide", "italy", "europe", "trip planning"]
 image: /images/blog/spring-summer-travel-guide.jpg

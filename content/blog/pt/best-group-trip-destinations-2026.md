@@ -7,7 +7,7 @@ description: >-
   planejamento.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["viagem em grupo", "melhores destinos"]
 image: /images/blog/group-trip-destinations-2026.jpg

@@ -7,7 +7,7 @@ description: >-
   conservation in Kenya, with real budgets and practical eco-travel tips.
 author: Riccardo P.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Trip Planning
 tags: ["sustainable travel", "trip planning", "best destinations"]
 image: /images/blog/sustainable-travel-guide-2026.jpg

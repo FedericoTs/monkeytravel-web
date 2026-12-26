@@ -7,7 +7,7 @@ description: >-
   empaca.
 author: Giuseppe G.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Travel Tips
 tags: ["checklist de viaje", "planificación de viajes"]
 image: /images/blog/travel-packing-checklist.jpg

@@ -7,7 +7,7 @@ description: >-
   que ninguém te conta antes de ir.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["primeira viagem", "ásia", "roteiro", "viagem econômica"]
 image: /images/blog/first-trip-to-vietnam-2026.jpg

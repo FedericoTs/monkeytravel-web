@@ -8,7 +8,7 @@ description: >-
   ricontrollati sulle pagine delle aziende stesse a dicembre 2026.
 author: Riccardo P.
 publishedAt: '2026-09-30'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Trip Planning
 tags: ["pianificazione viaggi", "itinerario", "confronto", "tecnologia di viaggio"]
 image: /images/blog/plan-trip-with-ai.jpg

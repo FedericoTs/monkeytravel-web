@@ -4,7 +4,7 @@ slug: "spring-summer-travel-guide"
 description: "Dove andare da marzo ad agosto 2027 — ordinato per ciò che vuoi davvero: massimo caldo, alternative fresche, valore di mezza stagione o eventi specifici. Una guida che sostituisce tre listini stagionali."
 author: "Emanuela P."
 publishedAt: "2026-05-06"
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Seasonal Travel"
 tags: ["stagionale", "viaggi di primavera", "viaggi estivi", "mezza stagione", "migliori destinazioni"]
 image: "/images/blog/spring-summer-travel-guide.jpg"

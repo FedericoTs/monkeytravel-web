@@ -7,7 +7,7 @@ description: >-
   2026.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["viaggi economici", "migliori destinazioni", "europa"]
 image: /images/blog/cheapest-destinations-in-europe.jpg

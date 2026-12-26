@@ -7,7 +7,7 @@ description: >-
   alla tua situazione.
 author: Francesca A.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Trip Planning
 tags: ["viaggi benessere", "migliori destinazioni"]
 image: /images/blog/best-wellness-retreats-2026.jpg

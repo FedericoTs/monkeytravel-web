@@ -7,7 +7,7 @@ description: >-
   Amalfitana por menos de $100/día en 2027.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["viajes económicos", "italia", "europa", "itinerario", "planificación de viajes"]
 image: /images/blog/italy-budget-travel.jpg

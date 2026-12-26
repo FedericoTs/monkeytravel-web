@@ -8,7 +8,7 @@ description: >-
   2027, com orçamentos, dicas e conselhos de planejamento.
 author: Emanuela P.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Travel Tips"
 tags: ["viagem sozinho", "segurança em viagens"]
 image: /images/blog/solo-female-travel-safety-guide-2026.jpg

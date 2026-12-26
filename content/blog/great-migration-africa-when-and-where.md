@@ -7,7 +7,7 @@ description: >-
   season, and real budget breakdowns.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["seasonal", "nature travel", "best destinations"]
 image: /images/blog/great-migration-africa-when-and-where.jpg

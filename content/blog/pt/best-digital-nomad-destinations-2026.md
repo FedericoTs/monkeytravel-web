@@ -9,7 +9,7 @@ description: >-
   cidades-destino para nômades digitais.
 author: Riccardo P.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Trip Planning"
 tags: ["nômades digitais", "melhores destinos", "planejamento de viagem"]
 image: /images/blog/best-digital-nomad-destinations-2026.jpg

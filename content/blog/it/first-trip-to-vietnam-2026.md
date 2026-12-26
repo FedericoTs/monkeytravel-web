@@ -7,7 +7,7 @@ description: >-
   Mekong e quello che nessuno ti dice prima di partire.
 author: Enrico E.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["primo viaggio", "asia", "itinerario", "viaggi economici"]
 image: /images/blog/first-trip-to-vietnam-2026.jpg

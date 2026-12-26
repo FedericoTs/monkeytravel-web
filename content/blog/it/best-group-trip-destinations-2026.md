@@ -9,7 +9,7 @@ description: >-
   consigli per organizzarsi.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["viaggi di gruppo", "migliori destinazioni"]
 image: /images/blog/group-trip-destinations-2026.jpg

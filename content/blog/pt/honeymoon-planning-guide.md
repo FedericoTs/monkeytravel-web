@@ -4,7 +4,7 @@ slug: "honeymoon-planning-guide"
 description: "Destinos de lua de mel e conselhos de planejamento para 2027, organizados por faixa de orçamento: de viagens pouco conhecidas de US$ 2 mil a escapadas únicas na vida de mais de US$ 15 mil. Faixas de preço, escolhas estação por estação e os erros de planejamento que arruínam o Dia 1."
 author: "Francesca A."
 publishedAt: "2026-05-06"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-26"
 category: "Trip Planning"
 tags: ["viagens românticas", "planejamento de viagem"]
 image: "/images/blog/best-honeymoon-destinations-2026.jpg"

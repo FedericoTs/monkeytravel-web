@@ -7,7 +7,7 @@ description: >-
   preços de comida de rua, hostel e transporte conferidos em 2026.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Budget Travel"
 tags: ["viagem econômica", "melhores destinos", "ásia"]
 image: /images/blog/cheapest-destinations-in-asia.jpg

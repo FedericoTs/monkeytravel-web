@@ -4,7 +4,7 @@ slug: "best-honeymoon-destinations-2026"
 description: "Dodici mete per la luna di miele nel 2027 — bungalow sull'acqua alle Maldive, la caldera di Santorini, ville a Bali, cenote a Tulum, traghetti sul lago di Como — valutate con costi reali, la stagione giusta, l'attività romantica che regge il viaggio e il filtro onesto del «lascia perdere se» che quasi nessuna lista include."
 author: "Francesca A."
 publishedAt: "2026-05-30"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-26"
 category: "Trip Planning"
 tags: ["viaggi romantici", "migliori destinazioni"]
 image: "/images/blog/best-honeymoon-destinations-2026.jpg"

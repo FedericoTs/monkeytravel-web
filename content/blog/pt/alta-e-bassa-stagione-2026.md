@@ -7,7 +7,7 @@ description: >-
   em 2027.
 author: Riccardo P.
 publishedAt: '2026-08-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["sazonal", "guia mensal de viagens", "itália", "europa", "planejamento de viagem"]
 image: /images/blog/spring-summer-travel-guide.jpg

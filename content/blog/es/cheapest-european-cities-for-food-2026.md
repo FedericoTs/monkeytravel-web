@@ -7,7 +7,7 @@ description: >-
   precios de cerveza y presupuestos diarios desde $3 hasta $13 por comida.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["viajes económicos", "viajes gastronómicos", "europa", "mejores destinos"]
 image: /images/blog/cheapest-european-cities-for-food-2026.jpg

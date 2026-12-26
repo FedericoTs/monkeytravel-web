@@ -4,7 +4,7 @@ slug: "spring-summer-travel-guide"
 description: "Where to go from March through August 2027 — sorted by what you actually want: peak warmth, cool-weather alternatives, shoulder-season value, or specific events. One guide replacing three seasonal listicles."
 author: "Emanuela P."
 publishedAt: "2026-05-06"
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Seasonal Travel"
 tags: ["seasonal", "spring travel", "summer travel", "shoulder season", "best destinations"]
 image: "/images/blog/best-summer-destinations-2026.jpg"

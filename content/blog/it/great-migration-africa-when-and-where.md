@@ -7,7 +7,7 @@ description: >-
   Mara, stagione dei parti e budget reali.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["stagionale", "viaggi nella natura", "migliori destinazioni"]
 image: /images/blog/great-migration-africa-when-and-where.jpg

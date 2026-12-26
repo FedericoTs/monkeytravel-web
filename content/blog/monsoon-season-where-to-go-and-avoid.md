@@ -7,7 +7,7 @@ description: >-
   30-50% on your trip.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["seasonal", "asia", "budget travel"]
 image: /images/blog/monsoon-season-where-to-go-and-avoid.jpg

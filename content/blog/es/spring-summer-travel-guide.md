@@ -4,7 +4,7 @@ slug: "spring-summer-travel-guide"
 description: "Dónde ir de marzo a agosto de 2027 — ordenado por lo que realmente quieres: máximo calor, alternativas frescas, valor de temporada media o eventos específicos. Una guía que sustituye a tres listados estacionales."
 author: "Emanuela P."
 publishedAt: "2026-05-06"
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Seasonal Travel"
 tags: ["estacional", "viajes de primavera", "viajes de verano", "temporada media", "mejores destinos"]
 image: "/images/blog/spring-summer-travel-guide.jpg"

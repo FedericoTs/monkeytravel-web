@@ -4,7 +4,7 @@ slug: "honeymoon-planning-guide"
 description: "Destinazioni per la luna di miele e consigli di pianificazione per il 2027, organizzati per fasce di budget: dai viaggi sottotraccia da 2.000 $ alle fughe uniche nella vita da oltre 15.000 $. Fasce di prezzo, scelte stagione per stagione e gli errori di pianificazione che rovinano il Giorno 1."
 author: "Francesca A."
 publishedAt: "2026-05-06"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-26"
 category: "Trip Planning"
 tags: ["viaggi romantici", "pianificazione viaggi"]
 image: "/images/blog/honeymoon-planning-guide.jpg"

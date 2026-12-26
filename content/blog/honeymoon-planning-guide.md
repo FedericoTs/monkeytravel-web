@@ -4,7 +4,7 @@ slug: "honeymoon-planning-guide"
 description: "Honeymoon destinations and planning advice for 2027, organized by budget tier, from $2k under-the-radar trips to $15k+ once-in-a-lifetime escapes. Price ranges, season-by-season picks, and the planning mistakes that ruin Day 1."
 author: "Francesca A."
 publishedAt: "2026-05-06"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-26"
 category: "Trip Planning"
 tags: ["romantic travel", "trip planning"]
 image: "/images/blog/best-honeymoon-destinations-2026.jpg"

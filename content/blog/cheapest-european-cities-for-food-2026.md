@@ -7,7 +7,7 @@ description: >-
   daily food budgets from $3 to $13 per meal.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["budget travel", "food travel", "europe", "best destinations"]
 image: /images/blog/cheapest-european-cities-for-food-2026.jpg

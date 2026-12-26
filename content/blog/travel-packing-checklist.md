@@ -6,7 +6,7 @@ description: >-
   for beach, city, hiking, business, and cold weather trips. Copy, print, pack.
 author: Giuseppe G.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Travel Tips
 tags: ["travel checklist", "trip planning"]
 image: /images/blog/travel-packing-checklist.jpg

@@ -4,7 +4,7 @@ slug: "best-honeymoon-destinations-2026"
 description: "Doze destinos de lua de mel para 2027 — bangalôs sobre a água nas Maldivas, a caldera de Santorini, vilas em Bali, cenotes em Tulum, balsas no Lago de Como — avaliados com custos reais, a estação certa, a atividade romântica âncora e o filtro honesto do 'pule este se' que a maioria das listas deixa de fora."
 author: "Francesca A."
 publishedAt: "2026-05-30"
-updatedAt: "2026-12-07"
+updatedAt: "2026-12-26"
 category: "Trip Planning"
 tags: ["viagens românticas", "melhores destinos"]
 image: "/images/blog/best-honeymoon-destinations-2026.jpg"

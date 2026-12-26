@@ -9,7 +9,7 @@ description: >-
   situación.
 author: Francesca A.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Trip Planning
 tags: ["viajes de bienestar", "mejores destinos"]
 image: /images/blog/best-wellness-retreats-2026.jpg

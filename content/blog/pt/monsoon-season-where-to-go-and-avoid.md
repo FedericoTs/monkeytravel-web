@@ -7,7 +7,7 @@ description: >-
   como economizar 30-50% na sua viagem.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Seasonal Travel"
 tags: ["sazonal", "ásia", "viagem econômica"]
 image: /images/blog/monsoon-season-where-to-go-and-avoid.jpg

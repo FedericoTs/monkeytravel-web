@@ -8,7 +8,7 @@ description: >-
   de forma ecológica.
 author: Riccardo P.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Trip Planning
 tags: ["viajes sostenibles", "planificación de viajes", "mejores destinos"]
 image: /images/blog/sustainable-travel-guide-2026.jpg

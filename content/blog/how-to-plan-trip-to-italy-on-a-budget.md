@@ -7,7 +7,7 @@ description: >-
   $100/day in 2027.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["budget travel", "italy", "europe", "itinerary", "trip planning"]
 image: /images/blog/italy-budget-travel.jpg

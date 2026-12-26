@@ -6,7 +6,7 @@ description: >-
   budgets, safety context, insider tips, and planning advice.
 author: Emanuela P.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Travel Tips
 tags: ["solo travel", "travel safety"]
 image: /images/blog/solo-female-travel-safety-guide-2026.jpg

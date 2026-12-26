@@ -9,7 +9,7 @@ description: >-
   Svalbard. Cuándo ir, qué hacer y cuánto cuesta.
 author: Emanuela P.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["estacional", "viajes de verano", "viajes de naturaleza", "mejores destinos", "europa"]
 image: /images/blog/midnight-sun-best-destinations.jpg

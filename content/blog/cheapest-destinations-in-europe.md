@@ -7,7 +7,7 @@ description: >-
   checked in 2026, plus the cheapest months to go.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["budget travel", "best destinations", "europe"]
 image: /images/blog/cheapest-destinations-in-europe.jpg

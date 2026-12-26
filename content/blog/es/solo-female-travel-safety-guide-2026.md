@@ -8,7 +8,7 @@ description: >-
   con presupuestos diarios, contexto de seguridad y consejos para planificar.
 author: Emanuela P.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Travel Tips
 tags: ["viajes en solitario", "seguridad en viajes"]
 image: /images/blog/solo-female-travel-safety-guide-2026.jpg

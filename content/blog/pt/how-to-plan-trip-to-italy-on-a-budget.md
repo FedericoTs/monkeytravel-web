@@ -7,7 +7,7 @@ description: >-
   a Costa Amalfitana por menos de $100/dia.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: "Budget Travel"
 tags: ["viagem econômica", "itália", "europa", "roteiro", "planejamento de viagem"]
 image: /images/blog/italy-budget-travel.jpg

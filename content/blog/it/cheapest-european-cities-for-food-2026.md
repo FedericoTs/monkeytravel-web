@@ -7,7 +7,7 @@ description: >-
   prezzi della birra e budget giornalieri da $3 a $13 a pasto.
 author: Francesca A.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["viaggi economici", "viaggi enogastronomici", "europa", "migliori destinazioni"]
 image: /images/blog/cheapest-european-cities-for-food-2026.jpg

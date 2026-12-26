@@ -9,7 +9,7 @@ description: >-
   go, what to do, and how much it costs.
 author: Emanuela P.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["seasonal", "summer travel", "nature travel", "best destinations", "europe"]
 image: /images/blog/midnight-sun-best-destinations.jpg

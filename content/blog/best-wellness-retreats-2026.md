@@ -7,7 +7,7 @@ description: >-
   your situation.
 author: Francesca A.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Trip Planning
 tags: ["wellness travel", "best destinations"]
 image: /images/blog/best-wellness-retreats-2026.jpg

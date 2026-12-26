@@ -6,7 +6,7 @@ description: >-
   trips actually work in 2027, with rough costs and planning tips.
 author: Giuseppe G.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["group travel", "best destinations"]
 image: /images/blog/group-trip-destinations-2026.jpg

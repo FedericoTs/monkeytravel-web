@@ -7,7 +7,7 @@ description: >-
   temporada de partos y presupuestos reales.
 author: Enrico E.
 publishedAt: '2026-02-20'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Seasonal Travel
 tags: ["estacional", "viajes de naturaleza", "mejores destinos"]
 image: /images/blog/great-migration-africa-when-and-where.jpg

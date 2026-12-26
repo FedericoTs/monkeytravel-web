@@ -8,7 +8,7 @@ description: >-
   mayoría de viajeros nunca llega a ver.
 author: Emanuela P.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["viajes económicos", "planificación de viajes"]
 image: /images/blog/cheapest-flights-2026-when-and-where-to-book.jpg

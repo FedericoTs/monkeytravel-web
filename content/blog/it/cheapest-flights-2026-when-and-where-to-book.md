@@ -8,7 +8,7 @@ description: >-
   parte dei viaggiatori non vede mai.
 author: Emanuela P.
 publishedAt: '2026-03-25'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-26'
 category: Budget Travel
 tags: ["viaggi economici", "pianificazione viaggi"]
 image: /images/blog/cheapest-flights-2026-when-and-where-to-book.jpg
