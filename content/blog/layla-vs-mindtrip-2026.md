@@ -7,7 +7,7 @@ description: >-
   you and books through partners. That difference decides which one fits.
 author: Riccardo P.
 publishedAt: '2026-08-25'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["ai trip planner", "review", "comparison", "travel technology"]
 image: /images/blog/best-ai-trip-planners-2026-compared.jpg

@@ -7,7 +7,7 @@ description: >-
   cada ferramenta ganha e onde falha.
 author: Riccardo P.
 publishedAt: '2026-04-15'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "AI Travel"
 tags: ["planejador de viagens com ia", "comparação", "tecnologia de viagens"]
 image: /images/blog/chatgpt-vs-ai-trip-planners.jpg

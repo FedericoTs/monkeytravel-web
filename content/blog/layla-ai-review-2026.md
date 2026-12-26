@@ -7,7 +7,7 @@ description: >-
   the iOS Premium plan, and the best free alternatives.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["ai trip planner", "review", "comparison", "travel technology"]
 image: /images/blog/ai-travel-planning-2026.jpg

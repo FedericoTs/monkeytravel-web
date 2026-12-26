@@ -7,7 +7,7 @@ description: >-
   own prices, countries and limits as of December 2026.
 author: Riccardo P.
 publishedAt: '2026-09-30'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["ai trip planner", "review", "comparison", "travel technology"]
 image: /images/blog/ai-vs-travel-agent.jpg

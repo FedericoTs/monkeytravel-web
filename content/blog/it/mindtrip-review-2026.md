@@ -8,7 +8,7 @@ description: >-
   alternative per pianificare senza registrazione.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["pianificatore di viaggio ai", "recensione", "confronto", "tecnologia di viaggio"]
 image: /images/blog/plan-trip-with-ai.jpg

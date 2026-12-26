@@ -7,7 +7,7 @@ description: >-
   se le escapó y cuál ahorró más dinero.
 author: Riccardo P.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["planificador de viajes con ai", "comparación", "tecnología de viajes", "planificación de viajes"]
 image: /images/blog/ai-vs-travel-agent.jpg

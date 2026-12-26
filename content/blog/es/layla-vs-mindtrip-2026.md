@@ -7,7 +7,7 @@ description: >-
   recuerda y reserva a través de socios. Esa diferencia decide cuál te encaja.
 author: Riccardo P.
 publishedAt: '2026-08-25'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["planificador de viajes con ai", "reseña", "comparación", "tecnología de viajes"]
 image: /images/blog/best-ai-trip-planners-2026-compared.jpg

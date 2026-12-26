@@ -7,7 +7,7 @@ description: >-
   azzeccato ciascuno, cosa gli è sfuggito e chi ha fatto risparmiare di più.
 author: Riccardo P.
 publishedAt: '2026-02-18'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["pianificatore di viaggio ai", "confronto", "tecnologia di viaggio", "pianificazione viaggi"]
 image: /images/blog/ai-vs-travel-agent.jpg

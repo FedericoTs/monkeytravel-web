@@ -7,7 +7,7 @@ description: >-
   ciascuno, quanto costano e dove entrambi lasciano il lavoro a te.
 author: Riccardo P.
 publishedAt: '2026-08-24'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["pianificatore di viaggio ai", "recensione", "confronto", "tecnologia di viaggio"]
 image: /images/blog/best-ai-trip-planners-2026-compared.jpg

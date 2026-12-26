@@ -9,7 +9,7 @@ description: >-
   les construyan el plan.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["planificador de viajes con ai", "reseña", "comparación", "tecnología de viajes"]
 image: /images/blog/how-ai-is-changing-travel-planning.jpg

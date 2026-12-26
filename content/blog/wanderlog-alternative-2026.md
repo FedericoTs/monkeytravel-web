@@ -7,7 +7,7 @@ description: >-
   AI-first alternative for travelers who'd rather have the plan built for them.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["ai trip planner", "review", "comparison", "travel technology"]
 image: /images/blog/how-ai-is-changing-travel-planning.jpg

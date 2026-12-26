@@ -6,7 +6,7 @@ description: >-
   parte più difficile del viaggiare da soli: pianificare tutto da sé.
 author: Riccardo P.
 publishedAt: '2026-02-19'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Travel Tips
 tags: ["viaggi in solitaria", "pianificatore di viaggio ai", "pianificazione viaggi"]
 image: /images/blog/solo-travel-ai.jpg

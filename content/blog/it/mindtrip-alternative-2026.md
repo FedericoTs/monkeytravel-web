@@ -7,7 +7,7 @@ description: >-
   ti fanno vedere il risultato per prima cosa.
 author: Riccardo P.
 publishedAt: '2026-08-24'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["pianificatore di viaggio ai", "recensione", "confronto", "tecnologia di viaggio"]
 image: /images/blog/how-ai-is-changing-travel-planning.jpg

@@ -6,7 +6,7 @@ description: >-
   cuidam da parte mais difícil de viajar sozinho: planejar tudo por conta própria.
 author: Riccardo P.
 publishedAt: '2026-02-19'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: "Travel Tips"
 tags: ["viagem sozinho", "planejador de viagens com ia", "planejamento de viagem"]
 image: /images/blog/solo-travel-ai.jpg

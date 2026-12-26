@@ -6,7 +6,7 @@ description: >-
   part of traveling alone: doing all the planning yourself.
 author: Riccardo P.
 publishedAt: '2026-02-19'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: Travel Tips
 tags: ["solo travel", "ai trip planner", "trip planning"]
 image: /images/blog/solo-travel-ai.jpg

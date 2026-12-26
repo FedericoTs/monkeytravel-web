@@ -8,7 +8,7 @@ description: >-
   2026, più il test che nessuno di loro supera di default.
 author: Riccardo P.
 publishedAt: '2026-09-30'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["itinerario", "recensione", "confronto", "tecnologia di viaggio"]
 image: /images/blog/ai-travel-planning-2026.jpg

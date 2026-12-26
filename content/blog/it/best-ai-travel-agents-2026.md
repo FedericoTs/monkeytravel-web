@@ -7,7 +7,7 @@ description: >-
   prezzi, i paesi e i limiti dichiarati da ciascuna azienda a dicembre 2026.
 author: Riccardo P.
 publishedAt: '2026-09-30'
-updatedAt: '2026-12-14'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["pianificatore di viaggio ai", "recensione", "confronto", "tecnologia di viaggio"]
 image: /images/blog/ai-vs-travel-agent.jpg
