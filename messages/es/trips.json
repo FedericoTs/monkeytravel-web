@@ -353,6 +353,7 @@
         "left": "{count, plural, one {# sigue en un día de cierre: mira su nota.} other {# siguen en un día de cierre: mira sus notas.}}",
         "fixedAndLeft": "{fixed, plural, one {# estaba en un día de cierre y lo hemos corregido;} other {# estaban en un día de cierre y los hemos corregido;}} {left, plural, one {# sigue: mira su nota.} other {# siguen: mira sus notas.}}"
       },
+      "tooFar": "{count, plural, one {{places} queda demasiado lejos para una excursión de un día, así que no está en este plan.} other {{places} quedan demasiado lejos para una excursión de un día, así que no están en este plan.}}",
       "notQuiteRight": "¿No es lo que buscabas?",
       "viewCards": "Tarjetas",
       "viewTimeline": "Cronología",

@@ -600,7 +600,7 @@ export async function POST(request: NextRequest) {
                   ? { known_places: knownPlaces.length, known_places_used: knownPlacesUsed(sanitized.days, knownPlaces) }
                   : {}),
                 // Must-dos the plan held nowhere, and how many of them went in.
-                ...(mustDosIn.missing > 0 ? { must_dos: { missing: mustDosIn.missing, added: mustDosIn.added } } : {}),
+                ...(mustDosIn.missing > 0 ? { must_dos: { missing: mustDosIn.missing, added: mustDosIn.added, ...(mustDosIn.tooFar ? { too_far: mustDosIn.tooFar.length } : {}) } } : {}),
                 // When they arrive and leave, and the stops planned before they're there or after they've gone.
                 ...(travelDays ? { travel_days: { ...travelDays, ...travelHeldLog(travelHeld) } } : {}),
                 ...(namesIn.glued > 0 ? { names: { glued: namesIn.glued, renamed: namesIn.renamed } } : {}),
@@ -725,6 +725,7 @@ export async function POST(request: NextRequest) {
         language: userLanguage,
         timezone: deriveTimezoneFromItinerary(sanitized.days) ?? undefined,
         ...(checked ? { checked } : {}),
+        ...(mustDosIn.tooFar ? { too_far: mustDosIn.tooFar } : {}),
       };
       const completeMeta = {
         generationTimeMs,
