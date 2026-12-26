@@ -21,10 +21,13 @@ import { IDEAS_RULE, turnedDown } from "./ideas-rule";
 import { tripFactsLines, type TripFacts } from "./trip-facts";
 import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { placeOfDay } from "@/lib/trips/destination";
+import { festiveMarketLine } from "@/lib/ai/festive-markets";
 import { daylightFor } from "@/lib/ai/daylight";
+import { writtenDays, writtenDaysLines } from "./written-days";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { listedHoursLines } from "./listed-hours";
 import { leavingDay } from "./leaving-day";
+import { datedTimes, datedTimesLine } from "./dated-times";
 
 // How a reply presents an edit that is still waiting to be saved, per language:
 // the model kept writing "I've added" / "Ho aggiunto" for an unsaved edit, and
@@ -292,7 +295,7 @@ export function buildPrompt(input: AssistInput): string {
   const costs = planCosts(input.days, input.display);
   const shownCur = costs?.shown?.currency ?? input.display?.currency ?? cur;
   const maxDays = maxTripDays(input.days);
-  const lengthLine = tripLengthLine(input.days, input.startDate);
+  const lengthLine = tripLengthLine(input.days, input.startDate) + festiveMarketLine(input.message, input.days);
   const firstDay = tripSpan(input.days, input.startDate)?.from;
   const multiCity = input.days.some((d) => d.city);
   // New days after a last day planned as the one they leave would keep it so, mid-trip (assistant/leaving-day.ts).
@@ -302,7 +305,8 @@ export function buildPrompt(input: AssistInput): string {
     : "";
   const elsewhere = canOfferElsewhere(input);
   const route = canOfferRoute(input);
-  const listedHours = listedHoursLines(
+  // Under the message: a plan of their own by the trip's days, then the hours listed for the places they ask about.
+  const listedHours = writtenDaysLines(writtenDays(input)) + listedHoursLines(
     input.message,
     input.days.map((d) => ({ day: d.day_number, place: d.city || input.destination, date: dateOf(d, input.startDate) })),
   );
@@ -318,7 +322,7 @@ Currency: ${cur}
 ${tripFactsLines(input.facts ?? {}, input.days)}Itinerary:
 ${buildContext(input.days, input.display, input.startDate)}
 ${costLines(costs)}${unsaved}${buildHistory(input.history, input.message)}
-Traveller's new message: "${input.message}"
+Traveller's new message: "${input.message}"${datedTimesLine(datedTimes(input.message, input.days, input.startDate))}
 ${listedHours}
 First work out what the traveller actually wants, the way a good travel agent would:
 - A statement about their trip asks you to fit the plan to it: "we have a car", "my hotel is near X", "we land at 11:00 on day 1", "my wife is vegetarian", "I'm travelling with my 70-year-old mother". Change every day it affects.
