@@ -21,6 +21,7 @@ import { IDEAS_RULE, turnedDown } from "./ideas-rule";
 import { tripFactsLines, type TripFacts } from "./trip-facts";
 import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { placeOfDay } from "@/lib/trips/destination";
+import { festiveMarketLine } from "@/lib/ai/festive-markets";
 import { daylightFor } from "@/lib/ai/daylight";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { listedHoursLines } from "./listed-hours";
@@ -287,7 +288,7 @@ export function buildPrompt(input: AssistInput): string {
   const costs = planCosts(input.days, input.display);
   const shownCur = costs?.shown?.currency ?? input.display?.currency ?? cur;
   const maxDays = maxTripDays(input.days);
-  const lengthLine = tripLengthLine(input.days, input.startDate);
+  const lengthLine = tripLengthLine(input.days, input.startDate) + festiveMarketLine(input.message, input.days);
   const firstDay = tripSpan(input.days, input.startDate)?.from;
   const multiCity = input.days.some((d) => d.city);
   // New days after a last day planned as the one they leave would keep it so, mid-trip (assistant/leaving-day.ts).

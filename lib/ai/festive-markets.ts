@@ -66,6 +66,28 @@ export function festiveMarketsOpen<A extends { closings: Closings; shutDates: Sh
   return { ...answer, closings, shutDates };
 }
 
+// The widest the season gets: the first markets open in mid-November, and the last close at Epiphany.
+const FIRST_OPEN = "11-14";
+const LAST_OPEN = "01-06";
+
+/**
+ * For the assistant, when a message speaks of a Christmas market and the trip has days without one: asked to add one,
+ * it put a market on a day in the middle of January. `days` are the trip's days in order.
+ */
+export function festiveMarketLine(message: string, days: { day_number: number; date?: string }[]): string {
+  const dated = days.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.date ?? ""));
+  if (!isFestiveMarket(message) || dated.length === 0 || dated.length < days.length) return "";
+  const open = dated.filter((d) => inFestiveSeason(d.date ?? ""));
+  if (open.length === dated.length) return "";
+  const said = (list: typeof dated) => `Day${list.length > 1 ? "s" : ""} ${list.map((d) => d.day_number).join(", ")}`;
+  if (open.length > 0) return `\n(Christmas markets are open on ${said(open)} of this trip. On the other days most are closed.)`;
+  const maybe = dated.filter((d) => (d.date ?? "").slice(5) >= FIRST_OPEN || (d.date ?? "").slice(5) <= LAST_OPEN);
+  if (maybe.length > 0) {
+    return `\n(Most Christmas markets open in late November and close on 23 or 24 December, and a few stay open to 6 January. Add one only on ${said(maybe)}, and only the city's best-known market that stays open that late: say in "reply" to check its last day before going. If its best-known markets are closed by then, say so and add nothing.)`;
+  }
+  return `\n(No Christmas market is open on this trip's dates: they run from late November to 24 December, the last to 6 January. Say so in "reply", add none, and don't offer another market or food hall as one.)`;
+}
+
 /** Is a market said to be shut for the season one the trip can visit, since a day of the trip is in its season? */
 export function openForTheSeason(place: string, dates: string[]): boolean {
   return isFestiveMarket(place) && dates.some(inFestiveSeason);
