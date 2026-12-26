@@ -3,12 +3,12 @@ title: 'Cerezos en flor en Japón 2027: la guía completa del sakura'
 slug: japan-cherry-blossom-season-guide
 description: >-
   Todo lo que necesitas para planificar un viaje a Japón durante la floración de
-  los cerezos en 2027 — fechas medias de floración, cuándo salen los
-  pronósticos, mejores ciudades y parques, etiqueta del hanami, consejos de
+  los cerezos en 2027 — fechas medias de floración, el primer pronóstico de
+  2027, mejores ciudades y parques, etiqueta del hanami, consejos de
   presupuesto y alternativas tardías en Hokkaido.
 author: Emanuela P.
 publishedAt: '2026-02-20'
-updatedAt: "2026-10-05"
+updatedAt: "2026-12-21"
 category: Seasonal Travel
 tags: ["estacional", "viajes de primavera", "japón", "asia", "tokio", "kioto"]
 image: /images/blog/japan-cherry-blossom-season-guide.jpg
@@ -20,7 +20,7 @@ seo:
   title: 'Cerezos en flor en Japón 2027: guía completa del sakura'
   description: >-
     Floración de los cerezos en Japón 2027: fechas medias en Tokio, Kioto, Osaka
-    y Sapporo, cuándo salen los pronósticos, mejores lugares y consejos de hanami.
+    y Sapporo, el primer pronóstico de 2027, mejores lugares y consejos de hanami.
   keywords:
     - temporada cerezos en flor japón
     - sakura japón 2027
@@ -42,7 +42,7 @@ Para saber qué merece la pena planificar en los demás meses, consulta el [cale
 
 La temporada de cerezos en flor en Japón va típicamente de **finales de marzo a mediados de abril** en la mayor parte de la isla principal (Honshu). Pero el momento exacto varía cada año según las temperaturas invernales y el calor de principios de primavera.
 
-Todavía no hay pronósticos para 2027, así que este es el calendario de referencia: las fechas medias de la Agencia Meteorológica de Japón (JMA) para cada ciudad, según sus valores normales de 1991-2020:
+Ya ha salido el primer pronóstico para 2027 (más abajo). Empieza por la referencia con la que se compara: las fechas medias de la Agencia Meteorológica de Japón (JMA) para cada ciudad, según sus valores normales de 1991-2020:
 
 | Región | Primera Floración | Floración Plena (Mankai) |
 |--------|-------------------|--------------------------|
@@ -59,11 +59,26 @@ Todavía no hay pronósticos para 2027, así que este es el calendario de refere
 
 **Importante:** "Primera floración" (kaika) significa que 5-6 flores se han abierto en el árbol de muestra. **Floración plena** (mankai) — cuando el 80% de las flores están abiertas — suele llegar alrededor de una semana después (entre 4 y 9 días según las fechas medias de arriba). La mejor ventana de observación es desde la floración plena hasta unos 5 días después, antes de que los pétalos empiecen a caer en serio.
 
-Los primeros pronósticos de la temporada 2026 salieron entre el 18 de diciembre de 2025 y el 29 de enero de 2026, así que los primeros pronósticos de 2027 probablemente llegarán entre diciembre de 2026 y finales de enero de 2027. A 5 de octubre de 2026 no se ha publicado ninguno.
+### El primer pronóstico de 2027
+
+Japan Meteorological Corporation (JMC) publicó el primer pronóstico de la temporada 2027 el 17 de diciembre de 2026. Apunta a una primavera adelantada: de 2 a 5 días antes de lo normal en Tokio, Kioto, Osaka e Hiroshima, en la fecha normal en Fukuoka y de 8 a 12 días antes en Sendai, Aomori y Sapporo.
+
+| Ciudad | Primera floración (pronóstico) | Floración plena (pronóstico) | Primera floración frente a lo normal |
+|---|---|---|---|
+| Fukuoka | 22 de marzo | 31 de marzo | el mismo día |
+| Hiroshima | 21 de marzo | 31 de marzo | 4 días antes |
+| Kioto | 24 de marzo | 1 de abril | 2 días antes |
+| Osaka | 24 de marzo | 31 de marzo | 3 días antes |
+| Tokio | 19 de marzo | 27 de marzo | 5 días antes |
+| Sendai | 31 de marzo | 5 de abril | 8 días antes |
+| Aomori (cerca de Hirosaki) | 10 de abril | 14 de abril | 12 días antes |
+| Sapporo | 20 de abril | 23 de abril | 11 días antes |
+
+Es un pronóstico a largo plazo, hecho tres meses antes de la floración, y las fechas son aproximadas. La JMC lo revisa cada pocas semanas (la temporada pasada publicó 14 pronósticos) y la próxima actualización está prevista para el 5 de enero de 2027, así que las fechas aún pueden moverse varios días. La Japan Weather Association, Weathernews y Weather Map no habían publicado ningún pronóstico para 2027 a 21 de diciembre de 2026; la temporada pasada, sus primeros pronósticos salieron el 29 de enero, el 8 de enero y el 22 de enero. La tabla resumen de la JMC no incluye Nara, Yokohama ni Hakodate; su página de pronósticos tiene más ciudades.
 
 La temporada pasada, la JMA registró la floración plena en Tokio el 28 de marzo (3 días antes de lo normal), en Kioto el 30 de marzo (5 días antes), en Osaka el 3 de abril (1 día antes) y en Sapporo el 24 de abril (12 días antes).
 
-**El momento ideal para la mayoría de viajeros:** Finales de marzo hasta la primera semana de abril ofrece las mejores probabilidades para Tokio y Kioto. Si solo puedes elegir una semana, apunta al **28 de marzo - 5 de abril**.
+**El momento ideal para la mayoría de viajeros:** Finales de marzo hasta la primera semana de abril ofrece las mejores probabilidades para Tokio y Kioto. Si solo puedes elegir una semana, apunta al **28 de marzo - 5 de abril**. El primer pronóstico de 2027 encaja con esa semana: floración plena hacia el 27 de marzo en Tokio y el 1 de abril en Kioto.
 
 ## Cómo Seguir el Pronóstico de la Floración de los Cerezos
 
@@ -71,17 +86,17 @@ No reserves un viaje para ver el sakura sin consultar el pronóstico. Estas son 
 
 ### Japan Meteorological Corporation (JMC)
 
-El estándar de referencia. Para la temporada 2026, la JMC publicó su primer pronóstico el 18 de diciembre de 2025, antes que en años anteriores gracias a un nuevo modelo de predicción a largo plazo con IA, y publicó 14 pronósticos en total, el último el 23 de abril de 2026. Cubre unos 1.000 lugares con cerezos Somei-yoshino, de Hokkaido a Kagoshima.
+El estándar de referencia. La JMC publicó su primer pronóstico para la temporada 2027 el 17 de diciembre de 2026, y la próxima actualización está prevista para el 5 de enero de 2027. Para la temporada 2026, publicó su primer pronóstico el 18 de diciembre de 2025, antes que en años anteriores gracias a un nuevo modelo de predicción a largo plazo con IA, y publicó 14 pronósticos en total, el último el 23 de abril de 2026. Cubre unos 1.000 lugares con cerezos Somei-yoshino, de Hokkaido a Kagoshima.
 
 - **Web:** [n-kishou.com/corp/news-contents/sakura](https://n-kishou.com/corp/news-contents/sakura/) (en japonés, con versión en inglés)
-- **Primer pronóstico:** 18 de diciembre de 2025 (para la temporada 2026)
+- **Primer pronóstico:** 17 de diciembre de 2026 (para la temporada 2027)
 
 ### Japan Weather Association
 
 Otro pronosticador importante que publica predicciones de floración ciudad por ciudad en su web tenki.jp.
 
 - **Web:** [tenki.jp/sakura/expectation](https://tenki.jp/sakura/expectation/) (en japonés)
-- **Primer pronóstico:** 29 de enero de 2026 (para la temporada 2026)
+- **Primer pronóstico:** 29 de enero de 2026 (para la temporada 2026); ninguno aún para 2027 a 21 de diciembre de 2026
 
 ### Weathernews Sakura Channel
 
@@ -89,14 +104,14 @@ La opción más fácil de usar para angloparlantes. Su app permite consultar par
 
 - **Web:** [weathernews.jp/sakura](https://weathernews.jp/sakura/)
 - **App:** Disponible en iOS y Android
-- **Primer pronóstico:** 8 de enero de 2026 (para la temporada 2026)
+- **Primer pronóstico:** 8 de enero de 2026 (para la temporada 2026); ninguno aún para 2027 a 21 de diciembre de 2026
 
 ### Weather Map
 
 Weather Map Co. pronostica los 53 puntos de observación de la JMA fuera de Amami y Okinawa, con actualizaciones semanales en febrero y dos por semana desde marzo.
 
 - **Web:** [sakura.weathermap.jp](https://sakura.weathermap.jp/) (en japonés, pero Google Translate funciona bien)
-- **Primer pronóstico:** 22 de enero de 2026 (para la temporada 2026)
+- **Primer pronóstico:** 22 de enero de 2026 (para la temporada 2026); ninguno aún para 2027 a 21 de diciembre de 2026
 
 ### Actualizaciones en Tiempo Real
 
@@ -168,7 +183,7 @@ Si visitas a mediados-finales de abril y ya perdiste la floración de Kanto/Kans
 
 **Mejores lugares:**
 
-- **Parque del Castillo de Hirosaki** — 2.600 cerezos alrededor de un castillo y foso. El "túnel de cerezos" a lo largo del foso exterior y la "alfombra de pétalos" (hanaikada) — una capa sólida de pétalos rosas flotando sobre el agua del foso — son vistas que no encontrarás en ningún otro lugar. El parque es gratuito; la zona del Honmaru y el Kita-no-kuruwa, alrededor del torreón, cuesta ¥320 en el horario de pago del festival (precio de 2026). El festival de 2027 está previsto del 16 de abril al 5 de mayo, y los organizadores pueden mover las fechas si la floración se adelanta o se retrasa.
+- **Parque del Castillo de Hirosaki** — 2.600 cerezos alrededor de un castillo y foso. El "túnel de cerezos" a lo largo del foso exterior y la "alfombra de pétalos" (hanaikada) — una capa sólida de pétalos rosas flotando sobre el agua del foso — son vistas que no encontrarás en ningún otro lugar. El parque es gratuito; la zona del Honmaru y el Kita-no-kuruwa, alrededor del torreón, cuesta ¥320 en el horario de pago del festival (precio de 2026). El festival de 2027 está previsto del 16 de abril al 5 de mayo, y los organizadores pueden mover las fechas si la floración se adelanta o se retrasa. El primer pronóstico de la JMC para 2027 sitúa la floración plena en la cercana ciudad de Aomori hacia el 14 de abril, 12 días antes de lo normal, así que consulta el último pronóstico antes de fijar tus fechas.
 
 ## Hanami: El Arte de Contemplar los Cerezos en Flor
 
@@ -253,7 +268,7 @@ La temporada alta del sakura es el período de viaje más concurrido de Japón j
 - **Matsumae** — La ciudad con castillo más septentrional de Japón y el sitio de sakura más famoso de Hokkaido. Más de 10.000 árboles de más de 250 variedades florecen desde finales de abril hasta finales de mayo.
 - **Fuerte Goryokaku (Hakodate)** — Un fuerte de estilo occidental en forma de estrella rodeado por 1.600 cerezos. Observa desde la Torre Goryokaku para la mejor perspectiva. ¥1.200 por la torre.
 - **Parque Asahiyama (Asahikawa)** — 3.500 árboles florecen a principios-mediados de mayo, frecuentemente con vistas a picos aún nevados.
-- **Sapporo** — El Parque Odori y el Santuario de Hokkaido son los lugares principales. La floración suele llegar a principios de mayo.
+- **Sapporo** — El Parque Odori y el Santuario de Hokkaido son los lugares principales. La floración suele llegar a principios de mayo. El primer pronóstico de 2027 la adelanta: primera floración hacia el 20 de abril y floración plena hacia el 23 de abril.
 
 ## Itinerario de 7 Días para los Cerezos en Flor
 
@@ -283,7 +298,7 @@ La AI de MonkeyTravel crea un **itinerario personalizado para la temporada del s
 
 ### ¿Cuál es la mejor época para ver los cerezos en flor en Japón?
 
-Para Tokio y Kioto, la mejor ventana de observación es típicamente **finales de marzo a principios de abril** — específicamente los últimos días de marzo hasta el 5 de abril. La floración plena (mankai) dura unos 7-10 días antes de que los pétalos empiecen a caer. Los primeros pronósticos de 2027 probablemente saldrán entre diciembre de 2026 y finales de enero de 2027; úsalos para precisar las fechas exactas de tu viaje.
+Para Tokio y Kioto, la mejor ventana de observación es típicamente **finales de marzo a principios de abril** — específicamente los últimos días de marzo hasta el 5 de abril. La floración plena (mankai) dura unos 7-10 días antes de que los pétalos empiecen a caer. El primer pronóstico de 2027 (JMC, 17 de diciembre de 2026) prevé la floración plena hacia el 27 de marzo en Tokio y el 1 de abril en Kioto. Los pronósticos se revisan cada pocas semanas, así que consulta el último antes de reservar.
 
 ### ¿Cuánto duran los cerezos en flor en Japón?
 

@@ -1,12 +1,12 @@
 ---
-title: 'Roteiro de 5 Dias em Nova York: O Guia Prático Dia a Dia para 2026'
+title: 'Roteiro de 5 Dias em Nova York: O Guia Prático Dia a Dia para 2027'
 slug: new-york-5-day-itinerary
 description: >-
   Um roteiro de Nova York dia a dia cobrindo Manhattan, Brooklyn e além. Preços
-  reais de 2026, restaurantes reais e rotas inteligentes de metrô.
+  atualizados, restaurantes reais e rotas inteligentes de metrô.
 author: Federico S.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: Destination Guides
 tags: ["roteiro", "guia da cidade", "estados unidos", "viagem de uma semana", "nova york"]
 image: /images/blog/new-york-5-day-itinerary.jpg
@@ -14,27 +14,25 @@ imageAlt: Skyline de Manhattan com o Empire State Building ao pôr do sol
 readingTime: 14
 seo:
   # GSC — tradução pt-BR
-  title: 'Roteiro de 5 Dias em Nova York 2026: Guia Dia a Dia | MonkeyTravel'
+  title: 'Roteiro de 5 Dias em Nova York 2027: Guia Dia a Dia'
   description: >-
-    Planeje 5 dias perfeitos em Nova York com este roteiro dia a dia. Preços
-    reais de 2026, rotas de metrô, restaurantes selecionados e agrupamento
-    inteligente por bairros em Manhattan e Brooklyn.
+    Planeje 5 dias em Nova York em 2027: roteiro dia a dia por Manhattan e Brooklyn com rotas de metrô, tarifas do OMNY e restaurantes.
   keywords:
     - roteiro 5 dias nova york
-    - nova york roteiro 2026
+    - nova york roteiro 2027
     - 5 dias em nova york
-    - guia de viagem nova york 2026
+    - guia de viagem nova york 2027
     - o que fazer em nova york 5 dias
     - roteiro nova york dia a dia
     - planejador de viagem nova york
 schema: Article
 ---
 
-# Roteiro de 5 Dias em Nova York: O Guia Prático Dia a Dia para 2026
+# Roteiro de 5 Dias em Nova York: O Guia Prático Dia a Dia para 2027
 
 Cinco dias em Nova York é o ponto ideal. É tempo suficiente para conhecer os ícones sem sair correndo entre eles, suficiente para comer por vários bairros e suficiente para tropeçar nas festas de rua, clubes de jazz e botecos de dumpling escondidos que fazem desta cidade o que ela é.
 
-Este roteiro é organizado por grupos de bairros para que você não fique pulando entre boroughs no metrô a cada hora. Cada preço, cada rota de metrô e cada recomendação de restaurante está atualizada para 2026. Sem enrolação, sem conselho de "só perambule" — você tem cinco dias e eles precisam valer a pena.
+Este roteiro é organizado por grupos de bairros para que você não fique pulando entre boroughs no metrô a cada hora. As tarifas do metrô e os ingressos da Estátua da Liberdade foram conferidos em dezembro de 2026; os demais preços são estimativas de 2026, então confirme antes de ir. Sem enrolação, sem conselho de "só perambule" — você tem cinco dias e eles precisam valer a pena.
 
 ## Antes de Ir: O Lado Prático
 
@@ -42,16 +40,16 @@ Este roteiro é organizado por grupos de bairros para que você não fique pulan
 
 O metrô de Nova York funciona 24 horas por dia, 7 dias por semana, e é a forma mais rápida de chegar a quase qualquer lugar de Manhattan e Brooklyn. Esqueça os táxis na hora do rush — o metrô vai ganhar deles todas as vezes.
 
-- **OMNY (pague por aproximação):** Basta aproximar seu cartão de crédito contactless, celular ou smartwatch em qualquer catraca. Depois de 12 viagens pagas em uma semana, o resto é grátis (limite automático de tarifa). Não é mais preciso comprar o MetroCard.
-- **Viagem avulsa:** $2,90
-- **Equivalente semanal (via limite OMNY):** $34,80 (12 viagens, depois grátis pelo resto da semana, de segunda a domingo)
-- **MetroCard à moda antiga:** Ainda funciona. $34,00 para o passe ilimitado de 7 dias. Compre em qualquer máquina nas estações.
+- **OMNY (pague por aproximação):** Basta aproximar seu cartão de crédito contactless, celular ou smartwatch em qualquer catraca. Depois de pagar $35 em qualquer período de 7 dias com o mesmo cartão ou dispositivo, as demais viagens de metrô e ônibus local nesse período são grátis (limite automático de tarifa).
+- **Viagem avulsa:** $3,00 (desde janeiro de 2026)
+- **Limite semanal (OMNY):** $35 em qualquer período móvel de 7 dias, depois grátis
+- **MetroCard:** Não é mais vendido desde 31 de dezembro de 2025 e está sendo aposentado. Use o OMNY.
 
-**Do JFK:** O AirTrain até Jamaica Station ($8,50) + metrô ($2,90) leva cerca de 60-75 minutos até Midtown. Total: $11,40. Os táxis têm tarifa fixa de $70 + pedágios e gorjeta (geralmente $85-95 no total). Uber/Lyft fica entre $55-90 conforme a demanda.
+**Do JFK:** O AirTrain até Jamaica Station (cerca de $8,50, estimativa de 2026) + metrô ($3,00) leva cerca de 60-75 minutos até Midtown. Total: cerca de $11,50. Os táxis têm tarifa fixa de $70 mais sobretaxas, pedágios e gorjeta (geralmente $85-95 no total, estimativa de 2026). Uber/Lyft fica entre $55-90 conforme a demanda.
 
 **De Newark (EWR):** NJ Transit + AirTrain até Penn Station custa cerca de $15,25 e leva 45-60 minutos. Os táxis ficam entre $80-100 + pedágios.
 
-**De LaGuardia (LGA):** O AirTrain de LaGuardia (inaugurado em 2025) conecta à estação Mets-Willets Point na linha 7. Custo total $11,40, cerca de 40-50 minutos até Midtown.
+**De LaGuardia (LGA):** LaGuardia não tem AirTrain. O ônibus gratuito Q70 LaGuardia Link vai até Jackson Heights-Roosevelt Av, onde você faz a baldeação para o metrô ($3,00). Cerca de 40-50 minutos até Midtown.
 
 ### Cultura da Gorjeta
 
@@ -95,7 +93,7 @@ Caminhe 5 minutos ao norte até a **Times Square**. Sim, é avassaladora e absur
 
 **Vale a pena:** Pare na **bilheteria TKTS** (embaixo da escadaria vermelha na 47th com a Broadway) para conseguir ingressos da Broadway com desconto no mesmo dia — de 20% a 50% de desconto. A bilheteria abre às 10h para as sessões de matinê e às 15h para as sessões noturnas. O app **TodayTix** também tem ofertas de última hora.
 
-Preços dos ingressos da Broadway em 2026:
+Faixas de preço dos ingressos da Broadway (estimativas de 2026):
 - **Opção econômica:** Ingressos rush/loteria $30-45 (disponíveis no mesmo dia pelos apps dos espetáculos)
 - **Desconto TKTS:** $65-110
 - **Preço cheio:** $100-250+ conforme o espetáculo
@@ -145,9 +143,9 @@ Se você conseguiu ingressos para a Broadway, a cortina geralmente sobe às 19h 
 Pegue o metrô até **Bowling Green** (linhas 4/5) ou **Whitehall St-South Ferry** (linhas R/W). As balsas partem do **Battery Park** a partir das 8h30.
 
 - **Reserve os ingressos:** Compre em statueofliberty.org — eles se esgotam semanas antes
-- **Balsa + Liberty Island + Ellis Island:** $24,50 por adulto
-- **Balsa + acesso ao Pedestal:** $24,50 (mesmo preço, mas limitado — reserve cedo)
-- **Acesso à Coroa:** $24,50 (extremamente limitado, reserve com 2-3 meses de antecedência)
+- **Balsa + Liberty Island + Ellis Island:** $26,00 por adulto (General Admission)
+- **Balsa + acesso ao Pedestal:** $26,30 (limitado — reserve cedo)
+- **Acesso à Coroa:** $26,30 (extremamente limitado, reserve com 2-3 meses de antecedência)
 - **Tempo necessário:** 3-4 horas para as duas ilhas
 
 **Estratégia:** Pegue a primeira balsa às 8h30 para escapar das multidões. Passe de 60 a 90 minutos na Liberty Island e depois pegue a balsa seguinte para a Ellis Island. O museu da imigração de lá é genuinamente emocionante — não pule essa parte.
@@ -349,7 +347,7 @@ A caminhada leva de 30 a 45 minutos sem paradas, mas reserve de 60 a 90 minutos 
 
 A High Line termina no **Hudson Yards**, o bairro mais novo de Manhattan. Você pode amar ou odiar a arquitetura, mas é inegavelmente impressionante na escala.
 
-- **The Vessel** (temporariamente fechado para revisão estrutural — confira o status de 2026 em hudsonyrdsnewyork.com antes de visitar)
+- **The Vessel** (confira o acesso e os ingressos atuais em hudsonyardsnewyork.com antes de visitar)
 - **Edge** (30 Hudson Yards): O deque de observação ao ar livre mais alto do Hemisfério Ocidental. $44 por adulto. O piso de vidro a 335 metros acima da rua é genuinamente apavorante.
 - **The Shops & Restaurants at Hudson Yards**: Compras de luxo, se for a sua praia. A arquitetura do complexo vale ser vista de todo jeito.
 
@@ -369,7 +367,7 @@ Para um último drink:
 
 ## Quanto Custam 5 Dias em Nova York?
 
-Aqui vai um orçamento realista para 5 dias, por pessoa:
+Aqui vai um orçamento realista para 5 dias, por pessoa (estimativas de 2026):
 
 | Categoria | Econômico | Intermediário |
 |-----------|-----------|---------------|
@@ -428,4 +426,4 @@ Sim. O metrô de Nova York transporta mais de 3,5 milhões de passageiros por di
 
 ---
 
-*Fontes: [Ingressos da Estátua da Liberdade](https://www.statueofliberty.org), [MTA OMNY](https://omny.info), [Museu Metropolitano de Arte](https://www.metmuseum.org), [Top of the Rock](https://www.topoftherocknyc.com), [Memorial e Museu do 11 de Setembro](https://www.911memorial.org), [Museu Americano de História Natural](https://www.amnh.org), [The High Line](https://www.thehighline.org), [Apollo Theater](https://www.apollotheater.org)*
+*Fontes: [Ingressos da Estátua da Liberdade](https://www.statueofliberty.org), [MTA OMNY](https://omny.info), [Museu Metropolitano de Arte](https://www.metmuseum.org), [Top of the Rock](https://www.topoftherocknyc.com), [Memorial e Museu do 11 de Setembro](https://www.911memorial.org), [Museu Americano de História Natural](https://www.amnh.org), [The High Line](https://www.thehighline.org), [Apollo Theater](https://www.apollotheater.org), [Tarifas da MTA](https://www.mta.info/fares), [MTA: de LaGuardia a Nova York](https://mta.info/guides/airports/laguardia/lga-to-nyc), [Statue City Cruises: perguntas frequentes](https://statuecitycruises.com/faq)*

@@ -1,23 +1,23 @@
 ---
-title: "Ruta Dorada de Japón: itinerario por Tokio, Kioto y Osaka en 10–14 días (2026)"
+title: "Ruta Dorada de Japón: itinerario por Tokio, Kioto y Osaka en 10–14 días (2027)"
 slug: "japan-golden-route-itinerary"
 description: "El corredor Tokio–Kioto–Osaka es el primer viaje clásico a Japón por una razón. Cómo repartir 10–14 días entre las tres ciudades, un esqueleto día a día, por qué las cuentas del JR Pass dejaron de salir en 2023, cuándo ir y presupuestos diarios realistas en yenes."
 author: "Emanuela P."
 publishedAt: "2026-07-06"
-updatedAt: '2026-11-20'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["itinerario", "japón", "asia", "viaje multiciudad", "viaje de una semana"]
 image: "/images/blog/japan-golden-route-itinerary.jpg"
 imageAlt: "Tren bala Shinkansen pasando frente al monte Fuji entre Tokio y Kioto"
 readingTime: 10
 seo:
-  title: "Ruta Dorada de Japón 2026: Tokio, Kioto y Osaka"
-  description: "Planifica la Ruta Dorada Tokio–Kioto–Osaka: reparto ideal de días, esqueleto de 12 días, las cuentas del JR Pass tras la subida de 2023, temporadas y presupuestos reales de 2026."
-  keywords: ["ruta dorada japón", "itinerario tokio kioto osaka", "itinerario japón 10 días", "itinerario japón 14 días", "itinerario japón 2026", "jr pass merece la pena 2026"]
+  title: "Ruta Dorada de Japón 2027: Tokio, Kioto y Osaka"
+  description: 'Planifica la Ruta Dorada Tokio–Kioto–Osaka en 2027: reparto de días, esqueleto de 12 días, cuentas del JR Pass, temporadas y presupuesto diario en yenes.'
+  keywords: ["ruta dorada japón", "itinerario tokio kioto osaka", "itinerario japón 10 días", "itinerario japón 14 días", "itinerario japón 2027", "jr pass merece la pena 2027"]
 schema: "Article"
 ---
 
-# Ruta Dorada de Japón: itinerario por Tokio, Kioto y Osaka en 10–14 días (2026)
+# Ruta Dorada de Japón: itinerario por Tokio, Kioto y Osaka en 10–14 días (2027)
 
 Todos los primeros viajes a Japón convergen en las mismas tres ciudades, y no hay ningún buen motivo para resistirse. [Tokio](/destinations/tokyo) por su escala pura, [Kioto](/destinations/kyoto) por la capital milenaria, [Osaka](/destinations/osaka) por la cena. La industria turística japonesa llama a este corredor la Ruta Dorada desde que el tren bala se inauguró en 1964, y el nombre sobrevive porque la ruta sigue funcionando: tres ciudades que parecen tres países distintos, sobre una sola línea de Shinkansen con un tren cada diez minutos.
 
@@ -66,7 +66,7 @@ Osaka es lo contrario: una ciudad que mejora al caer la noche. Dos noches es el 
 
 **Para estirar a 14 días:** añade un día en Nikko o Kamakura desde Tokio, dale a Fushimi Inari una mañana lenta — y programa un día vacío. Un día sin plan en Kioto u Osaka es lo que los viajeros más suelen echar de menos.
 
-## El JR Pass en 2026: haz las cuentas antes de comprarlo
+## El JR Pass en 2027: haz las cuentas antes de comprarlo
 
 Durante dos décadas el Japan Rail Pass nacional fue la primera compra por defecto de cualquier viaje a Japón. Eso terminó en octubre de 2023, cuando los precios subieron cerca de un 69%: el pase ordinario de 7 días pasó de ¥29,650 a ¥50,000, el de 14 días a ¥80,000 y el de 21 días a ¥100,000 — precios vigentes en la web oficial del [Japan Rail Pass](https://japanrailpass.net/en/).
 
@@ -88,13 +88,13 @@ El pase solo compensa cuando acumulas varios trayectos largos en una semana — 
 
 **Otoño — noviembre.** El follaje de Kioto alcanza su pico de mediados a finales de noviembre, con 10–17°C para caminar y cielos secos y nítidos. Para una primera Ruta Dorada es posiblemente la mejor ventana: el mismo espectáculo de color que en primavera, trenes más tranquilos y hoteles aún reservables en septiembre.
 
-**Evita la Golden Week y el Obon.** La Golden Week va del 29 de abril al 6 de mayo en 2026; el Obon alcanza su pico hacia el 13–16 de agosto. Son los dos grandes picos de viaje interno de Japón: los trenes de larga distancia se agotan y las tarifas se disparan en todo el país. Avisos menores: de principios de junio a mediados de julio es la temporada de lluvias, y agosto supera los 35°C en las tres ciudades.
+**Evita la Golden Week y el Obon.** La Golden Week va del 29 de abril al 5 de mayo en 2027; el Obon alcanza su pico hacia el 13–16 de agosto. Son los dos grandes picos de viaje interno de Japón: los trenes de larga distancia se agotan y las tarifas se disparan en todo el país. Avisos menores: de principios de junio a mediados de julio es la temporada de lluvias, y agosto supera los 35°C en las tres ciudades.
 
 **La ventana infravalorada: diciembre–febrero.** Frío, seco y despejado — la mejor visibilidad del Fuji desde el tren en todo el año, las tarifas más bajas y jardines de templos sin nadie en el encuadre. El calendario de la JNTO en [japan.travel](https://www.japan.travel/en/) lista las iluminaciones de invierno que merecen una noche.
 
-## Cuánto cuesta al día en 2026
+## Cuánto cuesta al día en 2027
 
-Por persona y día: alojamiento, comida, transporte local y una entrada de pago. Los vuelos y los trayectos de tren únicos (~¥15,000 para toda la ruta) quedan fuera de la cifra diaria. Con el yen cerca de ¥150 por dólar, Japón sigue saliendo un 25–30% más barato para la mayoría de visitantes occidentales que hace cinco años.
+Por persona y día: alojamiento, comida, transporte local y una entrada de pago. Los vuelos y los trayectos de tren únicos (~¥15,000 para toda la ruta) quedan fuera de la cifra diaria. Las cifras de abajo son estimaciones de 2026 en yenes; consulta las tarifas y el tipo de cambio actuales antes de hacer el presupuesto.
 
 | Nivel | Por día | Cómo se ve |
 |-------|---------|------------|
@@ -102,7 +102,7 @@ Por persona y día: alojamiento, comida, transporte local y una entrada de pago.
 | Medio | ¥25,000–40,000 (≈ 170–270 USD) | Hotel de negocios o 3 estrellas doble, ¥9,000–14,000 por persona; una buena cena ¥4,000–6,000; trenes de excursión y entradas con horario |
 | Alto | ¥60,000+ (≈ 400+ USD) | Noche de ryokan con kaiseki ¥40,000–80,000 por persona; omakase ¥15,000–30,000; vagón green; taxis sin pensarlo |
 
-Tres notas. Osaka sale un 10–15% más barata que Tokio o Kioto para la misma categoría de habitación — algunos viajeros duermen todas las noches de Kansai allí y van a Kioto en el día, cambiando los templos al amanecer por ahorro. Las semanas de sakura y los fines de semana de noviembre suman un 50–60% a la línea de alojamiento en Kioto en concreto. Y lleva monedas: las taquillas de los templos y las máquinas de ramen siguen queriendo efectivo en 2026.
+Tres notas. Osaka sale un 10–15% más barata que Tokio o Kioto para la misma categoría de habitación — algunos viajeros duermen todas las noches de Kansai allí y van a Kioto en el día, cambiando los templos al amanecer por ahorro. Las semanas de sakura y los fines de semana de noviembre suman un 50–60% a la línea de alojamiento en Kioto en concreto. Y lleva monedas: las taquillas de los templos y las máquinas de ramen siguen queriendo efectivo.
 
 ## La logística que hace fácil la ruta
 
@@ -140,7 +140,7 @@ La ruta está estandarizada; tu versión no. Las fechas del sakura se mueven, Un
 
 Diez días es el mínimo cómodo — cuatro para Tokio, tres para Kioto, dos para Osaka, más las mañanas de traslado. Doce caben Nara y Hakone sin recortar nada; catorce añaden una segunda excursión y un día sin plan. Ocho días funcionan como 3/3/2 con una sola excursión, pero por debajo de eso estás haciendo transbordos, no viajando — mejor quitar una ciudad que limar cada parada.
 
-### ¿Merece la pena el JR Pass en 2026?
+### ¿Merece la pena el JR Pass en 2027?
 
 No para la Ruta Dorada estándar. Los billetes sueltos suman menos de ¥15,000 por trayecto — unos ¥14,000 del Tokio–Kioto en Nozomi más ¥580 del Kioto–Osaka — frente a ¥50,000 del pase de 7 días a precios oficiales (japanrailpass.net). Incluso volviendo a Tokio solo llegas a unos ¥29,000. El pase solo se amortiza acumulando varios trayectos largos en una semana, como seguir hasta Hiroshima y Kanazawa; si no, compra billetes individuales.
 

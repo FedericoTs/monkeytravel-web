@@ -595,6 +595,20 @@ describe("a lunch answered", () => {
     expect(answered(fritanga)).toEqual({ added: 1, left: {} });
   });
 
+  it("goes on the day it was asked for when an earlier day holds the stop it follows too", () => {
+    const twice = plan();
+    twice[0].activities = [
+      stop("09:30", "MUSA Underwater Museum", "attraction", 150, MUSA),
+      stop("12:30", "La Habichuela", "restaurant"),
+    ];
+    const asked = daysWithoutLunch(twice, "Cancun");
+    expect(asked.map((w) => w.date)).toEqual(["2027-03-11"]);
+    const out = withLunches(twice, asked, { lunches: [fritanga] });
+    expect(out.added).toBe(1);
+    expect(names(out.days[1])).toContain("12:30 El Fish Fritanga");
+    expect(names(out.days[0])).toEqual(names(twice[0]));
+  });
+
   it("goes in after a ride that gets in by lunch, near the first place on arriving, and the day moves on", () => {
     const days = withArrival(arrivalDay());
     const wanted = daysWithoutLunch(days, "Cancun");

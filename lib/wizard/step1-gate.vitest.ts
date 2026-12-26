@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { destinationProblem, step1Blocker } from "./step1-gate";
-import { DESTINATION_MAX_LENGTH } from "@/lib/trips/request-limits";
+import { DESTINATION_MAX_LENGTH, ROUTE_NAME_MAX_LENGTH } from "@/lib/trips/request-limits";
 
 describe("destinationProblem", () => {
   it.each([
@@ -25,6 +25,16 @@ describe("destinationProblem", () => {
   it("takes up to the server's length, and no more", () => {
     expect(destinationProblem("a".repeat(DESTINATION_MAX_LENGTH))).toBeNull();
     expect(destinationProblem("a".repeat(DESTINATION_MAX_LENGTH + 1))).toBe("long");
+  });
+
+  it("takes a route's cities joined past one place's length, and no more than a route's", () => {
+    const route = Array.from({ length: 8 }, (_, i) => `Santiago del Estero ${i + 1}`).join(", ");
+    expect(route.length).toBeGreaterThan(DESTINATION_MAX_LENGTH);
+    expect(destinationProblem(route)).toBe("long");
+    expect(destinationProblem(route, ROUTE_NAME_MAX_LENGTH)).toBeNull();
+    expect(destinationProblem("a".repeat(ROUTE_NAME_MAX_LENGTH + 1), ROUTE_NAME_MAX_LENGTH)).toBe("long");
+    expect(step1Blocker(route, "2027-05-10", "2027-05-17", 21, "2027-05-01")).toBe("long");
+    expect(step1Blocker(route, "2027-05-10", "2027-05-17", 21, "2027-05-01", ROUTE_NAME_MAX_LENGTH)).toBeNull();
   });
 
   it("names the first rule broken: too short, then too long, then the characters", () => {

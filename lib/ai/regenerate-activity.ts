@@ -13,6 +13,7 @@ import { withDeduplication, getActivityDedupKey } from "@/lib/gemini-dedup";
 import { ACTIVITY_TYPES, normalizeActivityType } from "@/lib/trip/activity-type";
 import { planCurrency } from "@/lib/ai/assistant/plan-costs";
 import { getLanguageInstruction } from "@/lib/ai/trip-prompt";
+import { namesRuledOutFood, rulesOutPork } from "@/lib/trips/diet-text";
 import {
   withRetries,
   modelUnavailable,
@@ -136,6 +137,9 @@ async function activityAttempt(
       if (!activity) {
         throw new Error("Invalid activity structure");
       }
+      if (namesRuledOutFood(activity, params.dietary)) {
+        throw new Error("Its own words name a food the trip's diet rules out");
+      }
 
       // Capture LLM analytics (fire and forget)
       captureLLMGeneration({
@@ -203,6 +207,9 @@ async function activityAttempt(
   }
 }
 
+/** The diets of these a kitchen keeps as a whole. */
+const strict = (diets: string[]) => diets.filter((d) => rulesOutPork([d])).join(" and ");
+
 /** What to ask for in place of an activity; `options` asks for that many, best first, in a JSON array. */
 function replacementPrompt(params: RegenerateActivityParams, options?: number): string {
   const { activityToReplace, dayContext, existingActivityNames, preferences } = params;
@@ -232,9 +239,9 @@ function replacementPrompt(params: RegenerateActivityParams, options?: number): 
 - Start Time: ${activityToReplace.start_time}
 - Duration should be approximately: ${activityToReplace.duration_minutes} minutes
 ${preferences?.category ? `- Category preference: ${preferences.category}` : ""}
-${preferences?.similarTo ? "- Should be similar in type/style to the replaced activity" : "- Should be different/fresh compared to the replaced activity"}
+${preferences?.similarTo ? (rulesOutPork(params.dietary) ? "- Should be the same meal at a similar price; the cuisine may differ" : "- Should be similar in type/style to the replaced activity") : "- Should be different/fresh compared to the replaced activity"}
 ${params.travelStyle === "backpacker" ? `- BACKPACKER TRIP: prefer hostels (not hotels), street food / markets / casual eateries, free walking tours, viewpoints, public transit. Avoid expensive guided tours, taxis, and upscale dining. Favour social spots where solo travellers can meet others.` : ""}
-${params.dietary?.length ? `- Diet: ${params.dietary.join(", ")}. A place to eat must suit it: a real, long-established place well known for it, not a new or little-known one.` : ""}
+${params.dietary?.length ? `- Diet: ${params.dietary.join(", ")}. A place to eat must suit it: a real, long-established place well known for it, not a new or little-known one.${rulesOutPork(params.dietary) ? ` Only a place that is ${strict(params.dietary)} itself and known for it: not one that is merely popular, or that has a few suitable dishes.` : ""}` : ""}
 
 ## Do NOT suggest any of these places (already in itinerary):
 ${existingActivityNames.join(", ")}

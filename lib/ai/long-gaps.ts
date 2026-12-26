@@ -7,9 +7,7 @@
  * dinner with the one it is getting, and the plan's own dinners at the local hour. An offer that isn't a real place
  * near that stop, one the plan already holds, or a listed place shut that day or closed before the visit ends
  * (lib/ai/known-closings.ts) is passed over; with none left, the gap stays. A day with a ride between cities, or a new
- * city's first day, keeps its free hours: they are the arrival's. A long trip to one place is left as it was written:
- * the plan_engine draw compares the two ways those are written (lib/ai/plan-engine.ts), and one of them fills its own
- * free time.
+ * city's first day, keeps its free hours: they are the arrival's.
  */
 import tzlookup from "tz-lookup";
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
@@ -25,7 +23,6 @@ import { samePlace } from "@/lib/ai/repeated-sights";
 import { nameTokens, ownWords } from "@/lib/ai/assistant/saved-activities";
 import { hoursOn, knownClosingFor, shutBy } from "@/lib/ai/known-closings";
 import { insideHours } from "@/lib/ai/visit-hours";
-import { PARTS_FROM_DAYS } from "@/lib/ai/plan-engine";
 import { isDayStop, isMealStop, normalizePace, PACE_BUDGETS } from "@/lib/trip/pace";
 import { LONG_GAP_MINUTES } from "@/lib/trip/refine-suggestions";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
@@ -120,13 +117,11 @@ function asFilled(days: Day[], { dinners, early }: DinnersToCome): Day[] {
 
 /**
  * Each full day's longest gap of three hours or more that begins between 11:00 and 19:00, on a day with fewer sights
- * than the pace asks for, after a stop with a length and a pin. None on a long trip to one place. With the dinners to
- * come, on the days as they will be once those are in (asFilled).
+ * than the pace asks for, after a stop with a length and a pin. With the dinners to come, on the days as they will be
+ * once those are in (asFilled).
  */
 export function longGaps(plan: Day[], destination: string, pace: unknown, coming?: DinnersToCome): LongGap[] {
   const days = coming ? asFilled(plan, coming) : plan;
-  const several = new Set(days.map(cityOf).filter(Boolean)).size > 1 || / & /.test(destination);
-  if (!several && days.length >= PARTS_FROM_DAYS) return [];
   const target = PACE_BUDGETS[normalizePace(pace)].targetActivities;
   return days
     .flatMap((day, i): LongGap[] => {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Planejador de Viagens Multidestino — Roteiros com AI",
-    "description": "Planeje Tóquio→Kyoto→Osaka em um único roteiro. Adicione paradas e noites — a AI divide os dias por cidade automaticamente. Grátis, até 5 cidades e 21 dias."
+    "description": "Planeje Tóquio→Kyoto→Osaka em um único roteiro. Adicione paradas e noites — a AI divide os dias por cidade automaticamente. Grátis, até 8 cidades e 21 dias."
   },
   "breadcrumbs": {
     "home": "Início",
@@ -15,7 +15,7 @@
     "secondaryCta": "Veja Como Funciona",
     "trustSignals": {
       "free": "Grátis para sempre",
-      "cities": "Até 5 cidades",
+      "cities": "Até 8 cidades",
       "days": "Até 21 dias"
     }
   },
@@ -40,8 +40,8 @@
         "description": "Uma faixa cidade por cidade mostra todo o seu trajeto de relance: onde você começa, quanto tempo fica, para onde vai depois. Sem planilhas."
       },
       "citiesAndDays": {
-        "title": "Até 5 Cidades e 21 Dias",
-        "description": "Encadeie até cinco cidades e três semanas em um único roteiro — o suficiente para a Golden Route do Japão, um pulo entre ilhas gregas ou um grand tour pela Itália."
+        "title": "Até 8 Cidades e 21 Dias",
+        "description": "Encadeie até oito cidades e três semanas em um único roteiro — o suficiente para a Golden Route do Japão, um pulo entre ilhas gregas ou um grand tour pela Itália."
       },
       "groupVoting": {
         "title": "Votação em Grupo",
@@ -103,7 +103,7 @@
       },
       "cityLimit": {
         "question": "Quantas cidades posso adicionar em uma viagem?",
-        "answer": "Até cinco cidades em um único roteiro. Isso cobre a maioria das rotas clássicas — Tóquio–Kyoto–Osaka, Roma–Florença–Veneza ou três ilhas gregas — mantendo em cada parada tempo de sobra para aproveitar."
+        "answer": "Até oito cidades em um único roteiro. Isso cobre a maioria das rotas clássicas — Tóquio–Kyoto–Osaka, Roma–Florença–Veneza ou três ilhas gregas — mantendo em cada parada tempo de sobra para aproveitar."
       },
       "longTrips": {
         "question": "Posso planejar uma viagem de mais de 2 semanas?",

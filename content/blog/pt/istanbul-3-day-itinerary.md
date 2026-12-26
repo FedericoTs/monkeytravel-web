@@ -1,13 +1,13 @@
 ---
-title: 'Roteiro de 3 Dias em Istambul: O Guia Prático Dia a Dia para 2026'
+title: 'Roteiro de 3 Dias em Istambul: O Guia Prático Dia a Dia para 2027'
 slug: istanbul-3-day-itinerary
 description: >-
-  Um roteiro de Istambul dia a dia cobrindo Sultanahmet, Grande Bazar, Bósforo,
-  Kadikoy e Beyoglu. Preços reais de 2026, restaurantes de verdade e rotas
+  Um roteiro de Istambul dia a dia para 2027 cobrindo Sultanahmet, Grande Bazar, Bósforo,
+  Kadikoy e Beyoglu. Preços estimados de 2026, restaurantes de verdade e rotas
   inteligentes.
 author: Francesca A.
 publishedAt: '2026-02-20'
-updatedAt: '2026-08-25'
+updatedAt: '2026-12-26'
 category: "Destination Guides"
 tags: ["roteiro", "guia da cidade", "viagem de fim de semana", "istambul"]
 image: /images/blog/istanbul-3-day-itinerary.jpg
@@ -15,14 +15,14 @@ imageAlt: Santa Sofia e a Mesquita Azul ao pôr do sol em Istambul
 readingTime: 11
 seo:
   # GSC: tradução pt-BR (Brasil), não confundir com pt-PT
-  title: 'Roteiro de 3 Dias em Istambul 2026: Guia Dia a Dia | MonkeyTravel'
+  title: 'Roteiro de 3 Dias em Istambul 2027: Guia Dia a Dia'
   description: >-
-    Planeje 3 dias inesquecíveis em Istambul com este roteiro prático dia a dia.
-    Preços reais de 2026, sugestões de restaurantes, rotas de bonde e balsa, e
-    dicas espertas para Sultanahmet, o Bósforo e Beyoglu.
+    Roteiro prático de 3 dias em Istambul para 2027: preços estimados,
+    restaurantes, rotas de bonde e balsa e dicas para Sultanahmet, o Bósforo e
+    Beyoglu.
   keywords:
     - roteiro 3 dias istambul
-    - istambul roteiro 2026
+    - istambul roteiro 2027
     - 3 dias em istambul
     - guia de viagem istambul
     - istambul dia a dia
@@ -31,11 +31,11 @@ seo:
 schema: Article
 ---
 
-# Roteiro de 3 Dias em Istambul: O Guia Prático Dia a Dia para 2026
+# Roteiro de 3 Dias em Istambul: O Guia Prático Dia a Dia para 2027
 
 Istambul é uma das poucas cidades do mundo onde você pode tomar café da manhã na Europa, pegar uma balsa para a Ásia no almoço e voltar para o lado europeu a tempo de tomar um drink ao pôr do sol — tudo por menos do que custa um café em Londres.
 
-Três dias não são suficientes para Istambul. Nada é. Mas três dias bastam para ver os grandes pontos turísticos, comer extraordinariamente bem e entender por que esta cidade foi a capital de três impérios. Este roteiro é construído sobre distâncias reais, preços reais de 2026 e rotas de transporte verificadas. Nada de "só passear" para encher linguiça — você vai passar o dia inteiro de pé, e precisa de um plano.
+Três dias não são suficientes para Istambul. Nada é. Mas três dias bastam para ver os grandes pontos turísticos, comer extraordinariamente bem e entender por que esta cidade foi a capital de três impérios. Este roteiro é construído sobre distâncias reais, preços conferidos em 2026 (considere-os estimativas) e rotas de transporte verificadas. Nada de "só passear" para encher linguiça — você vai passar o dia inteiro de pé, e precisa de um plano.
 
 ## Antes de Ir: O Lado Prático
 
@@ -73,12 +73,12 @@ O clima de Istambul varia bastante:
 
 Istambul é drasticamente mais barata do que as capitais da Europa Ocidental. Uma refeição de kebab sentado com bebidas raramente passa de €10. O maior custo são os ingressos de museus, que subiram bastante para visitantes estrangeiros nos últimos anos.
 
-### Preços de Museus e Atrações (2026)
+### Preços de Museus e Atrações (Estimativas de 2026)
 
 | Atração | Preço | Observações |
 |---------|-------|-------------|
 | Santa Sofia | **€25** | Ingresso separado, não incluído no Museum Pass |
-| Palácio Topkapi + Harém | **€45-55** | Ingresso combinado recomendado |
+| Palácio Topkapi + Harém | **2.750 TL** | Combinado com Hagia Irene; só na bilheteria (conferido em dezembro de 2026) |
 | Cisterna da Basílica | **€23-31** | Entrada à noite é mais cara |
 | Torre de Gálata | **€30** | Aceita Museum Pass |
 | Mesquita Azul | **Grátis** | Fechada durante os horários de oração |
@@ -97,7 +97,7 @@ Este é o dia mais intenso. Todos os pontos turísticos pesados ficam a uma curt
 
 ### Manhã: Santa Sofia e Mesquita Azul (8h30)
 
-Comece cedo. A **Santa Sofia** abre às 9h, e as filas crescem rápido depois das 10h. Compre seu ingresso online com antecedência (€25) para economizar tempo. Este edifício foi a maior catedral do mundo por quase 1.000 anos antes de se tornar mesquita, depois museu e agora mesquita de novo. Visitantes não muçulmanos são bem-vindos, mas devem se vestir com modéstia (calça comprida, ombros cobertos; lenços são fornecidos às mulheres na entrada).
+Comece cedo. A **Santa Sofia** abre às 9h, e as filas crescem rápido depois das 10h. Compre seu ingresso online com antecedência (€25 em 2026) para economizar tempo. Este edifício foi a maior catedral do mundo por quase 1.000 anos antes de se tornar mesquita, depois museu e agora mesquita de novo. Visitantes não muçulmanos são bem-vindos, mas devem se vestir com modéstia (calça comprida, ombros cobertos; lenços são fornecidos às mulheres na entrada).
 
 Reserve de 45 a 60 minutos lá dentro. A escala é impressionante — a cúpula parece flutuar. Olhe para cima e veja os mosaicos bizantinos nas galerias superiores (acessíveis por uma rampa do lado esquerdo). A coluna chorona perto do pilar noroeste é onde os visitantes enfiam o polegar em um buraco e fazem um pedido — a fila para isso não vale o seu tempo.
 
@@ -113,7 +113,7 @@ Os ingressos custam **€23-31** dependendo do horário. A visita leva cerca de 
 
 ### Meio-dia: Palácio Topkapi (11h30)
 
-Caminhe 10 minutos morro acima pelo Parque Gulhane até o **Palácio Topkapi**, a residência dos sultões otomanos por quase 400 anos. O ingresso combinado (Palácio + Harém + Hagia Irene) custa **€45-55** — a seção do Harém vale absolutamente o custo extra. Sem ela, você perde os cômodos mais luxuosos.
+Caminhe 10 minutos morro acima pelo Parque Gulhane até o **Palácio Topkapi**, a residência dos sultões otomanos por quase 400 anos. O ingresso combinado (Palácio + Harém + Hagia Irene) custa **2.750 TL** e é vendido na bilheteria e nos quiosques, não on-line ([muze.gen.tr](https://muze.gen.tr/muze-detay/topkapi)) — a seção do Harém vale absolutamente o custo extra. Sem ela, você perde os cômodos mais luxuosos.
 
 **Reserve pelo menos 2 horas aqui.** O palácio é enorme. Destaques:
 
@@ -286,7 +286,7 @@ Para sua última noite, capriche:
 
 ### Dinheiro
 
-A lira turca (TL/TRY) oscila significativamente. No início de 2026, **1 EUR = aproximadamente 34-36 TL** e **1 USD = aproximadamente 33-35 TL**. A maioria das lojas turísticas e restaurantes aceita cartão de crédito, mas leve algum dinheiro vivo para:
+A lira turca (TL/TRY) oscila significativamente. As conversões em euro deste guia são valores aproximados de 2026, então confira a cotação atual antes de viajar. A maioria das lojas turísticas e restaurantes aceita cartão de crédito, mas leve algum dinheiro vivo para:
 
 - Recargas do Istanbulkart (só dinheiro em alguns quiosques)
 - Pequenos vendedores de comida de rua

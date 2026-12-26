@@ -19,6 +19,7 @@ import { errors } from "@/lib/api/response-wrapper";
 import { createRateLimiter } from "@/lib/api/rate-limit";
 import { writesTelemetry } from "@/lib/analytics/telemetry-env";
 import { readJsonBody } from "@/lib/api/json-body";
+import { PLAN_NAME_MAX_LENGTH } from "@/lib/trips/request-limits";
 import { GUESS_MISSES } from "@/lib/story/letters";
 import { HOST_TAG } from "@/lib/hosts/host-key";
 
@@ -33,7 +34,7 @@ const BodySchema = z.union([
   z.object({
     event_type: z.literal("plan_own_clicked"),
     trip_id: z.string().uuid().optional(),
-    destination: z.string().trim().max(120).optional(),
+    destination: z.string().trim().max(PLAN_NAME_MAX_LENGTH).optional(),
     referral_code: z.string().trim().max(64).optional(),
     surface: z.enum(PLAN_OWN_SURFACES).optional(),
   }),
