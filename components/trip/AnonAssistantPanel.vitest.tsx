@@ -296,6 +296,25 @@ describe("a new route for the whole trip", () => {
     expect(screen.queryByRole("button", { name: "assistant.planRoute" })).toBeNull();
   });
 
+  // Each new offer began from the plan again, so a second change lost the first.
+  it("sends the route offered last with the next message, until the trip's length changes", async () => {
+    const sent = () => JSON.parse(String((fetchMock.mock.calls.at(-1)?.[1] as RequestInit).body)) as { offeredRoute?: unknown };
+    const answers = [offer, { data: { reply: "It rains little then.", edits: [] } }, { data: { reply: "Two days more.", edits: [], tripLength: 16 } }, offer];
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify(answers.shift()), { status: 200 }));
+    renderPanel({ onUndoEdits: () => true, onPlanRoute: vi.fn(), days: fortnight });
+    await ask("the last 3 days back in Lisbon");
+    await screen.findByRole("button", { name: "assistant.planRoute" });
+    expect(sent()).not.toHaveProperty("offeredRoute");
+    await ask("does it rain in March?");
+    await screen.findByText("It rains little then.");
+    expect(sent().offeredRoute).toEqual(route);
+    await ask("add 2 days");
+    await screen.findByText("Two days more.");
+    expect(sent().offeredRoute).toEqual(route);
+    await ask("swap the last two");
+    expect(sent()).not.toHaveProperty("offeredRoute");
+  });
+
   // "Add a week in X": the route is longer than the trip, so the button can't say "for these dates".
   it("says on the button how many days a route of another length plans", async () => {
     const longer = [

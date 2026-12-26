@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { leftOutUnnamed, orderTold, planRoute, readRoute, routeEndDate, routeLabel, routeRows } from "./route";
+import { daysAlong, leftOutUnnamed, mayTellRoute, namedIn, orderTold, planRoute, readRoute, routeEndDate, routeLabel, routeRows } from "./route";
 
 const stop = (name: string, days: number, country = "Portugal") => ({ name, country, days });
 
@@ -180,5 +180,43 @@ describe("orderTold: the plan's cities in the order a message gives them", () =>
     expect(orderTold("Start in Zürich, then Bern", [{ name: "Bern" }, { name: "Zurich" }])).toEqual(["Zurich", "Bern"]);
     // "Bath" is not named by "Bathurst".
     expect(orderTold("Bathurst first, then London", [{ name: "London" }, { name: "Bath" }])).toEqual([]);
+  });
+});
+
+describe("namedIn", () => {
+  it("counts the places the message names, whole and each once", () => {
+    const route = [{ name: "São Paulo" }, { name: "Rio" }, { name: "São Paulo" }, { name: "Paraty" }];
+    expect(namedIn(route, "from Sao Paulo to RIO and back to são paulo")).toBe(2);
+    expect(namedIn(route, "the riot of colours")).toBe(0);
+  });
+});
+
+describe("daysAlong", () => {
+  it("gives each stop its days, dated from the start", () => {
+    const days = daysAlong([{ name: "Lisboa", days: 2 }, { name: "Porto", days: 1 }], "2027-02-27");
+    expect(days.map((d) => [d.day_number, d.date, d.city])).toEqual([[1, "2027-02-27", "Lisboa"], [2, "2027-02-28", "Lisboa"], [3, "2027-03-01", "Porto"]]);
+    expect(daysAlong([{ name: "Lisboa", days: 1 }]).map((d) => d.date)).toEqual([""]);
+  });
+});
+
+describe("mayTellRoute", () => {
+  it("is so for travelling on, an order, or a place's days, in the four languages", () => {
+    for (const message of [
+      "Travelling by car to Agra and Jaipur",
+      "Delhi, then Agra",
+      "2 nights in Florence too",
+      "dormire 2 notti a Napoli",
+      "en coche hasta Granada",
+      "3 dias em Paraty",
+      "in treno a Firenze",
+    ]) {
+      expect(mayTellRoute(message), message).toBe(true);
+    }
+  });
+
+  it("is not for a change to a stop, a meal or a price", () => {
+    for (const message of ["something cheaper for lunch", "more museums please", "un ristorante vegetariano", "why is it so expensive?"]) {
+      expect(mayTellRoute(message), message).toBe(false);
+    }
   });
 });

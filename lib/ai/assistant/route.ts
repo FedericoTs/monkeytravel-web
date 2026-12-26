@@ -7,6 +7,7 @@ import {
   ROUTE_STOP_NIGHTS_MAX,
 } from "@/lib/trips/request-limits";
 import { isSameDestination } from "@/lib/trips/sameDestination";
+import type { ItineraryDay } from "@/types";
 import { placeLabel, type TripPlace } from "./elsewhere";
 
 /**
@@ -72,6 +73,19 @@ export function leftOutUnnamed(current: Array<{ name: string }>, route: Array<{ 
     .filter((name) => !said.includes(` ${plain(name)} `));
 }
 
+/** How many of the route's places the message names, a place it comes back to counted once. */
+export function namedIn(route: Array<{ name: string }>, message: string): number {
+  const said = ` ${plain(message)} `;
+  return new Set(route.map((stop) => plain(stop.name)).filter((name) => said.includes(` ${name} `))).size;
+}
+
+/** The plan's days as a trip along `stops` has them: each its city and date. */
+export function daysAlong(stops: Array<{ name: string; days: number }>, startDate?: string): ItineraryDay[] {
+  return stops
+    .flatMap((stop) => Array.from({ length: stop.days }, () => stop.name))
+    .map((city, i) => ({ day_number: i + 1, date: (startDate && addIsoDays(startDate, i)) || "", city, activities: [] }));
+}
+
 // What puts places in order, in the four languages, as `plain` writes it: a word ("then", "first", "arrive"), a day
 // number, or a date. "May" and "March" count only beside a day of the month.
 const MONTHS =
@@ -90,6 +104,19 @@ const ORDERED = new RegExp(
 );
 /** A visit for a day, not where they sleep ("a day trip from Salzburg to Vienna"). */
 const DAY_TRIP = /\b(?:day trip|daytrip|excursion|excursao|gita|bate volta)\b/;
+
+/** Travelling on, or time in a place, on a plain text: "by car from Porto", "2 nights in Porto", "3 giorni a Pisa". */
+const TRAVELS_ON =
+  /\b(?:travel\w*|drive|driving|road ?trip|by (?:car|train|bus)|from|viaj\w*|en (?:coche|carro|tren)|desde|viagg\w*|in (?:auto|macchina|treno)|viag\w*|de (?:carro|trem|comboio))\b|\b\w+ (?:nights?|days?|noches?|dias?|nott[ei]|giorn[oi]|noites?)\b/;
+
+/**
+ * Whether a message about a trip in one place may tell a route, and is worth asking (route-reading.ts): it puts things
+ * in order, travels on, or gives a place its days. Most messages do none of that.
+ */
+export function mayTellRoute(message: string): boolean {
+  const said = plain(message);
+  return ORDERED.test(` ${said} `) || TRAVELS_ON.test(said);
+}
 
 /**
  * The plan's cities in the order a message puts them, when it names two or more of them in an order the plan doesn't

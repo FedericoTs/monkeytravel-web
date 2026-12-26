@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { asksForEveryDay, asksToUndo } from "./message-asks";
+import { asksForEveryDay, asksForFewerDays, asksForMoreDays, asksToUndo } from "./message-asks";
 
 describe("asksForEveryDay", () => {
   it("hears every day of the trip in the four languages", () => {
@@ -63,5 +63,36 @@ describe("asksToUndo", () => {
     "undo is not what I want: add a museum on day 2 and move the dinner to 20:00 and keep everything else as it is",
   ])("leaves any other ask to the assistant: %s", (text) => {
     expect(asksToUndo(text)).toBe(false);
+  });
+});
+
+describe("a trip's length asked for", () => {
+  it("is read with a slip in the word for days", () => {
+    for (const text of ["12 giorrni", "make it 12 dyas", "12 nigths", "12 dayss", "12 das", "12 semnas", "12 dais"]) {
+      expect(asksForFewerDays(text) && asksForMoreDays(text), text).toBe(true);
+    }
+  });
+
+  it("isn't read into words that are near it, or into one day of the trip", () => {
+    for (const text of ["3 sights", "2 ways", "4 notes", "in 1 day", "day 2 night", "3 dinners", "12 dogs", "3 noodles"]) {
+      expect(asksForMoreDays(text), text).toBe(false);
+    }
+  });
+
+  it("is read with no word for days after a word that changes a length", () => {
+    for (const text of ["riduci a 12", "reduce the trip to 10", "cut it to 9", "reduzir para 10", "redúcelo a 8"]) {
+      expect(asksForFewerDays(text), text).toBe(true);
+    }
+    for (const text of ["extend it to 14", "allunga a 14", "alárgalo a 14", "prolongar até 14"]) {
+      expect(asksForMoreDays(text), text).toBe(true);
+    }
+  });
+
+  it("isn't a price, an hour, a date or a number of people", () => {
+    for (const text of ["reduce the budget to 50 euros", "riduci a 30€", "cut it to 2 hours", "riduci a 4 persone", "reduce to 3 stops", "cut to 12:30"]) {
+      expect(asksForFewerDays(text), text).toBe(false);
+    }
+    expect(asksForMoreDays("extend the visit to 16:00")).toBe(false);
+    expect(asksForMoreDays("extend dinner to 10 pm")).toBe(false);
   });
 });

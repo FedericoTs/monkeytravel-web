@@ -226,10 +226,50 @@ const PROPOSAL_PATTERNS: RegExp[] = [
   new RegExp(`${start}here(?:['’]s|\\s+is|\\s+are)\\s+(?:the|your)\\s+(?:plan|itinerary|trip|schedule|days?(?:\\s+\\d+)?)\\s+(?:tailored|adjusted|adapted|updated|revised|optimi[sz]ed|reworked|rearranged|changed)${end}`, "iu"),
 ];
 
-/** Does this reply say it comes with a proposed change? */
+// How the days will be, promised: "I'll make sure every activity stays in the schedule", asked for fuller days and
+// with nothing changed. A plan holds only what is put in it.
+const planPromise = (promise: string, whose: string, part: string) =>
+  new RegExp(`${start}${promise}(?:\\s+[^\\s.!?]+){0,8}?\\s+(?:${whose})\\s+(?:[${L}'’-]+\\s+){0,3}?(?:${part})${end}`, "iu");
+const PLAN_PROMISES: RegExp[] = [
+  planPromise(
+    "(?:i|we)(?:['’]ll|\\s+will)\\s+(?:(?:also|always|now)\\s+)?(?:make\\s+sure|ensure|see\\s+to\\s+it)",
+    "every|each|all|your|the",
+    "activit(?:y|ies)|days?|stops?|sights?|places?|meals?|dinners?|lunch(?:es)?|restaurants?|itinerary|plan|schedule",
+  ),
+  planPromise(
+    "(?<!no\\s)(?:me\\s+aseguraré|nos\\s+aseguraremos|voy\\s+a\\s+asegurarme)\\s+de",
+    "cada|tod[oa]s?|tus?|el|la|los|las",
+    "actividad(?:es)?|días?|paradas?|lugar(?:es)?|comidas?|cenas?|almuerzos?|restaurantes?|itinerario|plan",
+  ),
+  planPromise(
+    "(?<!non\\s)(?:mi\\s+assicurerò|ci\\s+assicureremo|far(?:ò|emo)\\s+in\\s+modo)",
+    "ogni|tutt[ei]|il|la|i|le|gli|tu[oa]|tuoi|tue",
+    "attività|giorn[oi]|giornat[ae]|tapp[ae]|luogh?[oi]|past[oi]|cen[ae]|pranz[oi]|ristorant[ei]|itinerario|piano|programma",
+  ),
+  planPromise(
+    "(?<!não\\s)(?:vou\\s+(?:garantir|me\\s+certificar)|garantirei|garantiremos|me\\s+certificarei|farei\\s+com)",
+    "cada|tod[oa]s?|seus?|suas?|[oa]s?",
+    "atividades?|dias?|paradas?|lugar(?:es)?|refeiç(?:ão|ões)|jantar(?:es)?|almoços?|restaurantes?|roteiro|itinerário|plano",
+  ),
+  // "Let's keep your days packed", "vamos a mantener los días llenos": fuller days asked for, and the plan as it was.
+  ...[
+    ["(?:(?:i|we)(?:['’]ll|\\s+will)|let['’]?s)\\s+keep", "your|the|every|each|all", "days?|schedule|plan|itinerary", "full|fuller|packed|busy"],
+    ["(?:vamos\\s+a\\s+mantener|mantendr(?:é|emos)|mantengamos)", "tus|los|el|tu", "días|itinerario|plan", "llenos?|completos?|intensos?|aprovechados?"],
+    ["(?:manteniamo|manterr(?:ò|emo)|terr(?:ò|emo))", "le|le\\s+tue|tutte\\s+le|il|il\\s+tuo", "giornate|itinerario|programma|piano", "pien[eo]|intens[eo]|ricc(?:he|o)"],
+    ["(?:vamos\\s+(?:manter|deixar)|vou\\s+(?:manter|deixar)|manterei|manteremos)", "os|os\\s+seus|seus|o|o\\s+seu|seu", "dias|roteiro|plano", "cheios?|completos?|intensos?|aproveitados?"],
+  ].map(
+    ([keep, whose, days, full]) =>
+      new RegExp(`${start}${keep}\\s+(?:${whose})\\s+(?:${days})\\s+(?:[${L}'’-]+\\s+){0,3}?(?:${full})${end}`, "iu"),
+  ),
+];
+
+/** Does this reply say it comes with a proposed change, or promise how the days will be? */
 export function announcesProposal(text: string | null | undefined): boolean {
   if (!text) return false;
-  return PROPOSAL_PATTERNS.some((re) => re.test(text));
+  if (PROPOSAL_PATTERNS.some((re) => re.test(text))) return true;
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .some((sentence) => !WAITS_FOR_THEM.test(sentence) && PLAN_PROMISES.some((re) => re.test(sentence)));
 }
 
 // On the saved trip's page the trip is already saved, so "ready to save" can only hand a change over: "…your plan
