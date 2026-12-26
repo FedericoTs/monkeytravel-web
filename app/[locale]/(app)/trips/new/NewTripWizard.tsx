@@ -222,6 +222,7 @@ import { isSameDestination } from "@/lib/trips/sameDestination";
 import { shouldAutoSave } from "@/lib/trips/autoSaveGate";
 import { useSameTripCheck } from "@/hooks/useSameTripCheck";
 import SameTripPrompt from "@/components/wizard/SameTripPrompt";
+import SavedTripDates from "@/components/wizard/SavedTripDates";
 import ResultActionBars from "@/components/wizard/ResultActionBars";
 import ResultItinerary from "@/components/wizard/ResultItinerary";
 import PreferencesStep from "@/components/wizard/PreferencesStep";
@@ -239,6 +240,7 @@ import ResultDatesNotice from "@/components/wizard/ResultDatesNotice";
 import { anonymousShare } from "@/lib/wizard/anonymous-share";
 import { seasonalVibeSeed } from "@/lib/wizard/seasonal-vibes";
 import { newTripTitle } from "@/lib/trips/title";
+import { leavingDay } from "@/lib/ai/assistant/leaving-day";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
 import PlanChecksNote from "@/components/trip/PlanChecksNote";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
@@ -1712,6 +1714,7 @@ export default function NewTripPage({
           startDate={startDate}
           endDate={endDate}
           currentDays={generatedItinerary.days.length}
+          replannedDay={leavingDay(generatedItinerary.days)}
           maxDays={effectiveMaxTripDays}
           minDate={localTodayISO()}
           maxStartDate={MAX_TRIP_START_DATE}
@@ -2070,6 +2073,8 @@ export default function NewTripPage({
               readingRequest={readingRequest}
               onReadRequest={handleReadRequest}
             />
+
+            <SavedTripDates userId={authUser?.id ?? null} destination={multiCityMode ? "" : destination} locale={locale} />
 
             {/* What a request filled in (a route hides the field above, so it sits here). */}
             {requestFilled && destination === requestFilled.destination && (
