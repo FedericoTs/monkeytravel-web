@@ -36,6 +36,7 @@ import {
 import { planCosts, planCurrency } from "@/lib/ai/assistant/plan-costs";
 import { dayMentioned } from "@/lib/ai/assistant/day-target";
 import { asksForShorterTrip, dropsFirstDate } from "@/lib/ai/assistant/fewer-days";
+import { writtenDays } from "@/lib/ai/assistant/written-days";
 import { currencyRequested } from "@/lib/ai/assistant/currency-request";
 import { readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
 import { orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
@@ -526,6 +527,7 @@ export type CorrectionRule =
   | "travel_times"
   | "longer_unasked"
   | "trip_length"
+  | "pasted_plan"
   | "longer_incomplete"
   | "longer_last_day"
   | "no_change"
@@ -594,6 +596,12 @@ export function correctionWithRule(
       : `Trips can be at most ${max} days, and this one has ${current}: "trip_length" can be ${max} at most. Say so in "reply" in a few words.`);
   }
   const prepared = o.edits.length > 0 || o.tripLength !== undefined;
+  // A plan of their own, pasted in with a day less than the trip, was taken for a shorter trip, or for something to
+  // talk about.
+  const wrote = writtenDays(input);
+  if (wrote.length > 0 && (cutUnasked(input, o.tripLength) || (!prepared && !input.message.includes("?")))) {
+    return said("pasted_plan", `They pasted a plan of their own for Days ${wrote.map((w) => w.day).join(", ")}, and the trip keeps its ${current} days. Keep "trip_length" null, put what they wrote on each of those days, the first ${MAX_DAYS_PER_REPLY} in "edits" and the others listed in "more_days", and leave every other day as it is.`);
+  }
   // On the saved trip's page (ownLead), "ready to save" hands a change over too.
   if (!prepared && (announcesProposal(o.reply) || (input.ownLead === true && handsOverOnSavedTrip(o.reply)))) {
     return said("proposal_without_edits", `Your "reply" hands over a change, but "edits" is empty. Put that change in "edits" now, or say plainly in "reply" that you couldn't make it.`);
@@ -952,8 +960,12 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   let { tripLength, lengthRefused } = outcome;
   let edits = outcome.edits;
   const current = input.days.length;
-  // A shorter trip nobody asked for keeps every day, and nothing of that reply stands.
-  const keptLength = cutUnasked(input, tripLength);
+  // A shorter trip nobody asked for keeps every day, and nothing of that reply stands. A plan of their own for some of
+  // the days (written-days.ts) keeps every day too, and what it puts on them stands.
+  const wrote = writtenDays(input);
+  const cut = cutUnasked(input, tripLength);
+  if (cut && wrote.length > 0) tripLength = undefined;
+  const keptLength = cut && wrote.length === 0;
   // Still more days than a trip may have: nothing of that reply stands either,
   // and the reply says why (tripCap).
   const capped = outcome.overCap;
@@ -985,9 +997,11 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // Asked for every day ("restaurants for every day"), the change covers every
   // day: the days a reply neither changed nor named for later are asked for in
   // parts too, and those that don't come back in time are named in the reply.
-  if (edits.length > 0 && asksForEveryDay(input.message)) {
+  // So is every day of a plan they pasted in.
+  const theirs = asksForEveryDay(input.message) ? input.days.map((d) => d.day_number) : wrote.map((w) => w.day);
+  if (edits.length > 0 && theirs.length > 0) {
     const covered = new Set([...edits.map((e) => e.day_number), ...daysLeft]);
-    const rest = input.days.map((d) => d.day_number).filter((n) => !covered.has(n));
+    const rest = theirs.filter((n) => !covered.has(n));
     if (rest.length > 0) daysLeft = [...daysLeft, ...rest].sort((a, b) => a - b);
   }
   // A change of what the days hold (places added or taken out): a part's day

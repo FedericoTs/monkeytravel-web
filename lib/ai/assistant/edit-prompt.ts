@@ -22,6 +22,7 @@ import { tripFactsLines, type TripFacts } from "./trip-facts";
 import { transitDaysOf } from "@/lib/trip/transit-cities";
 import { placeOfDay } from "@/lib/trips/destination";
 import { daylightFor } from "@/lib/ai/daylight";
+import { writtenDays, writtenDaysLines } from "./written-days";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { listedHoursLines } from "./listed-hours";
 import { leavingDay } from "./leaving-day";
@@ -298,7 +299,8 @@ export function buildPrompt(input: AssistInput): string {
     : "";
   const elsewhere = canOfferElsewhere(input);
   const route = canOfferRoute(input);
-  const listedHours = listedHoursLines(
+  // Under the message: a plan of their own by the trip's days, then the hours listed for the places they ask about.
+  const listedHours = writtenDaysLines(writtenDays(input)) + listedHoursLines(
     input.message,
     input.days.map((d) => ({ day: d.day_number, place: d.city || input.destination, date: dateOf(d, input.startDate) })),
   );
