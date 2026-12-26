@@ -64,3 +64,35 @@ describe("a route city's first day", () => {
     expect(first).not.toContain("They reach");
   });
 });
+
+// Seen on real trips through several cities: a city's last day was over after a "farewell lunch", with no dinner,
+// though the ride on is the next morning.
+describe("a route city's last day", () => {
+  const florence = (over: Partial<TripCreationParams> = {}) =>
+    buildUserPrompt({
+      destination: "Florence",
+      startDate: "2027-03-12",
+      endDate: "2027-03-14",
+      budgetTier: "balanced",
+      pace: "moderate",
+      vibes: ["cultural"],
+      interests: [],
+      ...over,
+    } as TripCreationParams);
+
+  it("is a full day with dinner there when the trip rides on the morning after, and the ride isn't planned", () => {
+    expect(florence({ ridesOnTo: "Venice" })).toContain(
+      "Travel days: They sleep in Florence every night of these days and ride on to Venice the morning after the last one: the last day is no day of leaving, so it has its afternoon, evening and dinner in Florence like the others. The ride on is not on these days: plan no stop for it."
+    );
+  });
+
+  it("comes after how the first day begins", () => {
+    const both = florence({ ridesOnTo: "Venice", arrivesBy: { from: "Rome", mode: "train", at: "11:00" } });
+    expect(both.indexOf("They reach Florence on day 1")).toBeGreaterThan(-1);
+    expect(both.indexOf("They sleep in Florence")).toBeGreaterThan(both.indexOf("They reach Florence on day 1"));
+  });
+
+  it("says nothing of a ride on from the city the trip ends in", () => {
+    expect(florence()).not.toContain("ride on to");
+  });
+});

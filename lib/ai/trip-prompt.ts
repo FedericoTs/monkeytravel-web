@@ -391,9 +391,17 @@ function rideInLine(destination: string, arrivesBy: NonNullable<TripCreationPara
 }
 
 /**
+ * A city the trip rides on from: they sleep there on its last day and leave the morning after. Planned on its own, a
+ * city's last day came back as the day they go home: over after a farewell lunch, no dinner. Only ever these words.
+ */
+function ridesOnLine(destination: string, next: string): string {
+  return `They sleep in ${destination} every night of these days and ride on to ${next} the morning after the last one: the last day is no day of leaving, so it has its afternoon, evening and dinner in ${destination} like the others. The ride on is not on these days: plan no stop for it.`;
+}
+
+/**
  * When they arrive and leave, on the trip's first and last days. On a trip through several cities each city has its
  * own dates: the arrival goes to the city that starts the trip, the leaving to the one that ends it, and each later
- * city begins when the ride from the one before gets in.
+ * city begins when the ride from the one before gets in, the morning after a full last day in that one.
  */
 function travelDaysLine({
   arrival,
@@ -402,10 +410,12 @@ function travelDaysLine({
   endDate,
   destination,
   arrivesBy,
-}: Pick<TripCreationParams, "arrival" | "departure" | "startDate" | "endDate" | "destination" | "arrivesBy">): string {
+  ridesOnTo,
+}: Pick<TripCreationParams, "arrival" | "departure" | "startDate" | "endDate" | "destination" | "arrivesBy" | "ridesOnTo">): string {
   const said = [
     arrival && arrival.date === startDate ? ARRIVING[arrival.when] : "",
     arrivesBy ? rideInLine(destination, arrivesBy) : "",
+    ridesOnTo ? ridesOnLine(destination, ridesOnTo) : "",
     departure && departure.date === endDate ? LEAVING[departure.when] : "",
   ].filter(Boolean);
   return said.length > 0 ? `Travel days: ${said.join(" ")}` : "";
