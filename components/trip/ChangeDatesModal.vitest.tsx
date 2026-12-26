@@ -5,7 +5,7 @@ import enTrips from "@/messages/en/trips.json";
 import enCommon from "@/messages/en/common.json";
 import ChangeDatesModal from "./ChangeDatesModal";
 
-function open(newDaysEmpty?: boolean) {
+function open(newDaysEmpty?: boolean, replannedDay?: number | null) {
   const onConfirm = vi.fn();
   render(
     <NextIntlClientProvider locale="en" messages={{ trips: enTrips, common: enCommon }}>
@@ -20,6 +20,7 @@ function open(newDaysEmpty?: boolean) {
         maxStartDate="2028-11-09"
         onConfirm={onConfirm}
         newDaysEmpty={newDaysEmpty}
+        replannedDay={replannedDay}
       />
     </NextIntlClientProvider>
   );
@@ -39,6 +40,17 @@ describe("ChangeDatesModal", () => {
   it("says the assistant plans them in the planner", () => {
     open();
     expect(screen.getByText(/the assistant plans the new ones from Day 5/)).toBeTruthy();
+  });
+
+  it("says the last day is planned again when they were to leave on it", () => {
+    open(false, 4);
+    expect(screen.getByText(/plans the new ones from Day 5, and the afternoon of Day 4 again/)).toBeTruthy();
+    expect(screen.queryByText(/Your days stay as they are/)).toBeNull();
+  });
+
+  it("plans no day of a saved trip again", () => {
+    open(true, 4);
+    expect(screen.getByText(/the new ones from Day 5 start empty/)).toBeTruthy();
   });
 });
 

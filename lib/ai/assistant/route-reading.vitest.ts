@@ -15,7 +15,7 @@ vi.mock("@/lib/ai/gemini-call", () => ({
 }));
 vi.mock("@/lib/ai/gemini-cost", () => ({ geminiCostUsd: () => 0.0004, recordGeminiUsage: () => {} }));
 
-const { askForRoute, planDays, routeOfferReply, routeQuestion, stopsOfDays } = await import("./route-reading");
+const { askForRoute, planDays, routeOfferReply, routeQuestion, stopsOfDays, withLeavingDay } = await import("./route-reading");
 
 // Lisbon days 1-7, Porto 8-14, from the trip's first date.
 const trip = Array.from({ length: 14 }, (_, i) => ({
@@ -294,5 +294,44 @@ describe("routeOfferReply", () => {
 
   it("keeps the short offer when the plan's days name no city", () => {
     expect(routeOfferReply("en", route, [])).toBe(routeOfferReply("en", route));
+  });
+});
+
+describe("withLeavingDay", () => {
+  const stops = (...days: number[]) => days.map((n, i) => ({ name: ["Rome", "Florence", "Milan"][i], days: n }));
+  const days = (message: string, length: number, ...read: number[]) => withLeavingDay(stops(...read), message, length).map((s) => s.days);
+
+  it("adds the day they leave to the last city, in each language, by digits or words", () => {
+    expect(days("3 nights in rome and 4 nights in florence", 8, 3, 4)).toEqual([3, 5]);
+    expect(days("Vorrei tre notti a Roma e 4 a Firenze", 8, 3, 4)).toEqual([3, 5]);
+    expect(days("dos noches en Roma, dos en Florencia y 3 en Milán", 10, 2, 2, 3)).toEqual([2, 2, 4]);
+    expect(days("três noites em Roma e uma em Florença", 9, 3, 1)).toEqual([3, 2]);
+  });
+
+  it("keeps days given as days, and nights that already fill the trip", () => {
+    expect(days("3 days in rome and 4 days in florence", 8, 3, 4)).toEqual([3, 4]);
+    expect(days("8 days: 3 nights in rome and 4 in florence", 8, 3, 4)).toEqual([3, 4]);
+    expect(days("3 nights in rome and 4 nights in florence", 7, 3, 4)).toEqual([3, 4]);
+  });
+
+  it("keeps stops that aren't the nights the message gives", () => {
+    // The day they leave already counted, a night for one of the cities only, the same count once for two cities.
+    expect(days("3 nights in rome and 4 nights in florence", 8, 3, 5)).toEqual([3, 5]);
+    expect(days("one night less in rome", 8, 3, 4)).toEqual([3, 4]);
+    expect(days("3 nights in rome", 8, 3, 3)).toEqual([3, 3]);
+    expect(days("3 nights in rome", 8, 3)).toEqual([3]);
+    // Numbers with neither word: nights or days, nobody said.
+    expect(days("3 in rome and 4 in florence", 8, 3, 4)).toEqual([3, 4]);
+  });
+});
+
+describe("a route told on a trip in one place", () => {
+  const oneCity = Array.from({ length: 5 }, (_, i) => ({ day_number: i + 1, date: "", city: "India", activities: [] }));
+  const told = (message: string) => askForRoute({ message, days: oneCity });
+
+  it("may leave the place out when the message names two of its stops", async () => {
+    generateContent.mockResolvedValue(answer(["Delhi, India", "Delhi, India", "Agra, India", "Agra, India", "Jaipur, India"]));
+    expect((await told("we start in Delhi, then Agra and Jaipur")).route.map((s) => s.name)).toEqual(["Delhi", "Agra", "Jaipur"]);
+    expect((await told("we'd like the Golden Triangle from Delhi")).route).toEqual([]);
   });
 });

@@ -106,6 +106,9 @@ const BodySchema = z.object({
   // The planner's answers the plan was made with (who's coming, pace, budget, diet): read by readTripFacts,
   // which keeps only what each may be, so a stray value never refuses the request.
   trip: z.unknown().optional(),
+  // The route offered last in this conversation, not planned yet: checked as a route is (readRoute), and dropped when
+  // it isn't one.
+  offeredRoute: z.unknown().optional(),
 });
 
 const INJECTION_RE =
@@ -209,6 +212,7 @@ export async function POST(request: NextRequest) {
         canPlanElsewhere: true,
         // And, with multi-city on, a new route.
         canPlanRoute: process.env.NEXT_PUBLIC_MULTI_CITY_ENABLED === "true",
+        offeredRoute: body.offeredRoute,
       })
     );
     waitUntil(logApiCall({
