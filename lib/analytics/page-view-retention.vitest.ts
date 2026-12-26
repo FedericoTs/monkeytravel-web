@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
 
 /**
- * Raw page views are kept 60 days for people and 7 days for everything the
+ * Raw page views are kept 60 days for people and 4 days for everything the
  * human view leaves out; wizard step events are kept 90 days, their step-1
  * heartbeats 14, and the purged tables are vacuumed right after the purge. The
  * nightly purge's idea of "not human" must stay the complement of
@@ -21,10 +21,10 @@ describe("page view retention", () => {
   const purge = latest(/create or replace function public\.purge_old_analytics_rows/i);
   const view = latest(/create or replace view public\.page_views_human/i);
 
-  it("keeps human page views 60 days (the four-week comparisons read 56) and the rest 7", () => {
+  it("keeps human page views 60 days (the four-week comparisons read 56) and the rest 4", () => {
     expect(purge).toContain("select id from public.page_views where created_at < now() - interval '60 days'");
-    expect(purge).toContain("p.created_at < now() - interval '7 days'");
-    expect(purge).not.toContain("p.created_at < now() - interval '14 days'");
+    expect(purge).toContain("p.created_at < now() - interval '4 days'");
+    expect(purge).not.toContain("p.created_at < now() - interval '7 days'");
   });
 
   it("drops exactly what the human view leaves out", () => {
