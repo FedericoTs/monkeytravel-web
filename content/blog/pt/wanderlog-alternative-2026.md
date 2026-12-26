@@ -1,5 +1,5 @@
 ---
-title: 'Alternativa ao Wanderlog 2026: o melhor planejador de viagens com AI grátis'
+title: 'Alternativa ao Wanderlog 2027: o melhor planejador de viagens com AI grátis'
 slug: wanderlog-alternative-2026
 description: >-
   O Wanderlog é ótimo — se você quer montar a viagem na mão e pagar US$ 39,99/ano
@@ -8,21 +8,20 @@ description: >-
   seja montado por ela.
 author: Riccardo P.
 publishedAt: '2026-07-27'
-updatedAt: '2026-10-28'
+updatedAt: '2026-12-26'
 category: AI Travel
 tags: ["planejador de viagens com ia", "avaliação", "comparação", "tecnologia de viagens"]
 image: /images/blog/how-ai-is-changing-travel-planning.jpg
 imageAlt: Planejamento de viagem com AI exibido em telas de laptop e celular
 readingTime: 9
 seo:
-  title: 'Alternativa ao Wanderlog 2026: o melhor planejador de viagens com AI grátis'
+  title: 'Alternativa ao Wanderlog 2027: planejador com AI grátis'
   description: >-
-    O Wanderlog limita a AI grátis e vende a AI ilimitada em um plano Pro de
-    US$ 39,99/ano. Veja o comparativo honesto entre o Wanderlog grátis e o Pro —
-    e a melhor alternativa grátis e com AI em primeiro lugar, que planeja sua
-    viagem inteira em 30 segundos, sem cadastro.
+    O Wanderlog limita a AI grátis; a ilimitada fica no Pro, US$ 39,99/ano.
+    Wanderlog grátis vs Pro em 2027 e uma alternativa grátis com AI, sem cadastro.
   keywords:
     - alternativa ao wanderlog
+    - alternativa ao wanderlog 2027
     - preço do wanderlog pro
     - avaliação do wanderlog
     - alternativa grátis ao wanderlog
@@ -31,7 +30,7 @@ seo:
 schema: Article
 ---
 
-# Alternativa ao Wanderlog 2026: o melhor planejador de viagens com AI grátis
+# Alternativa ao Wanderlog 2027: o melhor planejador de viagens com AI grátis
 
 O Wanderlog é um dos planejadores de viagens mais consolidados da internet — um app mobile realmente bom, colaboração profunda e um banco de dados de locais difícil de criticar. Se você gosta de montar a viagem na mão, ele é excelente.
 
@@ -47,16 +46,16 @@ O Wanderlog é a melhor ferramenta se você curte montar na mão uma viagem deta
 
 Se você quer que uma AI gere um roteiro dia a dia completo de graça — em 30 segundos, sem cadastro e sem limite de mensagens de AI — você quer uma ferramenta com AI em primeiro lugar. É essa a lacuna que o MonkeyTravel preenche.
 
-## Preço do Wanderlog Pro (2026)
+## Preço do Wanderlog Pro (2027)
 
 | Plano | Preço | O que você recebe |
 |---|---|---|
 | Grátis | US$ 0 | Locais ilimitados, colaboração em tempo real, importação de reservas, controle de orçamento, mapas, montagem manual de roteiros — mais um **assistente de AI limitado (cerca de 5 mensagens por viagem em um teste prático de fevereiro de 2026)** |
-| Pro | **US$ 39,99/ano** (sem opção mensal) | Assistente de AI ilimitado, otimização de rotas, acesso offline, ofertas de voos e aluguel de carros, exportação para o Google Maps |
+| Pro | **US$ 39,99/ano** (plano anual) | Assistente de AI ilimitado, otimização de rotas, acesso offline, ofertas de voos e aluguel de carros, leitura do Gmail, exportação para o Google Maps |
 
-*Os preços e recursos refletem as informações divulgadas publicamente pelo Wanderlog em setembro de 2026 e podem mudar — confira em [wanderlog.com](https://wanderlog.com) as informações mais recentes.*
+*Os preços e recursos refletem as informações divulgadas publicamente pelo Wanderlog em dezembro de 2026 e podem mudar. Confira em [wanderlog.com](https://wanderlog.com) as informações mais recentes.*
 
-O planejador manual em si é realmente grátis e generoso. A pegadinha é que a *AI ilimitada* — o motivo pelo qual muita gente busca por um "planejador de viagens" em 2026 — é a parte paga.
+O planejador manual em si é realmente grátis e generoso. A pegadinha é que a *AI ilimitada*, o motivo pelo qual muita gente busca hoje por um "planejador de viagens", é a parte paga.
 
 ## Onde o Wanderlog se destaca
 
@@ -81,7 +80,6 @@ Onde o Wanderlog pede que você monte (ou pague pela AI), o [MonkeyTravel](/) fa
 | | Wanderlog | MonkeyTravel |
 |---|---|---|
 | Geração de roteiro por AI | Limitada no grátis; ilimitada no Pro (US$ 39,99/ano) | Grátis, sem limite |
-| Cadastro para começar | Obrigatório | Não é necessário |
 | Idiomas | 30 na web (o app para iOS aparece em inglês) | EN, ES, IT, PT |
 | Recurso de grupo | Coedição | Votação (decidir, não só editar) |
 | Importação de reservas | ✅ | ❌ (focado em planejamento) |
@@ -104,7 +102,7 @@ Muitos viajantes usam os dois: o MonkeyTravel para gerar o roteiro em segundos e
 
 ### Quanto custa o Wanderlog Pro?
 
-O Wanderlog Pro custa US$ 39,99/ano, sem opção mensal. Ele desbloqueia a assistência de AI ilimitada, a otimização de rotas, o acesso offline, as ofertas de voos e aluguel de carros e a exportação para o Google Maps. A versão gratuita inclui um assistente de AI limitado — cerca de 5 mensagens por viagem em um teste prático de fevereiro de 2026.
+O Wanderlog Pro custa US$ 39,99/ano no plano anual. Ele desbloqueia a assistência de AI ilimitada, a otimização de rotas, o acesso offline, as ofertas de voos e aluguel de carros, a leitura do Gmail e a exportação para o Google Maps. A versão gratuita inclui um assistente de AI limitado — cerca de 5 mensagens por viagem em um teste prático de fevereiro de 2026.
 
 ### Existe uma alternativa grátis ao Wanderlog?
 
@@ -124,6 +122,6 @@ Sim. O site do Wanderlog está disponível em 30 idiomas, embora o app para iOS 
 
 ## Fontes
 
-- Preços do Wanderlog Pro e divisão grátis vs Pro — wanderlog.com/pro (consultado em setembro de 2026); limite de AI da versão gratuita (cerca de 5 mensagens por viagem) segundo um teste prático de fevereiro de 2026
-- Conjunto de recursos e idiomas do Wanderlog — páginas de produto do Wanderlog e ficha na App Store do iOS (setembro de 2026)
+- Preços do Wanderlog Pro e divisão grátis vs Pro: wanderlog.com/pro (consultado em dezembro de 2026); limite de AI da versão gratuita (cerca de 5 mensagens por viagem) segundo um teste prático de fevereiro de 2026
+- Conjunto de recursos e idiomas do Wanderlog: seletor de idiomas do wanderlog.com e ficha na App Store do iOS (dezembro de 2026)
 - Recursos do MonkeyTravel — monkeytravel.app (2026)
