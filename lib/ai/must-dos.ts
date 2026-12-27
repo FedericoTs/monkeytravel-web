@@ -5,7 +5,8 @@
  * written, the must-dos it doesn't hold get one short question: on which day
  * each goes, as what, and in place of which activity when the day is full. An
  * answer goes in on its day when it fits there, else on the nearest day with
- * room for it; one the model leaves out (a place hours away) stays out.
+ * room for it; one the model leaves out (a place hours away) stays out, and the
+ * plan says so. One the plan put far from the rest of its day is asked about too.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -96,8 +97,12 @@ const SCHEMA: ResponseSchema = {
       type: SchemaType.ARRAY,
       items: {
         type: SchemaType.OBJECT,
-        properties: { must_do: { type: SchemaType.INTEGER }, why: { type: SchemaType.STRING } },
-        required: ["must_do", "why"],
+        properties: {
+          must_do: { type: SchemaType.INTEGER },
+          why: { type: SchemaType.STRING },
+          too_far: { type: SchemaType.BOOLEAN, description: "True when it is further than a day's return trip" },
+        },
+        required: ["must_do", "why", "too_far"],
       },
     },
   },
@@ -107,6 +112,7 @@ const SCHEMA: ResponseSchema = {
 /** What the model answers: each entry is checked before it goes in (withMustDos). */
 export interface MustDoAnswer {
   added?: Array<{ must_do?: unknown; day_number?: unknown; replaces?: unknown; whole_day?: unknown; activity?: Record<string, unknown> }>;
+  left_out?: Array<{ must_do?: unknown; why?: unknown; too_far?: unknown }>;
 }
 
 const TIMEOUT_MS = 8000;
@@ -287,12 +293,17 @@ function onItsDay<D extends Day>(days: D[], at: number, activity: Activity, entr
   return rest.some((a) => overlap(a, activity) > 30) ? null : put(days, at, rest, activity);
 }
 
-/** How far a day's places are from a point, from their middle; null for a day with none. */
-function kmFrom(day: Day, point: { lat: number; lng: number }): number | null {
+/** The middle of a day's places; null for a day with none. */
+function middleOf(day: Day): { lat: number; lng: number } | null {
   const pins = day.activities.filter((a) => a.type !== "transport" && isRealPoint(a.coordinates)).map((a) => a.coordinates as { lat: number; lng: number });
   if (pins.length === 0) return null;
-  const middle = { lat: pins.reduce((s, p) => s + p.lat, 0) / pins.length, lng: pins.reduce((s, p) => s + p.lng, 0) / pins.length };
-  return haversineKm(middle, point);
+  return { lat: pins.reduce((s, p) => s + p.lat, 0) / pins.length, lng: pins.reduce((s, p) => s + p.lng, 0) / pins.length };
+}
+
+/** How far a day's places are from a point, from their middle; null for a day with none. */
+function kmFrom(day: Day, point: { lat: number; lng: number }): number | null {
+  const middle = middleOf(day);
+  return middle && haversineKm(middle, point);
 }
 
 /** The start times to try for it, nearest its own first: a meal within its meal's hours, anything else within its part of the day. */
@@ -404,17 +415,97 @@ export function withMustDos<D extends Day>(
   return { days: out, added };
 }
 
-/** A plan with the must-dos it held nowhere put in where they fit, and how many were missing and put in. */
+/** Whether the trip moves between places: it has a city for each day, or days further apart than a day trip goes. */
+function movesAbout(days: Day[]): boolean {
+  const middles = days.map(middleOf).filter((m): m is { lat: number; lng: number } => m !== null);
+  return days.some((day) => day.city) || middles.some((a) => middles.some((b) => haversineKm(a, b) > WHOLE_DAY_TRIP_KM));
+}
+
+/**
+ * Whether a point is out of a day trip's reach from these days: from every one on a trip that moves about, from most on
+ * one that stays in one place, where a day out halfway there brings it no nearer. False with no pin to tell from.
+ */
+function outOfReach(days: Day[], point: { lat: number; lng: number }): boolean {
+  const known = days.map((day) => kmFrom(day, point)).filter((km): km is number => km !== null);
+  const beyond = known.filter((km) => km > WHOLE_DAY_TRIP_KM).length;
+  return known.length > 0 && (movesAbout(days) ? beyond === known.length : beyond * 2 > known.length);
+}
+
+/**
+ * The plan's own stops for a must-do that can't be where the plan has them, with what it planned beside them there and
+ * the rides to and from them. Such a stop is out of reach of the other days, on a day that is elsewhere too or that
+ * says no way there; or it has no pin on a day that has them, as the plan's check takes the pin off a stop far from
+ * the rest of its day. On a trip that moves about, a day with a ride and a day spent there keep their stops.
+ */
+function outOfPlace(days: Day[], asked: (stop: { name?: string }) => boolean): Set<Activity> {
+  const out = new Set<Activity>();
+  days.forEach(({ activities }, i) => {
+    const others = days.filter((_, at) => at !== i);
+    const moves = movesAbout(others);
+    const rides = activities.some(isRide);
+    if (moves && rides) return;
+    const stops = activities.filter((a) => !isRide(a));
+    const pinned = stops.filter((a) => isRealPoint(a.coordinates));
+    const far = (a: Activity, b: Activity) => haversineKm(a.coordinates!, b.coordinates!) > DAY_TRIP_KM;
+    for (const stop of stops) {
+      if (!asked(stop) || isLockedActivity(stop)) continue;
+      if (!isRealPoint(stop.coordinates)) {
+        if (pinned.length > 1) out.add(stop);
+        continue;
+      }
+      const elsewhere = stops.length > pinned.length || pinned.some((b) => far(stop, b));
+      if (!outOfReach(others, stop.coordinates) || !(elsewhere || (!moves && !rides))) continue;
+      out.add(stop);
+      for (const b of pinned) if (!far(stop, b) && !isLockedActivity(b) && outOfReach(others, b.coordinates!)) out.add(b);
+    }
+    activities.forEach((ride, at) => {
+      const beside = [activities[at - 1], activities[at + 1]].some((a) => a && !isRide(a) && out.has(a));
+      if (isRide(ride) && !isLockedActivity(ride) && beside) out.add(ride);
+    });
+  });
+  return out;
+}
+
+/** The must-dos an answer says are too far for this trip, or puts in a place out of reach of its every day. */
+function tooFarIn(answer: MustDoAnswer, missing: string[], added: string[], days: Day[]): string[] {
+  const named = (n: unknown) => (typeof n === "number" ? missing[n - 1] : undefined);
+  const said = (answer.left_out ?? []).filter((entry) => entry.too_far === true).map((entry) => named(entry.must_do));
+  const put = (answer.added ?? []).filter((entry) => {
+    const point = activityOf(entry.activity)?.coordinates;
+    return isRealPoint(point) && outOfReach(days, point);
+  });
+  const far = new Set([...said, ...put.map((entry) => named(entry.must_do))]);
+  return missing.filter((mustDo) => far.has(mustDo) && !added.includes(mustDo));
+}
+
+/**
+ * A plan with the must-dos it held nowhere, or far from the rest of their day, put in where they fit; how many were
+ * missing and put in, and the ones left out for being too far (`tooFar`, when there are any).
+ */
 export async function keepMustDos<T extends { days: D[] }, D extends Day>(
   itinerary: T,
   destination: string,
   mustDos: string[] | undefined,
   language: SupportedLanguage,
   ask: typeof askForMustDos = askForMustDos
-): Promise<{ itinerary: T; costUsd: number; missing: number; added: number }> {
-  const missing = missingMustDos(mustDos ?? [], itinerary.days);
+): Promise<{ itinerary: T; costUsd: number; missing: number; added: number; tooFar?: string[] }> {
+  const asked = askedByName(mustDos);
+  const away = outOfPlace(itinerary.days, asked);
+  const near = away.size > 0 ? itinerary.days.map((day) => ({ ...day, activities: day.activities.filter((a) => !away.has(a)) })) : itinerary.days;
+  const missing = missingMustDos(mustDos ?? [], near);
   if (missing.length === 0) return { itinerary, costUsd: 0, missing: 0, added: 0 };
-  const { answer, costUsd } = await ask(destination, itinerary.days, missing, language);
-  const { days, added } = withMustDos(itinerary.days, missing, answer, askedByName(mustDos));
-  return { itinerary: added.length > 0 ? { ...itinerary, days } : itinerary, costUsd, missing: missing.length, added: added.length };
+  const { answer, costUsd } = await ask(destination, near, missing, language);
+  let { days, added } = withMustDos(near, missing, answer, asked);
+  const tooFar = tooFarIn(answer, missing, added, near);
+  // One taken out that is neither back in nor too far (the question failed, say) stays where the plan had it.
+  const settled = (stop: Activity) => [...added, ...tooFar].some((mustDo) => askedByName([mustDo])(stop));
+  const changed = away.size > 0 && [...away].filter(asked).every(settled);
+  if (away.size > 0 && !changed) ({ days, added } = withMustDos(itinerary.days, missing, answer, asked));
+  return {
+    itinerary: changed || added.length > 0 ? { ...itinerary, days } : itinerary,
+    costUsd,
+    missing: missing.length,
+    added: added.length,
+    ...(tooFar.length > 0 && (changed || away.size === 0) ? { tooFar } : {}),
+  };
 }

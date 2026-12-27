@@ -427,6 +427,117 @@ describe("keepMustDos", () => {
   });
 });
 
+// Asked for a volcano in Sicily on a Rome trip, the plan itself had it between lunch in Pompeii and dinner in Rome.
+describe("keepMustDos: a must-do the plan put far from the rest of its day", () => {
+  const etna = (extra: Partial<Activity> = {}) => at("15:00", "Mount Etna", 37.751, 14.9934, { duration_minutes: 180, ...extra });
+  const rome = (...third: Activity[]) => [
+    { day_number: 1, date: "2027-03-08", activities: [at("09:00", "Colosseum", 41.8902, 12.4922), at("14:00", "Trevi Fountain", 41.9009, 12.4833)] },
+    { day_number: 2, date: "2027-03-09", activities: [at("09:00", "Galleria Borghese", 41.9142, 12.4922)] },
+    { day_number: 3, date: "2027-03-10", activities: third },
+    { day_number: 4, date: "2027-03-11", activities: [at("09:00", "Castel Sant'Angelo", 41.9031, 12.4663)] },
+  ];
+  const pompeii = at("09:00", "Pompeii", 40.7508, 14.4869);
+  const dinner = at("20:00", "Armando al Pantheon", 41.8989, 12.4766, { type: "restaurant" });
+  const third = (out: { itinerary: { days: Parameters<typeof named>[0] } }) => named(out.itinerary.days)[2];
+  const leftOut = (too_far: boolean) => vi.fn(async () => ({ answer: { added: [], left_out: [{ must_do: 1, why: "x", too_far }] }, costUsd: 0.001 }));
+
+  it("asks about it without it, and leaves it out by name when it is too far", async () => {
+    const ask = leftOut(true);
+    const out = await keepMustDos({ days: rome(pompeii, etna(), dinner) }, "Rome", ["Mount Etna", "Pompeii"], "en", ask);
+    expect(ask).toHaveBeenCalledWith("Rome", rome(pompeii, dinner), ["Mount Etna"], "en");
+    expect(third(out)).toBe("3: 09:00 Pompeii | 20:00 Armando al Pantheon");
+    expect(out).toMatchObject({ missing: 1, added: 0, tooFar: ["Mount Etna"] });
+  });
+
+  it("takes out what the plan had beside it there, but not a stop near the trip, a fixed one or one of its own", async () => {
+    const cable = at("18:00", "Rifugio Sapienza", 37.7, 14.999);
+    const out = await keepMustDos({ days: rome(pompeii, etna(), cable, dinner) }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(third(out)).toBe("3: 09:00 Pompeii | 20:00 Armando al Pantheon");
+    const locked = { ...cable, locked: true };
+    const kept = await keepMustDos({ days: rome(pompeii, etna(), locked, dinner) }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(third(kept)).toBe("3: 09:00 Pompeii | 18:00 Rifugio Sapienza | 20:00 Armando al Pantheon");
+  });
+
+  it("asks about one on a day trip's train day too, on a trip that stays in one place", async () => {
+    const train = at("07:30", "Train to Pompeii", 41.901, 12.501, { type: "transport" });
+    const out = await keepMustDos({ days: rome(train, pompeii, etna(), dinner) }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(third(out)).toBe("3: 07:30 Train to Pompeii | 09:00 Pompeii | 20:00 Armando al Pantheon");
+  });
+
+  it("takes out the rides to it and back, but not a fixed one", async () => {
+    const [there, back] = [at("13:00", "Flight to Catania", 41.8, 12.25, { type: "transport" }), at("18:30", "Flight to Rome", 37.4667, 15.0664, { type: "transport" })];
+    const out = await keepMustDos({ days: rome(pompeii, there, etna(), back, dinner) }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(third(out)).toBe("3: 09:00 Pompeii | 20:00 Armando al Pantheon");
+    const kept = await keepMustDos({ days: rome(pompeii, { ...there, locked: true }, etna(), back, dinner) }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(third(kept)).toBe("3: 09:00 Pompeii | 13:00 Flight to Catania | 20:00 Armando al Pantheon");
+  });
+
+  it("asks about a whole day there with no way to get there, or with the evening back in town", async () => {
+    const beside = at("13:30", "Rifugio Sapienza", 37.7, 14.999, { type: "restaurant" });
+    const morning = etna({ start_time: "07:30", duration_minutes: 360 });
+    const alone = await keepMustDos({ days: rome(morning, beside) }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(third(alone)).toBe("3: ");
+    // The plan's check took the dinner's pin off, as the one far from the rest of that day.
+    const unpinned = { ...dinner, coordinates: { lat: 48, lng: 10 } };
+    const train = at("06:00", "Night train", 38.19, 15.55, { type: "transport" });
+    const back = await keepMustDos({ days: rome(train, morning, beside, unpinned) }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(third(back)).toBe("3: 20:00 Armando al Pantheon");
+  });
+
+  it("asks about one a day out of the trip goes halfway to", async () => {
+    const days = rome(at("09:00", "Pompeii Archaeological Park", 40.7508, 14.4869));
+    days[3] = { ...days[3], activities: [etna({ start_time: "08:30" }), dinner] };
+    const out = await keepMustDos({ days }, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(named(out.itinerary.days)[3]).toBe("4: 20:00 Armando al Pantheon");
+  });
+
+  it("asks about one whose pin the plan's check took off, and puts it back where the answer has it", async () => {
+    const lost = at("15:00", "Villa Adriana", 48, 10);
+    const answer = { added: [{ must_do: 1, day_number: 3, activity: { start_time: "15:00", duration_minutes: 90, name: "Villa Adriana", type: "attraction", description: "", location: "", coordinates: { lat: 41.9421, lng: 12.7744 } } }] };
+    const out = await keepMustDos({ days: rome(at("10:00", "Villa d'Este", 41.9634, 12.796), lost, dinner) }, "Rome", ["Villa Adriana"], "en", async () => ({ answer, costUsd: 0.001 }));
+    expect(third(out)).toBe("3: 10:00 Villa d'Este | 15:00 Villa Adriana | 20:00 Armando al Pantheon");
+    expect(out.itinerary.days[2].activities[1].coordinates).toEqual({ lat: 41.9421, lng: 12.7744 });
+    expect(out.tooFar).toBeUndefined();
+  });
+
+  it("keeps the plan as it was when the question fails, or leaves it out for another reason", async () => {
+    const plan = { days: rome(pompeii, etna(), dinner) };
+    for (const ask of [vi.fn(async () => ({ answer: {}, costUsd: 0 })), leftOut(false)]) {
+      const out = await keepMustDos(plan, "Rome", ["Mount Etna"], "en", ask);
+      expect(out.itinerary).toBe(plan);
+      expect(out.tooFar).toBeUndefined();
+    }
+  });
+
+  it("doesn't ask on a ride day of a trip that moves, a day spent there, for a fixed stop, one nobody asked for, or a trip that is there", async () => {
+    const ask = leftOut(true);
+    const flight = at("08:00", "Flight to Catania", 41.8, 12.25, { type: "transport" });
+    const plans = [
+      rome(flight, etna(), dinner).map((day) => ({ ...day, city: day.day_number === 3 ? "Catania" : "Rome" })),
+      [{ day_number: 0, date: "2027-03-07", activities: [at("09:00", "Milan Cathedral", 45.4641, 9.1919)] }, ...rome(flight, etna(), dinner)],
+      rome(flight, etna(), at("20:00", "Trattoria in Catania", 37.5079, 15.083)),
+      [{ day_number: 0, date: "2027-03-07", activities: [at("09:00", "Milan Cathedral", 45.4641, 9.1919)] }, ...rome(etna(), at("19:00", "Trattoria in Catania", 37.5079, 15.083))],
+      // One of a moving trip's other days is a day's trip from it.
+      [{ day_number: 0, date: "2027-03-07", activities: [at("09:00", "Milan Cathedral", 45.4641, 9.1919)] }, ...rome(pompeii, etna(), dinner), { day_number: 5, date: "2027-03-12", activities: [at("09:00", "Taormina", 37.8516, 15.2853)] }],
+      rome(pompeii, etna({ locked: true } as Partial<Activity>), dinner),
+      [...rome(pompeii, etna(), dinner).slice(2, 3), { day_number: 4, date: "2027-03-11", activities: [at("09:00", "Taormina", 37.8516, 15.2853)] }],
+      rome(etna({ coordinates: { lat: 48, lng: 10 } }), dinner),
+    ];
+    for (const days of plans) await keepMustDos({ days }, "Rome", ["Mount Etna"], "en", ask);
+    await keepMustDos({ days: rome(pompeii, etna(), dinner) }, "Rome", ["Pompeii"], "en", ask);
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("says a must-do the plan never had is too far, by the answer's word or by where the answer puts it", async () => {
+    const plan = { days: rome(pompeii, dinner) };
+    const said = await keepMustDos(plan, "Rome", ["Mount Etna"], "en", leftOut(true));
+    expect(said).toEqual({ itinerary: plan, costUsd: 0.001, missing: 1, added: 0, tooFar: ["Mount Etna"] });
+    const put = { must_do: 1, day_number: 2, activity: { start_time: "14:00", duration_minutes: 90, name: "Mount Etna", type: "nature", description: "", location: "", coordinates: { lat: 37.751, lng: 14.9934 } } };
+    const placed = await keepMustDos(plan, "Rome", ["Mount Etna"], "en", async () => ({ answer: { added: [put] }, costUsd: 0.001 }));
+    expect(placed).toEqual({ itinerary: plan, costUsd: 0.001, missing: 1, added: 0, tooFar: ["Mount Etna"] });
+  });
+});
+
 // A cave at the other end of the country went in between two of the day's sights: only the days it was moved to were
 // checked for how far it is.
 describe("withMustDos: how far from the day the answer chose", () => {

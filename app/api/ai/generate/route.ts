@@ -438,7 +438,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
         steps_ms: steps.ms(),
         ...(profilePreferences.dietaryPreferences?.length ? { dietary: profilePreferences.dietaryPreferences } : {}),
         // Must-dos the plan held nowhere, and how many of them went in.
-        ...(mustDosIn.missing > 0 ? { must_dos: { missing: mustDosIn.missing, added: mustDosIn.added } } : {}),
+        ...(mustDosIn.missing > 0 ? { must_dos: { missing: mustDosIn.missing, added: mustDosIn.added, ...(mustDosIn.tooFar ? { too_far: mustDosIn.tooFar.length } : {}) } } : {}),
         // When they arrive and leave, and the stops planned before they're there or after they've gone.
         ...(travelDays ? { travel_days: { ...travelDays, ...travelHeldLog(travelHeld) } } : {}),
         // Names with two writing systems in one word, and how many got their usual name.
@@ -586,6 +586,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
       language: userLanguage,
       timezone: deriveTimezoneFromItinerary(sanitizedItinerary.days) ?? undefined,
       ...(checked ? { checked } : {}),
+      ...(mustDosIn.tooFar ? { too_far: mustDosIn.tooFar } : {}),
     };
     const meta = {
       generationTimeMs: generationTime,
