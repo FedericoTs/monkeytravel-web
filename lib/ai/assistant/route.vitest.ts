@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { daysAlong, leftOutUnnamed, mayTellRoute, namedIn, orderTold, planRoute, readRoute, routeEndDate, routeLabel, routeRows } from "./route";
+import { daysAlong, leftOutUnnamed, mayTellRoute, namedIn, orderTold, planRoute, readRoute, routeEndDate, routeLabel, routeRows, daysSharedOut, lengthAsked, longerRoute } from "./route";
 
 const stop = (name: string, days: number, country = "Portugal") => ({ name, country, days });
 
@@ -219,4 +219,78 @@ describe("mayTellRoute", () => {
       expect(mayTellRoute(message), message).toBe(false);
     }
   });
+});
+
+describe("daysSharedOut: a longer trip's new days", () => {
+  const now = [{ name: "Nice", days: 1 }, { name: "Marseille", days: 1 }, { name: "Barcelona", days: 2 }, { name: "Valencia", days: 2 }];
+  const of = (...days: number[]) => now.map((s, i) => ({ name: s.name, country: i < 2 ? "France" : "Spain", days: days[i] }));
+  const share = (message: string, route = of(1, 1, 2, 6)) => daysSharedOut(now, route, message).map((s) => s.days);
+
+  it("go to every city by the days it has, when all went to one and the message names none", () => {
+    expect(share("make it 10 days")).toEqual([2, 2, 3, 3]);
+    expect(share("durata viaggio 10 giorni")).toEqual([2, 2, 3, 3]);
+    expect(share("two weeks", of(1, 1, 2, 10))).toEqual([2, 2, 5, 5]);
+    expect(share("8 days", of(3, 1, 2, 2))).toEqual([1, 1, 3, 3]);
+    expect(daysSharedOut(now, of(1, 1, 2, 6), "10 days")[3]).toEqual({ name: "Valencia", country: "Spain", days: 3 });
+  });
+
+  it("stay where they were put when the message says where, or they are shared already", () => {
+    expect(share("4 more days in Valencia")).toEqual([1, 1, 2, 6]);
+    expect(share("4 more days at the end")).toEqual([1, 1, 2, 6]);
+    expect(share("altri 4 giorni alla fine")).toEqual([1, 1, 2, 6]);
+    expect(share("extend the last stop by 4 days")).toEqual([1, 1, 2, 6]);
+    expect(share("10 days", of(1, 2, 3, 4))).toEqual([1, 2, 3, 4]);
+  });
+
+  it("stay as they are for one day more, a shorter trip, or another route", () => {
+    expect(share("7 days", of(1, 1, 2, 3))).toEqual([1, 1, 2, 3]);
+    expect(share("4 days", of(1, 1, 1, 1))).toEqual([1, 1, 1, 1]);
+    const other = [...of(1, 1, 2, 2), { name: "Madrid", country: "Spain", days: 4 }];
+    expect(daysSharedOut(now, other, "10 days, with Madrid")).toBe(other);
+    const swapped = of(1, 1, 2, 6).map((s, i) => (i === 0 ? { ...s, name: "Genoa" } : s));
+    expect(daysSharedOut(now, swapped, "10 days")).toBe(swapped);
+  });
+});
+
+describe("lengthAsked: a message only about how long the trip is", () => {
+  it.each([
+    ["make it 10 days", 10],
+    ["durata viaggio 10 giorni", 10],
+    ["Quiero 12 días en total", 12],
+    ["dieci giorni", 10],
+    ["two weeks please", 14],
+    ["4 more days", 10],
+    ["add 3 days", 9],
+    ["altri 4 giorni", 10],
+    ["4 días más", 10],
+    ["mais 2 dias", 8],
+    ["1 week longer", 13],
+  ])("reads %j", (message, total) => {
+    expect(lengthAsked(message, 6)).toBe(total);
+  });
+
+  it.each([
+    "4 more days in Marseille",
+    "10 days, with Madrid too",
+    "add 3 days at the end",
+    "10 nights",
+    "3 days here and 4 days there",
+    "6 days",
+    "5 days",
+    "day 3",
+    "make it longer",
+    "what can we do in 10 days?",
+    "less museums over the 10 days",
+  ])("leaves %j to the reading", (message) => {
+    expect(lengthAsked(message, 6)).toBeNull();
+  });
+});
+
+it("longerRoute has the plan's stays with their countries, and the new days", () => {
+  const days = ["Nice, France", "Nice, France", "Turin, Italy", "Oslo"].map((city) => ({ city }));
+  expect(longerRoute(days, 7)).toEqual([
+    { name: "Nice", country: "France", days: 2 },
+    { name: "Turin", country: "Italy", days: 1 },
+    { name: "Oslo", country: "", days: 4 },
+  ]);
 });

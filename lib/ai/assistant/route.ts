@@ -175,6 +175,84 @@ export function readRoute(raw: unknown, length: number, current: Array<{ name: s
   return same ? [] : stops;
 }
 
+const NUMBER_WORDS = [
+  ["one", "un", "una", "uno", "um", "uma", "a"],
+  ["two", "dos", "due", "dois", "duas"],
+  ["three", "tres", "tre", "três"],
+  ["four", "cuatro", "quattro", "quatro"],
+  ["five", "cinco", "cinque"],
+  ["six", "seis", "sei"],
+  ["seven", "siete", "sette", "sete"],
+  ["eight", "ocho", "otto", "oito"],
+  ["nine", "nueve", "nove"],
+  ["ten", "diez", "dieci", "dez"],
+];
+
+/** The number a word writes, in digits or in letters up to ten, in the four languages. */
+export function numberOf(word: string): number | null {
+  const at = NUMBER_WORDS.findIndex((words) => words.includes(word));
+  return at >= 0 ? at + 1 : /^\d+$/.test(word) ? Number(word) : null;
+}
+
+const DAYS = /^(?:days?|giorn[oi]|dias?)$/;
+const WEEKS = /^(?:weeks?|settiman[ae]|semanas?)$/;
+const MORE = /^(?:more|extra|additional|longer|add|altr[ie]|in piu|piu|aggiungi|aggiungere|mas|anade|anadir|agrega|agregar|mais|adicione|adicionar|acrescente)$/;
+/** What a message only about the trip's length is written with, beside its number: anything else is about more than that. */
+const LENGTH_TALK = new Set(
+  ("make it the trip to a for of total in all i we want need would like d have stay please pls can could you extend its is be should lets let us change so ok " +
+    "durata viaggio di del totale tutto voglio vogliamo vorrei vorremmo facciamo fai fallo il un per da sia deve essere allunga allungalo estendi a " +
+    "quiero queremos quisiera en el viaje de que sea sean hazlo haz son duracion por favor alarga extiende la " +
+    "quero queria no viagem o ser seja faca duracao com da do estenda aumente para").split(" "),
+);
+
+/**
+ * How many days a message only about the trip's length makes it: "make it 10 days", "durata viaggio 10 giorni",
+ * "4 días más" of six. Null when it says anything else (a city, nights, the end, a second number), or asks for no more
+ * days than the trip has.
+ */
+export function lengthAsked(message: string, length: number): number | null {
+  const words = plain(message).split(" ");
+  const unit = words.findIndex((w) => DAYS.test(w) || WEEKS.test(w));
+  if (unit < 1) return null;
+  const at = numberOf(words[unit - 1]) !== null ? unit - 1 : unit - 2;
+  const n = at >= 0 ? numberOf(words[at]) : null;
+  if (n === null || words.some((w, i) => i !== at && i !== unit && !MORE.test(w) && !LENGTH_TALK.has(w))) return null;
+  const said = n * (WEEKS.test(words[unit]) ? 7 : 1);
+  const total = words.some((w) => MORE.test(w)) ? length + said : said;
+  return total > length ? total : null;
+}
+
+/** The plan's stays with each one's country, as its days write their cities, the last one `total` days' worth longer. */
+export function longerRoute(days: Array<{ city?: string }>, total: number): RouteStop[] {
+  const now = planRoute(days);
+  const countryOf = (name: string) => days.map((d) => (d.city ?? "").split(",").map((p) => p.trim())).find((p) => p.length > 1 && isSameDestination(p[0], name))?.at(-1) ?? "";
+  return now.map((s, i) => ({ ...s, country: countryOf(s.name), days: s.days + (i === now.length - 1 ? total - routeDays(now) : 0) }));
+}
+
+/** Where they want the new days, said by its place in the trip: "2 more days at the end", "alla fine", "extend the last stop". */
+const PLACED =
+  /(?<!\p{L})(?:end|start|beginning|first|last|final|fin(?:e|al)?|in[ií]cio|inizio|comienzo|principio|prim[oa]|ultim[oa]|primer[oa]?|[uú]ltim[oa]|primeir[oa])(?!\p{L})/iu;
+
+/**
+ * A longer trip whose new days all went to one city, shared out over them all: "make it 10 days" of a six-day trip
+ * through four cities gave the last one six days and left two with one. Each city gets more by the days it has now.
+ * Only when the message names none of the cities and no place in the trip for the new days, the cities stay the same,
+ * and there are at least two days to share.
+ */
+export function daysSharedOut(now: Array<{ name: string; days: number }>, route: RouteStop[], message: string): RouteStop[] {
+  const extra = routeDays(route) - routeDays(now);
+  const same = now.length === route.length && route.every((s, i) => isSameDestination(s.name, now[i].name));
+  if (extra < 2 || !same || now.length < 2 || namedIn(now, message) > 0 || PLACED.test(message)) return route;
+  if (!route.some((s, i) => s.days - now[i].days === extra)) return route;
+  const shares = now.map((s) => (s.days * extra) / routeDays(now));
+  const days = now.map((s, i) => s.days + Math.floor(shares[i]));
+  // What the whole days leave, one each, to the largest share left over, the earlier city first.
+  const order = shares.map((share, i) => ({ i, rest: share - Math.floor(share) })).sort((a, b) => b.rest - a.rest || a.i - b.i);
+  const left = extra - shares.reduce((sum, share) => sum + Math.floor(share), 0);
+  for (const { i } of order.slice(0, left)) days[i]++;
+  return route.map((s, i) => ({ ...s, days: days[i] }));
+}
+
 /** How many days a trip along the route has. */
 export function routeDays(stops: Array<{ days: number }>): number {
   return stops.reduce((sum, s) => sum + s.days, 0);
