@@ -42,7 +42,7 @@
   "budgetUnchecked": "Ainda não consigo dizer se isso cabe no seu orçamento.",
   "takesOut": "(Esta alteração tira: {list}.)",
   "waitingKept": "(Isto também mantém a alteração anterior, que ainda não estava salva.)",
-  "listMissing": "(Não entrou nesta alteração: {list}.)",
+  "listMissing": "(Não encontro estes nomes no seu plano: {list}. Se faltar algum, escreva como no Google Maps e peça de novo.)",
   "dayCount": "De {from} a {to} são {days, plural, =1 {# dia} other {# dias}} e {nights, plural, =1 {# noite} other {# noites}}, então a viagem continua com {days} dias. Para encurtar, me diga qual dia tirar.",
   "startsLater": "Para começar em {from}, toque em \"Alterar datas\" e escolha de {from} a {to}: seu plano passa para as novas datas.",
   "dayCountNote": "(De {from} a {to} são {days, plural, =1 {# dia} other {# dias}} e {nights, plural, =1 {# noite} other {# noites}}.)",

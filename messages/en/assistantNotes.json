@@ -42,7 +42,7 @@
   "budgetUnchecked": "I can't say yet whether that fits your budget.",
   "takesOut": "(This change takes out: {list}.)",
   "waitingKept": "(This also keeps the earlier change, which was not saved yet.)",
-  "listMissing": "(Not in this change: {list}.)",
+  "listMissing": "(I can't find these by name in your plan: {list}. If one is missing, write it as Google Maps does and ask me again.)",
   "dayCount": "{from} to {to} is {days, plural, =1 {# day} other {# days}} and {nights, plural, =1 {# night} other {# nights}}, so the trip keeps all {days} days. To make it shorter, tell me which day to take out.",
   "startsLater": "To start on {from} instead, tap \"Change dates\" and pick {from} to {to}: your plan moves to the new dates.",
   "dayCountNote": "({from} to {to} is {days, plural, =1 {# day} other {# days}} and {nights, plural, =1 {# night} other {# nights}}.)",
