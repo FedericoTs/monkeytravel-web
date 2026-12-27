@@ -222,10 +222,13 @@ export function lengthAsked(message: string, length: number): number | null {
   return total > length ? total : null;
 }
 
-/** The plan's stays with each one's country, as its days write their cities, the last one `total` days' worth longer. */
-export function longerRoute(days: Array<{ city?: string }>, total: number): RouteStop[] {
+/**
+ * The trip's stays, the last one longer to make `total` days, each with its country as `known` writes it
+ * ("Nice, France"): a city without it can be planned in a namesake.
+ */
+export function longerRoute(days: Array<{ city?: string }>, total: number, known: Array<{ city?: string }> = days): RouteStop[] {
   const now = planRoute(days);
-  const countryOf = (name: string) => days.map((d) => (d.city ?? "").split(",").map((p) => p.trim())).find((p) => p.length > 1 && isSameDestination(p[0], name))?.at(-1) ?? "";
+  const countryOf = (name: string) => known.map((d) => (d.city ?? "").split(",").map((p) => p.trim())).find((p) => p.length > 1 && isSameDestination(p[0], name))?.at(-1) ?? "";
   return now.map((s, i) => ({ ...s, country: countryOf(s.name), days: s.days + (i === now.length - 1 ? total - routeDays(now) : 0) }));
 }
 

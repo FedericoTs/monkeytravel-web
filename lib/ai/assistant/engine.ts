@@ -38,7 +38,7 @@ import { dayMentioned } from "@/lib/ai/assistant/day-target";
 import { asksForShorterTrip, dropsFirstDate } from "@/lib/ai/assistant/fewer-days";
 import { writtenDays } from "@/lib/ai/assistant/written-days";
 import { currencyRequested } from "@/lib/ai/assistant/currency-request";
-import { readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
+import { placeLabel, readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
 import { daysAlong, daysSharedOut, lengthAsked, longerRoute, mayTellRoute, orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
 import { askForRoute, routeOfferReply } from "@/lib/ai/assistant/route-reading";
 import type { ItineraryDay } from "@/types";
@@ -914,9 +914,10 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   };
   // Only the trip's length ("make it 10 days"), through several cities: a longer stay in each, worked out here. The
   // models made the last city longer, or said the length can't change.
-  const longer = canOfferRoute(input) && mayChangeLength && nowRoute.length > 1 ? lengthAsked(input.message, toldDays.length) : null;
+  const longer = canOfferRoute(input) && mayChangeLength ? lengthAsked(input.message, toldDays.length) : null;
   if (longer !== null && longer >= toldDays.length + 2 && longer <= MAX_TRIP_DAYS_MULTI) {
-    const stops = readRoute(daysSharedOut(planRoute(toldDays), longerRoute(toldDays, longer), input.message), toldDays.length, nowRoute, { longest: longer });
+    const known = [...offered.map((s) => ({ city: placeLabel(s) })), ...input.days];
+    const stops = readRoute(daysSharedOut(planRoute(toldDays), longerRoute(toldDays, longer, known), input.message), toldDays.length, nowRoute, { longest: longer });
     if (stops.length > 0) {
       return {
         reply: routeOfferReply(input.locale, stops, nowRoute, input.days.length),

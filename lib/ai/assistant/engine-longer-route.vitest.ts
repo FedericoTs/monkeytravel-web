@@ -42,13 +42,16 @@ describe("a longer trip through several cities", () => {
   });
 
   it("builds on the route offered last", async () => {
-    const offeredRoute = [{ name: "Nice", country: "France", days: 4 }, { name: "Barcelona", country: "Spain", days: 2 }];
-    expect((await ask({ message: "9 days", offeredRoute })).route).toEqual(["Nice, France: 6", "Barcelona, Spain: 3"]);
+    const offeredRoute = [{ name: "Nice", country: "France", days: 4 }, { name: "Turin", country: "Italy", days: 2 }];
+    expect((await ask({ message: "9 days", offeredRoute })).route).toEqual(["Nice, France: 6", "Turin, Italy: 3"]);
+    // Also when the trip is still in one place.
+    const onePlace = days.map((d) => ({ ...d, city: "Nice, France" })) as ItineraryDay[];
+    expect((await ask({ message: "9 days", offeredRoute, days: onePlace })).route).toEqual(["Nice, France: 6", "Turin, Italy: 3"]);
   });
 
   it.each([
     ["one day more", { message: "make it 7 days" }],
-    ["more days than a trip may have", { message: "make it 60 days" }],
+    ["more days than a trip may have", { message: "make it 24 days" }],
     ["a page that can't plan a route", { canPlanRoute: false }],
     ["a trip whose days can't change", { canAddDays: false }],
     ["a trip in one place", { days: days.map((d) => ({ ...d, city: "Nice, France" })) as ItineraryDay[] }],
