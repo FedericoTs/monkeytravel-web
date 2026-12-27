@@ -209,6 +209,8 @@ export interface GeneratedItinerary {
    * the plan screen says it. Absent when nothing was looked at.
    */
   checked?: PlanChecks;
+  /** The must-dos left out because no day of the trip can reach them, as typed; the plan screen names them. */
+  too_far?: string[];
   trip_summary: {
     total_estimated_cost: number;
     currency: string;

@@ -353,6 +353,7 @@
         "left": "{count, plural, one {# is still on a closing day: see its note.} other {# are still on a closing day: see their notes.}}",
         "fixedAndLeft": "{fixed, plural, one {# was planned on a closing day and has been fixed;} other {# were planned on a closing day and have been fixed;}} {left, plural, one {# still is: see its note.} other {# still are: see their notes.}}"
       },
+      "tooFar": "{count, plural, one {{places} is too far for a day out from here, so it isn''t in this plan.} other {{places} are too far for a day out from here, so they aren''t in this plan.}}",
       "notQuiteRight": "Not quite right?",
       "viewCards": "Cards",
       "viewTimeline": "Timeline",

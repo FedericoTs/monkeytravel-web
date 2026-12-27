@@ -353,6 +353,7 @@
         "left": "{count, plural, one {# continua em um dia de fechamento: veja a nota dele.} other {# continuam em um dia de fechamento: veja as notas deles.}}",
         "fixedAndLeft": "{fixed, plural, one {# estava em um dia de fechamento e foi corrigido;} other {# estavam em um dia de fechamento e foram corrigidos;}} {left, plural, one {# continua: veja a nota dele.} other {# continuam: veja as notas deles.}}"
       },
+      "tooFar": "{count, plural, one {{places} fica longe demais para um bate-volta, por isso não está neste plano.} other {{places} ficam longe demais para um bate-volta, por isso não estão neste plano.}}",
       "notQuiteRight": "Não é bem isso?",
       "viewCards": "Cartões",
       "viewTimeline": "Linha do tempo",

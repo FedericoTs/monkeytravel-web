@@ -243,6 +243,7 @@ import { newTripTitle } from "@/lib/trips/title";
 import { leavingDay } from "@/lib/ai/assistant/leaving-day";
 import AiDisclaimer from "@/components/trip/AiDisclaimer";
 import PlanChecksNote from "@/components/trip/PlanChecksNote";
+import TooFarNote from "@/components/trip/TooFarNote";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
 import { useMultiCityRoute } from "@/hooks/useMultiCityRoute";
 import { useRouteOffer } from "@/hooks/useRouteOffer";
@@ -1853,6 +1854,7 @@ export default function NewTripPage({
           {errorAlert}
           {/* What was checked for these dates, said first: under the header on every layout, before anything asks. */}
           <PlanChecksNote checked={generatedItinerary.checked} className="mb-6" />
+          <TooFarNote places={generatedItinerary.too_far} className="mb-6" />
           {/* AI assistant — Q&A + day-scoped edits at peak intent. On a phone's rows it comes after the first day. */}
           {!phoneRows && <div className="mb-8">{assistantPanel}</div>}
 
