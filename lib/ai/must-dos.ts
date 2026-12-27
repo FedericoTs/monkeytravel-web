@@ -6,7 +6,8 @@
  * each goes, as what, and in place of which activity when the day is full. An
  * answer goes in on its day when it fits there, else on the nearest day with
  * room for it; one the model leaves out (a place hours away) stays out, and the
- * plan says so. One the plan put far from the rest of its day is asked about too.
+ * plan says so. One the plan put far from the rest of its day is asked about too,
+ * with what to do there in the hours it leaves and a title for the day without it.
  */
 import { SchemaType, type ResponseSchema } from "@/lib/ai/genai-compat";
 import { genAI, withTimeout } from "@/lib/ai/gemini-call";
@@ -23,7 +24,7 @@ import { isMealStop } from "@/lib/trip/pace";
 import { haversineKm } from "@/lib/map/geo";
 import type { Activity } from "@/types";
 
-type Day = { day_number: number; date?: string; city?: string; activities: Activity[] };
+type Day = { day_number: number; date?: string; city?: string; title?: string; theme?: string; activities: Activity[] };
 
 export { askedByName, held, missingMustDos } from "@/lib/ai/must-do-match";
 
@@ -109,13 +110,57 @@ const SCHEMA: ResponseSchema = {
   required: ["added", "left_out"],
 };
 
+/** A stop for freed hours, with only what a stop needs: asked for all of an activity's fields, the answer runs too long. */
+const STOP: ResponseSchema = {
+  type: SchemaType.OBJECT,
+  properties: {
+    start_time: { type: SchemaType.STRING, description: "HH:MM" },
+    duration_minutes: { type: SchemaType.INTEGER, description: "45 to 150" },
+    name: { type: SchemaType.STRING },
+    type: { type: SchemaType.STRING, enum: TYPES },
+    description: { type: SchemaType.STRING },
+    location: { type: SchemaType.STRING, description: "The neighbourhood" },
+    coordinates: ACTIVITY.properties!.coordinates,
+  },
+  required: ["start_time", "duration_minutes", "name", "type", "description", "location", "coordinates"],
+};
+
+/** For the days a far must-do was taken out of: what to do there instead, and a title without it. */
+const FREED_SCHEMA: ResponseSchema = {
+  type: SchemaType.OBJECT,
+  properties: {
+    days: {
+      type: SchemaType.ARRAY,
+      items: {
+        type: SchemaType.OBJECT,
+        properties: {
+          day_number: { type: SchemaType.INTEGER },
+          theme: { type: SchemaType.STRING, description: "The day's title, a few words, for what it holds now" },
+          stops: { type: SchemaType.ARRAY, items: STOP, description: "Three at most, in time order" },
+        },
+        required: ["day_number", "theme", "stops"],
+      },
+    },
+  },
+  required: ["days"],
+};
+
 /** What the model answers: each entry is checked before it goes in (withMustDos). */
 export interface MustDoAnswer {
   added?: Array<{ must_do?: unknown; day_number?: unknown; replaces?: unknown; whole_day?: unknown; activity?: Record<string, unknown> }>;
   left_out?: Array<{ must_do?: unknown; why?: unknown; too_far?: unknown }>;
 }
 
+/** What it answers for the hours a far must-do left: each stop is checked before it goes in (withoutTheFar). */
+export interface FreedAnswer {
+  days?: Array<{ day_number?: unknown; theme?: unknown; stops?: Array<Record<string, unknown>> }>;
+}
+
 const TIMEOUT_MS = 8000;
+/** At most this many stops go in for the hours a far must-do leaves on a day. */
+const MAX_STOPS = 3;
+/** How far a stop put in there may be from the one before or after it. */
+const NEAR_KM = 25;
 
 /**
  * Where the missing must-dos go, as the model sees it. No answer when there is
@@ -130,16 +175,6 @@ export async function askForMustDos(
   language: SupportedLanguage
 ): Promise<{ answer: MustDoAnswer; costUsd: number }> {
   if (missing.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { answer: {}, costUsd: 0 };
-  const modelName = getModelForPurpose("trip-generation");
-  const model = genAI.getGenerativeModel({
-    model: modelName,
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema: SCHEMA,
-      maxOutputTokens: 4096,
-      thinkingConfig: thinkingConfigFor(modelName),
-    },
-  });
   const cities = days.some((d) => d.city);
   const question = [
     `The traveller asked for these by name, and this ${days.length}-day plan for ${destination} doesn't have them:`,
@@ -151,15 +186,46 @@ export async function askForMustDos(
     `For each one, give one activity on the day where it fits best: near that day's other places${cities ? ", on a day in its city" : ""}, at the right time of day (a dish or a place to eat at lunch or dinner), at a start time when that day is free, or in place of one activity of that day that matters less ("replaces", its exact name; never a fixed one). Use the real place: a misspelled or partial name means the most likely real one, and a chain, a dish or a kind of activity means its best real place nearest that day's other places. These come first: the traveller asked for them by name, and the plan's own picks make way for them. A day trip that needs most of a day (a boat to an island, a ski day, a town further out) gets a whole day of its city even when that day is full: set whole_day true, run it from the morning to the late afternoon, on a day that is not the trip's first or last and has no ride, and that day's other sights make way. Never leave one out because a day is full or because it takes a whole day. Leave one out only when the plan already has it under another name, or when it can't be done on this trip at all (further than a day's return trip, closed on these dates).`,
     `Write each name as Google Maps shows it, and the description (about 25 words) and tips in ${LANGUAGE_NAMES[language]}.`,
   ].join("\n");
+  return answered<MustDoAnswer>(question, SCHEMA, "Must-dos");
+}
+
+/** One question's answer; none when it fails or takes too long. */
+async function answered<A extends object>(question: string, responseSchema: ResponseSchema, label: string): Promise<{ answer: A | Record<string, never>; costUsd: number }> {
+  const modelName = getModelForPurpose("trip-generation");
+  const model = genAI.getGenerativeModel({
+    model: modelName,
+    generationConfig: { responseMimeType: "application/json", responseSchema, maxOutputTokens: 4096, thinkingConfig: thinkingConfigFor(modelName) },
+  });
   try {
-    const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, "Must-dos");
+    const result = await withTimeout(model.generateContent(question), TIMEOUT_MS, label);
     const usage = result.response.usageMetadata;
     recordGeminiUsage(modelName, usage);
-    return { answer: JSON.parse(result.response.text()) as MustDoAnswer, costUsd: geminiCostUsd(modelName, usage) };
+    return { answer: JSON.parse(result.response.text()) as A, costUsd: geminiCostUsd(modelName, usage) };
   } catch (err) {
-    console.warn("[must-dos] not asked:", err instanceof Error ? err.message : String(err));
+    console.warn(`[must-dos] ${label} not asked:`, err instanceof Error ? err.message : String(err));
     return { answer: {}, costUsd: 0 };
   }
+}
+
+/** What to do in the hours far must-dos leave on these days, and their titles without them. Asked beside the question above. */
+export async function askForFreedHours(
+  destination: string,
+  days: Day[],
+  freed: number[],
+  far: string[],
+  language: SupportedLanguage
+): Promise<{ answer: FreedAnswer; costUsd: number }> {
+  if (freed.length === 0 || !process.env.GOOGLE_AI_API_KEY) return { answer: {}, costUsd: 0 };
+  const question = [
+    `This ${days.length}-day plan for ${destination} had ${far.join(" and ")} on day ${freed.join(" and day ")}, too far away for a visit. Without it, those days have free hours.`,
+    "",
+    "The plan:",
+    ...days.map(dayLine),
+    "",
+    `Answer for day ${freed.join(" and day ")} only: up to ${MAX_STOPS} new stops for the free hours between 9:00 and 19:00, sights the plan doesn't have, near that day's other places or, on an empty day, near the other days', and a lunch if it has none. Keep clear of the times already taken, don't repeat a stop of the plan, and never give ${far.join(" or ")}.`,
+    `Write each name as Google Maps shows it, and the theme (a few words) and the description (about 15 words) in ${LANGUAGE_NAMES[language]}.`,
+  ].join("\n");
+  return answered<FreedAnswer>(question, FREED_SCHEMA, "Freed hours");
 }
 
 /** The activity of an answer, with only what a plan's activity holds, or null when it isn't one. */
@@ -478,6 +544,58 @@ function tooFarIn(answer: MustDoAnswer, missing: string[], added: string[], days
   return missing.filter((mustDo) => far.has(mustDo) && !added.includes(mustDo));
 }
 
+/** Whether there is time to go from one stop to the next, at a kilometre a minute (a road or a train, door to door). */
+function timeBetween(first: Activity, second: Activity): boolean {
+  const free = minutesOf(second.start_time)! - (minutesOf(first.start_time)! + (first.duration_minutes || 60));
+  return free >= haversineKm(first.coordinates!, second.coordinates!);
+}
+
+/**
+ * A stop for the hours a far must-do left on day `at`: near the one before or after it, or on an empty day any of the
+ * plan's, with the time it takes to come from the one and go on to the other.
+ */
+function inFreedHours<D extends Day>(days: D[], at: number, stop: Activity): D[] | null {
+  const start = minutesOf(stop.start_time)!;
+  const day = days[at].activities;
+  if (start < EARLIEST_START || !inHoursThere(days, at, stop) || day.some((a) => overlap(a, stop) > 0)) return null;
+  if (isMealStop(stop) && day.some((a) => isMealStop(a) && Math.abs((minutesOf(a.start_time) ?? -999) - start) < MEAL_GAP_MINUTES)) return null;
+  const words = nameTokens(stop.name);
+  if (words.length === 0 || held(words, days.flatMap((d) => d.activities).map((a) => nameTokens(a.name ?? "")))) return null;
+  const pinned = (list: Activity[]) => list.filter((a) => isRealPoint(a.coordinates) && minutesOf(a.start_time) !== null);
+  const before = pinned(day).filter((a) => minutesOf(a.start_time)! < start).slice(-1);
+  const after = pinned(day).filter((a) => minutesOf(a.start_time)! > start).slice(0, 1);
+  if (!before.every((a) => timeBetween(a, stop)) || !after.every((a) => timeBetween(stop, a))) return null;
+  const beside = before.length + after.length > 0 ? [...before, ...after] : pinned(days.flatMap((d) => d.activities));
+  return beside.some((a) => haversineKm(a.coordinates!, stop.coordinates!) <= NEAR_KM) ? put(days, at, day, stop) : null;
+}
+
+/**
+ * The days a must-do too far away was taken out of, with the answer's stops in the hours it left. A title that names it
+ * goes, and so does any title of a day left with no sight of its own: the answer's, when its stops went in, else the
+ * day's longest sight. A day never promises what it doesn't hold.
+ */
+function withoutTheFar<D extends Day>(days: D[], freed: number[], answer: FreedAnswer, tooFar: string[]): D[] {
+  const isFar = askedByName(tooFar);
+  let out = days;
+  for (const number of freed) {
+    const at = out.findIndex((d) => d.day_number === number);
+    const own = out[at].activities.filter((a) => !isRide(a) && !isMealStop(a)).sort((a, b) => (b.duration_minutes || 0) - (a.duration_minutes || 0));
+    const given = (answer.days ?? []).find((d) => d.day_number === number);
+    let put = 0;
+    for (const raw of given?.stops ?? []) {
+      const stop = activityOf(raw);
+      const next = stop && put < MAX_STOPS && !isFar(stop) ? inFreedHours(out, at, stop) : null;
+      if (!next) continue;
+      out = next;
+      put++;
+    }
+    const theme = put > 0 && typeof given?.theme === "string" && !isFar({ name: given.theme }) ? given.theme.trim() : "";
+    const titled = (text: string | undefined) => (text && (own.length === 0 || isFar({ name: text })) ? theme || own[0]?.name : text);
+    out = out.map((d, i) => (i === at ? { ...d, theme: titled(d.theme), title: titled(d.title) } : d));
+  }
+  return out;
+}
+
 /**
  * A plan with the must-dos it held nowhere, or far from the rest of their day, put in where they fit; how many were
  * missing and put in, and the ones left out for being too far (`tooFar`, when there are any).
@@ -487,20 +605,28 @@ export async function keepMustDos<T extends { days: D[] }, D extends Day>(
   destination: string,
   mustDos: string[] | undefined,
   language: SupportedLanguage,
-  ask: typeof askForMustDos = askForMustDos
+  ask: typeof askForMustDos = askForMustDos,
+  fill: typeof askForFreedHours = askForFreedHours
 ): Promise<{ itinerary: T; costUsd: number; missing: number; added: number; tooFar?: string[] }> {
   const asked = askedByName(mustDos);
   const away = outOfPlace(itinerary.days, asked);
   const near = away.size > 0 ? itinerary.days.map((day) => ({ ...day, activities: day.activities.filter((a) => !away.has(a)) })) : itinerary.days;
   const missing = missingMustDos(mustDos ?? [], near);
   if (missing.length === 0) return { itinerary, costUsd: 0, missing: 0, added: 0 };
-  const { answer, costUsd } = await ask(destination, near, missing, language);
+  const freed = itinerary.days.filter((day) => day.activities.some((a) => away.has(a))).map((day) => day.day_number);
+  const far = missing.filter((mustDo) => [...away].some(askedByName([mustDo])));
+  const [{ answer, costUsd: asking }, hours] = await Promise.all([
+    ask(destination, near, missing, language),
+    freed.length > 0 ? fill(destination, near, freed, far, language) : { answer: {}, costUsd: 0 },
+  ]);
+  const costUsd = asking + hours.costUsd;
   let { days, added } = withMustDos(near, missing, answer, asked);
   const tooFar = tooFarIn(answer, missing, added, near);
   // One taken out that is neither back in nor too far (the question failed, say) stays where the plan had it.
   const settled = (stop: Activity) => [...added, ...tooFar].some((mustDo) => askedByName([mustDo])(stop));
   const changed = away.size > 0 && [...away].filter(asked).every(settled);
   if (away.size > 0 && !changed) ({ days, added } = withMustDos(itinerary.days, missing, answer, asked));
+  if (changed) days = withoutTheFar(days, freed, hours.answer, tooFar);
   return {
     itinerary: changed || added.length > 0 ? { ...itinerary, days } : itinerary,
     costUsd,

@@ -15,7 +15,7 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
   genAI: { getGenerativeModel: () => ({ generateContent }) },
 }));
 
-import { askedByName, askForMustDos, keepMustDos, missingMustDos, withMustDos, type MustDoAnswer } from "./must-dos";
+import { askedByName, askForFreedHours, askForMustDos, keepMustDos, missingMustDos, withMustDos, type MustDoAnswer } from "./must-dos";
 import { mustDosStillToPlan } from "./must-do-match";
 
 const at = (start_time: string, name: string, lat = 35.7148, lng = 139.7967, extra: Partial<Activity> = {}) =>
@@ -484,6 +484,100 @@ describe("keepMustDos: a must-do the plan put far from the rest of its day", () 
     expect(third(back)).toBe("3: 20:00 Armando al Pantheon");
   });
 
+  describe("the hours it leaves", () => {
+    const raw = (start_time: string, name: string, lat: number, lng: number, extra = {}) => ({ start_time, duration_minutes: 90, name, type: "attraction", description: "", location: "", coordinates: { lat, lng }, ...extra });
+    const answering = (theme: string, ...stops: ReturnType<typeof raw>[]) =>
+      vi.fn(async () => ({ answer: { days: [{ day_number: 3, theme, stops }] }, costUsd: 0.002 }));
+    const run = (stops: Activity[], fill: ReturnType<typeof answering>, words = {}, tooFar = true) => {
+      const days = rome(...stops).map((d) => (d.day_number === 3 ? { ...d, ...words } : d));
+      return keepMustDos({ days }, "Rome", ["Mount Etna"], "en", leftOut(tooFar), fill);
+    };
+    const appia = raw("15:00", "Appian Way", 41.8589, 12.5106);
+
+    it("are asked about beside the must-dos, only when one was taken out", async () => {
+      const fill = answering("Pompeii");
+      expect((await run([pompeii, etna(), dinner], fill)).costUsd).toBeCloseTo(0.003, 6);
+      expect(fill).toHaveBeenCalledWith("Rome", rome(pompeii, dinner), [3], ["Mount Etna"], "en");
+      const none = answering("Pompeii");
+      expect((await run([pompeii, dinner], none)).costUsd).toBeCloseTo(0.001, 6);
+      expect(none).not.toHaveBeenCalled();
+    });
+
+    it("get the answer's stops, each clear of the day's others and near them", async () => {
+      const lunch = raw("13:00", "Felice a Testaccio", 41.8797, 12.4767, { type: "restaurant", duration_minutes: 60 });
+      const baths = raw("10:00", "Baths of Caracalla", 41.879, 12.4924);
+      const cat = raw("17:00", "Centrale Montemartini", 41.8669, 12.4778);
+      const whole = etna({ start_time: "08:00", duration_minutes: 540 });
+      expect(third(await run([whole, dinner], answering("Ancient Rome", baths, lunch, appia, cat)))).toBe(
+        "3: 10:00 Baths of Caracalla | 13:00 Felice a Testaccio | 15:00 Appian Way | 20:00 Armando al Pantheon"
+      );
+      expect(third(await run([whole], answering("Ancient Rome", appia)))).toBe("3: 15:00 Appian Way");
+    });
+
+    it("don't get one that is in the plan, far, early, on another's time, a second meal or the far place again", async () => {
+      const bad = [
+        raw("15:00", "Colosseum", 41.8902, 12.4922),
+        raw("15:00", "Florence Cathedral", 43.7731, 11.256),
+        raw("06:30", "Gianicolo Hill", 41.8916, 12.4613),
+        raw("19:00", "Piazza Navona", 41.8992, 12.4731),
+        raw("18:15", "Roscioli", 41.8941, 12.4742, { type: "restaurant" }),
+        raw("15:00", "Mount Etna Museum", 41.8992, 12.4731),
+      ];
+      for (const stop of bad) expect(third(await run([etna(), dinner], answering("Rome", stop)))).toBe("3: 20:00 Armando al Pantheon");
+    });
+
+    it("are near the stop before or after, not another day's", async () => {
+      expect(third(await run([pompeii, etna()], answering("Pompeii", appia)))).toBe("3: 09:00 Pompeii");
+      expect(third(await run([pompeii, etna(), dinner], answering("Pompeii", appia)))).toBe("3: 09:00 Pompeii | 15:00 Appian Way | 20:00 Armando al Pantheon");
+    });
+
+    it("leave time to come from the stop before and go on to the next", async () => {
+      expect(third(await run([pompeii, etna(), dinner], answering("Pompeii", { ...appia, start_time: "12:00" })))).toBe("3: 09:00 Pompeii | 20:00 Armando al Pantheon");
+      const herculaneum = raw("16:00", "Herculaneum", 40.806, 14.3473);
+      expect(third(await run([pompeii, etna(), dinner], answering("Pompeii", herculaneum)))).toBe("3: 09:00 Pompeii | 20:00 Armando al Pantheon");
+      expect(third(await run([pompeii, etna(), dinner], answering("Pompeii", { ...herculaneum, start_time: "11:30" })))).toBe(
+        "3: 09:00 Pompeii | 11:30 Herculaneum | 20:00 Armando al Pantheon"
+      );
+    });
+
+    it("are never on the time of a stop with no pin", async () => {
+      const unpinned = { ...dinner, coordinates: { lat: 48, lng: 10 } };
+      expect(third(await run([etna(), unpinned], answering("Rome", { ...appia, start_time: "19:00" })))).toBe("3: 20:00 Armando al Pantheon");
+    });
+
+    describe("leave the day a title", () => {
+      const titles = async (...args: Parameters<typeof run>) => {
+        const { theme, title } = (await run(...args)).itinerary.days[2] as { theme?: string; title?: string };
+        return [theme, title];
+      };
+      const naming = { theme: "Pompeii and Mount Etna", title: "Mount Etna day" };
+
+      it("from the answer when its stops went in and the old one names the far place", async () => {
+        expect(await titles([pompeii, etna(), dinner], answering("Pompeii and Rome", appia), naming)).toEqual(["Pompeii and Rome", "Pompeii and Rome"]);
+        expect(await titles([pompeii, etna(), dinner], answering("Pompeii and Rome", appia), { theme: "South" })).toEqual(["South", undefined]);
+      });
+
+      it("of its longest sight when none went in, or the answer names the far place too", async () => {
+        const forum = at("12:00", "Forum Baths", 40.7502, 14.4843, { duration_minutes: 200 });
+        expect(await titles([pompeii, etna(), dinner], answering("Ancient Rome"), naming)).toEqual(["Pompeii", "Pompeii"]);
+        expect(await titles([pompeii, forum, etna(), dinner], answering("Ancient Rome"), naming)).toEqual(["Forum Baths", "Forum Baths"]);
+        expect(await titles([pompeii, etna(), dinner], answering("Not Mount Etna", appia), naming)).toEqual(["Pompeii", "Pompeii"]);
+      });
+
+      it("from the answer, or none, when the day has no sight of its own left", async () => {
+        const coast = { theme: "Coastal escape" };
+        expect(await titles([etna(), dinner], answering("Ancient Rome", appia), coast)).toEqual(["Ancient Rome", undefined]);
+        expect(await titles([etna(), dinner], answering("Ancient Rome"), coast)).toEqual([undefined, undefined]);
+      });
+    });
+
+    it("stay as the plan had them when it stays in", async () => {
+      const out = await run([etna(), dinner], answering("Rome", raw("10:00", "Rifugio Sapienza", 37.7, 14.999)), { theme: "Mount Etna" }, false);
+      expect(third(out)).toBe("3: 15:00 Mount Etna | 20:00 Armando al Pantheon");
+      expect((out.itinerary.days[2] as { theme?: string }).theme).toBe("Mount Etna");
+    });
+  });
+
   it("asks about one a day out of the trip goes halfway to", async () => {
     const days = rome(at("09:00", "Pompeii Archaeological Park", 40.7508, 14.4869));
     days[3] = { ...days[3], activities: [etna({ start_time: "08:30" }), dinner] };
@@ -662,6 +756,20 @@ describe("askForMustDos", () => {
     expect(question).toContain("Day 1 (2026-12-03): 09:00-10:30 Senso-ji; 12:00-13:00 Monja Street Restaurant; 19:00-20:30 Omoide Yokocho");
     expect(question).toContain("17:00-18:30 Flight to Osaka (fixed)");
     expect(question).toContain("in Italian.");
+  });
+
+  it("asks what to do in the hours a far one left, only when there are any", async () => {
+    vi.stubEnv("GOOGLE_AI_API_KEY", "test");
+    answer = async () => ({ response: { text: () => JSON.stringify({ days: [{ day_number: 2, theme: "Asakusa", stops: [] }] }) } });
+    expect((await askForFreedHours("Tokyo", tokyo(), [2, 3], ["Itsukushima Shrine"], "it")).answer.days).toHaveLength(1);
+    const question = generateContent.mock.calls[0][0];
+    expect(question).toContain("had Itsukushima Shrine on day 2 and day 3, too far away for a visit");
+    expect(question).toContain("Day 1 (2026-12-03): 09:00-10:30 Senso-ji");
+    expect(question).toContain("(about 15 words) in Italian.");
+    expect(await askForFreedHours("Tokyo", tokyo(), [], [], "it")).toEqual({ answer: {}, costUsd: 0 });
+    vi.stubEnv("GOOGLE_AI_API_KEY", "");
+    expect(await askForFreedHours("Tokyo", tokyo(), [2], ["Itsukushima Shrine"], "it")).toEqual({ answer: {}, costUsd: 0 });
+    expect(generateContent).toHaveBeenCalledTimes(1);
   });
 
   it("answers nothing when the question fails or there is no key", async () => {
