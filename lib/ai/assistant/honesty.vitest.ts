@@ -6,6 +6,7 @@ import {
   announcedButMissing,
   announcesProposal,
   claimedTripDays,
+  claimsEveryDay,
   claimsItineraryChange,
   claimsLongerTrip,
   claimsToRemember,
@@ -907,3 +908,30 @@ describe("travelTimesFitNotes: what holding a day to their times did", () => {
   });
 });
 
+describe("claimsEveryDay", () => {
+  it.each([
+    "I've updated all 13 days of your trip to include a mix of activities.",
+    "I've updated Day 1 and all the other days across your trip.",
+    "I've added local food spots to every day of your itinerary.",
+    "Your lunches changed across all days for budget-friendly options.",
+    "He añadido restaurantes para todos los días.",
+    "He cambiado los 9 días del viaje.",
+    "Ho aggiornato tutti i giorni del viaggio.",
+    "Ho aggiunto cibo locale in tutti i giorni.",
+    "Escolhi restaurantes para todos os dias.",
+    "Mudei todos os 8 dias da viagem.",
+  ])("hears it: %s", (text) => {
+    expect(claimsEveryDay(text)).toBe(true);
+  });
+
+  it.each([
+    "I've added the market to Day 2: it's open every day.",
+    "Ho aggiunto il mercato, aperto tutti i giorni.",
+    "El mercado abre todos los días.",
+    "O mercado abre todos os dias.",
+    "You have 3 days left to fill.",
+    "",
+  ])("doesn't in: %s", (text) => {
+    expect(claimsEveryDay(text)).toBe(false);
+  });
+});

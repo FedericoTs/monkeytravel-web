@@ -87,6 +87,15 @@ export function asksForEveryDay(text: string): boolean {
   return EVERY_DAY.test(text);
 }
 
+// Some of the days, or all but some: "day 3", "only the first day", "tranne l'ultimo", "menos o primeiro".
+const SOME_DAYS =
+  /(?<![\p{L}])(?:(?:day|giorno|d[ií]a)\s+\d{1,2}|first|last|only|except|but\s+not|prim[oa]|ultim[oa]|solo|soltanto|tranne|eccetto|primer[oa]?|[uú]ltim[oa]|s[oó]lo|solamente|excepto|salvo|menos|primeir[oa]|s[oó]|somente|apenas|exceto)(?![\p{L}])/iu;
+
+/** Does the message single out days, by number or as the first, the last or an exception? */
+export function namesSomeDays(text: string): boolean {
+  return SOME_DAYS.test(text);
+}
+
 // A day by its number: "day 6", "giorno 6", "día 6", "dia 6".
 const DAY_NUMBER = /(?<![\p{L}])(?:day|giorno|día|dia)\s+(\d{1,2})(?![\p{N}])/giu;
 

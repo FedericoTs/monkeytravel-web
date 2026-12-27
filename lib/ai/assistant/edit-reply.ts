@@ -135,6 +135,8 @@ export function composeReply(p: {
   costsAfter?: PlanCosts | null;
   /** Days the change concerns that could not be prepared in time. */
   daysLeft?: number[];
+  /** The change is about every day of the trip: they asked for that, or the reply says it is. */
+  wholeTrip?: boolean;
   /** New days of a longer trip that could not be prepared in time. */
   notAdded?: number[];
   /** Changed days that still plan past an arrival or a departure. */
@@ -255,7 +257,7 @@ export function composeReply(p: {
     text = [withoutBudgetClaims(text), budgetUncheckedReply(locale, p.costsAfter ?? null)].filter(Boolean).join(" ");
   }
   // The reply names days the edit doesn't include (a "swap" with one side
-  // missing): say so rather than let the Apply card look like the whole of it.
+  // missing, "all 13 days" with five changed): say so rather than let the Apply card look like the whole of it.
   const covered = p.edits.map((e) => e.day_number);
   const removed =
     p.tripLength !== undefined && p.tripLength < p.currentDays
@@ -265,7 +267,8 @@ export function composeReply(p: {
   const notAdded = p.lengthRefused ? [] : (p.notAdded ?? []);
   // A number past the trip's last day is no day of it to ask for.
   const lastDay = Math.max(p.currentDays, p.tripLength ?? 0);
-  const uncovered = daysMentioned(text).filter(
+  const everyDay = p.wholeTrip ? Array.from({ length: p.currentDays }, (_, i) => i + 1) : [];
+  const uncovered = [...new Set([...daysMentioned(text), ...everyDay])].filter(
     (n) => n <= lastDay && !covered.includes(n) && !removed.includes(n) && !left.includes(n) && !notAdded.includes(n),
   );
   if (uncovered.length > 0 && covered.length > 0) text = `${text} ${uncoveredDaysNote(locale, covered, uncovered)}`;

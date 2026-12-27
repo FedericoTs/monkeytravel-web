@@ -1,0 +1,129 @@
+/** @vitest-environment node */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ItineraryDay } from "@/types";
+
+/**
+ * A change they want on every day of a long trip comes in parts, and a part can come back with none of its days: "I've
+ * updated all 13 days" with five changed. That part is asked once more, and the days still as they were are named.
+ */
+
+const generateContent = vi.fn();
+vi.mock("@/lib/ai/genai-compat", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/ai/genai-compat")>()),
+  GoogleGenerativeAI: class {
+    getGenerativeModel() {
+      return { generateContent: (req: unknown) => generateContent(req) };
+    }
+  },
+}));
+vi.mock("@/lib/ai/cache-metrics", () => ({ logCacheMetrics: vi.fn() }));
+
+const days = Array.from({ length: 9 }, (_, i) => ({
+  day_number: i + 1,
+  date: `2027-06-0${i + 1}`,
+  activities: [{ name: `Beach ${String.fromCharCode(65 + i)}`, time_slot: "morning", start_time: "09:00" }],
+})) as unknown as ItineraryDay[];
+const input = { message: "change every day", destination: "Mallorca, Spain", tripTitle: "Mallorca", days, locale: "en", autoApply: true };
+const answer = (changed: number[], more: number[] = [], reply = "I've updated all 9 days of your trip.") => ({
+  response: { text: () => JSON.stringify({ reply, more_days: more, edits: changed.map((n) => ({ day_number: n, summary: `Fun day ${n}`, activities: [{ name: `Aquarium ${n}`, start_time: "09:00" }] })) }) },
+});
+const asked = (call: number) => JSON.stringify(generateContent.mock.calls[call][0]);
+
+let mod: typeof import("./engine");
+beforeEach(async () => {
+  vi.stubEnv("GOOGLE_AI_API_KEY", "test-key");
+  generateContent.mockReset();
+  mod = await import("./engine");
+});
+const run = async (over: Partial<Parameters<typeof mod.assistTrip>[0]> = {}) => {
+  const out = await mod.assistTrip({ ...input, ...over });
+  return { reply: out.reply, changed: out.edits.map((e) => e.day_number) };
+};
+
+describe("a change on every day of a long trip", () => {
+  it("asks once more for a part that changed none of its days", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6])).mockResolvedValueOnce(answer([])).mockResolvedValueOnce(answer([7, 8, 9]));
+    const out = await run();
+    expect(asked(1)).not.toContain("your last answer changed none");
+    expect(asked(2)).toContain("Now return Days 7, 8, 9");
+    expect(asked(2)).toContain("your last answer changed none of Days 7, 8, 9");
+    expect(out).toEqual({ reply: "I've updated all 9 days of your trip.", changed: [1, 2, 3, 4, 5, 6, 7, 8, 9] });
+  });
+
+  it("asks once more when the part gave its days back as they were", async () => {
+    const same = { response: { text: () => JSON.stringify({ reply: "ok", edits: [7, 8, 9].map((n) => ({ day_number: n, activities: days[n - 1].activities })) }) } };
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6])).mockResolvedValueOnce(same).mockResolvedValueOnce(answer([7, 8, 9]));
+    expect((await run()).changed).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it("names the days still as they were, after one more try and no other", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6])).mockResolvedValue(answer([]));
+    const out = await run();
+    expect(generateContent).toHaveBeenCalledTimes(3);
+    expect(out.changed).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(out.reply).toBe("I've updated all 9 days of your trip. (This change covers Day 1, 2, 3, 4, 5, 6 only. Ask me for Day 7, 8, 9 if you want that changed too.)");
+  });
+
+  it("keeps the first answer when the second try fails", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6])).mockResolvedValueOnce(answer([])).mockRejectedValue(new Error("Invalid argument"));
+    expect((await run()).reply).toContain("Ask me for Day 7, 8, 9");
+  });
+
+  it("doesn't ask again for a part that changed some of its days, and names the others", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6])).mockResolvedValueOnce(answer([7, 9]));
+    const out = await run();
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(out.reply).toContain("Ask me for Day 8 if");
+  });
+
+  it("doesn't offer the days they set apart", async () => {
+    generateContent.mockResolvedValueOnce(answer([2, 3, 4], [], "Something fun every day of the trip now.")).mockResolvedValue(answer([]));
+    expect((await run({ message: "something fun every day but not the first", days: days.slice(0, 4) })).reply).toBe("Something fun every day of the trip now.");
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("doesn't ask again when they asked for something on some days", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6], [7, 8, 9], "More fun days.")).mockResolvedValueOnce(answer([]));
+    const out = await run({ message: "make it more fun for the kids" });
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(out.reply).toBe("More fun days.");
+  });
+});
+
+describe("a reply that says every day changed", () => {
+  const says = (reply: string, changed = [1, 2, 3], message = "more local food") => {
+    generateContent.mockResolvedValueOnce(answer(changed, [], reply));
+    return run({ message, days: days.slice(0, 4) });
+  };
+
+  it("names the ones that didn't", async () => {
+    expect((await says("I've added local food to every day of your itinerary.")).reply).toContain("(This change covers Day 1, 2, 3 only. Ask me for Day 4");
+    expect((await says("Local food across all days!", [1, 2, 3, 4])).reply).toBe("Local food across all days!");
+  });
+
+  it("says nothing more of one day's change, nor of days that had nothing to take out or to regroup", async () => {
+    expect((await says("I've added the market, open to all on every day of the week.", [2])).reply).not.toContain("covers Day");
+    expect((await says("I've removed the bars from all days.", [1, 2], "remove the bars")).reply).not.toContain("covers Day");
+    expect((await says("All days are grouped by area.", [1, 2], "group nearby places")).reply).not.toContain("covers Day");
+  });
+});
+
+describe("what they say they don't want", () => {
+  const message = "nooo I don't want to go to the beach that much, do other things";
+
+  it("is changed, not only agreed with", async () => {
+    generateContent.mockResolvedValueOnce(answer([], [], "Got it! We will keep a good mix of other fun things.")).mockResolvedValueOnce(answer([2, 3], [], "Fewer beaches now."));
+    const out = await run({ message, days: days.slice(0, 4) });
+    expect(asked(1)).toContain("They told you what they don't want");
+    expect(out).toEqual({ reply: "Fewer beaches now.", changed: [2, 3] });
+  });
+
+  it("is left to the talk when either of them asks something, and in a question about money", async () => {
+    generateContent.mockResolvedValue(answer([], [], "What would you like instead?"));
+    await run({ message, days: days.slice(0, 4) });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    generateContent.mockClear().mockResolvedValue(answer([], [], "There are three of them."));
+    await run({ message: "I don't want too many beaches, how many are there?", days: days.slice(0, 4) });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+});
