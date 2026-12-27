@@ -11,7 +11,7 @@
  * for), when the drive would take more than a long day, or when it's one of the traveller's fixed plans.
  */
 import type { Activity, ItineraryDay } from "@/types";
-import { arrivalDay, buildTransferActivity, haversineKm, middleOf, onSameLand } from "@/lib/ai/transfer-legs";
+import { arrivalDay, arrivesAt, buildTransferActivity, haversineKm, middleOf, onSameLand } from "@/lib/ai/transfer-legs";
 import { isLockedActivity } from "@/lib/ai/anchors-core";
 import { formatDuration } from "@/lib/datetime/duration";
 import type { SupportedLanguage } from "@/lib/ai/language";
@@ -60,6 +60,48 @@ export function askLanguage(message: string, fallback: SupportedLanguage): Suppo
   return ASK_LANGUAGE.find(([, words]) => words.test(message))?.[0] ?? fallback;
 }
 
+/** A way they won't take: "no train", "in auto no treno", "we don't want flights". It wants nothing beside the car. */
+const NOT_THAT_WAY = new RegExp(
+  `(?<![\\p{L}])(?:no|not by|without|(?:don'?t|do not) (?:want|take|need)|no en|sin|no queremos|nada de|niente|non in|senza|non vogliamo|sem|n[ãa]o de|n[ãa]o queremos)\\s+(?:(?:any|the|il|i|gli|el|los|o|os)\\s+)?${OTHER_WAYS.source.replace("(?<![\\p{L}])", "")}`,
+  "giu",
+);
+/** A car for part of the trip only: "rent a car for a day". */
+const PART_OF_TRIP =
+  /(?<![\p{L}])(?:one day|(?:for|per|por|durante) (?:a|one|un|una|um|uma) (?:single )?(?:day|afternoon|morning|d[ií]a|dia|giorno|giornata|pomeriggio|tarde)|day ?trips?|excursi\p{L}*|escursion\p{L}*|excurs[õo]\p{L}*|gita|gite)(?![\p{L}])/iu;
+
+/** Whether the words ask for the car as the way they travel, and for no other way beside it. */
+function wantsTheCar(text: string): boolean {
+  if (NO_CAR.test(text) || WEIGHING.test(text) || dayMentioned(text) !== undefined) return false;
+  // Trains or ferries wanted beside the car is more than the car: the model weighs which hops keep them.
+  if (OTHER_WAYS.test(text.replace(NOT_THAT_WAY, " ")) && !SWAP.test(text) && !RIDES_TO_CAR.test(text)) return false;
+  return CAR_WAY.test(text) || RIDES_TO_CAR.test(text) || (DRIVING.test(text) && WHOLE_OR_INSTEAD.test(text));
+}
+
+/** Whether the words name the city: as a word of its own, in any writing of it. */
+const names = (text: string, city: string): boolean =>
+  !!cityKey(city) && ` ${plain(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `.includes(` ${cityKey(city)} `);
+
+/**
+ * Whether what they wrote about a trip says they go by car, for a route through these cities: in a sentence that names
+ * none of them, or the first and the last ("a road trip from Lisbon to Porto"). One that names another part of the
+ * route, a day or a day trip is about that part.
+ */
+export function goesByCar(text: string | null | undefined, cities: string[]): boolean {
+  return (text ?? "").split(/[.!?;\n]+/).some((sentence) => {
+    if (!wantsTheCar(sentence) || PART_OF_TRIP.test(sentence)) return false;
+    return !cities.some((city) => names(sentence, city)) || (names(sentence, cities[0]) && names(sentence, cities[cities.length - 1]));
+  });
+}
+
+/**
+ * What they said about going by car, for the plan made anew along another route, which starts from their answers and
+ * not from this conversation: the newest message about it, none when a later one wants another way. Messages newest first.
+ */
+export function carNote(messages: string[], cities: string[]): string | undefined {
+  const newest = messages.find((m) => goesByCar(m, cities) || NO_CAR.test(m) || (OTHER_WAYS.test(m) && WHOLE_OR_INSTEAD.test(m)));
+  return newest !== undefined && goesByCar(newest, cities) ? newest.trim() : undefined;
+}
+
 /** The longest message that is still only the car ask. */
 const LONGEST_ASK = 160;
 
@@ -69,14 +111,8 @@ const LONGEST_ASK = 160;
  */
 export function asksToDriveTheRoute(message: string, days: ItineraryDay[]): boolean {
   const text = message.trim();
-  if (!text || text.length > LONGEST_ASK) return false;
-  if (NO_CAR.test(text) || WEIGHING.test(text) || dayMentioned(text) !== undefined) return false;
-  // Trains or ferries wanted beside the car is more than the car: the model weighs which hops keep them.
-  if (OTHER_WAYS.test(text) && !SWAP.test(text) && !RIDES_TO_CAR.test(text)) return false;
-  if (!(CAR_WAY.test(text) || RIDES_TO_CAR.test(text) || (DRIVING.test(text) && WHOLE_OR_INSTEAD.test(text)))) return false;
-  const said = ` ${plain(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
-  const cities = new Set(days.map((d) => (d.city ? cityKey(d.city) : "")).filter(Boolean));
-  return ![...cities].some((city) => said.includes(` ${city} `));
+  if (!text || text.length > LONGEST_ASK || !wantsTheCar(text)) return false;
+  return !days.some((d) => d.city && names(text, d.city));
 }
 
 /** With no answer for a drive (drive-question.ts): a road is about this much longer than the straight line, driven at this average. */
@@ -226,6 +262,16 @@ function driveMinutes(km: number, answered: number | undefined): number {
   const speed = answered ? km / (answered / 60) : 0;
   const believed = answered !== undefined && speed >= DRIVEN_KMH[0] && speed <= DRIVEN_KMH[1];
   return Math.round((believed ? answered : ((km * ROAD_FACTOR) / ROAD_KMH) * 60) / 5) * 5;
+}
+
+/**
+ * When the drive from one city of a route to the next gets in, as rideIn (lib/ai/transfer-legs.ts) tells it for the
+ * usual ways: by the distance. None where no road is known to go, or the drive is longer than a day's.
+ */
+export function driveIn(from: { lat: number; lng: number } | null, to: { lat: number; lng: number } | null): { mode: "ground"; at: string } | null {
+  if (!from || !to || landOf(from) === -1 || landOf(from) !== landOf(to) || !onSameLand(from, to)) return null;
+  const minutes = driveMinutes(haversineKm(from, to), undefined);
+  return minutes > LONGEST_DRIVE_MINUTES ? null : { mode: "ground", at: arrivesAt(minutes) };
 }
 
 /**

@@ -19,6 +19,7 @@ import { assistTrip } from "@/lib/ai/assistant/engine";
 import { readTripFacts } from "@/lib/ai/assistant/trip-facts";
 import { MAX_TRIP_DAYS_MULTI } from "@/lib/ai/assistant/structural";
 import { placeLabel } from "@/lib/ai/assistant/elsewhere";
+import { carNote } from "@/lib/ai/assistant/drive-rides";
 import { sunStopsLog } from "@/lib/ai/sun-stops";
 import { visitHoursLog } from "@/lib/ai/assistant/hours-edits";
 import { GeminiCostMeter } from "@/lib/ai/gemini-cost";
@@ -259,6 +260,13 @@ export async function POST(request: NextRequest) {
       currency: result.currency,
       elsewhere: result.elsewhere,
       route: result.route,
+      // Planned anew along it from their answers, not from this conversation: that they go by car goes with it.
+      routeNote: result.route
+        ? carNote(
+            [body.message, ...[...(body.history ?? [])].reverse().flatMap((t) => (t.role === "user" ? [t.text] : []))],
+            [...result.route.map((s) => s.name), ...(body.days as ItineraryDay[]).flatMap((d) => (d.city ? [d.city.split(",")[0]] : []))],
+          )
+        : undefined,
     });
   } catch (err) {
     console.error("[assistant-anon] error:", err);

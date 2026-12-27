@@ -11,7 +11,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 const SRC = readFileSync(join(__dirname, "NewTripWizard.tsx"), "utf8").replace(/\r\n/g, "\n");
-const handler = /const handlePlanRoute = \(route: RouteStop\[\]\) => \{\n([\s\S]*?)\n {2}\};/.exec(SRC)?.[1] ?? "";
+const handler = /const handlePlanRoute = \(route: RouteStop\[\], note\?: string\) => \{\n([\s\S]*?)\n {2}\};/.exec(SRC)?.[1] ?? "";
 
 describe("planning an offered route", () => {
   it("fills the multi-city rows with it and generates", () => {
@@ -25,6 +25,11 @@ describe("planning an offered route", () => {
     expect(handler).toContain("const end = startDate ? routeEndDate(startDate, route) : null;");
     expect(handler).toContain("if (end && end !== endDate) setEndDate(end);");
     expect(handler.indexOf("setEndDate(end)")).toBeLessThan(handler.indexOf("generateWhenSetRef.current = true;"));
+  });
+
+  it("keeps what they said of the way they travel with their answers, once", () => {
+    expect(handler).toContain("if (note) setRequirements((prev) => (prev.includes(note) ? prev : withNote(prev, note)));");
+    expect(handler.indexOf("setRequirements(")).toBeLessThan(handler.indexOf("generateWhenSetRef.current = true;"));
   });
 
   it("is offered only with multi-city on", () => {

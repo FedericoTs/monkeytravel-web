@@ -14,6 +14,10 @@ import type { GeneratedItinerary, TripCreationParams } from "@/types";
 import { generateItinerary } from "@/lib/gemini";
 import { knownPlacesFor } from "./known-places";
 import { askForTransfers } from "./transfer-question";
+import { askForDrives } from "./assistant/drive-question";
+import { driveIn, driveTheRoute, goesByCar, hopKey } from "./assistant/drive-rides";
+import { planCurrency } from "./assistant/plan-costs";
+import { resolveAiLanguage } from "./language";
 import { answeredTransfer, rideIn } from "./transfer-legs";
 import { cityPointsFor } from "./city-points";
 import { curatedPointFor } from "./place-point";
@@ -83,6 +87,12 @@ export async function generateMultiCityItinerary(
   const endsWhereItBegan = cities[cities.length - 1].toLowerCase() === cities[0].toLowerCase();
   const wayBack = !endsWhereItBegan && !homeFromLastCity;
   const transfersAsked = askForTransfers(wayBack ? [...cities, cities[0]] : cities, { wayBack });
+  // "We're going by car", in what they wrote: each hop is a drive where a road makes it (assistant/drive-rides.ts), as
+  // long as the road takes. The cards had trains, whatever they wrote.
+  const byCar = goesByCar(base.requirements, cities);
+  const stops = (wayBack ? [...cities, cities[0]] : cities).map((city) => city.split(",")[0].trim());
+  const drives = stops.slice(1).map((to, i) => ({ from: stops[i], to }));
+  const drivesAsked = byCar ? askForDrives(drives) : null;
   // Where each city is, for its own sunrise and sunset: a route sends no one
   // place's coordinates. A curated destination of that name first (the table
   // has no "Santorini"; its biggest "Bali" is in India), then the cities
@@ -106,7 +116,8 @@ export async function generateMultiCityItinerary(
     const daylight = daylightFor(points[i], cityStart, cityEnd);
     // A later city's first day begins with the ride from the city before: its plan starts when the ride gets in,
     // instead of planning a whole day whose morning the ride then takes (lib/ai/transfer-legs.ts arrivalDay).
-    const ride = i > 0 ? rideIn(points[i - 1] ?? null, points[i] ?? null) : null;
+    const [before, here] = [points[i - 1] ?? null, points[i] ?? null];
+    const ride = i > 0 ? ((byCar ? driveIn(before, here) : null) ?? rideIn(before, here)) : null;
     // Each city's plan knows the whole route: a name that fits several places
     // (Córdoba, Mérida) or a misspelled one means the one on it. And what is on
     // there on its own dates (lib/ai/whats-on.ts).
@@ -188,11 +199,19 @@ export async function generateMultiCityItinerary(
   // Transfer-leg labels follow the same language the per-city generations
   // used — it rides on the generation options, not the base params.
   const { hops, homeFromLast } = await transfersAsked;
+  const asked = (await drivesAsked)?.minutes;
+  // The way back of a trip by car is driven too, when the road's time is known.
+  const drivenBack = wayBack ? asked?.get(hopKey(drives[drives.length - 1])) : undefined;
   const merged = mergeCityItineraries(legs, placed.results, tripStartDate, {
     language: options?.language,
-    hops,
+    hops: drivenBack ? [...Array.from({ length: legs.length - 1 }, (_, i) => hops[i]), { mode: "car", minutes: drivenBack }] : hops,
     wayBack: wayBack && homeFromLast !== true,
   });
+  if (byCar) {
+    const { edits } = driveTheRoute(merged.days, { currency: planCurrency(merged.days), language: resolveAiLanguage(options?.language), asked });
+    const driven = new Map(edits.map((e) => [e.day_number, e.activities]));
+    merged.days = merged.days.map((d) => ({ ...d, activities: driven.get(d.day_number) ?? d.activities }));
+  }
   const cityDays = placed.results.map((r) => r.days ?? []);
   onTransfers?.({
     hops: legs.length - 1,

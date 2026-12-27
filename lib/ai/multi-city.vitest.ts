@@ -78,6 +78,16 @@ vi.mock("./transfer-question", () => ({
   },
 }));
 
+/** The minutes behind the wheel of each drive, as answered, and the drives asked for. */
+let driveMinutes: Record<string, number> = {};
+const drivesAsked: string[][] = [];
+vi.mock("./assistant/drive-question", () => ({
+  askForDrives: async (hops: Array<{ from: string; to: string }>) => {
+    drivesAsked.push(hops.map((h) => `${h.from} > ${h.to}`));
+    return { minutes: new Map(Object.entries(driveMinutes)), costUsd: 0 };
+  },
+}));
+
 const { generateMultiCityItinerary } = await import("./multi-city");
 const { daylightFor } = await import("./daylight");
 
@@ -378,5 +388,46 @@ describe("generateMultiCityItinerary", () => {
     expect(alreadyPlannedAsks).toHaveLength(3);
     warn.mockRestore();
     placesFor = null;
+  });
+});
+
+describe("a route they travel by car", () => {
+  const PARIS = { lat: 48.86, lng: 2.35 };
+  const LYON = { lat: 45.76, lng: 4.84 };
+  const legs = [{ city: "Paris, France", nights: 2 }, { city: "Lyon", nights: 2 }];
+  const plan = async (requirements?: string) => {
+    pointsByCity = { "Paris, France": PARIS, Lyon: LYON };
+    hopsAnswer = [{ mode: "train", minutes: 120 }, { mode: "train", minutes: 120 }];
+    homeFromLast = false;
+    driveMinutes = { "Paris > Lyon": 290, "Lyon > Paris": 300 };
+    placesFor = (p) => {
+      const at = p.destination === "Lyon" ? LYON : PARIS;
+      return [[[`${p.destination} walk`, at.lat, at.lng]], [[`${p.destination} museum`, at.lat, at.lng]]];
+    };
+    drivesAsked.length = 0;
+    arrivals.length = 0;
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [], requirements } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    const out = await generateMultiCityItinerary(base, legs, "2027-06-01", { language: "en" } as Parameters<typeof generateMultiCityItinerary>[3]);
+    placesFor = null;
+    pointsByCity = {};
+    hopsAnswer = [];
+    homeFromLast = undefined;
+    const rides = out.days.flatMap((d) => d.activities.filter((a) => a.transport_mode).map((a) => `${d.day_number}: ${a.name}, ${a.duration_minutes} min`));
+    return { rides, arrivesBy: arrivals.find((a) => a.destination === "Lyon")?.arrivesBy };
+  };
+
+  it("drives each hop, as long as the road takes, and home again", async () => {
+    const { rides, arrivesBy } = await plan("We love wine. We're going by car, no trains");
+    expect(drivesAsked).toEqual([["Paris > Lyon", "Lyon > Paris"]]);
+    expect(rides).toEqual(["3: Drive to Lyon, 320 min", "4: Transfer to Paris, France, 330 min"]);
+    expect(arrivesBy).toMatchObject({ from: "Paris, France", mode: "ground", at: "13:45" });
+  });
+
+  it("keeps the usual way for everyone else, and asks nothing about drives", async () => {
+    const { rides, arrivesBy } = await plan("We love wine");
+    expect(drivesAsked).toEqual([]);
+    expect(rides[0]).toMatch(/^3: Train to Lyon/);
+    expect(arrivesBy?.mode).toBe("train");
+    expect((await plan()).rides).toEqual(rides);
   });
 });
