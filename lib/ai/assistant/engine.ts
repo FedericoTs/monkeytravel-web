@@ -24,6 +24,7 @@ import {
   announcesProposal,
   asksToRemove,
   asksToTakeOut,
+  claimsEveryDay,
   claimsItineraryChange,
   claimsLongerTrip,
   handsOverOnSavedTrip,
@@ -70,6 +71,7 @@ import {
   asksToRegroup,
   asksForDayTrip,
   asksForEveryDay,
+  namesSomeDays,
 } from "./message-asks";
 import { alsoInTheirCity, daysOfCity, keepDayCities, placesAway, withoutPlacesAway, type PlacesAway } from "./city-days";
 import { datedTimes, datedTimesLine } from "./dated-times";
@@ -535,6 +537,7 @@ export type CorrectionRule =
   | "kept_everything"
   | "only_add"
   | "disliked_place"
+  | "disliked_unchanged"
   | "list_missing"
   | "twin_place"
   | "claimed_change"
@@ -749,6 +752,11 @@ export function correctionWithRule(
   // currency request is the page's to answer, with no edits.
   if (!prepared && claimsItineraryChange(o.reply) && !currencyRequested(input.message)) {
     return said("claimed_change", `Your "reply" says the plan changes, but "edits" is empty. Put that change in "edits" now, or say plainly in "reply" that you couldn't make it.`);
+  }
+  // "I don't want a beach every single day" answered "Got it! We'll keep a good mix", with every beach still there:
+  // saying what they don't want asks for it to go. A question, theirs or the reply's, is still being talked over.
+  if (!prepared && DISLIKES.test(input.message) && !input.message.includes("?") && !o.reply.includes("?") && !currencyRequested(input.message)) {
+    return said("disliked_unchanged", `They told you what they don't want, and "edits" is empty. If the plan has it, change those days now, in "edits", to what they want instead, counting what they said earlier in this conversation. If the plan doesn't have it, say so plainly in "reply" and change nothing.`);
   }
   // "Well under your budget" with no figure but theirs: nothing was worked out.
   if (!prepared && unshownBudgetClaim(o.reply, theirWords(input))) {
@@ -1006,7 +1014,10 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // day: the days a reply neither changed nor named for later are asked for in
   // parts too, and those that don't come back in time are named in the reply.
   // So is every day of a plan they pasted in.
-  const theirs = asksForEveryDay(input.message) ? input.days.map((d) => d.day_number) : wrote.map((w) => w.day);
+  const everyDay = asksForEveryDay(input.message);
+  // "Every day but the first" sets days apart: those aren't asked for again, nor offered.
+  const apart = namesSomeDays(input.message);
+  const theirs = everyDay ? input.days.map((d) => d.day_number) : wrote.map((w) => w.day);
   if (edits.length > 0 && theirs.length > 0) {
     const covered = new Set([...edits.map((e) => e.day_number), ...daysLeft]);
     const rest = theirs.filter((n) => !covered.has(n));
@@ -1032,25 +1043,33 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
       daysLeft.slice(i * MAX_DAYS_PER_REPLY, (i + 1) * MAX_DAYS_PER_REPLY),
     );
     const longer = added.length > 0 ? tripLength : undefined;
-    const parts = await Promise.allSettled(
-      groups.map((group) =>
-        within(
-          ask(
-            `${buildPrompt({ ...input, days: sofar })}\n\n${continuePrompt(
-              reply,
-              done,
-              group,
-              current,
-              longer,
-              keepAll,
-              regroup ? placesAway(input.days, edits, input.message, new Set(group)) : [],
-              onOtherDays,
-            )}`,
-            1,
-          ),
-          MORE_DAYS_DEADLINE_MS - (Date.now() - startedAt),
+    const askPart = (group: number[], again = "") =>
+      within(
+        ask(
+          `${buildPrompt({ ...input, days: sofar })}\n\n${continuePrompt(
+            reply,
+            done,
+            group,
+            current,
+            longer,
+            keepAll,
+            regroup ? placesAway(input.days, edits, input.message, new Set(group)) : [],
+            onOtherDays,
+          )}${again}`,
+          1,
         ),
-      ),
+        MORE_DAYS_DEADLINE_MS - (Date.now() - startedAt),
+      );
+    const changesSome = (part: Record<string, unknown>, group: number[]) =>
+      readOutcome(input, { ...part, trip_length: null, more_days: [] }, cur).edits.some((e) => group.includes(e.day_number) && !leavesDayAsItWas(input.days, e));
+    // Asked for every day, a part that changes none of its days is asked once more, if there is time: "change every
+    // day" left seven of thirteen as they were.
+    const parts = await Promise.allSettled(
+      groups.map(async (group) => {
+        const part = await askPart(group);
+        if (!everyDay || apart || longer !== undefined || changesSome(part, group) || Date.now() - startedAt >= MORE_DAYS_START_MS) return part;
+        return askPart(group, ` They asked for this on every day, and your last answer changed none of Days ${group.join(", ")}: return each of them that doesn't have what they asked for yet.`).catch(() => part);
+      }),
     );
     const answered = new Set<number>();
     parts.forEach((part, i) => {
@@ -1355,6 +1374,13 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     costs: planCosts(input.days, input.display),
     costsAfter: planCosts(withEdits(input.days, edits), input.display),
     daysLeft,
+    // Taking something out, or a regroup, leaves a day that didn't need it as it was.
+    wholeTrip:
+      tripLength === undefined &&
+      !regroup &&
+      !asksToRemove(input.message) &&
+      !apart &&
+      (everyDay || (edits.length > 1 && claimsEveryDay(reply))),
     notAdded,
     outsideTimes,
     hoursChanges: inHours?.changes,

@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { asksForEveryDay, asksForFewerDays, asksForMoreDays, asksToUndo } from "./message-asks";
+import { asksForEveryDay, asksForFewerDays, asksForMoreDays, asksToUndo, namesSomeDays } from "./message-asks";
 
 describe("asksForEveryDay", () => {
   it("hears every day of the trip in the four languages", () => {
@@ -23,6 +23,16 @@ describe("asksForEveryDay", () => {
     for (const ask of ["add a restaurant on day 1", "make the first days lighter", "a day trip to Sintra", "more days in Porto", "everybody wants dinner at 8"]) {
       expect(asksForEveryDay(ask), ask).toBe(false);
     }
+  });
+});
+
+describe("namesSomeDays", () => {
+  it.each(["a beach every day except day 3", "not every day, only the first one", "ogni giorno tranne l'ultimo", "todos los días menos el primero", "todos os dias, só não no primeiro"])("hears them: %s", (ask) => {
+    expect(namesSomeDays(ask)).toBe(true);
+  });
+
+  it.each(["change every day", "una cena tutti i giorni", "restaurantes para todos los días", "restaurantes para todos os dias", "somewhere solid for dinner"])("doesn't in: %s", (ask) => {
+    expect(namesSomeDays(ask)).toBe(false);
   });
 });
 

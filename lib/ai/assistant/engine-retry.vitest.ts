@@ -389,7 +389,7 @@ describe("assistTrip on a change about more days than one reply holds", () => {
     const out = await run(list);
     expect(JSON.stringify(generateContent.mock.calls[1][0])).toContain("These places from their list aren't in your edits: bar do alemao, lett's road");
     expect(out.edits.map((e) => e.activities[1].name)).toEqual(["Madalosso", "Zefy Diner", "Bar do Alemão"]);
-    expect(out.reply).toContain("(Não entrou nesta alteração: lett's road.)");
+    expect(out.reply).toContain("(Não encontro estes nomes no seu plano: lett's road. Se faltar algum, escreva como no Google Maps e peça de novo.)");
   });
 
   it("doesn't take a second try that adds more of the list but drops what they said to keep", async () => {
@@ -425,7 +425,7 @@ describe("assistTrip on a change about more days than one reply holds", () => {
     generateContent.mockResolvedValueOnce(first).mockRejectedValueOnce(overloaded());
     const out = await run(list);
     expect(out.reply).toContain("7, 8");
-    expect(out.reply).not.toContain("Não entrou nesta alteração");
+    expect(out.reply).not.toContain("Não encontro estes nomes");
   });
 
   // Live, 11-09: two parts asked at once each placed the same restaurants, and
@@ -568,7 +568,7 @@ describe("assistTrip on a change about more days than one reply holds", () => {
         [2, ["Dhoosushi"]],
         [7, ["Baraquias Restaurante"]],
       ]);
-      expect(out.reply).toContain("(Não entrou nesta alteração: park do churrasco.)");
+      expect(out.reply).toContain("(Não encontro estes nomes no seu plano: park do churrasco. Se faltar algum, escreva como no Google Maps e peça de novo.)");
     });
 
     it("asks once more for what a list still lacks after its parts, and keeps what it brings", async () => {
@@ -607,7 +607,7 @@ describe("assistTrip on a change about more days than one reply holds", () => {
       const out = await run(list);
       expect(JSON.stringify(generateContent.mock.calls[2][0])).toContain("keeping every activity the day already has. ");
       expect(out.edits.map((e) => e.day_number)).toEqual([1, 2, 3]);
-      expect(out.reply).toContain("(Não entrou nesta alteração: baraquias restaurante.)");
+      expect(out.reply).toContain("(Não encontro estes nomes no seu plano: baraquias restaurante. Se faltar algum, escreva como no Google Maps e peça de novo.)");
     });
 
     it("doesn't take a last ask that brings none of the list and loses a place already in", async () => {
@@ -759,7 +759,7 @@ describe("assistTrip on a change about more days than one reply holds", () => {
       const out = await run(list);
       now.mockRestore();
       expect(generateContent).toHaveBeenCalledTimes(1);
-      expect(out.reply).toContain("(Não entrou nesta alteração: baraquias restaurante.)");
+      expect(out.reply).toContain("(Não encontro estes nomes no seu plano: baraquias restaurante. Se faltar algum, escreva como no Google Maps e peça de novo.)");
     });
 
     it("takes out what they ask to now, even after saying to keep everything", async () => {
