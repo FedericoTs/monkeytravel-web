@@ -575,6 +575,12 @@ describe("keepMustDos: a must-do the plan put far from the rest of its day", () 
       const out = await run([etna(), dinner], answering("Rome", raw("10:00", "Rifugio Sapienza", 37.7, 14.999)), { theme: "Mount Etna" }, false);
       expect(third(out)).toBe("3: 15:00 Mount Etna | 20:00 Armando al Pantheon");
       expect((out.itinerary.days[2] as { theme?: string }).theme).toBe("Mount Etna");
+      // Also when another must-do goes in.
+      const villa = raw("15:00", "Villa Adriana", 41.9421, 12.7744);
+      const ask = async () => ({ answer: { added: [{ must_do: 2, day_number: 2, activity: villa }], left_out: [{ must_do: 1, why: "x", too_far: false }] }, costUsd: 0 });
+      const fill = answering("Rome", raw("10:00", "Rifugio Sapienza", 37.7, 14.999));
+      const both = await keepMustDos({ days: rome(etna(), dinner) }, "Rome", ["Mount Etna", "Villa Adriana"], "en", ask, fill);
+      expect(named(both.itinerary.days).slice(1, 3)).toEqual(["2: 09:00 Galleria Borghese | 15:00 Villa Adriana", "3: 15:00 Mount Etna | 20:00 Armando al Pantheon"]);
     });
   });
 
