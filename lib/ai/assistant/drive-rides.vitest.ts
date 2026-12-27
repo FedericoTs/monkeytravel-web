@@ -84,6 +84,7 @@ describe("goesByCar", () => {
     "We love food. We're travelling by car. Two people",
     "A road trip from Lisbon to Porto, ten days, with old towns and wine",
     "we will rent a car at the airport",
+    "We go by car. Last year we took the train. Two nights in Coimbra",
     "in macchina, massimo 4 ore al giorno",
     "vegetarian\nby car, no trains",
   ])("hears it in %j", (text) => {
