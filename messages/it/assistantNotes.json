@@ -42,7 +42,7 @@
   "budgetUnchecked": "Non posso ancora dire se rientra nel tuo budget.",
   "takesOut": "(Questa modifica toglie: {list}.)",
   "waitingKept": "(Questo mantiene anche la modifica precedente, che non era ancora salvata.)",
-  "listMissing": "(Non è in questa modifica: {list}.)",
+  "listMissing": "(Non trovo questi nomi nel tuo piano: {list}. Se ne manca uno, scrivilo come su Google Maps e chiedimelo di nuovo.)",
   "dayCount": "Dal {from} al {to} sono {days, plural, =1 {# giorno} other {# giorni}} e {nights, plural, =1 {# notte} other {# notti}}, quindi il viaggio resta di {days} giorni. Per accorciarlo, dimmi quale giorno togliere.",
   "startsLater": "Per iniziare il {from}, tocca \"Cambia date\" e scegli dal {from} al {to}: il piano passa alle nuove date.",
   "dayCountNote": "(Dal {from} al {to} sono {days, plural, =1 {# giorno} other {# giorni}} e {nights, plural, =1 {# notte} other {# notti}}.)",

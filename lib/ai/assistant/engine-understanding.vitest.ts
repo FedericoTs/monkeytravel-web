@@ -769,7 +769,7 @@ describe("correctionFor", () => {
   it("names the places a list still lacks after the change, whatever the reply says", () => {
     const base = { lockedDays: [], lengthRefused: false, locale: "pt", currentDays: 3, ownLead: true, edits: [edit(2, ["B", "Madalosso"])] };
     expect(composeReply({ ...base, reply: "Adicionei todos os restaurantes.", listMissing: ["baraquias restaurante", "senhor restaurante"] })).toBe(
-      "Adicionei todos os restaurantes. (Não entrou nesta alteração: baraquias restaurante, senhor restaurante.)",
+      "Adicionei todos os restaurantes. (Não encontro estes nomes no seu plano: baraquias restaurante, senhor restaurante. Se faltar algum, escreva como no Google Maps e peça de novo.)",
     );
   });
 
