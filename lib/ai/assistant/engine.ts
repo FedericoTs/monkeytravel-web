@@ -100,10 +100,11 @@ import { resolveAiLanguage } from "@/lib/ai/language";
 import { askForReplacements } from "@/lib/ai/repeated-meals";
 import { askForDinners, placesToEat } from "@/lib/ai/dinners";
 import { eatsEarly } from "@/lib/ai/meal-hours";
-import { asksForCheaper, cheaperDinners, droppedMeals, withMealsBack } from "./kept-meals";
+import { asksForCheaper, dinnersToAsk, droppedMeals, withMealsBack } from "./kept-meals";
 import { longerTripDinners, withLongerTripDinners } from "./longer-dinners";
 import { changeRepeats, withChangeReplacements, type ChangeRepeat, type MealRepeats } from "./change-repeats";
 import { leavingDay } from "./leaving-day";
+import { wholeChange } from "./whole-change";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY || "");
 /** A change about more days asks for the rest at once, if it can start by now… */
@@ -1042,6 +1043,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // that only moved times isn't part of it. A change of times keeps those.
   const changesStops = edits.some((e) => !keepsDayStops(input.days, e));
   const fromParts = new Set<number>();
+  // How many days the reply was written for: those of its part, or the most it was told it may hold.
+  let firstPart: number = MAX_DAYS_PER_REPLY;
   // Told to keep everything planned ("não remova nada"), now or in their last messages.
   const keepAll =
     keepsEverything([input.message, ...(input.history ?? []).slice(-4).filter((t) => t.role === "user").map((t) => t.text)].join("\n")) &&
@@ -1052,6 +1055,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   if (daysLeft.length > 0 && Date.now() - startedAt < MORE_DAYS_START_MS) {
     const sofar = withEdits(input.days, edits);
     const done = edits.map((e) => e.day_number);
+    firstPart = done.length;
     // A regroup's parts are told the places they mustn't repeat.
     const onOtherDays = regroup ? placesKept(input.days, edits, daysLeft, input.message) : [];
     const groups = Array.from({ length: Math.ceil(daysLeft.length / MAX_DAYS_PER_REPLY) }, (_, i) =>
@@ -1296,21 +1300,26 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // place (longer-dinners.ts), asked once while there's time.
   const newDayDinners = longerTripDinners({ ...input, said: askedNow(input) }, withEdits(input.days, edits), edits, tripLength);
   // A changed day that lost its lunch or dinner unasked gets it back (kept-meals.ts); a cheaper trip's dinner is asked
-  // for first with those, as an inexpensive one. A regroup plans its days anew.
+  // for first with those, as an inexpensive one, and so is the dinner of a day that now has lunch at its place. A
+  // regroup plans its days anew.
   const agreedTo = isConfirmation(input.message) ? ((input.history ?? []).at(-1)?.text ?? "") : "";
   const dropped = regroup
     ? []
     : droppedMeals(input.days, edits, { said: `${askedNow(input)}\n${agreedTo}`, message: input.message, reply });
-  const cheaper = asksForCheaper(input.message)
-    ? cheaperDinners(newDayDinners.days, dropped, input.destination, !!input.facts && eatsEarly(input.facts))
-    : [];
-  const dinnersWanted = { days: newDayDinners.days, wanted: [...newDayDinners.wanted, ...cheaper] };
+  const cheaper = asksForCheaper(input.message);
+  const another = dinnersToAsk(
+    newDayDinners.days,
+    cheaper ? dropped : dropped.filter((d) => d.atLunch),
+    input.destination,
+    !!input.facts && eatsEarly(input.facts),
+  );
+  const dinnersWanted = { days: newDayDinners.days, wanted: [...newDayDinners.wanted, ...another] };
   let longerDinners: AssistResult["longerDinners"];
   if (dinnersWanted.wanted.length > 0 && Date.now() - startedAt < FILL_START_MS) {
     try {
       const dinners = await within(
         askForDinners(dinnersWanted.wanted, {
-          budgetTier: cheaper.length > 0 ? "budget" : input.facts?.budgetTier,
+          budgetTier: cheaper && another.length > 0 ? "budget" : input.facts?.budgetTier,
           diets: input.facts?.dietary,
           language: resolveAiLanguage(input.locale),
           taken: placesToEat(dinnersWanted.days),
@@ -1374,8 +1383,9 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // The count from the dates, when the reply gives another or a cut was turned down.
   const span = tripSpan(input.days, input.startDate);
   const dayCount = span && (keptLength || countsWrong(input, reply, tripLength)) ? span : undefined;
+  const renamed = [...renames].reduce((text, [from, to]) => text.split(from).join(to), reply);
   const finalReply = composeReply({
-    reply: [...renames].reduce((text, [from, to]) => text.split(from).join(to), reply),
+    reply: tripLength === undefined ? wholeChange(renamed, firstPart, edits.length, current) : renamed,
     edits,
     tripLength,
     lockedDays,

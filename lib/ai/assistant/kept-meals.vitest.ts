@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ItineraryDay } from "@/types";
 import type { DayEdit } from "./edit-validation";
-import { asksForCheaper, cheaperDinners, droppedMeals, withMealsBack } from "./kept-meals";
+import { asksForCheaper, dinnersToAsk, droppedMeals, withMealsBack } from "./kept-meals";
 
 type Pin = [number, number];
 const BELEM: Pin = [38.6979, -9.2068];
@@ -35,6 +35,16 @@ describe("the meals a changed day lost", () => {
       expect(kinds([edit(2, [morning])], message)).toEqual(["2 lunch Pastéis de Belém", "2 dinner Cervejaria Ramiro"]);
     },
   );
+
+  it.each([
+    "I don't want churches every day, something fun for the kids instead",
+    "no quiero museos, cambia todos los días",
+    "cambia tutti i giorni, voglio cose divertenti per i bambini",
+    "troque as igrejas por parques em todos os dias",
+    "replace the monastery with a park",
+  ])("finds them gone from a day whose sights they wanted changed: %j", (message) => {
+    expect(kinds([edit(2, [stop("11:00", "Oceanário", "attraction")])], message)).toHaveLength(2);
+  });
 
   it("leaves a day that has another lunch or dinner, and one with none before", () => {
     const other = edit(2, [morning, stop("12:30", "Time Out Market", "food"), stop("20:00", "Tascantiga", "restaurant")]);
@@ -80,6 +90,19 @@ describe("the meals a changed day lost", () => {
     expect(kinds([edit(2, [morning, LUNCH])], "too packed", "I took out Cervejaria Ramiro so you can wander.")).toEqual([]);
     expect(kinds([edit(2, [morning, LUNCH]), edit(3, [morning, LUNCH, DINNER])], "too packed")).toEqual([]);
     expect(kinds([edit(2, [])], "too packed")).toEqual([]);
+  });
+
+  it("finds the dinner gone from a day that now has lunch at its place, to be another one", () => {
+    const atLunch = edit(2, [morning, { ...DINNER, start_time: "13:00" }]);
+    const dropped = droppedMeals(trip, [atLunch], said("something else on every day"));
+    expect(dropped).toEqual([{ day_number: 2, kind: "dinner", meal: DINNER, atLunch: true }]);
+    expect(withMealsBack([atLunch], dropped)).toEqual({ edits: [atLunch], back: 0 });
+    const changed = [full(1), full(2, atLunch.activities as unknown as Stop[]), full(3), full(4)];
+    expect(dinnersToAsk(changed, dropped, "Lisbon", false).map((w) => w.date)).toEqual(["2027-05-02"]);
+  });
+
+  it("leaves a lunch place they now have dinner at", () => {
+    expect(kinds([edit(2, [morning, { ...LUNCH, start_time: "20:00" }])], "something else on every day")).toEqual([]);
   });
 
   it("leaves a day that now goes out of town, and not one that only passes there", () => {
@@ -130,13 +153,13 @@ describe("a cheaper trip", () => {
   it("asks for a dinner on the days that lost theirs, and not for their lunches or other days", () => {
     const changed = [full(1), full(2, [morning]), full(3, [morning, LUNCH, DINNER]), full(4)];
     const dropped = droppedMeals(trip, [edit(2, [morning])], said("make it cheaper"));
-    expect(cheaperDinners(changed, dropped, "Lisbon", false).map((w) => w.date)).toEqual(["2027-05-02"]);
-    expect(cheaperDinners(changed, dropped.filter((d) => d.kind === "lunch"), "Lisbon", false)).toEqual([]);
+    expect(dinnersToAsk(changed, dropped, "Lisbon", false).map((w) => w.date)).toEqual(["2027-05-02"]);
+    expect(dinnersToAsk(changed, dropped.filter((d) => d.kind === "lunch"), "Lisbon", false)).toEqual([]);
   });
 
   it("asks for none on a trip with no dates", () => {
     const undated = [full(1), full(2, [morning]), full(3)].map((d) => ({ ...d, date: "" }));
     const dropped = droppedMeals(trip, [edit(2, [morning])], said("make it cheaper"));
-    expect(cheaperDinners(undated, dropped, "Lisbon", false)).toEqual([]);
+    expect(dinnersToAsk(undated, dropped, "Lisbon", false)).toEqual([]);
   });
 });

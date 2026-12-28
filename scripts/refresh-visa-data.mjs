@@ -6,11 +6,11 @@
  *   node scripts/refresh-visa-data.mjs            # default: write changes
  *   node scripts/refresh-visa-data.mjs --check    # exit 1 if data drifted (CI use)
  *
- * Runs locally OR from the nightly GitHub Action
+ * Runs locally OR from the GitHub Action, by hand
  * (.github/workflows/refresh-visa-data.yml).
  *
  * **What this does**
- * - Fetches passport-index.json from the MIT-licensed imorte upstream.
+ * - Fetches passport-index.json from the imorte upstream.
  * - Sanity-checks the shape (must be a non-empty object of uppercase
  *   ISO-2 → ISO-2 → { status, days? } cells) so a corrupted upstream
  *   never silently overwrites our snapshot.
@@ -21,7 +21,7 @@
  * - The dataset is 2.4MB. Bundling it into the server means lookups are
  *   synchronous + a server cold start doesn't depend on a remote fetch.
  * - Upstream changes are slow (low single-digit edits per month) — a
- *   nightly PR is plenty of freshness for a planning-aid tool.
+ *   PR now and then is plenty of freshness for a planning-aid tool.
  *
  * Disclaimer the UI already shows: visa rules change without notice.
  * The matrix is a planning aid, not legal advice; users must verify
