@@ -155,7 +155,7 @@ Questo e il passaggio che la maggior parte dei viaggiatori dimentica o sottovalu
 Rimanere senza servizio telefonico all'estero e piu di un inconveniente — e un problema di sicurezza.
 
 **Opzione 1: eSIM (consigliata)**
-La maggior parte degli smartphone moderni supporta la tecnologia eSIM. Puoi acquistare un piano dati per il tuo paese di destinazione prima di partire, e si attiva nel momento in cui atterri. Fornitori come Airalo, Saily, Holafly e Nomad offrono piani solo dati accessibili a partire da $5-15 a settimana.
+La maggior parte degli smartphone moderni supporta la tecnologia eSIM. Puoi acquistare un piano dati per il tuo paese di destinazione prima di partire, e si attiva nel momento in cui atterri. Fornitori come Airalo, Saily, Holafly e Nomad offrono piani solo dati accessibili: circa $3-5 per 1 GB per una settimana nella maggior parte dei paesi, di più quelli con più dati.
 
 **Opzione 2: Piano internazionale dal tuo operatore**
 La maggior parte degli operatori offre pass giornalieri internazionali. Controlla con il tuo operatore le opzioni disponibili e i costi. Per i viaggiatori italiani in Europa, il roaming e incluso nel piano grazie alla normativa UE, ma fuori dall'UE i costi possono essere elevati.
@@ -472,7 +472,7 @@ Usa una carta di credito senza commissioni per transazioni all'estero per la mag
 
 ### Dovrei comprare una SIM locale o usare una eSIM?
 
-Per la maggior parte dei viaggiatori nel 2026, una eSIM e la scelta migliore. Puoi configurarla prima di uscire di casa, si attiva nel momento in cui atterri e non devi cercare un negozio ne scambiare schede SIM fisiche. Fornitori come Airalo e Saily offrono piani a partire da circa $5-15 a settimana. Le SIM locali sono piu economiche per soggiorni piu lunghi (30+ giorni) ma richiedono un telefono sbloccato e a volte la verifica con il passaporto. In ogni caso, scarica le mappe offline prima di partire — funzionano senza alcuna connessione dati.
+Per la maggior parte dei viaggiatori nel 2026, una eSIM e la scelta migliore. Puoi configurarla prima di uscire di casa, si attiva nel momento in cui atterri e non devi cercare un negozio ne scambiare schede SIM fisiche. Fornitori come Airalo e Saily offrono piani a partire da circa $3-5 per 1 GB per una settimana. Le SIM locali sono piu economiche per soggiorni piu lunghi (30+ giorni) ma richiedono un telefono sbloccato e a volte la verifica con il passaporto. In ogni caso, scarica le mappe offline prima di partire — funzionano senza alcuna connessione dati.
 
 ### Cosa devo fare se perdo il passaporto all'estero?
 

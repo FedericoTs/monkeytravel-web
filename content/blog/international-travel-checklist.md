@@ -156,7 +156,7 @@ This is the step that most travelers either forget or underestimate.
 Being without phone service abroad is more than inconvenient — it's a safety issue.
 
 **Option 1: eSIM (recommended)**
-Most modern smartphones support eSIM technology. You can purchase a data plan for your destination country before you leave, and it activates the moment you land. Providers like Airalo, Saily, Holafly, and Nomad offer affordable data-only plans starting at $5-15 for a week.
+Most modern smartphones support eSIM technology. You can purchase a data plan for your destination country before you leave, and it activates the moment you land. Providers like Airalo, Saily, Holafly, and Nomad offer affordable data-only plans: about $3-5 for 1 GB over a week in most countries, more for bigger ones.
 
 **Option 2: International plan from your carrier**
 Most U.S. carriers offer international day passes ($5-12/day). T-Mobile includes free international data on many plans. Check with your carrier — but the eSIM route is usually cheaper.
@@ -470,7 +470,7 @@ Use a no-foreign-transaction-fee credit card for most purchases, and withdraw lo
 
 ### Should I buy a local SIM card or use an eSIM?
 
-For most travelers in 2026, an eSIM is the better choice. You can set it up before you leave home, it activates the moment you land, and you don't need to find a store or swap physical SIM cards. Providers like Airalo and Saily offer plans starting around $5-15 per week. Local SIMs are cheaper for longer stays (30+ days) but require an unlocked phone and sometimes passport verification. Either way, download offline maps before you leave — they work without any data connection.
+For most travelers in 2026, an eSIM is the better choice. You can set it up before you leave home, it activates the moment you land, and you don't need to find a store or swap physical SIM cards. Providers like Airalo and Saily offer plans from about $3-5 for 1 GB over a week. Local SIMs are cheaper for longer stays (30+ days) but require an unlocked phone and sometimes passport verification. Either way, download offline maps before you leave — they work without any data connection.
 
 ### What should I do if I lose my passport abroad?
 

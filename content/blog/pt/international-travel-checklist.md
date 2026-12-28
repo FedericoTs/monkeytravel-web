@@ -159,7 +159,7 @@ Esta é a etapa que a maioria dos viajantes esquece ou subestima.
 Ficar sem serviço de celular no exterior é mais do que inconveniente — é uma questão de segurança.
 
 **Opção 1: eSIM (recomendada)**
-A maioria dos smartphones modernos suporta a tecnologia eSIM. Você pode comprar um plano de dados para o seu país de destino antes de sair, e ele é ativado no momento em que você pousa. Provedores como Airalo, Saily, Holafly e Nomad oferecem planos acessíveis somente de dados a partir de $5-15 por uma semana.
+A maioria dos smartphones modernos suporta a tecnologia eSIM. Você pode comprar um plano de dados para o seu país de destino antes de sair, e ele é ativado no momento em que você pousa. Provedores como Airalo, Saily, Holafly e Nomad oferecem planos acessíveis somente de dados: cerca de $3-5 por 1 GB durante uma semana na maioria dos países, e mais nos planos com mais dados.
 
 **Opção 2: Plano internacional da sua operadora**
 A maioria das operadoras dos EUA oferece passes diários internacionais ($5-12/dia). A T-Mobile inclui dados internacionais gratuitos em muitos planos. Verifique com a sua operadora — mas o caminho do eSIM costuma ser mais barato.
@@ -474,7 +474,7 @@ Use um cartão de crédito sem tarifas de transações no exterior para a maiori
 
 ### Devo comprar um chip SIM local ou usar um eSIM?
 
-Para a maioria dos viajantes em 2026, um eSIM é a melhor escolha. Você pode configurá-lo antes de sair de casa, ele é ativado no momento em que você pousa e você não precisa procurar uma loja nem trocar chips SIM físicos. Provedores como Airalo e Saily oferecem planos a partir de cerca de $5-15 por semana. Chips SIM locais são mais baratos para estadias mais longas (30+ dias), mas exigem um celular desbloqueado e, às vezes, verificação com passaporte. De qualquer forma, baixe mapas offline antes de sair — eles funcionam sem nenhuma conexão de dados.
+Para a maioria dos viajantes em 2026, um eSIM é a melhor escolha. Você pode configurá-lo antes de sair de casa, ele é ativado no momento em que você pousa e você não precisa procurar uma loja nem trocar chips SIM físicos. Provedores como Airalo e Saily oferecem planos a partir de cerca de $3-5 por 1 GB durante uma semana. Chips SIM locais são mais baratos para estadias mais longas (30+ dias), mas exigem um celular desbloqueado e, às vezes, verificação com passaporte. De qualquer forma, baixe mapas offline antes de sair — eles funcionam sem nenhuma conexão de dados.
 
 ### O que devo fazer se eu perder meu passaporte no exterior?
 
