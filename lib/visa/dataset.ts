@@ -4,7 +4,7 @@ import dataset from "./dataset.json";
  * Date of the visa data in matrix.json: when the snapshot we hold was
  * published upstream. scripts/refresh-visa-data.mjs rewrites dataset.json
  * whenever the snapshot changes. Pages show this date, never the render
- * date: a nightly check that finds nothing new does not make the data newer.
+ * date: a check that finds nothing new does not make the data newer.
  */
 export const VISA_DATA_AS_OF: string = dataset.asOf;
 

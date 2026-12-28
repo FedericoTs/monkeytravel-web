@@ -1,6 +1,6 @@
 /**
  * Visa requirement types — schema mirrors the imorte/passport-index-data
- * shape so we can drop in nightly refreshes without lossy mapping.
+ * shape so we can drop in refreshes without lossy mapping.
  */
 
 /**

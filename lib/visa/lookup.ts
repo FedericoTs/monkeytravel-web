@@ -1,8 +1,8 @@
 /**
  * Visa-requirement lookup.
  *
- * Data source: imorte/passport-index-data (MIT licensed, scraped from
- * passportindex.org, refreshed monthly upstream; we snapshot into
+ * Data source: imorte/passport-index-data (scraped from
+ * passportindex.org; we snapshot into
  * `matrix.json`). 199 passports × 199 destinations.
  *
  * IMPORTANT — what this is NOT: this is a planning aid, not legal
