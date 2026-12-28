@@ -55,6 +55,11 @@ describe("a change on every day of a long trip", () => {
     expect((await run()).reply).toBe("Fun for the kids across all 9 days!");
   });
 
+  it("speaks of all the days after a first part of five", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5], [6, 7, 8, 9], "Fun across the first five days!")).mockResolvedValueOnce(answer([6, 7, 8, 9]));
+    expect((await run()).reply).toBe("Fun across all 9 days!");
+  });
+
   it("speaks of all the days when the first part held more than it said", async () => {
     generateContent.mockResolvedValue(answer([1, 2, 3, 4, 5, 6, 7, 8, 9], [], "Lighter plans for the first 6 days."));
     expect((await run()).reply).toBe("Lighter plans for all 9 days.");
