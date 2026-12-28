@@ -1,7 +1,7 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import type { AssistantDayEdit } from "@/types";
 import { composeReply } from "./edit-reply";
+import type { DayEdit } from "./edit-validation";
 import { claimsItineraryChange } from "./honesty";
 import { withoutWrongTotals } from "./total-claims";
 
@@ -51,7 +51,7 @@ describe("a total the reply gives for the plan", () => {
 });
 
 describe("the reply sent", () => {
-  const edit = { day_number: 1, summary: "Cheaper lunch", activities: [] } as unknown as AssistantDayEdit;
+  const edit = { day_number: 1, summary: "Cheaper lunch", activities: [] } as unknown as DayEdit;
   const base = { lockedDays: [], lengthRefused: false, locale: "en", currentDays: 3, theirs: "" };
 
   it("gives the changed plan's own figure in place of a wrong total", () => {
