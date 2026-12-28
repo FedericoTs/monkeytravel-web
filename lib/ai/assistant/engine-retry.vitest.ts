@@ -1,6 +1,7 @@
 /** @vitest-environment node */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { ItineraryDay } from "@/types";
+import { uncoveredDaysNote } from "./honesty";
 
 /**
  * A 503 "high demand" from Gemini used to fail the wizard assistant outright.
@@ -1843,6 +1844,23 @@ describe("assistTrip on a change asked for every day", () => {
     const out = await run({ ...input, days: fortnight, locale: "pt", message: "Sugira restaurantes para todos os dias no almoço e jantar." });
     expect(out.edits.map((e) => e.day_number)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
     expect(parts().length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ["en", "change every day, I want fun things for the kids"],
+    ["it", "cambia tutti i giorni, voglio cose divertenti per i bambini"],
+    ["es", "cambia todos los días, quiero cosas divertidas para los niños"],
+  ])("names the days that stay as they were when a part changes none (%s)", async (locale, message) => {
+    generateContent.mockResolvedValueOnce(reply([withDinner(1), withDinner(2)])).mockImplementation(async () => reply([]));
+    const out = await run({ ...input, days: fortnight.slice(0, 5), locale, message });
+    expect(out.edits.map((e) => e.day_number)).toEqual([1, 2]);
+    expect(out.reply).toContain(uncoveredDaysNote(locale, [1, 2], [3, 4, 5]));
+  });
+
+  it("names none when they asked for something to go from every day: a day without it needs no change", async () => {
+    generateContent.mockResolvedValueOnce(reply([withDinner(1), withDinner(2)])).mockImplementation(async () => reply([]));
+    const out = await run({ ...input, days: fortnight.slice(0, 5), locale: "it", message: "togli i musei da tutti i giorni" });
+    expect(out.reply).not.toContain(uncoveredDaysNote("it", [1, 2], [3, 4, 5]));
   });
 
   it("keeps a change asked for one day to that day", async () => {
