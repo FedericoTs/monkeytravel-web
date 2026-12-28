@@ -231,12 +231,20 @@ export function pickImages(
 
 // Wikimedia allows a client three requests at once and turns one away for now (429) past its rate, naming how long to
 // wait. Nothing more is asked of it meanwhile: a short wait is sat out and the request made once more; when the wait is
-// longer the lookup fails, to be tried another time.
+// longer the lookup fails, saying for how long, to be tried another time.
 const MAX_AT_ONCE = 3;
 const LONGEST_WAIT_MS = 5000;
 const UNNAMED_WAIT_MS = 5000;
 let asking = 0;
 let quietUntil = 0;
+
+/** Wikimedia turned the request away, and takes no more for `waitMs`. */
+export class WikimediaBusy extends Error {
+  constructor(hostname: string, readonly waitMs: number) {
+    super(`${hostname} answered 429, for ${Math.ceil(waitMs / 1000)} s`);
+  }
+}
+
 const inLine: (() => void)[] = [];
 
 /** Runs the request when fewer than MAX_AT_ONCE others are under way, in the order they came. */
@@ -275,7 +283,7 @@ export async function wiki(base: string, params: Record<string, string | number>
   const ask = () =>
     inTurn(async () => {
       const wait = quietUntil - Date.now();
-      if (wait > LONGEST_WAIT_MS) throw new Error(`${hostname} answered 429`);
+      if (wait > LONGEST_WAIT_MS) throw new WikimediaBusy(hostname, wait);
       if (wait > 0) await pause(wait, signal);
       const res = await fetch(`${base}?${query.toString()}`, { headers: { "User-Agent": COMMONS_USER_AGENT }, signal });
       if (res.status === 429) {
@@ -286,6 +294,7 @@ export async function wiki(base: string, params: Record<string, string | number>
     });
   let res = await ask();
   if (res.status === 429) res = await ask();
+  if (res.status === 429) throw new WikimediaBusy(hostname, Math.max(0, quietUntil - Date.now()));
   if (!res.ok) throw new Error(`${hostname} answered ${res.status}`);
   return res.json();
 }
