@@ -1271,7 +1271,7 @@
     },
     "savedHero": {
       "aiTitle": "AI-Generated Itinerary",
-      "aiDescription": "This itinerary was created by AI. Click \"More\" on any activity to see Google's photos, ratings and price levels, and double-check opening hours and availability before your trip.",
+      "aiDescription": "This itinerary was created by AI. Open any activity in Google Maps to see its photos, ratings and prices, and double-check opening hours and availability before your trip.",
       "planOwnButton": "✨ Plan your own {destination} trip — free",
       "planOwnButtonGeneric": "✨ Plan your own trip — free",
       "planOwnSubtitle": "Build your own AI itinerary from scratch"

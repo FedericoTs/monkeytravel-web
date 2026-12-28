@@ -1271,7 +1271,7 @@
     },
     "savedHero": {
       "aiTitle": "Roteiro gerado por AI",
-      "aiDescription": "Este roteiro foi criado por AI. Clique em \"Mais\" em qualquer atividade para ver as fotos, avaliações e faixas de preço do Google, e confira novamente os horários de funcionamento e a disponibilidade antes da viagem.",
+      "aiDescription": "Este roteiro foi criado por AI. Abra qualquer atividade no Google Maps para ver as fotos, avaliações e preços, e confira novamente os horários de funcionamento e a disponibilidade antes da viagem.",
       "planOwnButton": "✨ Planeje sua própria viagem a {destination} — grátis",
       "planOwnButtonGeneric": "✨ Planeje sua própria viagem — grátis",
       "planOwnSubtitle": "Crie seu próprio roteiro com AI do zero"

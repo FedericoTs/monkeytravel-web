@@ -1271,7 +1271,7 @@
     },
     "savedHero": {
       "aiTitle": "Itinerario generato dall'AI",
-      "aiDescription": "Questo itinerario è stato creato dall'AI. Clicca \"Altro\" su qualsiasi attività per vedere foto, recensioni e fasce di prezzo di Google, e ricontrolla orari di apertura e disponibilità prima del viaggio.",
+      "aiDescription": "Questo itinerario è stato creato dall'AI. Apri qualsiasi attività in Google Maps per vedere foto, recensioni e prezzi, e ricontrolla orari di apertura e disponibilità prima del viaggio.",
       "planOwnButton": "✨ Pianifica il tuo viaggio a {destination} — gratis",
       "planOwnButtonGeneric": "✨ Pianifica il tuo viaggio — gratis",
       "planOwnSubtitle": "Crea il tuo itinerario con l'AI da zero"
