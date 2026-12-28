@@ -65,6 +65,9 @@ describe("the moves of a trip planned as one place", () => {
     const bus = { ...stop("08:00", "Bus to Goreme", "transport", GOREME, "Fatih"), transport_mode: "bus" };
     expect(baseMoves(trip(istanbul(1), [bus, ...cappadocia(2)], cappadocia(3)))).toEqual([]);
     expect(baseMoves(trip([...istanbul(1), { ...bus, start_time: "22:00" }], cappadocia(2), cappadocia(3)))).toEqual([]);
+    // Pinned at the station it leaves from, the evening still ends at the old base.
+    const night = { ...bus, start_time: "22:00", coordinates: { lat: ISTANBUL[0], lng: ISTANBUL[1] } };
+    expect(baseMoves(trip([...istanbul(1), night], cappadocia(2), cappadocia(3)))).toEqual([]);
   });
 
   it("leave a day that begins at the old base, or ends at the new one", () => {
@@ -124,6 +127,13 @@ describe("the morning of a move", () => {
     expect(sights.sort()).toEqual(["Rock church 3", "Rock church 4", "Valley 3", "Valley 4"]);
     expect(days.slice(0, 2)).toEqual(turkey().slice(0, 2));
     for (const day of days) expect(names(day)).toEqual([...names(day)].sort());
+  });
+
+  it("puts a long sight the ride leaves no room for on the next day there", () => {
+    const long = trip(istanbul(1), [stop("09:00", "Valley 2", "nature", GOREME, "Goreme", 120), ...cappadocia(2).slice(1)], antalya(3).map((a) => ({ ...a, coordinates: { lat: GOREME[0], lng: GOREME[1] } })));
+    const { days } = withMoveRides(long, baseMoves(long), known, opts);
+    expect(days[1].activities.map((a) => a.name)).not.toContain("Valley 2");
+    expect(days[2].activities.map((a) => a.name)).toContain("Valley 2");
   });
 
   it("without an answer goes to the first stop's area, estimated from the distance", () => {
