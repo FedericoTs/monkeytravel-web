@@ -56,6 +56,14 @@ const isMidday = (stop: Activity) => {
   return isMealStop(stop) && starts !== null && starts >= 11 * 60 && starts <= 15 * 60 + 30;
 };
 const IS: Record<MealKind, (stop: Activity) => boolean> = { lunch: isMidday, dinner: isEveningMeal };
+/** The hours a stop has to start in to stand in for a meal. */
+const STARTS: Record<MealKind, [number, number]> = { lunch: [11 * 60, 15 * 60 + 30], dinner: [17 * 60, 24 * 60] };
+/** A market at a meal's hour that speaks of eating there: "a cheap lunch at the food hall". */
+const eatsAtMarket = (stop: Activity, kind: MealKind): boolean => {
+  const starts = minutesOf(stop.start_time);
+  const [from, to] = STARTS[kind];
+  return /market/i.test(stop.type ?? "") && starts !== null && starts >= from && starts <= to && speaksOfFood(`${stop.name} ${stop.description ?? ""}`);
+};
 /** The hours a meal put back may start at, when its own is taken by now. */
 const HOURS: Record<MealKind, [number, number]> = { lunch: [11 * 60 + 30, 14 * 60 + 30], dinner: [18 * 60, 21 * 60 + 30] };
 
@@ -82,6 +90,8 @@ export function droppedMeals(days: ItineraryDay[], edits: DayEdit[], { said, mes
     if (edit.activities.length === 0 || (ends && travels)) return [];
     return (["lunch", "dinner"] as const).flatMap((kind): DroppedMeal[] => {
       if ((kind === "dinner" && evenings) || edit.activities.some(IS[kind])) return [];
+      // A market the day didn't have is where they now eat.
+      if (edit.activities.some((a) => eatsAtMarket(a, kind) && !before.some((b) => b.name === a.name))) return [];
       const meal = before.filter(IS[kind]).at(-1);
       if (!meal?.name || spoken.includes(meal.name.toLowerCase())) return [];
       const on = edits.filter((e) => e.activities.some((a) => a.name === meal.name)).map((e) => e.day_number);
