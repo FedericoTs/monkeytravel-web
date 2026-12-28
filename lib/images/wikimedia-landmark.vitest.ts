@@ -363,6 +363,13 @@ describe("findLandmarkPhoto", () => {
     expect(await findLandmarkPhoto(q, signal)).toBeNull();
   });
 
+  it("reads the place's name in a reviewed photo's title in any of its languages", async () => {
+    found["Eiffel Tower"] = ["Q8"];
+    items.Q8 = { labels: ["Eiffel Tower", "Eiffelturm"], at: [48.8583, 2.2944] };
+    reviewed.Q8 = [photo("Paris bei Nacht.jpg"), photo("Eiffelturm bei Nacht.jpg")];
+    expect((await findLandmarkPhoto({ names: ["Eiffel Tower"], lat: PARIS[0], lng: PARIS[1] }, signal))?.name).toBe("Eiffelturm bei Nacht.jpg");
+  });
+
   it("takes no collage of several views, from its articles or its own", async () => {
     found["Montmartre"] = ["Q8"];
     items.Q8 = { labels: ["Montmartre"], at: [48.8867, 2.3431], images: { P18: ["Montmartre_montage_2.jpg", "Sacre-Coeur from the steps.jpg"] }, wikis: { enwiki: "Montmartre", frwiki: "Montmartre" } };
