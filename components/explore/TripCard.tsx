@@ -5,6 +5,7 @@ import type { ExploreTripCard } from "@/lib/explore/types";
 import { cardSizedSrc, isApiImageSrc, proxyImageUrl } from "@/lib/img/proxyUrl";
 import { BUDGET_TIER_LABEL } from "@/lib/explore/budget-tier";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
+import { shownCover } from "@/lib/images/curated-destinations";
 
 interface TripCardProps {
   trip: ExploreTripCard;
@@ -32,6 +33,8 @@ export default function TripCard({ trip, variant = "grid" }: TripCardProps) {
   const t = useTranslations("common.share.explore.card");
   const isCompact = variant === "compact";
   const isCarousel = variant === "carousel";
+  // The lists are stored between visits, so a cover may be older than the rule for what is shown.
+  const cover = shownCover(trip.coverImage, trip.destination);
   const sizes = isCompact
     ? "(max-width: 768px) 50vw, 25vw"
     : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
@@ -64,18 +67,18 @@ export default function TripCard({ trip, variant = "grid" }: TripCardProps) {
       <div
         className={`relative ${isCompact ? "h-36" : isCarousel ? "h-44" : "h-48"} overflow-hidden bg-gradient-to-br from-[var(--primary)]/15 to-[var(--accent)]/15`}
       >
-        {trip.coverImage ? (
+        {cover ? (
           <Image
             // Pexels CDN intermittently 504s direct browser loads
             // (Cloudflare anti-scraping). Route through same-origin
             // proxy so the bytes come back via our Vercel egress.
-            src={cardSizedSrc(proxyImageUrl(trip.coverImage) || trip.coverImage)}
+            src={cardSizedSrc(proxyImageUrl(cover) || cover)}
             alt={trip.title}
             fill
             sizes={sizes}
             className="object-cover group-hover:scale-105 transition-transform duration-500"
             // Public, frequently-cached: our /api/ image routes skip the optimizer (see isApiImageSrc).
-            unoptimized={isApiImageSrc(proxyImageUrl(trip.coverImage))}
+            unoptimized={isApiImageSrc(proxyImageUrl(cover))}
           />
         ) : null}
         {/* Top-left badge stack — Editor's Pick + Backpacker. Both
@@ -104,7 +107,7 @@ export default function TripCard({ trip, variant = "grid" }: TripCardProps) {
             {BUDGET_TIER_LABEL[trip.budgetTier]}
           </div>
         )}
-        <PhotoCredit src={trip.coverImage} />
+        <PhotoCredit src={cover} />
       </div>
 
       {/* Body */}
