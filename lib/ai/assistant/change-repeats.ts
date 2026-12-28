@@ -44,7 +44,7 @@ export interface MealRepeats {
 type PlanDay = { n: number; city?: string; date: string; stops: Activity[]; edited: boolean };
 
 /** The trip as the change leaves it, day by day: the days it rewrites or adds, and the others as they were. */
-function daysAfter(days: ItineraryDay[], edits: DayEdit[]): PlanDay[] {
+export function daysAfter(days: ItineraryDay[], edits: DayEdit[]): PlanDay[] {
   const byDay = new Map(edits.map((e) => [e.day_number, e]));
   const known = new Set(days.map((d) => d.day_number));
   return [
@@ -57,7 +57,7 @@ function daysAfter(days: ItineraryDay[], edits: DayEdit[]): PlanDay[] {
 }
 
 /** Each day's name in the question, its date when no other day has it: the answer is put back by it. */
-function labels(plan: PlanDay[]): Map<number, string> {
+export function labels(plan: PlanDay[]): Map<number, string> {
   const count = new Map<string, number>();
   for (const d of plan) if (d.date) count.set(d.date, (count.get(d.date) ?? 0) + 1);
   return new Map(plan.map((d) => [d.n, d.date && count.get(d.date) === 1 ? d.date : d.date ? `${d.date} (day ${d.n})` : `day ${d.n}`]));

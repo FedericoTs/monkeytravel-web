@@ -198,6 +198,33 @@ describe("a day left with one place where it had three", () => {
   });
 });
 
+describe("a sight put on two days of a change", () => {
+  const pin = { lat: 39.57, lng: 2.65 };
+  const see = (name: string, start_time: string) => ({ name, type: "attraction", start_time, duration_minutes: 90, coordinates: pin });
+  const week = [1, 2, 3].map((n) => ({ day_number: n, date: `2027-06-0${n}`, activities: [see(`Beach ${n}`, "09:00")] })) as unknown as ItineraryDay[];
+  const change = (reply: string) => ({
+    response: { text: () => JSON.stringify({ reply, edits: [1, 2, 3].map((n) => ({ day_number: n, summary: "Fun", activities: [see(n === 2 ? "Western Water Park" : "Palma Aquarium", "10:00")] })) }) },
+  });
+  const other = { response: { text: () => JSON.stringify({ replacements: [{ n: 1, places: [{ name: "Katmandu Park", description: "Rides", location: "Magaluf", coordinates: pin }] }] }), usageMetadata: {} } };
+  const askFor = async (reply: string) => {
+    generateContent.mockReset().mockResolvedValueOnce(change(reply)).mockResolvedValue(other);
+    return mod.assistTrip({ ...input, days: week, message: "something fun for the kids every day" });
+  };
+
+  it("gets another on the later one, that suits what they asked", async () => {
+    const out = await askFor("Three fun days, with the Palma Aquarium.");
+    expect(out.edits.map((e) => e.activities[0].name)).toEqual(["Palma Aquarium", "Western Water Park", "Katmandu Park"]);
+    expect(out.sightRepeats).toEqual({ found: 1, replaced: 1 });
+    expect(out.reply).toBe("Three fun days, with the Palma Aquarium.");
+    expect(asked(1)).toContain("something fun for the kids every day");
+    expect(asked(1)).toContain("Beach 2");
+  });
+
+  it("has its name in the reply", async () => {
+    expect((await askFor("Day 1: Palma Aquarium. Day 2: slides. Day 3: Palma Aquarium.")).reply).toBe("Day 1: Palma Aquarium. Day 2: slides. Day 3: Katmandu Park.");
+  });
+});
+
 describe("a day that now has lunch where it had dinner", () => {
   const pin = (lat: number, lng: number) => ({ lat, lng });
   const eat = (name: string, start_time: string) => ({ name, type: "restaurant", start_time, duration_minutes: 90, coordinates: pin(39.571, 2.65) });

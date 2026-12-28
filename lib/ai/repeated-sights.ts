@@ -163,7 +163,8 @@ export interface SightAnswer {
   replacements?: Array<{ n?: unknown; places?: unknown }>;
 }
 
-type SightOptions = { language: SupportedLanguage; taken?: string[] };
+/** `asked`: what the traveller asked the assistant to change, when that change made the repeats. */
+type SightOptions = { language: SupportedLanguage; taken?: string[]; asked?: string };
 
 /**
  * The question: the places the plan already has first, then each repeat's place, date, time and kind. Asked for one
@@ -173,6 +174,7 @@ export function sightQuestion(wanted: SightRepeat[], opts: SightOptions): string
   return [
     "This trip visits some places twice.",
     ...(opts.taken?.length ? [`It already has these places: ${opts.taken.join("; ")}.`] : []),
+    ...(opts.asked ? [`The traveller asked for this change to the trip: "${opts.asked.replace(/\s+/g, " ").trim().slice(0, 300)}". Every place must suit it, and none be of a kind they want less of.`] : []),
     "For each later visit below, name three other real places to visit instead, best first: none of the places it already has, of the same kind if you can, within a short walk or ride of the place named, open at that time on that date.",
     ...wanted.map(
       (w, i) => `${i + 1}. ${w.city}, ${w.date} at ${w.start_time}, near ${w.near} (${w.at.lat.toFixed(5)}, ${w.at.lng.toFixed(5)}), instead of ${w.name} (${w.type})`

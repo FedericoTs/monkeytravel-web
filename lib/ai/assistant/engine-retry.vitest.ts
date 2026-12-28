@@ -1546,6 +1546,7 @@ describe("assistTrip on a trip through two cities", () => {
     generateContent.mockResolvedValue(reply([[1, [["Haeundae Beach", 35.1587, 129.1604], ["Jagalchi Market", 35.0966, 129.0306], ["Gamcheon Culture Village", 35.0975, 129.0106]]]]));
     const out = await run({ ...ask, days: mixed, message: "make day 1 a full day" });
     expect(named(out)[0]).toBe("1: Haeundae Beach, Jagalchi Market, Gamcheon Culture Village");
+    expect(out.sightRepeats).toBeUndefined();
   });
 
   // Gamcheon was on a Busan day already: taking its copy off the Seoul day moves nothing.
