@@ -101,7 +101,8 @@ import { askForReplacements } from "@/lib/ai/repeated-meals";
 import { askForDinners, placesToEat } from "@/lib/ai/dinners";
 import { eatsEarly } from "@/lib/ai/meal-hours";
 import { askForGapStops, withGapsFilled } from "@/lib/ai/long-gaps";
-import { sightNames } from "@/lib/ai/repeated-sights";
+import { askForSights, sightNames } from "@/lib/ai/repeated-sights";
+import { changeSights, withOtherSights, type ChangeSight } from "./change-sights";
 import { asksForCheaper, dinnersToAsk, droppedMeals, withMealsBack } from "./kept-meals";
 import { gapsOpened } from "./thinned-days";
 import { longerTripDinners, withLongerTripDinners } from "./longer-dinners";
@@ -140,6 +141,8 @@ export interface AssistResult {
   corrected?: Corrected;
   /** Restaurants the change put on two days, and how many got another (change-repeats.ts); only when it found some. */
   mealRepeats?: MealRepeats;
+  /** Sights the change put on two days, and how many got another (change-sights.ts); only when it found some. */
+  sightRepeats?: MealRepeats;
   /** A longer trip's days with no dinner asked about, and how many got one (longer-dinners.ts); only when it asked. */
   longerDinners?: { asked: number; added: number };
   /** The changed days' lunches and dinners the model left out unasked, and how many are back (kept-meals.ts). */
@@ -991,7 +994,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
       meta: { model: modelId, costUsd, generationTimeMs: Date.now() - startedAt },
     };
   }
-  const { reply, lockedDays } = outcome;
+  const { lockedDays } = outcome;
+  let { reply } = outcome;
   // Stops asked for shorter than a stop can be, from this reply and any later parts.
   const shortest = [...outcome.shortest];
   let { tripLength, lengthRefused } = outcome;
@@ -1282,6 +1286,27 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // near the stop before it (change-repeats.ts), asked once while there's time.
   // A regroup has its own rule (withoutRepeats).
   const mealsWanted = regroup ? [] : changeRepeats(input.days, edits, { destination: input.destination, said: askedNow(input), later: daysLeft });
+  // So does a sight it put on two days (change-sights.ts), asked for at the same time. One it brought to its own
+  // city's day stays there: the day of the wrong city is the one to lose it.
+  const sightsWanted = regroup
+    ? []
+    : changeSights(input.days, edits, { destination: input.destination, said: askedNow(input), later: daysLeft }).filter(
+        (s) => !misplaced.some((x) => x.activities.some((a) => a.name === s.name)),
+      );
+  const otherSights =
+    sightsWanted.length > 0 && Date.now() - startedAt < FILL_START_MS
+      ? within(
+          askForSights(sightsWanted, {
+            language: resolveAiLanguage(input.locale),
+            taken: sightNames([...input.days, ...withEdits(input.days, edits)]),
+            asked: askedNow(input),
+          }),
+          MORE_DAYS_DEADLINE_MS - (Date.now() - startedAt),
+        ).catch((err) => {
+          console.warn("assistant-anon: asking for other sights than the repeated ones failed:", err instanceof Error ? err.message : err);
+          return null;
+        })
+      : null;
   let mealsDone: ChangeRepeat[] = [];
   if (mealsWanted.length > 0 && Date.now() - startedAt < FILL_START_MS) {
     try {
@@ -1300,6 +1325,12 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     } catch (err) {
       console.warn("assistant-anon: asking for other restaurants than the repeated ones failed:", err instanceof Error ? err.message : err);
     }
+  }
+  const sightsAnswer = await otherSights;
+  let sightsDone: ChangeSight[] = [];
+  if (sightsAnswer) {
+    costUsd += sightsAnswer.costUsd;
+    ({ edits, reply, done: sightsDone } = withOtherSights(input.days, { edits, reply }, sightsWanted, sightsAnswer.answer));
   }
   // A longer trip's days that came back with no dinner get one from the plan's own dinner step, near each day's last
   // place (longer-dinners.ts), asked once while there's time.
@@ -1486,6 +1517,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ...(outcome.elsewhere.length > 0 ? { elsewhere: outcome.elsewhere } : {}),
     ...(corrected ? { corrected } : {}),
     ...(mealsWanted.length > 0 ? { mealRepeats: { found: mealsWanted.length, replaced: mealsDone.length } } : {}),
+    ...(sightsWanted.length > 0 ? { sightRepeats: { found: sightsWanted.length, replaced: sightsDone.length } } : {}),
     ...(longerDinners ? { longerDinners } : {}),
     ...(dropped.length > 0 ? { mealsKept: { dropped: dropped.length, back: kept.back } } : {}),
     ...(opened.length > 0 ? { gapsOpened: { found: opened.length, filled: gapsFilled } } : {}),

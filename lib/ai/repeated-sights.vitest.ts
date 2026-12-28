@@ -156,6 +156,9 @@ describe("sightQuestion", () => {
     expect(has).toBeLessThan(q.indexOf("1. Hong Kong"));
     expect(q).toContain("name three other real places to visit instead, best first: none of the places it already has");
     expect(q).toContain("in Italian");
+    expect(q).not.toContain("asked for this change");
+    const told = sightQuestion(wanted, { language: "it", asked: `no temples,\n fun for the kids ${"x".repeat(400)}` });
+    expect(told).toContain(`asked for this change to the trip: "no temples, fun for the kids ${"x".repeat(271)}". Every place must suit it, and none be of a kind they want less of.`);
   });
 });
 

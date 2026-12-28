@@ -244,6 +244,7 @@ export async function POST(request: NextRequest) {
               ...(result.route ? { route: result.route.map((s) => `${placeLabel(s)}: ${s.days}`) } : {}),
               ...(result.corrected ? { corrected: result.corrected } : {}),
               ...(result.mealRepeats ? { meal_repeats: result.mealRepeats } : {}),
+              ...(result.sightRepeats ? { sight_repeats: result.sightRepeats } : {}),
               ...(result.longerDinners ? { longer_dinners: result.longerDinners } : {}),
               ...(result.mealsKept ? { meals_kept: result.mealsKept } : {}),
               ...(result.gapsOpened ? { gaps_opened: result.gapsOpened } : {}),

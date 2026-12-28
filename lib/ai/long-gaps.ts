@@ -206,7 +206,7 @@ export function gapQuestion(wanted: LongGap[], opts: GapOptions): string {
   return [
     "Some days of this trip have a few hours with nothing planned.",
     ...(opts.taken?.length ? [`It already has these places: ${opts.taken.join("; ")}.`] : []),
-    ...(opts.asked ? [`The traveller asked for this change to the trip: "${opts.asked.replace(/\s+/g, " ").trim().slice(0, 300)}". Every place must suit it.`] : []),
+    ...(opts.asked ? [`The traveller asked for this change to the trip: "${opts.asked.replace(/\s+/g, " ").trim().slice(0, 300)}". Every place must suit it, and none be of a kind they want less of.`] : []),
     "For each free stretch below, name three real places to see or do in it, best first: none of the places it already has, within a short walk or ride of the place named, open for the whole visit on that date (in winter many gardens and sites shut at sunset), and good at that hour: around sunset a viewpoint, a waterfront, a square, a garden or a market street at its best then; after dark one that is lit or open in the evening. Give each one's kind and how many minutes a visit takes (45 to 120).",
     ...wanted.map(
       (w, i) =>
