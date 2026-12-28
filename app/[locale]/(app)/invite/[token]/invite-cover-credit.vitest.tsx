@@ -46,9 +46,9 @@ const page = (coverImageUrl: string | null) =>
 
 describe("invite page cover", () => {
   it("credits a Wikimedia cover: its author linked to its page, its licence to the licence", () => {
-    page(withCredit("/api/images/wikimedia/0123456789abcdef0123-1920.jpg", { author: "A. Photographer", license: "CC BY-SA 2.0", file: "Belém Tower.jpg" }));
+    page(withCredit("/api/images/wikimedia/0123456789abcdef0123-1920.jpg", { author: "A. Photographer", license: "CC BY-SA 4.0", file: "Belém Tower.jpg" }));
     expect(screen.getByRole("link", { name: "A. Photographer" }).getAttribute("href")).toBe("https://commons.wikimedia.org/wiki/File:Bel%C3%A9m_Tower.jpg");
-    expect(screen.getByRole("link", { name: "CC BY-SA 2.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by-sa/2.0/");
+    expect(screen.getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
   });
 
   it("credits nothing on a stock cover", () => {

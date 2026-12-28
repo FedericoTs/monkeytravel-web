@@ -14,6 +14,7 @@ import {
 } from "@/lib/trips/anonymous-share";
 import { logWriteError } from "@/lib/supabase/log-write-error";
 import { logReadError } from "@/lib/supabase/log-read-error";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 /**
  * POST /api/trips/anonymous — mint a shareable trip for a signed-OUT planner.
@@ -217,10 +218,8 @@ async function backfillCoverFromItinerary(tripId: string): Promise<void> {
       if (!Array.isArray(acts)) continue;
       for (const a of acts) {
         const url = (a as { image_url?: unknown })?.image_url;
-        if (typeof url === "string" && url.trim() !== "") {
-          cover = url;
-          break;
-        }
+        cover = shownPhoto(url);
+        if (cover) break;
       }
       if (cover) break;
     }

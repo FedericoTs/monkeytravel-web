@@ -9,7 +9,7 @@ import { NextRequest } from "next/server";
  * meantime (the browser's cover lookup, the trip page) always wins.
  */
 
-const TOWER = "/api/places/photo?name=places%2Ftower%2Fphotos%2Fp&w=600&h=400&t=attraction";
+const TOWER = "/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=X&l=CC+BY-SA+4.0&f=Tower.jpg";
 const enriched = [{ day_number: 1, activities: [{ id: "a1", name: "Tower", type: "attraction", image_url: TOWER }] }];
 
 let trip: Record<string, unknown>;
@@ -36,7 +36,6 @@ vi.mock("@/lib/api/auth", () => ({
   getAuthenticatedUser: async () => ({ user: { id: "user-1" }, supabase: db, errorResponse: null }),
   verifyTripOwnership: async () => ({ trip, errorResponse: null }),
 }));
-vi.mock("@/lib/images/activity", () => ({ SAVE_TIME_PAID_LOOKUPS: 10 }));
 vi.mock("@/lib/images/enrichTrip", () => ({ enrichTripRecord: async () => outcome }));
 vi.mock("@/lib/posthog/server", () => ({ captureServerEvent: (...args: [string, string, Record<string, unknown>]) => capture(...args) }));
 
@@ -62,18 +61,28 @@ describe("enrich-photos gives a cover-less trip its cover", () => {
   it("writes the first sight's photo at cover size, only while the column is empty", async () => {
     await run();
     expect(writes).toHaveLength(1);
-    const cover = new URLSearchParams(String(writes[0].fields.cover_image_url).split("?")[1]);
-    expect([cover.get("name"), cover.get("w"), cover.get("h")]).toEqual(["places/tower/photos/p", "1920", "1200"]);
+    expect(writes[0].fields.cover_image_url).toBe(TOWER.replace("-500", "-960"));
     expect(writes[0].filters).toEqual([["eq", "id", "trip-1"], ["is", "cover_image_url", null]]);
     expect(capture.mock.calls[0][2]).toMatchObject({ cover_set: true });
   });
 
   it("leaves a trip that has a cover alone", async () => {
-    trip.cover_image_url = "/api/img/proxy/https%3A%2F%2Fimages.pexels.com%2Fa.jpg";
+    trip.cover_image_url = "https://images.pexels.com/photos/1/a.jpeg";
     await run();
     expect(writes).toEqual([]);
     expect(capture.mock.calls[0][2]).toMatchObject({ cover_set: false });
   });
+
+  it.each(["/api/places/photo?name=places%2Fx%2Fphotos%2Fp&w=1920&h=1200", TOWER.replace("4.0", "3.0")])(
+    "replaces a cover the site no longer shows, only while it is still the one read: %s",
+    async (stored) => {
+      trip.cover_image_url = stored;
+      await run();
+      expect(writes).toHaveLength(1);
+      expect(writes[0].fields.cover_image_url).toBe(TOWER.replace("-500", "-960"));
+      expect(writes[0].filters).toEqual([["eq", "id", "trip-1"], ["eq", "cover_image_url", stored]]);
+    },
+  );
 
   it("writes nothing when the run wrote no itinerary or found no place photo", async () => {
     outcome = { ...outcome, itinerary: undefined };

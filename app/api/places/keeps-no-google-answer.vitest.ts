@@ -4,8 +4,8 @@ import { NextRequest } from "next/server";
 
 /**
  * Google's terms let us keep only place IDs and, for 30 days, coordinates. The
- * place search and the destination cover answer from Google every time: they
- * neither read a stored answer nor store the new one.
+ * place search answers from Google every time: it neither reads a stored answer
+ * nor stores the new one.
  */
 
 process.env.GOOGLE_PLACES_API_KEY = "test-key";
@@ -22,7 +22,6 @@ const db = {
   },
 };
 vi.mock("@/lib/supabase/cache-admin", () => ({ cacheAdminDb: () => db }));
-vi.mock("@/lib/images/destination-photos", () => ({ destinationPhotos: async () => null }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { getUser: async () => ({ data: { user: null } }) } }),
 }));
@@ -47,7 +46,7 @@ const GOOGLE_PLACE = {
   photos: [{ name: "places/ChIJexample/photos/abc", widthPx: 800, heightPx: 600, authorAttributions: [] }],
 };
 
-const { GET, POST } = await import("./route");
+const { POST } = await import("./route");
 const fetchSpy = vi.fn();
 
 beforeEach(() => {
@@ -58,14 +57,6 @@ beforeEach(() => {
 });
 
 describe("Google's answers are shown, never kept", () => {
-  it("the destination cover asks Google and keeps nothing", async () => {
-    const res = await GET(new NextRequest("http://localhost/api/places?destination=Example%20Town"));
-    expect(res.status).toBe(200);
-    expect((await res.json()).name).toBe("Example Harbour");
-    expect(fetchSpy).toHaveBeenCalled();
-    expect(tables).not.toContain("google_places_cache");
-  });
-
   it("the place search asks Google and keeps nothing", async () => {
     const res = await POST(
       new NextRequest("http://localhost/api/places", {

@@ -447,8 +447,8 @@ async function healExpiredPhoto(
  * carry. Two things change as a result:
  *
  *   1. It is TYPE-AWARE. The old list was picked blind, so a dead photo on a
- *      dinner reservation could render a mountain. `t` (set per activity by
- *      withActivityTypeHint at resolve time) means a `restaurant` gets a
+ *      dinner reservation could render a mountain. `t` (the activity's type,
+ *      in addresses stored with a trip) means a `restaurant` gets a
  *      restaurant and a `spa` gets a spa.
  *   2. The pool is ~30x deeper, so a trip with several dead photos no longer
  *      shows the same stock image three times.

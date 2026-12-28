@@ -156,7 +156,8 @@ describe("DestinationHero Wikimedia credits", () => {
     expect(queryByText(/^Photo:/)).toBeNull();
   });
 
-  it("in the planner's preview, asks for free photos only and falls back to a stock cover", async () => {
+  it("falls back to a stock cover when Wikimedia has none, and hands it over to be kept", async () => {
+    const onCoverImageFetched = vi.fn();
     const stock = "https://images.pexels.com/photos/1/holmes.jpeg";
     const fetchMock = vi.fn(async (url: string) =>
       url.startsWith("/api/places")
@@ -164,12 +165,29 @@ describe("DestinationHero Wikimedia credits", () => {
         : new Response(JSON.stringify({ url: stock, source: "curated" }), { status: 200 }),
     );
     vi.stubGlobal("fetch", fetchMock);
-    const { container } = render(<DestinationHero destination="Holmes County, Ohio" title="Holmes Trip" freePhotosOnly />);
+    const { container } = render(<DestinationHero destination="Holmes County, Ohio" title="Holmes Trip" near="40.5,-81.9,20" onCoverImageFetched={onCoverImageFetched} />);
     await waitFor(() => expect(container.querySelector("img")?.getAttribute("src") ?? "").toContain("holmes.jpeg"));
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "/api/places?destination=Holmes%20County%2C%20Ohio&free=1",
-      "/api/images/destination?destination=Holmes%20County%2C%20Ohio",
+      "/api/places?destination=Holmes%20County%2C%20Ohio&near=40.5,-81.9,20",
+      "/api/images/destination?destination=Holmes%20County%2C%20Ohio&near=40.5,-81.9,20",
     ]);
+    expect(onCoverImageFetched).toHaveBeenCalledWith(stock);
+    vi.unstubAllGlobals();
+  });
+
+  it("shows the generic stock photo, also when the first lookup fails, without keeping it", async () => {
+    const onCoverImageFetched = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.startsWith("/api/places")
+          ? new Response("{}", { status: 503 })
+          : new Response(JSON.stringify({ url: "https://images.pexels.com/photos/2/generic.jpeg", source: "fallback" }), { status: 200 }),
+      ),
+    );
+    const { container } = render(<DestinationHero destination="Nowhere" title="A Trip" onCoverImageFetched={onCoverImageFetched} />);
+    await waitFor(() => expect(container.querySelector("img")?.getAttribute("src") ?? "").toContain("generic.jpeg"));
+    expect(onCoverImageFetched).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 

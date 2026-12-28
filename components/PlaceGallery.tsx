@@ -25,16 +25,6 @@ interface PlaceGalleryProps {
    * Photos can still be fetched via user interaction (e.g., clicking "More").
    */
   disableAutoFetch?: boolean;
-  /**
-   * Callback fired when the first photo URL is available (from cache or API).
-   * Use this to persist the photo URL to the activity for future cache hits.
-   */
-  onFirstPhotoFetched?: (photoUrl: string) => void;
-  /**
-   * If provided, skip fetching if we already have a cached image.
-   * This prevents unnecessary API calls when activity already has an image.
-   */
-  existingImageUrl?: string;
 }
 
 export default function PlaceGallery({
@@ -45,8 +35,6 @@ export default function PlaceGallery({
   showRating = true,
   compact = false,
   disableAutoFetch = false,
-  onFirstPhotoFetched,
-  existingImageUrl,
 }: PlaceGalleryProps) {
   const t = useTranslations("common.gallery");
   const [placeData, setPlaceData] = useState<PlaceData | null>(null);
@@ -60,23 +48,6 @@ export default function PlaceGallery({
 
   // Ref to prevent double-fetching due to strict mode / re-renders
   const fetchingRef = useRef(false);
-  // Ref to track if we've already fired the callback
-  const callbackFiredRef = useRef(false);
-
-  // Fire callback when first photo is available
-  useEffect(() => {
-    if (
-      placeData?.photos?.length &&
-      placeData.photos[0]?.url &&
-      onFirstPhotoFetched &&
-      !callbackFiredRef.current &&
-      !existingImageUrl // Only fire if no existing image
-    ) {
-      callbackFiredRef.current = true;
-      onFirstPhotoFetched(placeData.photos[0].url);
-    }
-  }, [placeData, onFirstPhotoFetched, existingImageUrl]);
-
   useEffect(() => {
     if (!placeName) return;
 

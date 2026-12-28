@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  carryTypeHint,
-  curatedFor,
-  readActivityTypeHint,
-  withActivityTypeHint,
-} from "@/lib/images/curated";
+import { curatedFor, readActivityTypeHint, standInPhoto } from "@/lib/images/curated";
 
 /**
  * The `t=` type hint exists so that when a Google place photo dies permanently,
@@ -20,42 +15,10 @@ import {
 
 const PROXY = "/api/places/photo?name=places%2FChIJ123%2Fphotos%2FAbC&w=600&h=400";
 
-describe("withActivityTypeHint", () => {
-  it("tags our proxy URL", () => {
-    expect(withActivityTypeHint(PROXY, "restaurant")).toBe(`${PROXY}&t=restaurant`);
-  });
-
-  it("lowercases the type so the reader's charset check passes", () => {
-    expect(withActivityTypeHint(PROXY, "Restaurant")).toBe(`${PROXY}&t=restaurant`);
-  });
-
-  it("keeps multi-word type keys, which are real (nature_attraction)", () => {
-    expect(withActivityTypeHint(PROXY, "nature_attraction")).toBe(
-      `${PROXY}&t=nature_attraction`
-    );
-  });
-
-  it("leaves curated Pexels URLs alone — they are already final", () => {
-    const pexels = "https://images.pexels.com/photos/154145/pexels-photo-154145.jpeg";
-    expect(withActivityTypeHint(pexels, "food")).toBe(pexels);
-  });
-
-  it("never double-appends when an itinerary is re-enriched", () => {
-    const once = withActivityTypeHint(PROXY, "restaurant");
-    expect(withActivityTypeHint(once, "spa")).toBe(once);
-  });
-
-  it("drops a malformed type rather than encoding it into the URL", () => {
-    expect(withActivityTypeHint(PROXY, "resto & bar")).toBe(PROXY);
-    expect(withActivityTypeHint(PROXY, "")).toBe(PROXY);
-    expect(withActivityTypeHint(PROXY, "x".repeat(64))).toBe(PROXY);
-  });
-});
-
 describe("readActivityTypeHint", () => {
   it("round-trips a tagged URL", () => {
     const url = new URL(
-      withActivityTypeHint(PROXY, "nightlife"),
+      `${PROXY}&t=nightlife`,
       "https://monkeytravel.app"
     );
     expect(readActivityTypeHint(url.searchParams.get("t"))).toBe("nightlife");
@@ -113,8 +76,7 @@ describe("curatedFor", () => {
 
 describe("the full chain the proxy actually walks", () => {
   /**
-   * tag at resolve time → freeze into itinerary JSONB → months later the Google
-   * photo 4xxes → /api/places/photo reads the hint back and redirects. This is
+   * an address stored with its hint → months later the Google photo 4xxes → /api/places/photo reads the hint back and redirects. This is
    * the property that was broken: the last step had no idea what the activity
    * was. Asserted as one composition because every link is in a different file
    * and each individually passing proves nothing about the whole.
@@ -127,53 +89,20 @@ describe("the full chain the proxy actually walks", () => {
   it("lands a restaurant on a restaurant image and a spa on a spa image", () => {
     const name = "Casa Lucio";
     const untagged = resolveFallback(PROXY, name);
-    const asRestaurant = resolveFallback(withActivityTypeHint(PROXY, "restaurant"), name);
-    const asSpa = resolveFallback(withActivityTypeHint(PROXY, "spa"), name);
+    const asRestaurant = resolveFallback(`${PROXY}&t=restaurant`, name);
+    const asSpa = resolveFallback(`${PROXY}&t=spa`, name);
 
     expect(asRestaurant).not.toBe(untagged);
     expect(asSpa).not.toBe(untagged);
     expect(asRestaurant).not.toBe(asSpa);
   });
-
-  it("survives a refresh through places_v2", () => {
-    const name = "Casa Lucio";
-    const stored = withActivityTypeHint(PROXY, "restaurant");
-    // places_v2 hands back a canonical URL with no hint on it.
-    const refreshed = carryTypeHint(stored, "/api/places/photo?name=places%2FnewId%2Fphotos%2FnewTok&w=600&h=400");
-    expect(resolveFallback(refreshed, name)).toBe(resolveFallback(stored, name));
-  });
 });
 
-describe("carryTypeHint", () => {
-  const FRESH = "/api/places/photo?name=places%2FChIJ999%2Fphotos%2FXyZ&w=600&h=400";
-
-  it("moves the hint onto a refreshed URL", () => {
-    // places_v2.photo_url is cached per PLACE and carries no hint, so without
-    // this the refresher silently downgrades every tagged activity.
-    expect(carryTypeHint(`${PROXY}&t=museum`, FRESH)).toBe(`${FRESH}&t=museum`);
-  });
-
-  it("leaves an untagged URL untagged", () => {
-    expect(carryTypeHint(PROXY, FRESH)).toBe(FRESH);
-  });
-
-  it("does not overwrite a hint the replacement already carries", () => {
-    expect(carryTypeHint(`${PROXY}&t=museum`, `${FRESH}&t=park`)).toBe(
-      `${FRESH}&t=park`
-    );
-  });
-
-  it("ignores a malformed hint on the old URL", () => {
-    expect(carryTypeHint(`${PROXY}&t=NOT VALID`, FRESH)).toBe(FRESH);
-  });
-
-  it("handles a missing old URL", () => {
-    expect(carryTypeHint(null, FRESH)).toBe(FRESH);
-    expect(carryTypeHint(undefined, FRESH)).toBe(FRESH);
-  });
-
-  it("leaves non-proxy replacements alone", () => {
-    const pexels = "https://images.pexels.com/photos/154145/pexels-photo-154145.jpeg";
-    expect(carryTypeHint(`${PROXY}&t=museum`, pexels)).toBe(pexels);
+describe("standInPhoto", () => {
+  it("is a generic table for a meal or a drink, the same one each time, and none for a sight", () => {
+    expect(standInPhoto("Dinner at Casa Lucio", "restaurant")).toBe(curatedFor("Dinner at Casa Lucio", "restaurant"));
+    expect(standInPhoto("Gelato stop", "food")).toMatch(/^https:\/\/images\.pexels\.com\//);
+    expect(standInPhoto("Prado", "museum")).toBeUndefined();
+    expect(standInPhoto("Prado", undefined)).toBeUndefined();
   });
 });

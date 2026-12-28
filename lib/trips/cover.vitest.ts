@@ -1,53 +1,41 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
 import type { ItineraryDay } from "@/types";
-import { coverSizedPlacesSrc, pickCoverFromItinerary } from "./cover";
+import { pickCoverFromItinerary, tripNear } from "./cover";
 
-const photo = (id: string, t: string) => `/api/places/photo?name=places%2F${id}%2Fphotos%2Fp&w=600&h=400&t=${t}`;
+const photo = (id: string, width = 500, licence = "CC+BY-SA+4.0") => `/api/images/wikimedia/${id}-${width}.jpg?a=X&l=${licence}&f=X.jpg`;
 const day = (...activities: Array<{ type: string; image_url?: string }>) =>
   ({ day_number: 1, activities: activities.map((a, i) => ({ id: `a${i}`, name: `A${i}`, ...a })) }) as unknown as ItineraryDay;
-const params = (src: string | null) => new URLSearchParams((src ?? "").split("?")[1]);
 
 describe("pickCoverFromItinerary", () => {
-  it("takes the first sight with a real place photo, at cover size", () => {
+  it("takes the first sight with a photo of its own, at its larger copy, credit kept", () => {
     const cover = pickCoverFromItinerary([
-      day({ type: "restaurant", image_url: photo("lunch", "foodie") }, { type: "attraction", image_url: photo("tower", "attraction") }),
-      day({ type: "museum", image_url: photo("museum", "museum") }),
+      day({ type: "restaurant", image_url: photo("aaaaaaaaaaaaaaaaaaaa") }, { type: "attraction", image_url: photo("bbbbbbbbbbbbbbbbbbbb") }),
+      day({ type: "museum", image_url: photo("cccccccccccccccccccc") }),
     ]);
-    expect(cover?.startsWith("/api/places/photo?")).toBe(true);
-    expect(params(cover).get("name")).toBe("places/tower/photos/p");
-    expect(params(cover).get("w")).toBe("1920");
-    expect(params(cover).get("h")).toBe("1200");
-    expect(params(cover).get("t")).toBe("attraction");
+    expect(cover).toBe(photo("bbbbbbbbbbbbbbbbbbbb", 960));
   });
 
-  it("falls back to another real photo, never transport or lodging", () => {
+  it("falls back to another photo of a place, never transport or lodging", () => {
     const cover = pickCoverFromItinerary([
-      day({ type: "transport", image_url: photo("station", "transport") }, { type: "accommodation", image_url: photo("hotel", "accommodation") }),
-      day({ type: "restaurant", image_url: photo("dinner", "foodie") }),
+      day({ type: "transport", image_url: photo("aaaaaaaaaaaaaaaaaaaa") }, { type: "accommodation", image_url: photo("bbbbbbbbbbbbbbbbbbbb") }),
+      day({ type: "restaurant", image_url: photo("cccccccccccccccccccc") }),
     ]);
-    expect(params(cover).get("name")).toBe("places/dinner/photos/p");
+    expect(cover).toBe(photo("cccccccccccccccccccc", 960));
   });
 
-  it("takes a stored Wikimedia photo too, at its larger copy, credit kept", () => {
-    const wikimedia = "/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=X&l=CC+BY-SA+4.0&f=Colosseo.jpg";
-    expect(pickCoverFromItinerary([day({ type: "attraction", image_url: wikimedia })])).toBe(
-      "/api/images/wikimedia/0123456789abcdef0123-960.jpg?a=X&l=CC+BY-SA+4.0&f=Colosseo.jpg",
-    );
-  });
-
-  it("is null when the trip has only curated stand-ins or nothing usable", () => {
-    expect(pickCoverFromItinerary([day({ type: "attraction", image_url: "https://images.pexels.com/photos/1/a.jpeg?w=600" })])).toBeNull();
-    expect(pickCoverFromItinerary([day({ type: "transport", image_url: photo("airport", "transport") })])).toBeNull();
-    expect(pickCoverFromItinerary([day({ type: "attraction" })])).toBeNull();
+  it("is null when the trip has only stand-ins, photos the site doesn't show, or nothing usable", () => {
+    for (const image_url of ["https://images.pexels.com/photos/1/a.jpeg?w=600", "/api/places/photo?name=places%2Fx%2Fphotos%2Fp&w=600&h=400", photo("aaaaaaaaaaaaaaaaaaaa", 500, "CC+BY+2.0"), undefined]) {
+      expect(pickCoverFromItinerary([day({ type: "attraction", image_url })]), String(image_url)).toBeNull();
+    }
+    expect(pickCoverFromItinerary([day({ type: "transport", image_url: photo("aaaaaaaaaaaaaaaaaaaa") })])).toBeNull();
     expect(pickCoverFromItinerary(undefined)).toBeNull();
   });
 });
 
-describe("coverSizedPlacesSrc", () => {
-  it("sets the cover size and keeps every other param", () => {
-    const out = coverSizedPlacesSrc(`${photo("x", "nature")}&_r=1`);
-    expect(out.startsWith("/api/places/photo?")).toBe(true);
-    expect([params(out).get("w"), params(out).get("h"), params(out).get("t"), params(out).get("_r")]).toEqual(["1920", "1200", "nature", "1"]);
+describe("tripNear", () => {
+  it("is none without a real point", () => {
+    expect(tripNear(undefined)).toBeUndefined();
+    expect(tripNear([day({ type: "attraction" })])).toBeUndefined();
   });
 });

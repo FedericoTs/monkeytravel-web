@@ -12,6 +12,8 @@ import TripCard from "@/components/explore/TripCard";
 import type { ExploreTripCard } from "@/lib/explore/types";
 import { asBudgetTier } from "@/lib/explore/budget-tier";
 import { isExploreUgcEnabled } from "@/lib/explore/flag";
+import { shownCover } from "@/lib/images/curated-destinations";
+import { withStopCovers } from "@/lib/trips/stop-covers";
 
 const COOKIE_NAME = "mt_saver_cookie";
 
@@ -91,7 +93,7 @@ function mapRowToCard(t: TripRow): ExploreTripCard {
     destination: (meta.destination as string) ?? t.title,
     countryCode: (meta.country_code as string) ?? null,
     durationDays,
-    coverImage: t.cover_image_url,
+    coverImage: shownCover(t.cover_image_url, (meta.destination as string) ?? t.title),
     tags: t.tags ?? [],
     budgetTier: asBudgetTier(meta.budget_tier),
     trendingScore: t.trending_score ?? 0,
@@ -190,9 +192,9 @@ export default async function SavedPage({
         // Preserve save order from step 1.
         const order = new Map(savedTripIds.map((id, i) => [id, i]));
         const rows = (r.data ?? []) as TripRow[];
-        savedTrips = rows
+        savedTrips = await withStopCovers(rows
           .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
-          .map(mapRowToCard);
+          .map(mapRowToCard));
       }
     }
   }

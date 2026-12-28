@@ -18,6 +18,7 @@ import { PROPOSAL_TIMING, VOTE_INFO } from "@/types";
 import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { CreditedThumb } from "@/components/ui/PhotoCredit";
 import { formatDuration } from "@/lib/datetime/duration";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 /**
  * 4-Level Voting Options for Proposals
@@ -201,6 +202,7 @@ export function VotingBottomSheet({
   const activity = useMemo(() => {
     return proposal?.activity_data as Activity | null;
   }, [proposal?.activity_data]);
+  const photo = shownPhoto(activity?.image_url);
 
   const isValidActivity = useMemo(() => {
     return activity && typeof activity === 'object' && !!activity.name;
@@ -288,11 +290,11 @@ export function VotingBottomSheet({
           {/* Activity Preview Card */}
           <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-2xl p-4">
             <div className="flex items-start gap-4">
-              {activity.image_url && (
+              {photo && (
                 <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                  <CreditedThumb src={activity.image_url}>
+                  <CreditedThumb src={photo}>
                     <Image
-                      src={proxyImageUrl(activity.image_url) || activity.image_url}
+                      src={proxyImageUrl(photo) || photo}
                       alt={activity.name}
                       width={80}
                       height={80}
