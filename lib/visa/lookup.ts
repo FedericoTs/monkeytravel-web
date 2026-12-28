@@ -1,9 +1,10 @@
 /**
  * Visa-requirement lookup.
  *
- * Data source: imorte/passport-index-data (scraped from
- * passportindex.org; we snapshot into
- * `matrix.json`). 199 passports × 199 destinations.
+ * matrix.json is adapted from Wikipedia's "Visa requirements for … citizens"
+ * tables (CC BY-SA 4.0), with the rules governments publish themselves
+ * (official.json) put over them: scripts/refresh-visa-data.mjs. A pair the
+ * tables don't have is left out, and reads as "no data".
  *
  * IMPORTANT — what this is NOT: this is a planning aid, not legal
  * advice. Visa rules change without notice. Every result page MUST link
@@ -107,17 +108,10 @@ export function getKnownIso2Codes(): string[] {
   return Object.keys(matrix).map((c) => c.toUpperCase()).sort();
 }
 
-/**
- * Total number of passport × destination pairs we have data for.
- * Used in the page footer for credibility ("199 × 199 = 39,601 pairs").
- */
-export function getDatasetSize(): { passports: number; destinations: number; pairs: number } {
-  const passports = Object.keys(matrix).length;
-  const firstRow = Object.values(matrix)[0];
-  const destinations = firstRow ? Object.keys(firstRow).length : 0;
-  return {
-    passports,
-    destinations,
-    pairs: passports * destinations,
-  };
+/** How many passport and destination pairs we have a rule for. */
+export function getDatasetSize(): number {
+  return Object.values(matrix).reduce(
+    (pairs, row) => pairs + Object.values(row).filter((cell) => typeof cell === "object").length,
+    0,
+  );
 }
