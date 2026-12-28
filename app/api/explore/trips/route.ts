@@ -7,6 +7,8 @@ import { isExploreUgcEnabled } from "@/lib/explore/flag";
 import { dedupeFeedRows, durationDaysOf } from "@/lib/explore/dedupe";
 import { asBudgetTier } from "@/lib/explore/budget-tier";
 import { logReadError } from "@/lib/supabase/log-read-error";
+import { shownCover } from "@/lib/images/curated-destinations";
+import { withStopCovers } from "@/lib/trips/stop-covers";
 
 /**
  * How many ranked rows to pull before deduping and cutting the page.
@@ -225,10 +227,9 @@ export async function GET(request: NextRequest) {
     const processedTrips = rankedRows.map((trip) => {
       const durationDays = durationDaysOf(trip);
 
-      // TripCard renders a gradient placeholder when there is no cover.
-      const coverImage = trip.cover_image_url;
-
       const meta = trip.trip_meta as Record<string, unknown> || {};
+
+      const coverImage = shownCover(trip.cover_image_url, (meta.destination as string) || trip.title);
 
       return {
         id: trip.id,
@@ -279,7 +280,7 @@ export async function GET(request: NextRequest) {
     const cdnSeconds = destination ? DESTINATION_FEED_CDN_SECONDS : FEED_CDN_SECONDS;
     return apiSuccess(
       {
-        trips: filteredTrips.slice(start, start + perPage),
+        trips: await withStopCovers(filteredTrips.slice(start, start + perPage)),
         total,
         page,
         perPage,

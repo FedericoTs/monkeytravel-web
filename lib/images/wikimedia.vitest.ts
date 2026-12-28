@@ -31,7 +31,7 @@ const file = (name: string, extra: Partial<CommonsFile> = {}): CommonsFile => ({
 
 describe("isUsablePhoto", () => {
   it("takes a large landscape JPEG under a free licence", () => {
-    for (const license of ["CC BY-SA 4.0", "CC BY 2.0", "CC0", "Public domain"]) {
+    for (const license of ["CC BY-SA 4.0", "CC BY 4.0", "CC0", "Public domain"]) {
       expect(isUsablePhoto(file("Cathedral Rock.jpg", { license })), license).toBe(true);
     }
   });
@@ -40,7 +40,7 @@ describe("isUsablePhoto", () => {
     expect(isUsablePhoto(file("Tower.jpg", { width: 2000, height: 3000 }))).toBe(false);
     expect(isUsablePhoto(file("Square.jpg", { width: 1000, height: 600 }))).toBe(false);
     expect(isUsablePhoto(file("Lisboa837.png", { mime: "image/png" }))).toBe(false);
-    expect(isUsablePhoto(file("Poster.jpg", { license: "Fair use" }))).toBe(false);
+    for (const license of ["Fair use", "CC BY 2.0", "CC BY-SA 3.0", "CC BY-SA 2.5"]) expect(isUsablePhoto(file("Poster.jpg", { license })), license).toBe(false);
     expect(isUsablePhoto(file("Logo.jpg", { restrictions: "trademarked" }))).toBe(false);
   });
 
@@ -60,7 +60,7 @@ describe("isUsablePhoto", () => {
 
   it("needs an author it can name under an attribution licence, not under public domain", () => {
     expect(isUsablePhoto(file("Manarola.jpg", { artist: "" }))).toBe(false);
-    expect(isUsablePhoto(file("Manarola.jpg", { artist: "", license: "CC BY 2.0" }))).toBe(false);
+    expect(isUsablePhoto(file("Manarola.jpg", { artist: "", license: "CC BY 4.0" }))).toBe(false);
     expect(isUsablePhoto(file("Sedona.jpg", { artist: "", license: "Public domain" }))).toBe(true);
     expect(isUsablePhoto(file("Sedona.jpg", { artist: "", license: "CC0" }))).toBe(true);
   });

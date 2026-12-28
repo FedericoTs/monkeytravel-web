@@ -22,6 +22,7 @@ import { ActivityCardDetails, ActivityKindIcon } from "./ActivityCardParts";
 import { Spinner } from "@/components/ui/Spinner";
 import { formatDuration } from "@/lib/datetime/duration";
 import { placeMapsUrl, placeSearchUrl } from "@/lib/trips/maps-links";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 export interface EditableActivityCardProps {
   activity: Activity;
@@ -53,7 +54,6 @@ export interface EditableActivityCardProps {
    * Callback fired when a Places API photo is captured.
    * Use this to persist the photo URL to the activity.
    */
-  onPhotoCapture?: (activityId: string, photoUrl: string) => void;
   // Voting props (optional - only passed when collaboration is enabled)
   votingEnabled?: boolean;
   votes?: ActivityVote[];
@@ -103,7 +103,6 @@ function EditableActivityCard({
   dayOptions,
   isRegenerating = false,
   disableAutoFetch = false,
-  onPhotoCapture,
   // Voting props
   votingEnabled = false,
   votes = [],
@@ -121,6 +120,7 @@ function EditableActivityCard({
   const price = priceOf(activity, currency);
   const typeLabel = useActivityTypeLabel();
   const [expanded, setExpanded] = useState(false);
+  const photo = shownPhoto(activity.image_url);
   const [showMoveSheet, setShowMoveSheet] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const currentDayNumber = availableDays[currentDayIndex] ?? currentDayIndex + 1;
@@ -134,13 +134,6 @@ function EditableActivityCard({
   };
   const [editValues, setEditValues] = useState(() => editValuesOf(activity));
   const canSave = canSaveEdit(editValues);
-
-  // Handle photo capture from PlaceGallery
-  const handlePhotoCapture = (photoUrl: string) => {
-    if (activity.id && onPhotoCapture) {
-      onPhotoCapture(activity.id, photoUrl);
-    }
-  };
 
   // Generate URLs
   const googleMapsUrl = placeMapsUrl(activity);
@@ -265,12 +258,12 @@ function EditableActivityCard({
       />
 
       {/* Image Thumbnail - matches ActivityCard design */}
-      {activity.image_url && (
+      {photo && (
         <div className={`relative h-32 sm:h-40 w-full overflow-hidden ${
           isEditMode ? "rounded-tr-xl" : "rounded-t-xl"
         }`}>
           <img
-            src={proxyImageUrl(activity.image_url) || activity.image_url}
+            src={proxyImageUrl(photo) || photo}
             alt={activity.name}
             className="w-full h-full object-cover"
             loading={photoFirst ? "eager" : "lazy"}
@@ -282,7 +275,7 @@ function EditableActivityCard({
               {typeLabel(kind)}
             </span>
           </div>
-          <PhotoCredit src={activity.image_url} />
+          <PhotoCredit src={photo} />
         </div>
       )}
 
@@ -361,7 +354,7 @@ function EditableActivityCard({
             {/* Reserve room for the Edit/⋯ cluster when it sits over text (no image to float over) */}
             <div
               className={`flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4 ${
-                isEditMode && !isEditing && !activity.image_url ? "pr-[6.5rem]" : ""
+                isEditMode && !isEditing && !photo ? "pr-[6.5rem]" : ""
               }`}
             >
               <div className="flex-1 min-w-0">
@@ -548,7 +541,6 @@ function EditableActivityCard({
           activity={activity}
           showGallery={showGallery}
           disableAutoFetch={disableAutoFetch}
-          onPhotoCapture={handlePhotoCapture}
           tipsLabel={t('activity.insiderTips')}
         />
       )}

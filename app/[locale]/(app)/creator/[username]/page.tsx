@@ -17,6 +17,8 @@ import MobileBottomNav from "@/components/ui/MobileBottomNav";
 import CreatorProfile, {
   type CreatorProfileData,
 } from "@/components/creator/CreatorProfile";
+import { shownCover } from "@/lib/images/curated-destinations";
+import { withStopCovers } from "@/lib/trips/stop-covers";
 
 
 /**
@@ -102,20 +104,18 @@ const getCreator = cache(async (username: string): Promise<CreatorProfileData | 
   // Zero published trips → no profile page (would be a thin, empty page).
   if (rows.length === 0) return null;
 
-  const trips = rows
+  const trips = await withStopCovers(rows
     .filter((r) => typeof r.public_slug === "string" && r.public_slug)
-    .map((r) => ({
+    .map((r) => ({ r, destination: getTripDestination({ title: r.title as string, trip_meta: r.trip_meta }) }))
+    .map(({ r, destination }) => ({
       id: r.id as string,
       publicSlug: r.public_slug as string,
       title: r.title as string,
-      destination: getTripDestination({
-        title: r.title as string,
-        trip_meta: r.trip_meta,
-      }),
-      coverImage: (r.cover_image_url as string | null) ?? null,
+      destination,
+      coverImage: shownCover(r.cover_image_url, destination),
       likeCount: (r.like_count as number | null) ?? 0,
       saveCount: (r.save_count as number | null) ?? 0,
-    }));
+    })));
 
   if (trips.length === 0) return null;
 

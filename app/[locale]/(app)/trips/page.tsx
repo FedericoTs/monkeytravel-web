@@ -9,6 +9,7 @@ import { TRIP_CARD_COLUMNS } from "@/lib/trips/columns";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { isValidTimeZone, todayInTimeZone } from "@/lib/trip/live";
 import { homeTrip, waitingRoomTrip } from "@/lib/trips/waiting-room";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 // Locale-aware <title>.
 export async function generateMetadata({
@@ -78,7 +79,7 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
       title: row.trips!.title,
       start_date: row.trips!.start_date,
       end_date: row.trips!.end_date,
-      cover_image_url: row.trips!.cover_image_url ?? undefined,
+      cover_image_url: shownPhoto(row.trips!.cover_image_url) ?? undefined,
       role: row.role,
     }))
     .sort((a, b) => (b.start_date ?? "").localeCompare(a.start_date ?? ""));
@@ -150,7 +151,7 @@ export default async function TripsPage({ params }: { params: Promise<{ locale: 
   return (
     <TripsPageClient
       waitingRoom={nextTrip ? { trip: waitingRoomTrip(nextTrip, nextTripRead) } : null}
-      trips={trips || []}
+      trips={(trips || []).map((trip) => ({ ...trip, cover_image_url: shownPhoto(trip.cover_image_url) ?? undefined }))}
       sharedTrips={sharedTrips}
       displayName={displayName}
       blogTips={blogTips}

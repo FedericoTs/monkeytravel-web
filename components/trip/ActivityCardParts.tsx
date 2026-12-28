@@ -46,13 +46,11 @@ export function ActivityCardDetails({
   activity,
   showGallery,
   disableAutoFetch,
-  onPhotoCapture,
   tipsLabel,
 }: {
   activity: Activity;
   showGallery: boolean;
   disableAutoFetch: boolean;
-  onPhotoCapture: (photoUrl: string) => void;
   tipsLabel: string;
 }) {
   return (
@@ -65,8 +63,6 @@ export function ActivityCardDetails({
             maxPhotos={5}
             showRating={true}
             disableAutoFetch={disableAutoFetch}
-            onFirstPhotoFetched={onPhotoCapture}
-            existingImageUrl={activity.image_url}
           />
         </div>
       )}

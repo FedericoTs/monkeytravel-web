@@ -10,7 +10,7 @@ import { useKeptTripPhotos } from "./useKeptTripPhotos";
  * run, and only while an activity still shows a stand-in.
  */
 
-const PHOTO = "/api/places/photo?name=places%2Fx%2Fphotos%2Fp&w=600&h=400";
+const PHOTO = "/api/images/wikimedia/x-500.jpg?a=X&l=CC0&f=X.jpg";
 const STOCK = "https://images.pexels.com/photos/1/a.jpeg";
 const plan = (image_url?: string) => [{ day_number: 1, activities: [{ id: "a1", name: "Alpha", image_url }] }] as unknown as ItineraryDay[];
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();

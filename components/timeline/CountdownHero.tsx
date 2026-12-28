@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { useIsClient } from "@/hooks/useIsClient";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 interface CountdownHeroProps {
   destination: string;
@@ -159,6 +160,7 @@ export default function CountdownHero({
           </div>
         </motion.div>
       </div>
+      <PhotoCredit src={coverImageUrl} />
     </div>
   );
 }

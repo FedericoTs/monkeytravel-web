@@ -6,7 +6,7 @@ import {
   commonsPhotoUrl,
   DESTINATION_IMAGES_BUCKET,
 } from "@/lib/images/wikimedia";
-import { withdrawnStandIn } from "@/lib/images/wikimedia-credit";
+import { canCredit, creditFrom, withdrawnStandIn } from "@/lib/images/wikimedia-credit";
 import { cacheAdminDb } from "@/lib/supabase/cache-admin";
 
 /**
@@ -17,7 +17,7 @@ import { cacheAdminDb } from "@/lib/supabase/cache-admin";
  * can't serve it; with none, it asks again, because Commons limits a burst of
  * fresh photos for a moment. The ".jpg" path also keeps the middleware off it.
  * A photo the site no longer shows gets the local photo that stands in for it
- * (lib/images/wikimedia-credit.ts), or none.
+ * (lib/images/wikimedia-credit.ts), or none; one it can't credit gets none.
  */
 
 const FILE = /^([0-9a-f]{20})-(330|500|960|1280|1920)\.jpg$/;
@@ -70,11 +70,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { allowed } = await limiter.check(request);
   if (!allowed) return new Response("Too many requests", { status: 429, headers: { "Cache-Control": "no-store" } });
 
-  const standIn = withdrawnStandIn(match[1], request.nextUrl.searchParams.get("a") ?? "");
+  const credit = creditFrom(request.nextUrl.searchParams);
+  const standIn = withdrawnStandIn(match[1], credit.author);
   if (standIn !== undefined) return withdrawn(standIn, request);
+  if (!canCredit(credit)) return withdrawn(null, request);
 
-  const name = request.nextUrl.searchParams.get("f");
-  const known = name !== null && commonsPhotoId(name) === match[1];
+  const name = credit.file;
+  const known = commonsPhotoId(name) === match[1];
   const ask = (): Promise<FromCommons> =>
     known ? fromCommons(name, Number(match[2])) : Promise.resolve({ failed: false });
 
