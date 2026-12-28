@@ -44,9 +44,11 @@ import {
   withoutDanglingLead,
   elsewhereNote,
   budgetUncheckedReply,
+  claimsBudgetFit,
   withoutBudgetClaims,
 } from "@/lib/ai/assistant/honesty";
 import { type PlanCosts } from "@/lib/ai/assistant/plan-costs";
+import { withoutWrongTotals } from "@/lib/ai/assistant/total-claims";
 import { daysMentioned } from "@/lib/ai/assistant/day-target";
 import { currencySwitchedNote, withoutCurrencyTalk } from "@/lib/ai/assistant/currency-request";
 import type { PlacesAway } from "./city-days";
@@ -173,6 +175,8 @@ export function composeReply(p: {
   shortest?: string[];
   /** The reply says the plan fits their budget with no figure but theirs (honesty.ts unshownBudgetClaim). */
   budgetUnshown?: boolean;
+  /** What the traveller wrote, whose own figures said back aren't sums of the plan's. */
+  theirs?: string;
   /** On the trip page, they asked how they get between stops (getting-around.ts), which its switch sets. */
   aboutGettingAround?: boolean;
   /** In the planner, the message told who's coming with children in it (children-coming.ts). */
@@ -234,6 +238,9 @@ export function composeReply(p: {
       if (before !== p.reply.trim() && hasFigures(before)) return before;
       return missing === "cost" && p.costs ? planCostsReply(locale, p.costs) : missingAnswerReply(locale);
     }
+    // "It comes to about 300 EUR in total", when the plan's prices add up to more: its own figure instead.
+    const honest = withoutWrongTotals(p.reply, p.costs, p.theirs ?? "");
+    if (p.costs && honest !== p.reply) return [honest, planCostsReply(locale, p.costs)].filter(Boolean).join(" ");
     return p.reply || wizardFallbackReply(locale, false);
   }
 
@@ -255,6 +262,13 @@ export function composeReply(p: {
   // from nothing, gives way to the changed plan's own figure.
   if (p.budgetUnshown) {
     text = [withoutBudgetClaims(text), budgetUncheckedReply(locale, p.costsAfter ?? null)].filter(Boolean).join(" ");
+  }
+  // A total the changed plan's prices don't add up to gives way to theirs, and with it a claim that it fits a budget.
+  const honest = withoutWrongTotals(text, p.costsAfter, p.theirs ?? "");
+  if (p.costsAfter && honest !== text) {
+    text = claimsBudgetFit(honest)
+      ? [withoutBudgetClaims(honest), budgetUncheckedReply(locale, p.costsAfter)].filter(Boolean).join(" ")
+      : [honest, planCostsReply(locale, p.costsAfter)].filter(Boolean).join(" ");
   }
   // The reply names days the edit doesn't include (a "swap" with one side
   // missing, "all 13 days" with five changed): say so rather than let the Apply card look like the whole of it.
