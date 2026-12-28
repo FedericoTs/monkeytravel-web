@@ -64,12 +64,16 @@ const wiki = vi.fn(async (base: string, params: Record<string, string | number>)
   return { entities };
 });
 const commonsFiles = vi.fn(async (names: string[]) => names.flatMap((n) => files.filter((f) => f.name === n)));
+/** The photos Commons' reviewers chose that show an item, by its id. */
+let reviewed: Record<string, CommonsFile[]>;
+const reviewedPhotos = vi.fn(async (item: string) => reviewed[item] ?? []);
 const servedPhotoUrls = vi.fn((f: CommonsFile, widths: number[]) => widths.map((w) => `/api/images/wikimedia/aaaaaaaaaaaaaaaaaaaa-${w}.jpg?f=${f.name}`));
 
 vi.mock("@/lib/images/wikimedia", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./wikimedia")>()),
   wiki: (...a: Parameters<typeof wiki>) => wiki(...a),
   commonsFiles: (...a: Parameters<typeof commonsFiles>) => commonsFiles(...a),
+  reviewedPhotos: (...a: Parameters<typeof reviewedPhotos>) => reviewedPhotos(...a),
   servedPhotoUrls: (...a: Parameters<typeof servedPhotoUrls>) => servedPhotoUrls(...a),
 }));
 
@@ -95,6 +99,7 @@ beforeEach(() => {
   found = {};
   anywhere = {};
   files = [];
+  reviewed = {};
   searches.length = 0;
   vi.clearAllMocks();
 });
@@ -153,6 +158,14 @@ describe("nameVariants", () => {
   it("keeps a name of two words and a meal's name whole: one shop, one restaurant", () => {
     expect(nameVariants(["Fortnum and Mason"])).toEqual(["Fortnum and Mason"]);
     expect(nameVariants(["Dinner at Salt and Pepper Grill"], true)).toEqual(["Dinner at Salt and Pepper Grill", "Salt and Pepper Grill"]);
+  });
+
+  it("takes two kinds of place together for a name, one alone for none", () => {
+    expect(nameVariants(["Tower Bridge"])).toEqual(["Tower Bridge"]);
+    expect(nameVariants(["Visit Tower Bridge"])).toContain("Tower Bridge");
+    expect(nameVariants(["Museum"])).toEqual([]);
+    expect(nameVariants(["Museo, museum"])).toEqual([]);
+    expect(placeName("Tower Bridge | London")).toBe("Tower Bridge");
   });
 
   it("drops a part that only says what kind of place it is", () => {
@@ -311,6 +324,43 @@ describe("findLandmarkPhoto", () => {
     expect((await findLandmarkPhoto(q, signal))?.name).toBe("Tower at night.jpg");
     leads = {};
     expect((await findLandmarkPhoto(q, signal))?.name).toBe("Tower at night.jpg");
+  });
+
+  it("asks for its other articles only when the English one leads with none that will do", async () => {
+    const asked = () => wiki.mock.calls.filter(([, p]) => p.prop === "pageimages").map(([base]) => new URL(base).hostname.split(".")[0]);
+    found["Eiffel Tower"] = ["Q8"];
+    items.Q8 = { labels: ["Eiffel Tower"], at: [48.8583, 2.2944], wikis: { enwiki: "Eiffel Tower", dewiki: "Eiffelturm", frwiki: "Tour Eiffel" } };
+    leads["en:Eiffel Tower"] = "Tower by day.jpg";
+    leads["de:Eiffelturm"] = "Turm.jpg";
+    files = [photo("Tower by day.jpg"), photo("Turm.jpg")];
+    const q = { names: ["Eiffel Tower"], lat: PARIS[0], lng: PARIS[1] };
+    expect((await findLandmarkPhoto(q, signal))?.name).toBe("Tower by day.jpg");
+    expect(asked()).toEqual(["en"]);
+
+    wiki.mockClear();
+    files = [photo("Tower by day.jpg", { license: "GFDL" }), photo("Turm.jpg")];
+    expect((await findLandmarkPhoto(q, signal))?.name).toBe("Turm.jpg");
+    expect(asked()).toEqual(["en", "de", "fr"]);
+    expect(reviewedPhotos).not.toHaveBeenCalled();
+  });
+
+  it("takes a reviewed photo named after the place when it has none of its own that will do", async () => {
+    found["Tower Bridge"] = ["Q8"];
+    items.Q8 = { labels: ["Tower Bridge", "Puente de la Torre"], at: [51.5055, -0.0754], images: { P18: ["Bridge tall.jpg"] } };
+    files = [photo("Bridge tall.jpg", { width: 2000, height: 3000 })];
+    reviewed.Q8 = [
+      photo("London City Hall at dusk.jpg"),
+      photo("Tower Bridge tall.jpg", { width: 2000, height: 3000 }),
+      photo("Tower Bridge old scan.jpg", { license: "GFDL" }),
+      photo("Puente_de_la_Torre,_Londres.jpg"),
+      photo("Tower Bridge by night.jpg"),
+    ];
+    const q = { names: ["Tower Bridge"], lat: 51.5055, lng: -0.0754 };
+    expect((await findLandmarkPhoto(q, signal))?.name).toBe("Puente_de_la_Torre,_Londres.jpg");
+    expect(reviewedPhotos.mock.calls.map(([id]) => id)).toEqual(["Q8"]);
+
+    reviewed.Q8 = [photo("London City Hall at dusk.jpg"), photo("The bridge.jpg")];
+    expect(await findLandmarkPhoto(q, signal)).toBeNull();
   });
 
   it("takes no collage of several views, from its articles or its own", async () => {
