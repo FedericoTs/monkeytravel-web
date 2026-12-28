@@ -40,6 +40,22 @@ describe("a total the reply gives for the plan", () => {
     expect(kept(reply)).toBe(true);
   });
 
+  const perDay = [1, 2, 3].map((day) => ({ day, amount: 60 }));
+  const threeDays = { currency: "EUR", perDay, total: 180 };
+  it.each([
+    "Day 1 is now ~40 EUR, Day 2 is ~30 EUR, and Day 3 is ~30 EUR, bringing the total to about 100 EUR.",
+    "Il giorno 1 costa 40 EUR, il giorno 2 30 EUR e il giorno 3 30 EUR, per un totale di 100 EUR.",
+  ])("is checked after a list of every day's cost: %s", (reply) => {
+    expect(withoutWrongTotals(`Done! ${reply}`, threeDays, "")).toBe("Done!");
+    const right = reply.replace("100 EUR", "180 EUR");
+    expect(withoutWrongTotals(right, threeDays, "")).toBe(right);
+  });
+
+  it("is a few days' own when the list leaves one out", () => {
+    const some = "Day 1 is now 60 EUR and Day 2 is 60 EUR, bringing the total to 120 EUR.";
+    expect(withoutWrongTotals(some, threeDays, "")).toBe(some);
+  });
+
   it("is not their own figure said back", () => {
     expect(kept("I kept your budget of 320 EUR in total in mind.", "we have 320€ in total")).toBe(true);
     expect(kept("I kept to 320 EUR in total, now about 90 EUR.", "we have 320€ in total")).toBe(false);

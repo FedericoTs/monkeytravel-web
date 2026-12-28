@@ -46,6 +46,21 @@ describe("the meals a changed day lost", () => {
     expect(kinds([edit(2, [stop("11:00", "Oceanário", "attraction")])], message)).toHaveLength(2);
   });
 
+  it("leaves a day that now eats at a market it didn't have", () => {
+    const market = (start: string, name: string, description: string) => ({ ...stop(start, name, "market"), description });
+    const lost = (...stops: Stop[]) => kinds([edit(2, [morning, ...stops])], "Make it cheaper").map((k) => k.split(" ")[1]);
+    expect(lost(market("12:30", "Mercado da Ribeira", "A cheap lunch among its food stalls."))).toEqual(["dinner"]);
+    expect(lost(market("19:30", "Mercado da Ribeira", "Dinner at the counters."))).toEqual(["lunch"]);
+    expect(lost(market("12:30", "Feira da Ladra", "Second-hand treasures."))).toEqual(["lunch", "dinner"]);
+    expect(lost(market("09:30", "Mercado da Ribeira", "Fresh food stalls."))).toEqual(["lunch", "dinner"]);
+    expect(lost(market("16:00", "Mercado da Ribeira", "Fresh food stalls."))).toEqual(["lunch", "dinner"]);
+    expect(lost({ ...market("12:30", "Museu do Pão", "The story of food in Portugal."), type: "museum" })).toEqual(["lunch", "dinner"]);
+    // One the day already had was no lunch before.
+    const had = market("12:00", "Mercado da Ribeira", "Fresh food stalls.");
+    const days = [full(1), full(2, [had, LUNCH]), full(3)];
+    expect(droppedMeals(days, [edit(2, [had])], said("Make it cheaper")).map((d) => d.kind)).toEqual(["lunch"]);
+  });
+
   it("leaves a day that has another lunch or dinner, and one with none before", () => {
     const other = edit(2, [morning, stop("12:30", "Time Out Market", "food"), stop("20:00", "Tascantiga", "restaurant")]);
     expect(kinds([other], "too packed")).toEqual([]);
