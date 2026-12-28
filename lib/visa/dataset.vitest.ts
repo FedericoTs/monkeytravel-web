@@ -25,4 +25,14 @@ describe("visa data date", () => {
     expect(page).toContain("visaDataAsOfLabel(locale)");
     expect(page).not.toMatch(/refreshedDate = new Date\(\)/);
   });
+
+  it.each(["en", "es", "it", "pt"])("is all the pages say of how fresh the data is, in %s", (locale) => {
+    const text = ["passport", "tools"].map((f) => readFileSync(join(__dirname, "../../messages", locale, `${f}.json`), "utf8")).join("\n");
+    const lines = text.split("\n").filter((l) => l.includes("passport-index"));
+    expect(lines).toHaveLength(2);
+    for (const line of lines) {
+      expect(line).toContain("{date}");
+      expect(line).not.toMatch(/MIT|night|noche|notte|noite|daily|diaria|diária|ogni giorno/i);
+    }
+  });
 });
