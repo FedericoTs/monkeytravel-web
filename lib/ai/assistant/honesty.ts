@@ -99,6 +99,20 @@ const PT_EMPTY = "(?:livres?|vazi[oa]s?|em\\s+branco)";
 // "Put" also sets ideas out for them ("coloquei algumas ideias abaixo"), which changes nothing: not a claim.
 const NOT_IDEAS = `(?!\\s+(?:[${L}\\d]+\\s+){0,3}?(?:ide[ei]as?|ideas?|idee|sugest[õo]es|sugerencias|suggerimenti|opç[õo]es|opciones|opzioni|lista|dicas|consejos|consigli)${end})`;
 
+// A look at the plan, then what was done to it, in one breath.
+const THEN = "\\s+(?:[^.!?\\n]{0,60}?\\s)?";
+const LOOKED = {
+  en: words("reviewed|checked|looked\\s+(?:at|over|through)|gone\\s+(?:over|through)|went\\s+(?:over|through)|analy[sz]ed|assessed"),
+  es: words("(?:he|hemos)\\s+(?:revisado|repasado|analizado|comprobado)|revisé|repasé|analicé"),
+  it: words("(?:ho|abbiamo)\\s+(?:rivisto|controllato|analizzato|esaminato|verificato)"),
+  pt: words("revisei|revi|analisei|verifiquei|conferi"),
+};
+const CHANGED = {
+  es: words("ajustado|condensado|reducido|acortado|reorganizado|combinado|simplificado|cambiado|movido|quitado|añadido|agregado|actualizado"),
+  it: words("(?:ho\\s+)?(?:condensato|ridotto|accorciato|riorganizzato|unito|semplificato|cambiato|modificato|spostato|tolto|aggiunto|aggiornato|adattato|sistemato)"),
+  pt: words("condensei|reduzi|encurtei|reorganizei|combinei|simplifiquei|mudei|movi|retirei|adicionei|atualizei|ajustei"),
+};
+
 const CLAIM_PATTERNS: RegExp[] = [
   // With no subject, as a terser model writes: "Added a gelato stop to Day 2".
   new RegExp(`${SENTENCE_START}${words("added|updated|removed|replaced|moved|changed|swapped|deleted|rescheduled|shifted")}\\s+(?:an?|the|your(?!\\s+mind)|some|one|two|three|\\d+)${end}`, "iu"),
@@ -109,6 +123,11 @@ const CLAIM_PATTERNS: RegExp[] = [
   new RegExp(`${start}(?:has|have)\\s+been\\s+(?:now\\s+|also\\s+|successfully\\s+)?${EN_VERBS}${end}`, "iu"),
   new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)\\s+(?:now\\s+|also\\s+|just\\s+|already\\s+|successfully\\s+)?${EN_VERBS}${end}`, "iu"),
   new RegExp(`${start}(?:i|we)\\s+(?:just\\s+|also\\s+|now\\s+)?(?:added|updated|removed|replaced|moved|changed|swapped|deleted|scheduled|rescheduled|put|set(?!\\s+out)|adjusted|condensed|combined|merged|reworked|rearranged|reorganized|reorganised|restructured|trimmed)${end}`, "iu"),
+  // "I've reviewed your plan and condensed the days": the change comes after a look at it.
+  new RegExp(`${start}(?:i|we)(?:['’]ve|\\s+have)?\\s+(?:now\\s+|just\\s+)?${LOOKED.en}${THEN}and\\s+(?:also\\s+|then\\s+)?${EN_VERBS}${end}`, "iu"),
+  new RegExp(`${start}(?<!no\\s)${LOOKED.es}${THEN}y\\s+(?:también\\s+)?${CHANGED.es}${end}`, "iu"),
+  new RegExp(`${start}(?<!non\\s)${LOOKED.it}${THEN}e\\s+(?:anche\\s+)?${CHANGED.it}${end}`, "iu"),
+  new RegExp(`${start}(?<!não\\s)${LOOKED.pt}${THEN}e\\s+(?:também\\s+)?${CHANGED.pt}${end}`, "iu"),
   new RegExp(`${start}(?:is|are|it['’]s|that['’]s)\\s+now\\s+(?:dedicated|scheduled|included|set|booked|planned|structured|organized|organised|arranged|aligned|adjusted|updated|optimized|optimised|reorganized|reorganised|rearranged|part\\s+of|on\\s+day|in\\s+your)${end}`, "iu"),
   new RegExp(`${start}(?:now|will\\s+now)\\s+(?:includes?|features?|contains?|reflects?)${end}`, "iu"),
   // "This update integrates Akihabara…", "Day 3, now with a sunset cruise".
@@ -606,7 +625,7 @@ export function withoutBudgetClaims(text: string): string {
 }
 
 // Every number written, as digits: "3,000", "3.000" and "3k" are all 3000.
-function numbersIn(text: string): string[] {
+export function numbersIn(text: string): string[] {
   return [...text.matchAll(/\d[\d.,]*(\s?k(?![\p{L}]))?/giu)].map((m) => {
     const digits = m[0].replace(/\s?k$/i, "").replace(/[.,]+$/, "");
     if (!m[1]) return digits.replace(/[.,]/g, "");
