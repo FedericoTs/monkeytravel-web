@@ -54,6 +54,7 @@ describe("the meals a changed day lost", () => {
     expect(lost(market("12:30", "Feira da Ladra", "Second-hand treasures."))).toEqual(["lunch", "dinner"]);
     expect(lost(market("09:30", "Mercado da Ribeira", "Fresh food stalls."))).toEqual(["lunch", "dinner"]);
     expect(lost(market("16:00", "Mercado da Ribeira", "Fresh food stalls."))).toEqual(["lunch", "dinner"]);
+    expect(lost({ ...market("12:30", "Museu do Pão", "The story of food in Portugal."), type: "museum" })).toEqual(["lunch", "dinner"]);
     // One the day already had was no lunch before.
     const had = market("12:00", "Mercado da Ribeira", "Fresh food stalls.");
     const days = [full(1), full(2, [had, LUNCH]), full(3)];
