@@ -268,6 +268,12 @@ describe("a name nothing found goes by", () => {
     expect((await search("praha")).found).toEqual(["Prague, Czech Republic", "Praha, Slovakia"]);
   });
 
+  it("lists two towns that face each other across a border", async () => {
+    s.geo = [city(305, "Komárno", "SK", 34000, 47.76, 18.13)];
+    s.geocoder = [town(5, "Komárom", "HU", "Hungary", [18.12, 47.74])];
+    expect((await search("Komarom")).found).toEqual(["Komárno, Slovakia", "Komárom, Hungary"]);
+  });
+
   it("leaves the map alone when a place goes by the name typed, or the name is short", async () => {
     s.geocoder = [VIETRI_SUL_MARE];
     s.geo = [VIET_TRI, city(303, "Vietri di Potenza", "IT", 2700)];
