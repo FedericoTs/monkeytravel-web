@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Activity, GeneratedItinerary } from "@/types";
 import { activityDomId } from "@/lib/trip/activity-dom-id";
-import { isPlacePhoto, withFoundPhotos } from "@/lib/trips/keep-place-photos";
+import { isPlacePhoto } from "@/lib/images/shown-photo";
+import { withFoundPhotos } from "@/lib/trips/keep-place-photos";
 
 // When to ask for the photos found since the plan was shown.
 const ASK_AFTER_MS = [5_000, 20_000];

@@ -152,16 +152,27 @@ describe("a trip's card", () => {
 
   // The estimate saved with the plan never moves after a change; the page adds up its stops.
   it("draws the trip's cover only when it may leave the site, with the credit a Commons photo asks for", async () => {
-    s.row = { ...TRIP, cover_image_url: "/api/images/wikimedia/abc123-1280.jpg?a=Yann+Caradec&l=CC+BY-SA+2.0&f=Tour+Eiffel.jpg" };
+    s.row = { ...TRIP, cover_image_url: "/api/images/wikimedia/abc123-1280.jpg?a=Yann+Caradec&l=CC+BY-SA+4.0&f=Tour+Eiffel.jpg" };
     await card(`token=${TOKEN}`);
-    expect(s.card?.cover).toBe("https://monkeytravel.app/api/images/wikimedia/abc123-1280.jpg?a=Yann+Caradec&l=CC+BY-SA+2.0&f=Tour+Eiffel.jpg");
-    expect(s.card?.coverCredit).toEqual({ author: "Yann Caradec", license: "CC BY-SA 2.0" });
+    expect(s.card?.cover).toBe("https://monkeytravel.app/api/images/wikimedia/abc123-1280.jpg?a=Yann+Caradec&l=CC+BY-SA+4.0&f=Tour+Eiffel.jpg");
+    expect(s.card?.coverCredit).toEqual({ author: "Yann Caradec", license: "CC BY-SA 4.0" });
 
-    // A Google photo stays on the site: the card is drawn without it.
-    s.row = { ...TRIP, cover_image_url: "/api/places/photo?name=places%2Fabc&w=600&h=400" };
-    await card(`token=${TOKEN}&format=story`);
-    expect(s.card?.cover).toBeNull();
-    expect(s.card?.coverCredit).toBeNull();
+    // A cover the site doesn't show gives way to the destination's stock photo, or to none.
+    for (const cover_image_url of ["/api/places/photo?name=places%2Fabc&w=600&h=400", "/api/images/wikimedia/abc123-1280.jpg?a=X&l=CC+BY-SA+3.0&f=X.jpg"]) {
+      s.row = { ...TRIP, cover_image_url };
+      await card(`token=${TOKEN}&format=story`);
+      expect(s.card?.cover).toMatch(/^https:\/\/images\.pexels\.com\//);
+      expect(s.card?.coverCredit).toBeNull();
+      s.row = { ...TRIP, title: "Holmes Trip", trip_meta: { destination: "Holmes County, Ohio" }, cover_image_url };
+      await card(`token=${TOKEN}`);
+      expect(s.card?.cover).toBeNull();
+
+      // Without a stock photo, a sight of the trip's own.
+      const barn = "/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=Ana&l=CC0&f=Barn.jpg";
+      s.row = { ...s.row, itinerary: [null, { day_number: 1, activities: [null, { name: "Barn", type: "attraction", image_url: barn }] }] };
+      await card(`token=${TOKEN}`);
+      expect(s.card?.cover).toContain("a=Ana&l=CC0&f=Barn.jpg");
+    }
 
     s.row = { ...TRIP, cover_image_url: "https://images.pexels.com/photos/1/p.jpeg" };
     await card(`token=${TOKEN}`);

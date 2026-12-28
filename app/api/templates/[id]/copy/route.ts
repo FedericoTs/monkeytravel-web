@@ -10,6 +10,7 @@ import { incrementTemplateCopyCount } from "@/lib/explore/counters";
 import { templateItinerary, templateLocale, templateMeta, templatePacking, templateText } from "@/lib/templates/text";
 import { readJsonBody } from "@/lib/api/json-body";
 import { requireRow } from "@/lib/api/require-row";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 /**
  * POST /api/templates/[id]/copy
@@ -105,7 +106,7 @@ export async function POST(
       end_date: end.toISOString().split("T")[0],
       status: "planning",
       visibility: "private",
-      cover_image_url: template.cover_image_url,
+      cover_image_url: shownPhoto(template.cover_image_url),
       tags: template.tags,
       budget: template.budget,
       itinerary: adjustedItinerary,

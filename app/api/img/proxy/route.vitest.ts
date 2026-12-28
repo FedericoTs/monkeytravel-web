@@ -134,11 +134,18 @@ it("a path that does not decode is a 400", async () => {
   expect(await answer(await viaPath("", "%E0%A4%A"))).toMatchObject({ status: 400, body: "Invalid token encoding" });
 });
 
-it("takes every image URL lib/img/proxyUrl.ts sends its way", async () => {
-  for (const url of [PEXELS, "https://images.unsplash.com/photo-1?w=600"]) {
-    const src = proxyImageUrl(url)!;
-    expect(src.startsWith("/api/img/proxy/")).toBe(true);
-    upstream.mockResolvedValueOnce(image("x", { "content-type": "image/jpeg" }));
-    expect((await viaPath(url, src.slice("/api/img/proxy/".length))).status).toBe(200);
-  }
+it("takes the image URLs lib/img/proxyUrl.ts sends its way", async () => {
+  const src = proxyImageUrl(PEXELS)!;
+  expect(src.startsWith("/api/img/proxy/")).toBe(true);
+  upstream.mockResolvedValueOnce(image("x", { "content-type": "image/jpeg" }));
+  expect((await viaPath(PEXELS, src.slice("/api/img/proxy/".length))).status).toBe(200);
 });
+
+it.each(["https://lh3.googleusercontent.com/places/abc=s1600", "https://maps.googleapis.com/maps/api/place/photo?photoreference=x", "https://images.unsplash.com/photo-1?w=600", "https://upload.wikimedia.org/a.jpg"])(
+  "refuses %s, which is not the stock photo site",
+  async (url) => {
+    expect(proxyImageUrl(url)).toBe(url);
+    expect(await answer(await viaPath(url))).toMatchObject({ status: 400, body: "Host not allowed" });
+    expect(upstream).not.toHaveBeenCalled();
+  },
+);

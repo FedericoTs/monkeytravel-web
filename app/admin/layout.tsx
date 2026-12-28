@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { bodyFontClassName } from "@/app/fonts";
 import { LocaleProvider } from "@/lib/locale";
-import { PlaceCacheProvider } from "@/lib/context/PlaceCacheContext";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -21,9 +20,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
   return (
     <html lang="en">
       <body className={bodyFontClassName}>
-        <LocaleProvider>
-          <PlaceCacheProvider>{children}</PlaceCacheProvider>
-        </LocaleProvider>
+        <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>
   );

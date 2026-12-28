@@ -39,7 +39,7 @@ const input = (activities: Array<{ type: string; image_url?: string }>) =>
     formState: { destination: "Lisbon, Portugal", startDate: "2026-10-21", endDate: "2026-10-25", derivedInterests: [], travelStyle: "classic" },
   }) as unknown as PersistInput;
 
-const TOWER = "/api/places/photo?name=places%2Ftower%2Fphotos%2Fp&w=600&h=400&t=attraction";
+const TOWER = "/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=X&l=CC+BY-SA+4.0&f=Tower.jpg";
 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true })));
@@ -49,9 +49,7 @@ describe("a trip's cover at creation", () => {
   it("is taken from the itinerary's place photos when it has one", async () => {
     const { client, rows } = fakeSupabase();
     await insertTrip(client, input([{ type: "restaurant" }, { type: "attraction", image_url: TOWER }]), "user-1");
-    const cover = new URLSearchParams(String(rows[0].cover_image_url).split("?")[1]);
-    expect(cover.get("name")).toBe("places/tower/photos/p");
-    expect(cover.get("w")).toBe("1920");
+    expect(rows[0].cover_image_url).toBe(TOWER.replace("-500", "-960"));
   });
 
   it("is left empty, for the cover lookup that follows, when it has none", async () => {

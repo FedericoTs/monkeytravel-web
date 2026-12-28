@@ -305,7 +305,6 @@
     "durationMinutes": "<b>{duration}</b> de duração",
     "about": "Sobre",
     "location": "Localização",
-    "photos": "Fotos",
     "loadingPhotos": "Carregando fotos...",
     "noPhotos": "Nenhuma foto disponível",
     "regeneratingActivity": "Regenerando atividade com AI...",
@@ -732,14 +731,16 @@
     "flightsLabel": "Voos"
   },
   "photoCredit": {
-    "text": "Foto: {author} · {license}",
-    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>"
+    "text": "Foto: {author} · {license}, recortada",
+    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>, recortada",
+    "stock": "Foto: Pexels",
+    "stockLinked": "Foto: <source>Pexels</source>"
   },
   "destination": {
     "back": "Voltar",
     "activities": "{count} atividades",
     "highlights": "Destaques:",
-    "photoCredit": "Foto: {author} · {license}",
+    "photoCredit": "Foto: {author} · {license}, recortada",
     "weather": {
       "sunny": "Ensolarado",
       "cloudy": "Nublado",
@@ -749,29 +750,6 @@
       "pleasant": "Agradável",
       "mild": "Ameno"
     }
-  },
-  "gallery": {
-    "loadGooglePhotos": "Carregar fotos do Google",
-    "verified": "Verificado: {label}",
-    "priceLevels": {
-      "free": "Grátis",
-      "inexpensive": "Econômico",
-      "moderate": "Preço médio",
-      "expensive": "Caro",
-      "veryExpensive": "Muito caro"
-    },
-    "openNow": "Aberto agora",
-    "closed": "Fechado",
-    "website": "Site",
-    "viewAll": "Ver tudo",
-    "closeGallery": "Fechar galeria",
-    "previousImage": "Imagem anterior",
-    "nextImage": "Próxima imagem",
-    "viewPhoto": "Ver foto {index}",
-    "photoBy": "Foto: <author>{attribution}</author>",
-    "originalPhoto": "Foto original",
-    "thumbnail": "Miniatura {index}",
-    "photosUnavailable": "Entre para carregar as fotos do Google"
   },
   "map": {
     "failedToLoad": "Falha ao carregar o mapa",
@@ -1293,7 +1271,7 @@
     },
     "savedHero": {
       "aiTitle": "Roteiro gerado por AI",
-      "aiDescription": "Este roteiro foi criado por AI. Clique em \"Mais\" em qualquer atividade para ver as fotos, avaliações e faixas de preço do Google, e confira novamente os horários de funcionamento e a disponibilidade antes da viagem.",
+      "aiDescription": "Este roteiro foi criado por AI. Abra qualquer atividade no Google Maps para ver as fotos, avaliações e preços, e confira novamente os horários de funcionamento e a disponibilidade antes da viagem.",
       "planOwnButton": "✨ Planeje sua própria viagem a {destination} — grátis",
       "planOwnButtonGeneric": "✨ Planeje sua própria viagem — grátis",
       "planOwnSubtitle": "Crie seu próprio roteiro com AI do zero"

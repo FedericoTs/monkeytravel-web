@@ -12,6 +12,7 @@ import InviteRecipientGate from "./InviteRecipientGate";
 import { maskEmail } from "@/lib/invites/recipient";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { tripSpanDays } from "@/lib/dates/iso-date";
+import { shownCover } from "@/lib/images/curated-destinations";
 
 interface PageProps {
   params: Promise<{ token: string; locale: string }>;
@@ -169,7 +170,7 @@ async function getInviteData(token: string, unnamed: UnnamedLabels) {
       id: trip.id,
       title: trip.title,
       description: trip.description,
-      coverImageUrl: trip.cover_image_url,
+      coverImageUrl: shownCover(trip.cover_image_url, destination),
       shareToken: (trip.share_token as string | null) ?? null,
       startDate: trip.start_date,
       endDate: trip.end_date,

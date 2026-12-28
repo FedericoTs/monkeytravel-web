@@ -49,6 +49,7 @@ const COPY = {
     tagline: "Planned on MonkeyTravel",
     perPerson: "per person",
     photo: "Photo",
+    cropped: "cropped",
   },
   es: {
     day: (n: number) => `Día ${n}`,
@@ -61,6 +62,7 @@ const COPY = {
     tagline: "Planificado en MonkeyTravel",
     perPerson: "por persona",
     photo: "Foto",
+    cropped: "recortada",
   },
   it: {
     day: (n: number) => `Giorno ${n}`,
@@ -73,6 +75,7 @@ const COPY = {
     tagline: "Pianificato su MonkeyTravel",
     perPerson: "a persona",
     photo: "Foto",
+    cropped: "ritagliata",
   },
   pt: {
     day: (n: number) => `Dia ${n}`,
@@ -85,6 +88,7 @@ const COPY = {
     tagline: "Planejado no MonkeyTravel",
     perPerson: "por pessoa",
     photo: "Foto",
+    cropped: "recortada",
   },
 } as const;
 
@@ -329,7 +333,7 @@ const STORY_TOP = 250;
 
 /** "Photo: Author · licence", as the cover's licence asks. */
 function creditLine(d: TripCardData): string | null {
-  return d.coverCredit ? `${COPY[d.locale].photo}: ${clip(d.coverCredit.author, 40)} · ${d.coverCredit.license}` : null;
+  return d.coverCredit ? `${COPY[d.locale].photo}: ${clip(d.coverCredit.author, 40)} · ${d.coverCredit.license}, ${COPY[d.locale].cropped}` : null;
 }
 
 function Cover(p: { src: string | null; width: number; height: number; credit?: string | null; creditTop?: number; creditSize?: number }): ReactElement {

@@ -456,6 +456,13 @@ const plainName = (name: string) => normalizeForGeo(name).replace(/[^a-z]/g, "")
 /** How far apart two points of one name can be and still be one place: a city and its own suburb's point. */
 const SAME_PLACE_KM = 50;
 
+/** One place under two names: in one country, within SAME_PLACE_KM. Without a point for both, nothing says so. */
+function isOnePlace(a: LocalDestinationPrediction, b: LocalDestinationPrediction): boolean {
+  if (a.countryCode !== b.countryCode || !a.coordinates || !b.coordinates) return false;
+  const point = (p: { latitude: number; longitude: number }) => ({ lat: p.latitude, lng: p.longitude });
+  return haversineKm(point(a.coordinates), point(b.coordinates)) <= SAME_PLACE_KM;
+}
+
 /**
  * The curated place a city table place is, when it is one: a curated place of its letters in its country, within
  * SAME_PLACE_KM of it, or anywhere when either has no point. A curated city is shown as itself, with its own text,
@@ -742,6 +749,18 @@ export async function POST(request: NextRequest) {
       const asked = townAndState(input);
       const inState = asked ? await townsInState(supabase, asked, limit) : [];
       if (inState.length > 0) return apiSuccess({ predictions: inState, source: "local", hasMore: false });
+    }
+
+    // Every place found goes by another name than the one typed ("Vietri" found Việt Trì alone, by its letters): the
+    // open map is asked too, for towns whose own name starts with it (Vietri sul Mare). They come after what was found,
+    // which may be the place meant ("Saigon" is Ho Chi Minh City).
+    const allByOtherName = predictions.length > 0 && predictions.every((p) => byOtherName.has(p.placeId));
+    if (allByOtherName && aliased.length === 0 && typedName.length >= 4 && predictions.length < limit) {
+      const lang = resolvePhotonLang(locale, request.headers.get("accept-language"));
+      // What was found is an answer already: a slow or failing map adds nothing.
+      const more = await fetchPhotonSuggestions(searchTerm, limit, lang).catch(() => []);
+      const named = more.filter((p) => normalizeForGeo(p.mainText).startsWith(typedName) && !predictions.some((q) => isOnePlace(p, q)));
+      predictions.push(...named.slice(0, limit - predictions.length));
     }
 
     // FALLBACK PATH — when both the curated DB and geo_cities have nothing,

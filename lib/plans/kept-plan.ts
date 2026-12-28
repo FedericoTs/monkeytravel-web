@@ -14,6 +14,7 @@ import { MAX_TRIP_DAYS_MULTI, MUST_DOS_MAX, MUST_DO_MAX_LENGTH, VIBES_MAX } from
 import { dietsFrom, type Diet } from "@/lib/trips/diet";
 import { readStay } from "@/lib/trips/stay";
 import { familyAges, isArrival, isChosenTripIntent, isDeparture, tripOccasion, type Arrival, type ChildAgeBand, type ChosenTripIntent, type Departure, type Occasion } from "@/lib/wizard/answers";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 
 export interface KeptPlan {
@@ -79,7 +80,7 @@ function strings(v: unknown, max: number, length: number): string[] | undefined 
 
 const ACTIVITY_LINKS = ["image_url", "booking_url", "official_website"] as const;
 
-/** Links on activities and in booking_links: safe ones only. */
+/** Links on activities and in booking_links: safe ones only, and photos the site may show. */
 function withSafeLinks(itinerary: Record<string, unknown>): Record<string, unknown> {
   const days = (itinerary.days as unknown[]).map((day) => {
     const d = day as Record<string, unknown>;
@@ -89,7 +90,7 @@ function withSafeLinks(itinerary: Record<string, unknown>): Record<string, unkno
         if (!isRecord(activity)) return activity;
         const safe: Record<string, unknown> = { ...activity };
         for (const field of ACTIVITY_LINKS) {
-          const link = safeLink(activity[field]);
+          const link = field === "image_url" ? shownPhoto(activity[field]) : safeLink(activity[field]);
           if (link) safe[field] = link;
           else delete safe[field];
         }

@@ -4,7 +4,6 @@ import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import type { Activity } from "@/types";
-import PlaceGallery from "@/components/PlaceGallery";
 import { getActivityTypeColors } from "@/lib/constants/activityColors";
 import { useActivityTypeLabel } from "@/lib/i18n/activity-type";
 import { useActivityPrice } from "@/lib/i18n/activity-price";
@@ -15,23 +14,13 @@ import { wikimediaSheetSrc } from "@/lib/images/wikimedia-credit";
 import { PhotoCredit } from "./PhotoCredit";
 import { formatDuration } from "@/lib/datetime/duration";
 import { placeMapsUrl, placeSearchUrl } from "@/lib/trips/maps-links";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 interface ActivityDetailSheetProps {
   activity: Activity;
   currency?: string;
   isOpen: boolean;
   onClose: () => void;
-  /**
-   * When true, photos will NOT be fetched automatically.
-   * User can still trigger fetch via "Load Photos" button.
-   * Used for saved trips to prevent automatic API costs.
-   */
-  disableAutoFetch?: boolean;
-  /**
-   * Callback fired when a Places API photo is captured.
-   * Use this to persist the photo URL to the activity.
-   */
-  onPhotoCapture?: (photoUrl: string) => void;
 }
 
 export default function ActivityDetailSheet({
@@ -39,9 +28,8 @@ export default function ActivityDetailSheet({
   currency = "USD",
   isOpen,
   onClose,
-  disableAutoFetch = false,
-  onPhotoCapture,
 }: ActivityDetailSheetProps) {
+  const photo = shownPhoto(activity.image_url);
   const typeLabel = useActivityTypeLabel();
   const t = useTranslations("common");
   const priceOf = useActivityPrice();
@@ -103,17 +91,17 @@ export default function ActivityDetailSheet({
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        {/* Hero Image - shown when image_url is available */}
-        {activity.image_url && (
+        {/* Hero Image - shown when there is a photo to show */}
+        {photo && (
           <div className="relative h-40 w-full overflow-hidden flex-shrink-0">
             <img
-              src={proxyImageUrl(wikimediaSheetSrc(activity.image_url)) || activity.image_url}
+              src={proxyImageUrl(wikimediaSheetSrc(photo)) || photo}
               alt={activity.name}
               className="w-full h-full object-cover"
             />
             {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-            <PhotoCredit src={activity.image_url} />
+            <PhotoCredit src={photo} />
             {/* Close button on image */}
             <button
               onClick={onClose}
@@ -132,14 +120,14 @@ export default function ActivityDetailSheet({
         )}
 
         {/* Drag Handle - only shown when no image */}
-        {!activity.image_url && (
+        {!photo && (
           <div className="flex justify-center pt-3 pb-2 flex-shrink-0">
             <div className="w-12 h-1.5 rounded-full bg-slate-300" />
           </div>
         )}
 
         {/* Header */}
-        <div className={`px-5 pb-4 border-b border-slate-100 flex-shrink-0 ${activity.image_url ? 'pt-3' : ''}`}>
+        <div className={`px-5 pb-4 border-b border-slate-100 flex-shrink-0 ${photo ? 'pt-3' : ''}`}>
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
@@ -159,7 +147,7 @@ export default function ActivityDetailSheet({
               </h2>
             </div>
             {/* Close button - only shown when no image (image has its own close button) */}
-            {!activity.image_url && (
+            {!photo && (
               <button
                 onClick={onClose}
                 className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center flex-shrink-0 transition-colors"
@@ -240,20 +228,6 @@ export default function ActivityDetailSheet({
                   {activity.address || activity.location}
                 </p>
               </div>
-            </div>
-
-            {/* Photo Gallery */}
-            <div>
-              <h3 className="text-sm font-semibold text-slate-700 mb-3">{t("activity.photos")}</h3>
-              <PlaceGallery
-                placeName={activity.name}
-                placeAddress={activity.address || activity.location}
-                maxPhotos={6}
-                showRating={true}
-                disableAutoFetch={disableAutoFetch}
-                onFirstPhotoFetched={onPhotoCapture}
-                existingImageUrl={activity.image_url}
-              />
             </div>
 
             {/* Tips */}

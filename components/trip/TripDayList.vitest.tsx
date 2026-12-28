@@ -136,7 +136,6 @@ const handlers = {
   onActivityUpdate: vi.fn(),
   onActivityRegenerate: vi.fn(),
   onAddActivity: vi.fn(),
-  onPhotoCapture: vi.fn(),
   onMakeRoom: vi.fn(),
 };
 const dayOptions = [{ dayNumber: 1 }];
@@ -505,15 +504,12 @@ describe("both ways, a place's card and row", () => {
   it.each([
     ["editing", editing, seen.sortable],
     ["viewing", {}, seen.viewing],
-  ] as const)("%s: the card gets the trip's currency, its votes, and no photo fetch of its own", (_name, mode, cards) => {
+  ] as const)("%s: the card gets the trip's currency and its votes", (_name, mode, cards) => {
     show(mode);
     expect(cards.get("a1")).toMatchObject({
       activity: expect.objectContaining({ id: "a1" }),
       index: 0,
       currency: "EUR",
-      showGallery: true,
-      disableAutoFetch: true,
-      onPhotoCapture: handlers.onPhotoCapture,
       votingEnabled: true,
       votes: [{ id: "a1" }],
     });
@@ -705,8 +701,8 @@ describe("a new render epoch", () => {
 describe("the page's first stop photo", () => {
   const photoDays = (): ItineraryDay[] =>
     [
-      { day_number: 1, theme: "Old town", activities: [place("a1"), { ...place("a2"), image_url: "/a2.jpg" }, { ...place("a3"), image_url: "/a3.jpg" }] },
-      { day_number: 2, theme: "Museums", activities: [{ ...place("b1"), image_url: "/b1.jpg" }] },
+      { day_number: 1, theme: "Old town", activities: [place("a1"), { ...place("a2"), image_url: "/images/a2.jpg" }, { ...place("a3"), image_url: "/images/a3.jpg" }] },
+      { day_number: 2, theme: "Museums", activities: [{ ...place("b1"), image_url: "/images/b1.jpg" }] },
     ] as unknown as ItineraryDay[];
 
   // Lazily, it started seconds after the page: it is what the page waits on to look loaded.

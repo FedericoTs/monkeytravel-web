@@ -181,16 +181,11 @@ export default function ResultItinerary({
               ) : resultViewMode === "cards" ? (
                 <div className="grid gap-4">
                   {day.activities.map((activity, idx) => (
-                    // disableAutoFetch: auto-fetch pays a Text Search Pro call per
-                    // expanded card. Photos load on tap here, as on the detail and
-                    // shared views.
                     <ActivityCard
                       key={idx}
                       activity={activity}
                       index={idx}
                       currency={generatedItinerary.trip_summary.currency}
-                      showGallery={true}
-                      disableAutoFetch={true}
                     />
                   ))}
                 </div>

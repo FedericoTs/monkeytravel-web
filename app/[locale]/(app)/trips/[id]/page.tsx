@@ -22,6 +22,7 @@ import { placesToEatCheckDue } from "@/lib/places/kept-trip";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
 import { flightAirports } from "@/lib/booking/airports";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 export async function generateMetadata({
   params,
@@ -182,7 +183,7 @@ export default async function TripDetailPage({
         meta: tripMeta,
         packingList,
         packingChecked,
-        coverImageUrl: trip.cover_image_url,
+        coverImageUrl: shownPhoto(trip.cover_image_url),
         cachedTravelDistances,
         cachedTravelHash,
         // Read in the same SELECT as the itinerary above, so the two agree.

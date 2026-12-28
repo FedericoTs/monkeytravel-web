@@ -20,13 +20,12 @@ import { isValidTimeZone } from "@/lib/trip/live";
 import { ensureActivityIds } from "@/lib/utils/activity-id";
 import { newTripTitle } from "@/lib/trips/title";
 import { pickCoverFromItinerary } from "@/lib/trips/cover";
-import { isRealPoint } from "@/lib/trip/placeholder-point";
-import { haversineKm } from "@/lib/map/geo";
 import type { PencilledDates } from "@/lib/trips/pencilled-dates";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { logWriteError } from "@/lib/supabase/log-write-error";
 import { tripSpanDays } from "@/lib/dates/iso-date";
 import { familyAges, isArrival, isChosenTripIntent, isDeparture, occasionEvening, tripOccasion, type ChildAgeBand, type ChosenTripIntent } from "@/lib/wizard/answers";
+import { tripNear } from "@/lib/trips/cover";
 
 export interface TripFormState {
   destination: string;
@@ -383,19 +382,6 @@ export async function deleteTrip(
 }
 
 /**
- * Where the trip is, for its cover ("lat,lng,km": the middle of its stops and
- * how far they spread), so a photo of another place with the destination's
- * name isn't taken (lib/images/destination-photos.ts). None without a real point.
- */
-function tripNear(itinerary: GeneratedItinerary | undefined): string | undefined {
-  const points = (itinerary?.days ?? []).flatMap((d) => (d.activities ?? []).map((a) => a.coordinates)).filter(isRealPoint);
-  if (!points.length) return undefined;
-  const middle = { lat: points.reduce((sum, p) => sum + p.lat, 0) / points.length, lng: points.reduce((sum, p) => sum + p.lng, 0) / points.length };
-  const km = Math.ceil(Math.max(...points.map((p) => haversineKm(middle, p))));
-  return `${middle.lat.toFixed(4)},${middle.lng.toFixed(4)},${km}`;
-}
-
-/**
  * Asynchronously fetch a high-quality cover image for the trip and
  * attach it via UPDATE. Fire-and-forget: never throws, never returns
  * meaningful errors to the caller. Logs to the console on failure.
@@ -410,7 +396,7 @@ export async function attachCoverImage(
   itinerary?: GeneratedItinerary,
 ): Promise<void> {
   try {
-    const near = tripNear(itinerary);
+    const near = tripNear(itinerary?.days);
     const response = await fetch(
       `/api/images/destination?destination=${encodeURIComponent(destination)}${near ? `&near=${near}` : ""}`,
       { keepalive: true },

@@ -38,7 +38,6 @@ describe("EditableActivityCard's heading", () => {
           activity={stop}
           index={0}
           currency="USD"
-          showGallery={false}
           isEditMode={isEditMode}
           onDelete={() => {}}
           onUpdate={() => {}}

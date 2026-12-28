@@ -12,6 +12,7 @@ import { TRIP_COLUMNS } from "@/lib/trips/columns";
 import { copyableTripMeta } from "@/lib/trips/copy-meta";
 import { addIsoDays, isPlausibleTripDate } from "@/lib/dates/iso-date";
 import type { ItineraryDay, Activity } from "@/types";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 /**
  * POST /api/trips/[id]/fork
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest, { params }: RouteCtx) {
     status: "planning",
     visibility: "private", // owner explicitly opts in via /publish later
     itinerary: adjustedItinerary,
-    cover_image_url: src.cover_image_url,
+    cover_image_url: shownPhoto(src.cover_image_url),
     budget: src.budget,
     tags: src.tags,
     trip_meta: copyableTripMeta(src.trip_meta),

@@ -101,18 +101,28 @@ describe("the meals a changed day lost", () => {
     expect(kinds([edit(1, [morning])], "we want to see the landmarks at an easy pace")).toHaveLength(2);
   });
 
-  it("leaves a meal the reply names, one now on another day, and a day with nothing left", () => {
+  it("leaves a meal the reply names, a lunch now on another day, and a day with nothing left", () => {
     expect(kinds([edit(2, [morning, LUNCH])], "too packed", "I took out Cervejaria Ramiro so you can wander.")).toEqual([]);
-    expect(kinds([edit(2, [morning, LUNCH]), edit(3, [morning, LUNCH, DINNER])], "too packed")).toEqual([]);
+    expect(kinds([edit(2, [morning, DINNER]), edit(3, [morning, LUNCH, DINNER])], "too packed")).toEqual([]);
     expect(kinds([edit(2, [])], "too packed")).toEqual([]);
   });
 
   it("finds the dinner gone from a day that now has lunch at its place, to be another one", () => {
     const atLunch = edit(2, [morning, { ...DINNER, start_time: "13:00" }]);
     const dropped = droppedMeals(trip, [atLunch], said("something else on every day"));
-    expect(dropped).toEqual([{ day_number: 2, kind: "dinner", meal: DINNER, atLunch: true }]);
+    expect(dropped).toEqual([{ day_number: 2, kind: "dinner", meal: DINNER, taken: true }]);
     expect(withMealsBack([atLunch], dropped)).toEqual({ edits: [atLunch], back: 0 });
     const changed = [full(1), full(2, atLunch.activities as unknown as Stop[]), full(3), full(4)];
+    expect(dinnersToAsk(changed, dropped, "Lisbon", false).map((w) => w.date)).toEqual(["2027-05-02"]);
+  });
+
+  it("finds the dinner gone from a day whose place another day of the change now has, to be another one", () => {
+    const without = edit(2, [morning, LUNCH]);
+    const other = edit(3, [morning, { ...DINNER, start_time: "13:00" }, stop("20:00", "Tascantiga", "restaurant")]);
+    const dropped = droppedMeals(trip, [without, other], said("something else on every day"));
+    expect(dropped).toEqual([{ day_number: 2, kind: "dinner", meal: DINNER, taken: true }]);
+    expect(withMealsBack([without, other], dropped).back).toBe(0);
+    const changed = [full(1), full(2, [morning, LUNCH]), full(3, other.activities as unknown as Stop[]), full(4)];
     expect(dinnersToAsk(changed, dropped, "Lisbon", false).map((w) => w.date)).toEqual(["2027-05-02"]);
   });
 

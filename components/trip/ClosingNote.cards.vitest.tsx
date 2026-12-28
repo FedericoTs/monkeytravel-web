@@ -41,7 +41,7 @@ const page = (node: ReactNode) =>
 // The note is on every card a plan's stop is drawn with: the plan's and the saved trip's.
 describe("a stop the checked list shuts on a date of the trip", () => {
   it.each([
-    ["the plan's card", () => <ActivityCard activity={louvre} index={0} currency="EUR" showGallery={false} />],
+    ["the plan's card", () => <ActivityCard activity={louvre} index={0} currency="EUR" />],
     [
       "the saved trip's card",
       () => (
@@ -49,7 +49,6 @@ describe("a stop the checked list shuts on a date of the trip", () => {
           activity={louvre}
           index={0}
           currency="EUR"
-          showGallery={false}
           isEditMode={false}
           onDelete={() => {}}
           onUpdate={() => {}}
@@ -68,7 +67,7 @@ describe("a stop the checked list shuts on a date of the trip", () => {
 
   it("says nothing on a stop with no closing", () => {
     const { closing: _closing, ...open } = louvre;
-    page(<ActivityCard activity={open} index={0} currency="EUR" showGallery={false} />);
+    page(<ActivityCard activity={open} index={0} currency="EUR" />);
     expect(screen.queryByText(/Closed /)).toBeNull();
   });
 });

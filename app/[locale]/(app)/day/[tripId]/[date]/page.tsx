@@ -248,8 +248,6 @@ export default async function TripDayPage({ params, searchParams }: PageProps) {
                 activity={activity}
                 index={index}
                 currency={day.currency}
-                showGallery={false}
-                disableAutoFetch
               />
             ))}
           </div>
