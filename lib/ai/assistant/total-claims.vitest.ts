@@ -33,6 +33,8 @@ describe("a total the reply gives for the plan", () => {
     "Is 90 EUR in total what you had in mind?",
     "That is 90 EUR for the tower.",
     "The total is about 90 GBP.",
+    "The tower costs 90 EUR. The total is about 180 EUR.",
+    "The tower is 40 EUR, so about 185 EUR in total.",
     "The total is 940 MYR (182 EUR).",
   ])("stays when it is right, or can't be checked: %s", (reply) => {
     expect(kept(reply)).toBe(true);
