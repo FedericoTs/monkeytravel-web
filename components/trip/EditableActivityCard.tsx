@@ -23,6 +23,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { formatDuration } from "@/lib/datetime/duration";
 import { placeMapsUrl, placeSearchUrl } from "@/lib/trips/maps-links";
 import { shownPhoto } from "@/lib/images/shown-photo";
+import { STOP_PHOTO_SIZES, wikimediaStopSrcSet } from "@/lib/images/wikimedia-credit";
 
 export interface EditableActivityCardProps {
   activity: Activity;
@@ -251,6 +252,8 @@ function EditableActivityCard({
           isEditMode ? "rounded-tr-xl" : "rounded-t-xl"
         }`}>
           <img
+            sizes={STOP_PHOTO_SIZES}
+            srcSet={wikimediaStopSrcSet(photo)}
             src={proxyImageUrl(photo) || photo}
             alt={activity.name}
             className="w-full h-full object-cover"

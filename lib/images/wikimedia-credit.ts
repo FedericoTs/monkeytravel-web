@@ -127,6 +127,15 @@ export function wikimediaSheetSrc(url: string | null | undefined) {
   return url?.startsWith(WIKIMEDIA_IMAGE_PATH) && /-500\.jpg(\?|$)/.test(url) ? atStoredWidth(url, 960) : url;
 }
 
+/** A srcset for a stored activity photo, so a wide card gets the 960px copy. Undefined for other URLs. */
+export function wikimediaStopSrcSet(url: string): string | undefined {
+  const larger = wikimediaSheetSrc(url);
+  return larger === url ? undefined : `${url} 500w, ${larger} 960w`;
+}
+
+/** The `sizes` for it: a phone keeps the 500px copy whatever its pixel density, and a wide card is about 1120px. */
+export const STOP_PHOTO_SIZES = "(max-width: 640px) 160px, 1120px";
+
 /** A srcset for a stored cover, so phones get the 960px copy. Undefined for other URLs. */
 export function wikimediaSrcSet(url: string | null | undefined): string | undefined {
   if (!url?.startsWith(WIKIMEDIA_IMAGE_PATH)) return undefined;

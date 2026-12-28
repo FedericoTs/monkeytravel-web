@@ -17,6 +17,7 @@ import { useSavedTrips } from "@/lib/stats/useSavedTrips";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 import { activityDomId } from "@/lib/trip/activity-dom-id";
 import { isPlacePhoto, shownPhoto } from "@/lib/images/shown-photo";
+import { STOP_PHOTO_SIZES, wikimediaStopSrcSet } from "@/lib/images/wikimedia-credit";
 import { useIsPhone } from "@/hooks/useMediaQuery";
 import { ActivityCardTips, ActivityKindIcon } from "@/components/trip/ActivityCardParts";
 import { formatDuration } from "@/lib/datetime/duration";
@@ -76,6 +77,8 @@ function ActivityCard({
       {photo && (
         <div className="relative h-32 sm:h-40 w-full overflow-hidden rounded-t-xl">
           <img
+            sizes={STOP_PHOTO_SIZES}
+            srcSet={wikimediaStopSrcSet(photo)}
             src={proxyImageUrl(photo) || photo}
             alt={isPlacePhoto(photo) ? activity.name : ""}
             className="w-full h-full object-cover"
