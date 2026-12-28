@@ -115,6 +115,8 @@ describe("the trip cards on public pages", () => {
       expect(drawn).toHaveLength(1);
       expect(decodeURIComponent(drawn[0])).toContain("images.pexels.com");
       expect(known.queryByRole("link", { name: "A. Photographer" })).toBeNull();
+      expect(known.getByRole("link", { name: /Pexels/ }).getAttribute("href")).toContain("https://www.pexels.com/photo/");
+      known.unmount();
       drawn.length = 0;
       inEnglish(<TripCard trip={{ ...exploreTrip(stored), destination: "Nowhere in particular" }} />);
       expect(drawn).toEqual([]);
