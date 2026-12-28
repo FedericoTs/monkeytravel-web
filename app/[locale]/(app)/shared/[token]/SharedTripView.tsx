@@ -37,6 +37,7 @@ import { StoryWayIn } from "@/components/story/StoryWayIn";
 import { ensureActivityIds } from "@/lib/utils/activity-id";
 import { useCurrency } from "@/lib/locale";
 import { useTranslations } from "next-intl";
+import { tripNear } from "@/lib/trips/cover";
 
 function MapLoading() {
   const t = useTranslations("common");
@@ -287,7 +288,8 @@ export default function SharedTripView({ trip, shareToken, publicPage, dateRange
           showBackButton={true}
           onBack={goBack}
           coverImageUrl={coverImageUrl}
-          disableApiCalls={true}
+          disableApiCalls={!!coverImageUrl}
+          near={coverImageUrl ? undefined : tripNear(trip.itinerary)}
         >
           {/* Shared + Backpacker badge stack — top-right of hero. Trips
               generated in Backpacker Mode get a "Backpacker route" pill. */}

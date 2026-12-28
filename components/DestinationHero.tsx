@@ -50,14 +50,10 @@ interface DestinationHeroProps {
   coverImageUrl?: string | null;
   /** Callback to persist cover image after first fetch (optional) */
   onCoverImageFetched?: (imageUrl: string) => void;
-  /**
-   * When true, NO API calls will be made.
-   * Used for saved trips to ensure zero external API costs.
-   * Falls back to gradient background if no coverImageUrl provided.
-   */
+  /** When true, no photo is looked up: without a coverImageUrl the hero shows its gradient. */
   disableApiCalls?: boolean;
-  /** A plan nobody has kept yet: a Wikimedia cover, else a stock one, never Google's. */
-  freePhotosOnly?: boolean;
+  /** Where the trip is (lib/trips/persistTrip.ts tripNear), so a name two places share gets its own photo. */
+  near?: string;
 }
 
 /** The destination record for a trip whose cover image is already saved. */
@@ -110,7 +106,7 @@ export default function DestinationHero({
   coverImageUrl,
   onCoverImageFetched,
   disableApiCalls = false,
-  freePhotosOnly = false,
+  near,
 }: DestinationHeroProps) {
   const t = useTranslations("common.destination");
   const tTags = useTranslations("destinations.tags");
@@ -189,8 +185,6 @@ export default function DestinationHero({
       return;
     }
 
-    // CRITICAL: If API calls are disabled, use gradient fallback - NO API call
-    // This ensures saved trips NEVER incur external API costs
     if (disableApiCalls) {
       setDestinationData(null); // Will show gradient fallback
       setLoading(false);
@@ -205,24 +199,21 @@ export default function DestinationHero({
     const fetchDestination = async () => {
       setLoading(true);
       try {
-        const response = await fetch(
-          `/api/places?destination=${encodeURIComponent(destination)}${freePhotosOnly ? "&free=1" : ""}`,
-          { signal: controller.signal }
-        );
-        if (response.ok) {
-          let data = await response.json();
-          if (freePhotosOnly && !data?.coverImageUrl) {
-            const stock = await fetch(`/api/images/destination?destination=${encodeURIComponent(destination)}`, { signal: controller.signal });
-            const url = stock.ok ? (await stock.json())?.url : null;
-            data = typeof url === "string" && url ? savedCover(destination, url) : null;
-          }
-          if (controller.signal.aborted) return;
-          setDestinationData(data);
-          // Callback to save the fetched image URL for future use
-          if (data.coverImageUrl && onCoverImageFetched) {
-            onCoverImageFetched(data.coverImageUrl);
-          }
+        const query = `destination=${encodeURIComponent(destination)}${near ? `&near=${near}` : ""}`;
+        const response = await fetch(`/api/places?${query}`, { signal: controller.signal });
+        let data = response.ok ? await response.json() : null;
+        // The generic stock photo is shown, never kept: the destination may get its own later.
+        let keep = true;
+        if (!data?.coverImageUrl) {
+          const answer = await fetch(`/api/images/destination?${query}`, { signal: controller.signal });
+          const stock = answer.ok ? await answer.json() : null;
+          data = typeof stock?.url === "string" && stock.url ? savedCover(destination, stock.url) : null;
+          keep = stock?.source !== "fallback";
         }
+        if (controller.signal.aborted) return;
+        setDestinationData(data);
+        // Callback to save the fetched image URL for future use
+        if (data?.coverImageUrl && keep) onCoverImageFetched?.(data.coverImageUrl);
       } catch (error) {
         // AbortError is expected on cleanup — only log real failures.
         if ((error as { name?: string })?.name !== "AbortError") {
@@ -238,7 +229,7 @@ export default function DestinationHero({
     }
 
     return () => controller.abort();
-  }, [destination, coverImageUrl, onCoverImageFetched, disableApiCalls, freePhotosOnly]);
+  }, [destination, coverImageUrl, onCoverImageFetched, disableApiCalls, near]);
 
   const pencil = (
     <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef, useId } from "react";
 import { Link } from "@/lib/i18n/routing";
 import { formatDateRange } from "@/lib/datetime";
 import { cardSizedSrc, proxyImageUrl } from "@/lib/img/proxyUrl";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 type TFn = (key: string) => string;
 
@@ -221,247 +222,251 @@ export default function TripCard({ trip, t, locale, getStatusLabel, onAction, pr
   }, []);
 
   return (
-    <Link
-      href={`/trips/${trip.id}`}
-      className="group bg-white rounded-xl sm:rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 hover:border-slate-300 active:scale-[0.98] hover:-translate-y-1"
-    >
-      {/* Cover Image Section */}
-      <div
-        className="h-36 sm:h-44 relative overflow-hidden"
-        style={{
-          background: hasValidImage && !imageLoading
-            ? undefined
-            : `linear-gradient(135deg, ${gradient.from} 0%, ${gradient.to} 100%)`
-        }}
+    <div className="relative grid">
+      <Link
+        href={`/trips/${trip.id}`}
+        className="group bg-white rounded-xl sm:rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 hover:border-slate-300 active:scale-[0.98] hover:-translate-y-1"
       >
-        {/* Loading state with gradient */}
-        {(!hasValidImage || imageLoading) && (
-          <div className="absolute inset-0 overflow-hidden">
-            {/* Subtle dot pattern */}
-            <svg className="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <defs>
-                <pattern id={`grid-${trip.id}`} width="20" height="20" patternUnits="userSpaceOnUse">
-                  <circle cx="10" cy="10" r="1.5" fill="white"/>
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill={`url(#grid-${trip.id})`}/>
-            </svg>
-
-            {/* Loading indicator */}
-            <div className="absolute inset-0 flex items-center justify-center text-white">
-              <svg className="w-10 h-10 opacity-40 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        {/* Cover Image Section */}
+        <div
+          className="h-36 sm:h-44 relative overflow-hidden"
+          style={{
+            background: hasValidImage && !imageLoading
+              ? undefined
+              : `linear-gradient(135deg, ${gradient.from} 0%, ${gradient.to} 100%)`
+          }}
+        >
+          {/* Loading state with gradient */}
+          {(!hasValidImage || imageLoading) && (
+            <div className="absolute inset-0 overflow-hidden">
+              {/* Subtle dot pattern */}
+              <svg className="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <pattern id={`grid-${trip.id}`} width="20" height="20" patternUnits="userSpaceOnUse">
+                    <circle cx="10" cy="10" r="1.5" fill="white"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill={`url(#grid-${trip.id})`}/>
               </svg>
+
+              {/* Loading indicator */}
+              <div className="absolute inset-0 flex items-center justify-center text-white">
+                <svg className="w-10 h-10 opacity-40 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+
+              {/* Decorative blurs */}
+              <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
+              <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-white/10 blur-xl" />
             </div>
+          )}
 
-            {/* Decorative blurs */}
-            <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
-            <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-white/10 blur-xl" />
+          {/* Actual Image with error handling.
+              Wrap Pexels/Unsplash through same-origin proxy — they 504
+              direct browser loads behind Cloudflare. Live-confirmed
+              2026-05-31. See lib/img/proxyUrl.ts. */}
+          {imageUrl && !imageError && (
+            // Already sized and proxied here: next/image would optimise it again.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              ref={imgRef}
+              src={cardSizedSrc(proxyImageUrl(imageUrl) || imageUrl)}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : undefined}
+              alt={trip.title}
+              onError={handleImageError}
+              onLoad={handleImageLoad}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                imageLoading ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+          )}
+
+          {/* Loading skeleton */}
+          {imageLoading && imageUrl && !imageError && (
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"
+                 style={{ backgroundSize: '200% 100%' }} />
+          )}
+
+          {/* Gradient overlay for text readability */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+          {/* Title overlay */}
+          <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
+            <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg line-clamp-2 group-hover:text-white/90 transition-colors">
+              {trip.title}
+            </h3>
           </div>
-        )}
 
-        {/* Actual Image with error handling.
-            Wrap Pexels/Unsplash through same-origin proxy — they 504
-            direct browser loads behind Cloudflare. Live-confirmed
-            2026-05-31. See lib/img/proxyUrl.ts. */}
-        {imageUrl && !imageError && (
-          // Already sized and proxied here: next/image would optimise it again.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            ref={imgRef}
-            src={cardSizedSrc(proxyImageUrl(imageUrl) || imageUrl)}
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : undefined}
-            alt={trip.title}
-            onError={handleImageError}
-            onLoad={handleImageLoad}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
-              imageLoading ? 'opacity-0' : 'opacity-100'
-            }`}
-          />
-        )}
+          {/* Destination badge */}
+          <div className="absolute top-3 left-3">
+            <span
+              className="px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md shadow-lg"
+              style={{
+                backgroundColor: `${gradient.accent}ee`,
+                color: gradient.to
+              }}
+            >
+              {destination}
+            </span>
+          </div>
 
-        {/* Loading skeleton */}
-        {imageLoading && imageUrl && !imageError && (
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"
-               style={{ backgroundSize: '200% 100%' }} />
-        )}
-
-        {/* Gradient overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-
-        {/* Title overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-          <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg line-clamp-2 group-hover:text-white/90 transition-colors">
-            {trip.title}
-          </h3>
-        </div>
-
-        {/* Destination badge */}
-        <div className="absolute top-3 left-3">
-          <span
-            className="px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md shadow-lg"
-            style={{
-              backgroundColor: `${gradient.accent}ee`,
-              color: gradient.to
-            }}
-          >
-            {destination}
-          </span>
-        </div>
-
-        {/* Action menu button */}
-        <div className="absolute top-3 right-3">
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setMenuOpen(!menuOpen);
-            }}
-            onKeyDown={(e) => {
-              // Down-arrow on the trigger opens the menu and lands focus
-              // on the first item — WAI-ARIA menubutton convention. Space
-              // and Enter already fire onClick natively.
-              if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !menuOpen) {
+          {/* Action menu button */}
+          <div className="absolute top-3 right-3">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                setMenuOpen(true);
-              }
-            }}
-            className="p-1.5 rounded-full bg-black/30 backdrop-blur-md text-white hover:bg-black/50 transition-colors"
-            aria-label={t('tripActions')}
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            aria-controls={menuId}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-            </svg>
-          </button>
-
-          {/* Dropdown menu */}
-          {menuOpen && (
-            <>
-              {/* Backdrop to close menu */}
-              <div
-                className="fixed inset-0 z-10"
-                onClick={(e) => {
+                setMenuOpen(!menuOpen);
+              }}
+              onKeyDown={(e) => {
+                // Down-arrow on the trigger opens the menu and lands focus
+                // on the first item — WAI-ARIA menubutton convention. Space
+                // and Enter already fire onClick natively.
+                if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !menuOpen) {
                   e.preventDefault();
                   e.stopPropagation();
-                  setMenuOpen(false);
-                }}
-                aria-hidden="true"
-              />
-              <div
-                ref={menuRef}
-                id={menuId}
-                role="menu"
-                aria-label={t('tripActions')}
-                onKeyDown={handleMenuKeyDown}
-                className="absolute right-0 top-8 z-20 bg-white rounded-lg shadow-lg border border-slate-200 py-1 min-w-[140px]"
-              >
-                {isArchived ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setMenuOpen(false);
-                      onAction(trip.id, trip.title, "unarchive");
-                    }}
-                    className="w-full px-3 py-2 text-left text-sm text-green-600 hover:bg-green-50 focus:bg-green-50 focus:outline-none flex items-center gap-2"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    {t('unarchiveTrip')}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setMenuOpen(false);
-                      onAction(trip.id, trip.title, "archive");
-                    }}
-                    className="w-full px-3 py-2 text-left text-sm text-amber-600 hover:bg-amber-50 focus:bg-amber-50 focus:outline-none flex items-center gap-2"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                    </svg>
-                    {t('archiveTrip')}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  role="menuitem"
+                  setMenuOpen(true);
+                }
+              }}
+              className="p-1.5 rounded-full bg-black/30 backdrop-blur-md text-white hover:bg-black/50 transition-colors"
+              aria-label={t('tripActions')}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+              </svg>
+            </button>
+
+            {/* Dropdown menu */}
+            {menuOpen && (
+              <>
+                {/* Backdrop to close menu */}
+                <div
+                  className="fixed inset-0 z-10"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
                     setMenuOpen(false);
-                    onAction(trip.id, trip.title, "delete");
                   }}
-                  className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 focus:bg-red-50 focus:outline-none flex items-center gap-2"
+                  aria-hidden="true"
+                />
+                <div
+                  ref={menuRef}
+                  id={menuId}
+                  role="menu"
+                  aria-label={t('tripActions')}
+                  onKeyDown={handleMenuKeyDown}
+                  className="absolute right-0 top-8 z-20 bg-white rounded-lg shadow-lg border border-slate-200 py-1 min-w-[140px]"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  {t('deleteTrip')}
-                </button>
-              </div>
-            </>
-          )}
+                  {isArchived ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setMenuOpen(false);
+                        onAction(trip.id, trip.title, "unarchive");
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm text-green-600 hover:bg-green-50 focus:bg-green-50 focus:outline-none flex items-center gap-2"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      {t('unarchiveTrip')}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setMenuOpen(false);
+                        onAction(trip.id, trip.title, "archive");
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm text-amber-600 hover:bg-amber-50 focus:bg-amber-50 focus:outline-none flex items-center gap-2"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                      </svg>
+                      {t('archiveTrip')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setMenuOpen(false);
+                      onAction(trip.id, trip.title, "delete");
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 focus:bg-red-50 focus:outline-none flex items-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    {t('deleteTrip')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Trip Info */}
-      <div className="p-3 sm:p-4">
-        <div className="flex items-center gap-2 text-slate-600 text-xs sm:text-sm mb-2">
-          <svg
-            className="w-4 h-4 flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-            />
-          </svg>
-          <span className="truncate">{formatDateRange(trip.start_date, trip.end_date, locale)}</span>
-        </div>
-
-        {trip.description && (
-          <p className="text-slate-600 text-xs sm:text-sm line-clamp-2 mb-2">
-            {trip.description}
-          </p>
-        )}
-
-        {/* Status Badge with enhanced styling */}
-        <div className="mt-2 sm:mt-3 flex items-center justify-between">
-          <span
-            className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-              STATUS_COLORS[trip.status] || STATUS_COLORS.planning
-            }`}
-          >
-            {getStatusLabel(trip.status)}
-          </span>
-
-          {/* Arrow indicator on hover */}
-          <span className="text-slate-500 group-hover:text-[var(--primary-ink)] transition-colors group-hover:translate-x-1 transform duration-200">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        {/* Trip Info */}
+        <div className="p-3 sm:p-4">
+          <div className="flex items-center gap-2 text-slate-600 text-xs sm:text-sm mb-2">
+            <svg
+              className="w-4 h-4 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
             </svg>
-          </span>
+            <span className="truncate">{formatDateRange(trip.start_date, trip.end_date, locale)}</span>
+          </div>
+
+          {trip.description && (
+            <p className="text-slate-600 text-xs sm:text-sm line-clamp-2 mb-2">
+              {trip.description}
+            </p>
+          )}
+
+          {/* Status Badge with enhanced styling */}
+          <div className="mt-2 sm:mt-3 flex items-center justify-between">
+            <span
+              className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                STATUS_COLORS[trip.status] || STATUS_COLORS.planning
+              }`}
+            >
+              {getStatusLabel(trip.status)}
+            </span>
+
+            {/* Arrow indicator on hover */}
+            <span className="text-slate-500 group-hover:text-[var(--primary-ink)] transition-colors group-hover:translate-x-1 transform duration-200">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+      {/* Beside the card's link, not in it: the credit has links of its own. */}
+      {hasValidImage && !menuOpen && <PhotoCredit src={imageUrl} className="right-3 top-12" />}
+    </div>
   );
 }

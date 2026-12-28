@@ -41,11 +41,10 @@ describe("a card's expanded panel", () => {
     image_url: "https://images.example/p.jpg",
     tips: ["Go at opening", "Look up"],
   } as Activity;
-  const onPhotoCapture = () => {};
 
   it("shows the place's photos and the tips under the label", () => {
     render(
-      <ActivityCardDetails activity={activity} showGallery disableAutoFetch onPhotoCapture={onPhotoCapture} tipsLabel="Insider Tips" />
+      <ActivityCardDetails activity={activity} showGallery disableAutoFetch tipsLabel="Insider Tips" />
     );
     expect(screen.getByTestId("gallery")).toBeTruthy();
     expect(gallery).toHaveBeenLastCalledWith({
@@ -54,8 +53,6 @@ describe("a card's expanded panel", () => {
       maxPhotos: 5,
       showRating: true,
       disableAutoFetch: true,
-      onFirstPhotoFetched: onPhotoCapture,
-      existingImageUrl: "https://images.example/p.jpg",
     });
     expect(screen.getByText("Insider Tips")).toBeTruthy();
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["•Go at opening", "•Look up"]);
@@ -63,14 +60,14 @@ describe("a card's expanded panel", () => {
 
   it("falls back to the location for the gallery's address", () => {
     render(
-      <ActivityCardDetails activity={{ ...activity, address: undefined }} showGallery disableAutoFetch={false} onPhotoCapture={onPhotoCapture} tipsLabel="Tips" />
+      <ActivityCardDetails activity={{ ...activity, address: undefined }} showGallery disableAutoFetch={false} tipsLabel="Tips" />
     );
     expect(gallery.mock.lastCall?.[0]).toMatchObject({ placeAddress: "Rome", disableAutoFetch: false });
   });
 
   it("leaves out the gallery when it is off, and the tips when there are none", () => {
     render(
-      <ActivityCardDetails activity={{ ...activity, tips: [] }} showGallery={false} disableAutoFetch={false} onPhotoCapture={onPhotoCapture} tipsLabel="Tips" />
+      <ActivityCardDetails activity={{ ...activity, tips: [] }} showGallery={false} disableAutoFetch={false} tipsLabel="Tips" />
     );
     expect(screen.queryByTestId("gallery")).toBeNull();
     expect(screen.queryByText("Tips")).toBeNull();

@@ -1796,7 +1796,6 @@ export default function NewTripPage({
           // The rows open with the days as pills to tap: the place's "best for" pills above them would read as more of the same.
           tags={phoneRows ? undefined : generatedItinerary.destination.best_for}
           showBackButton={false}
-          freePhotosOnly
         />
 
         {/* This place and these dates are already saved: replace or keep both. */}

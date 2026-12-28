@@ -123,15 +123,15 @@ describe("coverForCard", () => {
 
 describe("cardCover", () => {
   const ORIGIN = "https://monkeytravel.app";
-  const commons = "/api/images/wikimedia/abc123-1280.jpg?a=Yann+Caradec&l=CC+BY-SA+2.0&f=Tour+Eiffel.jpg";
+  const commons = "/api/images/wikimedia/abc123-1280.jpg?a=Yann+Caradec&l=CC+BY-SA+4.0&f=Tour+Eiffel.jpg";
 
   it("gives a Wikimedia Commons cover with its author and licence", () => {
     expect(cardCover(commons, ORIGIN)).toEqual({
       cover: `${ORIGIN}${commons}`,
-      credit: { author: "Yann Caradec", license: "CC BY-SA 2.0" },
+      credit: { author: "Yann Caradec", license: "CC BY-SA 4.0" },
     });
     // Stored with the site's address in front, it is the same photo.
-    expect(cardCover(`${ORIGIN}${commons}`, ORIGIN).credit).toEqual({ author: "Yann Caradec", license: "CC BY-SA 2.0" });
+    expect(cardCover(`${ORIGIN}${commons}`, ORIGIN).credit).toEqual({ author: "Yann Caradec", license: "CC BY-SA 4.0" });
   });
 
   it("names Wikimedia Commons when the photo's author isn't known", () => {
@@ -254,14 +254,14 @@ describe("renderTripCard", () => {
   });
 
   it.each(["og", "square", "story"] as const)("draws a Commons cover's credit on the %s card, in the card's language", (format) => {
-    const credited = data({ cover: "https://monkeytravel.app/api/images/wikimedia/abc-1280.jpg", coverCredit: { author: "Yann Caradec", license: "CC BY-SA 2.0" } });
-    expect(textOf(renderTripCard(credited, format))).toContain("Photo: Yann Caradec · CC BY-SA 2.0");
-    expect(textOf(renderTripCard({ ...credited, locale: "it" }, format))).toContain("Foto: Yann Caradec · CC BY-SA 2.0");
+    const credited = data({ cover: "https://monkeytravel.app/api/images/wikimedia/abc-1280.jpg", coverCredit: { author: "Yann Caradec", license: "CC BY-SA 4.0" } });
+    expect(textOf(renderTripCard(credited, format))).toContain("Photo: Yann Caradec · CC BY-SA 4.0");
+    expect(textOf(renderTripCard({ ...credited, locale: "it" }, format))).toContain("Foto: Yann Caradec · CC BY-SA 4.0");
   });
 
   it("draws no credit for a cover that asks for none, and none without the photo it is for", () => {
     expect(textOf(renderTripCard(data(), "og"))).not.toMatch(/Photo:/);
-    const noPhoto = data({ cover: null, coverCredit: { author: "Yann Caradec", license: "CC BY-SA 2.0" } });
+    const noPhoto = data({ cover: null, coverCredit: { author: "Yann Caradec", license: "CC BY-SA 4.0" } });
     expect(textOf(renderTripCard(noPhoto, "story"))).not.toMatch(/Photo:/);
   });
 

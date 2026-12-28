@@ -13,6 +13,7 @@
 import { generateActivityId } from "@/lib/utils/activity-id";
 import { isSupportedLanguage, type SupportedLanguage } from "@/lib/ai/language";
 import { MAX_TRIP_DAYS_MULTI } from "@/lib/trips/request-limits";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 /** How long an unclaimed anonymous trip survives before the sweeper may remove it. */
 export const CLAIM_WINDOW_DAYS = 30;
@@ -60,13 +61,7 @@ function clamp(v: unknown, max: number, fallback = ""): string {
  * reason to refuse someone's share link.
  */
 export function sanitizeCoverImageUrl(v: unknown): string | null {
-  if (typeof v !== "string" || !v) return null;
-  try {
-    const u = new URL(v);
-    return u.protocol === "https:" ? u.toString().slice(0, 1000) : null;
-  } catch {
-    return null;
-  }
+  return shownPhoto(v)?.slice(0, 1000) ?? null;
 }
 
 export function validateAnonymousTripPayload(body: unknown): ValidationResult {

@@ -11,7 +11,7 @@ describe("a trip cover as a bare link-preview image", () => {
   });
 
   it("is never a Commons or Google photo, which needs its credit where it shows", () => {
-    const commons = withCredit("/api/images/wikimedia/0123456789abcdef0123-1920.jpg", { author: "A. Photographer", license: "CC BY-SA 2.0", file: "Belém Tower.jpg" });
+    const commons = withCredit("/api/images/wikimedia/0123456789abcdef0123-1920.jpg", { author: "A. Photographer", license: "CC BY-SA 4.0", file: "Belém Tower.jpg" });
     for (const url of [
       commons,
       "/api/images/wikimedia/0123456789abcdef0123-1920.jpg",

@@ -14,6 +14,17 @@ export interface PhotoCredit {
   file: string;
 }
 
+/**
+ * The licences a photo is shown under: public domain, CC0, and the 4.0 Creative Commons ones.
+ */
+const SHOWN_LICENCE = /^(cc0|public domain|pd\b|cc by(-sa)? 4\.0\b)/i;
+
+/** Whether a photo can be shown with the credit its licence asks for: the file, and an author unless it is public domain. */
+export function canCredit({ author, license, file }: PhotoCredit): boolean {
+  const name = license.trim();
+  return file !== "" && SHOWN_LICENCE.test(name) && (author.trim() !== "" || !/^cc by/i.test(name));
+}
+
 /** The served path with its credit attached. */
 export function withCredit(path: string, credit: PhotoCredit): string {
   const q = new URLSearchParams({ a: credit.author, l: credit.license, f: credit.file });
@@ -59,20 +70,24 @@ export function withdrawnStandIn(
 
 const SERVED_ID = /\/([0-9a-f]{20})-\d+\.jpg(?=\?|$)/;
 
-/** Whether a served photo's URL names one the site no longer shows. */
+/** The credit a served photo's query carries; a part it doesn't name is empty. */
+export function creditFrom(query: URLSearchParams): PhotoCredit {
+  return { author: query.get("a") ?? "", license: query.get("l") ?? "", file: query.get("f") ?? "" };
+}
+
+const creditOf = (url: string) => creditFrom(new URLSearchParams(url.split("?")[1] ?? ""));
+
+/** Whether a served photo's URL names one the site no longer shows, or can't credit. */
 export function isWithdrawnUrl(url: string | null | undefined, authors: ReadonlySet<string> = WITHDRAWN_AUTHORS): boolean {
   if (!url?.startsWith(WIKIMEDIA_IMAGE_PATH)) return false;
-  const author = new URLSearchParams(url.split("?")[1] ?? "").get("a") ?? "";
-  return withdrawnStandIn(SERVED_ID.exec(url)?.[1] ?? "", author, authors) !== undefined;
+  const credit = creditOf(url);
+  return !canCredit(credit) || withdrawnStandIn(SERVED_ID.exec(url)?.[1] ?? "", credit.author, authors) !== undefined;
 }
 
 /** The credit of a stored Wikimedia photo URL; null for any other URL, and for one the site no longer shows. */
 export function readCredit(url: string | null | undefined): PhotoCredit | null {
   if (!url?.startsWith(WIKIMEDIA_IMAGE_PATH) || isWithdrawnUrl(url)) return null;
-  const q = new URLSearchParams(url.split("?")[1] ?? "");
-  const file = q.get("f");
-  const license = q.get("l");
-  return file && license ? { author: q.get("a") ?? "", license, file } : null;
+  return creditOf(url);
 }
 
 /** The photo's page on Commons: author, licence and source in full. */

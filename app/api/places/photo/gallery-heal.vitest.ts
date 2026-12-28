@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 /**
  * A dead destination hero used to heal every gallery tile to the place's first
  * photo. Tiles now carry their photo's index (i=) and the heal fetches that
- * photo. The real fetchPlacePhoto runs; Google's Details and media endpoints
+ * photo. The real fetchPlacePhotos runs; Google's Details and media endpoints
  * are mocked through fetch.
  */
 
@@ -35,7 +35,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 import { GET } from "./route";
 
 const PLACE = "ChIJplace123";
-// Real photo names are long tokens; fetchPlacePhoto skips anything under 200 chars.
+// Real photo names are long tokens; pickPlacePhoto skips anything under 200 chars.
 const photo = (n: number) => `places/${PLACE}/photos/P${n}${"x".repeat(250)}`;
 const DEAD = `places/${PLACE}/photos/DeadTile`;
 const BROWSER_UA =

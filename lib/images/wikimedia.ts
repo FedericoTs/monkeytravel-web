@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import { haversineKm, type LatLng } from "@/lib/map/geo";
-import { WIKIMEDIA_IMAGE_PATH, withCredit, withdrawnStandIn } from "@/lib/images/wikimedia-credit";
+import { canCredit, WIKIMEDIA_IMAGE_PATH, withCredit, withdrawnStandIn } from "@/lib/images/wikimedia-credit";
 
 /**
  * Destination photos from Wikimedia Commons, under free licences. The cover is
@@ -27,7 +27,6 @@ const MAX_CANDIDATES = 30;
 /** The other languages whose article on the place may lead with a large photo of it, in the order they're asked. */
 const OTHER_WIKIS = ["de", "fr", "es", "it", "pt"];
 
-const FREE_LICENSE = /^(cc0|public domain|pd\b|cc by(-sa)? \d(\.\d)?\b)/i;
 // Not a view of the place: maps, flags and emblems, or a transport hub.
 const NOT_A_VIEW =
   /\b(maps?|flags?|logos?|icons?|seals?|coat of arms|emblems?|locator|banners?|diagrams?|charts?|plans?|airport|aeroporto|aeropuerto|aéroport|flughafen|bus (station|terminal|stop)|buseta)\b/i;
@@ -73,9 +72,8 @@ export const isNear = (at: LatLng, near: NearPoint) => haversineKm(at, near) <= 
 const sameName = (a: string, b: string) => a.replace(/_/g, " ").toLowerCase() === b.replace(/_/g, " ").toLowerCase();
 
 /**
- * Big enough (a hero by default), landscape, a JPEG photo, under a free
- * licence; under an attribution licence (CC BY, CC BY-SA), with an author we
- * can name; and not one the site no longer shows.
+ * Big enough (a hero by default), landscape, a JPEG photo, one the site can
+ * credit (canCredit), and not one it no longer shows.
  */
 export function isUsablePhoto(f: CommonsFile, minWidth = 1280): boolean {
   return isUsableView(f, minWidth, 1.2);
@@ -87,8 +85,7 @@ export function isUsableView(f: CommonsFile, minWidth: number, minRatio: number)
     f.mime === "image/jpeg" &&
     f.width >= minWidth &&
     f.width / f.height >= minRatio &&
-    FREE_LICENSE.test(f.license.trim()) &&
-    (f.artist !== "" || !/^cc by/i.test(f.license.trim())) &&
+    canCredit({ author: f.artist, license: f.license, file: f.name }) &&
     !/trademark/i.test(f.restrictions) &&
     !NOT_A_VIEW.test(f.name.replace(/_/g, " ")) &&
     withdrawnStandIn(commonsPhotoId(f.name), f.artist) === undefined
