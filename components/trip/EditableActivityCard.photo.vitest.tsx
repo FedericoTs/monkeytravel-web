@@ -32,7 +32,6 @@ function photo(photoFirst?: boolean) {
       <EditableActivityCard
         activity={stop}
         index={0}
-        showGallery={false}
         photoFirst={photoFirst}
         isEditMode={false}
         onDelete={() => {}}

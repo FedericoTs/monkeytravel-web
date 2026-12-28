@@ -31,7 +31,6 @@ function priceOf(estimated_cost: Activity["estimated_cost"]) {
         activity={activity}
         index={0}
         currency="USD"
-        showGallery={false}
         isEditMode={false}
         onDelete={() => {}}
         onUpdate={() => {}}

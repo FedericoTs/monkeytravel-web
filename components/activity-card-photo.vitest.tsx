@@ -34,7 +34,7 @@ const stop = (image_url: string) =>
 const photoAlt = (image_url: string) => {
   const { container } = render(
     <NextIntlClientProvider locale="en" messages={{ common: enCommon, trips: enTrips }}>
-      <ActivityCard activity={stop(image_url)} index={0} currency="EUR" showGallery={false} />
+      <ActivityCard activity={stop(image_url)} index={0} currency="EUR" />
     </NextIntlClientProvider>
   );
   return container.querySelector("img")?.getAttribute("alt");

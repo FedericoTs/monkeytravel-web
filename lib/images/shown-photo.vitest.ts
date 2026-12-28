@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPlacePhoto, shownPhoto } from "./shown-photo";
+import { isPlacePhoto, pexelsPage, shownPhoto } from "./shown-photo";
 import { withCredit } from "./wikimedia-credit";
 
 /** The one rule for a photo's address, wherever it was stored: shown only with a licence and a credit we can honour. */
@@ -48,5 +48,15 @@ describe("shownPhoto", () => {
   ])("leaves out %j", (url) => {
     expect(shownPhoto(url)).toBeNull();
     expect(isPlacePhoto(url)).toBe(false);
+  });
+});
+
+describe("pexelsPage", () => {
+  it("is the photo's page, by its id", () => {
+    expect(pexelsPage("https://images.pexels.com/photos/123/pexels-photo-123.jpeg?w=600")).toBe("https://www.pexels.com/photo/123/");
+  });
+
+  it.each(["https://images.pexels.com/users/1/a.jpg", "https://images.pexels.com.example.org/photos/1/a.jpg", "/images/a.jpg", null, undefined])("is none for %s", (url) => {
+    expect(pexelsPage(url)).toBeNull();
   });
 });

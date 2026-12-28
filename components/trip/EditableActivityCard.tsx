@@ -18,7 +18,7 @@ import ClosingNote from "./ClosingNote";
 import { capture } from "@/lib/posthog/events";
 import DurationSelect from "./DurationSelect";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
-import { ActivityCardDetails, ActivityKindIcon } from "./ActivityCardParts";
+import { ActivityCardTips, ActivityKindIcon } from "./ActivityCardParts";
 import { Spinner } from "@/components/ui/Spinner";
 import { formatDuration } from "@/lib/datetime/duration";
 import { placeMapsUrl, placeSearchUrl } from "@/lib/trips/maps-links";
@@ -28,7 +28,6 @@ export interface EditableActivityCardProps {
   activity: Activity;
   index: number;
   currency?: string;
-  showGallery?: boolean;
   /** The page's first stop photo: fetched at once, ahead of the rest, since it is what the page waits on to look loaded. */
   photoFirst?: boolean;
   isEditMode: boolean;
@@ -44,16 +43,6 @@ export interface EditableActivityCardProps {
    */
   dayOptions?: MoveToDayOption[];
   isRegenerating?: boolean;
-  /**
-   * When true, photos will NOT be fetched automatically.
-   * User can still trigger fetch via "Load Photos" button.
-   * Used for saved trips to prevent automatic API costs.
-   */
-  disableAutoFetch?: boolean;
-  /**
-   * Callback fired when a Places API photo is captured.
-   * Use this to persist the photo URL to the activity.
-   */
   // Voting props (optional - only passed when collaboration is enabled)
   votingEnabled?: boolean;
   votes?: ActivityVote[];
@@ -91,7 +80,6 @@ function EditableActivityCard({
   activity,
   index,
   currency = "USD",
-  showGallery = true,
   photoFirst = false,
   isEditMode,
   onDelete,
@@ -102,7 +90,6 @@ function EditableActivityCard({
   currentDayIndex,
   dayOptions,
   isRegenerating = false,
-  disableAutoFetch = false,
   // Voting props
   votingEnabled = false,
   votes = [],
@@ -120,6 +107,7 @@ function EditableActivityCard({
   const price = priceOf(activity, currency);
   const typeLabel = useActivityTypeLabel();
   const [expanded, setExpanded] = useState(false);
+  const hasTips = !!activity.tips?.length;
   const photo = shownPhoto(activity.image_url);
   const [showMoveSheet, setShowMoveSheet] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -493,7 +481,7 @@ function EditableActivityCard({
                     {tc('buttons.website')}
                   </a>
                 )}
-                <button
+                {hasTips && <button
                   onClick={() => setExpanded(!expanded)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors ml-auto"
                 >
@@ -512,7 +500,7 @@ function EditableActivityCard({
                       {tc('buttons.more')}
                     </>
                   )}
-                </button>
+                </button>}
               </div>
             )}
 
@@ -536,14 +524,7 @@ function EditableActivityCard({
       </div>
 
       {/* Expanded Content */}
-      {expanded && !isEditing && (
-        <ActivityCardDetails
-          activity={activity}
-          showGallery={showGallery}
-          disableAutoFetch={disableAutoFetch}
-          tipsLabel={t('activity.insiderTips')}
-        />
-      )}
+      {expanded && !isEditing && hasTips && <ActivityCardTips tips={activity.tips} label={t('activity.insiderTips')} />}
     </div>
   );
 }

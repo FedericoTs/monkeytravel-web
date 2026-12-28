@@ -504,14 +504,12 @@ describe("both ways, a place's card and row", () => {
   it.each([
     ["editing", editing, seen.sortable],
     ["viewing", {}, seen.viewing],
-  ] as const)("%s: the card gets the trip's currency, its votes, and no photo fetch of its own", (_name, mode, cards) => {
+  ] as const)("%s: the card gets the trip's currency and its votes", (_name, mode, cards) => {
     show(mode);
     expect(cards.get("a1")).toMatchObject({
       activity: expect.objectContaining({ id: "a1" }),
       index: 0,
       currency: "EUR",
-      showGallery: true,
-      disableAutoFetch: true,
       votingEnabled: true,
       votes: [{ id: "a1" }],
     });

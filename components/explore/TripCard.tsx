@@ -74,12 +74,8 @@ export default function TripCard({ trip, variant = "grid" }: TripCardProps) {
             fill
             sizes={sizes}
             className="object-cover group-hover:scale-105 transition-transform duration-500"
-            // Public, frequently-cached. unoptimized for Google Places
-            // URLs (Next image optimizer can't always hit them) and for
-            // our /api/ image routes (see isApiImageSrc).
-            unoptimized={
-              isApiImageSrc(proxyImageUrl(trip.coverImage)) || trip.coverImage.includes("googleapis.com")
-            }
+            // Public, frequently-cached: our /api/ image routes skip the optimizer (see isApiImageSrc).
+            unoptimized={isApiImageSrc(proxyImageUrl(trip.coverImage))}
           />
         ) : null}
         {/* Top-left badge stack — Editor's Pick + Backpacker. Both

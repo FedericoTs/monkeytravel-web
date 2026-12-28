@@ -255,8 +255,8 @@ describe("renderTripCard", () => {
 
   it.each(["og", "square", "story"] as const)("draws a Commons cover's credit on the %s card, in the card's language", (format) => {
     const credited = data({ cover: "https://monkeytravel.app/api/images/wikimedia/abc-1280.jpg", coverCredit: { author: "Yann Caradec", license: "CC BY-SA 4.0" } });
-    expect(textOf(renderTripCard(credited, format))).toContain("Photo: Yann Caradec · CC BY-SA 4.0");
-    expect(textOf(renderTripCard({ ...credited, locale: "it" }, format))).toContain("Foto: Yann Caradec · CC BY-SA 4.0");
+    expect(textOf(renderTripCard(credited, format))).toContain("Photo: Yann Caradec · CC BY-SA 4.0, cropped");
+    expect(textOf(renderTripCard({ ...credited, locale: "it" }, format))).toContain("Foto: Yann Caradec · CC BY-SA 4.0, ritagliata");
   });
 
   it("draws no credit for a cover that asks for none, and none without the photo it is for", () => {
@@ -268,7 +268,7 @@ describe("renderTripCard", () => {
   it("cuts a very long author short, keeping the licence", () => {
     const long = data({ cover: "https://monkeytravel.app/api/images/wikimedia/abc-1280.jpg", coverCredit: { author: "A".repeat(80), license: "CC BY 4.0" } });
     const line = flatten(renderTripCard(long, "square")).find((text) => text.startsWith("Photo:"))!;
-    expect(line.endsWith("· CC BY 4.0")).toBe(true);
+    expect(line.endsWith("· CC BY 4.0, cropped")).toBe(true);
     expect(line.length).toBeLessThan(70);
   });
 

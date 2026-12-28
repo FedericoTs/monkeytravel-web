@@ -34,7 +34,6 @@ function card(activity: Activity, isEditMode = true) {
         activity={a}
         index={0}
         currency="USD"
-        showGallery={false}
         isEditMode={isEditMode}
         onDelete={() => {}}
         onUpdate={onUpdate}

@@ -18,3 +18,9 @@ export function shownPhoto(url: unknown): string | null {
   if (typeof url !== "string") return null;
   return isPlacePhoto(url) || STOCK.test(url) || OWN.test(url) ? url : null;
 }
+
+/** A Pexels photo's page there, which its service asks to be linked where the photo shows; null for any other photo. */
+export function pexelsPage(url: string | null | undefined): string | null {
+  const id = /^https:\/\/images\.pexels\.com\/photos\/(\d+)\//.exec(url ?? "")?.[1];
+  return id ? `https://www.pexels.com/photo/${id}/` : null;
+}

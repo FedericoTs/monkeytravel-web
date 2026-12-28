@@ -274,9 +274,7 @@ function TripDay({
     index: idx,
     photoFirst: idx === firstPhoto,
     currency,
-    showGallery: true,
     currentDayIndex: dayIndex,
-    disableAutoFetch: true,
     ...votingProps(activity.id),
   });
 

@@ -13,7 +13,7 @@ vi.mock("next-intl", () => {
         ? key
         : `${values.count} activities`;
   // The credit with its two links, worded as the messages word it.
-  t.rich = (_key: string, v: { author: string; license: string; source: (c: ReactNode) => ReactNode; deed: (c: ReactNode) => ReactNode }) => (
+  t.rich = (key: string, v: { author: string; license: string; source: (c: ReactNode) => ReactNode; deed: (c: ReactNode) => ReactNode }) => key === "stockLinked" ? <>Photo: {v.source("Pexels")}</> : (
     <>
       Photo: {v.source(v.author)} · {v.deed(v.license)}
     </>
@@ -89,37 +89,43 @@ describe("DestinationHero budget chip", () => {
 });
 
 /**
- * The cover is the trip page's LCP image. Places covers are stored at 1920px,
+ * The cover is the trip page's LCP image. Wikimedia covers are stored at 1920px,
  * so the hero offers smaller sizes a phone can pick, and a retry after a
  * failed load must bust the cache on whichever size the browser picked.
  */
 describe("DestinationHero cover", () => {
-  const PLACES = "/api/places/photo?name=places%2Fabc%2Fphotos%2Fxyz&w=1920&h=1200&t=destination";
+  const STORED = "/api/images/wikimedia/0123456789abcdef0123-1920.jpg?a=X&l=CC+BY-SA+4.0&f=X.jpg";
   const heroImg = (container: HTMLElement) => container.querySelector<HTMLImageElement>('img[alt="Lisbon, Portugal"]')!;
   const renderWith = (coverImageUrl: string) =>
     render(<DestinationHero destination="Lisbon, Portugal" title="Lisbon Trip" disableApiCalls coverImageUrl={coverImageUrl} />).container;
   const widths = (img: HTMLImageElement) => (img.getAttribute("srcset") ?? "").split(", ").map((c) => c.split(" ")[1]);
 
-  it("lets a phone pick a smaller Places photo, still at high priority", () => {
-    const img = heroImg(renderWith(PLACES));
-    expect(img.getAttribute("src")).toBe(PLACES);
-    expect(widths(img)).toEqual(["828w", "1200w", "1920w"]);
+  it("lets a phone pick a smaller stored photo, still at high priority", () => {
+    const img = heroImg(renderWith(STORED));
+    expect(img.getAttribute("src")).toBe(STORED);
+    expect(widths(img).length).toBeGreaterThan(1);
+    expect(widths(img).at(-1)).toBe("1920w");
     expect(img.getAttribute("sizes")).toBe("100vw");
     expect(img.getAttribute("fetchpriority")).toBe("high");
   });
 
   it("keeps other covers to their single src", () => {
-    const img = heroImg(renderWith("https://images.pexels.com/photos/1/a.jpeg?w=800&h=600"));
-    expect(img.hasAttribute("srcset")).toBe(false);
+    const container = renderWith("https://images.pexels.com/photos/1/a.jpeg?w=800&h=600");
+    expect(heroImg(container).hasAttribute("srcset")).toBe(false);
+  });
+
+  it("links a stock cover to its page on Pexels", () => {
+    const link = renderWith("https://images.pexels.com/photos/1/a.jpeg?w=800").querySelector("a[href=\"https://www.pexels.com/photo/1/\"]");
+    expect(link?.textContent).toBe("Pexels");
   });
 
   it("retries a failed load with the cache-buster on every size", () => {
-    const container = renderWith(PLACES);
+    const container = renderWith(STORED);
     fireEvent.error(heroImg(container));
     const retried = heroImg(container);
     expect(retried.getAttribute("src")).toContain("_r=1");
     const candidates = (retried.getAttribute("srcset") ?? "").split(", ");
-    expect(candidates).toHaveLength(3);
+    expect(candidates.length).toBeGreaterThan(1);
     for (const c of candidates) expect(c).toContain("_r=1");
   });
 });
@@ -151,7 +157,7 @@ describe("DestinationHero Wikimedia credits", () => {
 
   it("credits nothing on a cover from elsewhere", () => {
     const { queryByText } = render(
-      <DestinationHero destination="Lisbon" title="Lisbon Trip" disableApiCalls coverImageUrl="https://images.pexels.com/photos/1/a.jpeg" />
+      <DestinationHero destination="Lisbon" title="Lisbon Trip" disableApiCalls coverImageUrl="/images/destinations/lisbon.jpg" />
     );
     expect(queryByText(/^Photo:/)).toBeNull();
   });

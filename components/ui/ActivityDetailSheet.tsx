@@ -4,7 +4,6 @@ import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import type { Activity } from "@/types";
-import PlaceGallery from "@/components/PlaceGallery";
 import { getActivityTypeColors } from "@/lib/constants/activityColors";
 import { useActivityTypeLabel } from "@/lib/i18n/activity-type";
 import { useActivityPrice } from "@/lib/i18n/activity-price";
@@ -22,16 +21,6 @@ interface ActivityDetailSheetProps {
   currency?: string;
   isOpen: boolean;
   onClose: () => void;
-  /**
-   * When true, photos will NOT be fetched automatically.
-   * User can still trigger fetch via "Load Photos" button.
-   * Used for saved trips to prevent automatic API costs.
-   */
-  disableAutoFetch?: boolean;
-  /**
-   * Callback fired when a Places API photo is captured.
-   * Use this to persist the photo URL to the activity.
-   */
 }
 
 export default function ActivityDetailSheet({
@@ -39,7 +28,6 @@ export default function ActivityDetailSheet({
   currency = "USD",
   isOpen,
   onClose,
-  disableAutoFetch = false,
 }: ActivityDetailSheetProps) {
   const photo = shownPhoto(activity.image_url);
   const typeLabel = useActivityTypeLabel();
@@ -240,18 +228,6 @@ export default function ActivityDetailSheet({
                   {activity.address || activity.location}
                 </p>
               </div>
-            </div>
-
-            {/* Photo Gallery */}
-            <div>
-              <h3 className="text-sm font-semibold text-slate-700 mb-3">{t("activity.photos")}</h3>
-              <PlaceGallery
-                placeName={activity.name}
-                placeAddress={activity.address || activity.location}
-                maxPhotos={6}
-                showRating={true}
-                disableAutoFetch={disableAutoFetch}
-              />
             </div>
 
             {/* Tips */}

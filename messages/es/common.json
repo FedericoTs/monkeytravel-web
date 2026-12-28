@@ -305,7 +305,6 @@
     "durationMinutes": "<b>{duration}</b> de duración",
     "about": "Descripción",
     "location": "Ubicación",
-    "photos": "Fotos",
     "loadingPhotos": "Cargando fotos...",
     "noPhotos": "No hay fotos disponibles",
     "regeneratingActivity": "Regenerando actividad con AI...",
@@ -732,14 +731,16 @@
     "flightsLabel": "Vuelos"
   },
   "photoCredit": {
-    "text": "Foto: {author} · {license}",
-    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>"
+    "text": "Foto: {author} · {license}, recortada",
+    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>, recortada",
+    "stock": "Foto: Pexels",
+    "stockLinked": "Foto: <source>Pexels</source>"
   },
   "destination": {
     "back": "Volver",
     "activities": "{count} actividades",
     "highlights": "Destacados:",
-    "photoCredit": "Foto: {author} · {license}",
+    "photoCredit": "Foto: {author} · {license}, recortada",
     "weather": {
       "sunny": "Soleado",
       "cloudy": "Nublado",
@@ -749,29 +750,6 @@
       "pleasant": "Agradable",
       "mild": "Templado"
     }
-  },
-  "gallery": {
-    "loadGooglePhotos": "Cargar fotos de Google",
-    "verified": "Verificado: {label}",
-    "priceLevels": {
-      "free": "Gratis",
-      "inexpensive": "Económico",
-      "moderate": "Precio medio",
-      "expensive": "Caro",
-      "veryExpensive": "Muy caro"
-    },
-    "openNow": "Abierto ahora",
-    "closed": "Cerrado",
-    "website": "Sitio web",
-    "viewAll": "Ver todo",
-    "closeGallery": "Cerrar galería",
-    "previousImage": "Imagen anterior",
-    "nextImage": "Siguiente imagen",
-    "viewPhoto": "Ver foto {index}",
-    "photoBy": "Foto: <author>{attribution}</author>",
-    "originalPhoto": "Foto original",
-    "thumbnail": "Miniatura {index}",
-    "photosUnavailable": "Inicia sesión para cargar fotos de Google"
   },
   "map": {
     "failedToLoad": "Error al cargar el mapa",
