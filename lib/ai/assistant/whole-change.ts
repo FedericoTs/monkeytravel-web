@@ -11,6 +11,6 @@ export function wholeChange(reply: string, first: number, days: number, trip: nu
   const whole = days === trip ? `all ${days} days` : `${days} days`;
   return reply
     .replace(new RegExp(`\\b(?:the\\s+)?first\\s+${n}\\s+days\\b`, "giu"), (said) => (/^[TF]/.test(said) ? whole.replace("all", "All") : whole))
-    .replace(new RegExp(`\\b${n}\\s+new\\s+days\\b`, "giu"), () => `${days} new days`)
+    .replace(new RegExp(`\\b${n}(?=\\s+(?:new|[\\p{L}]+-[\\p{L}]+|fun|full|great|exciting|different|updated)(?:,?\\s+[\\p{L}-]+)?\\s+days\\b)`, "giu"), () => String(days))
     .replace(new RegExp(`(?<!\\p{L})(?:prim(?:i|eros|eiros)\\s+${n}|${n}\\s+prim(?:i|eros|eiros))(?=\\s+(?:giorni|d[ií]as)(?!\\p{L}))`, "giu"), () => String(days));
 }
