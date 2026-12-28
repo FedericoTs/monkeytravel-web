@@ -15,6 +15,8 @@ import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { activityDomId } from "@/lib/trip/activity-dom-id";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 import type { Activity } from "@/types";
+import { shownPhoto } from "@/lib/images/shown-photo";
+import { useCreditOf } from "@/components/ui/PhotoCredit";
 
 /** Whether a stop carries a note the traveller must not miss, which stays on its row. */
 export function hasStopNote(activity: Pick<Activity, "unverified" | "picked_by" | "closing">): boolean {
@@ -52,7 +54,9 @@ function StopRow({
   const colors = getActivityTypeColors(kind);
   const price = priceOf(activity, currency);
   const estimate = price !== null && price !== t("activity.free");
-  const picture = activity.image_url ? proxyImageUrl(activity.image_url) || activity.image_url : null;
+  const photo = shownPhoto(activity.image_url);
+  const picture = photo ? proxyImageUrl(photo) || photo : null;
+  const creditOf = useCreditOf();
 
   return (
     <li id={activityDomId(activity)} data-activity-name={activity.name} className="scroll-mt-24">
@@ -64,9 +68,9 @@ function StopRow({
       >
         <span data-ink="off" className={`flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl ${colors.bg}`}>
           {picture && !lost ? (
-            // The sheet shows the picture large, with its credit.
+            // The sheet shows the picture large, with its credit and its links.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={picture} alt="" loading="lazy" onError={() => setLost(true)} className="h-full w-full object-cover" />
+            <img src={picture} alt="" title={creditOf(photo)} loading="lazy" onError={() => setLost(true)} className="h-full w-full object-cover" />
           ) : (
             <span aria-hidden="true" className="text-2xl leading-none">
               {colors.icon}

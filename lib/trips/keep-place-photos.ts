@@ -1,5 +1,5 @@
 import type { ItineraryDay } from "@/types";
-import { WIKIMEDIA_IMAGE_PATH } from "@/lib/images/wikimedia-credit";
+import { isPlacePhoto } from "@/lib/images/shown-photo";
 
 /**
  * Whole-itinerary saves must not put fallback images back over real place
@@ -14,14 +14,8 @@ import { WIKIMEDIA_IMAGE_PATH } from "@/lib/images/wikimedia-credit";
  *
  * Kept only for the SAME activity (same id and same name: a replaced activity
  * keeps its id but is a different place) and only when the incoming image is
- * not a place photo itself. Deliberate photo changes use the separate
- * activityPhoto path.
+ * not a place photo itself.
  */
-
-/** Real place photos are served through our proxies (Google's or a stored Wikimedia copy); anything else is a fallback. */
-export function isPlacePhoto(url: unknown): url is string {
-  return typeof url === "string" && (url.includes("/api/places/photo") || url.startsWith(WIKIMEDIA_IMAGE_PATH));
-}
 
 /** Whether an activity still shows a stand-in or no photo: what opening the trip upgrades. */
 export function hasStandInPhotos(itinerary: ItineraryDay[]): boolean {

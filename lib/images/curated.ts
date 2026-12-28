@@ -1,3 +1,5 @@
+import { normalizeActivityType } from "@/lib/trip/activity-type";
+
 // What an activity shows when no photo of the place itself is found, and the
 // type hint a photo proxy URL carries so a photo that later dies falls back to
 // its own activity's type (app/api/places/photo).
@@ -300,6 +302,18 @@ export function curatedFor(name: string, type: string): string {
   return getCuratedImage(type || "attraction", hash);
 }
 
+// Meals and drinks.
+const MEAL_TYPES = new Set(["restaurant", "cafe", "bar", "food"]);
+export const isMeal = (name: string, type: string | undefined) => MEAL_TYPES.has(normalizeActivityType(type, name));
+
+/**
+ * What a stop shows when there is no photo of the place itself. A meal or a drink shows a generic table, which
+ * reads as generic, picked from its name; anything else shows none rather than another place.
+ */
+export function standInPhoto(name: string, type: string | undefined): string | undefined {
+  return isMeal(name, type) ? curatedFor(name, type ?? "") : undefined;
+}
+
 /**
  * Activity type strings are `[a-z_]` in practice (`nature_attraction`,
  * `cultural_attraction`, …). Anything else is rejected on read rather than
@@ -312,53 +326,4 @@ const TYPE_HINT_RE = /^[a-z_]{1,32}$/;
 export function readActivityTypeHint(raw: string | null | undefined): string {
   const t = (raw ?? "").toLowerCase();
   return TYPE_HINT_RE.test(t) ? t : "";
-}
-
-/**
- * Tag a `/api/places/photo` proxy URL with the activity type it was resolved
- * for, so that if Google's photo later dies the proxy can pick a fallback that
- * MATCHES the activity instead of generic scenery.
- *
- * Why the hint has to live in the URL: the proxy is addressed only by a Google
- * photo resource name, and the URL is what gets frozen into `trips.itinerary`
- * JSONB. There is no other channel — by the time the browser requests the
- * image, the activity that owns it is long out of scope.
- *
- * Why it is NOT set in `fetchPlacePhoto`: that result is cached per place_id in
- * `places_v2.photo_url`, and one place can back activities of different types
- * (a market that is `market` on one trip and `food` on another). Baking a type
- * into the cached row would let whichever trip resolved it first decide the
- * fallback for everyone. So the hint is attached HERE, per activity, at fan-out.
- *
- * No-op for anything that isn't our proxy — curated Pexels URLs are already
- * final and carry no place to hang a query param.
- */
-export function withActivityTypeHint(url: string, type: string): string {
-  if (!url.startsWith("/api/places/photo")) return url;
-  const t = (type || "").toLowerCase();
-  if (!TYPE_HINT_RE.test(t)) return url;
-  // Never double-append: fetchActivityImages can re-run over an itinerary whose
-  // URLs it already tagged (save-time enrichment re-walks generated trips).
-  if (/[?&]t=/.test(url)) return url;
-  return `${url}&t=${t}`;
-}
-
-/**
- * Move the `t=` hint from an old proxy URL onto its replacement.
- *
- * Needed because `places_v2.photo_url` is cached per PLACE and so carries no
- * hint: any code path that swaps a fresh canonical URL in over an old one (see
- * lib/places/refreshItineraryPhotos.ts) would otherwise strip the hint and
- * silently downgrade that activity's dead-photo fallback to generic scenery.
- *
- * Lives here rather than at the call site so all three hint operations share
- * one definition of what a hint looks like. No-op when the old URL has no hint
- * (URLs written before hints existed), when the replacement already carries
- * one, or when the replacement isn't our proxy.
- */
-export function carryTypeHint(oldUrl: string | undefined | null, fresh: string): string {
-  if (!oldUrl || !fresh.startsWith("/api/places/photo")) return fresh;
-  if (/[?&]t=/.test(fresh)) return fresh;
-  const hint = /[?&]t=([^&]*)/.exec(oldUrl)?.[1];
-  return hint && TYPE_HINT_RE.test(hint) ? `${fresh}&t=${hint}` : fresh;
 }

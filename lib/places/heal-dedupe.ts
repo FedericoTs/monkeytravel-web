@@ -65,7 +65,7 @@ export function reusableFreshRef(
 
 /**
  * Tag a gallery proxy URL with its photo's index in the place's photo list, so
- * that when the name dies the heal picks that photo (fetchPlacePhoto's
+ * that when the name dies the heal picks that photo (pickPlacePhoto's
  * `photoIndex`) instead of every tile healing to the first. Index 0 needs no tag.
  */
 export function withPhotoIndex(url: string, index: number): string {

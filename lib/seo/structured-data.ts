@@ -11,6 +11,7 @@
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import { tripSpanDays } from "@/lib/dates/iso-date";
 import { SITE_URL } from "@/lib/seo/canonical";
+import { bareCoverImage } from "@/lib/seo/og-image";
 
 const SITE_NAME = "MonkeyTravel";
 const LOGO_URL = `${SITE_URL}/icon-512.png`;
@@ -365,7 +366,8 @@ export function generateTouristAttractionSchema(
   };
 
   if (activity.description) node.description = activity.description;
-  if (activity.image_url) node.image = activity.image_url;
+  const image = bareCoverImage(activity.image_url);
+  if (image) node.image = image;
 
   // Prefer full street address; fall back to the location label.
   const address = activity.address || activity.location;

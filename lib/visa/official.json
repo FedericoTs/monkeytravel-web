@@ -1,0 +1,153 @@
+[
+  {
+    "to": "CA",
+    "sources": ["https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["HK","VA"],"status":"eta"}
+    ]
+  },
+  {
+    "to": "DO",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/dominican-republic/entry-requirements"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":"others","was":["visa free"],"status":"visa free","days":30}
+    ]
+  },
+  {
+    "to": "GB",
+    "sources": ["https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-eta-national-list"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["HK","MO"],"status":"eta"},
+      {"from":"others","was":["e-visa"],"status":"visa required"}
+    ]
+  },
+  {
+    "to": "KE",
+    "sources": ["https://www.etakenya.go.ke/general-information"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["BI","CD","RW","SS","TZ","UG"],"status":"visa free","days":180},
+      {"from":["BB","BN","BS","BW","BZ","CG","CY","DM","ER","ET","FJ","GD","GH","GM","GY","JM","KI","KM","KN","LC","LS","MU","MV","MW","MY","MZ","NA","NR","PG","SB","SG","SL","SM","SZ","TO","TT","TV","VC","VU","WS","ZA","ZM","ZW"],"status":"visa free","days":90},
+      {"from":["AO","BF","BJ","CF","CI","CM","CV","DJ","DZ","EG","GA","GN","GQ","GW","LR","MA","MG","ML","MR","NE","NG","SC","SD","SN","ST","TD","TG","TN"],"status":"visa free","days":60},
+      {"from":"others","was":["visa free","visa on arrival"],"status":"eta","days":90}
+    ]
+  },
+  {
+    "to": "KG",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/kyrgyzstan/entry-requirements","https://en.wikipedia.org/wiki/Visa_policy_of_Kyrgyzstan"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["AD","AL","AR","AT","AU","BA","BE","BG","BN","BR","CA","CH","CL","CY","CZ","DE","DK","EE","ES","FI","FR","GB","GR","HK","HR","HU","IE","IL","IS","IT","JP","KR","LI","LT","LU","LV","MC","ME","MK","MO","MT","MV","MX","MY","NL","NO","NZ","PL","PT","RO","SE","SG","SI","SK","SM","TH","US","VA","VN"],"status":"visa free","days":30}
+    ]
+  },
+  {
+    "to": "KN",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/st-kitts-and-nevis/entry-requirements","https://en.wikipedia.org/wiki/Visa_policy_of_Saint_Kitts_and_Nevis"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["AG","DM","GD","LC","VC"],"status":"visa free"},
+      {"from":"others","was":["visa free","visa on arrival"],"status":"eta"}
+    ]
+  },
+  {
+    "to": "KR",
+    "sources": ["https://chicago.mofa.go.kr/us-chicago-en/brd/m_4830/view.do?seq=761399","https://www.mofa.go.kr/ca-en/brd/m_5231/view.do?seq=761822"],
+    "read": "2026-12-28",
+    "until": "2027-12-31",
+    "rules": [
+      {"from":["AT","AU","BE","CA","DE","DK","ES","FI","FR","GB","HK","IT","JP","MO","NL","NO","NZ","PL","SE","SG","TW","US"],"status":"visa free"}
+    ]
+  },
+  {
+    "to": "KZ",
+    "sources": ["https://www.gov.kz/org/mfa-kiev/press/article/details/256686?lang=en"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":"others","was":["visa free"],"status":"eta"}
+    ]
+  },
+  {
+    "to": "LK",
+    "sources": ["https://www.eta.gov.lk/"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["AF","CI","CM","GH","NG","SY","TW","XK"],"status":"visa required"},
+      {"from":["MV"],"status":"eta","days":90},
+      {"from":["SC","SG"],"status":"eta"},
+      {"from":"others","was":["visa free","visa on arrival","e-visa","eta"],"status":"eta","days":30}
+    ]
+  },
+  {
+    "to": "MU",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/mauritius/entry-requirements","https://en.wikipedia.org/wiki/Visa_policy_of_Mauritius"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["GB"],"status":"visa free","days":60},
+      {"from":"others","was":["visa free"],"status":"visa free","atMost":90}
+    ]
+  },
+  {
+    "to": "MW",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/malawi/entry-requirements","https://en.wikipedia.org/wiki/Visa_policy_of_Malawi"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["AG","AO","BB","BJ","BS","BW","BZ","DM","DO","EC","FJ","GD","GH","GM","HK","HT","IL","JM","KE","KI","KN","LC","LS","MU","MY","MZ","NA","NR","PH","RW","SC","SG","SZ","TT","TV","TZ","UG","VC","VU","ZA","ZM","ZW"],"status":"visa free","days":30},
+      {"from":"others","was":["visa free","visa on arrival"],"status":"e-visa"}
+    ]
+  },
+  {
+    "to": "MZ",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/mozambique/entry-requirements","https://en.wikipedia.org/wiki/Visa_policy_of_Mozambique"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["AE","BE","CA","CH","CI","CN","DE","DK","ES","FI","FR","GB","GH","ID","IE","IL","IT","JP","KR","NL","NO","PT","RU","SA","SE","SG","SN","UA","US"],"status":"eta","days":30},
+      {"from":["BW","KE","RW","TZ"],"status":"visa free","days":90},
+      {"from":["AO","CV","LS","MU","MW","NA","SC","ST","SZ","UG","ZA","ZM","ZW"],"status":"visa free","days":30},
+      {"from":"others","was":["visa free","visa on arrival"],"status":"e-visa"}
+    ]
+  },
+  {
+    "to": "NZ",
+    "sources": ["https://www.immigration.govt.nz/new-zealand-visas/preparing-a-visa-application/your-journey-to-new-zealand/before-you-travel-to-new-zealand/visa-waiver-countries"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["HK"],"status":"eta"},
+      {"from":["KW"],"status":"visa required"}
+    ]
+  },
+  {
+    "to": "SB",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/solomon-islands/entry-requirements","https://en.wikipedia.org/wiki/Visa_policy_of_Solomon_Islands"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["AE","AT","BE","BG","CH","CY","CZ","DE","DK","EE","ES","FI","FR","GR","HR","HU","IL","IS","IT","LI","LT","LU","LV","MT","NL","NO","PL","PT","RO","SE","SI","SK"],"status":"visa free","days":90},
+      {"from":["CN","HK"],"status":"visa free","days":30},
+      {"from":"others","was":["visa free","visa on arrival"],"status":"e-visa"}
+    ]
+  },
+  {
+    "to": "SC",
+    "sources": ["https://www.gov.uk/foreign-travel-advice/seychelles/entry-requirements","https://en.wikipedia.org/wiki/Visa_policy_of_Seychelles"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":"others","was":["visa free","visa on arrival","e-visa","eta"],"status":"eta","days":90}
+    ]
+  },
+  {
+    "to": "TH",
+    "sources": ["https://www.tatnews.org/2026/09/thailand-introduces-new-30-day-and-15-day-visa-exemption-rules/","https://www.nationthailand.com/news/general/40070641","https://en.wikipedia.org/wiki/Visa_policy_of_Thailand"],
+    "read": "2026-12-28",
+    "rules": [
+      {"from":["AE","AT","AU","BE","BG","BH","BN","BT","CA","CH","CY","CZ","DE","DK","EE","ES","FI","FJ","FR","GB","GE","GR","HR","HU","ID","IE","IL","IN","IS","IT","JO","JP","KG","KW","LI","LT","LU","LV","MT","MV","MY","NL","NO","NZ","OM","PH","PL","PT","QA","RO","SA","SE","SG","SI","SK","TR","TW","UA","US","ZA"],"status":"visa free","days":30},
+      {"from":["CN","HK","KZ","LA","MN","MO","RU","VN"],"status":"visa free","days":30},
+      {"from":["AR","BR","CL","KR","PE"],"status":"visa free","days":90},
+      {"from":["MU","SC"],"status":"visa free","days":15},
+      {"from":["KH","MM"],"status":"visa free","days":14},
+      {"from":["AZ","BY","RS"],"status":"visa on arrival","days":15},
+      {"from":"others","was":["visa free","visa on arrival"],"status":"e-visa","days":60}
+    ]
+  }
+]

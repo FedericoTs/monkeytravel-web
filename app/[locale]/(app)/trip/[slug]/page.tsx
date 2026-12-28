@@ -1,4 +1,4 @@
-import { tripCardUrl } from "@/lib/seo/og-image";
+import { bareCoverImage, tripCardUrl } from "@/lib/seo/og-image";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -25,6 +25,8 @@ import { clipMetaDescription } from "@/lib/seo/meta-description";
 import { tripLocale } from "@/lib/ai/language";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { SITE_URL } from "@/lib/seo/canonical";
+import { shownCover } from "@/lib/images/curated-destinations";
+import { pickCoverFromItinerary } from "@/lib/trips/cover";
 
 
 /**
@@ -231,7 +233,7 @@ export default async function PublicTripPage({ params }: PageProps) {
     startDate: trip.start_date,
     endDate: trip.end_date,
     destination,
-    image: (trip.cover_image_url as string | null) ?? undefined,
+    image: bareCoverImage(trip.cover_image_url as string | null) ?? undefined,
     datePublished: (trip.shared_at as string | null) ?? undefined,
     inLanguage: tripLocale(tripMeta) ?? "en",
     // Enriched: real per-day itinerary → nested ItemList of TouristAttraction.
@@ -283,7 +285,7 @@ export default async function PublicTripPage({ params }: PageProps) {
         // and shares by its own URL.
         publicPage={{ url: tripUrl }}
         dateRange={formatDateRange(trip.start_date, trip.end_date, locale)}
-        coverImageUrl={(trip.cover_image_url as string | null) ?? null}
+        coverImageUrl={shownCover(trip.cover_image_url, getTripDestination(trip)) ?? pickCoverFromItinerary(itinerary)}
         engagementSlot={
           <TripEngagementSection
             tripId={trip.id}

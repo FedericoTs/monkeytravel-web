@@ -15,7 +15,7 @@ const valid = {
   startDate: "2026-09-01",
   endDate: "2026-09-06",
   itinerary: [{ day: 1 }, { day: 2 }],
-  coverImageUrl: "https://images.example.com/tokyo.jpg",
+  coverImageUrl: "https://images.pexels.com/photos/1/tokyo.jpeg",
 };
 
 describe("validateAnonymousTripPayload", () => {
@@ -25,7 +25,7 @@ describe("validateAnonymousTripPayload", () => {
     if (r.ok) {
       expect(r.value.title).toBe("Tokyo Trip");
       expect(r.value.itinerary).toHaveLength(2);
-      expect(r.value.coverImageUrl).toBe("https://images.example.com/tokyo.jpg");
+      expect(r.value.coverImageUrl).toBe("https://images.pexels.com/photos/1/tokyo.jpeg");
     }
   });
 
@@ -133,11 +133,14 @@ describe("isIsoDate", () => {
 });
 
 describe("sanitizeCoverImageUrl", () => {
-  it("keeps an https URL", () => {
-    expect(sanitizeCoverImageUrl("https://a.example/b.jpg")).toBe("https://a.example/b.jpg");
+  it.each(["https://images.pexels.com/photos/1/b.jpeg", "/api/images/wikimedia/abc-960.jpg?a=X&l=CC+BY-SA+4.0&f=B.jpg"])("keeps %p", (v) => {
+    expect(sanitizeCoverImageUrl(v)).toBe(v);
   });
   it.each([
     "http://insecure.example/b.jpg",
+    "https://a.example/b.jpg",
+    "/api/places/photo?name=places%2Fx%2Fphotos%2Fp&w=600&h=400",
+    "/api/images/wikimedia/abc-960.jpg?a=X&l=CC+BY-SA+3.0&f=B.jpg",
     "javascript:alert(1)",
     "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
     "not a url",

@@ -15,6 +15,7 @@ import { logWriteError } from "@/lib/supabase/log-write-error";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { requireRow } from "@/lib/api/require-row";
 import { tripSpanDays } from "@/lib/dates/iso-date";
+import { shownCover } from "@/lib/images/curated-destinations";
 
 /**
  * GET /api/invites/[token] - Get invite details and trip preview (public, no auth required)
@@ -165,7 +166,7 @@ export async function GET(request: NextRequest, context: InviteTokenRouteContext
         id: trip.id,
         title: trip.title,
         description: trip.description,
-        coverImageUrl: trip.cover_image_url,
+        coverImageUrl: shownCover(trip.cover_image_url, trip.title),
         startDate: trip.start_date,
         endDate: trip.end_date,
         durationDays,

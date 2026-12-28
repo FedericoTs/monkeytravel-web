@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { getAuthenticatedUser, verifyTripOwnership } from "@/lib/api/auth";
 import { errors, apiSuccess } from "@/lib/api/response-wrapper";
-import { SAVE_TIME_PAID_LOOKUPS } from "@/lib/images/activity";
 import { enrichTripRecord } from "@/lib/images/enrichTrip";
+import { shownPhoto } from "@/lib/images/shown-photo";
 import { captureServerEvent } from "@/lib/posthog/server";
 import { pickCoverFromItinerary } from "@/lib/trips/cover";
 import { foundPhotos } from "@/lib/trips/keep-place-photos";
@@ -10,21 +10,17 @@ import { foundPhotos } from "@/lib/trips/keep-place-photos";
 /**
  * Enrich Activity Photos API
  *
- * Resolves REAL Google Place photos for a SAVED trip's activities and writes
- * them back into the itinerary.
+ * Finds photos of the places themselves for a SAVED trip's activities and
+ * writes them back into the itinerary.
  *
- * Why this exists: trip GENERATION now runs with zero paid Google Places
- * lookups (cost control) — every activity ships with a free cache-hit real
- * photo or a type-relevant curated fallback, so the pre-save result page is
- * never broken or empty. This endpoint runs when the owner opens a kept trip
- * (TripDetailClient), not on each planner save, upgrading the curated
- * fallbacks to real place photos; the response lists them for the page to
- * show at once. Owner-only (verifyTripOwnership); a kept trip is a
- * high-value object.
+ * Why this exists: a plan is generated without waiting for photos, so stops
+ * ship with a photo already known or a stand-in. This runs when the owner opens
+ * a kept trip (TripDetailClient), not on each planner save; the response lists
+ * the photos found for the page to show at once. Owner-only
+ * (verifyTripOwnership); a kept trip is a high-value object.
  *
- * Idempotent + cheap to re-run: real /api/places/photo proxy URLs are kept
- * (never re-paid), cross-trip cache hits are free, and the per-call paid budget
- * is bounded (SAVE_TIME_PAID_LOOKUPS). Safe to call again after a regeneration.
+ * Idempotent + cheap to re-run: photos already found are kept. Safe to call
+ * again after a regeneration.
  */
 export async function POST(
   _request: NextRequest,
@@ -43,9 +39,8 @@ export async function POST(
     );
     if (tripError) return tripError;
 
-    // Save-path budget, cooldown-exempt: a regeneration right after save
-    // introduces new curated images that deserve an immediate upgrade, and
-    // re-runs are cheap (real proxy URLs are never re-paid).
+    // Cooldown-exempt: a regeneration right after save introduces new
+    // stand-ins that deserve an immediate upgrade.
     const outcome = await enrichTripRecord(
       supabase,
       {
@@ -55,22 +50,22 @@ export async function POST(
         trip_meta: trip.trip_meta,
         itinerary_version: Number(trip.itinerary_version ?? 0),
       },
-      { maxPaidLookups: SAVE_TIME_PAID_LOOKUPS, respectCooldown: false }
+      { respectCooldown: false }
     );
 
     // A trip saved without a cover (its destination matched no stock photo,
     // or the browser's request for one never landed) gets one from its own
-    // place photos, so it never reaches My Trips bare. Only while the column is
-    // still empty: a cover set in the meantime wins.
+    // place photos, so it never reaches My Trips bare; so does one whose cover
+    // the site no longer shows. Only while the column still holds what was
+    // read: a cover set in the meantime wins.
     let coverSet = false;
-    const cover = trip.cover_image_url ? null : pickCoverFromItinerary(outcome.itinerary);
+    const stored = trip.cover_image_url as string | null;
+    const cover = shownPhoto(stored) ? null : pickCoverFromItinerary(outcome.itinerary);
     if (cover) {
-      const { data: covered, error: coverError } = await supabase
-        .from("trips")
-        .update({ cover_image_url: cover })
-        .eq("id", tripId)
-        .is("cover_image_url", null)
-        .select("id");
+      const write = supabase.from("trips").update({ cover_image_url: cover }).eq("id", tripId);
+      const { data: covered, error: coverError } = await (
+        stored ? write.eq("cover_image_url", stored) : write.is("cover_image_url", null)
+      ).select("id");
       if (coverError) console.error("[EnrichPhotos] cover write failed:", coverError.message);
       coverSet = !coverError && Array.isArray(covered) && covered.length > 0;
     }
@@ -83,7 +78,6 @@ export async function POST(
         real_before: outcome.before.real,
         real_after: outcome.after.real,
         total_activities: outcome.after.total,
-        paid_budget: SAVE_TIME_PAID_LOOKUPS,
         cover_set: coverSet,
       }).catch(() => {});
     }

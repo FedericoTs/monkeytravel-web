@@ -11,8 +11,8 @@ import { refreshItineraryPhotos } from "@/lib/places/refreshItineraryPhotos";
 import { keepStoredPlacePhotos } from "@/lib/trips/keep-place-photos";
 import { TRIP_COLUMNS } from "@/lib/trips/columns";
 import { EDITOR_FIELDS, OWNER_ONLY_FIELDS } from "@/lib/trips/editor-fields";
-import { requireRow } from "@/lib/api/require-row";
 import { readJsonBody } from "@/lib/api/json-body";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 /**
  * GET /api/trips/[id] - Fetch a single trip
@@ -35,9 +35,7 @@ export async function GET(request: NextRequest, context: TripRouteContext) {
     );
     if (tripError) return tripError;
 
-    // Read-time refresh of activity photo URLs from places_v2. See
-    // lib/places/refreshItineraryPhotos.ts for why this exists.
-    // Falls back to the original itinerary silently on any DB error.
+    // Only photos the site may show (lib/places/refreshItineraryPhotos.ts).
     const tripWithItin = trip as unknown as { itinerary?: unknown };
     if (tripWithItin && Array.isArray(tripWithItin.itinerary)) {
       const refreshed = await refreshItineraryPhotos(
@@ -96,14 +94,6 @@ export async function PATCH(request: NextRequest, context: TripRouteContext) {
       if (refused.length > 0) {
         return errors.forbidden(`Only the trip owner can change: ${refused.join(", ")}`);
       }
-    }
-
-    // A photo found for one activity (PlaceGallery). Applied to the CURRENT
-    // stored itinerary, never by sending the whole itinerary from the tab:
-    // that used to overwrite whatever anyone else had saved since the page
-    // loaded, which became reachable once editors could save.
-    if (body.activityPhoto !== undefined) {
-      return applyActivityPhoto(supabase, id, body.activityPhoto);
     }
 
     // Optimistic concurrency for the itinerary (20260924125000). The tab sends
@@ -165,6 +155,7 @@ export async function PATCH(request: NextRequest, context: TripRouteContext) {
         updates[field] = body[field];
       }
     }
+    if ("cover_image_url" in updates) updates.cover_image_url = shownPhoto(updates.cover_image_url);
 
     // CAUSALITY: capture whether this PATCH touches start_date / mute
     // BEFORE the update so we can re-enqueue the reminder cascade
@@ -262,64 +253,6 @@ async function itineraryConflict(
     log: false,
     context: { itinerary, itineraryVersion: current.itinerary_version },
   });
-}
-
-/**
- * Set one activity's image_url on the trip's current itinerary.
- *
- * Read, change one field, write back only if the row has not moved in
- * between (updated_at as the compare-and-swap token), retrying once. A photo
- * never replaces one that is already there, and an activity someone deleted
- * meanwhile is simply skipped. Access was checked by the caller (owner or
- * editor); RLS applies to both the read and the write.
- */
-async function applyActivityPhoto(
-  supabase: Awaited<ReturnType<typeof getAuthenticatedUser>>["supabase"],
-  tripId: string,
-  raw: unknown
-) {
-  const input = raw as { activityId?: unknown; imageUrl?: unknown } | null;
-  const activityId = typeof input?.activityId === "string" ? input.activityId : "";
-  const imageUrl = typeof input?.imageUrl === "string" ? input.imageUrl : "";
-  if (!activityId || activityId.length > 200 || !imageUrl || imageUrl.length > 2048 || /[\x00-\x1F]/.test(imageUrl)) {
-    return errors.badRequest("Invalid activityPhoto");
-  }
-  if (!supabase) return errors.internal("Failed to update trip", "Trips");
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const { row: current, errorResponse: readError } = await requireRow("trip", supabase
-      .from("trips")
-      .select("itinerary, updated_at")
-      .eq("id", tripId)
-      .single(), "Trip not found");
-    if (readError) return readError;
-
-    const itinerary = (Array.isArray(current.itinerary) ? current.itinerary : []) as ItineraryDay[];
-    let applied = false;
-    const next = itinerary.map((day) => ({
-      ...day,
-      activities: (day.activities ?? []).map((activity) => {
-        if (activity.id !== activityId || activity.image_url) return activity;
-        applied = true;
-        return { ...activity, image_url: imageUrl };
-      }),
-    }));
-    if (!applied) return apiSuccess({ success: true, applied: false });
-
-    const { data: written, error: writeError } = await supabase
-      .from("trips")
-      .update({ itinerary: next })
-      .eq("id", tripId)
-      .eq("updated_at", current.updated_at)
-      .select("id");
-    if (writeError) {
-      console.error("[Trips] Error saving activity photo:", writeError);
-      return errors.internal("Failed to update trip", "Trips");
-    }
-    if (written && written.length > 0) return apiSuccess({ success: true, applied: true });
-    // Someone saved in between: re-read and try once more.
-  }
-  return apiSuccess({ success: true, applied: false });
 }
 
 /**

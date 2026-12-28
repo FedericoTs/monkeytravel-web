@@ -387,7 +387,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // SAVED trips (most generations never are), when their owner opens them,
     // via /api/trips/[id]/enrich-photos.
     try {
-      await fetchActivityImages(itinerary.days, params.destination, { maxPaidLookups: 0, freePhotosOnly: true });
+      await fetchActivityImages(itinerary.days, params.destination);
       console.log(`[AI Generate] Activity images assigned for ${itinerary.days.length} days (free only)`);
     } catch (imageError) {
       console.error("[AI Generate] Error fetching activity images:", imageError);

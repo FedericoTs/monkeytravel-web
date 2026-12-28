@@ -3,13 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 /**
- * The destination hero asks this route for a cover and a gallery. Wikimedia
- * photos come first: stored once and free to show, where Google's are paid on
- * every view. Google answers only for a destination Wikimedia has no photo of.
+ * The destination hero asks this route for a cover and a gallery: Wikimedia's, stored once and credited, or
+ * none, and the hero asks for a stock cover. Never Google's.
  */
 
 const destinationPhotos = vi.fn();
-vi.mock("@/lib/images/destination-photos", () => ({ destinationPhotos: (...a: unknown[]) => destinationPhotos(...a) }));
+vi.mock("@/lib/images/destination-photos", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/images/destination-photos")>()),
+  destinationPhotos: (...a: unknown[]) => destinationPhotos(...a),
+}));
 const createClient = vi.fn(async () => ({ auth: { getUser: async () => ({ data: { user: null } }) } }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => createClient() }));
 vi.mock("@/lib/supabase/cache-admin", () => ({ cacheAdminDb: () => null }));
@@ -50,20 +52,24 @@ describe("GET /api/places?destination=", () => {
     expect(createClient).not.toHaveBeenCalled();
   });
 
-  it("gives the planner's preview no photo rather than Google's when Wikimedia has none", async () => {
-    destinationPhotos.mockResolvedValue(null);
-    const res = await GET(new NextRequest("http://localhost/api/places?destination=Holmes%20County%2C%20Ohio&free=1"));
+  it.each([
+    ["has none", () => destinationPhotos.mockResolvedValue(null)],
+    ["can't be read", () => destinationPhotos.mockRejectedValue(new Error("down"))],
+  ])("answers with no photo rather than Google's when Wikimedia %s", async (_name, setUp) => {
+    setUp();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await get("Holmes County, Ohio");
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ coverImageUrl: null, galleryPhotos: [], source: "none" });
     expect(createClient).not.toHaveBeenCalled();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("goes on to Google when Wikimedia has no photo of the destination", async () => {
+  it("asks for the place where the trip is, for a name two places share", async () => {
     destinationPhotos.mockResolvedValue(null);
-    const res = await get("Holmes County, Ohio");
-    // Google is switched off in this test, so the Google path answers 503.
-    expect(res.status).toBe(503);
-    expect(createClient).toHaveBeenCalled();
+    await GET(new NextRequest("http://localhost/api/places?destination=Granada&near=37.1773,-3.5986,4"));
+    expect(destinationPhotos).toHaveBeenCalledWith("Granada", expect.anything(), { lat: 37.1773, lng: -3.5986, km: 4 });
+    await get("Granada");
+    expect(destinationPhotos.mock.lastCall?.[2]).toBeUndefined();
   });
 });

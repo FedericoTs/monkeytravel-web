@@ -9,6 +9,7 @@ import {
 } from "@/lib/seo/structured-data";
 import { lookupVisaRequirement, getDatasetSize } from "@/lib/visa/lookup";
 import { visaDataAsOfLabel } from "@/lib/visa/dataset";
+import { visaSourceLinks } from "@/components/tools/VisaSourceLinks";
 import { getCountryOptions, getCountryName, iso2ToFlag } from "@/lib/visa/countries";
 import { buildIvisaAffiliateUrl, shouldShowIvisaCta } from "@/lib/visa/ivisa";
 import { fetchGovukAdvisory } from "@/lib/visa/govuk-advisory";
@@ -124,7 +125,7 @@ export default async function VisaCheckerPage({
   ]);
 
   const countryOptions = getCountryOptions(locale);
-  const datasetSize = getDatasetSize();
+  const pairCount = getDatasetSize();
 
   // Server-side lookup so the result is in the initial HTML —
   // great for SEO on long-tail country pairs and shareable URLs.
@@ -372,17 +373,14 @@ export default async function VisaCheckerPage({
               {t("disclaimer")}
             </p>
             <p className="text-xs text-slate-500">
-              {t("datasetCredit", { date: refreshedDate })} ·{" "}
-              {datasetSize.passports}×{datasetSize.destinations} ={" "}
-              {datasetSize.pairs.toLocaleString(locale)} pairs
+              {t.rich("datasetCredit", { date: refreshedDate, pairs: pairCount, ...visaSourceLinks(from) })}
             </p>
           </section>
         )}
 
         {!hasQuery && (
           <div className="mt-6 text-sm text-slate-500">
-            {t("datasetCredit", { date: refreshedDate })} ·{" "}
-            {datasetSize.pairs.toLocaleString(locale)} pairs
+            {t.rich("datasetCredit", { date: refreshedDate, pairs: pairCount, ...visaSourceLinks() })}
           </div>
         )}
 

@@ -1,4 +1,4 @@
-import { commonsFiles, isUsableView, servedPhotoUrls, wiki, WIKIDATA_API, type CommonsFile } from "@/lib/images/wikimedia";
+import { commonsFiles, isUsableView, reviewedPhotos, servedPhotoUrls, wiki, WIKIDATA_API, type CommonsFile } from "@/lib/images/wikimedia";
 
 /**
  * An activity's photo from Wikimedia Commons, when Wikidata knows the place: an
@@ -92,6 +92,8 @@ const KIND_WORDS: Record<string, string[]> = {
 };
 const KIND = new Map(Object.entries(KIND_WORDS).flatMap(([kind, words]) => words.map((w) => [w, kind] as const)));
 export const isKind = (t: string) => t in KIND_WORDS;
+/** Whether words name a place: one that is no kind of place, or two kinds together ("Tower Bridge"). */
+const namesAPlace = (tokens: string[]) => tokens.some((t) => !isKind(t)) || new Set(tokens).size > 1;
 // On the item's name only, these make it another thing than the activity.
 const OTHER_THING = new Set(
   "hotel hostel apartment suite station estacion stazione gare bahnhof airport aeropuerto aeroporto aeroport terminal metro subway stop memorial statue relief plaque grave tomb bust sculpture painting company corporation".split(" "),
@@ -134,7 +136,7 @@ export function nameVariants(names: string[], meal = false): string[] {
     const joined = !meal && nameTokens(bare).length >= 3 ? bare.split(JOINED).filter((p) => nameTokens(p).some((t) => !isKind(t))) : [];
     for (const n of [name, bare, ...(meal ? parts.slice(0, 1) : parts), ...(joined.length > 1 ? joined : [])]) {
       const v = n.trim();
-      if (v && !out.includes(v) && nameTokens(v).some((t) => !isKind(t))) out.push(v);
+      if (v && !out.includes(v) && namesAPlace(nameTokens(v))) out.push(v);
     }
   }
   return out;
@@ -176,7 +178,7 @@ export function nameMatch(activity: string[], item: string[]): number {
  * Aquarium"), so it stays.
  */
 export function placeName(name: string): string {
-  return name.split(/\s*\|\s*/).find((p) => nameTokens(p).some((t) => !isKind(t)))?.trim() ?? name;
+  return name.split(/\s*\|\s*/).find((p) => namesAPlace(nameTokens(p)))?.trim() ?? name;
 }
 
 /**
@@ -262,10 +264,10 @@ async function entities(ids: string[], props: string, signal: AbortSignal): Prom
   return d.entities ?? {};
 }
 
-/** The lead photos of the item's Wikipedia articles, in LEAD_WIKIS order; an article that can't be read is skipped. */
-async function leadPhotoNames(sitelinks: Record<string, { title?: string }>, signal: AbortSignal): Promise<string[]> {
+/** The lead photos of the item's articles in these Wikipedias, in order; an article that can't be read is skipped. */
+async function leadPhotoNames(langs: string[], sitelinks: Record<string, { title?: string }>, signal: AbortSignal): Promise<string[]> {
   const names = await Promise.all(
-    LEAD_WIKIS.map(async (lang) => {
+    langs.map(async (lang) => {
       const title = sitelinks[`${lang}wiki`]?.title;
       if (!title) return null;
       try {
@@ -280,7 +282,17 @@ async function leadPhotoNames(sitelinks: Record<string, { title?: string }>, sig
       }
     }),
   );
-  return [...new Set(names.filter((n): n is string => !!n))];
+  return names.filter((n): n is string => !!n);
+}
+
+/** A reviewed photo that shows the item and has its whole name, or the activity's, in its title; else null. */
+async function reviewedPhoto(id: string, item: Labelled, variants: string[], signal: AbortSignal): Promise<CommonsFile | null> {
+  const names = [...variants, ...Object.values(item.labels ?? {}).map((l) => l.value)].map(nameTokens).filter(namesAPlace);
+  const isNamed = (f: CommonsFile) => {
+    const title = new Set(nameTokens(f.name.replace(/\.\w+$/, "").replace(/_/g, " ")));
+    return names.some((words) => words.every((w) => title.has(w)));
+  };
+  return (await reviewedPhotos(id, signal)).find((f) => usable(f) && isNamed(f)) ?? null;
 }
 
 /** The Commons photo of the place the activity names, or null when Wikidata has no usable one. */
@@ -291,6 +303,7 @@ export async function findLandmarkPhoto(q: LandmarkQuery, signal: AbortSignal): 
   // nothing named alike. A meal stops there: Wikidata knows few restaurants,
   // and its searches are the ones it turns away when they come too fast.
   let ranked: { id: string; score: number }[] = [];
+  let items: Record<string, Entity> = {};
   // Then, for a sight, all of its words anywhere: Wikidata's map search leaves
   // some places out (Ponte Vecchio), and an item's own coordinates still decide
   // below, among more of the places that share the name.
@@ -303,7 +316,7 @@ export async function findLandmarkPhoto(q: LandmarkQuery, signal: AbortSignal): 
       if (!words.length || (any && words.length < 2)) continue;
       for (const id of await searchItems(words.join(any ? " OR " : " "), q, signal, pass !== "anywhere")) ids.add(id);
     }
-    const items = await entities([...ids].slice(0, 20), "labels|aliases", signal);
+    items = await entities([...ids].slice(0, 20), "labels|aliases", signal);
     ranked = Object.entries(items)
       .map(([id, item]) => ({ id, score: itemMatch(variants, item) }))
       .filter((r) => r.score > 0)
@@ -329,16 +342,19 @@ export async function findLandmarkPhoto(q: LandmarkQuery, signal: AbortSignal): 
     if (q.meal && claims.P1082?.length && score < 2) continue;
     // The photo its Wikipedia articles lead with: their editors' pick of the
     // place, where its own image can be a painting, an old print or a view
-    // from inside.
-    const leads = await commonsFiles(await leadPhotoNames(entity?.sitelinks ?? {}, signal), signal);
-    const lead = leads.find(usable);
+    // from inside. The English one first: most places need no other.
+    const sitelinks = entity?.sitelinks ?? {};
+    const [first, ...others] = LEAD_WIKIS;
+    const lead = (await commonsFiles(await leadPhotoNames([first], sitelinks, signal), signal)).find(usable);
     if (lead) return lead;
-    // Those are all taller than wide or too small (a tower, a museum's
-    // entrance), or it has no article: its own.
-    const names = IMAGE_PROPERTIES.flatMap((p) => (claims[p] ?? []).map((c) => c.mainsnak?.datavalue?.value)).filter(
+    // Then the other articles', and, where those are all taller than wide or
+    // too small (a tower, a museum's entrance), its own.
+    const own = IMAGE_PROPERTIES.flatMap((p) => (claims[p] ?? []).map((c) => c.mainsnak?.datavalue?.value)).filter(
       (n): n is string => typeof n === "string",
     );
-    return (await commonsFiles([...new Set(names)].slice(0, 8), signal)).find(usable) ?? null;
+    const names = [...(await leadPhotoNames(others, sitelinks, signal)), ...[...new Set(own)].slice(0, 8)];
+    const photo = (await commonsFiles([...new Set(names)], signal)).find(usable);
+    return photo ?? reviewedPhoto(id, items[id] ?? {}, variants, signal);
   }
   return null;
 }

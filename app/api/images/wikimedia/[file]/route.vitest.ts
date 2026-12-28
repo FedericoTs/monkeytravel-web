@@ -90,11 +90,8 @@ describe("GET /api/images/wikimedia/[file]", () => {
     expect(commons).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["no file name", ""],
-    ["another file's name", "?f=Some+other+photo.jpg"],
-  ])("doesn't ask Commons with %s: the stored copy answers", async (_name, query) => {
-    const res = await get(`${ID}-500.jpg`, query);
+  it("doesn't ask Commons with another file's name: the stored copy answers", async () => {
+    const res = await get(`${ID}-500.jpg`, "?a=X&l=CC0&f=Some+other+photo.jpg");
     expect(commons).not.toHaveBeenCalled();
     expect(res.status).toBe(200);
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([0xee, 0xee]));
@@ -233,8 +230,20 @@ describe("GET /api/images/wikimedia/[file], for a photo the site no longer shows
     expect(s.downloads).toEqual([]);
   });
 
+  it.each([
+    ["no credit", ""],
+    ["no file name", "?a=Karelj&l=CC0"],
+    ["the licence left out", `?a=Karelj&f=${encodeURIComponent(NAME)}`],
+    ["an older licence", `?a=Karelj&l=CC+BY-SA+3.0&f=${encodeURIComponent(NAME)}`],
+    ["no author under a licence that asks for one", `?a=&l=CC+BY-SA+4.0&f=${encodeURIComponent(NAME)}`],
+  ])("serves nothing for a photo with %s, from Commons or storage", async (_name, query) => {
+    expect((await get(`${ID}-500.jpg`, query)).status).toBe(404);
+    expect(commons).not.toHaveBeenCalled();
+    expect(s.downloads).toEqual([]);
+  });
+
   it("serves nothing for a photo by an author whose photos it no longer shows", async () => {
-    const res = await get(`${ID}-1920.jpg`, `?a=Withdrawn+Author&l=CC+BY+2.0&f=${encodeURIComponent(NAME)}`);
+    const res = await get(`${ID}-1920.jpg`, `?a=Withdrawn+Author&l=CC+BY+4.0&f=${encodeURIComponent(NAME)}`);
     expect(res.status).toBe(404);
     expect(commons).not.toHaveBeenCalled();
     expect(s.downloads).toEqual([]);
