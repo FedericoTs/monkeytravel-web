@@ -22,7 +22,7 @@ import { addIsoDays } from "@/lib/dates/iso-date";
 import { isSameDestination } from "@/lib/trips/sameDestination";
 import type { ItineraryDay } from "@/types";
 import { note } from "./notes";
-import { leftOutUnnamed, namedIn, planRoute, readRoute, routeDays, type RouteSpan, type RouteStop } from "./route";
+import { leftOutUnnamed, namedIn, numberOf, planRoute, readRoute, routeDays, type RouteSpan, type RouteStop } from "./route";
 
 /** `about` comes first, so the days are written after the message has been said to change the nights or not. */
 const SCHEMA: ResponseSchema = {
@@ -121,24 +121,11 @@ export function stopsOfDays(answer: unknown, length: number, span: RouteSpan = {
 
 const NIGHT_SAID = /(?<!\p{L})(?:nights?|noches?|nott[ei]|noites?)(?!\p{L})/iu;
 const DAY_SAID = /(?<!\p{L})(?:days?|d[ií]as?|giorn[oi])(?!\p{L})/iu;
-const NUMBER_WORDS = [
-  ["one", "un", "una", "uno", "um", "uma", "a"],
-  ["two", "dos", "due", "dois", "duas"],
-  ["three", "tres", "tre", "três"],
-  ["four", "cuatro", "quattro", "quatro"],
-  ["five", "cinco", "cinque"],
-  ["six", "seis", "sei"],
-  ["seven", "siete", "sette", "sete"],
-  ["eight", "ocho", "otto", "oito"],
-  ["nine", "nueve", "nove"],
-  ["ten", "diez", "dieci", "dez"],
-];
 
 /** Whether the message writes every one of `numbers`, each in a place of its own ("3 nights and 3 nights" twice). */
 function writes(message: string, numbers: number[]): boolean {
   const said = (message.toLowerCase().match(/\p{L}+|\d+/gu) ?? []).map((word) => {
-    const at = NUMBER_WORDS.findIndex((words) => words.includes(word));
-    return at >= 0 ? at + 1 : Number(word);
+    return numberOf(word) ?? NaN;
   });
   return numbers.every((n) => {
     const at = said.indexOf(n);

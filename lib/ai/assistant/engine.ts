@@ -39,8 +39,8 @@ import { dayMentioned } from "@/lib/ai/assistant/day-target";
 import { asksForShorterTrip, dropsFirstDate } from "@/lib/ai/assistant/fewer-days";
 import { writtenDays } from "@/lib/ai/assistant/written-days";
 import { currencyRequested } from "@/lib/ai/assistant/currency-request";
-import { readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
-import { daysAlong, mayTellRoute, orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
+import { placeLabel, readElsewhere, type TripPlace } from "@/lib/ai/assistant/elsewhere";
+import { daysAlong, daysSharedOut, lengthAsked, longerRoute, mayTellRoute, orderTold, planRoute, readRoute, type RouteStop } from "@/lib/ai/assistant/route";
 import { askForRoute, routeOfferReply } from "@/lib/ai/assistant/route-reading";
 import type { ItineraryDay } from "@/types";
 import {
@@ -920,6 +920,21 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     longest: mayChangeLength && asksForMoreDays(input.message, toldDays.length) ? MAX_TRIP_DAYS_MULTI : toldDays.length,
     shortest: mayChangeLength && asksForShorterTrip(input) && !dropsFirstDate(input) ? SHORTEST_ROUTE : toldDays.length,
   };
+  // Only the trip's length ("make it 10 days"), through several cities: a longer stay in each, worked out here. The
+  // models made the last city longer, or said the length can't change.
+  const longer = canOfferRoute(input) && mayChangeLength ? lengthAsked(input.message, toldDays.length) : null;
+  if (longer !== null && longer >= toldDays.length + 2 && longer <= MAX_TRIP_DAYS_MULTI) {
+    const known = [...offered.map((s) => ({ city: placeLabel(s) })), ...input.days];
+    const stops = readRoute(daysSharedOut(planRoute(toldDays), longerRoute(toldDays, longer, known), input.message), toldDays.length, nowRoute, { longest: longer });
+    if (stops.length > 0) {
+      return {
+        reply: routeOfferReply(input.locale, stops, nowRoute, input.days.length),
+        edits: [],
+        route: stops,
+        meta: { model: "none", costUsd: 0, generationTimeMs: Date.now() - startedAt },
+      };
+    }
+  }
   const routeRead =
     canOfferRoute(input) && (nowRoute.length > 1 || offered.length > 0 || mayTellRoute(input.message))
       ? askForRoute({ message: input.message, days: toldDays, startDate: input.startDate, locale: input.locale, span: routeSpan })
@@ -928,7 +943,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   let outcome = readOutcome(input, await ask(prompt), cur);
   const told = routeRead ? await routeRead : { route: [], costUsd: 0 };
   costUsd += told.costUsd;
-  const route = told.route.length > 0 ? told.route : outcome.route;
+  const route = daysSharedOut(offered.length > 0 ? offered : nowRoute, told.route.length > 0 ? told.route : outcome.route, input.message);
   if (route.length > 0) {
     return {
       reply: routeOfferReply(input.locale, route, nowRoute, input.days.length),
