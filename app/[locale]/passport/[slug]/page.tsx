@@ -14,6 +14,7 @@ import {
   getPassportSummary,
   passportCodeForSlug,
 } from "@/lib/visa/passport-pages";
+import { passportPhrase } from "@/lib/visa/passport-names";
 import PassportLinks from "@/components/tools/PassportLinks";
 import { visaDataAsOfLabel } from "@/lib/visa/dataset";
 import { visaSourceLinks } from "@/components/tools/VisaSourceLinks";
@@ -76,7 +77,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     count: summary.counts["visa free"] ?? 0,
   });
   const description = t("meta.description", {
-    country: summary.name,
+    passport: passportPhrase(code, locale),
     count: summary.noAdvancePaperwork,
     free: summary.counts["visa free"] ?? 0,
     total: summary.total,
@@ -120,6 +121,7 @@ export default async function PassportPage({ params }: PageProps) {
   if (!summary) notFound();
 
   const t = await getTranslations("passport");
+  const passport = passportPhrase(code, locale);
   const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
 
   const breadcrumb = generateBreadcrumbSchema([
@@ -140,7 +142,7 @@ export default async function PassportPage({ params }: PageProps) {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 below-navbar pb-12">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
             <span aria-hidden="true">{summary.flag}</span>{" "}
-            {t("h1", { country: summary.name })}
+            {t("h1", { passport })}
           </h1>
 
           {/* The headline number. visa-free + visa-on-arrival only: an eTA or
@@ -148,7 +150,7 @@ export default async function PassportPage({ params }: PageProps) {
               them here would overstate what the passport actually does. */}
           <p className="mt-4 text-lg text-slate-700 max-w-2xl">
             {t.rich("lede", {
-              country: summary.name,
+              passport,
               count: summary.noAdvancePaperwork,
               total: summary.total,
               strong: (c) => <strong className="font-semibold text-slate-900">{c}</strong>,
@@ -158,8 +160,8 @@ export default async function PassportPage({ params }: PageProps) {
           <PassportMap
             statusByIso2={summary.statusByIso2}
             homeIso2={summary.code}
-            title={t("mapTitle", { country: summary.name })}
-            caption={t("mapCaption", { country: summary.name })}
+            title={t("mapTitle", { passport })}
+            caption={t("mapCaption", { passport })}
             labels={Object.fromEntries(
               Object.entries(LABEL_KEYS).map(([status, key]) => [
                 status,
