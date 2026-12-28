@@ -1503,6 +1503,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ),
     ...(capped ? { tripCap: { max: maxTripDays(input.days), days: current } } : {}),
     budgetUnshown: unshownBudgetClaim(reply, theirWords(input)),
+    theirs: theirWords(input),
     // The trip page has the "Getting around" switch; the planner's screen has none.
     aboutGettingAround: input.ownLead === true && asksAboutGettingAround(input.message),
     // The planner's first step asks who's coming; the trip page has no such step.

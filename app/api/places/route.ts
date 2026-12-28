@@ -1,21 +1,17 @@
 import { placesCostForCall } from "@/lib/api-gateway/places-sku";
 // Field masks drive Google's SKU (lib/api-gateway/places-sku.ts). The gallery
 // search asks for rating, hours, price and website because PlaceGallery renders
-// them (Enterprise tier); the destination cover search stays on Pro.
+// them (Enterprise tier).
 const GALLERY_SEARCH_FIELD_MASK =
   "places.id,places.displayName,places.formattedAddress,places.location,places.photos,places.rating,places.userRatingCount,places.websiteUri,places.googleMapsUri,places.priceLevel,places.priceRange,places.currentOpeningHours";
-const DESTINATION_SEARCH_FIELD_MASK =
-  "places.id,places.displayName,places.formattedAddress,places.location,places.photos";
 import { NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { deduplicatedFetch, generateKey } from "@/lib/api/request-dedup";
 import { checkApiAccess, logApiCall } from "@/lib/api-gateway";
 import { checkUsageLimit, incrementUsage } from "@/lib/usage-limits";
 import { getAuthenticatedUser } from "@/lib/api/auth";
 import { errors, apiSuccess } from "@/lib/api/response-wrapper";
-import { withPhotoIndex } from "@/lib/places/heal-dedupe";
 import { googlePhotoCredit } from "@/lib/places/photo-credit";
-import { destinationPhotos } from "@/lib/images/destination-photos";
+import { destinationPhotos, readNear } from "@/lib/images/destination-photos";
 import { readJsonBody } from "@/lib/api/json-body";
 
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY || "";
@@ -253,198 +249,25 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Get destination cover image and info.
-// Open to signed-out visitors: DestinationHero on /trips/new shows this cover
-// to everyone before they save. Cost is held by the server-side cache (most
-// destinations are hits), the checkApiAccess() kill switch, and the usage
-// limit for signed-in users (below). No per-IP rate limit yet. POST (generic
-// searches) stays signed-in only.
+// A destination's cover and gallery for the hero: its Wikimedia photos, free and credited, else none, and the
+// hero asks for a stock cover (/api/images/destination). Open to signed-out visitors: DestinationHero on
+// /trips/new shows this cover to everyone before they save. `near`: where the trip is, for names two places share.
 export async function GET(request: NextRequest) {
-  const startTime = Date.now();
   const { searchParams } = new URL(request.url);
   const destination = searchParams.get("destination");
+  if (!destination) return errors.badRequest("Destination is required");
 
-  if (!destination) {
-    return errors.badRequest("Destination is required");
-  }
-
-  try {
-    // Wikimedia first: free, stored once and credited. Google's photos are
-    // paid on every view and may not be stored (lib/images/wikimedia.ts).
-    const wiki = await destinationPhotos(destination, request);
-    if (wiki) {
-      return apiSuccess({
-        placeId: "",
-        name: destination,
-        address: "",
-        location: { latitude: 0, longitude: 0 },
-        coverImageUrl: wiki.cover,
-        galleryPhotos: wiki.gallery.map((url) => ({ url, thumbnailUrl: url })),
-        source: "wikimedia",
-      });
-    }
-
-    // The planner's preview of a plan nobody has kept yet gets no Google
-    // photo; it falls back to a stock cover (DestinationHero).
-    if (searchParams.get("free") === "1") {
-      return apiSuccess({
-        placeId: "",
-        name: destination,
-        address: "",
-        location: { latitude: 0, longitude: 0 },
-        coverImageUrl: null,
-        galleryPhotos: [],
-        source: "none",
-      });
-    }
-
-    // Read auth state if present (for usage tracking + per-user rate-limit).
-    // Missing user is now an expected, non-error condition.
-    const supabaseAuth = await createClient();
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-
-    // Check API access control
-    const access = await checkApiAccess("google_places_search");
-    if (!access.allowed) {
-      await logPlacesApiRequest("/places:searchText (destination)", {
-        fieldMask: DESTINATION_SEARCH_FIELD_MASK,
-        status: 503,
-        error: `BLOCKED: ${access.message}`,
-        userId: user?.id,
-      });
-      return errors.serviceUnavailable(access.message || "Places API is currently disabled");
-    }
-
-    // Check usage limits for authenticated users
-    if (user) {
-      const usageCheck = await checkUsageLimit(user.id, "placesSearch", user.email);
-      if (!usageCheck.allowed) {
-        return errors.rateLimit(usageCheck.message || "Daily place search limit reached.", {
-          usage: usageCheck,
-          upgradeUrl: "/pricing",
-        });
-      }
-    }
-
-    if (!GOOGLE_PLACES_API_KEY || !access.shouldPassKey) {
-      await logPlacesApiRequest("/places:searchText (destination)", {
-        fieldMask: DESTINATION_SEARCH_FIELD_MASK,
-        status: 500,
-        error: "API key not configured or blocked",
-        userId: user?.id,
-      });
-      return errors.internal("Google Places API key not configured", "Places Destination");
-    }
-
-    // Search for the destination (city/landmark) with request deduplication
-    const dedupKey = generateKey("places_destination", { destination: destination.toLowerCase().trim() });
-
-    const searchData = await deduplicatedFetch(dedupKey, async () => {
-      const searchResponse = await fetch(
-        "https://places.googleapis.com/v1/places:searchText",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY,
-            // The field mask drives the Places SKU. `editorialSummary` is an
-            // Atmosphere-tier field that forces the priciest Text Search SKU,
-            // and its result (`description` below) is NEVER rendered — the only
-            // consumer, DestinationHero, reads only coverImageUrl + galleryPhotos.
-            // Dropped to keep this call on the cheaper Pro tier. `photos` (Pro)
-            // stays — it powers the cover + gallery.
-            "X-Goog-FieldMask": DESTINATION_SEARCH_FIELD_MASK,
-          },
-          body: JSON.stringify({
-            textQuery: destination,
-            maxResultCount: 1,
-          }),
-        }
-      );
-
-      if (!searchResponse.ok) {
-        throw new Error("Failed to fetch destination");
-      }
-
-      return searchResponse.json();
-    });
-
-    const place = searchData.places?.[0];
-
-    if (!place) {
-      return errors.notFound("Destination not found");
-    }
-
-    // Return proxy URLs that stream the photo through our /api/places/photo
-    // route: browsers get HTTP 504 from Google's photo URLs, and the proxy
-    // keeps the API key server-side. The CDN caches the proxied bytes.
-    const proxyUrl = (photoName: string, w: number, h: number): string =>
-      `/api/places/photo?name=${encodeURIComponent(photoName)}&w=${w}&h=${h}`;
-
-    const coverPhoto = place.photos?.[0];
-    const coverImageUrl = coverPhoto ? proxyUrl(coverPhoto.name, 1920, 1200) : null;
-
-    // Google returns photos at their NATIVE aspect ratio capped to the
-    // requested box, so a portrait original asked for at 200x150 comes back
-    // as 68x150, letterboxed in our landscape gallery tiles. The gallery
-    // keeps roughly landscape photos.
-    const isLandscapeFriendly = (p: PlacePhoto): boolean => {
-      if (!p.widthPx || !p.heightPx) return true; // Be permissive on missing meta
-      const ratio = p.widthPx / p.heightPx;
-      return ratio >= 1.1; // Allow square-ish to wide; reject portraits
-    };
-
-    const candidates: PlacePhoto[] = (place.photos || []).slice(1);
-    const landscape = candidates.filter(isLandscapeFriendly);
-    // Fall back to any photos if filtering left nothing — better something
-    // (even an awkward portrait) than an empty gallery.
-    const galleryPhotosSource = (landscape.length >= 3 ? landscape : candidates).slice(0, 4);
-
-    // Each tile's URLs carry its photo's index in place.photos, so a dead name
-    // heals to that photo rather than to the cover.
-    const galleryPhotos = galleryPhotosSource.map((photo: PlacePhoto) => {
-      const index = place.photos.indexOf(photo);
-      return {
-        url: withPhotoIndex(proxyUrl(photo.name, 800, 600), index),
-        thumbnailUrl: withPhotoIndex(proxyUrl(photo.name, 200, 150), index),
-      };
-    });
-
-    const result = {
-      placeId: place.id,
-      name: place.displayName?.text,
-      address: place.formattedAddress,
-      location: place.location,
-      coverImageUrl,
-      galleryPhotos,
-      description: place.editorialSummary?.text,
-    };
-
-    // Google's answer is shown, never kept (as for the search above).
-    await logPlacesApiRequest("/places:searchText (destination)", {
-        fieldMask: DESTINATION_SEARCH_FIELD_MASK,
-      responseTimeMs: Date.now() - startTime,
-      userId: user?.id,
-    });
-
-    // Increment usage counter for authenticated users (only on API calls, not cache hits)
-    if (user) {
-      await incrementUsage(user.id, "placesSearch", 1);
-    }
-
-    return apiSuccess(result);
-  } catch (error) {
+  const wiki = await destinationPhotos(destination, request, readNear(searchParams.get("near"))).catch((error) => {
     console.error("[Places Destination] Error:", error);
-
-    // Log the failure (user may be undefined if auth failed)
-    await logPlacesApiRequest("/places:searchText (destination)", {
-        fieldMask: DESTINATION_SEARCH_FIELD_MASK,
-      status: 500,
-      error: error instanceof Error ? error.message : String(error),
-      responseTimeMs: Date.now() - startTime,
-      userId: undefined, // User context lost in catch block
-    });
-
-    return errors.internal("Internal server error", "Places Destination");
-  }
+    return null;
+  });
+  return apiSuccess({
+    placeId: "",
+    name: destination,
+    address: "",
+    location: { latitude: 0, longitude: 0 },
+    coverImageUrl: wiki?.cover ?? null,
+    galleryPhotos: (wiki?.gallery ?? []).map((url) => ({ url, thumbnailUrl: url })),
+    source: wiki ? "wikimedia" : "none",
+  });
 }

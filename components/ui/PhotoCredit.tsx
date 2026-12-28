@@ -16,6 +16,15 @@ function useCreditText() {
   return (c: Credit) => t("text", { author: c.author || "Wikimedia Commons", license: c.license });
 }
 
+/** A photo's credit in words, for the title of one drawn inside a button, where no link fits. None for a photo that asks for none. */
+export function useCreditOf(): (src: string | null | undefined) => string | undefined {
+  const text = useCreditText();
+  return (src) => {
+    const credit = readCredit(src);
+    return credit ? text(credit) : undefined;
+  };
+}
+
 const creditLink = (href: string) =>
   function CreditLink(chunks: ReactNode) {
     return (

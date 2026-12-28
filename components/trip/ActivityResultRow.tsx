@@ -6,6 +6,8 @@ import type { ActivitySearchResult } from "@/hooks/useActivitySearch";
 import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { useActivityTypeLabel } from "@/lib/i18n/activity-type";
 import { formatDuration } from "@/lib/datetime/duration";
+import { shownPhoto } from "@/lib/images/shown-photo";
+import { useCreditOf } from "@/components/ui/PhotoCredit";
 
 /**
  * One search result in the activity pickers: its photo, name, type and
@@ -23,18 +25,20 @@ export function ActivityResultRow({
   trailing?: ReactNode;
 }) {
   const typeLabel = useActivityTypeLabel();
+  const creditOf = useCreditOf();
+  const photo = shownPhoto(result.image_url);
   return (
     <button
       onClick={onSelect}
       className="w-full text-left p-3 rounded-lg hover:bg-slate-50 transition-colors border border-slate-100 group"
     >
       <div className="flex items-start gap-3">
-        {result.image_url ? (
+        {photo ? (
           <img
-            src={proxyImageUrl(result.image_url) || result.image_url}
+            src={proxyImageUrl(photo) || photo}
             alt={result.name}
+            title={creditOf(photo)}
             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
-            // Each Google result photo is a paid download: only the ones scrolled to.
             loading="lazy"
           />
         ) : (

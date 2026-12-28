@@ -71,5 +71,5 @@ See individual script headers for usage. Highlights:
 - `backup-vercel-project.sh` — snapshot env + project config
 - `audit-gemini-costs.mjs` — Gemini API spend audit
 - `capture-app-screens.ts` — Playwright-based marketing screenshots
-- `refresh-visa-data.mjs` — nightly visa-matrix refresh (also runs via cron)
+- `refresh-visa-data.mjs` — rebuilds the visa checker's data from Wikipedia and `lib/visa/official.json`; run by hand
 - `render-video.ts` — Remotion render

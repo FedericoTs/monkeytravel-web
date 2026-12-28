@@ -38,12 +38,12 @@ const { default: CreatorProfile } = await import("./creator/CreatorProfile");
 
 const commons = withCredit("/api/images/wikimedia/0123456789abcdef0123-1920.jpg", {
   author: "A. Photographer",
-  license: "CC BY-SA 3.0",
+  license: "CC BY-SA 4.0",
   file: "Belém Tower.jpg",
 });
 const stock = "https://images.pexels.com/photos/1/a.jpeg";
 const page = "https://commons.wikimedia.org/wiki/File:Bel%C3%A9m_Tower.jpg";
-const deed = "https://creativecommons.org/licenses/by-sa/3.0/";
+const deed = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 const inEnglish = (ui: ReactNode) => render(<NextIntlClientProvider locale="en" messages={{ common: enCommon }}>{ui}</NextIntlClientProvider>);
 
@@ -87,14 +87,14 @@ describe("the trip cards on public pages", () => {
   it("credit a Wikimedia cover on the explore and destination pages' cards, which still open the trip", () => {
     const { container, getByRole } = inEnglish(<TripCard trip={exploreTrip(commons)} />);
     expect(getByRole("link", { name: "A. Photographer" }).getAttribute("href")).toBe(page);
-    expect(getByRole("link", { name: "CC BY-SA 3.0" }).getAttribute("href")).toBe(deed);
+    expect(getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe(deed);
     expect(hrefs(container)).toContain("/trip/three-days-in-lisbon");
   });
 
   it("credit a Wikimedia cover on a creator's cards, whose stretched link opens the trip without holding the credit", async () => {
     const { container, getByRole } = inEnglish(await CreatorProfile({ creator: creator(commons), locale: "en" }));
     expect(getByRole("link", { name: "A. Photographer" }).getAttribute("href")).toBe(page);
-    expect(getByRole("link", { name: "CC BY-SA 3.0" }).getAttribute("href")).toBe(deed);
+    expect(getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe(deed);
     const card = getByRole("link", { name: "Three days in Lisbon" });
     expect(card.getAttribute("href")).toBe("/trip/three-days-in-lisbon");
     expect(card.querySelector("a")).toBeNull();

@@ -7,7 +7,7 @@ import { foundPhotos, hasStandInPhotos, keepStoredPlacePhotos, sameApartFromPhot
  * the curated fallbacks back over the real place photos on its next save.
  */
 
-const photo = (name: string) => `/api/places/photo?ref=${name}`;
+const photo = (name: string) => `/api/images/wikimedia/${name}-500.jpg?a=X&l=CC0&f=X.jpg`;
 const curated = "https://images.example/curated.jpg";
 const trip = (acts: Array<Record<string, unknown>>) => [{ day_number: 1, date: "2027-01-01", activities: acts }] as unknown as ItineraryDay[];
 

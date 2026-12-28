@@ -10,9 +10,8 @@ import type { ItineraryDay } from "@/types";
  */
 
 vi.mock("@/lib/images/activity", () => ({
-  SAVE_TIME_PAID_LOOKUPS: 8,
   fetchActivityImages: vi.fn(async (itinerary: ItineraryDay[]) => {
-    for (const day of itinerary) for (const a of day.activities) a.image_url = `/api/places/photo?ref=${a.name}`;
+    for (const day of itinerary) for (const a of day.activities) a.image_url = `/api/images/wikimedia/${a.name}-500.jpg?a=X&l=CC0&f=${a.name}.jpg`;
   }),
 }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
@@ -21,22 +20,23 @@ vi.mock("@/lib/posthog/server", () => ({ captureServerEvent: vi.fn() }));
 import { countRealPhotos, enrichTripRecord } from "./enrichTrip";
 
 describe("countRealPhotos", () => {
-  it("counts Google and stored Wikimedia place photos as real, stock images not", () => {
+  it("counts the Wikimedia photos the site shows, not Google's, stock images or older licences", () => {
     const itinerary = [
       {
         activities: [
           { image_url: "/api/places/photo?name=places%2FX%2Fphotos%2FY&w=600&h=400" },
           { image_url: "/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=X&l=CC0&f=X.jpg" },
+          { image_url: "/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=X&l=CC+BY-SA+3.0&f=X.jpg" },
           { image_url: "https://images.pexels.com/photos/1/a.jpeg" },
           {},
         ],
       },
     ] as unknown as ItineraryDay[];
-    expect(countRealPhotos(itinerary)).toEqual({ real: 2, total: 4 });
+    expect(countRealPhotos(itinerary)).toEqual({ real: 1, total: 5 });
   });
 });
 
-const curated = "https://images.example/curated.jpg";
+const curated = "https://images.pexels.com/photos/1/curated.jpeg";
 const read: ItineraryDay[] = [
   { day_number: 1, date: "2027-01-01", activities: [{ name: "Alpha", image_url: curated }, { name: "Bravo", image_url: curated }] },
 ] as unknown as ItineraryDay[];
@@ -86,10 +86,10 @@ describe("enrichTripRecord on an id-less trip", () => {
   it("still applies the photos when the page stored ids during the lookups", async () => {
     const start = { itinerary: structuredClone(read), itinerary_version: 0, trip_meta: {} };
     const { db, stored } = fakeDb(structuredClone(start), true);
-    const out = await enrichTripRecord(db as never, { id: "t1", itinerary: structuredClone(read), trip_meta: {}, itinerary_version: 0 }, { maxPaidLookups: 8, respectCooldown: false });
+    const out = await enrichTripRecord(db as never, { id: "t1", itinerary: structuredClone(read), trip_meta: {}, itinerary_version: 0 }, { respectCooldown: false });
     const acts = stored().itinerary[0].activities;
     expect(acts.map((a) => a.id)).toEqual(["act_page0", "act_page1"]); // the page's ids kept
-    expect(acts.map((a) => a.image_url)).toEqual(["/api/places/photo?ref=Alpha", "/api/places/photo?ref=Bravo"]);
+    expect(acts.map((a) => a.image_url)).toEqual(["/api/images/wikimedia/Alpha-500.jpg?a=X&l=CC0&f=Alpha.jpg", "/api/images/wikimedia/Bravo-500.jpg?a=X&l=CC0&f=Bravo.jpg"]);
     expect(out.after.real).toBe(2);
   });
 
@@ -98,9 +98,9 @@ describe("enrichTripRecord on an id-less trip", () => {
     const { db, stored } = fakeDb(start, true);
     // Someone renamed Bravo before the page stored ids.
     (start.itinerary[0].activities[1] as { name: string }).name = "Charlie";
-    await enrichTripRecord(db as never, { id: "t1", itinerary: structuredClone(read), trip_meta: {}, itinerary_version: 0 }, { maxPaidLookups: 8, respectCooldown: false });
+    await enrichTripRecord(db as never, { id: "t1", itinerary: structuredClone(read), trip_meta: {}, itinerary_version: 0 }, { respectCooldown: false });
     const acts = stored().itinerary[0].activities;
-    expect(acts[0].image_url).toBe("/api/places/photo?ref=Alpha");
+    expect(acts[0].image_url).toBe("/api/images/wikimedia/Alpha-500.jpg?a=X&l=CC0&f=Alpha.jpg");
     expect(acts[1].image_url).toBe(curated);
   });
 });

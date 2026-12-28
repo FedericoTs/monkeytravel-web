@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({ useTranslations: () => Object.assign((key: string) => key, { rich: (key: string) => key }) }));
 
 import CountdownHero from "./CountdownHero";
 
@@ -19,7 +19,7 @@ describe("CountdownHero cover", () => {
         startDate={new Date("2030-01-01T00:00:00Z")}
         tripDays={3}
         activitiesCount={5}
-        coverImageUrl="/api/places/photo?name=places%2Fabc%2Fphotos%2Fxyz&w=1920&h=1200"
+        coverImageUrl="/api/images/wikimedia/0123456789abcdef0123-960.jpg?a=X&l=CC+BY-SA+4.0&f=X.jpg"
       />,
     );
 

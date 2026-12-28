@@ -20,7 +20,7 @@ const stop: Activity = {
   type: "attraction",
   description: "Thousands of torii gates.",
   location: "Fushimi",
-  image_url: "/api/images/wikimedia/abc123-500.jpg",
+  image_url: "/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=X&l=CC+BY-SA+4.0&f=X.jpg",
   tips: [],
   booking_required: false,
   estimated_cost: { amount: 0, currency: "USD", tier: "free" },

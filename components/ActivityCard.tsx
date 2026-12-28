@@ -16,7 +16,7 @@ import { PhotoCredit } from "./ui/PhotoCredit";
 import { useSavedTrips } from "@/lib/stats/useSavedTrips";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 import { activityDomId } from "@/lib/trip/activity-dom-id";
-import { isPlacePhoto } from "@/lib/trips/keep-place-photos";
+import { isPlacePhoto, shownPhoto } from "@/lib/images/shown-photo";
 import { useIsPhone } from "@/hooks/useMediaQuery";
 import { ActivityCardDetails, ActivityKindIcon } from "@/components/trip/ActivityCardParts";
 import { formatDuration } from "@/lib/datetime/duration";
@@ -37,7 +37,6 @@ interface ActivityCardProps {
    * Callback fired when a Places API photo is captured.
    * Use this to persist the photo URL to the activity.
    */
-  onPhotoCapture?: (activityId: string, photoUrl: string) => void;
 }
 
 function ActivityCard({
@@ -45,7 +44,6 @@ function ActivityCard({
   currency = "USD",
   showGallery = true,
   disableAutoFetch = false,
-  onPhotoCapture,
 }: ActivityCardProps) {
   const t = useTranslations('common');
   const typeLabel = useActivityTypeLabel();
@@ -54,18 +52,12 @@ function ActivityCard({
   const isMobile = useIsPhone();
   // Shown over the photo only: the count arrives after the first paint, and
   // there it moves nothing.
-  const savedTrips = useSavedTrips(activity.image_url ? activity.name : undefined, activity.coordinates);
+  const photo = shownPhoto(activity.image_url);
+  const savedTrips = useSavedTrips(photo ? activity.name : undefined, activity.coordinates);
 
   // The estimate in the viewer's currency, or null when there is none.
   const priceOf = useActivityPrice();
   const price = priceOf(activity, currency);
-
-  // Handle photo capture from PlaceGallery
-  const handlePhotoCapture = (photoUrl: string) => {
-    if (activity.id && onPhotoCapture) {
-      onPhotoCapture(activity.id, photoUrl);
-    }
-  };
 
   // Handle More button click - different behavior for mobile vs desktop
   const handleMoreClick = () => {
@@ -92,12 +84,12 @@ function ActivityCard({
         expanded ? "shadow-lg border-slate-300" : "shadow-sm border-slate-200 hover:shadow-md"
       }`}
     >
-      {/* Activity Image Thumbnail - shown when image_url is available */}
-      {activity.image_url && (
+      {/* Activity Image Thumbnail - shown when there is a photo to show */}
+      {photo && (
         <div className="relative h-32 sm:h-40 w-full overflow-hidden rounded-t-xl">
           <img
-            src={proxyImageUrl(activity.image_url) || activity.image_url}
-            alt={isPlacePhoto(activity.image_url) ? activity.name : ""}
+            src={proxyImageUrl(photo) || photo}
+            alt={isPlacePhoto(photo) ? activity.name : ""}
             className="w-full h-full object-cover"
             loading="lazy"
           />
@@ -121,7 +113,7 @@ function ActivityCard({
               {typeLabel(kind)}
             </span>
           </div>
-          <PhotoCredit src={activity.image_url} />
+          <PhotoCredit src={photo} />
         </div>
       )}
 
@@ -279,7 +271,6 @@ function ActivityCard({
           activity={activity}
           showGallery={showGallery}
           disableAutoFetch={disableAutoFetch}
-          onPhotoCapture={handlePhotoCapture}
           tipsLabel={t('activity.insiderTips')}
         />
       )}
@@ -291,7 +282,6 @@ function ActivityCard({
         isOpen={showMobileSheet}
         onClose={() => setShowMobileSheet(false)}
         disableAutoFetch={disableAutoFetch}
-        onPhotoCapture={handlePhotoCapture}
       />
     </div>
   );

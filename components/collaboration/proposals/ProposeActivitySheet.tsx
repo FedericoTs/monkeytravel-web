@@ -12,6 +12,8 @@ import { useActivitySearch, type ActivitySearchResult } from "@/hooks/useActivit
 import { formatDuration } from "@/lib/datetime/duration";
 import { ActivityResultRow } from "@/components/trip/ActivityResultRow";
 import DurationSelect from "@/components/trip/DurationSelect";
+import { shownPhoto } from "@/lib/images/shown-photo";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 interface ProposeActivitySheetProps {
   isOpen: boolean;
@@ -90,6 +92,7 @@ export function ProposeActivitySheet({
 
   // Selected activity for preview
   const [selectedActivity, setSelectedActivity] = useState<Partial<Activity> | null>(null);
+  const photo = shownPhoto(selectedActivity?.image_url);
 
   // Custom activity form
   const [customActivity, setCustomActivity] = useState({
@@ -403,14 +406,15 @@ export function ProposeActivitySheet({
           <div className="p-4 space-y-4">
             {/* Activity Preview Card */}
             <div className="border border-slate-200 rounded-xl overflow-hidden">
-              {selectedActivity.image_url && (
+              {photo && (
                 <div className="h-32 bg-slate-100 relative">
                   <Image
-                    src={proxyImageUrl(selectedActivity.image_url) || selectedActivity.image_url}
+                    src={proxyImageUrl(photo) || photo}
                     alt={selectedActivity.name || "Activity"}
                     fill
                     className="object-cover"
                   />
+                  <PhotoCredit src={photo} />
                 </div>
               )}
               <div className="p-4">

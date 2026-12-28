@@ -29,6 +29,8 @@ import { buildTripStory } from "@/lib/story/trip-story";
 import { slideWords, type StoryTranslator } from "@/lib/story/words";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { isUuid } from "@/lib/utils/uuid";
+import { shownCover } from "@/lib/images/curated-destinations";
+import { pickCoverFromItinerary } from "@/lib/trips/cover";
 
 /**
  * The trip card as an image: the link preview (1200x630, the default), a
@@ -219,7 +221,8 @@ export async function GET(request: NextRequest) {
 
   logDrawn(format);
 
-  const picture = cardCover(data.cover_image_url, url.origin);
+  const stops = Array.isArray(data.itinerary) ? (data.itinerary as Parameters<typeof pickCoverFromItinerary>[0]) : null;
+  const picture = cardCover(shownCover(data.cover_image_url, destination) ?? pickCoverFromItinerary(stops), url.origin);
   return respond(
     renderTripCard(
       {
