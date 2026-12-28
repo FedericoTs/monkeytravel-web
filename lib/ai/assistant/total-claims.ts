@@ -35,7 +35,15 @@ function valueOf(written: string): number {
 const agrees = (stated: number, perPerson: number, extras: boolean): boolean =>
   (extras && stated >= perPerson * 0.85) || [1, 2, 3, 4, 5, 6, 7, 8].some((n) => Math.abs(stated - n * perPerson) <= 0.15 * n * perPerson);
 
-function givesWrongTotal(sentence: string, costs: PlanCosts, told: ReadonlySet<string>): boolean {
+/** "Day 1 is 60 EUR, Day 2 is 71 EUR, bringing the total to 131 EUR": the part with the total, when every day is listed. */
+function afterEachDay(sentence: string, days: number): string {
+  const listed = new Set([...sentence.matchAll(/(?<!\p{L})(?:day|giorno|día|dia)\s+(\d+)/giu)].map((m) => m[1]));
+  if (days === 0 || listed.size < days) return sentence;
+  return sentence.split(/[,;:]\s+/).filter((part) => TOTAL.test(part)).join(", ");
+}
+
+function givesWrongTotal(whole: string, costs: PlanCosts, told: ReadonlySet<string>): boolean {
+  const sentence = afterEachDay(whole, costs.perDay.length);
   if (/\?\s*$/.test(sentence) || !TOTAL.test(sentence) || ONE_DAY.test(sentence)) return false;
   const known = new Map([[costs.currency, costs.total], ...(costs.shown ? [[costs.shown.currency, costs.shown.total] as const] : [])]);
   const stated = [...sentence.matchAll(AMOUNT)].flatMap(({ groups }) => {
