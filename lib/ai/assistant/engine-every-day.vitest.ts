@@ -50,6 +50,30 @@ describe("a change on every day of a long trip", () => {
     expect(out).toEqual({ reply: "I've updated all 9 days of your trip.", changed: [1, 2, 3, 4, 5, 6, 7, 8, 9] });
   });
 
+  it("speaks of all the days when the reply was written for its first part", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6], [7, 8, 9], "Fun for the kids across the first 6 days!")).mockResolvedValueOnce(answer([7, 8, 9]));
+    expect((await run()).reply).toBe("Fun for the kids across all 9 days!");
+  });
+
+  it("speaks of all the days when the first part held more than it said", async () => {
+    generateContent.mockResolvedValue(answer([1, 2, 3, 4, 5, 6, 7, 8, 9], [], "Lighter plans for the first 6 days."));
+    expect((await run()).reply).toBe("Lighter plans for all 9 days.");
+  });
+
+  it("leaves the reply to a longer trip, whose first days can be just those", async () => {
+    generateContent.mockImplementation(async () => ({
+      response: { text: () => JSON.stringify({ reply: "The first 2 days keep the beach.", trip_length: 11, more_days: [], edits: [9, 10, 11].map((n) => ({ day_number: n, summary: "New", activities: [{ name: `Cove ${n}`, start_time: "09:00" }] })) }) },
+    }));
+    expect((await run({ message: "add 2 more days" })).reply).toContain("The first 2 days keep the beach.");
+  });
+
+  it("keeps the first part's days in the reply when the rest never came", async () => {
+    generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6], [7, 8, 9], "Fun for the kids across the first 6 days!")).mockRejectedValue(new Error("timeout"));
+    const out = await run();
+    expect(out.changed).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(out.reply).toContain("across the first 6 days!");
+  });
+
   it("asks once more when the part gave its days back as they were", async () => {
     const same = { response: { text: () => JSON.stringify({ reply: "ok", edits: [7, 8, 9].map((n) => ({ day_number: n, activities: days[n - 1].activities })) }) } };
     generateContent.mockResolvedValueOnce(answer([1, 2, 3, 4, 5, 6])).mockResolvedValueOnce(same).mockResolvedValueOnce(answer([7, 8, 9]));
@@ -125,5 +149,30 @@ describe("what they say they don't want", () => {
     generateContent.mockClear().mockResolvedValue(answer([], [], "There are three of them."));
     await run({ message: "I don't want too many beaches, how many are there?", days: days.slice(0, 4) });
     expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a day that now has lunch where it had dinner", () => {
+  const pin = (lat: number, lng: number) => ({ lat, lng });
+  const eat = (name: string, start_time: string) => ({ name, type: "restaurant", start_time, duration_minutes: 90, coordinates: pin(39.571, 2.65) });
+  const see = (name: string, start_time: string) => ({ name, type: "attraction", start_time, duration_minutes: 90, coordinates: pin(39.567, 2.648) });
+  const week = [1, 2, 3].map((n) => ({ day_number: n, date: `2027-06-0${n}`, activities: [see(`Beach ${n}`, "10:00"), eat(`Bodega ${n}`, "20:00")] })) as unknown as ItineraryDay[];
+  const change = (activities: unknown[]) => ({ response: { text: () => JSON.stringify({ reply: "Day 2 has the aquarium.", edits: [{ day_number: 2, summary: "Aquarium", activities }] }) } });
+  const dinner = { response: { text: () => JSON.stringify({ dinners: [{ n: 1, name: "Celler Sa Premsa", description: "Mallorcan plates", location: "Palma", coordinates: pin(39.572, 2.654) }] }), usageMetadata: {} } };
+  const askFor = (message: string) => mod.assistTrip({ ...input, days: week, message });
+
+  it("has another place asked for its dinner, on their budget", async () => {
+    generateContent.mockResolvedValueOnce(change([see("Palma Aquarium", "10:00"), eat("Bodega 2", "13:00")])).mockResolvedValue(dinner);
+    const out = await askFor("an aquarium instead of the beach on day 2");
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Palma Aquarium", "Bodega 2", "Celler Sa Premsa"]);
+    expect(asked(1)).toContain("Bodega 2");
+    expect(asked(1)).toContain("Each one mid-priced");
+  });
+
+  it("has none asked for when it kept its dinner, or lost it and gets its own back", async () => {
+    generateContent.mockResolvedValue(change([see("Palma Aquarium", "10:00")]));
+    const out = await askFor("an aquarium instead of the beach on day 2");
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(out.edits[0].activities.map((a) => `${a.start_time} ${a.name}`)).toEqual(["10:00 Palma Aquarium", "20:00 Bodega 2"]);
   });
 });
