@@ -3,10 +3,11 @@
  * the meals out along with the sights, and its reply doesn't always say so. The prompt asks it to keep them
  * (edit-prompt.ts); a day that comes back without one it had gets it back here: its own, at its own hour or the
  * nearest the day has room for. A cheaper trip's dinner is asked for first as an inexpensive one near where the day
- * ends (lib/ai/dinners.ts, the engine asks), and the day's own goes back when none comes.
+ * ends (lib/ai/dinners.ts, the engine asks), and the day's own goes back when none comes. A day that now has lunch where
+ * it had dinner is asked another place for, and stays without when none comes.
  *
  * Not when what they said is about food, their evenings, a free day, a time or taking something out: the meal can be
- * gone on their ask. Nor when they or the reply name the meal, the change has it on another day, the day now goes
+ * gone on their ask. Swapping sights for others isn't that: "a park instead of the museum" keeps the day's meals. Nor when they or the reply name the meal, the change has it on another day, the day now goes
  * elsewhere, or it is the first or the last day and they speak of arriving or leaving. Pure.
  */
 import { daysWithoutDinner, OUT_OF_TOWN_KM, type DinnerWanted } from "@/lib/ai/dinners";
@@ -16,7 +17,7 @@ import { isMealStop } from "@/lib/trip/pace";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
 import type { Activity, ItineraryDay } from "@/types";
 import type { DayEdit } from "./edit-validation";
-import { asksToRemove } from "./honesty";
+import { asksToTakeOut } from "./honesty";
 import { speaksOfFood } from "./longer-dinners";
 import { asksForFreeDay, TELLS_TIME } from "./message-asks";
 import { JOURNEY } from "./travel-times";
@@ -62,6 +63,8 @@ export interface DroppedMeal {
   day_number: number;
   kind: MealKind;
   meal: Activity;
+  /** The day has lunch where it had dinner: the evening wants another place. */
+  atLunch?: true;
 }
 
 /** What they said, now and before a "yes", their message alone, and the reply with the change. */
@@ -69,7 +72,7 @@ type Said = { said: string; message: string; reply: string };
 
 /** The lunch and the dinner a changed day had and has no longer, unless they may have asked for that. */
 export function droppedMeals(days: ItineraryDay[], edits: DayEdit[], { said, message, reply }: Said): DroppedMeal[] {
-  if (speaksOfFood(said) || TELLS_TIME.test(said) || asksToRemove(message) || asksForFreeDay(message)) return [];
+  if (speaksOfFood(said) || TELLS_TIME.test(said) || asksToTakeOut(message) || asksForFreeDay(message)) return [];
   const evenings = EVENING.test(said);
   const travels = TRAVELS.test(said) || JOURNEY.test(said);
   const spoken = `${said}\n${reply}`.toLowerCase();
@@ -81,8 +84,10 @@ export function droppedMeals(days: ItineraryDay[], edits: DayEdit[], { said, mes
       if ((kind === "dinner" && evenings) || edit.activities.some(IS[kind])) return [];
       const meal = before.filter(IS[kind]).at(-1);
       if (!meal?.name || spoken.includes(meal.name.toLowerCase())) return [];
-      const moved = edits.some((e) => e.activities.some((a) => a.name === meal.name));
-      return moved || elsewhere(meal, edit.activities) ? [] : [{ day_number: edit.day_number, kind, meal }];
+      const on = edits.filter((e) => e.activities.some((a) => a.name === meal.name)).map((e) => e.day_number);
+      const atLunch = kind === "dinner" && on.length === 1 && on[0] === edit.day_number;
+      if ((on.length > 0 && !atLunch) || elsewhere(meal, edit.activities)) return [];
+      return [{ day_number: edit.day_number, kind, meal, ...(atLunch ? { atLunch } : {}) }];
     });
   });
 }
@@ -95,8 +100,8 @@ function elsewhere(meal: Activity, stops: Activity[]): boolean {
   return pins.length > 0 && pins.every((p) => haversineKm(p, at) > OUT_OF_TOWN_KM);
 }
 
-/** Of those, the dinners a cheaper trip asks an inexpensive one for, on the trip as changed, every day dated. */
-export function cheaperDinners(changed: ItineraryDay[], dropped: DroppedMeal[], destination: string, early: boolean): DinnerWanted[] {
+/** Of those, the dinners to ask another place for, on the trip as changed, every day dated. */
+export function dinnersToAsk(changed: ItineraryDay[], dropped: DroppedMeal[], destination: string, early: boolean): DinnerWanted[] {
   const days = new Set(dropped.filter((d) => d.kind === "dinner").map((d) => d.day_number));
   const dates = new Set(changed.filter((d) => days.has(d.day_number)).map((d) => d.date));
   return dates.size === 0 ? [] : daysWithoutDinner(changed, destination, early).filter((w) => dates.has(w.date));
@@ -107,7 +112,7 @@ export function withMealsBack(edits: DayEdit[], dropped: DroppedMeal[]): { edits
   let back = 0;
   const out = edits.map((edit) =>
     dropped
-      .filter((d) => d.day_number === edit.day_number)
+      .filter((d) => d.day_number === edit.day_number && !d.atLunch)
       .reduce((day, { kind, meal }) => {
         const start = day.activities.some(IS[kind]) ? null : freeStart(day.activities, meal, HOURS[kind]);
         if (start === null) return day;
