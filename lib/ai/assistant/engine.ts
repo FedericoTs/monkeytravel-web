@@ -100,7 +100,10 @@ import { resolveAiLanguage } from "@/lib/ai/language";
 import { askForReplacements } from "@/lib/ai/repeated-meals";
 import { askForDinners, placesToEat } from "@/lib/ai/dinners";
 import { eatsEarly } from "@/lib/ai/meal-hours";
+import { askForGapStops, withGapsFilled } from "@/lib/ai/long-gaps";
+import { sightNames } from "@/lib/ai/repeated-sights";
 import { asksForCheaper, dinnersToAsk, droppedMeals, withMealsBack } from "./kept-meals";
+import { gapsOpened } from "./thinned-days";
 import { longerTripDinners, withLongerTripDinners } from "./longer-dinners";
 import { changeRepeats, withChangeReplacements, type ChangeRepeat, type MealRepeats } from "./change-repeats";
 import { leavingDay } from "./leaving-day";
@@ -141,6 +144,8 @@ export interface AssistResult {
   longerDinners?: { asked: number; added: number };
   /** The changed days' lunches and dinners the model left out unasked, and how many are back (kept-meals.ts). */
   mealsKept?: { dropped: number; back: number };
+  /** The free hours the change opened on days it left thinner, and how many got a place (thinned-days.ts); when any. */
+  gapsOpened?: { found: number; filled: number };
   /** Stops for the sunset on the changed days, and what became of them (sunset-edits.ts); only when it found some. */
   sunStops?: Pick<SunStops<unknown>, "found" | "onTime" | "moved" | "left">;
   /** Visits to places of known hours on the changed days, and what became of them (hours-edits.ts); only when it checked some. */
@@ -1307,13 +1312,43 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ? []
     : droppedMeals(input.days, edits, { said: `${askedNow(input)}\n${agreedTo}`, message: input.message, reply });
   const cheaper = asksForCheaper(input.message);
+  const early = !!input.facts && eatsEarly(input.facts);
   const another = dinnersToAsk(
     newDayDinners.days,
     cheaper ? dropped : dropped.filter((d) => d.atLunch),
     input.destination,
-    !!input.facts && eatsEarly(input.facts),
+    early,
   );
   const dinnersWanted = { days: newDayDinners.days, wanted: [...newDayDinners.wanted, ...another] };
+  // A changed day left with fewer sights and hours of nothing gets one more place, asked for beside the dinners.
+  const opened = regroup
+    ? []
+    : gapsOpened(
+        {
+          before: input.days,
+          changed: withEdits(dinnersWanted.days, withMealsBack(edits, dropped).edits),
+          edits,
+          said: `${askedNow(input)}\n${agreedTo}`,
+          message: input.message,
+        },
+        input.destination,
+        input.facts?.pace,
+        { dinners: dinnersWanted.wanted, early },
+      );
+  const forGaps =
+    opened.length > 0 && Date.now() - startedAt < FILL_START_MS
+      ? within(
+          askForGapStops(opened, {
+            language: resolveAiLanguage(input.locale),
+            taken: sightNames([...input.days, ...dinnersWanted.days]),
+            asked: agreedTo || input.message,
+          }),
+          MORE_DAYS_DEADLINE_MS - (Date.now() - startedAt),
+        ).catch((err) => {
+          console.warn("assistant-anon: asking for places for the opened hours failed:", err instanceof Error ? err.message : err);
+          return null;
+        })
+      : null;
   let longerDinners: AssistResult["longerDinners"];
   if (dinnersWanted.wanted.length > 0 && Date.now() - startedAt < FILL_START_MS) {
     try {
@@ -1336,6 +1371,14 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   }
   const kept = withMealsBack(edits, dropped);
   edits = kept.edits;
+  const gapsAnswer = await forGaps;
+  let gapsFilled = 0;
+  if (gapsAnswer) {
+    costUsd += gapsAnswer.costUsd;
+    const full = withGapsFilled(withEdits(dinnersWanted.days, edits), opened, gapsAnswer.answer);
+    edits = edits.map((e) => ({ ...e, activities: full.days.find((d) => d.day_number === e.day_number)?.activities ?? e.activities }));
+    gapsFilled = full.filled;
+  }
   // A changed day that still plans past a time the traveller gave, after the
   // correction, is held to it here, and the reply says what moved, was cut or
   // came out. The plan's own way home is only its guess at when they leave: a
@@ -1445,6 +1488,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ...(mealsWanted.length > 0 ? { mealRepeats: { found: mealsWanted.length, replaced: mealsDone.length } } : {}),
     ...(longerDinners ? { longerDinners } : {}),
     ...(dropped.length > 0 ? { mealsKept: { dropped: dropped.length, back: kept.back } } : {}),
+    ...(opened.length > 0 ? { gapsOpened: { found: opened.length, filled: gapsFilled } } : {}),
     ...(sun && sun.found > 0 ? { sunStops: { found: sun.found, onTime: sun.onTime, moved: sun.moved, left: sun.left } } : {}),
     ...(inHours && inHours.checked > 0
       ? { visitHours: { checked: inHours.checked, outside: inHours.outside, moved: inHours.moved, shortened: inHours.shortened, left: inHours.left } }

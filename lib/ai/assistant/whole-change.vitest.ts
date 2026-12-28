@@ -6,6 +6,8 @@ describe("the days a reply speaks of, once every part of the change is in", () =
     ["Fun for the kids across the first 6 days.", "Fun for the kids across all 7 days."],
     ["First six days updated!", "All 7 days updated!"],
     ["Here are 6 new days ready to save.", "Here are 7 new days ready to save."],
+    ["Here are 6 kid-friendly days ready to save.", "Here are 7 kid-friendly days ready to save."],
+    ["6 fun, crowd-free days!", "7 fun, crowd-free days!"],
     ["Ho aggiornato i primi 6 giorni.", "Ho aggiornato i 7 giorni."],
     ["Parchi nei primi sei giorni.", "Parchi nei 7 giorni."],
     ["He cambiado los primeros 6 días.", "He cambiado los 7 días."],
@@ -19,7 +21,7 @@ describe("the days a reply speaks of, once every part of the change is in", () =
     expect(wholeChange("I changed the first 6 days.", 6, 8, 12)).toBe("I changed 8 days.");
   });
 
-  it.each(["The first 3 days stay in Rome.", "Day 6 has the park.", "A 6 day pass covers it.", "I primi 3 giorni restano.", "Your first 6 daytrips."])(
+  it.each(["The first 3 days stay in Rome.", "Day 6 has the park.", "A 6 day pass covers it.", "6 of the days have a park.", "The other 6 days stay.", "I primi 3 giorni restano.", "Your first 6 daytrips."])(
     "leaves %j",
     (reply) => {
       expect(wholeChange(reply, 6, 7, 7)).toBe(reply);

@@ -218,6 +218,12 @@ describe("gapQuestion", () => {
     expect(q).toContain("three real places");
     expect(q).toContain("open for the whole visit");
     expect(q).toContain("in Italian");
+    expect(q).not.toContain("asked for this change");
+  });
+
+  it("gives what the traveller asked for, on one line and cut short", () => {
+    const q = gapQuestion(longGaps(trip(), "Tokyo, Japan", "moderate"), { language: "en", asked: `no temples,\n fun for the kids ${"x".repeat(400)}` });
+    expect(q).toContain(`The traveller asked for this change to the trip: "no temples, fun for the kids ${"x".repeat(271)}". Every place must suit it.`);
   });
 });
 

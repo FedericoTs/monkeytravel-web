@@ -157,6 +157,47 @@ describe("what they say they don't want", () => {
   });
 });
 
+describe("a day left with one place where it had three", () => {
+  const pin = { lat: 39.57, lng: 2.65 };
+  const at = (type: string) => (name: string, start_time: string) => ({ name, type, start_time, duration_minutes: 90, coordinates: pin });
+  const see = at("attraction");
+  const eat = at("restaurant");
+  const meals = (n: number) => [eat(`Bar ${n}`, "13:00"), eat(`Bodega ${n}`, "20:00")];
+  const week = [1, 2, 3].map((n) => ({
+    day_number: n,
+    date: `2027-06-0${n}`,
+    activities: [see(`Beach ${n}`, "09:00"), see(`Cove ${n}`, "11:00"), see(`Church ${n}`, "15:30"), ...meals(n)],
+  })) as unknown as ItineraryDay[];
+  const change = { response: { text: () => JSON.stringify({ reply: "Day 2 has the aquarium.", edits: [{ day_number: 2, summary: "Aquarium", activities: [see("Palma Aquarium", "10:00"), ...meals(2)] }] }) } };
+  const place = (name: string) => ({ name, description: "Slides and pools", location: "Palma", coordinates: pin, type: "activity", minutes: 90 });
+  const gap = { response: { text: () => JSON.stringify({ gaps: [{ n: 1, places: [place("Beach 1"), place("Western Water Park")] }] }), usageMetadata: {} } };
+  const askFor = (message: string) => mod.assistTrip({ ...input, days: week, message });
+  const names = (out: Awaited<ReturnType<typeof askFor>>) => out.edits[0].activities.map((a) => `${a.start_time} ${a.name}`);
+
+  it("gets one more that suits what they asked, and none the trip already has", async () => {
+    generateContent.mockResolvedValueOnce(change).mockResolvedValue(gap);
+    const out = await askFor("something fun for the kids on day 2 instead");
+    expect(names(out)).toEqual(["10:00 Palma Aquarium", "13:00 Bar 2", "15:00 Western Water Park", "20:00 Bodega 2"]);
+    expect(out.gapsOpened).toEqual({ found: 1, filled: 1 });
+    expect(asked(1)).toContain("something fun for the kids on day 2 instead");
+    expect(asked(1)).toContain("Church 2");
+  });
+
+  it("stays as the change left it when no place comes", async () => {
+    generateContent.mockResolvedValueOnce(change).mockRejectedValue(new Error("busy"));
+    const out = await askFor("something fun for the kids on day 2 instead");
+    expect(names(out)).toEqual(["10:00 Palma Aquarium", "13:00 Bar 2", "20:00 Bodega 2"]);
+    expect(out.gapsOpened).toEqual({ found: 1, filled: 0 });
+  });
+
+  it("isn't asked about when they want a lighter day", async () => {
+    generateContent.mockResolvedValue(change);
+    const out = await askFor("make day 2 lighter, only the aquarium");
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(out.gapsOpened).toBeUndefined();
+  });
+});
+
 describe("a day that now has lunch where it had dinner", () => {
   const pin = (lat: number, lng: number) => ({ lat, lng });
   const eat = (name: string, start_time: string) => ({ name, type: "restaurant", start_time, duration_minutes: 90, coordinates: pin(39.571, 2.65) });
