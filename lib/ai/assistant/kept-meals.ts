@@ -3,12 +3,12 @@
  * the meals out along with the sights, and its reply doesn't always say so. The prompt asks it to keep them
  * (edit-prompt.ts); a day that comes back without one it had gets it back here: its own, at its own hour or the
  * nearest the day has room for. A cheaper trip's dinner is asked for first as an inexpensive one near where the day
- * ends (lib/ai/dinners.ts, the engine asks), and the day's own goes back when none comes. A day that now has lunch where
- * it had dinner is asked another place for, and stays without when none comes.
+ * ends (lib/ai/dinners.ts, the engine asks), and the day's own goes back when none comes. A day whose dinner place the
+ * change now has for another meal, that day or another, is asked another place for, and stays without when none comes.
  *
  * Not when what they said is about food, their evenings, a free day, a time or taking something out: the meal can be
- * gone on their ask. Swapping sights for others isn't that: "a park instead of the museum" keeps the day's meals. Nor when they or the reply name the meal, the change has it on another day, the day now goes
- * elsewhere, or it is the first or the last day and they speak of arriving or leaving. Pure.
+ * gone on their ask. Swapping sights for others isn't that: "a park instead of the museum" keeps the day's meals. Nor when
+ * they or the reply name the meal, the change has the lunch on another day, the day now goes elsewhere, or it is the first or the last day and they speak of arriving or leaving. Pure.
  */
 import { daysWithoutDinner, OUT_OF_TOWN_KM, type DinnerWanted } from "@/lib/ai/dinners";
 import { isEveningMeal } from "@/lib/ai/evening-meal";
@@ -63,8 +63,8 @@ export interface DroppedMeal {
   day_number: number;
   kind: MealKind;
   meal: Activity;
-  /** The day has lunch where it had dinner: the evening wants another place. */
-  atLunch?: true;
+  /** The change has the place for another meal, that day or another: the evening wants another place. */
+  taken?: true;
 }
 
 /** What they said, now and before a "yes", their message alone, and the reply with the change. */
@@ -84,10 +84,9 @@ export function droppedMeals(days: ItineraryDay[], edits: DayEdit[], { said, mes
       if ((kind === "dinner" && evenings) || edit.activities.some(IS[kind])) return [];
       const meal = before.filter(IS[kind]).at(-1);
       if (!meal?.name || spoken.includes(meal.name.toLowerCase())) return [];
-      const on = edits.filter((e) => e.activities.some((a) => a.name === meal.name)).map((e) => e.day_number);
-      const atLunch = kind === "dinner" && on.length === 1 && on[0] === edit.day_number;
-      if ((on.length > 0 && !atLunch) || elsewhere(meal, edit.activities)) return [];
-      return [{ day_number: edit.day_number, kind, meal, ...(atLunch ? { atLunch } : {}) }];
+      const used = edits.some((e) => e.activities.some((a) => a.name === meal.name));
+      if ((used && kind === "lunch") || elsewhere(meal, edit.activities)) return [];
+      return [{ day_number: edit.day_number, kind, meal, ...(used ? { taken: true as const } : {}) }];
     });
   });
 }
@@ -112,7 +111,7 @@ export function withMealsBack(edits: DayEdit[], dropped: DroppedMeal[]): { edits
   let back = 0;
   const out = edits.map((edit) =>
     dropped
-      .filter((d) => d.day_number === edit.day_number && !d.atLunch)
+      .filter((d) => d.day_number === edit.day_number && !d.taken)
       .reduce((day, { kind, meal }) => {
         const start = day.activities.some(IS[kind]) ? null : freeStart(day.activities, meal, HOURS[kind]);
         if (start === null) return day;
