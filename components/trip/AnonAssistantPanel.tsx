@@ -64,7 +64,7 @@ interface AnonAssistantPanelProps {
    * then Porto, then Lisboa again), for the same dates. Without it, an offered
    * route shows no button.
    */
-  onPlanRoute?: (route: RouteStop[]) => void;
+  onPlanRoute?: (route: RouteStop[], note?: string) => void;
   /**
    * Save Sprint T5: when provided, an applied edit renders a save bridge
    * ("these edits live only in this draft → save to keep them") that invokes
@@ -106,6 +106,8 @@ interface Msg {
   elsewhere?: TripPlace[];
   /** A new route offered for the whole trip. */
   route?: RouteStop[];
+  /** What they said about the trip that the plan along the route keeps: that they go by car. */
+  routeNote?: string;
   editState?: "pending" | "applied" | "discarded";
   /** From onApplyEdits, for Undo. */
   undoId?: string;
@@ -291,7 +293,7 @@ export default function AnonAssistantPanel({
             edits: changes ? edits : undefined,
             tripLength,
             ...(elsewhere.length > 0 ? { elsewhere } : {}),
-            ...(route.length > 0 ? { route } : {}),
+            ...(route.length > 0 ? { route, routeNote: typeof payload.routeNote === "string" ? payload.routeNote : undefined } : {}),
             editState: changes ? (applyNow ? "applied" : "pending") : undefined,
             undoId,
           },
@@ -446,7 +448,7 @@ export default function AnonAssistantPanel({
                     type="button"
                     onClick={() => {
                       capture("anon_assistant_plan_route", { destination, route: routeLabel(m.route!), stops: m.route!.length, days: routeDays(m.route!) });
-                      onPlanRoute(m.route!);
+                      onPlanRoute(m.route!, m.routeNote);
                     }}
                     className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
                   >

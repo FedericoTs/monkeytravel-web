@@ -735,6 +735,24 @@ export function dayCountNote(language: string | undefined, span: TripSpan): stri
   return note(language, "dayCountNote", spanValues(language, span));
 }
 
+// A reply that says the change is on every day of the trip: "all 13 days", "to every day", "in tutti i giorni", "para
+// todos los días". What a place does every day ("open every day", "aperto tutti i giorni") says nothing of the change.
+const ON_EVERY_DAY = new RegExp(
+  `${start}(?:${[
+    "all\\s+(?:(?:of\\s+)?(?:the|your)\\s+)?(?:other\\s+)?(?:\\d{1,2}\\s+)?days",
+    "(?:to|for|on|across|in|changed|updated)\\s+every\\s+(?:single\\s+)?day|every\\s+(?:single\\s+)?day\\s+of\\s+(?:the|your)",
+    "(?:en|a|para|de)\\s+todos\\s+los\\s+días|todos\\s+los\\s+días\\s+del?|los\\s+\\d{1,2}\\s+días",
+    "(?:in|a|per|da|di)\\s+tutti\\s+i\\s+giorni|tutti\\s+i\\s+(?:\\d{1,2}\\s+)?giorni\\s+del|tutti\\s+e\\s+\\d{1,2}\\s+i\\s+giorni",
+    "(?:em|a|para|de)\\s+todos\\s+os\\s+dias|todos\\s+os\\s+(?:\\d{1,2}\\s+)?dias\\s+d[aeo]|os\\s+\\d{1,2}\\s+dias",
+  ].join("|")})${end}`,
+  "iu"
+);
+
+/** Does this reply say the change is on every day of the trip? */
+export function claimsEveryDay(text: string | null | undefined): boolean {
+  return !!text && ON_EVERY_DAY.test(text);
+}
+
 /** Appended when a change concerned more days than could be prepared in time. */
 export function daysLeftNote(language: string | undefined, days: number[]): string {
   return note(language, "daysLeft", { list: days.join(", ") });

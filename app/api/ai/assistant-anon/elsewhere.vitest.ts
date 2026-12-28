@@ -111,6 +111,16 @@ describe("a new route for the whole trip", () => {
     vi.unstubAllEnvs();
   });
 
+  // Planned anew, a trip by car was back on trains: the new plan starts from their answers, not from the conversation.
+  it("takes along that they go by car, as they said it, and nothing else they said", async () => {
+    assistTrip.mockResolvedValue({ reply: "Your new route: …", edits: [], route, meta });
+    const history = [{ role: "user", text: "more food" }, { role: "user", text: "we travel by car" }, { role: "assistant", text: "By car, then." }];
+    expect(await answer(await ask("14 days", { history }))).toMatchObject({ route, routeNote: "we travel by car" });
+    expect(await answer(await ask("14 days", { history: history.slice(0, 1) }))).not.toHaveProperty("routeNote");
+    assistTrip.mockResolvedValue({ reply: "Ok.", edits: [], meta });
+    expect(await answer(await ask("14 days", { history }))).not.toHaveProperty("routeNote");
+  });
+
   it("is not asked for with multi-city off", async () => {
     vi.stubEnv("NEXT_PUBLIC_MULTI_CITY_ENABLED", "false");
     assistTrip.mockResolvedValue({ reply: "Done.", edits: [], meta });
