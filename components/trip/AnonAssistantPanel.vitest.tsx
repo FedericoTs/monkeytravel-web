@@ -271,13 +271,13 @@ describe("a new route for the whole trip", () => {
   const fortnight = Array.from({ length: 14 }, (_, i) => ({ day_number: i + 1, theme: `Day ${i + 1}`, activities: [{ name: `Place ${i + 1}` }] })) as unknown as ItineraryDay[];
 
   it("offers it as one button that plans it, changing nothing yet", async () => {
-    fetchMock.mockImplementation(async () => new Response(JSON.stringify(offer), { status: 200 }));
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ data: { ...offer.data, routeNote: "we travel by car" } }), { status: 200 }));
     const onPlanRoute = vi.fn();
     const { onApplyEdits } = renderPanel({ onUndoEdits: () => true, onPlanRoute, days: fortnight });
     await ask("the last 3 days back in Lisbon");
     const button = await screen.findByRole("button", { name: "assistant.planRoute" });
     fireEvent.click(button);
-    expect(onPlanRoute).toHaveBeenCalledWith(route);
+    expect(onPlanRoute).toHaveBeenCalledWith(route, "we travel by car");
     expect(onApplyEdits).not.toHaveBeenCalled();
     // With the days it plans, so a longer route taken can be told from one for the same dates.
     expect(capture).toHaveBeenCalledWith("anon_assistant_plan_route", {
@@ -328,7 +328,7 @@ describe("a new route for the whole trip", () => {
     await ask("add a week in Évora");
     fireEvent.click(await screen.findByRole("button", { name: "assistant.planRouteDays" }));
     expect(screen.queryByRole("button", { name: "assistant.planRoute" })).toBeNull();
-    expect(onPlanRoute).toHaveBeenCalledWith(longer);
+    expect(onPlanRoute).toHaveBeenCalledWith(longer, undefined);
   });
 });
 

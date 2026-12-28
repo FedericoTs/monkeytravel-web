@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Activity, ItineraryDay } from "@/types";
 import { formatDuration } from "@/lib/datetime/duration";
-import { askLanguage, asksToDriveTheRoute, driveTheRoute, hopsToDrive } from "./drive-rides";
+import { askLanguage, asksToDriveTheRoute, carNote, driveIn, driveTheRoute, goesByCar, hopsToDrive } from "./drive-rides";
 
 /**
  * "We'll travel by car for the whole trip" on a trip through several cities: each ride between them (a train, a
@@ -50,6 +50,11 @@ describe("asksToDriveTheRoute", () => {
     "vamos en coche todo el viaje",
     "viaggeremo in macchina",
     "vamos de carro",
+    "in auto no treno",
+    "by car, no trains please",
+    "en coche, sin trenes",
+    "de carro, não queremos trem",
+    "we have a car and we don't want any flights",
   ])("takes %j as the whole route by car", (message) => {
     expect(asksToDriveTheRoute(message, france)).toBe(true);
   });
@@ -63,10 +68,72 @@ describe("asksToDriveTheRoute", () => {
     ["one day", "we'll drive on day 3 instead"],
     ["a city of the route named", "we'll drive from Lyon to Nice instead"],
     ["trains wanted beside the car", "il viaggio sarà in auto, considera anche treni dove posso caricare la macchina"],
+    ["no car and no train", "no car, no trains, only buses"],
+    ["a no that is not about the train", "in auto? no, treno"],
     ["no car at all", "what time does the Louvre open?"],
     ["more than the car", `travel by car for the whole trip, and ${"add a vegetarian dinner every evening near the hotel ".repeat(3)}`],
   ])("leaves %s to the model", (_, message) => {
     expect(asksToDriveTheRoute(message, france)).toBe(false);
+  });
+});
+
+describe("goesByCar", () => {
+  const route = ["Lisbon, Portugal", "Coimbra", "Porto"];
+
+  it.each([
+    "We love food. We're travelling by car. Two people",
+    "A road trip from Lisbon to Porto, ten days, with old towns and wine",
+    "we will rent a car at the airport",
+    "We go by car. Last year we took the train. Two nights in Coimbra",
+    "in macchina, massimo 4 ore al giorno",
+    "vegetarian\nby car, no trains",
+  ])("hears it in %j", (text) => {
+    expect(goesByCar(text, route)).toBe(true);
+  });
+
+  it.each([
+    ["nothing written", undefined],
+    ["part of the route", "by car from Lisbon to Coimbra"],
+    ["another part of it", "we take a car from Coimbra to Porto"],
+    ["a car for a day", "rent a car for a day in the valley"],
+    ["one day by car", "one day by car to the coast"],
+    ["a day trip", "day trip to the vineyards by car"],
+    ["a day of the trip", "by car on day 3"],
+    ["no car", "we don't have a car"],
+    ["trains too", "by car and by train"],
+    ["the car in another sentence than its trains", "No car. Trains instead"],
+  ])("doesn't in %s", (_, text) => {
+    expect(goesByCar(text, route)).toBe(false);
+  });
+});
+
+describe("carNote", () => {
+  const cities = ["Nice", "Marseille", "Valencia"];
+
+  it("is the newest message that says they go by car", () => {
+    expect(carNote(["10 days", " we leave by car ", "more food", "by car, it's our own"], cities)).toBe("we leave by car");
+  });
+
+  it("is none when they never said it, or said another way after it", () => {
+    expect(carNote(["10 days", "more food"], cities)).toBeUndefined();
+    expect(carNote(["we don't have a car any more", "we leave by car"], cities)).toBeUndefined();
+    expect(carNote(["trains for the whole trip", "we leave by car"], cities)).toBeUndefined();
+  });
+});
+
+describe("driveIn", () => {
+  it("is when a drive gets in, by its distance", () => {
+    // About 390 km in a straight line, so about 510 by road.
+    expect(driveIn(PARIS, LYON)).toEqual({ mode: "ground", at: "13:45" });
+  });
+
+  it("is none with no road, no point, or more than a long day behind the wheel", () => {
+    const dublin = { lat: 53.35, lng: -6.26 };
+    const lisbon = { lat: 38.72, lng: -9.14 };
+    const oslo = { lat: 59.91, lng: 10.75 };
+    const lima = { lat: -12.05, lng: -77.04 };
+    const cusco = { lat: -13.53, lng: -71.97 };
+    expect([driveIn(PARIS, dublin), driveIn(null, LYON), driveIn(PARIS, null), driveIn(lisbon, oslo), driveIn(lima, cusco)]).toEqual([null, null, null, null, null]);
   });
 });
 

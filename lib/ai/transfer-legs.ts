@@ -342,8 +342,12 @@ export function rideIn(from: LatLng | null, to: LatLng | null): { mode: Transfer
   if (!from || !to) return null;
   const byRail = inRailRegion(from) && inRailRegion(to) && railJoins(from, to);
   const { mode, durationMinutes } = estimateTransfer(haversineKm(from, to), byRail);
-  const at = Math.min(Math.ceil((RIDE_LEAVES + durationMinutes) / 15) * 15, 23 * 60 + 45);
-  return { mode, at: formatMinutesToTime(at) };
+  return { mode, at: arrivesAt(durationMinutes) };
+}
+
+/** When a ride this long gets in, leaving when a route's rides do: to the quarter hour, by a quarter to midnight at the latest. */
+export function arrivesAt(minutes: number): string {
+  return formatMinutesToTime(Math.min(Math.ceil((RIDE_LEAVES + minutes) / 15) * 15, 23 * 60 + 45));
 }
 
 export function buildTransferActivity(opts: {

@@ -1386,7 +1386,9 @@ export default function NewTripPage({
   // took it: planned anew along it, for the same dates and style, or ending
   // later when they asked for more days. The plan on screen stays in the
   // session tray.
-  const handlePlanRoute = (route: RouteStop[]) => {
+  const handlePlanRoute = (route: RouteStop[], note?: string) => {
+    // What the plan along the route keeps from the conversation, once.
+    if (note) setRequirements((prev) => (prev.includes(note) ? prev : withNote(prev, note)));
     setMultiCityMode(true);
     setCityRows(routeRows(route));
     const end = startDate ? routeEndDate(startDate, route) : null;
