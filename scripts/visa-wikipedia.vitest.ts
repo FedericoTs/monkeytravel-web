@@ -1,6 +1,5 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-// @ts-expect-error a plain script, without types
 import { daysOf, readVisaPage, ruleWords, statusOf, withOfficialRules } from "./visa-wikipedia.mjs";
 
 const table = (rows: string[], heading = "! Country\n! Visa requirement\n! Allowed stay\n! Notes") =>

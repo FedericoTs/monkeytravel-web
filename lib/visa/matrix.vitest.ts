@@ -45,7 +45,7 @@ describe("the visa data", () => {
   it("keeps every rule a government publishes", () => {
     for (const { to, rules, sources } of official) {
       expect(sources[0]).toMatch(/^https:/);
-      for (const { from, status, days } of rules) {
+      for (const { from, status, days } of rules as { from: string | string[]; status: string; days?: number }[]) {
         if (typeof from === "string") continue;
         for (const passport of from) {
           if (passport === to) continue;
