@@ -33,6 +33,9 @@ test.describe("visa-checker page @prod", () => {
       "result must be a localized label, not the raw 'tools.visaChecker.X' key"
     ).not.toMatch(/tools\.visaChecker/);
     expect(body).toContain("Visa-free for up to 90 days");
+    // The credit is a line with links in it, not its raw <wiki> tags.
+    expect(body).toMatch(/Adapted from Wikipedia \(CC BY-SA 4\.0\).*39,\d{3} passport and country pairs/);
+    await expect(page.getByRole("link", { name: "Wikipedia" })).toHaveAttribute("href", /Visa_requirements_for_United_States_citizens$/);
   });
 
   test("GB→AU shows Electronic Travel Authorization", async ({ page }) => {

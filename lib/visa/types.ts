@@ -1,20 +1,17 @@
 /**
- * Visa requirement types — schema mirrors the imorte/passport-index-data
- * shape so we can drop in refreshes without lossy mapping.
+ * Visa requirement types.
  */
 
 /**
- * Visa status categories. Pulled verbatim from the imorte dataset's
- * documented vocabulary.
+ * Visa status categories.
  *
- * - `visa free` — covers tourist registration (Seychelles), e-tickets
- *   (Dominican Republic), arrival cards (Singapore, Malaysia)
+ * - `visa free` — covers e-tickets (Dominican Republic) and arrival cards
+ *   (Singapore, Malaysia)
  * - `visa on arrival` — issued at port of entry, effectively visa-free
  * - `eta` — Electronic Travel Authorisation (ESTA US, eTA Canada,
- *   eVisitor Australia, eTourist Suriname)
+ *   eVisitor Australia), and travel registration before the trip (Seychelles)
  * - `e-visa` — Electronic visa, applied online before travel
- * - `visa required` — Standard pre-trip visa (also Cuba tourist cards,
- *   China Exit-Entry permits)
+ * - `visa required` — Standard pre-trip visa (also entry permits)
  * - `no admission` — Entry not permitted (sanctions, conflict, ban)
  * - `same country` — Internal lookup (when passport === destination,
  *   the raw data uses `-1`; we surface this synthetic status to the UI)
