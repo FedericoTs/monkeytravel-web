@@ -3,9 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useChanged } from "@/hooks/useChanged";
 import { useImageLoaded } from "@/hooks/useImageLoaded";
-import { placesPhotoSrcSet, proxyImageUrl } from "@/lib/img/proxyUrl";
+import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { commonsPage, readCredit, wikimediaSrcSet } from "@/lib/images/wikimedia-credit";
-import { CreditLinks } from "@/components/ui/PhotoCredit";
+import { pexelsPage } from "@/lib/images/shown-photo";
+import { CreditLinks, StockCredit } from "@/components/ui/PhotoCredit";
 import { useTranslations } from "next-intl";
 import { useCurrency } from "@/lib/locale";
 import { weatherCondition } from "@/lib/trips/weather-note";
@@ -126,9 +127,7 @@ export default function DestinationHero({
   // fallback.
   const [imageError, setImageError] = useState(false);
   // Retry-once shim for intermittent <img> load failures.
-  // Without it the hero photo can stay blank until a hard refresh. The cause
-  // is upstream (Google Places /media transient 5xx — also
-  // mitigated server-side in /api/places/photo retry). Belt-and-braces:
+  // Without it the hero photo can stay blank until a hard refresh:
   // if onError fires once, bump the retry counter, which appends `?_r=N`
   // to the src and forces the browser to re-fetch (defeating the negative
   // HTTP cache for the failed URL). Only THEN do we fall through to the
@@ -136,8 +135,8 @@ export default function DestinationHero({
   const MAX_IMAGE_RETRIES = 1;
   const [imageRetry, setImageRetry] = useState(0);
   // Build the effective src — cache-bust on retry only, to keep the first
-  // attempt CDN-cacheable. `?_r=N` is harmless to our /api/places/photo
-  // proxy (it ignores unknown params) and defeats the browser's image cache.
+  // attempt CDN-cacheable. Our image routes ignore `?_r=N`, and it
+  // defeats the browser's image cache.
   // Route hotlinked Pexels/Unsplash through our same-origin proxy.
   // Direct browser loads to Pexels intermittently 504 (Cloudflare
   // anti-scraping); server-fetched bytes resolve cleanly.
@@ -155,6 +154,7 @@ export default function DestinationHero({
   const galleryPhotos = destinationData?.galleryPhotos ?? [];
   // Wikimedia photos are credited where they show, as their licences require.
   const coverCredit = imageError ? null : readCredit(destinationData?.coverImageUrl);
+  const stockPage = imageError ? null : pexelsPage(destinationData?.coverImageUrl);
   const creditText = (c: { author: string; license: string }) =>
     t("photoCredit", { author: c.author || "Wikimedia Commons", license: c.license });
 
@@ -252,7 +252,7 @@ export default function DestinationHero({
               ref={heroImgRef}
               src={effectiveCoverUrl}
               // Covers are stored at 1920px; phones pick a smaller one.
-              srcSet={placesPhotoSrcSet(effectiveCoverUrl) ?? wikimediaSrcSet(effectiveCoverUrl)}
+              srcSet={wikimediaSrcSet(effectiveCoverUrl)}
               sizes="100vw"
               alt={destination}
               fetchPriority="high"
@@ -273,9 +273,9 @@ export default function DestinationHero({
             />
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
-            {coverCredit && (
+            {(coverCredit || stockPage) && (
               <span className="absolute top-2 right-2 z-10 max-w-[70%] rounded bg-black/30 px-1.5 py-0.5 text-[10px] leading-tight text-white/80">
-                <CreditLinks credit={coverCredit} />
+                {coverCredit ? <CreditLinks credit={coverCredit} /> : stockPage && <StockCredit page={stockPage} />}
               </span>
             )}
           </>

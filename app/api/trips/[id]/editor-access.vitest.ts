@@ -214,10 +214,3 @@ describe("the owner", () => {
     expect(scheduleTripNotifications).toHaveBeenCalledWith({ tripId: TRIP, userId: OWNER });
   });
 });
-
-/**
- * A photo found in PlaceGallery. It used to go out as the WHOLE itinerary from
- * the tab's copy, in the background, which on a shared trip reverted whatever
- * anyone else had saved since the page loaded. Now only the one photo is sent
- * and set on the stored itinerary, guarded by updated_at.
- */

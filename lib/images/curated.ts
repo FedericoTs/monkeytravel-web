@@ -1,8 +1,6 @@
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 
-// What an activity shows when no photo of the place itself is found, and the
-// type hint a photo proxy URL carries so a photo that later dies falls back to
-// its own activity's type (app/api/places/photo).
+// What an activity shows when no photo of the place itself is found.
 
 // Curated fallback images by activity type.
 //
@@ -312,18 +310,4 @@ export const isMeal = (name: string, type: string | undefined) => MEAL_TYPES.has
  */
 export function standInPhoto(name: string, type: string | undefined): string | undefined {
   return isMeal(name, type) ? curatedFor(name, type ?? "") : undefined;
-}
-
-/**
- * Activity type strings are `[a-z_]` in practice (`nature_attraction`,
- * `cultural_attraction`, …). Anything else is rejected on read rather than
- * sanitized — a type we don't recognise resolves to generic scenery anyway,
- * so there's nothing to gain from trying to salvage a malformed one.
- */
-const TYPE_HINT_RE = /^[a-z_]{1,32}$/;
-
-/** Read a `t=` type hint back off a proxy URL. Invalid/absent → "". */
-export function readActivityTypeHint(raw: string | null | undefined): string {
-  const t = (raw ?? "").toLowerCase();
-  return TYPE_HINT_RE.test(t) ? t : "";
 }

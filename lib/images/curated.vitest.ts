@@ -1,37 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { curatedFor, readActivityTypeHint, standInPhoto } from "@/lib/images/curated";
-
-/**
- * The `t=` type hint exists so that when a Google place photo dies permanently,
- * /api/places/photo can redirect to a stock image that MATCHES the activity
- * instead of generic scenery — a dinner reservation was rendering a mountain.
- *
- * The hint travels in the proxy URL because that URL is what gets frozen into
- * `trips.itinerary` JSONB; by the time the browser requests the image, the
- * activity that owns it is long out of scope. That makes these tests the only
- * thing standing between the feature and a silent regression: nothing about a
- * dropped `t=` param is visible until a photo dies months later.
- */
-
-const PROXY = "/api/places/photo?name=places%2FChIJ123%2Fphotos%2FAbC&w=600&h=400";
-
-describe("readActivityTypeHint", () => {
-  it("round-trips a tagged URL", () => {
-    const url = new URL(
-      `${PROXY}&t=nightlife`,
-      "https://monkeytravel.app"
-    );
-    expect(readActivityTypeHint(url.searchParams.get("t"))).toBe("nightlife");
-  });
-
-  it("returns '' for absent or junk hints instead of throwing", () => {
-    // Older itinerary URLs carry no hint and hit this path.
-    expect(readActivityTypeHint(null)).toBe("");
-    expect(readActivityTypeHint(undefined)).toBe("");
-    expect(readActivityTypeHint("../../etc/passwd")).toBe("");
-    expect(readActivityTypeHint("food; DROP TABLE")).toBe("");
-  });
-});
+import { curatedFor, standInPhoto } from "@/lib/images/curated";
 
 describe("curatedFor", () => {
   const NAME = "Osteria da Fortunata";
@@ -71,30 +39,6 @@ describe("curatedFor", () => {
     // 6 names drawn from an 11-image pool; random assignment expects ~4.6
     // distinct. Anything at or below 2 means the selector has collapsed.
     expect(picks.size).toBeGreaterThanOrEqual(3);
-  });
-});
-
-describe("the full chain the proxy actually walks", () => {
-  /**
-   * an address stored with its hint → months later the Google photo 4xxes → /api/places/photo reads the hint back and redirects. This is
-   * the property that was broken: the last step had no idea what the activity
-   * was. Asserted as one composition because every link is in a different file
-   * and each individually passing proves nothing about the whole.
-   */
-  function resolveFallback(storedUrl: string, name: string): string {
-    const parsed = new URL(storedUrl, "https://monkeytravel.app");
-    return curatedFor(name, readActivityTypeHint(parsed.searchParams.get("t")));
-  }
-
-  it("lands a restaurant on a restaurant image and a spa on a spa image", () => {
-    const name = "Casa Lucio";
-    const untagged = resolveFallback(PROXY, name);
-    const asRestaurant = resolveFallback(`${PROXY}&t=restaurant`, name);
-    const asSpa = resolveFallback(`${PROXY}&t=spa`, name);
-
-    expect(asRestaurant).not.toBe(untagged);
-    expect(asSpa).not.toBe(untagged);
-    expect(asRestaurant).not.toBe(asSpa);
   });
 });
 

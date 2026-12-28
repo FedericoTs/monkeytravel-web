@@ -17,8 +17,9 @@ import { useSavedTrips } from "@/lib/stats/useSavedTrips";
 import { normalizeActivityType } from "@/lib/trip/activity-type";
 import { activityDomId } from "@/lib/trip/activity-dom-id";
 import { isPlacePhoto, shownPhoto } from "@/lib/images/shown-photo";
+import { STOP_PHOTO_SIZES, wikimediaStopSrcSet } from "@/lib/images/wikimedia-credit";
 import { useIsPhone } from "@/hooks/useMediaQuery";
-import { ActivityCardDetails, ActivityKindIcon } from "@/components/trip/ActivityCardParts";
+import { ActivityCardTips, ActivityKindIcon } from "@/components/trip/ActivityCardParts";
 import { formatDuration } from "@/lib/datetime/duration";
 import { placeMapsUrl, placeSearchUrl } from "@/lib/trips/maps-links";
 
@@ -26,24 +27,11 @@ interface ActivityCardProps {
   activity: Activity;
   index: number;
   currency?: string;
-  showGallery?: boolean;
-  /**
-   * When true, photos will NOT be fetched automatically.
-   * User can still trigger fetch via "Load Photos" button.
-   * Used for saved trips to prevent automatic API costs.
-   */
-  disableAutoFetch?: boolean;
-  /**
-   * Callback fired when a Places API photo is captured.
-   * Use this to persist the photo URL to the activity.
-   */
 }
 
 function ActivityCard({
   activity,
   currency = "USD",
-  showGallery = true,
-  disableAutoFetch = false,
 }: ActivityCardProps) {
   const t = useTranslations('common');
   const typeLabel = useActivityTypeLabel();
@@ -75,6 +63,7 @@ function ActivityCard({
   // Trips saved before types were normalised still say "foodie" for a dinner.
   const kind = normalizeActivityType(activity.type, activity.name);
   const colors = getActivityTypeColors(kind);
+  const hasTips = !!activity.tips?.length;
 
   return (
     <div
@@ -88,6 +77,8 @@ function ActivityCard({
       {photo && (
         <div className="relative h-32 sm:h-40 w-full overflow-hidden rounded-t-xl">
           <img
+            sizes={STOP_PHOTO_SIZES}
+            srcSet={wikimediaStopSrcSet(photo)}
             src={proxyImageUrl(photo) || photo}
             alt={isPlacePhoto(photo) ? activity.name : ""}
             className="w-full h-full object-cover"
@@ -240,9 +231,10 @@ function ActivityCard({
                   {t('buttons.website')}
                 </button>
               )}
+              {/* A phone opens the stop's sheet; elsewhere there are only the tips to unfold. */}
               <button
                 onClick={handleMoreClick}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors ml-auto min-h-[36px] pointer-coarse:min-h-[44px]"
+                className={`${hasTips ? "" : "sm:hidden "}inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors ml-auto min-h-[36px] pointer-coarse:min-h-[44px]`}
               >
                 {expanded && !isMobile ? (
                   <>
@@ -266,14 +258,7 @@ function ActivityCard({
       </div>
 
       {/* Expanded Content - Desktop only */}
-      {expanded && !isMobile && (
-        <ActivityCardDetails
-          activity={activity}
-          showGallery={showGallery}
-          disableAutoFetch={disableAutoFetch}
-          tipsLabel={t('activity.insiderTips')}
-        />
-      )}
+      {expanded && !isMobile && hasTips && <ActivityCardTips tips={activity.tips} label={t('activity.insiderTips')} />}
 
       {/* Mobile Activity Detail Sheet */}
       <ActivityDetailSheet
@@ -281,7 +266,6 @@ function ActivityCard({
         currency={currency}
         isOpen={showMobileSheet}
         onClose={() => setShowMobileSheet(false)}
-        disableAutoFetch={disableAutoFetch}
       />
     </div>
   );
@@ -293,8 +277,6 @@ export default memo(ActivityCard, (prevProps, nextProps) => {
   if (prevProps.activity.id !== nextProps.activity.id) return false;
   if (prevProps.index !== nextProps.index) return false;
   if (prevProps.currency !== nextProps.currency) return false;
-  if (prevProps.showGallery !== nextProps.showGallery) return false;
-  if (prevProps.disableAutoFetch !== nextProps.disableAutoFetch) return false;
 
   // Check key activity properties that affect rendering
   const prev = prevProps.activity;

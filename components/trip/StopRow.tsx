@@ -33,14 +33,11 @@ export function hasStopNote(activity: Pick<Activity, "unverified" | "picked_by" 
 function StopRow({
   activity,
   currency = "USD",
-  disableAutoFetch = true,
   extra,
 }: {
   activity: Activity;
   /** The trip's currency, for an estimate that names none. */
   currency?: string;
-  /** Photos in the sheet load on a tap, not by themselves. */
-  disableAutoFetch?: boolean;
   extra?: ReactNode;
 }) {
   const t = useTranslations("common");
@@ -122,7 +119,6 @@ function StopRow({
         currency={currency}
         isOpen={open}
         onClose={() => setOpen(false)}
-        disableAutoFetch={disableAutoFetch}
       />
     </li>
   );

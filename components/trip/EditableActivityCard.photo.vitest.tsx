@@ -32,7 +32,6 @@ function photo(photoFirst?: boolean) {
       <EditableActivityCard
         activity={stop}
         index={0}
-        showGallery={false}
         photoFirst={photoFirst}
         isEditMode={false}
         onDelete={() => {}}
@@ -45,7 +44,7 @@ function photo(photoFirst?: boolean) {
     </NextIntlClientProvider>
   );
   const img = container.querySelector("img[alt='Fushimi Inari']") as HTMLImageElement;
-  const out = { loading: img.getAttribute("loading"), priority: img.getAttribute("fetchpriority") };
+  const out = { loading: img.getAttribute("loading"), priority: img.getAttribute("fetchpriority"), larger: /-960\.jpg\S* 960w$/.test(img.srcset) };
   unmount();
   return out;
 }
@@ -53,11 +52,11 @@ function photo(photoFirst?: boolean) {
 describe("a stop card's photo", () => {
   // Lazily, the page's first photo started seconds after the page: it is what the page waits on to look loaded.
   it("is fetched at once, ahead of the rest, when it is the page's first", () => {
-    expect(photo(true)).toEqual({ loading: "eager", priority: "high" });
+    expect(photo(true)).toEqual({ loading: "eager", priority: "high", larger: true });
   });
 
   it("waits until it is near the screen otherwise", () => {
-    expect(photo()).toEqual({ loading: "lazy", priority: "auto" });
-    expect(photo(false)).toEqual({ loading: "lazy", priority: "auto" });
+    expect(photo()).toEqual({ loading: "lazy", priority: "auto", larger: true });
+    expect(photo(false)).toEqual({ loading: "lazy", priority: "auto", larger: true });
   });
 });

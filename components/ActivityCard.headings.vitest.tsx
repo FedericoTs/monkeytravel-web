@@ -33,7 +33,7 @@ afterEach(cleanup);
 it("names the stop as a level-3 heading", () => {
   render(
     <NextIntlClientProvider locale="en" messages={{ common: enCommon, trips: enTrips }}>
-      <ActivityCard activity={stop} index={0} currency="EUR" showGallery={false} />
+      <ActivityCard activity={stop} index={0} currency="EUR" />
     </NextIntlClientProvider>
   );
   expect(screen.getByRole("heading", { level: 3, name: "Lokál" })).toBeTruthy();
