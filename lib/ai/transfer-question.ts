@@ -15,6 +15,9 @@ import type { KnownHop } from "@/lib/ai/transfer-legs";
 
 export const HOP_MODES: ReadonlyArray<KnownHop["mode"]> = ["train", "flight", "bus", "car", "ferry"];
 const TIMEOUT_MS = 8000;
+/** A line on the map isn't always a train travellers take: Cusco to Puno goes by bus. */
+export const TRAIN_RULE =
+  "Answer train only where most travellers do take it: a direct train, or one easy change, that isn't much slower than the road, or a train journey the country is known for at ordinary fares. Where the road is much quicker, answer the bus or the car, whichever more of them take.";
 
 const HOP: ResponseSchema = {
   type: SchemaType.OBJECT,
@@ -74,6 +77,7 @@ export async function askForTransfers(
     `A trip goes ${cities.join(" -> ")}. For each hop below, how do most travellers make it, and how long does the ride itself usually take, in minutes, on the usual direct or fastest service (not counting getting to the station, airport or port, or waiting there)?`,
     ...cities.slice(1).map((to, i) => `${i + 1}. ${cities[i]} to ${to}`),
     "Answer train, flight, bus, car or ferry for each. A train journey with a change counts as one train ride.",
+    TRAIN_RULE,
     "Where the way over land takes more than about 6 hours and there is a direct flight, answer the flight.",
     ...(wayBack
       ? [

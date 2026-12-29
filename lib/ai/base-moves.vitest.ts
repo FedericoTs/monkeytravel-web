@@ -88,6 +88,8 @@ describe("the question about them", () => {
     const question = generateContent.mock.calls[0][0] as string;
     expect(question).toContain("1. from Mosque 2, Bazaar 2 (41.006, 28.977) to Valley 3, Rock church 3 (38.643, 34.829)");
     expect(question).toContain("in English");
+    expect(question).toContain("Answer train only where most travellers do take it");
+    expect(question).toContain("more than about 6 hours");
     expect(asked).toEqual({
       answers: [{ from: "Istanbul", to: "Göreme", hop: { mode: "flight", minutes: 80 } }, { from: "Göreme", to: "Antalya" }],
       costUsd: 0.0002,
