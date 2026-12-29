@@ -237,9 +237,8 @@ export function itemMatch(variants: string[], item: Labelled, destination = ""):
   const match = (v: string[], name: string) => {
     const words = nameTokens(name);
     const rest = words.filter((t) => !city.has(t));
-    // "Museum of Rome" without its city names no place.
-    const without = rest.length < words.length && namesAPlace(rest) ? nameMatch(v, rest) - 0.02 : 0;
-    return Math.max(nameMatch(v, words), without);
+    // A shade below the name as written: "Royal Palace" itself comes first.
+    return Math.max(nameMatch(v, words), nameMatch(v, rest) - 0.02);
   };
   const titles = Object.values(item.sitelinks ?? {}).flatMap((s) => (s.title ? [s.title] : []));
   const labels = [...Object.values(item.labels ?? {}).map((l) => l.value), ...titles].flatMap((l) => (l.includes(",") ? [l, l.split(",")[0]] : [l]));

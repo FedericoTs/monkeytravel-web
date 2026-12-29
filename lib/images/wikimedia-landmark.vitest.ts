@@ -57,7 +57,9 @@ const wiki = vi.fn(async (base: string, params: Record<string, string | number>)
             },
           }
         : {
-            sitelinks: Object.fromEntries(Object.entries(item.wikis ?? {}).map(([site, title]) => [site, { title }])),
+            ...(String(params.props).includes("sitelinks")
+              ? { sitelinks: Object.fromEntries(Object.entries(item.wikis ?? {}).map(([site, title]) => [site, { title }])) }
+              : {}),
             labels: Object.fromEntries(item.labels.map((value, i) => [i ? `l${i}` : "en", { value }])),
             aliases: { en: (item.aliases ?? []).map((value) => ({ value })) },
           };
