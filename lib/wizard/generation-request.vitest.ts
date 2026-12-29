@@ -40,6 +40,10 @@ describe("routeLegs", () => {
     ]);
   });
 
+  it("keeps the country an offered route gave a city", () => {
+    expect(routeLegs([{ city: "Satara", nights: 3, country: "South Africa" }])).toEqual([{ city: "Satara", nights: 3, country: "South Africa" }]);
+  });
+
   it("writes a city typed in lower case the way the place is written, and keeps one typed with capitals", () => {
     expect(
       routeLegs([

@@ -8,7 +8,7 @@
  */
 
 import { Button, Heading, Section, Text } from "@react-email/components";
-import { EmailLayout } from "./_layout";
+import { EmailLayout, footerLinksText } from "./_layout";
 import { voteCastCopy, layoutCopy, type EmailLocale } from "../copy";
 import { VOTE_INFO } from "@/types";
 import { button } from "./_styles";
@@ -98,6 +98,7 @@ export function voteCastEmailText(props: VoteCastEmailProps): string {
     "",
     "—",
     `MonkeyTravel · ${layoutCopy[locale].tagline}`,
+    ...footerLinksText(props),
   ].join("\n");
 }
 

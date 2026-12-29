@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GeneratedItinerary } from "@/types";
-import { apartFromTheRest, besideOneOf, namesakesElsewhere, unmirroredCities } from "./mirrored-cities";
+import { apartFromTheRest, besideOneOf, namesakesElsewhere, unmirroredCities, withoutLoneAbroad } from "./mirrored-cities";
 
 /** A city's plan: one day per list of [name, lat, lng] stops. */
 const city = (...days: Array<Array<[string, number, number]>>): GeneratedItinerary =>
@@ -138,6 +138,52 @@ describe("namesakesElsewhere", () => {
     expect(namesakesElsewhere([kochiJapan], [null])).toEqual([]);
     expect(namesakesElsewhere([kochiJapan], [{ lat: 9.93, lng: 76.26 }])).toEqual([]);
     expect(namesakesElsewhere([flagstaff], [{ ...FLAGSTAFF, country: "US" }])).toEqual([]);
+  });
+
+  // Satara, a camp of the Kruger planned between two others, was asked again as the city in India the table knows.
+  const INDIA_SATARA = { lat: 17.69, lng: 74.0, country: "IN" };
+  const skukuza = city([["Lake Panic Bird Hide", -24.99, 31.58]]);
+  const satara = city([["Sweni Bird Hide", -24.47, 31.97]]);
+  const letaba = city([["Letaba Elephant Hall", -23.85, 31.58]]);
+
+  it("isn't a city planned with the rest of the route, when its point is the one apart", () => {
+    expect(namesakesElsewhere([skukuza, satara, letaba], [null, INDIA_SATARA, null])).toEqual([]);
+    // Both stays of a camp the route comes back to have that point.
+    expect(namesakesElsewhere([satara, letaba, satara], [INDIA_SATARA, null, INDIA_SATARA])).toEqual([]);
+  });
+
+  it("is still a city planned away from the rest, with a point beside them, or when both are far from them", () => {
+    const munnar = city([["Tea Museum", 10.09, 77.06]]);
+    expect(namesakesElsewhere([kochiJapan, munnar], [INDIA_KOCHI, null])).toEqual([0]);
+    // 2,000 km off is near enough to the rest not to be apart, and its point is nearer.
+    expect(namesakesElsewhere([city([["Far", 27.93, 76.26]]), munnar], [INDIA_KOCHI, null])).toEqual([0]);
+    // The others are where their points are, before where they were planned.
+    expect(namesakesElsewhere([kochiJapan, kochiJapan], [INDIA_KOCHI, { lat: 10.09, lng: 77.06, country: "IN" }])).toEqual([0, 1]);
+    expect(namesakesElsewhere([kochiJapan, skukuza], [INDIA_KOCHI, null])).toEqual([0]);
+  });
+});
+
+describe("withoutLoneAbroad", () => {
+  const SATARA = { lat: 17.69, lng: 74.0, country: "IN" };
+  const HOEDSPRUIT = { lat: -24.35, lng: 30.95, country: "ZA" };
+
+  it("drops the route's only point when it lies in another country than its stop", () => {
+    expect(withoutLoneAbroad([null, SATARA, null], ["South Africa", "Sudafrica", "South Africa"])).toEqual([null, null, null]);
+    expect(withoutLoneAbroad([SATARA, null, SATARA], ["South Africa", "South Africa", "South Africa"])).toEqual([null, null, null]);
+    // A curated destination names its country in words.
+    expect(withoutLoneAbroad([{ ...SATARA, country: "India" }, null], ["South Africa", undefined])).toEqual([null, null]);
+  });
+
+  it("keeps it in the stop's own country, or when either country isn't known", () => {
+    for (const country of ["India", undefined, "Kruger"]) expect(withoutLoneAbroad([SATARA, null], [country, "India"])).toEqual([SATARA, null]);
+    const unnamed = { lat: 17.69, lng: 74.0 };
+    expect(withoutLoneAbroad([unnamed, null], ["South Africa", undefined])).toEqual([unnamed, null]);
+    expect(withoutLoneAbroad([null, null], ["South Africa", undefined])).toEqual([null, null]);
+  });
+
+  it("keeps points that chose each other: San Juan is in Puerto Rico, whatever its country is called", () => {
+    const points = [HOEDSPRUIT, { ...HOEDSPRUIT, lat: -25.02, country: "SZ" }];
+    expect(withoutLoneAbroad(points, ["South Africa", "South Africa"])).toBe(points);
   });
 });
 

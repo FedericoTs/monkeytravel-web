@@ -25,7 +25,7 @@
  */
 
 import { Button, Heading, Section, Text } from "@react-email/components";
-import { EmailLayout } from "./_layout";
+import { EmailLayout, footerLinksText } from "./_layout";
 import { ContextBlocks, contextBlocksText } from "./_context-blocks";
 import type { ContextBlock } from "../trip-context";
 import type { EmailLocale } from "../copy";
@@ -43,6 +43,7 @@ export type TripFollowupSlot =
 
 /** Slots that terminate the sequence — these carry the closing note. */
 export const TERMINAL_FOLLOWUP_SLOTS: ReadonlySet<TripFollowupSlot> = new Set([
+  "followup_next_21d",
   "followup_final_45d",
   "followup_dormant",
 ]);
@@ -162,9 +163,7 @@ export function tripFollowupEmailText(props: TripFollowupEmailProps): string {
     "",
     "—",
     "MonkeyTravel · AI-powered trip planning",
-    `Manage preferences: ${
-      props.unsubscribeUrl ?? `${APP_URL}/profile/notifications`
-    }`
+    ...footerLinksText(props)
   );
 
   return lines.join("\n");

@@ -2,7 +2,7 @@
 /**
  * The post-trip follow-ups go only to people who came back after making the
  * trip. The case that prompted it: an owner who signed in once, the day they
- * made the trip, never opened a trip email and was still due more of them.
+ * made the trip, never came back and was still due more emails about it.
  */
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -10,7 +10,7 @@ import { cameBack, cameBackFrom, loadEngagement, type EngagementSignals } from "
 
 const MADE = "2026-08-26T10:30:00.000Z";
 const FROM = "2026-08-27T10:30:00.000Z";
-const NONE: EngagementSignals = { openedEmail: false, usedApp: false, lastSignInAt: null };
+const NONE: EngagementSignals = { usedApp: false, lastSignInAt: null };
 
 describe("cameBackFrom", () => {
   it("starts a day after the trip was made", () => {
@@ -24,8 +24,7 @@ describe("cameBackFrom", () => {
 });
 
 describe("cameBack", () => {
-  it("counts an opened email or using the app signed in", () => {
-    expect(cameBack(FROM, { ...NONE, openedEmail: true })).toBe(true);
+  it("counts using the app signed in", () => {
     expect(cameBack(FROM, { ...NONE, usedApp: true })).toBe(true);
   });
 
@@ -60,26 +59,20 @@ describe("loadEngagement", () => {
     };
     return { svc: svc as unknown as SupabaseClient, calls };
   };
-  const empty = { email_log: { data: [], error: null }, page_views: { data: [], error: null } };
+  const empty = { page_views: { data: [], error: null } };
 
-  it("reads opens and visits from the cut-off on, and the last sign-in", async () => {
+  it("reads visits from the cut-off on and the last sign-in, never the emails they opened", async () => {
     const { svc, calls } = fake(
-      { email_log: { data: [{ id: "e" }], error: null }, page_views: { data: [], error: null } },
+      { page_views: { data: [{ id: "v" }], error: null } },
       { data: { user: { last_sign_in_at: MADE } }, error: null }
     );
-    expect(await loadEngagement(svc, "u1", "a@example.com", FROM)).toEqual({
-      openedEmail: true,
-      usedApp: false,
-      lastSignInAt: MADE,
-    });
-    expect(calls).toContain(`email_log.opened_at>=${FROM}`);
-    expect(calls).toContain(`page_views.created_at>=${FROM}`);
-    expect(calls).toContain("page_views.user_id=u1");
+    expect(await loadEngagement(svc, "u1", FROM)).toEqual({ usedApp: true, lastSignInAt: MADE });
+    expect(calls).toEqual(["page_views.user_id=u1", `page_views.created_at>=${FROM}`]);
   });
 
   it("treats an account missing from auth as never signed in", async () => {
     const { svc } = fake(empty, { data: { user: null }, error: { status: 404, message: "User not found" } });
-    expect(await loadEngagement(svc, "u1", "a@example.com", FROM)).toEqual(NONE);
+    expect(await loadEngagement(svc, "u1", FROM)).toEqual(NONE);
   });
 
   it("throws on a read error, so the cron fails closed", async () => {
@@ -87,6 +80,6 @@ describe("loadEngagement", () => {
       { ...empty, page_views: { data: null, error: { message: "timeout" } } },
       { data: { user: null }, error: null }
     );
-    await expect(loadEngagement(svc, "u1", "a@example.com", FROM)).rejects.toMatchObject({ message: "timeout" });
+    await expect(loadEngagement(svc, "u1", FROM)).rejects.toMatchObject({ message: "timeout" });
   });
 });

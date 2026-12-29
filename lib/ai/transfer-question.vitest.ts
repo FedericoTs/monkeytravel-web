@@ -28,6 +28,7 @@ describe("the question of how travellers make each hop", () => {
     expect(question).toContain("A trip goes Barcelona -> Madrid -> Seville.");
     expect(question).toContain("1. Barcelona to Madrid\n2. Madrid to Seville");
     expect(question).toContain("train, flight, bus, car or ferry");
+    expect(question).toContain("Answer train only where most travellers do take it");
     expect(question).toContain("more than about 6 hours");
   });
 

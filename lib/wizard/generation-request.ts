@@ -12,7 +12,11 @@ import { tidyTypedPlace } from "./place-name";
  * (lib/wizard/place-name.ts): it heads the plan's days and its transfer cards.
  */
 export function routeLegs(rows: RouteStop[]): RouteStop[] {
-  return rows.filter((r) => r.city.trim() && r.nights > 0).map((r) => ({ city: tidyTypedPlace(r.city), nights: r.nights }));
+  return rows.filter((r) => r.city.trim() && r.nights > 0).map((r) => ({
+    city: tidyTypedPlace(r.city),
+    nights: r.nights,
+    ...(r.country ? { country: r.country } : {}),
+  }));
 }
 
 export interface GenerationRequest {

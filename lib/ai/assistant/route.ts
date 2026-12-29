@@ -29,10 +29,11 @@ export function routeLabel(stops: RouteStop[]): string {
 
 /**
  * The route as the wizard's multi-city rows: a city's name, as the request
- * reader fills them (lib/wizard/request-reading.ts), and its days ("nights").
+ * reader fills them (lib/wizard/request-reading.ts), and its days ("nights"),
+ * with the country it is in: "Satara" alone is also a city in India.
  */
-export function routeRows(stops: RouteStop[]): Array<{ city: string; nights: number }> {
-  return stops.map((s) => ({ city: s.name, nights: s.days }));
+export function routeRows(stops: RouteStop[]): Array<{ city: string; nights: number; country?: string }> {
+  return stops.map((s) => ({ city: s.name, nights: s.days, ...(s.country ? { country: s.country } : {}) }));
 }
 
 /**

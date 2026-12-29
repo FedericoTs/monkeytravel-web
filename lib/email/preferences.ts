@@ -10,8 +10,9 @@
  */
 
 export const EMAIL_PREFERENCES = [
-  // Stops every email the pipeline gates. Invitations someone sends to an
-  // address, and sign-in emails, are not gated and still arrive.
+  // Stops every email the pipeline gates, and trip invitations, which are
+  // checked by address (./invite-opt-out). Sign-in emails and the ones people
+  // ask for, like a plan's link, are not gated and still arrive.
   { key: "emailNotifications", kind: "master" },
   // trip_reminder (pre-trip cascade) and trip_day_digest (in-trip days).
   { key: "tripReminders", kind: "transactional" },

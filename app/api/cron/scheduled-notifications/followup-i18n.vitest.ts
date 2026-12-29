@@ -200,13 +200,15 @@ describe("the return email claims only what we know", () => {
 });
 
 describe("terminal slots are the ones that promise an ending", () => {
-  it("marks exactly the final and dormant slots as terminal", () => {
-    // Only these two render finalNote. If a mid-sequence slot were marked
-    // terminal it would announce "this is the last email" and then send two
-    // more — the fastest route to a spam complaint.
+  it("marks exactly the slots nothing is sent after as terminal", () => {
+    // Only these render finalNote. If a mid-sequence slot were marked
+    // terminal it would announce "this is the last email" and then send
+    // more — the fastest route to a spam complaint. The 45-day one is retired
+    // (RETIRED_SLOTS in ./route.ts), so the 21-day one is the last.
     expect([...TERMINAL_FOLLOWUP_SLOTS].sort()).toEqual([
       "followup_dormant",
       "followup_final_45d",
+      "followup_next_21d",
     ]);
   });
 

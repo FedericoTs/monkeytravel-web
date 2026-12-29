@@ -103,6 +103,16 @@ describe("a route", () => {
     await post({});
     expect(asked.map((args) => args[5])).toEqual([true, false, false]);
   });
+
+  it("is planned with the country an offered route gave each city, when it is one", async () => {
+    const legs: unknown[] = [];
+    multiCity = async (...args) => {
+      legs.push(args[1]);
+      return structuredClone(itinerary);
+    };
+    await post({}, { destinations: [{ city: "Satara", nights: 1, country: "South Africa" }, { city: "Letaba", nights: 1, country: 7 }] });
+    expect(legs).toEqual([[{ city: "Satara", nights: 1, country: "South Africa" }, { city: "Letaba", nights: 1 }]]);
+  });
 });
 
 describe("a finished generation", () => {

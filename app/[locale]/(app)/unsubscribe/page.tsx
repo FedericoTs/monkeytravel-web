@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
   UNSUB_KEYS,
+  verifyInviteUnsubscribeToken,
   verifyParticipantUnsubscribeToken,
   verifyPlanReminderUnsubscribeToken,
   verifyUnsubscribeToken,
@@ -50,13 +51,16 @@ export default async function UnsubscribePage({ params, searchParams }: PageProp
   const [{ locale }, { token }] = await Promise.all([params, searchParams]);
   const t = await getTranslations({ locale, namespace: "profile.unsubscribe" });
   // A guest's link stops one trip's daily plan, a reminder's link the
-  // reminders before a kept plan's trip. An expired one is reported as
-  // expired, not checked again as another kind of link.
+  // reminders before a kept plan's trip, an invitation's link the invitations
+  // to that address. An expired one is reported as expired, not checked again
+  // as another kind of link.
+  const known = (r: { ok: boolean; reason?: string } | null) => !!r && (r.ok || r.reason === "expired");
   const guest = verifyParticipantUnsubscribeToken(token || "");
-  const reminder = guest.ok || guest.reason === "expired" ? null : verifyPlanReminderUnsubscribeToken(token || "");
-  const settled = guest.ok || guest.reason === "expired" || reminder?.ok || reminder?.reason === "expired";
+  const reminder = known(guest) ? null : verifyPlanReminderUnsubscribeToken(token || "");
+  const invite = known(guest) || known(reminder) ? null : verifyInviteUnsubscribeToken(token || "");
+  const settled = known(guest) || known(reminder) || known(invite);
   const result = settled ? null : verifyUnsubscribeToken(token || "");
-  const expired = (result ?? reminder ?? guest).reason === "expired";
+  const expired = (result ?? invite ?? reminder ?? guest).reason === "expired";
 
   let confirm: ReactNode = null;
   if (guest.ok && guest.participantId) {
@@ -70,6 +74,8 @@ export default async function UnsubscribePage({ params, searchParams }: PageProp
     confirm = <UnsubscribeConfirmButton token={token || ""} what={what} guest />;
   } else if (reminder?.ok) {
     confirm = <UnsubscribeConfirmButton token={token || ""} what={t("reminder.what")} reminder />;
+  } else if (invite?.ok) {
+    confirm = <UnsubscribeConfirmButton token={token || ""} what={t("invite.what")} invite />;
   } else if (result?.ok && result.payload) {
     // Every UnsubKey has a phrase in profile.unsubscribe.what, shaped to fit
     // "Stop receiving {what}?" in each language (checked by

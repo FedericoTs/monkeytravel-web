@@ -6,7 +6,7 @@
  */
 
 import { Button, Heading, Section, Text } from "@react-email/components";
-import { EmailLayout } from "./_layout";
+import { EmailLayout, footerLinksText } from "./_layout";
 import { layoutCopy, type EmailLocale } from "../copy";
 import { h1, bodyText, signOff, button } from "./_styles";
 
@@ -75,7 +75,7 @@ export function finishTripEmailText(props: FinishTripEmailProps): string {
     "",
     "—",
     `MonkeyTravel · ${copy.tagline}`,
-    `${copy.manage}: ${props.unsubscribeUrl ?? `${APP_URL}/profile/notifications`}`,
+    ...footerLinksText(props),
   ].join("\n");
 }
 

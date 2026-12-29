@@ -86,9 +86,9 @@ describe("asking a route", () => {
     const res = await ask({ place: "Thailand", days: 14, startDate: "2027-11-20", locale: "es" });
     expect(res.status).toBe(200);
     expect((await res.json()).route).toEqual([
-      { city: "Bangkok", nights: 3 },
-      { city: "Chiang Mai", nights: 4 },
-      { city: "Phuket", nights: 7 },
+      { city: "Bangkok", nights: 3, country: "Thailand" },
+      { city: "Chiang Mai", nights: 4, country: "Thailand" },
+      { city: "Phuket", nights: 7, country: "Thailand" },
     ]);
     expect(s.asked).toEqual([{ place: "Thailand", days: 14, month: 11, language: "es" }]);
     expect(s.logged).toMatchObject([{ status: 200, costUsd: 0.0003, metadata: { days: 14, stops: 3 } }]);
