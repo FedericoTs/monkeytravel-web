@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  enrichTripByIdAdmin,
-  BACKFILL_PAID_LOOKUPS,
-} from "@/lib/images/enrichTrip";
+import { enrichTripByIdAdmin } from "@/lib/images/enrichTrip";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { refuseUnlessCron } from "@/lib/api/cron-auth";
 
@@ -20,9 +17,9 @@ import { refuseUnlessCron } from "@/lib/api/cron-auth";
  * stamped photos_enriched_at. The stamp is written by enrichTripRecord, so a
  * processed trip drops out of the queue permanently — the sweep converges.
  *
- * Time-boxed: cron functions get 60s (vercel.json). Each trip can spend up to
- * BACKFILL_PAID_LOOKUPS paid lookups (2 sequential Google calls each), so we
- * stop picking up new trips once 40s have elapsed and report the remainder.
+ * Time-boxed: cron functions get 60s (vercel.json). Each trip waits a few
+ * seconds for its lookups, so we stop picking up new trips once 40s have
+ * elapsed and report the remainder.
  * The daily schedule (or repeated manual calls) drains the rest.
  *
  * Manual trigger:
@@ -66,9 +63,7 @@ export async function GET(request: NextRequest) {
 
   for (const row of candidates ?? []) {
     if (Date.now() - started > TIME_BUDGET_MS) break;
-    const outcome = await enrichTripByIdAdmin(row.id, "cron_backfill", {
-      maxPaidLookups: BACKFILL_PAID_LOOKUPS,
-    });
+    const outcome = await enrichTripByIdAdmin(row.id, "cron_backfill");
     if (outcome) {
       results.push({
         tripId: row.id,

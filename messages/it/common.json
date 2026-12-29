@@ -305,7 +305,6 @@
     "durationMinutes": "<b>{duration}</b> di durata",
     "about": "Descrizione",
     "location": "Posizione",
-    "photos": "Foto",
     "loadingPhotos": "Caricamento foto...",
     "noPhotos": "Nessuna foto disponibile",
     "regeneratingActivity": "Rigenerazione attività con AI...",
@@ -732,14 +731,16 @@
     "flightsLabel": "Voli"
   },
   "photoCredit": {
-    "text": "Foto: {author} · {license}",
-    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>"
+    "text": "Foto: {author} · {license}, ritagliata",
+    "linked": "Foto: <source>{author}</source> · <deed>{license}</deed>, ritagliata",
+    "stock": "Foto: Pexels",
+    "stockLinked": "Foto: <source>Pexels</source>"
   },
   "destination": {
     "back": "Indietro",
     "activities": "{count} attività",
     "highlights": "In evidenza:",
-    "photoCredit": "Foto: {author} · {license}",
+    "photoCredit": "Foto: {author} · {license}, ritagliata",
     "weather": {
       "sunny": "Soleggiato",
       "cloudy": "Nuvoloso",
@@ -749,29 +750,6 @@
       "pleasant": "Piacevole",
       "mild": "Mite"
     }
-  },
-  "gallery": {
-    "loadGooglePhotos": "Carica foto da Google",
-    "verified": "Verificato: {label}",
-    "priceLevels": {
-      "free": "Gratis",
-      "inexpensive": "Economico",
-      "moderate": "Prezzo medio",
-      "expensive": "Costoso",
-      "veryExpensive": "Molto costoso"
-    },
-    "openNow": "Aperto ora",
-    "closed": "Chiuso",
-    "website": "Sito web",
-    "viewAll": "Vedi tutto",
-    "closeGallery": "Chiudi galleria",
-    "previousImage": "Immagine precedente",
-    "nextImage": "Immagine successiva",
-    "viewPhoto": "Vedi foto {index}",
-    "photoBy": "Foto: <author>{attribution}</author>",
-    "originalPhoto": "Foto originale",
-    "thumbnail": "Miniatura {index}",
-    "photosUnavailable": "Accedi per caricare le foto da Google"
   },
   "map": {
     "failedToLoad": "Errore nel caricamento della mappa",
@@ -1293,7 +1271,7 @@
     },
     "savedHero": {
       "aiTitle": "Itinerario generato dall'AI",
-      "aiDescription": "Questo itinerario è stato creato dall'AI. Clicca \"Altro\" su qualsiasi attività per vedere foto, recensioni e fasce di prezzo di Google, e ricontrolla orari di apertura e disponibilità prima del viaggio.",
+      "aiDescription": "Questo itinerario è stato creato dall'AI. Apri qualsiasi attività in Google Maps per vedere foto, recensioni e prezzi, e ricontrolla orari di apertura e disponibilità prima del viaggio.",
       "planOwnButton": "✨ Pianifica il tuo viaggio a {destination} — gratis",
       "planOwnButtonGeneric": "✨ Pianifica il tuo viaggio — gratis",
       "planOwnSubtitle": "Crea il tuo itinerario con l'AI da zero"

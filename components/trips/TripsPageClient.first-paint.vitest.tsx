@@ -47,7 +47,7 @@ const TRIPS = [
   trip("t-lisbon", "Lisbon Trip", "2020-05-01", "2020-05-05", "2026-10-10T10:00:00Z",
     "https://images.pexels.com/photos/1/pexels-photo-1.jpeg?auto=compress&cs=tinysrgb&w=800&h=600"),
   trip("t-kyoto", "Kyoto Trip", "2030-04-01", "2030-04-08", "2026-10-01T10:00:00Z",
-    "/api/places/photo?name=places%2Fabc%2Fphotos%2Fxyz&w=1920&h=1200&t=destination"),
+    "/api/images/wikimedia/0123456789abcdef0123-1920.jpg?a=X&l=CC+BY-SA+4.0&f=X.jpg"),
   trip("t-rome", "Rome Trip", "2021-01-01", "2021-01-03", "2026-09-01T10:00:00Z",
     "https://images.pexels.com/photos/2/pexels-photo-2.jpeg?auto=compress&cs=tinysrgb&w=800&h=600"),
 ];
@@ -85,7 +85,7 @@ describe("/trips first paint", () => {
     const first = img(html, "Kyoto Trip")!;
     expect(first.getAttribute("fetchpriority")).toBe("high");
     expect(first.getAttribute("loading")).toBe("eager");
-    expect(first.getAttribute("src")).toContain("w=800&h=500");
+    expect(first.getAttribute("src")).toContain("/0123456789abcdef0123-960.jpg");
     for (const title of ["Lisbon Trip", "Rome Trip"]) {
       expect(img(html, title)!.getAttribute("loading")).toBe("lazy");
       expect(img(html, title)!.hasAttribute("fetchpriority")).toBe(false);

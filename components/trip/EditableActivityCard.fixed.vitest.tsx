@@ -31,7 +31,6 @@ const shown = (activity: Activity, isEditMode: boolean) => (
       activity={activity}
       index={0}
       currency="USD"
-      showGallery={false}
       isEditMode={isEditMode}
       onDelete={() => {}}
       onUpdate={() => {}}

@@ -11,7 +11,6 @@ import { usePlanPhotos } from "./usePlanPhotos";
  */
 
 const WIKI = "/api/images/wikimedia/abc-500.jpg?a=X&l=CC0&f=Y.jpg";
-const GOOGLE = "/api/places/photo?name=places%2Fx%2Fphotos%2Fp&w=600&h=400";
 const STOCK = "https://images.pexels.com/photos/1/a.jpeg";
 
 const planWith = (activities: Array<{ id: string; name: string; image_url?: string }>) =>
@@ -75,7 +74,7 @@ describe("usePlanPhotos", () => {
   });
 
   it("asks nothing for a plan whose places all have real photos, or without a destination", async () => {
-    show(planWith([{ id: "a1", name: "Charles Bridge", image_url: GOOGLE }]));
+    show(planWith([{ id: "a1", name: "Charles Bridge", image_url: WIKI }]));
     show(planWith([{ id: "a1", name: "Charles Bridge", image_url: STOCK }]), " ");
     show(null);
     await flush(30_000);

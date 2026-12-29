@@ -29,6 +29,7 @@ import { placePointFor } from "@/lib/ai/place-point";
 import { haversineKm } from "@/lib/map/geo";
 import { isRide } from "@/lib/trip/far-pins";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 // 30 req/min/IP — covers a fast typist hammering AddActivityButton's debounced
 // search, blocks bots. Mirrors task #200 (places-autocomplete) cap.
@@ -269,7 +270,7 @@ async function searchLocalActivities(
       coordinates: row.coordinates ?? undefined,
       duration_minutes: row.duration_minutes ?? 90,
       estimated_cost: row.estimated_cost ?? undefined,
-      image_url: row.image_url ?? undefined,
+      image_url: shownPhoto(row.image_url) ?? undefined,
       source: "local",
     });
   }
@@ -364,7 +365,6 @@ async function searchGooglePlaces(
         types?: string[];
         formatted_address?: string;
         geometry?: { location: { lat: number; lng: number } };
-        photos?: { photo_reference: string }[];
       }) => ({
         id: `google_${place.place_id}`,
         name: place.name,
@@ -380,15 +380,6 @@ async function searchGooglePlaces(
         duration_minutes: 90, // Default duration
         source: "google" as const,
         googlePlaceId: place.place_id,
-        // Same-origin proxy, NOT a direct Google URL: the direct form put
-        // GOOGLE_PLACES_API_KEY in a string handed to the browser, and the
-        // legacy photo endpoint 504s on direct browser loads regardless.
-        // /api/places/photo attaches the key server-side. This value also
-        // gets PERSISTED into itinerary JSONB when an activity is added, so
-        // the direct form was writing the key into the database too.
-        image_url: place.photos?.[0]
-          ? `/api/places/photo?ref=${encodeURIComponent(place.photos[0].photo_reference)}&w=400`
-          : undefined,
       }));
 
     return results;

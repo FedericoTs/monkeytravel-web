@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import { haversineKm, type LatLng } from "@/lib/map/geo";
-import { WIKIMEDIA_IMAGE_PATH, withCredit, withdrawnStandIn } from "@/lib/images/wikimedia-credit";
+import { canCredit, WIKIMEDIA_IMAGE_PATH, withCredit, withdrawnStandIn } from "@/lib/images/wikimedia-credit";
 
 /**
  * Destination photos from Wikimedia Commons, under free licences. The cover is
@@ -27,7 +27,6 @@ const MAX_CANDIDATES = 30;
 /** The other languages whose article on the place may lead with a large photo of it, in the order they're asked. */
 const OTHER_WIKIS = ["de", "fr", "es", "it", "pt"];
 
-const FREE_LICENSE = /^(cc0|public domain|pd\b|cc by(-sa)? \d(\.\d)?\b)/i;
 // Not a view of the place: maps, flags and emblems, or a transport hub.
 const NOT_A_VIEW =
   /\b(maps?|flags?|logos?|icons?|seals?|coat of arms|emblems?|locator|banners?|diagrams?|charts?|plans?|airport|aeroporto|aeropuerto|aéroport|flughafen|bus (station|terminal|stop)|buseta)\b/i;
@@ -73,9 +72,8 @@ export const isNear = (at: LatLng, near: NearPoint) => haversineKm(at, near) <= 
 const sameName = (a: string, b: string) => a.replace(/_/g, " ").toLowerCase() === b.replace(/_/g, " ").toLowerCase();
 
 /**
- * Big enough (a hero by default), landscape, a JPEG photo, under a free
- * licence; under an attribution licence (CC BY, CC BY-SA), with an author we
- * can name; and not one the site no longer shows.
+ * Big enough (a hero by default), landscape, a JPEG photo, one the site can
+ * credit (canCredit), and not one it no longer shows.
  */
 export function isUsablePhoto(f: CommonsFile, minWidth = 1280): boolean {
   return isUsableView(f, minWidth, 1.2);
@@ -87,8 +85,7 @@ export function isUsableView(f: CommonsFile, minWidth: number, minRatio: number)
     f.mime === "image/jpeg" &&
     f.width >= minWidth &&
     f.width / f.height >= minRatio &&
-    FREE_LICENSE.test(f.license.trim()) &&
-    (f.artist !== "" || !/^cc by/i.test(f.license.trim())) &&
+    canCredit({ author: f.artist, license: f.license, file: f.name }) &&
     !/trademark/i.test(f.restrictions) &&
     !NOT_A_VIEW.test(f.name.replace(/_/g, " ")) &&
     withdrawnStandIn(commonsPhotoId(f.name), f.artist) === undefined
@@ -232,11 +229,36 @@ export function pickImages(
   return { cover, gallery: files.filter((f) => f !== cover && isUsablePhoto(f, TILE_WIDTH)).slice(0, GALLERY_SIZE) };
 }
 
-// Wikimedia turns a request away for now (429) when it has had too many from
-// this address, which a serverless platform shares between many sites: one
-// more try after the wait it names, two seconds at most, a second if none.
-const RETRY_WAIT_MAX_MS = 2000;
-const RETRY_WAIT_MS = 1000;
+// Wikimedia allows a client three requests at once and turns one away for now (429) past its rate, naming how long to
+// wait. Nothing more is asked of it meanwhile: a short wait is sat out and the request made once more; when the wait is
+// longer the lookup fails, saying for how long, to be tried another time.
+const MAX_AT_ONCE = 3;
+const LONGEST_WAIT_MS = 5000;
+const UNNAMED_WAIT_MS = 5000;
+let asking = 0;
+let quietUntil = 0;
+
+/** Wikimedia turned the request away, and takes no more for `waitMs`. */
+export class WikimediaBusy extends Error {
+  constructor(hostname: string, readonly waitMs: number) {
+    super(`${hostname} answered 429, for ${Math.ceil(waitMs / 1000)} s`);
+  }
+}
+
+const inLine: (() => void)[] = [];
+
+/** Runs the request when fewer than MAX_AT_ONCE others are under way, in the order they came. */
+async function inTurn<T>(request: () => Promise<T>): Promise<T> {
+  if (asking < MAX_AT_ONCE) asking++;
+  else await new Promise<void>((resolve) => inLine.push(resolve));
+  try {
+    return await request();
+  } finally {
+    const next = inLine.shift();
+    if (next) next();
+    else asking--;
+  }
+}
 
 /** Waits, unless the lookup is called off first. */
 function pause(ms: number, signal: AbortSignal): Promise<void> {
@@ -257,14 +279,23 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
 export async function wiki(base: string, params: Record<string, string | number>, signal: AbortSignal): Promise<unknown> {
   const query = new URLSearchParams({ format: "json", formatversion: "2" });
   for (const [k, v] of Object.entries(params)) query.set(k, String(v));
-  const ask = () => fetch(`${base}?${query.toString()}`, { headers: { "User-Agent": COMMONS_USER_AGENT }, signal });
+  const { hostname } = new URL(base);
+  const ask = () =>
+    inTurn(async () => {
+      const wait = quietUntil - Date.now();
+      if (wait > LONGEST_WAIT_MS) throw new WikimediaBusy(hostname, wait);
+      if (wait > 0) await pause(wait, signal);
+      const res = await fetch(`${base}?${query.toString()}`, { headers: { "User-Agent": COMMONS_USER_AGENT }, signal });
+      if (res.status === 429) {
+        const named = Number(res.headers.get("retry-after")) * 1000;
+        quietUntil = Math.max(quietUntil, Date.now() + (named > 0 ? named : UNNAMED_WAIT_MS));
+      }
+      return res;
+    });
   let res = await ask();
-  if (res.status === 429) {
-    const named = Number(res.headers.get("retry-after")) * 1000;
-    await pause(named > 0 ? Math.min(named, RETRY_WAIT_MAX_MS) : RETRY_WAIT_MS, signal);
-    res = await ask();
-  }
-  if (!res.ok) throw new Error(`${new URL(base).hostname} answered ${res.status}`);
+  if (res.status === 429) res = await ask();
+  if (res.status === 429) throw new WikimediaBusy(hostname, Math.max(0, quietUntil - Date.now()));
+  if (!res.ok) throw new Error(`${hostname} answered ${res.status}`);
   return res.json();
 }
 
@@ -304,6 +335,7 @@ interface Entity {
 
 interface ImagePage {
   title: string;
+  index?: number;
   imageinfo?: { width?: number; height?: number; mime?: string; extmetadata?: Record<string, { value?: string }> }[];
 }
 
@@ -313,35 +345,47 @@ interface ImagePage {
  */
 export async function commonsFiles(names: string[], signal: AbortSignal): Promise<CommonsFile[]> {
   if (names.length === 0) return [];
+  const d = (await wiki(COMMONS_API, { action: "query", titles: names.map((n) => `File:${n}`).join("|"), ...FILE_DETAILS }, signal)) as {
+    query?: { pages?: ImagePage[] };
+  };
+  const pages = d.query?.pages ?? [];
+  return names.flatMap((n) => fileOf(pages.find((p) => sameName(p.title, `File:${n}`))));
+}
+
+const FILE_DETAILS = { prop: "imageinfo", iiprop: "size|mime|extmetadata", iiextmetadatafilter: "LicenseShortName|Artist|Restrictions" };
+
+function fileOf(page: ImagePage | undefined): CommonsFile[] {
+  const info = page?.imageinfo?.[0];
+  if (!page || !info) return [];
+  const meta = info.extmetadata ?? {};
+  return [
+    {
+      name: page.title.replace(/^File:/, ""),
+      width: info.width ?? 0,
+      height: info.height || 1,
+      mime: info.mime ?? "",
+      license: meta.LicenseShortName?.value ?? "",
+      artist: plainArtist(meta.Artist?.value ?? ""),
+      restrictions: meta.Restrictions?.value ?? "",
+    },
+  ];
+}
+
+/** The photos Commons' reviewers call quality images that show this Wikidata item, best match first. */
+export async function reviewedPhotos(item: string, signal: AbortSignal): Promise<CommonsFile[]> {
   const d = (await wiki(
     COMMONS_API,
     {
       action: "query",
-      titles: names.map((n) => `File:${n}`).join("|"),
-      prop: "imageinfo",
-      iiprop: "size|mime|extmetadata",
-      iiextmetadatafilter: "LicenseShortName|Artist|Restrictions",
+      generator: "search",
+      gsrnamespace: 6,
+      gsrlimit: 20,
+      gsrsearch: `haswbstatement:P180=${item} haswbstatement:P6731=Q63348069 filemime:image/jpeg`,
+      ...FILE_DETAILS,
     },
     signal,
   )) as { query?: { pages?: ImagePage[] } };
-  const pages = d.query?.pages ?? [];
-  return names.flatMap((n) => {
-    const page = pages.find((p) => sameName(p.title, `File:${n}`));
-    const info = page?.imageinfo?.[0];
-    if (!page || !info) return [];
-    const meta = info.extmetadata ?? {};
-    return [
-      {
-        name: page.title.replace(/^File:/, ""),
-        width: info.width ?? 0,
-        height: info.height || 1,
-        mime: info.mime ?? "",
-        license: meta.LicenseShortName?.value ?? "",
-        artist: plainArtist(meta.Artist?.value ?? ""),
-        restrictions: meta.Restrictions?.value ?? "",
-      },
-    ];
-  });
+  return [...(d.query?.pages ?? [])].sort((a, b) => (a.index ?? 99) - (b.index ?? 99)).flatMap(fileOf);
 }
 
 /**

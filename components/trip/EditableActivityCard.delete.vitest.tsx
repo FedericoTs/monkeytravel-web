@@ -35,7 +35,6 @@ describe("EditableActivityCard's Delete", () => {
           activity={stop}
           index={0}
           currency="USD"
-          showGallery={false}
           isEditMode
           onDelete={onDelete}
           onUpdate={() => {}}

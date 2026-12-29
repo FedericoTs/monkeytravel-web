@@ -13,14 +13,14 @@ import { getModelForPurpose, thinkingConfigFor } from "@/lib/ai/model-router";
 import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import type { KnownHop } from "@/lib/ai/transfer-legs";
 
-const MODES: ReadonlyArray<KnownHop["mode"]> = ["train", "flight", "bus", "car", "ferry"];
+export const HOP_MODES: ReadonlyArray<KnownHop["mode"]> = ["train", "flight", "bus", "car", "ferry"];
 const TIMEOUT_MS = 8000;
 
 const HOP: ResponseSchema = {
   type: SchemaType.OBJECT,
   properties: {
     n: { type: SchemaType.INTEGER, description: "The hop's number in the list" },
-    mode: { type: SchemaType.STRING, enum: [...MODES] },
+    mode: { type: SchemaType.STRING, enum: [...HOP_MODES] },
     minutes: { type: SchemaType.INTEGER, description: "How long the ride itself usually takes" },
   },
   required: ["n", "mode", "minutes"],
@@ -38,12 +38,12 @@ const SCHEMA_WITH_HOME: ResponseSchema = {
 };
 
 /** Each hop's answer, by its number; anything that isn't one of the ways and a number of minutes is left out. */
-function hopsOf(answer: { hops?: unknown }, count: number): Array<KnownHop | undefined> {
+export function hopsOf(answer: { hops?: unknown }, count: number): Array<KnownHop | undefined> {
   const hops: Array<KnownHop | undefined> = Array.from({ length: count }, () => undefined);
   for (const entry of Array.isArray(answer.hops) ? answer.hops : []) {
     const { n, mode, minutes } = (entry ?? {}) as { n?: unknown; mode?: unknown; minutes?: unknown };
     if (typeof n !== "number" || n < 1 || n > count || hops[n - 1]) continue;
-    if (!MODES.includes(mode as KnownHop["mode"]) || typeof minutes !== "number" || !Number.isFinite(minutes)) continue;
+    if (!HOP_MODES.includes(mode as KnownHop["mode"]) || typeof minutes !== "number" || !Number.isFinite(minutes)) continue;
     hops[n - 1] = { mode: mode as KnownHop["mode"], minutes: Math.round(minutes) };
   }
   return hops;

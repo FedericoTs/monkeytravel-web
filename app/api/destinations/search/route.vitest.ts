@@ -246,6 +246,52 @@ describe("a place found only by another of its names", () => {
   });
 });
 
+// The city table reads "Vietri" as Việt Trì, by its letters, and doesn't have Vietri sul Mare: the open map does.
+describe("a name nothing found goes by", () => {
+  const city = (id: number, name: string, country_code: string, population: number, latitude = 0, longitude = 0) => ({ id, name, country_code, latitude, longitude, population });
+  const town = (osm_id: number, name: string, countrycode: string, country: string, at: [number, number]) => ({
+    geometry: { coordinates: at },
+    properties: { osm_id, osm_key: "place", osm_value: "town", name, country, countrycode },
+  });
+  const VIET_TRI = city(301, "Việt Trì", "VN", 214777, 21.3, 105.4);
+  const VIETRI_SUL_MARE = town(1, "Vietri sul Mare", "IT", "Italy", [14.7, 40.7]);
+
+  it("asks the open map too, for towns whose own name starts with it", async () => {
+    s.geo = [VIET_TRI];
+    s.geocoder = [VIETRI_SUL_MARE, town(2, "Salerno", "IT", "Italy", [14.8, 40.7])];
+    expect((await search("Vietri")).found).toEqual(["Việt Trì, Vietnam", "Vietri sul Mare, Italy"]);
+  });
+
+  it("doesn't list a city again under the name typed", async () => {
+    s.geo = [city(302, "Prague", "CZ", 1165581, 50.1, 14.4)];
+    s.geocoder = [town(3, "Praha", "CZ", "Czechia", [14.42, 50.09]), town(4, "Praha", "SK", "Slovakia", [19.5, 48.4])];
+    expect((await search("praha")).found).toEqual(["Prague, Czech Republic", "Praha, Slovakia"]);
+  });
+
+  it("lists two towns that face each other across a border", async () => {
+    s.geo = [city(305, "Komárno", "SK", 34000, 47.76, 18.13)];
+    s.geocoder = [town(5, "Komárom", "HU", "Hungary", [18.12, 47.74])];
+    expect((await search("Komarom")).found).toEqual(["Komárno, Slovakia", "Komárom, Hungary"]);
+  });
+
+  it("leaves the map alone when a place goes by the name typed, or the name is short", async () => {
+    s.geocoder = [VIETRI_SUL_MARE];
+    s.geo = [VIET_TRI, city(303, "Vietri di Potenza", "IT", 2700)];
+    await search("Vietri");
+    s.geo = [VIET_TRI];
+    await search("vie");
+    expect(s.geocoderCalls).toBe(0);
+  });
+
+  it("keeps what was found when the map doesn't answer", async () => {
+    s.geo = [VIET_TRI];
+    vi.stubGlobal("fetch", async () => {
+      throw new Error("timeout");
+    });
+    expect((await search("Vietri")).found).toEqual(["Việt Trì, Vietnam"]);
+  });
+});
+
 // People type a place in their own language: "Florencia" is Spanish for Florence, "Mosca" Italian for Moscow, and the
 // alias list names the place meant. The first row went to a town of that very name instead (Florencia in Colombia),
 // and Enter takes the first row.

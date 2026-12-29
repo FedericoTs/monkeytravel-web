@@ -44,7 +44,6 @@ const card = (isEditMode: boolean, onMoveToDay = vi.fn(), currentDayIndex = 1) =
         activity={louvre}
         index={0}
         currency="USD"
-        showGallery={false}
         isEditMode={isEditMode}
         onDelete={() => {}}
         onUpdate={() => {}}

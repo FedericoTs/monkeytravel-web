@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ItineraryDay } from "@/types";
-import { fetchActivityImages, SAVE_TIME_PAID_LOOKUPS } from "@/lib/images/activity";
+import { fetchActivityImages } from "@/lib/images/activity";
+import { isPlacePhoto } from "@/lib/images/shown-photo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { captureServerEvent } from "@/lib/posthog/server";
 import { casUpdateItinerary } from "@/lib/trips/itinerary-cas";
@@ -17,34 +18,21 @@ import { logReadError } from "@/lib/supabase/log-read-error";
  * share, publish, and cron sweep paths run the same enrichment
  * server-side, where the triggering request's auth has already been
  * verified.
- *
- * Budget tiers:
- * - SAVE_TIME_PAID_LOOKUPS (8): save-path top-up. Bounded small because saves
- *   are frequent and the render-time self-heal covers stragglers.
- * - SHARE_TIME_PAID_LOOKUPS (25): share/publish. A voter-facing trip should
- *   convert FULLY — a typical trip has 15-25 unique activities, and the 8-cap
- *   left the tail curated forever. Worst case ≈ 25 × $0.022 ≈ $0.55, paid only
- *   when a trip is first shared, amortized by the permanent places_v2 cache.
- * - BACKFILL_PAID_LOOKUPS (15): cron sweep over historical shared/published
- *   trips. Slightly tighter because it runs over many trips at once.
  */
-export const SHARE_TIME_PAID_LOOKUPS = 25;
-export const BACKFILL_PAID_LOOKUPS = 15;
 
 /**
- * Cooldown for the share/publish/cron triggers only. The 8-lookup save path is
- * exempt: a regeneration right after save legitimately introduces new curated
- * images that deserve an immediate upgrade. The voter-facing triggers instead
- * can be spammed (open share modal repeatedly), and the paid budget RESETS per
- * call for activities Google simply can't match — the stamp caps that waste at
- * one attempt per day per trip.
+ * Cooldown for the share/publish/cron triggers only. The save path is exempt: a
+ * regeneration right after save legitimately introduces new stand-ins that
+ * deserve an immediate upgrade. The voter-facing triggers instead can be
+ * spammed (open share modal repeatedly): the stamp caps the lookups for places
+ * with no photo at one attempt per day per trip.
  */
 export const REENRICH_COOLDOWN_HOURS = 24;
 
 export type EnrichTrigger = "save" | "share" | "publish" | "cron_backfill";
 
 export interface EnrichCounts {
-  /** Activities whose image_url is a real place photo (our proxy). */
+  /** Activities showing a photo of the place itself. */
   real: number;
   /** All activities in the itinerary. */
   total: number;
@@ -68,17 +56,13 @@ interface TripRecordForEnrich {
   itinerary_version: number;
 }
 
-/** Real place photos are served through our proxies (Google's or a stored
- *  Wikimedia copy); everything else (Pexels curated, Unsplash, empty) is a
- *  fallback by definition. */
 export function countRealPhotos(itinerary: ItineraryDay[]): EnrichCounts {
   let real = 0;
   let total = 0;
   for (const day of itinerary) {
     for (const activity of day.activities ?? []) {
       total += 1;
-      const url = activity.image_url ?? "";
-      if (url.includes("/api/places/photo") || url.startsWith("/api/images/wikimedia/")) real += 1;
+      if (isPlacePhoto(activity.image_url)) real += 1;
     }
   }
   return { real, total };
@@ -102,7 +86,7 @@ function isWithinCooldown(meta: Record<string, unknown>): boolean {
 export async function enrichTripRecord(
   db: SupabaseClient,
   trip: TripRecordForEnrich,
-  opts: { maxPaidLookups: number; respectCooldown: boolean }
+  opts: { respectCooldown: boolean }
 ): Promise<EnrichOutcome> {
   const itinerary = trip.itinerary as ItineraryDay[] | null;
   if (!itinerary || !Array.isArray(itinerary) || itinerary.length === 0) {
@@ -127,12 +111,8 @@ export async function enrichTripRecord(
   // The copy as read, before fetchActivityImages mutates it in place.
   const original = structuredClone(itinerary);
 
-  // Mutates each activity's image_url in place; existing real proxy URLs are
-  // preserved (reresolveCurated only re-resolves the curated fallbacks).
-  await fetchActivityImages(itinerary, destination, {
-    maxPaidLookups: opts.maxPaidLookups,
-    reresolveCurated: true,
-  });
+  // Mutates each activity's image_url in place; real place photos are kept.
+  await fetchActivityImages(itinerary, destination, { wait: true });
 
   const stamp = new Date().toISOString();
 
@@ -198,11 +178,8 @@ export async function enrichTripRecord(
 export async function enrichTripByIdAdmin(
   tripId: string,
   trigger: EnrichTrigger,
-  opts?: { maxPaidLookups?: number; respectCooldown?: boolean }
+  opts?: { respectCooldown?: boolean }
 ): Promise<EnrichOutcome | null> {
-  const maxPaidLookups =
-    opts?.maxPaidLookups ??
-    (trigger === "save" ? SAVE_TIME_PAID_LOOKUPS : SHARE_TIME_PAID_LOOKUPS);
   const respectCooldown = opts?.respectCooldown ?? trigger !== "save";
 
   try {
@@ -215,10 +192,7 @@ export async function enrichTripByIdAdmin(
       .single());
     if (!trip) return null;
 
-    const outcome = await enrichTripRecord(admin, trip, {
-      maxPaidLookups,
-      respectCooldown,
-    });
+    const outcome = await enrichTripRecord(admin, trip, { respectCooldown });
 
     if (outcome.skipped !== "cooldown") {
       captureServerEvent(String(trip.user_id ?? "system"), "photos_enriched", {
@@ -228,7 +202,6 @@ export async function enrichTripByIdAdmin(
         real_before: outcome.before.real,
         real_after: outcome.after.real,
         total_activities: outcome.after.total,
-        paid_budget: maxPaidLookups,
       }).catch(() => {});
     }
 

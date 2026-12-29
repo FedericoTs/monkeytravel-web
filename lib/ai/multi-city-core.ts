@@ -29,7 +29,7 @@ import { countryCode, foldText } from "./destination-key";
  * (a museum at eight in the evening is shut): each goes into another day the same way, or is left out. One no day
  * has room for is left out.
  */
-function withCarried(days: ItineraryDay[], left: ItineraryDay["activities"]): ItineraryDay[] {
+export function withCarried(days: ItineraryDay[], left: ItineraryDay["activities"]): ItineraryDay[] {
   let out = days;
   const others = (except?: number) =>
     out

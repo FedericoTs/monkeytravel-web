@@ -344,7 +344,7 @@
       "tours": "Tour e biglietti",
       "rides": "Tra le città",
       "aiVerifiedTitle": "Itinerario generato dall'AI",
-      "aiVerifiedBody": "Questo itinerario è stato creato dall'AI. Fai clic su \"Altro\" su qualsiasi attività per vedere foto, valutazioni e fasce di prezzo di Google. Ti consigliamo di ricontrollare gli orari di apertura prima del viaggio.",
+      "aiVerifiedBody": "Questo itinerario è stato creato dall'AI. Apri qualsiasi attività in Google Maps per vedere foto, valutazioni e prezzi. Ti consigliamo di ricontrollare gli orari di apertura prima del viaggio.",
       "aiVerifiedBodyRows": "Questo piano è stato creato dall'AI. Tocca una tappa per vederne dettagli e foto, e controlla gli orari di apertura prima di andare.",
       "checked": {
         "lead": "{count, plural, one {Giorni di chiusura controllati per le tue date: # luogo.} other {Giorni di chiusura controllati per le tue date: # luoghi.}}",
@@ -722,7 +722,7 @@
     "tripUpdated": "Il tuo viaggio è stato aggiornato con successo.",
     "aiGenerated": "Itinerario Generato con AI",
     "aiGeneratedDescription": "Questo itinerario è stato creato dall'AI.",
-    "clickMoreInfo": "Clicca su \"Altro\" su qualsiasi attività per vedere i dettagli e le foto di Google.",
+    "clickMoreInfo": "Apri qualsiasi attività in Google Maps per vederne i dettagli e le foto.",
     "editModeActive": "Modalità modifica attiva",
     "editModeInstructions": "Trascina per riordinare, tocca per modificare, o usa il menu per eliminare attività. Clicca sul pulsante verde in alto quando hai finito.",
     "aiAssistant": "Assistente AI",

@@ -17,7 +17,7 @@ vi.mock("@/lib/api-gateway", () => ({ logApiCall: (row: unknown) => logApiCall(r
 const access = vi.fn(async (_api: string) => ({ allowed: true }));
 vi.mock("@/lib/api-gateway/api-control", () => ({ checkApiAccess: (api: string) => access(api) }));
 
-const { fetchPlacePhotos, textSearch } = await import("./google-places");
+const { textSearch } = await import("./google-places");
 
 const PAID_MASK = "places.displayName,places.businessStatus,places.location,places.types";
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -43,13 +43,6 @@ describe("a refused call", () => {
     expect(access).toHaveBeenCalledWith("google_places_search");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(logApiCall).not.toHaveBeenCalled();
-  });
-
-  it("doesn't ask Google for details, and counts it against details", async () => {
-    access.mockResolvedValue({ allowed: false });
-    expect(await fetchPlacePhotos("ChIJplace")).toBeNull();
-    expect(access).toHaveBeenCalledWith("google_places_details");
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("asks Google once it's allowed", async () => {

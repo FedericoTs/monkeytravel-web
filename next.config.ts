@@ -289,9 +289,8 @@ const nextConfig: NextConfig = {
     imageSizes: [128, 256, 384],    // 3 sizes instead of default 4
     // Same-origin (local) image srcs with query strings. Next 15 blocks these
     // by default (SSRF hardening) — a missing allowlist here 500s ANY page that
-    // renders a trip cover / activity photo whose URL is our Places-photo proxy
-    // (/api/places/photo?name=…). That regressed /explore + would break the new
-    // /trip/[slug] pages. `search` omitted → any query string allowed.
+    // renders a photo whose URL is one of our image routes with a query string.
+    // `search` omitted → any query string allowed.
     localPatterns: [
       // CRITICAL: setting localPatterns REPLACES Next 15's implicit default
       // (all same-origin images, no query string), it does not merge with it.
@@ -299,26 +298,14 @@ const nextConfig: NextConfig = {
       // /images/**, favicons — 404s through the optimizer. This re-declares
       // that default.
       { pathname: '/**', search: '' },
-      // The Places-photo proxy's src carries a query string (?name=…).
-      // `search` omitted → any query string allowed.
-      { pathname: '/api/places/**' },
       // Stored Wikimedia photos carry their credit in the query string.
       { pathname: '/api/images/wikimedia/**' },
     ],
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'places.googleapis.com',
-        pathname: '/v1/**',
-      },
+      // Profile pictures of accounts made with Google.
       {
         protocol: 'https',
         hostname: 'lh3.googleusercontent.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'maps.googleapis.com',
         pathname: '/**',
       },
       {
