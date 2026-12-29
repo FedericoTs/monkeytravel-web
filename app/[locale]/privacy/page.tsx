@@ -138,7 +138,7 @@ export default async function PrivacyPolicy({
                 Apart from the ones that are always sent, every email has an unsubscribe link that works without signing in, and you can choose what you receive in your notification settings. The link in an invitation stops every trip invitation to that address. Unsubscribing takes effect right away.
               </p>
               <p className="text-[var(--foreground-muted)] mt-4">
-                Resend, which sends our emails, tells us whether an email was opened and whether a link in it was used. We use this to see which emails are useful, not to decide what to send to you.
+                We don&apos;t track whether you open an email. A link to our site says which kind of email it came from, so we can count which ones are useful.
               </p>
             </section>
 
