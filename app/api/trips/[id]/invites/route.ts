@@ -5,6 +5,7 @@ import { errors, apiSuccess } from "@/lib/api/response-wrapper";
 import type { TripRouteContext } from "@/lib/api/route-context";
 import { INVITABLE_ROLES, type CollaboratorRole, type TripInvite } from "@/types";
 import { dispatchEmail } from "@/lib/email/send";
+import { inviteStopLink } from "@/lib/email/invite-opt-out";
 import { normalizeEmailLocale } from "@/lib/email/copy";
 import { readJsonBody } from "@/lib/api/json-body";
 
@@ -189,7 +190,8 @@ export async function POST(request: NextRequest, context: TripRouteContext) {
           | undefined;
         const result = await dispatchEmail({
           recipientEmail: normalizedEmail,
-          recipientUserId: null, // recipient may not exist yet — no opt-out check
+          recipientUserId: null, // may have no account: dispatchEmail checks the address
+          guestUnsubscribeUrl: inviteStopLink(invite.id),
           // Recipient has no account yet, so default the shell to the
           // inviter's language (the email is about their trip).
           locale: normalizeEmailLocale(user.user_metadata?.locale),

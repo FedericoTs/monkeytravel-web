@@ -150,6 +150,9 @@ export default function InviteTab({
               {emailOutcome === "skipped_no_key" && (
                 <p className="text-xs text-amber-700 mb-3">{ts("inviteEmail.outcomeNoKey")}</p>
               )}
+              {emailOutcome === "skipped_disabled" && (
+                <p className="text-xs text-amber-700 mb-3">{ts("inviteEmail.outcomeDisabled")}</p>
+              )}
               {emailOutcome === "skipped_suppressed" && (
                 <p className="text-xs text-orange-700 mb-3">{ts("inviteEmail.outcomeSuppressed")}</p>
               )}

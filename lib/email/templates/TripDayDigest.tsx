@@ -15,7 +15,7 @@
  */
 
 import { Button, Heading, Link, Section, Text } from "@react-email/components";
-import { EmailLayout } from "./_layout";
+import { EmailLayout, footerLinksText } from "./_layout";
 import { tripReminderSubject } from "./TripReminder";
 import { ContextBlocks, contextBlocksText } from "./_context-blocks";
 import type { ContextBlock } from "../trip-context";
@@ -158,7 +158,7 @@ export function tripDayDigestEmailText(props: TripDayDigestEmailProps): string {
     "—",
     "MonkeyTravel · AI-powered trip planning",
     ...(props.footerCopy ? [props.footerCopy.reason] : []),
-    `${props.footerCopy?.link ?? "Manage preferences"}: ${props.unsubscribeUrl ?? `${APP_URL}/profile/notifications`}`,
+    ...footerLinksText(props),
   ];
   return lines.filter((l) => l !== undefined).join("\n");
 }

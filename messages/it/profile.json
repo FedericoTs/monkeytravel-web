@@ -95,7 +95,7 @@
     "toggles": {
       "emailNotifications": {
         "label": "Inviami email",
-        "description": "Spegnilo per non ricevere nessuna delle email qui sotto. Le email di accesso e gli inviti che qualcuno ti manda arrivano comunque."
+        "description": "Spegnilo per non ricevere nessuna delle email qui sotto, inviti ai viaggi compresi. Le email di accesso e quelle che chiedi tu arrivano comunque."
       },
       "tripReminders": {
         "label": "Promemoria di viaggio",
@@ -182,6 +182,11 @@
       "what": "i promemoria prima del viaggio",
       "confirmBody": "Conferma e non ti invieremo più promemoria e cancelleremo il tuo indirizzo. Il link del tuo piano continua a funzionare.",
       "doneBody": "Niente più promemoria: abbiamo cancellato il tuo indirizzo. Il link del tuo piano continua a funzionare."
+    },
+    "invite": {
+      "what": "gli inviti ai viaggi",
+      "confirmBody": "Conferma e non ti invieremo più inviti ai viaggi via email, chiunque li mandi. Chi conosci può sempre condividere con te il link di un viaggio.",
+      "doneBody": "Non ti invieremo più inviti ai viaggi via email. Chi conosci può sempre condividere con te il link di un viaggio."
     }
   }
 }

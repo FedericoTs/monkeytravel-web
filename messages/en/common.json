@@ -1461,6 +1461,7 @@
       "outcomeSent": "✓ Email delivered. They'll get a notification.",
       "outcomeNoKey": "Email delivery isn't enabled yet — share this link manually for now.",
       "outcomeSuppressed": "That address previously bounced — share the link manually.",
+      "outcomeDisabled": "We can't email this address. Share the link yourself.",
       "outcomeFailed": "Email delivery failed — share the link manually.",
       "toastSent": "Invite emailed to {email}",
       "toastNoKey": "Invite link ready — email delivery not yet enabled. Share manually.",

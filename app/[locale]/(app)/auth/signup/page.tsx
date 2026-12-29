@@ -532,6 +532,13 @@ function SignupForm() {
         </AuthSubmitButton>
       </form>
 
+      <p className="mt-4 text-center text-xs text-slate-500">
+        {t.rich("emailsNotice", {
+          terms: (chunks) => <Link href="/terms" className="underline underline-offset-2">{chunks}</Link>,
+          privacy: (chunks) => <Link href="/privacy" className="underline underline-offset-2">{chunks}</Link>,
+        })}
+      </p>
+
       {/* Free trip benefit reminder */}
       {hasOnboardingPrefs && (
         <div className="mt-4 text-center">

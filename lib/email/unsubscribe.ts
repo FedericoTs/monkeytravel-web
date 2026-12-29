@@ -218,13 +218,17 @@ export function unsubKeyToSettingPatch(key: UnsubKey): Record<string, boolean> {
 /**
  * Row tokens: emails to an address with no account, each stopped by one row. A guest's token is a trip's daily plan
  * to an "I'm going" row (trip_participants.id); a reminder's is the reminders before a kept plan's trip
- * (plan_reminders.id). Same secret, shape and expiry as the tokens above, but the MAC covers a purpose tag, so a
- * guest token, a reminder token, an account token and a day link (lib/trips/day-link.ts) never verify as one another.
+ * (plan_reminders.id); an invitation's stops every invitation to the address it went to (trip_invites.id). Same secret, shape and expiry as the tokens above, but the MAC covers a purpose tag, so a
+ * guest token, a reminder token, an invitation token, an account token and a day link (lib/trips/day-link.ts) never
+ * verify as one another.
  */
 const PARTICIPANT_PURPOSE = "mt-participant-unsub:v1";
 const PLAN_REMINDER_PURPOSE = "mt-plan-reminder-unsub:v1";
+const INVITE_PURPOSE = "mt-invite-unsub:v1";
 
-type RowKind = "participant" | "plan_reminder";
+type RowKind = "participant" | "plan_reminder" | "invite";
+
+const ROW_NAMES: Record<RowKind, string> = { participant: "participant", plan_reminder: "reminder", invite: "invite" };
 
 interface RowUnsubPayload {
   t: RowKind;
@@ -237,7 +241,7 @@ function rowMac(secret: string, purpose: string, payloadB64: string): string {
 }
 
 function signRowToken(kind: RowKind, purpose: string, id: string, ttlDays: number): string {
-  if (!isUuid(id)) throw new Error(`invalid ${kind === "participant" ? "participant" : "reminder"} id`);
+  if (!isUuid(id)) throw new Error(`invalid ${ROW_NAMES[kind]} id`);
   const payload: RowUnsubPayload = { t: kind, p: id, e: Math.floor(Date.now() / 1000) + ttlDays * 86400 };
   const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
   return `${payloadB64}.${rowMac(getSecret(), purpose, payloadB64)}`;
@@ -320,6 +324,30 @@ export function verifyPlanReminderUnsubscribeToken(token: string): PlanReminderV
 export function buildPlanReminderUnsubscribeUrl(reminderId: string, appUrl?: string): string {
   const base = appUrl ?? (process.env.NEXT_PUBLIC_APP_URL || "https://monkeytravel.app");
   const token = signPlanReminderUnsubscribeToken(reminderId);
+  return `${base}/unsubscribe?token=${encodeURIComponent(token)}`;
+}
+
+/** Mint the token that stops invitations to the address one trip_invites row went to. Throws without a usable secret. */
+export function signInviteUnsubscribeToken(inviteId: string, ttlDays: number = DEFAULT_TTL_DAYS): string {
+  return signRowToken("invite", INVITE_PURPOSE, inviteId, ttlDays);
+}
+
+export interface InviteVerifyResult {
+  ok: boolean;
+  inviteId?: string;
+  reason?: VerifyResult["reason"];
+}
+
+/** Verify an invitation's token. Never throws; every failure is a reason. */
+export function verifyInviteUnsubscribeToken(token: string): InviteVerifyResult {
+  const result = verifyRowToken("invite", INVITE_PURPOSE, token);
+  return result.ok ? { ok: true, inviteId: result.id } : { ok: false, reason: result.reason };
+}
+
+/** An invitation's link: the same /unsubscribe page, which stops invitations to the address on confirming. */
+export function buildInviteUnsubscribeUrl(inviteId: string, appUrl?: string): string {
+  const base = appUrl ?? (process.env.NEXT_PUBLIC_APP_URL || "https://monkeytravel.app");
+  const token = signInviteUnsubscribeToken(inviteId);
   return `${base}/unsubscribe?token=${encodeURIComponent(token)}`;
 }
 

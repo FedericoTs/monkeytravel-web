@@ -368,26 +368,8 @@ describe("an unsubscribe made in Resend", () => {
   });
 });
 
-describe("an open", () => {
-  it("is recorded once, on the message it was for", async () => {
-    const { json } = await deliver({ type: "email.opened", data: { email_id: "m1" } });
-    expect(json).toEqual({ ok: true, recorded: "opened" });
-    const [write] = logWrites();
-    expect(write.value).toEqual({ opened_at: expect.any(String) });
-    expect(write.filters).toEqual([
-      ["eq", "message_id", "m1"],
-      ["is", "opened_at", null],
-    ]);
-  });
-
-  it("with no message id writes nothing", async () => {
-    await deliver({ type: "email.opened", data: {} });
-    expect(log).toEqual([]);
-  });
-});
-
 describe("events it has no use for", () => {
-  it.each(["email.sent", "email.delivered", "email.clicked", "email.delivery_delayed", "something.new"])(
+  it.each(["email.sent", "email.delivered", "email.opened", "email.clicked", "email.delivery_delayed", "something.new"])(
     "%s is acknowledged and writes nothing",
     async (type) => {
       expect(await deliver({ type, data: { email_id: "m1", to: ["a@example.com"] } })).toEqual({
