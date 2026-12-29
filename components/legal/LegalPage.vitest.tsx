@@ -7,7 +7,7 @@ import { legalMetadata, LegalPage } from "./LegalPage";
 
 vi.mock("@/lib/i18n/routing", () => ({
   Link: ({ href, locale, children, ...rest }: { href: string; locale?: string; children: ReactNode }) => (
-    <a href={locale ? `${locale}:${href}` : href} {...rest}>
+    <a data-in-app href={locale ? `${locale}:${href}` : href} {...rest}>
       {children}
     </a>
   ),
@@ -45,7 +45,10 @@ describe("a legal page", () => {
     expect(screen.getByText("Resend:").tagName).toBe("STRONG");
     expect(within(resend).getByRole("link").getAttribute("href")).toBe("https://resend.com/legal/privacy-policy");
     expect(screen.getAllByRole("link", { name: "privacy@monkeytravel.app" })[0].getAttribute("href")).toBe("mailto:privacy@monkeytravel.app");
-    expect(screen.getByRole("link", { name: "monkeytravel.app" }).getAttribute("href")).toBe("/");
+    const home = screen.getByRole("link", { name: "monkeytravel.app" });
+    expect(home.getAttribute("href")).toBe("/");
+    expect(home.hasAttribute("data-in-app")).toBe(true);
+    expect(within(resend).getByRole("link").hasAttribute("data-in-app")).toBe(false);
     expect(screen.getByRole("heading", { level: 3, name: "3.1 Emails We Send You" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/\*\*|\]\(/);
   });
