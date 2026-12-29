@@ -119,6 +119,52 @@ describe("what a cheaper plan comes to", () => {
     expect(composeReply({ ...base, reply, ...other })).not.toMatch(/180|236/);
   });
 
+  describe("still over what they'd spend", () => {
+    const limit = { amount: 150, currency: "EUR" };
+    const over = "That is still over the 150 EUR you gave.";
+    const say = (reply: string, other = {}) => composeReply({ ...base, limit, reply, autoApplied: true, ...other });
+
+    it("is said after what it comes to, in place of a claim that it fits", () => {
+      expect(say(reply)).toBe(`${reply} With this change, the activities in your plan ${now} ${over}`);
+      expect(say("I've found cheaper places. It is now within your budget.")).toBe(`I've found cheaper places. With this change, the activities in your plan ${now} ${over}`);
+      expect(say("Ho trovato posti più economici per te.", { locale: "it" })).toContain("Prima costavano circa 236 EUR. È ancora sopra il limite di 150 EUR che hai indicato.");
+      expect(say("Encontré sitios más baratos.", { locale: "es" })).toContain("Sigue pasando de los 150 EUR que has indicado.");
+      expect(say("Achei lugares mais baratos.", { locale: "pt" })).toContain("Ainda passa dos 150 EUR que você indicou.");
+    });
+
+    it.each([
+      ["en", "That brings the total under your limit of 150 EUR."],
+      ["en", "Everything now stays below 150 EUR."],
+      ["it", "Il totale delle attività scende ampiamente sotto il tuo limite di 150 euro."],
+      ["es", "Ahora todo queda por debajo de los 150 €."],
+      ["pt", "Agora fica tudo abaixo do seu limite."],
+    ])("goes in place of %s: %s", (locale, claim) => {
+      expect(say(`Done. ${claim}`, { locale })).not.toContain(claim);
+      expect(say(`Done. ${claim}`, { locale, limit: null })).toContain(claim);
+    });
+
+    it("leaves such a sentence about another figure, a shorter trip, or prices that can't be added up", () => {
+      const claim = "Everything now stays below 150 EUR.";
+      expect(say("Done. Both lunches are now below 20 EUR.")).toContain("Both lunches are now below 20 EUR.");
+      expect(say(`Done. ${claim}`, { tripLength: 2 })).toContain(claim);
+      expect(say(`Done. ${claim}`, { askedCheaper: false })).toContain(claim);
+    });
+
+    it("is said for one day of several too, and after a right total of the reply's own", () => {
+      expect(say(reply, { edits: [day(1)] })).toContain(`${now} ${over}`);
+      expect(say("I've found cheaper places. It now comes to about 180 EUR in total.")).toBe(`I've found cheaper places. It now comes to about 180 EUR in total. ${over}`);
+    });
+
+    it("isn't said twice, nor of a plan within it, a shorter trip, or prices that can't be added up", () => {
+      const own = "I've found cheaper places. It comes to 180 EUR in total, still over your 150 EUR.";
+      expect(say(own)).toBe(own);
+      expect(say(reply, { limit: { amount: 200, currency: "EUR" } })).not.toContain("still over");
+      expect(say(reply, { limit: null })).not.toContain("still over");
+      expect(say(reply, { tripLength: 2 })).not.toContain("still over");
+      expect(say(reply, { askedCheaper: false })).not.toContain("still over");
+    });
+  });
+
   it("is said for a plan of one day", () => {
     expect(composeReply({ ...base, reply, edits: [day(1)], currentDays: 1 })).toContain(now);
   });

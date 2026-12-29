@@ -40,6 +40,7 @@
   "pendingChangeNote": "Non ancora salvato: tocca \"{button}\" qui sotto per aggiornare il tuo viaggio.",
   "planCosts": "Le attività del tuo piano costano circa {amount} a persona. Hotel e voli non sono nel piano, quindi aggiungili a parte.",
   "costsNow": "Con questa modifica, le attività del tuo piano costano circa {after} a persona, senza hotel e voli. Prima costavano circa {before}.",
+  "overLimit": "È ancora sopra il limite di {limit} che hai indicato.",
   "budgetUnchecked": "Non posso ancora dire se rientra nel tuo budget.",
   "takesOut": "(Questa modifica toglie: {list}.)",
   "waitingKept": "(Questo mantiene anche la modifica precedente, che non era ancora salvata.)",

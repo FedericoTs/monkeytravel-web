@@ -1019,6 +1019,10 @@ describe("assistTrip making a trip longer after the day it was planned to leave 
     expect(await ask("make it cheaper", "EUR")).toContain("come to about 160 EUR per person, without hotels and flights. Before, it was about 240 EUR.");
     expect(await ask("make it cheaper", "USD")).not.toContain("per person");
     expect(await ask("more art please", "EUR")).not.toContain("per person");
+    expect(await ask("make it cheaper, my budget is 150 euros", "EUR")).toContain("Before, it was about 240 EUR. That is still over the 150 EUR you gave.");
+    expect(await ask("swap things so it stays under 150 euros", "EUR")).toContain("That is still over the 150 EUR you gave.");
+    expect(await ask("make it cheaper, my budget is 170 euros", "EUR")).not.toContain("still over");
+    expect(await ask("make it cheaper, my budget is 150 euros", "USD")).not.toContain("still over");
   });
 
   it("puts the day's own dinner back when a cheaper one doesn't come", async () => {

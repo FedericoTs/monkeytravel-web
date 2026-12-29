@@ -891,6 +891,11 @@ export function costsNowReply(language: string | undefined, before: Total | null
   return was && was !== now ? note(language, "costsNow", { before: was, after: now }) : planCostsReply(language, after);
 }
 
+/** Beside the plan's sum: it is still more than the most they said they'd spend (budget-limit.ts). */
+export function overLimitReply(language: string | undefined, limit: { amount: number; currency: string }): string {
+  return note(language, "overLimit", { limit: totalShown(language, { currency: limit.currency, total: limit.amount }) });
+}
+
 // Asking for something to go: "remove", "take out", "instead", "quita", "togli"…
 const REMOVAL_ASK = new RegExp(
   `${start}${words(
