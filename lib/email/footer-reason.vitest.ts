@@ -82,6 +82,8 @@ describe("the day digest", () => {
   it("keeps the account footer for the owner", async () => {
     const html = await render(TripDayDigestEmail(props));
     expect(has(html, layoutCopy.en.footerReason)).toBe(true);
-    expect(tripDayDigestEmailText(props)).toContain(`Manage preferences: ${props.unsubscribeUrl}`);
+    expect(tripDayDigestEmailText(props)).toContain(
+      `Unsubscribe: ${props.unsubscribeUrl}\nManage preferences: https://monkeytravel.app/profile/notifications`
+    );
   });
 });

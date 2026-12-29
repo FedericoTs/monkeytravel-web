@@ -11,6 +11,7 @@
 import type { GeneratedItinerary } from "@/types";
 import { haversineKm } from "@/lib/map/geo";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
+import { countryCode } from "./destination-key";
 
 type Point = { lat: number; lng: number };
 
@@ -20,6 +21,8 @@ const APART_KM = 3000;
 const BESIDE_KM = 800;
 /** A city whose stops sit farther than this from its own point was planned at a namesake elsewhere. */
 const NAMESAKE_KM = 1500;
+
+const samePoint = (a: Point, b: Point) => a.lat === b.lat && a.lng === b.lng;
 
 /** A point with the sign of its longitude turned, or of its latitude, or of both. */
 const MIRRORS: Array<(p: Point) => Point> = [
@@ -49,13 +52,38 @@ export function apartFromTheRest(results: GeneratedItinerary[]): boolean {
  * The route's cities planned at a namesake elsewhere in the world ("kochi" in Japan on a trip through Kerala): their
  * stops thousands of kilometres from the city's own point, and not its mirror image (unmirroredCities turns those
  * back). Only a city whose point names its country is told: it is asked again with the country named.
+ *
+ * A city planned with the rest of the route, whose point lies apart from it, is where it should be: the cities table
+ * holds a park's camp or a small town only by a namesake abroad ("Satara", a camp of the Kruger, is a city in India).
  */
 export function namesakesElsewhere(results: GeneratedItinerary[], points: Array<(Point & { country?: string }) | null>): number[] {
-  return results.flatMap((result, i) => {
+  const middles = results.map(middleOf);
+  return results.flatMap((_, i) => {
     const point = points[i];
-    const middle = middleOf(result);
+    const middle = middles[i];
     if (!point?.country || !middle || haversineKm(middle, point) <= NAMESAKE_KM) return [];
+    // Where the route's other cities are: their own points, else where they were planned.
+    const others = points.map((p, j) => p ?? middles[j]).filter((p): p is Point => p !== null && !samePoint(p, point));
+    const apart = (at: Point) => others.every((other) => haversineKm(at, other) >= APART_KM);
+    if (others.length > 0 && apart(point) && !apart(middle)) return [];
     return MIRRORS.some((turn) => haversineKm(turn(middle), point) <= BESIDE_KM) ? [] : [i];
+  });
+}
+
+/** The code of the country a point names: a code from the cities table, a name when curated. */
+const countryOf = (point: { country?: string }) => (/^[A-Z]{2}$/.test(point.country ?? "") ? point.country! : countryCode(point.country));
+
+/**
+ * The route's points without the only one there is when it lies in another country than its stop does (`countries`,
+ * as the route's offer names them): no other point says where the route is, and a namesake abroad gave the city its
+ * sunrise and what's on there. Points near each other chose themselves already (./city-points.ts).
+ */
+export function withoutLoneAbroad<P extends Point & { country?: string }>(points: Array<P | null>, countries: Array<string | undefined>): Array<P | null> {
+  const placed = points.filter((p): p is P => p !== null);
+  if (placed.some((p) => !samePoint(p, placed[0]))) return points;
+  return points.map((p, i) => {
+    const [at, wanted] = [p && countryOf(p), countryCode(countries[i])];
+    return at && wanted && at !== wanted ? null : p;
   });
 }
 

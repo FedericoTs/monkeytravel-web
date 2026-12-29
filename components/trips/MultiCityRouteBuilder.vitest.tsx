@@ -78,6 +78,16 @@ describe("a route's rows", () => {
     expect(screen.queryByRole("button", { name: /addCity/ })).toBeNull();
   });
 
+  it("forget an offered city's country once another is typed, and keep it when only its nights change", () => {
+    const seen: RouteStop[][] = [];
+    const rows = [{ city: "Satara", nights: 2, country: "South Africa" }, { city: "Letaba", nights: 2, country: "South Africa" }];
+    render(<MultiCityRouteBuilder rows={rows} onChange={(next) => seen.push(next)} />);
+    fireEvent.change(screen.getAllByRole("spinbutton")[0], { target: { value: "3" } });
+    expect(seen.at(-1)).toEqual([{ ...rows[0], nights: 3 }, rows[1]]);
+    fireEvent.change(screen.getByRole("combobox", { name: "wizard.multiCity.cityPlaceholder 1" }), { target: { value: "Faro" } });
+    expect(seen.at(-1)).toEqual([{ city: "Faro", nights: 2 }, rows[1]]);
+  });
+
   it("keep a city typed by hand when nothing is picked", () => {
     const seen: RouteStop[][] = [];
     render(<MultiCityRouteBuilder rows={[{ city: "", nights: 2 }, { city: "", nights: 2 }]} onChange={(next) => seen.push(next)} />);

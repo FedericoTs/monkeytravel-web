@@ -356,6 +356,28 @@ describe("generateMultiCityItinerary", () => {
     for (const list of [generated, asked, routes, events, daylights] as unknown[][]) list.length = 0;
   });
 
+  // A Kruger trip's camp Satara had two days in Satara, India: the only place of that name the cities table has.
+  it("leaves a stop where the route is, when the only point of its name is abroad", async () => {
+    pointsByCity = { Satara: { lat: 17.69, lng: 74.0, country: "IN" } };
+    placesFor = (p) => [[p.destination === "Letaba" ? ["Letaba Elephant Hall", -23.85, 31.58] : ["Sweni Bird Hide", -24.47, 31.97]]];
+    const base = { budgetTier: "balanced", pace: "moderate", vibes: [], interests: [] } as unknown as Parameters<typeof generateMultiCityItinerary>[0];
+    const planned = async (country?: string) => {
+      for (const list of [asked, daylights] as unknown[][]) list.length = 0;
+      await generateMultiCityItinerary(base, [{ city: "Satara", nights: 1, country }, { city: "Letaba", nights: 1, country }], "2027-03-08");
+      return { asked: asked.map((a) => a.destination).sort(), daylight: daylights.find((d) => d.destination === "Satara")?.daylight };
+    };
+    // Typed by hand, no country: planned once, though with that point's sun. As offered, not even its sun.
+    const byHand = await planned();
+    expect(byHand.asked).toEqual(["Letaba", "Satara"]);
+    expect(byHand.daylight).toBeDefined();
+    const offered = await planned("South Africa");
+    expect(offered.asked).toEqual(["Letaba", "Satara"]);
+    expect(offered.daylight).toBeUndefined();
+    pointsByCity = {};
+    placesFor = null;
+    for (const list of [generated, asked, routes, events, daylights] as unknown[][]) list.length = 0;
+  });
+
   it("asks a later stay that repeats an earlier stay in its city once more, told what that stay has", async () => {
     alreadyPlannedAsks.length = 0;
     placesFor = (p) => {

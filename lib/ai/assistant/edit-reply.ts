@@ -34,6 +34,7 @@ import {
   lockedDayReply,
   missingAnswerReply,
   costsNowReply,
+  overLimitReply,
   planCostsReply,
   uncoveredDaysNote,
   wizardFallbackReply,
@@ -50,6 +51,7 @@ import {
 } from "@/lib/ai/assistant/honesty";
 import { type PlanCosts } from "@/lib/ai/assistant/plan-costs";
 import { givesTotal, TO_A_BUDGET, withoutWrongTotals, withRightDayCosts } from "@/lib/ai/assistant/total-claims";
+import { limitPassed, withoutUnderLimit, type Limit } from "./budget-limit";
 import { daysMentioned } from "@/lib/ai/assistant/day-target";
 import { currencySwitchedNote, withoutCurrencyTalk } from "@/lib/ai/assistant/currency-request";
 import type { PlacesAway } from "./city-days";
@@ -111,6 +113,10 @@ function withCosts(text: string, costs: string): string {
   return `${text}${/\n[-•*]\s[^\n]*$/.test(text) ? "\n" : " "}${costs}`;
 }
 
+/** The reply says itself that the plan is over what they'd spend. */
+const SAYS_OVER =
+  /(?<!\p{L})(?:(?:still|slightly|a\s+(?:bit|little))\s+(?:over|above|more\s+than)|exceeds?|(?:por\s+)?encima\s+de|supera|sigue\s+pasando|(?:al\s+di\s+)?sopra|oltre|acima\s+d[eo]|ultrapassa)(?!\p{L})/iu;
+
 function daySummaries(locale: string | undefined, edits: DayEdit[]): string {
   const word = DAY_WORD[locale ?? "en"] ?? DAY_WORD.en;
   return edits
@@ -145,6 +151,8 @@ export function composeReply(p: {
   costsAfter?: PlanCosts | null;
   /** They asked to spend less, and the plan's prices can be added up: the reply says what it comes to now. */
   askedCheaper?: boolean;
+  /** The most they said the trip may cost, in this message. */
+  limit?: Limit | null;
   /** Days the change concerns that could not be prepared in time. */
   daysLeft?: number[];
   /** The change is about every day of the trip: they asked for that, or the reply says it is. */
@@ -264,8 +272,12 @@ export function composeReply(p: {
   // "Closer to your 150 EUR budget" on a plan that comes to more: its sum now and before. One changed day is about that
   // day ("a cheaper lunch"), and a shorter trip's days are still in the sum.
   const after = p.costsAfter ?? null;
-  const cheaper = p.askedCheaper === true && p.tripLength === undefined && (p.edits.length > 1 || p.currentDays === 1);
-  const costs = after ? (cheaper ? costsNowReply(locale, p.costs, after) : planCostsReply(locale, after)) : "";
+  // Still more than the most they said they'd spend, whatever changed: said beside the sum, and nothing says it fits.
+  const passed = p.askedCheaper === true && p.tripLength === undefined ? limitPassed(p.limit, after) : null;
+  const over = passed ? overLimitReply(locale, passed) : "";
+  const cheaper = p.askedCheaper === true && p.tripLength === undefined && (p.edits.length > 1 || p.currentDays === 1 || !!over);
+  const costs = after ? [cheaper ? costsNowReply(locale, p.costs, after) : planCostsReply(locale, after), over].filter(Boolean).join(" ") : "";
+  if (passed) text = withoutUnderLimit(withoutBudgetClaims(text), passed.amount);
   if (cheaper && after) text = withRightDayCosts(text, after);
   // "Here's how the revised costs look:" and nothing after it: the figures,
   // from the plan as changed, or what each day now does.
@@ -286,7 +298,10 @@ export function composeReply(p: {
       ? withCosts(withoutBudgetClaims(honest), cheaper ? costs : budgetUncheckedReply(locale, after))
       : withCosts(honest, costs);
   }
-  if (cheaper && after && !text.includes(costs) && !givesTotal(text, after, p.theirs ?? "")) text = withCosts(text, costs);
+  if (cheaper && after && !text.includes(costs)) {
+    if (!givesTotal(text, after, p.theirs ?? "")) text = withCosts(text, costs);
+    else if (over && !SAYS_OVER.test(text)) text = withCosts(text, over);
+  }
   // The reply names days the edit doesn't include (a "swap" with one side
   // missing, "all 13 days" with five changed): say so rather than let the Apply card look like the whole of it.
   const covered = p.edits.map((e) => e.day_number);

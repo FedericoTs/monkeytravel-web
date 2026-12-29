@@ -70,6 +70,7 @@ export { MAX_CITIES };
 export interface CityLeg {
   city: string;
   nights: number;
+  /** The country the route's offer put it in, by name; a city typed by hand has none. */
   country?: string;
 }
 

@@ -94,9 +94,10 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // validation, and logging read.
     let legs: CityLeg[] | null = null;
     if (Array.isArray(body.destinations) && body.destinations.length > 0) {
-      legs = (body.destinations as Array<{ city?: unknown; nights?: unknown }>).map((d) => ({
+      legs = (body.destinations as Array<{ city?: unknown; nights?: unknown; country?: unknown }>).map((d) => ({
         city: String(d?.city ?? "").trim(),
         nights: Number(d?.nights),
+        ...(typeof d?.country === "string" ? { country: d.country } : {}),
       }));
     }
     const isMultiCity = legs !== null && legs.length > 1;

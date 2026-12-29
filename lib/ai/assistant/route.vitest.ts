@@ -91,12 +91,13 @@ describe("a route's other forms", () => {
     expect(routeLabel(route)).toBe("Lisboa → Porto → Lisboa");
   });
 
-  it("becomes the wizard's multi-city rows, as the request reader fills them", () => {
+  it("becomes the wizard's multi-city rows, each with its country when it has one", () => {
     expect(routeRows(route)).toEqual([
-      { city: "Lisboa", nights: 4 },
-      { city: "Porto", nights: 4 },
-      { city: "Lisboa", nights: 6 },
+      { city: "Lisboa", nights: 4, country: "Portugal" },
+      { city: "Porto", nights: 4, country: "Portugal" },
+      { city: "Lisboa", nights: 6, country: "Portugal" },
     ]);
+    expect(routeRows([{ name: "Satara", country: "", days: 3 }])).toEqual([{ city: "Satara", nights: 3 }]);
   });
 
   it("is read from a plan's days, one stop per stay", () => {

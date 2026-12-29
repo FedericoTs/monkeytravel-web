@@ -10,6 +10,8 @@ export interface FakeQuery {
   /** What `.select()` named, when it was called. */
   columns?: string;
   filters: Array<[op: "eq" | "neq" | "is" | "not" | "in" | "lt" | "lte" | "gt" | "gte" | "like" | "ilike", column: string, value: unknown]>;
+  /** Whether an upsert leaves a row that is already there as it is. */
+  ignoreDuplicates?: boolean;
   /** What `.limit()` and `.order()` asked for, and the columns ordered biggest first. */
   limitTo?: number;
   orderBy?: string[];
@@ -38,7 +40,9 @@ export function fakeSupabase(answer: FakeAnswer = () => ({ data: null, error: nu
       select: (columns?: string) => ((q.columns = columns), chain),
       insert: (v: unknown) => ((q.op = "insert"), (q.value = v), chain),
       update: (v: unknown) => ((q.op = "update"), (q.value = v), chain),
-      upsert: (v: unknown) => ((q.op = "upsert"), (q.value = v), chain),
+      upsert: (v: unknown, o?: { ignoreDuplicates?: boolean }) => (
+        (q.op = "upsert"), (q.value = v), (q.ignoreDuplicates = o?.ignoreDuplicates), chain
+      ),
       delete: () => ((q.op = "delete"), chain),
       eq: (c: string, v: unknown) => (q.filters.push(["eq", c, v]), chain),
       neq: (c: string, v: unknown) => (q.filters.push(["neq", c, v]), chain),

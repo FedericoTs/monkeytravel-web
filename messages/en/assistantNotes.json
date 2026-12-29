@@ -40,6 +40,7 @@
   "pendingChangeNote": "Not saved yet: tap \"{button}\" below to update your trip.",
   "planCosts": "The activities in your plan come to about {amount} per person. Hotels and flights aren't in the plan, so add those on top.",
   "costsNow": "With this change, the activities in your plan come to about {after} per person, without hotels and flights. Before, it was about {before}.",
+  "overLimit": "That is still over the {limit} you gave.",
   "budgetUnchecked": "I can't say yet whether that fits your budget.",
   "takesOut": "(This change takes out: {list}.)",
   "waitingKept": "(This also keeps the earlier change, which was not saved yet.)",

@@ -16,7 +16,7 @@ const ONE_DAY =
 const EXTRAS =
   /(?<!\p{L})(?:hotels?|hostels?|accommodation|lodging|flights?|trains?|transport\p{L}*|alojamiento|hospedaje|hospedagem|alloggi\p{L}*|vuelos?|vol[oi]|voos?|tren(?:es|i|o)?|trens?|trasport\p{L}*)(?!\p{L})/iu;
 
-const CURRENCY_OF: Record<string, string> = {
+export const CURRENCY_OF: Record<string, string> = {
   "€": "EUR", euro: "EUR", euros: "EUR", "£": "GBP", "¥": "JPY", "₹": "INR", r$: "BRL", reais: "BRL",
   $: "USD", dollar: "USD", dollars: "USD", dólares: "USD", dollari: "USD",
 };
@@ -24,7 +24,7 @@ const UNIT = "R\\$|[€$£¥₹]|[A-Z]{3}(?!\\p{L})|euros?(?!\\p{L})|dollars?(?!
 const AMOUNT = new RegExp(`(?:(?<before>${UNIT})\\s?(?<a>\\d[\\d.,]*)|(?<b>\\d[\\d.,]*)\\s?(?<after>${UNIT}))`, "gu");
 
 /** "1,234.50" and "1.234,50" are both 1234.5: the last separator is a decimal one before one or two digits. */
-function valueOf(written: string): number {
+export function valueOf(written: string): number {
   const digits = written.replace(/[.,]+$/, "");
   const cents = /[.,](\d{1,2})$/.exec(digits);
   const whole = (cents ? digits.slice(0, cents.index) : digits).replace(/[.,]/g, "");

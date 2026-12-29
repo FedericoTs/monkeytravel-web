@@ -3,11 +3,13 @@ import { errors, apiSuccess } from "@/lib/api/response-wrapper";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   verifyUnsubscribeToken,
+  verifyInviteUnsubscribeToken,
   verifyParticipantUnsubscribeToken,
   verifyPlanReminderUnsubscribeToken,
   unsubKeyToSettingPatch,
   type UnsubKey,
 } from "@/lib/email/unsubscribe";
+import { stopInviteEmails } from "@/lib/email/invite-opt-out";
 import { stopGuestDigest } from "@/lib/participants/digest-unsubscribe";
 import { stopPlanReminder } from "@/lib/plans/plan-reminders";
 
@@ -67,6 +69,7 @@ async function applyUnsubscribe(
  * What a token stops, and how: a guest's token one trip's daily plan
  * (lib/participants/digest-unsubscribe.ts), a reminder's token the reminders
  * before a kept plan's trip, deleting the address (lib/plans/plan-reminders.ts),
+ * an invitation's token every invitation to that address (lib/email/invite-opt-out.ts),
  * an account's token one kind of email. `info` is what a response may say
  * about it.
  */
@@ -78,7 +81,7 @@ function readToken(token: string):
     const participantId = guest.participantId;
     return { ok: true, info: { guest: true }, apply: () => stopGuestDigest(createAdminClient(), participantId) };
   }
-  // An expired guest or reminder token says so, rather than failing as an account token.
+  // An expired guest, reminder or invitation token says so, rather than failing as an account token.
   if (guest.reason === "expired") return { ok: false, reason: "expired" };
   const reminder = verifyPlanReminderUnsubscribeToken(token);
   if (reminder.ok && reminder.reminderId) {
@@ -86,6 +89,12 @@ function readToken(token: string):
     return { ok: true, info: { reminder: true }, apply: () => stopPlanReminder(createAdminClient(), reminderId) };
   }
   if (reminder.reason === "expired") return { ok: false, reason: "expired" };
+  const invite = verifyInviteUnsubscribeToken(token);
+  if (invite.ok && invite.inviteId) {
+    const inviteId = invite.inviteId;
+    return { ok: true, info: { invite: true }, apply: () => stopInviteEmails(createAdminClient(), inviteId) };
+  }
+  if (invite.reason === "expired") return { ok: false, reason: "expired" };
   const result = verifyUnsubscribeToken(token);
   if (!result.ok || !result.payload) return { ok: false, reason: result.reason ?? "format" };
   const { u, k } = result.payload;

@@ -42,7 +42,10 @@ const digest = {
   },
 };
 
-async function sent(options: { recipientUserId: string | null; guestUnsubscribeUrl?: string }): Promise<SendInput> {
+/** The footer a guest's digest is sent with (lib/notifications/day-digest-email.ts). */
+const guestDigest = { ...digest, props: { ...digest.props, footerCopy: { reason: "You said you are going.", link: "Stop these emails" } } };
+
+async function sent(options: { recipientUserId: string | null; guestUnsubscribeUrl?: string; template?: typeof digest }): Promise<SendInput> {
   const outcome = await dispatchEmail({ recipientEmail: "guest@example.com", template: digest, ...options });
   expect(outcome.status).toBe("sent");
   return sendEmail.mock.calls.at(-1)![0] as SendInput;
@@ -59,7 +62,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("a guest's digest", () => {
   it("carries the guest's link in the headers and the footer", async () => {
     const link = buildParticipantUnsubscribeUrl(ROW, "https://monkeytravel.app");
-    const email = await sent({ recipientUserId: null, guestUnsubscribeUrl: link });
+    const email = await sent({ recipientUserId: null, guestUnsubscribeUrl: link, template: guestDigest });
     expect(email.headers).toEqual({
       "List-Unsubscribe": `<${link}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
