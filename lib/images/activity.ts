@@ -121,6 +121,7 @@ const isPoint = (lat: unknown, lng: unknown): lat is number =>
  */
 async function landmarkPhotosFor(
   groups: Map<string, { activity: ActivityWithImage; name: string; type: string }[]>,
+  destination: string,
   wait: boolean
 ): Promise<Map<string, string>> {
   if (!LANDMARK_PHOTOS || groups.size === 0) return new Map();
@@ -141,8 +142,10 @@ async function landmarkPhotosFor(
       const names = [place && googleName, first.name].filter((n): n is string => !!n);
       const meal = isMeal(first.name, first.type);
       // Without a point, only a photo already found for this name can come back.
-      lookups.push(isPoint(lat, lng) ? { key, names, lat, lng: lng as number, meal } : { key, names, meal });
+      lookups.push(isPoint(lat, lng) ? { key, names, lat, lng: lng as number, meal, destination } : { key, names, meal });
     }
+    // Sights first: a long plan has more places than one call looks up, and few restaurants have a photo there.
+    lookups.sort((a, b) => Number(a.meal) - Number(b.meal));
     return await landmarkPhotos(lookups, {
       waitMs: wait ? LANDMARK_WAIT_MS : 0,
       maxNew: wait ? MAX_NEW_LANDMARKS : MAX_NEW_LANDMARKS_IN_BACKGROUND,
@@ -174,7 +177,7 @@ export async function fetchActivityImages<T extends { activities: ActivityWithIm
     groups.set(key, [...(groups.get(key) ?? []), { activity, name: activity.name, type: activity.type || "attraction" }]);
   }
 
-  const landmarks = await landmarkPhotosFor(groups, opts.wait ?? false);
+  const landmarks = await landmarkPhotosFor(groups, destination || "", opts.wait ?? false);
   for (const [key, occurrences] of groups) {
     const url = landmarks.get(key) ?? standInPhoto(occurrences[0].name, occurrences[0].type);
     for (const { activity } of occurrences) activity.image_url = url;

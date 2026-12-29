@@ -1,7 +1,7 @@
 /** @vitest-environment node */
 import { describe, it, expect } from "vitest";
 import type { ItineraryDay } from "@/types";
-import { displayCurrencyFor, inPlanCurrency, planCosts, planCurrency } from "./plan-costs";
+import { displayCurrencyFor, inOneCurrency, inPlanCurrency, planCosts, planCurrency } from "./plan-costs";
 
 /**
  * The trip assistant quotes these figures instead of adding the plan up
@@ -120,5 +120,18 @@ describe("displayCurrencyFor", () => {
     expect(displayCurrencyFor(usdPlan, "EUR", null)).toBeUndefined();
     expect(displayCurrencyFor(usdPlan, "BRL", { base: "USD", rates: { EUR: 0.9 } })).toBeUndefined();
     expect(displayCurrencyFor(usdPlan, undefined, { base: "USD", rates: { EUR: 0.9 } })).toBeUndefined();
+  });
+});
+
+describe("inOneCurrency", () => {
+  const plan = (...costs: ({ amount: number; currency?: string } | undefined)[]) =>
+    [{ day_number: 1, activities: costs.map((estimated_cost) => ({ name: "Stop", estimated_cost })) }] as unknown as ItineraryDay[];
+
+  it("is whether the priced stops can be added up as they are", () => {
+    expect(inOneCurrency(plan({ amount: 10, currency: "EUR" }, { amount: 5, currency: "EUR" }))).toBe(true);
+    expect(inOneCurrency(plan({ amount: 10, currency: "EUR" }, { amount: 5, currency: "ZAR" }))).toBe(false);
+    // A free stop, one with no estimate and one that names no currency change nothing.
+    expect(inOneCurrency(plan({ amount: 10, currency: "EUR" }, { amount: 0, currency: "ZAR" }, undefined, { amount: 5 }))).toBe(true);
+    expect(inOneCurrency([])).toBe(true);
   });
 });
