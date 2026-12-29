@@ -13,7 +13,7 @@
  */
 
 import { Button, Heading, Section, Text } from "@react-email/components";
-import { EmailLayout } from "./_layout";
+import { EmailLayout, footerLinksText } from "./_layout";
 import { feedbackOutreachCopy, layoutCopy, type EmailLocale } from "../copy";
 import { h1, bodyText, linkText, signOff, button } from "./_styles";
 
@@ -96,6 +96,7 @@ export function feedbackOutreachEmailText(
     "",
     "—",
     `MonkeyTravel · ${layoutCopy[locale].tagline}`,
+    ...footerLinksText(props),
   ];
   return lines.join("\n");
 }

@@ -31,7 +31,7 @@ export default async function PrivacyPolicy({
 }) {
   const { locale } = await params;
   const t = await getTranslations('common');
-  const lastUpdated = 'November 26, 2026';
+  const lastUpdated = 'December 29, 2026';
   const contactEmail = 'privacy@monkeytravel.app';
 
   // The body is English-only until a reviewed legal translation exists,
@@ -121,11 +121,25 @@ export default async function PrivacyPolicy({
                 <li>Generate personalized AI-powered travel itineraries</li>
                 <li>Learn your travel preferences to provide better recommendations</li>
                 <li>Enable collaborative trip planning features</li>
-                <li>Send you updates about our Service (with your consent)</li>
+                <li>Email you about your trips and our Service, as described in section 3.1</li>
                 <li>Respond to your comments, questions, and support requests</li>
                 <li>Monitor and analyze usage patterns and trends</li>
                 <li>Detect, prevent, and address technical issues and fraud</li>
               </ul>
+
+              <h3 className="text-lg font-semibold text-[var(--foreground)] mt-6 mb-2">3.1 Emails We Send You</h3>
+              <ul className="list-disc pl-6 text-[var(--foreground-muted)] space-y-2">
+                <li><strong>About a trip you saved:</strong> Reminders before it starts, and the plan for each day while you travel</li>
+                <li><strong>After a trip, and news:</strong> A question about how it went, ideas for the next one, a note if you signed up and haven&apos;t planned a trip yet, and occasional news about MonkeyTravel</li>
+                <li><strong>From the people you travel with:</strong> Votes and must-dos on your trips, and invitations someone sends to your address</li>
+                <li><strong>Always sent:</strong> Emails to sign in or manage your account, and the ones you ask for, like a plan&apos;s link</li>
+              </ul>
+              <p className="text-[var(--foreground-muted)] mt-4">
+                Apart from the ones that are always sent, every email has an unsubscribe link that works without signing in, and you can choose what you receive in your notification settings. The link in an invitation stops every trip invitation to that address. Unsubscribing takes effect right away.
+              </p>
+              <p className="text-[var(--foreground-muted)] mt-4">
+                Resend, which sends our emails, tells us whether an email was opened and whether a link in it was used. We use this to see which emails are useful, not to decide what to send to you.
+              </p>
             </section>
 
             <section className="mb-8">

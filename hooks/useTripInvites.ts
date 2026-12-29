@@ -87,6 +87,8 @@ export function useTripInvites(tripId: string) {
             addToast(ts("inviteEmail.toastSent", { email: trimmedEmail }), "success");
           } else if (data.emailOutcome === "skipped_no_key") {
             addToast(ts("inviteEmail.toastNoKey"), "info");
+          } else if (data.emailOutcome === "skipped_disabled") {
+            addToast(ts("inviteEmail.outcomeDisabled"), "warning");
           } else if (data.emailOutcome === "skipped_suppressed") {
             addToast(ts("inviteEmail.toastSuppressed"), "warning");
           } else if (data.emailOutcome === "failed") {

@@ -32,6 +32,8 @@ interface LayoutCopy {
   footerReasonAddress: string;
   /** Someone invited to a trip, who may not have one. */
   footerReasonInvited: string;
+  /** The label of a link that stops the email it is in. */
+  unsubscribe: string;
   manage: string;
 }
 
@@ -42,6 +44,7 @@ export const layoutCopy: Record<EmailLocale, LayoutCopy> = {
       "You're receiving this because you have an active MonkeyTravel account.",
     footerReasonAddress: "You're receiving this because this address was entered on MonkeyTravel.",
     footerReasonInvited: "You're receiving this because you got an invitation to a trip on MonkeyTravel.",
+    unsubscribe: "Unsubscribe",
     manage: "Manage preferences",
   },
   es: {
@@ -50,6 +53,7 @@ export const layoutCopy: Record<EmailLocale, LayoutCopy> = {
       "Recibes este correo porque tienes una cuenta activa en MonkeyTravel.",
     footerReasonAddress: "Recibes este correo porque se introdujo esta dirección en MonkeyTravel.",
     footerReasonInvited: "Recibes este correo porque recibiste una invitación a un viaje en MonkeyTravel.",
+    unsubscribe: "Darse de baja",
     manage: "Gestionar preferencias",
   },
   it: {
@@ -58,6 +62,7 @@ export const layoutCopy: Record<EmailLocale, LayoutCopy> = {
       "Ricevi questa email perché hai un account MonkeyTravel attivo.",
     footerReasonAddress: "Ricevi questa email perché questo indirizzo è stato inserito su MonkeyTravel.",
     footerReasonInvited: "Ricevi questa email perché hai ricevuto un invito a un viaggio su MonkeyTravel.",
+    unsubscribe: "Annulla iscrizione",
     manage: "Gestisci le preferenze",
   },
   pt: {
@@ -66,6 +71,7 @@ export const layoutCopy: Record<EmailLocale, LayoutCopy> = {
       "Você está recebendo este e-mail porque tem uma conta ativa no MonkeyTravel.",
     footerReasonAddress: "Você está recebendo este e-mail porque este endereço foi informado no MonkeyTravel.",
     footerReasonInvited: "Você está recebendo este e-mail porque recebeu um convite para uma viagem no MonkeyTravel.",
+    unsubscribe: "Cancelar inscrição",
     manage: "Gerenciar preferências",
   },
 };

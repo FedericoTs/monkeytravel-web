@@ -364,6 +364,7 @@ describe("an emailed invite", () => {
     ["sent", en.share.inviteEmail.outcomeSent, "success"],
     ["skipped_no_key", en.share.inviteEmail.outcomeNoKey, "info"],
     ["skipped_suppressed", en.share.inviteEmail.outcomeSuppressed, "warning"],
+    ["skipped_disabled", en.share.inviteEmail.outcomeDisabled, "warning"],
     ["failed", en.share.inviteEmail.outcomeFailed, "warning"],
   ] as const)("says what happened when the answer is %s, in the tab and in a toast", async (emailOutcome, words, kind) => {
     answers.invite = () => json(200, { invite: { inviteUrl: INVITE_URL }, emailOutcome });

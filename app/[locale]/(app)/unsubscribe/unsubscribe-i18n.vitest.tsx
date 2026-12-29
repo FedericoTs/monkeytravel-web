@@ -54,7 +54,11 @@ vi.mock("next-intl/server", async () => {
 
 import UnsubscribePage from "./page";
 import { UnsubscribeConfirmButton } from "./UnsubscribeConfirmButton";
-import { signParticipantUnsubscribeToken, signPlanReminderUnsubscribeToken } from "@/lib/email/unsubscribe";
+import {
+  signInviteUnsubscribeToken,
+  signParticipantUnsubscribeToken,
+  signPlanReminderUnsubscribeToken,
+} from "@/lib/email/unsubscribe";
 
 const reply = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body });
 const fetchMock = vi.fn();
@@ -250,5 +254,50 @@ describe("a reminder's link, before a kept plan's trip", () => {
     await renderReminder("en", signPlanReminderUnsubscribeToken(ROW, -1));
     expect(screen.getByRole("heading", { name: "Link expired" })).toBeTruthy();
     expect(verify).not.toHaveBeenCalled();
+  });
+});
+
+describe("an invitation's link", () => {
+  const ROW = "4b7c1e9d-2a3f-4c58-8d6e-1f0a9b8c7d6e";
+
+  beforeEach(() => {
+    vi.stubEnv("EMAIL_UNSUBSCRIBE_SECRET", randomBytes(32).toString("hex"));
+    verify.mockClear();
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  async function renderInvite(locale: Locale, token = signInviteUnsubscribeToken(ROW)) {
+    const element = await UnsubscribePage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({ token }) });
+    render(
+      <NextIntlClientProvider locale={locale} messages={{ profile: PROFILE[locale] }}>
+        {element}
+      </NextIntlClientProvider>
+    );
+  }
+
+  it.each([
+    ["en", "Stop receiving trip invitations?"],
+    ["es", "¿Dejar de recibir invitaciones a viajes?"],
+    ["it", "Vuoi smettere di ricevere gli inviti ai viaggi?"],
+    ["pt", "Parar de receber convites para viagens?"],
+  ] as const)("%s: asks about invitations and points to no account settings", async (locale, heading) => {
+    await renderInvite(locale);
+    expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
+    expect(screen.getByText(PROFILE[locale].unsubscribe.invite.confirmBody)).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(verify).not.toHaveBeenCalled();
+  });
+
+  it("confirming says what stopped", async () => {
+    fetchMock.mockResolvedValue(reply({ ok: true, applied: true, invite: true }));
+    await renderInvite("en");
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText(enProfile.unsubscribe.invite.doneBody)).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("an expired one says so", async () => {
+    await renderInvite("en", signInviteUnsubscribeToken(ROW, -1));
+    expect(screen.getByRole("heading", { name: "Link expired" })).toBeTruthy();
   });
 });
