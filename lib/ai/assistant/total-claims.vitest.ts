@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { composeReply } from "./edit-reply";
 import type { DayEdit } from "./edit-validation";
 import { claimsItineraryChange } from "./honesty";
-import { withoutWrongTotals } from "./total-claims";
+import { withoutWrongTotals, withRightDayCosts } from "./total-claims";
 
 const costs = { currency: "USD", perDay: [], total: 200, shown: { currency: "EUR", perDay: [], total: 180 } };
 const kept = (reply: string, theirs = "") => withoutWrongTotals(reply, costs, theirs) === reply;
@@ -87,6 +87,114 @@ describe("the reply sent", () => {
   it("does the same when nothing was changed", () => {
     expect(composeReply({ ...base, reply: "The plan costs about 90 EUR in total.", edits: [], costs, costsAfter: costs })).toMatch(/^[^9]*180 EUR/);
     expect(composeReply({ ...base, reply: "The plan costs about 180 EUR in total.", edits: [], costs, costsAfter: costs })).toBe("The plan costs about 180 EUR in total.");
+  });
+});
+
+describe("what a cheaper plan comes to", () => {
+  const day = (n: number) => ({ day_number: n, summary: "Cheaper", activities: [] }) as unknown as DayEdit;
+  const before = { currency: "USD", perDay: [], total: 260, shown: { currency: "EUR", perDay: [], total: 236 } };
+  const base = { lockedDays: [], lengthRefused: false, locale: "en", currentDays: 3, theirs: "make it cheaper, 150 EUR", edits: [day(1), day(2)], costs: before, costsAfter: costs, askedCheaper: true };
+  const reply = "I've found cheaper places, closer to your 150 EUR budget.";
+  const now = "come to about 180 EUR per person, without hotels and flights. Before, it was about 236 EUR.";
+
+  it("is said after the change, with what it was", () => {
+    expect(composeReply({ ...base, reply, autoApplied: true })).toBe(`${reply} With this change, the activities in your plan ${now}`);
+    expect(composeReply({ ...base, reply: "Ho trovato posti più economici per te.", locale: "it", autoApplied: true })).toContain("circa 180 EUR a persona, senza hotel e voli. Prima costavano circa 236 EUR.");
+  });
+
+  it("is said alone when it was the same, or had no price", () => {
+    for (const was of [costs, null]) {
+      const text = composeReply({ ...base, reply, costs: was });
+      expect(text).toContain("180 EUR");
+      expect(text).not.toContain("Before");
+    }
+  });
+
+  it.each([
+    ["they asked for something else", { askedCheaper: false }],
+    ["one day of several changed", { edits: [day(1)] }],
+    ["the trip gets shorter, its last days still in the sum", { tripLength: 2 }],
+    ["the plan has no prices", { costsAfter: null }],
+  ])("isn't said when %s", (_, other) => {
+    expect(composeReply({ ...base, reply, ...other })).not.toMatch(/180|236/);
+  });
+
+  it("is said for a plan of one day", () => {
+    expect(composeReply({ ...base, reply, edits: [day(1)], currentDays: 1 })).toContain(now);
+  });
+
+  it("replaces a total too far off for someone with a budget, which another change keeps", () => {
+    const reply = "I've found cheaper places. It now comes to about 165 EUR in total.";
+    expect(composeReply({ ...base, reply })).toContain(now);
+    expect(composeReply({ ...base, reply })).not.toContain("165");
+    expect(composeReply({ ...base, reply, askedCheaper: false, autoApplied: true })).toBe(reply);
+  });
+
+  it.each(["It now comes to about 185 EUR in total.", "That is about 360 EUR in total for two."])("isn't said again after %s", (total) => {
+    expect(composeReply({ ...base, reply: `I've found cheaper places. ${total}` })).not.toContain("236 EUR");
+  });
+
+  it.each(["Your budget is 150 EUR in total.", "Day 2 is now 40 EUR in total.", "Is 180 EUR in total fine?"])("is still said after %s", (other) => {
+    expect(composeReply({ ...base, reply: `I've found cheaper places. ${other}` })).toContain(now);
+  });
+
+  it("is said once in place of a wrong total, a claim that it fits, or figures that never came", () => {
+    for (const reply of ["I've found cheaper places. It is now about 90 EUR in total.", "I've found cheaper places. It is well within your budget. It is about 90 EUR in total."]) {
+      expect(composeReply({ ...base, reply, autoApplied: true })).toBe(`I've found cheaper places. With this change, the activities in your plan ${now}`);
+    }
+    expect(composeReply({ ...base, reply: "It is well within your budget.", budgetUnshown: true })).toBe(`With this change, the activities in your plan ${now}`);
+    expect(composeReply({ ...base, reply: "Here's how the revised costs look for your trip:" })).toContain(now);
+  });
+
+  it("comes before a list left without its lead, after any other, and the list has the plan's figures", () => {
+    const after = { currency: "EUR", perDay: [1, 2, 3].map((day) => ({ day, amount: 60 })), total: 180 };
+    const said = { ...base, costs: { currency: "EUR", perDay: [], total: 236 }, costsAfter: after, autoApplied: true };
+    const sum = `With this change, the activities in your plan ${now}`;
+    const days = "- Day 1: 60 EUR\n- Day 2: 60 EUR";
+    expect(composeReply({ ...said, reply: `It is well within your budget.\n${days.replace("2: 60", "2: 20")}`, budgetUnshown: true })).toBe(`${sum}\n${days}`);
+    expect(composeReply({ ...said, reply: `I've found cheaper places.\n${days}` })).toBe(`I've found cheaper places.\n${days}\n${sum}`);
+  });
+});
+
+describe("the other changes' replies", () => {
+  const costsAfter = { currency: "EUR", perDay: [{ day: 1, amount: 60 }], total: 180 };
+  it("keep a day's cost and the budget's note as they were", () => {
+    const edit = { day_number: 1, summary: "", activities: [] } as unknown as DayEdit;
+    const base = { lockedDays: [], lengthRefused: false, locale: "en", currentDays: 3, theirs: "", edits: [edit], costsAfter, autoApplied: true };
+    expect(composeReply({ ...base, reply: "Lunch moved.\n- Day 1: 20 EUR" })).toBe("Lunch moved.\n- Day 1: 20 EUR");
+    expect(composeReply({ ...base, reply: "It is well within your budget.", budgetUnshown: true })).toMatch(/^I can't say yet/);
+  });
+});
+
+describe("a list of what each day costs", () => {
+  const perDay = [30, 36, 25].map((amount, i) => ({ day: i + 1, amount }));
+  const list = { currency: "EUR", perDay, total: 91 };
+  const said = "Day 1: 30 EUR\nDay 2: 25 EUR\nDay 3: 20 EUR";
+
+  it.each([
+    [said, "Day 1: 30 EUR\nDay 2: 36 EUR\nDay 3: 25 EUR"],
+    ["Cheaper now:\n- Giorno 1: ~€50\n- Giorno 2: circa €36.\nEnjoy.", "Cheaper now:\n- Giorno 1: ~€30\n- Giorno 2: circa €36.\nEnjoy."],
+    ["- Día 2: 50,50 euros por persona", "- Día 2: 36 euros por persona"],
+  ])("gets the plan's figures when one is wrong: %j", (reply, right) => {
+    expect(withRightDayCosts(reply, list)).toBe(right);
+  });
+
+  it.each([
+    "Day 1: 30 EUR\nDay 2: 35 EUR\nDay 3: 25 EUR",
+    "Day 1: 60 EUR\nDay 2: 72 EUR\nDay 3: 50 EUR",
+    "- Day 2: lunch at the market for 12 EUR",
+    "- Day 2: 12 EUR instead of 40 EUR",
+    "- Day 9: 12 EUR",
+    "- Day 2: 12 GBP",
+    "Day 2 has a 12 EUR lunch.",
+  ])("stays when it is right, for more of them, or something else: %j", (reply) => {
+    expect(withRightDayCosts(reply, list)).toBe(reply);
+  });
+
+  it("reads the currency they see", () => {
+    const shown = { currency: "USD", perDay: perDay.map((d) => ({ ...d, amount: 100 })), total: 300, shown: list };
+    expect(withRightDayCosts("Day 2: 55 EUR", shown)).toBe("Day 2: 36 EUR");
+    expect(withRightDayCosts("Day 2: $50", shown)).toBe("Day 2: $100");
   });
 });
 

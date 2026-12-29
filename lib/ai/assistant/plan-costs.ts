@@ -89,6 +89,12 @@ export interface PlanCosts {
   shown?: { currency: string; perDay: DayCost[]; total: number };
 }
 
+/** Whether every priced stop is in one currency: the sum of a plan in two counts one as the other. */
+export function inOneCurrency(days: ItineraryDay[]): boolean {
+  const costs = days.flatMap((d) => (Array.isArray(d.activities) ? d.activities : [])).map((a) => a?.estimated_cost);
+  return new Set(costs.flatMap((c) => (c && c.amount > 0 ? [c.currency || planCurrency(days)] : []))).size <= 1;
+}
+
 /** Activity costs per day and in total, or null when the plan prices nothing. */
 export function planCosts(days: ItineraryDay[], display?: DisplayCurrency): PlanCosts | null {
   const currency = planCurrency(days);

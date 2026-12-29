@@ -113,7 +113,7 @@
     "selectPassport": "Select your passport",
     "selectDestination": "Select destination",
     "checkButton": "Check requirements",
-    "resultIntro": "If you hold a {passport} passport, going to {destination}:",
+    "resultIntro": "With a passport from {passport}, going to {destination}:",
     "status": {
       "visa free": "✓ Visa-free",
       "visa free days": "✓ Visa-free for up to {days} days",
