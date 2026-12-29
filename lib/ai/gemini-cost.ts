@@ -24,6 +24,23 @@ export const GEMINI_PRICE_PER_1M = {
 } as const;
 
 type PricedModel = keyof typeof GEMINI_PRICE_PER_1M;
+type Price = { input: number; output: number; cachedInput: number };
+
+/** Announced price changes: a response from `from` (UTC) on costs the new price. The latest that applies wins. */
+const PRICE_CHANGES: Array<{ from: string; prices: Partial<Record<PricedModel, Price>> }> = [
+  {
+    from: "2027-01-01",
+    prices: {
+      "gemini-3.8-flash": { input: 1.5, output: 7.5, cachedInput: 0.15 },
+      "gemini-3.6-flash": { input: 1.5, output: 7.5, cachedInput: 0.15 },
+    },
+  },
+];
+
+function priceOn(model: PricedModel, at: Date): Price | undefined {
+  const changed = PRICE_CHANGES.filter((change) => at >= new Date(change.from) && change.prices[model]);
+  return changed.at(-1)?.prices[model] ?? GEMINI_PRICE_PER_1M[model];
+}
 
 /** The response's usageMetadata. `thoughtsTokenCount` is billed as output. */
 export interface GeminiUsage {
@@ -36,14 +53,14 @@ export interface GeminiUsage {
 const warnedModels = new Set<string>();
 
 /**
- * List price of one Gemini response, in USD.
+ * List price of one Gemini response, in USD, on the day it came.
  *
  * An unknown model is priced as the most expensive one (Pro) and warned about
  * once, so a new model can only make the figure too high, never too low.
  */
-export function geminiCostUsd(model: string | undefined, usage: GeminiUsage | undefined): number {
+export function geminiCostUsd(model: string | undefined, usage: GeminiUsage | undefined, at: Date = new Date()): number {
   if (!usage) return 0;
-  let price = GEMINI_PRICE_PER_1M[model as PricedModel];
+  let price = priceOn(model as PricedModel, at);
   if (!price) {
     const name = model ?? "(none)";
     if (!warnedModels.has(name)) {
