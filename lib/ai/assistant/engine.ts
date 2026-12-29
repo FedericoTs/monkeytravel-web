@@ -603,7 +603,7 @@ export function correctionWithRule(
     Partial<Pick<AssistInput, "destination" | "ownLead" | "canPlanRoute" | "display">>,
   o: Pick<Outcome, "reply" | "edits" | "tripLength"> &
     Partial<Pick<Outcome, "travelTimes" | "elsewhere" | "lengthRefused" | "moreDays" | "lockedDays" | "overCap" | "wantsMore" | "route">>,
-  /** Hold the reply to a list of places they asked to add, and the plan to the most they'd spend (both on by default). */
+  /** Hold the reply to a list of places they asked to add, and the plan to the most they'd spend (both by default). */
   rules: { list?: boolean; limit?: boolean } = {},
 ): Correction | null {
   // Other places offered for the whole trip: there are no days to correct.

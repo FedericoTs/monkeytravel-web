@@ -3,8 +3,8 @@ import { CURRENCY_OF, valueOf } from "./total-claims";
 
 /**
  * The most the traveller says they'd spend on the trip ("my budget is 150 euros", "under 5k", "máximo 160 €"), and
- * whether a plan goes over it. The plan's sum is for one person, without hotels or flights: when that alone is more than
- * the figure they gave, the trip is over it however they meant it (each or together, all in or not). Pure.
+ * whether a plan goes over it. The plan's sum is for one person, without hotels or flights: when that alone is more
+ * than their figure, the trip is over it however they meant it (each or together, all in or not). Pure.
  */
 export interface Limit {
   amount: number;
@@ -23,7 +23,7 @@ const AT_MOST =
   `(?<![${L}])(?:under|below|less\\s+than|at\\s+most|no\\s+more\\s+than|max(?:imum)?|tops|menos\\s+de|por\\s+debajo\\s+de|como\\s+mucho|no\\s+m[aá]s\\s+de|` +
   `m[aá]ximo|meno\\s+di|sotto\\s+(?:i|gli)|al\\s+massimo|massimo|non\\s+pi[uù]\\s+di|abaixo\\s+de|n[aã]o\\s+mais\\s+(?:de|que))(?![${L}])`;
 const THOUSAND = `k|mil|mila`;
-// "€150", "150 euros", "5k", "INR 15k"; a bare number stands before nothing it could count ("under 2 hours", "max 3 stops").
+// "€150", "150 euros", "5k", "INR 15k"; a bare number stands before nothing it could count ("under 2 hours").
 const AMOUNT = new RegExp(
   `(?<![\\d.,:${L}])(?:(?<before>${UNIT})\\s?)?(?<n>\\d[\\d.,]*)(?:\\s?(?<k>${THOUSAND})(?![${L}]))?(?:\\s?(?<after>${UNIT}))?` +
     `(?!\\s*[:%°\\d]|\\s*(?!(?:per|each|every|in|for|total|pp|or|max|tops|budget|al|a|por|en|em|de|no|para|di|ciascuno|cada|and|y|e|please)(?![${L}]))[${L}])`,
@@ -35,7 +35,7 @@ const SAID_AFTER = new RegExp(`^\\s*(?:${BUDGET}|${AT_MOST})`, "iu");
 const PART =
   /(?<!\p{L})(?:(?:day|giorno|día|dia)\s+\d|(?:per|a|each|every|al|por|cada)\s+(?:day|night|giorno|notte|día|dia|noche|noite)|daily|nightly|hotels?|hostels?|room|rooms|stay|accommodation|flights?|tickets?|lunch(?:es)?|dinners?|meals?|food|restaurants?|breakfasts?|museums?|alojamiento|hospedaje|hospedagem|vuelos?|voos?|entradas?|ingressos?|almuerzos?|almoços?|cenas?|comidas?|jantar(?:es)?|refeiç\p{L}+|alloggi\p{L}*|vol[oi]|bigliett[oi]|pranz[oi]|cen[ae]|past[oi]|cibo|ristorant[ei]|restaurantes?|muse[oi]s?|museus?)(?!\p{L})/iu;
 
-/** The fewest a bare number may be to be money: near "under" a small one is an age or a count, near "budget" a group. */
+/** From where a bare number is money: near "under" a small one is an age or a count, near "budget" a group. */
 const BARE = { budget: 20, atMost: 500 };
 
 /** The sentence's figures, when one is said to be the most they'd spend, right before it or right after. */
@@ -77,7 +77,7 @@ export function withoutUnderLimit(text: string, amount: number): string {
 /** How far over the figure the sum has to be to say so: the plan's prices are estimates. */
 const CLOSE = 0.03;
 
-/** The limit in the currency it is compared in, when the plan's activities for one person already cost more; or null. */
+/** The limit in the currency it is compared in, when the plan's activities for one person cost more; or null. */
 export function limitPassed(limit: Limit | null | undefined, costs: PlanCosts | null | undefined): { amount: number; currency: string } | null {
   if (!limit || !costs) return null;
   const shown = costs.shown ?? costs;
