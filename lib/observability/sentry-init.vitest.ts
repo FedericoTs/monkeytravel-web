@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { readFileSync } from "fs";
 import { CONSENT_CATEGORIES } from "@/lib/consent/types";
+import { LEGAL } from "@/lib/legal";
 
 /**
  * What each runtime hands Sentry.init. The browser SDK is fetched only when
@@ -92,10 +92,12 @@ describe("the browser SDK", () => {
     it("is named as a recorder neither in the cookie settings nor in the privacy policy", () => {
       const recorders = CONSENT_CATEGORIES.find((c) => c.id === "sessionRecording")!.services;
       expect(recorders.filter((service) => /sentry/i.test(service))).toEqual([]);
-      const policy = readFileSync("app/[locale]/privacy/page.tsx", "utf8").split("\n");
-      const sentryLines = policy.filter((line) => line.includes("<strong>Sentry:</strong>"));
-      expect(sentryLines).toHaveLength(1);
-      expect(sentryLines[0]).not.toMatch(/replay|record/i);
+      for (const { sections } of Object.values(LEGAL.privacy.text)) {
+        const items = sections.flatMap((s) => s.blocks.flatMap((b) => (typeof b !== "string" && "list" in b ? b.list : [])));
+        const sentryLines = items.filter((item) => item.startsWith("**Sentry:**"));
+        expect(sentryLines).toHaveLength(1);
+        expect(sentryLines[0]).not.toMatch(/replay|record|registr|graba|grava|riprod|reprod/i);
+      }
     });
   });
 });
