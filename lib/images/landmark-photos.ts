@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { waitUntil } from "@vercel/functions";
 import { logApiCall } from "@/lib/api-gateway";
 import { isWithdrawnUrl } from "@/lib/images/wikimedia-credit";
+import { WikimediaBusy } from "@/lib/images/wikimedia";
 import { buildLandmarkPhoto, type LandmarkQuery } from "@/lib/images/wikimedia-landmark";
 import { cacheAdminDb } from "@/lib/supabase/cache-admin";
 import { logWriteError } from "@/lib/supabase/log-write-error";
@@ -24,6 +25,8 @@ const NONE_VERSION = 4;
 const BUILD_TIMEOUT_MS = 12_000;
 // Two lookups at a time: Wikidata answers 429 to more from one client.
 const CONCURRENCY = 2;
+// A plan with many sights passes what Wikimedia answers in a minute. The rest wait for the next one.
+const LONGEST_PAUSE_MS = 65_000;
 
 export interface LandmarkLookup extends Omit<LandmarkQuery, "lat" | "lng"> {
   /** normalizeActivityKey(name, destination) */
@@ -64,9 +67,10 @@ export async function cachedLandmarkPhotos(keys: string[]): Promise<Map<string, 
   return found;
 }
 
-async function buildOne(lookup: LandmarkLookup & LandmarkQuery): Promise<string | null> {
+/** The photo found and stored, or how long Wikimedia asked to be left alone. Neither when there is no photo or the lookup failed. */
+async function buildOne(lookup: LandmarkLookup & LandmarkQuery): Promise<{ url?: string | null; busyMs?: number }> {
   const db = cacheAdminDb();
-  if (!db) return null;
+  if (!db) return {};
   const startedAt = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), BUILD_TIMEOUT_MS);
@@ -88,27 +92,34 @@ async function buildOne(lookup: LandmarkLookup & LandmarkQuery): Promise<string 
       { onConflict: "place_id" },
     ));
     waitUntil(logApiCall({ apiName: "wikimedia", endpoint: "landmark photo", status: 200, responseTimeMs: now - startedAt, cacheHit: false, costUsd: 0, exactCost: true }));
-    return url;
+    return { url };
   } catch (err) {
     // Not cached: a timeout or an outage is tried again next time.
     const message = err instanceof Error ? err.message : String(err);
     waitUntil(
       logApiCall({ apiName: "wikimedia", endpoint: "landmark photo", status: 500, responseTimeMs: Date.now() - startedAt, cacheHit: false, costUsd: 0, exactCost: true, error: message }),
     );
-    return null;
+    return err instanceof WikimediaBusy ? { busyMs: err.waitMs } : {};
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** Finds and stores photos for these activities, two at a time; the ones found are added to `found` as they come. */
+/**
+ * Finds and stores photos for these activities, two at a time; the ones found are added to `found` as they come.
+ * One Wikimedia turns away is looked up once more after the wait it asks for.
+ */
 export async function buildLandmarkPhotos(lookups: (LandmarkLookup & LandmarkQuery)[], found = new Map<string, string>()): Promise<Map<string, string>> {
-  let next = 0;
+  const queue = [...lookups];
+  const again = new Set<LandmarkLookup>();
   const worker = async () => {
-    while (next < lookups.length) {
-      const lookup = lookups[next++];
-      const url = await buildOne(lookup);
+    for (let lookup = queue.shift(); lookup; lookup = queue.shift()) {
+      const { url, busyMs } = await buildOne(lookup);
       if (url) found.set(lookup.key, url);
+      if (busyMs === undefined || busyMs > LONGEST_PAUSE_MS || again.has(lookup)) continue;
+      again.add(lookup);
+      await new Promise((resolve) => setTimeout(resolve, busyMs));
+      queue.unshift(lookup);
     }
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, lookups.length) }, worker));

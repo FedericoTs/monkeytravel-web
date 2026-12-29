@@ -45,7 +45,7 @@ describe("a request Wikimedia turns away for now", () => {
 
   it("is the answer at once when the wait is long, and nothing is asked until it is over", async () => {
     fetchMock.mockResolvedValueOnce(busy("30")).mockResolvedValue(fine);
-    await expect(wiki(API, {}, open())).rejects.toThrow("www.wikidata.org answered 429");
+    await expect(wiki(API, {}, open())).rejects.toMatchObject({ message: "www.wikidata.org answered 429, for 30 s", waitMs: 30_000 });
     await expect(wiki("https://commons.wikimedia.org/w/api.php", {}, open())).rejects.toThrow("commons.wikimedia.org answered 429");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(30_000);
@@ -65,7 +65,7 @@ describe("a request Wikimedia turns away for now", () => {
 
   it("answers with the second 429", async () => {
     fetchMock.mockResolvedValue(busy("1"));
-    const failed = expect(wiki(API, {}, open())).rejects.toThrow("www.wikidata.org answered 429");
+    const failed = expect(wiki(API, {}, open())).rejects.toMatchObject({ message: "www.wikidata.org answered 429, for 1 s", waitMs: 1000 });
     await vi.advanceTimersByTimeAsync(1000);
     await failed;
     expect(fetchMock).toHaveBeenCalledTimes(2);
