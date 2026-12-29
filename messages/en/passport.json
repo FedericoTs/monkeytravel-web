@@ -1,7 +1,7 @@
 {
   "breadcrumb": "Passports",
-  "h1": "Where can you go with a {country} passport?",
-  "lede": "A {country} passport gets you into <strong>{count} of {total} destinations</strong> with no paperwork before you fly — visa-free or a visa issued on arrival. Everything else is below, grouped by what it actually asks of you.",
+  "h1": "Where can you go with {passport}?",
+  "lede": "With {passport} you can go to <strong>{count} of {total} destinations</strong> with no paperwork before you fly — visa-free or a visa issued on arrival. Everything else is below, grouped by what it actually asks of you.",
   "days": "{days} days",
   "others": "Other passports",
   "byPassport": "Visa-free destinations by passport",
@@ -43,8 +43,8 @@
   },
   "meta": {
     "title": "{country} Passport: {count} Visa-Free Destinations",
-    "description": "A {country} passport is visa-free for {free} destinations, and {count} in total need nothing before you fly. Plus every eTA, e-visa and visa country."
+    "description": "With {passport} you need no visa for {free} destinations, and {count} in total need nothing before you fly. Plus every eTA, e-visa and visa country."
   },
-  "mapTitle": "Where a {country} passport can go",
-  "mapCaption": "Coloured by what each country asks of a {country} passport. Tuvalu and Kosovo are not drawn — they have no polygon in the source geometry — but both appear in the lists below."
+  "mapTitle": "Where {passport} can go",
+  "mapCaption": "Coloured by what each country asks of {passport}. Tuvalu and Kosovo are not drawn — they have no polygon in the source geometry — but both appear in the lists below."
 }
