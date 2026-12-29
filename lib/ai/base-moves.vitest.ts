@@ -70,6 +70,15 @@ describe("the moves of a trip planned as one place", () => {
     expect(baseMoves(trip([...istanbul(1), night], cappadocia(2), cappadocia(3)))).toEqual([]);
   });
 
+  it("count one after a day whose own ride brought them there, or took them out and back", () => {
+    const bus = { ...stop("08:00", "Bus to Goreme", "transport", GOREME, "Fatih"), transport_mode: "bus" };
+    expect(baseMoves(trip(istanbul(1), [bus, ...cappadocia(2)], antalya(3))).map((m) => m.after)).toEqual([["Old town 3", "Beach 3"]]);
+    const back = { ...bus, name: "Bus back", start_time: "18:00" };
+    const evening = stop("20:00", "Hot stone", "restaurant", GOREME, "Goreme");
+    expect(baseMoves(trip([bus, ...cappadocia(1), back, evening], antalya(2), antalya(3)))).toHaveLength(1);
+    expect(baseMoves(trip([bus, ...cappadocia(1), back], antalya(2), antalya(3)))).toEqual([]);
+  });
+
   it("leave a day that begins at the old base, or ends at the new one", () => {
     expect(baseMoves(trip(istanbul(1), [stop("08:00", "Last mosque", "landmark", ISTANBUL, "Fatih"), ...cappadocia(2)], cappadocia(3)))).toEqual([]);
     expect(baseMoves(trip([...istanbul(1), stop("20:00", "Hot stone", "restaurant", GOREME, "Goreme")], cappadocia(2), cappadocia(3)))).toEqual([]);
@@ -138,6 +147,21 @@ describe("the morning of a move", () => {
     expect(days[2].activities.map((a) => a.name)).toContain("Valley 2");
   });
 
+  it("keeps a sight there, right after getting in, when the days until the next move are at another town", () => {
+    // Piazza Armerina, then Noto, 84 km on: too near for a card, too far for a sight between two of Noto's.
+    const [PALERMO, ARMERINA, NOTO]: At[] = [[38.116, 13.361], [37.384, 14.369], [36.891, 15.07]];
+    const sicily = () => trip(
+      [stop("10:00", "Palace", "landmark", PALERMO, "Palermo"), stop("15:00", "Market", "market", PALERMO, "Palermo")],
+      [stop("10:00", "Mosaics", "landmark", ARMERINA, "Piazza Armerina", 120), stop("13:00", "Trattoria", "restaurant", ARMERINA, "Piazza Armerina", 60), stop("15:00", "Castle", "landmark", ARMERINA, "Piazza Armerina")],
+      [stop("09:00", "Cathedral", "landmark", NOTO, "Noto"), stop("13:00", "Granita", "cafe", NOTO, "Noto", 45), stop("15:00", "Balconies", "landmark", NOTO, "Noto", 60)],
+    );
+    expect(baseMoves(sicily())).toHaveLength(1);
+    const { days } = withMoveRides(sicily(), baseMoves(sicily()), [{ from: "Palermo", to: "Piazza Armerina", hop: { mode: "bus", minutes: 130 } }], { ...opts, destination: "Sicily, Italy" });
+    expect(days[1].activities.map((a) => a.name).slice(1)).toEqual(["Mosaics", "Trattoria", "Castle"]);
+    expect(names(days[1])).toEqual([...names(days[1])].sort());
+    expect(days[2]).toEqual(sicily()[2]);
+  });
+
   it("without an answer goes to the first stop's area, estimated from the distance", () => {
     const { days } = withMoveRides(turkey(), baseMoves(turkey()), [], { ...opts, language: "es" });
     expect(days[2].activities[0].name).toMatch(/ a Goreme$/);
@@ -158,8 +182,8 @@ describe("the morning of a move", () => {
   });
 
   it("keeps what they asked for by name, ahead of the day's other sights", () => {
-    // One day at each base: a sight the ride pushes out has no other day to go to.
-    const once = () => trip(istanbul(1), [stop("09:00", "Valley 2", "nature", GOREME, "Goreme", 120), ...cappadocia(2).slice(1)]);
+    // One day at each base: a sight the ride pushes out has no other day to go to, and the day no room for all three.
+    const once = () => trip(istanbul(1), [stop("09:00", "Valley 2", "nature", GOREME, "Goreme", 180), ...cappadocia(2).slice(1)]);
     const plan = (name: string) => {
       const out = withMoveRides(once(), baseMoves(once()), known, { ...opts, asksFor: (s) => s.name === name });
       return { added: out.added, sights: out.days[1].activities.map((a) => a.name) };
@@ -167,6 +191,14 @@ describe("the morning of a move", () => {
     expect(plan("nothing").sights).not.toContain("Valley 2");
     expect(plan("Valley 2").sights).toEqual(["Flight to Göreme", "Testi 2", "Valley 2"]);
     expect(plan("Valley 2").added).toBe(1);
+  });
+
+  it("leaves out a sight that would run into the evening after the ride, and moves none of the day for it", () => {
+    const day = (hike: number) => trip(istanbul(1), [stop("09:00", "Hike", "nature", GOREME, "Goreme", hike), stop("19:30", "Testi", "restaurant", GOREME, "Goreme", 60)]);
+    const after = (hike: number) => names(withMoveRides(day(hike), baseMoves(day(hike)), known, opts).days[1]);
+    expect(after(240).some((n) => n.endsWith(" Hike"))).toBe(true);
+    expect(after(420).some((n) => n.endsWith(" Hike"))).toBe(false);
+    expect(after(420).at(-1)).toBe("19:30 Testi");
   });
 
   it("leaves the day as it was when it can't hold what they asked for with the ride", () => {
