@@ -155,6 +155,8 @@ describe("namesakesElsewhere", () => {
   it("is still a city planned away from the rest, with a point beside them, or when both are far from them", () => {
     const munnar = city([["Tea Museum", 10.09, 77.06]]);
     expect(namesakesElsewhere([kochiJapan, munnar], [INDIA_KOCHI, null])).toEqual([0]);
+    // 2,000 km off is near enough to the rest not to be apart, and its point is nearer.
+    expect(namesakesElsewhere([city([["Far", 27.93, 76.26]]), munnar], [INDIA_KOCHI, null])).toEqual([0]);
     // The others are where their points are, before where they were planned.
     expect(namesakesElsewhere([kochiJapan, kochiJapan], [INDIA_KOCHI, { lat: 10.09, lng: 77.06, country: "IN" }])).toEqual([0, 1]);
     expect(namesakesElsewhere([kochiJapan, skukuza], [INDIA_KOCHI, null])).toEqual([0]);
