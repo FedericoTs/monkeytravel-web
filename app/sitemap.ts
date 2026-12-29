@@ -95,19 +95,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: PRIORITY_LOCALE_HOMEPAGE,
     },
-    // Legal pages (English only — content is not translated)
-    {
-      url: `${SITE_URL}/privacy`,
-      lastModified: LASTMOD_LEGAL,
-      changeFrequency: "yearly",
-      priority: PRIORITY_LEGAL,
-    },
-    {
-      url: `${SITE_URL}/terms`,
-      lastModified: LASTMOD_LEGAL,
-      changeFrequency: "yearly",
-      priority: PRIORITY_LEGAL,
-    },
     // Auth pages excluded — noindexed by auth/layout.tsx
   ];
 
@@ -123,6 +110,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     });
   }
+
+  const legalPages: MetadataRoute.Sitemap = locales.flatMap((locale) =>
+    ["/privacy", "/terms"].map((path) => ({
+      url: `${SITE_URL}${locale === defaultLocale ? "" : `/${locale}`}${path}`,
+      lastModified: LASTMOD_LEGAL,
+      changeFrequency: "yearly" as const,
+      priority: PRIORITY_LEGAL,
+    })),
+  );
 
   // The page where a host makes the link they give their guests. The guests'
   // own pages are one host's each and stay out of search.
@@ -345,5 +341,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  return [...staticPages, ...contactPages, ...hostPages, ...landingPages, ...longWeekendPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
+  return [...staticPages, ...contactPages, ...legalPages, ...hostPages, ...landingPages, ...longWeekendPages, ...destinationPages, ...blogPages, ...authorPages, ...tagPages, ...stylePages];
 }
