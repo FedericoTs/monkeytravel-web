@@ -874,13 +874,21 @@ export function pendingChangeNote(language: string | undefined, buttonLabel: str
  * Stands in for an announced total that never came: what the plan's
  * activities add up to, in the currency the traveller sees.
  */
-export function planCostsReply(
-  language: string | undefined,
-  costs: { currency: string; total: number; shown?: { currency: string; total: number } }
-): string {
-  const l = resolveAiLanguage(language);
+export function planCostsReply(language: string | undefined, costs: Total): string {
+  return note(language, "planCosts", { amount: totalShown(language, costs) });
+}
+
+type Total = { currency: string; total: number; shown?: { currency: string; total: number } };
+
+const totalShown = (language: string | undefined, costs: Total): string => {
   const shown = costs.shown ?? costs;
-  return note(l, "planCosts", { amount: `${new Intl.NumberFormat(l).format(shown.total)} ${shown.currency}` });
+  return `${new Intl.NumberFormat(resolveAiLanguage(language)).format(shown.total)} ${shown.currency}`;
+};
+
+/** After a change made to spend less: what the plan's activities come to now, and before it when that was another sum. */
+export function costsNowReply(language: string | undefined, before: Total | null | undefined, after: Total): string {
+  const [was, now] = [before ? totalShown(language, before) : "", totalShown(language, after)];
+  return was && was !== now ? note(language, "costsNow", { before: was, after: now }) : planCostsReply(language, after);
 }
 
 // Asking for something to go: "remove", "take out", "instead", "quita", "togli"…
