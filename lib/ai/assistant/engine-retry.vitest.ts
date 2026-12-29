@@ -1005,6 +1005,22 @@ describe("assistTrip making a trip longer after the day it was planned to leave 
     expect(out.mealsKept).toEqual({ dropped: 1, back: 0 });
   });
 
+  it("says what the plan comes to after a cheaper change, when its prices are in one currency", async () => {
+    const priced = (amount: number, currency: string) =>
+      pinned.map((d) => ({ ...d, activities: d.activities.map((a) => ({ ...a, estimated_cost: { amount, currency, tier: "moderate" } })) })) as unknown as ItineraryDay[];
+    const cheap = (currency: string) => ({
+      reply: "I've found cheaper places.",
+      edits: [1, 2].map((n) => ({ day_number: n, activities: pinned[n - 1].activities.map((a) => ({ ...a, name: `Free entry ${a.name}`, estimated_cost: { amount: 10, currency, tier: "budget" } })) })),
+    });
+    const ask = async (message: string, currency: string) => {
+      generateContent.mockImplementation(() => Promise.resolve({ response: { text: () => JSON.stringify(cheap(currency)) } }));
+      return (await run({ ...longer, message, days: priced(30, "EUR") })).reply;
+    };
+    expect(await ask("make it cheaper", "EUR")).toContain("come to about 160 EUR per person, without hotels and flights. Before, it was about 240 EUR.");
+    expect(await ask("make it cheaper", "USD")).not.toContain("per person");
+    expect(await ask("more art please", "EUR")).not.toContain("per person");
+  });
+
   it("puts the day's own dinner back when a cheaper one doesn't come", async () => {
     generateContent.mockImplementation((req: unknown) =>
       isDinnerQuestion(req) ? Promise.reject(new Error("503")) : Promise.resolve({ response: { text: () => JSON.stringify(lighter) } }),

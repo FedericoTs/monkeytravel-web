@@ -34,7 +34,7 @@ import {
   replyLanguage,
   unshownBudgetClaim,
 } from "@/lib/ai/assistant/honesty";
-import { planCosts, planCurrency } from "@/lib/ai/assistant/plan-costs";
+import { inOneCurrency, planCosts, planCurrency } from "@/lib/ai/assistant/plan-costs";
 import { dayMentioned } from "@/lib/ai/assistant/day-target";
 import { asksForShorterTrip, dropsFirstDate } from "@/lib/ai/assistant/fewer-days";
 import { writtenDays } from "@/lib/ai/assistant/written-days";
@@ -1472,6 +1472,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ownLead: input.ownLead,
     costs: planCosts(input.days, input.display),
     costsAfter: planCosts(withEdits(input.days, edits), input.display),
+    askedCheaper: cheaper && inOneCurrency([...input.days, ...withEdits(input.days, edits)]),
     daysLeft,
     // Taking something out, or a regroup, leaves a day that didn't need it as it was. Asked for every day, a swap
     // ("cambia tutti i giorni") doesn't.
