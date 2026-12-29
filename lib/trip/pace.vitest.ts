@@ -48,11 +48,15 @@ describe("sumPlannedMinutes", () => {
 });
 
 describe("isOverpacked", () => {
-  it("flags a day 25%+ over the time budget", () => {
-    // moderate budget 480 → threshold 600. 3×210 = 630 minutes.
+  it("flags a day more than an hour over its pace's hours", () => {
+    // Moderate holds nine hours: ten are a full day, more are a packed one.
     expect(isOverpacked(acts(210, 210, 210), "moderate")).toBe(true);
-    // Exactly at the threshold is NOT overpacked (soft ceiling).
+    expect(isOverpacked(acts(300, 301), "moderate")).toBe(true);
     expect(isOverpacked(acts(300, 300), "moderate")).toBe(false);
+    expect(isOverpacked(acts(240, 241), "relaxed")).toBe(true);
+    expect(isOverpacked(acts(240, 240), "relaxed")).toBe(false);
+    expect(isOverpacked(acts(360, 361), "active")).toBe(true);
+    expect(isOverpacked(acts(360, 360), "active")).toBe(false);
   });
 
   it("flags a day two sights and activities past the pace target, its meals not counted", () => {
@@ -75,9 +79,31 @@ describe("isOverpacked", () => {
   });
 
   it("scales with pace: the same day reads differently on relaxed vs active", () => {
-    const day = acts(120, 120, 120, 120); // 8h, 4 activities
-    expect(isOverpacked(day, "relaxed")).toBe(true); // 8h > 6h×1.25
-    expect(isOverpacked(day, "active")).toBe(false); // 8h < 10h×1.25, 4 < 7
+    const day = acts(180, 180, 150); // 8h30, 3 activities
+    expect(isOverpacked(day, "relaxed")).toBe(true);
+    expect(isOverpacked(day, "moderate")).toBe(false);
+    expect(isOverpacked(day, "active")).toBe(false);
+  });
+});
+
+// "8h 30m planned of ~8h" under a day that is just what the pace asks for: the number left no room for the meals.
+describe("the hours a pace holds", () => {
+  const sight = { duration_minutes: 120, type: "museum" };
+  const lunchAndDinner = [{ duration_minutes: 90, type: "restaurant" }, { duration_minutes: 90, type: "restaurant" }];
+
+  it("fit the sights the planner is asked for, with lunch and dinner", () => {
+    for (const pace of ["relaxed", "moderate", "active"] as const) {
+      const { targetActivities, maxActivityMinutes } = PACE_BUDGETS[pace];
+      const day = [...Array.from({ length: targetActivities }, () => sight), ...lunchAndDinner];
+      expect(sumPlannedMinutes(day), pace).toBe(maxActivityMinutes);
+      expect(isOverpacked(day, pace), pace).toBe(false);
+    }
+  });
+
+  it("are seven, nine and eleven", () => {
+    expect(PACE_BUDGETS.relaxed.maxActivityMinutes).toBe(7 * 60);
+    expect(PACE_BUDGETS.moderate.maxActivityMinutes).toBe(9 * 60);
+    expect(PACE_BUDGETS.active.maxActivityMinutes).toBe(11 * 60);
   });
 });
 

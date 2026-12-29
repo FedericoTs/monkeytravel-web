@@ -27,10 +27,25 @@ export interface PaceBudget {
   maxActivityMinutes: number;
 }
 
+/** The hours the pace line gives each sight or activity it asks for, lunch and dinner on top: plans take about two. */
+const HOURS_A_SIGHT = 2;
+
+/** What a day's meals take in the plans, lunch and dinner and the odd coffee. */
+const MEAL_HOURS_A_DAY = 3;
+
+/** Past its pace's hours by more than this, a day is a packed one. */
+const PACKED_PAST_MINUTES = 60;
+
+/** A pace's day: its sights at their hours, and room for the meals. A day that is just that is never over its hours. */
+const dayOf = (targetActivities: number): PaceBudget => ({
+  targetActivities,
+  maxActivityMinutes: (targetActivities * HOURS_A_SIGHT + MEAL_HOURS_A_DAY) * 60,
+});
+
 export const PACE_BUDGETS: Record<TripPace, PaceBudget> = {
-  relaxed: { targetActivities: 2, maxActivityMinutes: 360 },
-  moderate: { targetActivities: 3, maxActivityMinutes: 480 },
-  active: { targetActivities: 4, maxActivityMinutes: 600 },
+  relaxed: dayOf(2),
+  moderate: dayOf(3),
+  active: dayOf(4),
 };
 
 /**
@@ -77,15 +92,15 @@ export function isMealStop(activity: { type?: string | null }): boolean {
 }
 
 /**
- * Soft overpacked test: 25% over the time budget OR two sights and activities
- * past the target count, meals not counted. The time arm catches the sneakier
- * case of four 3-hour activities.
+ * Soft overpacked test: more than an hour over the time budget OR two sights and
+ * activities past the target count, meals not counted. The time arm catches the
+ * sneakier case of four 3-hour activities.
  */
 export function isOverpacked(activities: ReadonlyArray<Timed> | null | undefined, pace: TripPace): boolean {
   const budget = PACE_BUDGETS[pace];
   const planned = sumPlannedMinutes(activities);
   const count = (activities ?? []).filter((a) => isDayStop(a) && !isMealStop(a)).length;
-  return planned > budget.maxActivityMinutes * 1.25 || count >= budget.targetActivities + 2;
+  return planned > budget.maxActivityMinutes + PACKED_PAST_MINUTES || count >= budget.targetActivities + 2;
 }
 
 /** What the assistant is asked when someone presses to lighten a packed day. */
@@ -93,9 +108,6 @@ export function lightenDayRequest(dayNumber: number, activities: ReadonlyArray<T
   const hours = Math.round(sumPlannedMinutes(activities) / 60);
   return `Day ${dayNumber} has ${(activities ?? []).filter(isDayStop).length} stops and about ${hours} hours planned, which feels packed. Make it more relaxed.`;
 }
-
-/** The hours the pace line gives each sight or activity it asks for, lunch and dinner on top: plans take about two. */
-const HOURS_A_SIGHT = 2;
 
 /**
  * Human sentence quantifying a pace for generation prompts, e.g. "aim for ~3 sights and activities a day besides

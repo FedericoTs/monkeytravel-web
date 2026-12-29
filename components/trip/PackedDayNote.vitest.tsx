@@ -22,7 +22,7 @@ describe("PackedDayNote", () => {
     render(<PackedDayNote activities={stops(5, 130)} pace="moderate" onLighten={onLighten} className="mb-3" />);
     expect(screen.getByText("daySummary.overpacked")).toBeTruthy();
     expect(screen.getByText(/daySummary\.planned:10 h 50 min/)).toBeTruthy();
-    expect(screen.getByText(/daySummary\.ofBudget:8 h/)).toBeTruthy();
+    expect(screen.getByText(/daySummary\.ofBudget:9 h/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "daySummary.lighten" }));
     expect(onLighten).toHaveBeenCalledTimes(1);
     expect(screen.getByText("daySummary.overpacked").parentElement?.className).toContain("mb-3");
@@ -38,11 +38,11 @@ describe("PackedDayNote", () => {
     const { container, rerender } = render(<PackedDayNote activities={day} pace="active" onLighten={() => {}} />);
     expect(container.innerHTML).toBe("");
     rerender(<PackedDayNote activities={day} pace="relaxed" onLighten={() => {}} />);
-    expect(screen.getByText(/daySummary\.ofBudget:6 h/)).toBeTruthy();
+    expect(screen.getByText(/daySummary\.ofBudget:7 h/)).toBeTruthy();
   });
 
   it("takes an unknown pace as moderate", () => {
     render(<PackedDayNote activities={stops(6, 30)} pace={undefined} onLighten={() => {}} />);
-    expect(screen.getByText(/daySummary\.ofBudget:8 h/)).toBeTruthy();
+    expect(screen.getByText(/daySummary\.ofBudget:9 h/)).toBeTruthy();
   });
 });
