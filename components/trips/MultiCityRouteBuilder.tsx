@@ -16,6 +16,8 @@ import DestinationAutocomplete from "@/components/ui/DestinationAutocomplete";
 export interface RouteStop {
   city: string;
   nights: number;
+  /** The country an offered route puts it in; gone once another city is typed. */
+  country?: string;
 }
 
 const DEFAULT_MIN = 2;
@@ -59,7 +61,7 @@ export function MultiCityRouteBuilder({
             <DestinationAutocomplete
               compact
               value={row.city}
-              onChange={(city) => updateRow(i, { city })}
+              onChange={(city) => updateRow(i, { city, country: undefined })}
               placeholder={t("wizard.multiCity.cityPlaceholder", { number: i + 1 })}
               ariaLabel={t("wizard.multiCity.cityPlaceholder", { number: i + 1 })}
               className="min-w-0 flex-1"
