@@ -31,6 +31,18 @@ describe("geminiCostUsd", () => {
     expect(geminiCostUsd("gemini-2.5-pro", usage)).toBeCloseTo(11.25, 10);
   });
 
+  it.each(["gemini-3.6-flash", "gemini-3.8-flash"])("prices %s at the new rates from the day they start", (model) => {
+    const usage = { promptTokenCount: 2_000_000, cachedContentTokenCount: 1_000_000, candidatesTokenCount: 1_000_000 };
+    expect(geminiCostUsd(model, usage, new Date("2026-12-31T23:59:59Z"))).toBeCloseTo(0.75 + 0.075 + 3.75, 10);
+    expect(geminiCostUsd(model, usage, new Date("2027-01-01T00:00:00Z"))).toBeCloseTo(1.5 + 0.15 + 7.5, 10);
+    expect(geminiCostUsd(model, usage)).toBe(geminiCostUsd(model, usage, new Date()));
+  });
+
+  it("keeps the price of a model with no change announced", () => {
+    const usage = { promptTokenCount: 1_000_000, candidatesTokenCount: 1_000_000 };
+    expect(geminiCostUsd("gemini-3.5-flash-lite", usage, new Date("2027-06-01"))).toBeCloseTo(2.8, 10);
+  });
+
   it("prices an unknown model as Pro, so a new model can't make the figure too low", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const usage = { promptTokenCount: 1000, candidatesTokenCount: 1000 };
