@@ -57,6 +57,9 @@ const wiki = vi.fn(async (base: string, params: Record<string, string | number>)
             },
           }
         : {
+            ...(String(params.props).includes("sitelinks")
+              ? { sitelinks: Object.fromEntries(Object.entries(item.wikis ?? {}).map(([site, title]) => [site, { title }])) }
+              : {}),
             labels: Object.fromEntries(item.labels.map((value, i) => [i ? `l${i}` : "en", { value }])),
             aliases: { en: (item.aliases ?? []).map((value) => ({ value })) },
           };
@@ -254,6 +257,18 @@ describe("nameMatch", () => {
     expect(itemMatch(["Christchurch"], { labels: { en: { value: "Riverside Market, Christchurch" } } })).toBe(0);
   });
 
+  it("reads a name without the trip's city in it, and still not the place next door", () => {
+    const named = (value: string) => ({ labels: { en: { value } } });
+    expect(itemMatch(["Royal Palace"], named("Royal Palace of Madrid"))).toBe(0);
+    expect(itemMatch(["Royal Palace"], named("Royal Palace of Madrid"), "Madrid, Spain")).toBeGreaterThan(1.9);
+    expect(itemMatch(["Cloth Hall"], named("Kraków Cloth Hall"), "Krakow, Poland")).toBeGreaterThan(1.9);
+    expect(itemMatch(["Royal Palace"], named("Royal Palace of Brussels"), "Madrid, Spain")).toBe(0);
+    expect(itemMatch(["Cloth Hall"], named("Kraków Cloth Hall Gallery"), "Krakow, Poland")).toBe(0);
+    expect(itemMatch(["Museum of Dreams"], named("Museum of Rome"), "Rome, Italy")).toBe(0);
+    // The name as the activity has it comes first.
+    expect(itemMatch(["Royal Palace"], named("Royal Palace"), "Madrid, Spain")).toBeGreaterThan(itemMatch(["Royal Palace"], named("Royal Palace of Madrid"), "Madrid, Spain"));
+  });
+
   it("ranks a label above an alias with the same words", () => {
     const variants = ["Asakusa"];
     expect(itemMatch(variants, { labels: { en: { value: "Asakusa" } } })).toBeGreaterThan(
@@ -390,6 +405,22 @@ describe("findLandmarkPhoto", () => {
     files = [photo("Palatine.jpg"), photo("Forum.jpg")];
     const result = await findLandmarkPhoto({ names: ["Roman Forum and Palatine Hill"], lat: 41.8925, lng: 12.4853 }, signal);
     expect(["Palatine.jpg", "Forum.jpg"]).toContain(result?.name);
+  });
+
+  it("finds a sight whose name there has the trip's city in it", async () => {
+    found["Royal Palace"] = ["Q7"];
+    items.Q7 = { labels: ["Royal Palace of Madrid"], at: PARIS, images: { P18: ["Palace.jpg"] } };
+    files = [photo("Palace.jpg")];
+    const q = { names: ["Royal Palace"], lat: PARIS[0], lng: PARIS[1] };
+    expect(await findLandmarkPhoto(q, signal)).toBeNull();
+    expect((await findLandmarkPhoto({ ...q, destination: "Madrid, Spain" }, signal))?.name).toBe("Palace.jpg");
+  });
+
+  it("knows a sight by its article's title when its own names are others", async () => {
+    found["Cloth Hall"] = ["Q9"];
+    items.Q9 = { labels: ["Sukiennice"], wikis: { enwiki: "Kraków Cloth Hall" }, at: PARIS, images: { P18: ["Sukiennice.jpg"] } };
+    files = [photo("Sukiennice.jpg")];
+    expect((await findLandmarkPhoto({ names: ["Cloth Hall"], lat: PARIS[0], lng: PARIS[1], destination: "Krakow, Poland" }, signal))?.name).toBe("Sukiennice.jpg");
   });
 
   it("finds nothing when the place named alike is far away, or is a station", async () => {
