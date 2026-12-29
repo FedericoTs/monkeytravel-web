@@ -21,7 +21,7 @@ import { resolveAiLanguage } from "./language";
 import { answeredTransfer, rideIn } from "./transfer-legs";
 import { cityPointsFor } from "./city-points";
 import { curatedPointFor } from "./place-point";
-import { namesakesElsewhere, unmirroredCities } from "./mirrored-cities";
+import { namesakesElsewhere, unmirroredCities, withoutLoneAbroad } from "./mirrored-cities";
 import { daylightFor } from "./daylight";
 import { whatsOn } from "./whats-on";
 import {
@@ -104,7 +104,10 @@ export async function generateMultiCityItinerary(
     undefined,
     curated
   );
-  const points = cities.map((_, i) => curated[i] ?? tabled[i]);
+  const points = withoutLoneAbroad(
+    cities.map((_, i) => curated[i] ?? tabled[i]),
+    legs.map((leg) => leg.country)
+  );
 
   // Derive each city's date sub-range from the cumulative nights so the legs
   // tile the trip with no gap or overlap.

@@ -592,7 +592,7 @@ export interface TripCreationParams {
    * cities into one itinerary. Absent ⇒ existing single-`destination` path
    * (full back-compat). `destination` still carries the combined display label.
    */
-  destinations?: { city: string; nights: number }[];
+  destinations?: { city: string; nights: number; country?: string }[];
   /**
    * One stay of a city a route comes back to: the places its earlier stay there holds, for this stay to plan
    * others (lib/ai/multi-city).
