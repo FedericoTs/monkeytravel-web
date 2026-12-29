@@ -40,11 +40,11 @@ vi.mock("@/lib/supabase/admin", () => ({
         if (q.op === "select") return { data: db.subscribers[email] ?? null, error: null };
         if (q.op === "upsert") {
           const { email: to, ...rest } = q.value as { email: string; source: string; unsubscribed_at: string };
-          db.subscribers[to] ??= rest;
+          if (!db.subscribers[to] || !q.ignoreDuplicates) db.subscribers[to] = rest;
         }
-        if (q.op === "update" && db.subscribers[email]?.unsubscribed_at === null) {
-          Object.assign(db.subscribers[email], q.value);
-        }
+        const onlyUnset = q.filters.some(([op, column, value]) => op === "is" && column === "unsubscribed_at" && value === null);
+        const row = db.subscribers[email];
+        if (q.op === "update" && row && (!onlyUnset || row.unsubscribed_at === null)) Object.assign(row, q.value);
         return { data: null, error: null };
       }
       if (q.table === "email_log" && q.op === "insert") {
@@ -138,9 +138,9 @@ describe("the invitation's own link", () => {
     await confirm(signInviteUnsubscribeToken(INVITE));
     const first = db.subscribers["bea@example.com"];
     expect(first).toEqual({ source: "website", unsubscribed_at: expect.any(String) });
-    const date = first.unsubscribed_at;
+    first.unsubscribed_at = "2026-01-02T03:04:05.000Z";
     await confirm(signInviteUnsubscribeToken(INVITE));
-    expect(db.subscribers["bea@example.com"].unsubscribed_at).toBe(date);
+    expect(db.subscribers["bea@example.com"].unsubscribed_at).toBe("2026-01-02T03:04:05.000Z");
   });
 
   it("looking at it changes nothing", async () => {
@@ -158,8 +158,12 @@ describe("the invitation's own link", () => {
     expect(db.subscribers).toEqual({});
   });
 
-  it.each(["trip_invites", "email_subscribers"])("says so when %s fails", async (table) => {
-    db.refuse = (q) => q.table === table;
+  it.each([
+    ["trip_invites", "select"],
+    ["email_subscribers", "upsert"],
+    ["email_subscribers", "update"],
+  ])("says so when %s fails to %s", async (table, op) => {
+    db.refuse = (q) => q.table === table && q.op === op;
     expect((await confirm(signInviteUnsubscribeToken(INVITE))).status).toBe(500);
   });
 
