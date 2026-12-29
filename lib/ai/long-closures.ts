@@ -48,13 +48,13 @@ export const LONG_CLOSURES: LongClosure[] = [
     source: "https://www.smb.museum/en/whats-new/detail/the-pergamonmuseum-returns-opening-on-june-4th-2027/",
   },
   {
-    // Shut since 1 September 2026 "as we prepare for our next chapter", back in 2027 with no date yet: listed to
-    // the end of 2026, the part that is certain.
+    // Shut since 1 September 2026 "as we prepare for our next chapter". Its page gives no day it reopens, and the
+    // press expects early spring 2027: listed through February, and to be read again before it runs out.
     names: /\bmuseum of the future\b|\bmuseo del futuro\b|\bmuseu do futuro\b|متحف المستقبل/i,
     city: /\bdubai\b|\bdub[aá]i\b|دبي/i,
     from: "2026-09-01",
-    until: "2027-01-01",
-    label: "Museum of the Future (temporarily closed, reopening in 2027)",
+    until: "2027-03-01",
+    label: "Museum of the Future (temporarily closed, no reopening date yet)",
     source: "https://museumofthefuture.ae/en",
   },
   // Bangkok's two royal halls in Dusit. Neither has an official page for its closure; the cited page gives the
