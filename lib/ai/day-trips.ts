@@ -67,7 +67,7 @@ const later = (stop: Stop, minutes: number): Stop => {
 /** "Bangkok, Thailand" is Bangkok. */
 const cityOf = (destination: string) => destination.split(",")[0].trim() || destination.trim();
 /** Where a trip out goes, as the cards name it: the first stop's area when it gives one other than the base's, else its name. */
-function areaOf(stop: Stop, base: string): string {
+export function areaOf(stop: Stop, base: string): string {
   const area = typeof stop.location === "string" ? stop.location.trim() : "";
   return area && area.length <= 40 && area.toLowerCase() !== base.toLowerCase() ? area : (stop.name ?? "").trim();
 }

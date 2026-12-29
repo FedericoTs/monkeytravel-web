@@ -41,6 +41,8 @@ import { planChecks } from "@/lib/ai/plan-checks";
 import { askForDinners, daysWithoutDinner, dinnersLeftTogether, placesToEat, withDinners } from "@/lib/ai/dinners";
 import { atLocalDinnerHour, eatsEarly } from "@/lib/ai/meal-hours";
 import { withDayTripRides } from "@/lib/ai/day-trips";
+import { askForMoves, baseMoves, withMoveRides } from "@/lib/ai/base-moves";
+import { goesByCar } from "@/lib/ai/assistant/drive-rides";
 import { askForReplacements, leftOut, mealsToReplace, withReplacements } from "@/lib/ai/repeated-meals";
 import { askForSights, repeatedSights, sightNames, withSightReplacements } from "@/lib/ai/repeated-sights";
 import { askForGapStops, longGaps, withGapsFilled } from "@/lib/ai/long-gaps";
@@ -426,6 +428,14 @@ export async function POST(request: NextRequest) {
         early: eatsEarly(params),
       });
       const gapsAsked = askForGapStops(gapsWanted, { language: userLanguage, taken: sightNames(finalItinerary.days) });
+      //     A long trip through a country moves its base: the towns and the way there of each move,
+      //     asked for meanwhile too (lib/ai/base-moves.ts).
+      const movesWanted = baseMoves(finalItinerary.days);
+      const movesAsked = askForMoves(movesWanted, {
+        destination: params.destination,
+        language: userLanguage,
+        byCar: goesByCar(params.requirements, [params.destination]),
+      });
       //     A full day left without lunch gets one after a visit of it,
       //     asked for meanwhile too (lib/ai/lunches.ts).
       const lunchesWanted = daysWithoutLunch(finalItinerary.days, params.destination, fullEnds(params));
@@ -514,6 +524,16 @@ export async function POST(request: NextRequest) {
         leaving: !!params.departure && params.departure.date === params.endDate,
       });
       finalItinerary = { ...finalItinerary, days: dayTrips.days };
+      //          The morning the base moves gets the ride there.
+      const moveAnswer = await movesAsked;
+      const moves = withMoveRides(finalItinerary.days, movesWanted, moveAnswer.answers, {
+        destination: params.destination,
+        language: userLanguage,
+        currency: "USD",
+        asksFor: askedByName(params.mustDos),
+      });
+      finalItinerary = { ...finalItinerary, days: moves.days };
+      generationCost += moveAnswer.costUsd;
       // 5c. A stop the plan put in for the sunset, at the sunset of its own day and pin (lib/ai/sun-stops.ts), once
       //     the day's other stops have their places.
       const sunStops = atTheSunset(finalItinerary.days, params.destination);
@@ -699,6 +719,10 @@ export async function POST(request: NextRequest) {
                   : {}),
                 // Day trips far from the base with no ride, and how many got a way there and back.
                 ...(dayTrips.found > 0 ? { day_trips: { found: dayTrips.found, added: dayTrips.added } } : {}),
+                // Moves of the trip's base with no ride, how many got one, and how many the question named.
+                ...(moves.found > 0
+                  ? { base_moves: { found: moves.found, added: moves.added, answered: moveAnswer.answers.filter(Boolean).length } }
+                  : {}),
                 // Stops for the sunset: how many the sun already set in, how many moved to it, and why the others stayed.
                 ...sunStopsLog(sunStops),
                 ...(generationId ? { generation_id: generationId } : {}),
