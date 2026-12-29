@@ -18,9 +18,9 @@ const CACHE_TYPE = "wikimedia_landmark";
 const FOUND_DAYS = 30;
 const NONE_DAYS = 14;
 // A "none" carries the matcher's version. One from an older matcher is looked
-// up again: this one also takes a photo Commons' reviewers chose when a place
-// has none that will do, and knows a name made of kinds of place ("Tower Bridge").
-const NONE_VERSION = 4;
+// up again: this one also knows a place whose name there has the city in it
+// ("Royal Palace of Madrid").
+const NONE_VERSION = 5;
 // Room for one wait Wikimedia asks for (lib/images/wikimedia.ts).
 const BUILD_TIMEOUT_MS = 12_000;
 // Two lookups at a time: Wikidata answers 429 to more from one client.

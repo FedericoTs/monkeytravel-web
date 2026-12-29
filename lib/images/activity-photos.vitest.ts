@@ -102,23 +102,33 @@ describe("fetchActivityImages", () => {
       { name: "Gelato stop", type: "food", coordinates: { lat: 0, lng: 0 } },
     ]);
     expect(landmarkPhotos.mock.calls[0][0]).toEqual([
-      { key: "colosseum|rome italy", names: ["Colosseo", "Colosseum"], lat: 41.8902, lng: 12.4922, meal: false },
-      { key: "pantheon|rome italy", names: ["Pantheon"], lat: 41.8986, lng: 12.4769, meal: false },
+      { key: "colosseum|rome italy", names: ["Colosseo", "Colosseum"], lat: 41.8902, lng: 12.4922, meal: false, destination: "Rome, Italy" },
+      { key: "pantheon|rome italy", names: ["Pantheon"], lat: 41.8986, lng: 12.4769, meal: false, destination: "Rome, Italy" },
       { key: "gelato stop|rome italy", names: ["Gelato stop"], meal: true },
     ]);
+  });
+
+  it("asks for the sights before the places to eat, each in the plan's order", async () => {
+    await rome([
+      { name: "Breakfast at Bar del Fico", type: "cafe" },
+      { name: "Pantheon", type: "landmark" },
+      { name: "Lunch at Armando", type: "restaurant" },
+      { name: "Trevi Fountain", type: "landmark" },
+    ]);
+    expect(landmarkPhotos.mock.calls[0][0].map((l) => l.key.split("|")[0])).toEqual(["pantheon", "trevi fountain", "breakfast at bar del fico", "lunch at armando"]);
   });
 
   it("does not lend Google's name or point when its place is another one", async () => {
     await rome([{ name: "Dinner at Felice a Testaccio", type: "restaurant", coordinates: { lat: 41.8765, lng: 12.4762 } }]);
     expect(landmarkPhotos.mock.calls[0][0]).toEqual([
-      { key: "dinner at felice a testaccio|rome italy", names: ["Dinner at Felice a Testaccio"], lat: 41.8765, lng: 12.4762, meal: true },
+      { key: "dinner at felice a testaccio|rome italy", names: ["Dinner at Felice a Testaccio"], lat: 41.8765, lng: 12.4762, meal: true, destination: "Rome, Italy" },
     ]);
   });
 
   it("lends the first part of Google's name only: the rest says where the place is", async () => {
     await rome([{ name: "Flamenco Show at Tablao Cordobes", type: "entertainment" }]);
     expect(landmarkPhotos.mock.calls[0][0]).toEqual([
-      { key: "flamenco show at tablao cordobes|rome italy", names: ["Tablao Flamenco Cordobes", "Flamenco Show at Tablao Cordobes"], lat: 41.8902, lng: 12.4922, meal: false },
+      { key: "flamenco show at tablao cordobes|rome italy", names: ["Tablao Flamenco Cordobes", "Flamenco Show at Tablao Cordobes"], lat: 41.8902, lng: 12.4922, meal: false, destination: "Rome, Italy" },
     ]);
   });
 
