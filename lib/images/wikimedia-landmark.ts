@@ -15,6 +15,8 @@ export interface LandmarkQuery {
   lng: number;
   /** A meal or a drink: the later parts of its name say where it is ("Afuri Ramen (Harajuku)"). */
   meal?: boolean;
+  /** Where the trip goes: an item's name can add it ("Royal Palace of Madrid" for "Royal Palace"). */
+  destination?: string;
 }
 
 const RADIUS_M = 1500;
@@ -216,6 +218,8 @@ export function distanceM(lat1: number, lng1: number, lat2: number, lng2: number
 interface Labelled {
   labels?: Record<string, { value: string }>;
   aliases?: Record<string, { value: string }[]>;
+  /** Its Wikipedia articles, by site. */
+  sitelinks?: Record<string, { title?: string }>;
 }
 
 interface Snak {
@@ -223,17 +227,27 @@ interface Snak {
 }
 
 /**
- * An item's best match among the activity's names; a label beats an alias. A
+ * An item's best match among the activity's names; a label beats an alias, and an article's title is a label too: the
+ * item of Kraków's Cloth Hall is labelled "Sukiennice" and its article "Kraków Cloth Hall". A
  * label's part after a comma says where it is ("Riverside Market, Christchurch"),
- * so its first part counts too.
+ * so its first part counts too, and so does a name without the trip's destination.
  */
-export function itemMatch(variants: string[], item: Labelled): number {
-  const labels = Object.values(item.labels ?? {}).flatMap((l) => (l.value.includes(",") ? [l.value, l.value.split(",")[0]] : [l.value]));
+export function itemMatch(variants: string[], item: Labelled, destination = ""): number {
+  const city = new Set(nameTokens(destination).filter((t) => !isKind(t)));
+  const match = (v: string[], name: string) => {
+    const words = nameTokens(name);
+    const rest = words.filter((t) => !city.has(t));
+    // "Museum of Rome" without its city names no place.
+    const without = rest.length < words.length && namesAPlace(rest) ? nameMatch(v, rest) - 0.02 : 0;
+    return Math.max(nameMatch(v, words), without);
+  };
+  const titles = Object.values(item.sitelinks ?? {}).flatMap((s) => (s.title ? [s.title] : []));
+  const labels = [...Object.values(item.labels ?? {}).map((l) => l.value), ...titles].flatMap((l) => (l.includes(",") ? [l, l.split(",")[0]] : [l]));
   const aliases = Object.values(item.aliases ?? {}).flat().map((a) => a.value);
   let best = 0;
   for (const v of variants.map(nameTokens)) {
-    for (const l of labels) best = Math.max(best, nameMatch(v, nameTokens(l)));
-    for (const al of aliases) best = Math.max(best, nameMatch(v, nameTokens(al)) - 0.01);
+    for (const l of labels) best = Math.max(best, match(v, l));
+    for (const al of aliases) best = Math.max(best, match(v, al) - 0.01);
   }
   return best;
 }
@@ -254,11 +268,11 @@ async function searchItems(text: string, q: LandmarkQuery, signal: AbortSignal, 
   return (d.query?.search ?? []).map((s) => s.title);
 }
 
-type Entity = Labelled & { claims?: Record<string, Snak[]>; sitelinks?: Record<string, { title?: string }> };
+type Entity = Labelled & { claims?: Record<string, Snak[]> };
 
 async function entities(ids: string[], props: string, signal: AbortSignal): Promise<Record<string, Entity>> {
   if (!ids.length) return {};
-  const d = (await wiki(WIKIDATA_API, { action: "wbgetentities", ids: ids.join("|"), props, languages: LANGUAGES }, signal)) as {
+  const d = (await wiki(WIKIDATA_API, { action: "wbgetentities", ids: ids.join("|"), props, languages: LANGUAGES, sitefilter: LEAD_WIKIS.map((l) => `${l}wiki`).join("|") }, signal)) as {
     entities?: Record<string, Entity>;
   };
   return d.entities ?? {};
@@ -316,9 +330,9 @@ export async function findLandmarkPhoto(q: LandmarkQuery, signal: AbortSignal): 
       if (!words.length || (any && words.length < 2)) continue;
       for (const id of await searchItems(words.join(any ? " OR " : " "), q, signal, pass !== "anywhere")) ids.add(id);
     }
-    items = await entities([...ids].slice(0, 20), "labels|aliases", signal);
+    items = await entities([...ids].slice(0, 20), "labels|aliases|sitelinks", signal);
     ranked = Object.entries(items)
-      .map(([id, item]) => ({ id, score: itemMatch(variants, item) }))
+      .map(([id, item]) => ({ id, score: itemMatch(variants, item, q.destination) }))
       .filter((r) => r.score > 0)
       .sort((x, y) => y.score - x.score);
     if (ranked.length) {
