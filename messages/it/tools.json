@@ -113,7 +113,7 @@
     "selectPassport": "Seleziona il tuo passaporto",
     "selectDestination": "Seleziona destinazione",
     "checkButton": "Verifica requisiti",
-    "resultIntro": "Con passaporto {passport}, per andare in {destination}:",
+    "resultIntro": "Passaporto: {passport}. Destinazione: {destination}.",
     "status": {
       "visa free": "✓ Nessun visto richiesto",
       "visa free days": "✓ Nessun visto fino a {days} giorni",

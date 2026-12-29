@@ -1,7 +1,7 @@
 {
   "breadcrumb": "Passaportes",
-  "h1": "Para onde você pode ir com um passaporte {country}?",
-  "lede": "Um passaporte {country} abre <strong>{count} de {total} destinos</strong> sem nenhuma burocracia antes de voar: sem visto ou com visto na chegada. Todo o resto está abaixo, agrupado pelo que realmente exige de você.",
+  "h1": "Para onde você pode ir com {passport}?",
+  "lede": "Com {passport} você pode ir para <strong>{count} de {total} destinos</strong> sem nenhuma burocracia antes de voar: sem visto ou com visto na chegada. Todo o resto está abaixo, agrupado pelo que realmente exige de você.",
   "days": "{days} dias",
   "others": "Outros passaportes",
   "byPassport": "Destinos sem visto por passaporte",
@@ -43,8 +43,8 @@
   },
   "meta": {
     "title": "Passaporte {country}: {count} destinos sem visto",
-    "description": "Um passaporte {country} entra sem visto em {free} destinos e {count} no total não exigem nada antes de voar. Mais cada país com eTA ou visto."
+    "description": "Com {passport} você entra sem visto em {free} destinos e {count} no total não exigem nada antes de voar. Mais cada país com eTA ou visto."
   },
-  "mapTitle": "Até onde vai um passaporte {country}",
-  "mapCaption": "Colorido pelo que cada país exige de um passaporte {country}. Tuvalu e Kosovo não são desenhados — não têm polígono na geometria de origem — mas ambos aparecem nas listas abaixo."
+  "mapTitle": "Até onde vai {passport}",
+  "mapCaption": "Colorido pelo que cada país exige de {passport}. Tuvalu e Kosovo não são desenhados — não têm polígono na geometria de origem — mas ambos aparecem nas listas abaixo."
 }

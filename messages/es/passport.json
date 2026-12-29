@@ -1,7 +1,7 @@
 {
   "breadcrumb": "Pasaportes",
-  "h1": "¿Adónde puedes ir con un pasaporte de {country}?",
-  "lede": "Un pasaporte de {country} te abre <strong>{count} de {total} destinos</strong> sin ningún trámite antes de volar: sin visado o con visado a la llegada. Todo lo demás está abajo, agrupado por lo que realmente te exige.",
+  "h1": "¿Adónde puedes ir con {passport}?",
+  "lede": "Con {passport} puedes ir a <strong>{count} de {total} destinos</strong> sin ningún trámite antes de volar: sin visado o con visado a la llegada. Todo lo demás está abajo, agrupado por lo que realmente te exige.",
   "days": "{days} días",
   "others": "Otros pasaportes",
   "byPassport": "Destinos sin visado por pasaporte",
@@ -43,8 +43,8 @@
   },
   "meta": {
     "title": "Pasaporte de {country}: {count} destinos sin visado",
-    "description": "Un pasaporte de {country} entra sin visado en {free} destinos y {count} en total no piden nada antes de volar. Más cada país con eTA o visado."
+    "description": "Con {passport} entras sin visado en {free} destinos y {count} en total no piden nada antes de volar. Más cada país con eTA o visado."
   },
-  "mapTitle": "Adónde llega un pasaporte de {country}",
-  "mapCaption": "Coloreado según lo que cada país exige a un pasaporte de {country}. Tuvalu y Kosovo no se dibujan —no tienen polígono en la geometría de origen— pero ambos están en las listas de abajo."
+  "mapTitle": "Adónde llega {passport}",
+  "mapCaption": "Coloreado según lo que cada país exige a {passport}. Tuvalu y Kosovo no se dibujan —no tienen polígono en la geometría de origen— pero ambos están en las listas de abajo."
 }
