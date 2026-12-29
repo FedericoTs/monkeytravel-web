@@ -23,6 +23,11 @@ interface UnsubscribeConfirmButtonProps {
    * address.
    */
   reminder?: boolean;
+  /**
+   * An invitation's link: every trip invitation to the address it went to
+   * (what: profile.unsubscribe.invite). The address may have no account.
+   */
+  invite?: boolean;
 }
 
 type State =
@@ -42,9 +47,10 @@ export function UnsubscribeConfirmButton({
   what,
   guest = false,
   reminder = false,
+  invite = false,
 }: UnsubscribeConfirmButtonProps) {
   const t = useTranslations("profile.unsubscribe");
-  const noAccount = guest || reminder;
+  const noAccount = guest || reminder || invite;
   const [state, setState] = useState<State>({ kind: "idle" });
 
   const settingsLink = (chunks: ReactNode) => (
@@ -97,7 +103,9 @@ export function UnsubscribeConfirmButton({
             ? t("guest.doneBody", { what })
             : reminder
               ? t("reminder.doneBody")
-              : t("doneBody", { what })}
+              : invite
+                ? t("invite.doneBody")
+                : t("doneBody", { what })}
         </p>
         {!noAccount && (
           <p className="text-sm text-slate-500">
@@ -114,7 +122,13 @@ export function UnsubscribeConfirmButton({
         {t("confirmTitle", { what })}
       </h1>
       <p className="text-slate-600 mb-6">
-        {guest ? t("guest.confirmBody") : reminder ? t("reminder.confirmBody") : t("confirmBody", { what })}
+        {guest
+          ? t("guest.confirmBody")
+          : reminder
+            ? t("reminder.confirmBody")
+            : invite
+              ? t("invite.confirmBody")
+              : t("confirmBody", { what })}
       </p>
       <button
         type="button"

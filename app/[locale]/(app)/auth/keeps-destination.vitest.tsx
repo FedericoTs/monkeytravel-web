@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 const s = vi.hoisted(() => ({ search: "" }));
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(s.search) }));
-vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: () => Object.assign((key: string) => key, { rich: (key: string) => key }) }));
 vi.mock("@/lib/i18n/routing", () => ({
   useRouter: () => ({ push: () => {} }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => <a href={href} {...rest}>{children}</a>,

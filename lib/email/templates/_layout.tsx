@@ -34,7 +34,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { layoutCopy, type EmailLocale } from "../copy";
 
 interface EmailLayoutProps {
@@ -112,6 +112,30 @@ export const otpCodeText: React.CSSProperties = {
   margin: 0,
 };
 
+const SETTINGS_URL = `${APP_URL}/profile/notifications`;
+
+/**
+ * The footer's links, for the HTML and the plain text alike. A link that stops
+ * the email says so; the settings page follows it for an account, and stands
+ * alone when that is all there is. A sender's own label (a guest's or a reminder's
+ * footer) goes with its own link only: those readers have no settings page.
+ */
+export function footerLinks({
+  unsubscribeUrl,
+  locale = "en",
+  footerCopy,
+}: Pick<EmailLayoutProps, "unsubscribeUrl" | "locale" | "footerCopy">): { label: string; url: string }[] {
+  const t = layoutCopy[locale];
+  if (footerCopy) return [{ label: footerCopy.link, url: unsubscribeUrl ?? SETTINGS_URL }];
+  const manage = { label: t.manage, url: SETTINGS_URL };
+  return unsubscribeUrl && unsubscribeUrl !== SETTINGS_URL ? [{ label: t.unsubscribe, url: unsubscribeUrl }, manage] : [manage];
+}
+
+/** The same links as lines of a plain-text email. */
+export function footerLinksText(props: Parameters<typeof footerLinks>[0]): string[] {
+  return footerLinks(props).map((link) => `${link.label}: ${link.url}`);
+}
+
 export function EmailLayout({
   preview,
   unsubscribeUrl,
@@ -119,9 +143,8 @@ export function EmailLayout({
   footerCopy,
   children,
 }: EmailLayoutProps) {
-  const finalUnsubscribeUrl =
-    unsubscribeUrl ?? `${APP_URL}/profile/notifications`;
   const t = layoutCopy[locale];
+  const links = footerLinks({ unsubscribeUrl, locale, footerCopy });
 
   return (
     <Html lang={locale}>
@@ -176,9 +199,14 @@ export function EmailLayout({
             <Hr style={hr} />
             <Text style={footerText}>
               {footerCopy?.reason ?? t.footerReason}{" "}
-              <Link href={finalUnsubscribeUrl} style={footerLink}>
-                {footerCopy?.link ?? t.manage}
-              </Link>
+              {links.map((link, i) => (
+                <Fragment key={link.url}>
+                  {i > 0 && " · "}
+                  <Link href={link.url} style={footerLink}>
+                    {link.label}
+                  </Link>
+                </Fragment>
+              ))}
             </Text>
             <Text style={footerBrand}>
               <Link href={APP_URL} style={footerBrandLink}>

@@ -10,7 +10,7 @@
  */
 
 import { Button, Heading, Section, Text } from "@react-email/components";
-import { EmailLayout } from "./_layout";
+import { EmailLayout, footerLinksText } from "./_layout";
 import { inviteCopy, layoutCopy, type EmailLocale } from "../copy";
 import { h1, leadText, bodyText, linkText, button } from "./_styles";
 
@@ -25,19 +25,20 @@ export interface InviteEmailProps {
   /** Optional personal note from the inviter (max ~500 chars). */
   message?: string;
   /**
-   * Optional pre-built HMAC unsubscribe URL. Invites are technically
-   * transactional (the recipient was explicitly named) so the layout
-   * unsubscribe link is mostly a "manage preferences" courtesy. When
-   * the orchestrator can mint a tokenized link (user_id known + secret
-   * configured), it passes it here; otherwise the layout falls back
-   * to the generic /profile/notifications URL.
+   * The signed link that stops invitations to this address
+   * (buildInviteUnsubscribeUrl in ../unsubscribe), passed by the invite route.
+   * Without one the footer links to the settings page.
    */
   unsubscribeUrl?: string;
   /** Recipient UI language — localizes the shared shell. */
   locale?: EmailLocale;
 }
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://monkeytravel.app";
+/** The invited person's footer: why they got this, and the link that stops it when there is one. */
+function invitedFooter(locale: EmailLocale, unsubscribeUrl: string | undefined) {
+  const t = layoutCopy[locale];
+  return { reason: t.footerReasonInvited, link: unsubscribeUrl ? t.unsubscribe : t.manage };
+}
 
 export default function InviteEmail({
   inviterName,
@@ -56,9 +57,9 @@ export default function InviteEmail({
   return (
     <EmailLayout
       preview={preview}
-      unsubscribeUrl={unsubscribeUrl ?? `${APP_URL}/profile/notifications`}
+      unsubscribeUrl={unsubscribeUrl}
       locale={locale}
-      footerCopy={{ reason: layoutCopy[locale].footerReasonInvited, link: layoutCopy[locale].manage }}
+      footerCopy={invitedFooter(locale, unsubscribeUrl)}
     >
       <Heading as="h1" style={h1}>
         {t.heading(inviterName)}
@@ -115,6 +116,7 @@ export function inviteEmailText(props: InviteEmailProps): string {
     "",
     "—",
     `MonkeyTravel · ${layoutCopy[locale].tagline}`,
+    ...footerLinksText({ ...props, footerCopy: invitedFooter(locale, props.unsubscribeUrl) }),
   ];
   return lines.filter((l) => l !== undefined).join("\n");
 }

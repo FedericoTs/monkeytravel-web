@@ -91,6 +91,12 @@ const MAX_ROWS_PER_RUN = 200;
 const DOMESTIC_AWARE_SLOTS = new Set<string>(["visa_check_7d", "pack_early_14d", "confirm_1d"]);
 
 /**
+ * Slots still queued for every trip but no longer sent: the 45-day goodbye.
+ * The 21-day email closes the series (TERMINAL_FOLLOWUP_SLOTS).
+ */
+const RETIRED_SLOTS = new Set<string>(["followup_final_45d"]);
+
+/**
  * Optional cap on how many emails ONE cron run may actually send.
  *
  * The canary control: TRIP_NOTIFICATIONS_SEND_CAP=5 lets a run land in a
@@ -442,6 +448,11 @@ async function processRow(
     }
   }
 
+  if (RETIRED_SLOTS.has(row.slot)) {
+    await persistOutcome(svc, row.id, "suppressed", "slot_retired");
+    return "skipped";
+  }
+
   // 2a-bis. EXIT CONDITION for the post-trip sequence.
   //
   // The sequence exists to re-engage people who planned one trip and went
@@ -583,7 +594,7 @@ async function processRow(
     let returned = false;
     if (from) {
       try {
-        returned = cameBack(from, await loadEngagement(svc, row.user_id, user.email, from));
+        returned = cameBack(from, await loadEngagement(svc, row.user_id, from));
       } catch (err) {
         const message = (err as { message?: string } | null)?.message ?? String(err);
         await persistOutcome(svc, row.id, "failed", "engagement_read_error", message);

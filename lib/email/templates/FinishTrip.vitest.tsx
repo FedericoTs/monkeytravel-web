@@ -40,6 +40,7 @@ describe("FinishTripEmail", () => {
     const text = finishTripEmailText({ ...props, locale: "it" });
     expect(text).toContain(`Plan my trip: ${props.ctaUrl}`);
     expect(text).toContain("— The MonkeyTravel Team");
-    expect(text).toContain("Gestisci le preferenze: https://monkeytravel.app/unsubscribe?token=abc.def");
+    expect(text).toContain("Annulla iscrizione: https://monkeytravel.app/unsubscribe?token=abc.def");
+    expect(text).toContain("Gestisci le preferenze: https://monkeytravel.app/profile/notifications");
   });
 });

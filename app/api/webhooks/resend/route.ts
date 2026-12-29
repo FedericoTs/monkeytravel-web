@@ -20,7 +20,7 @@
  * Setup checklist (done outside this file):
  *   1. Generate a secret: in Resend dashboard → Webhooks → Add endpoint.
  *      Use https://monkeytravel.app/api/webhooks/resend as the URL.
- *      Subscribe to: email.bounced, email.complained, email.opened,
+ *      Subscribe to: email.bounced, email.complained, email.received,
  *      contact.updated, contact.deleted.
  *   2. Copy the secret (format: whsec_<base64>) → Vercel env
  *      `RESEND_WEBHOOK_SECRET` for production.
@@ -32,7 +32,6 @@
  *   email.complained  → set status='complained', complained_at=NOW()
  *                       AND notification_settings.marketingNotifications=false
  *                       (a spam complaint is a hard, cross-channel opt-out)
- *   email.opened      → set opened_at=NOW() if not set
  *   contact.updated   → if the contact is unsubscribed and its account still
  *   contact.deleted     takes marketing, turn off marketing and trip reminders
  *                       (what the one-click link does) — mirrors a native
@@ -42,7 +41,7 @@
  *                       already declines marketing (the audience sync's own
  *                       flag), changes nothing.
  *
- * Events we ack but ignore: email.sent, email.delivered, email.delivery_delayed,
+ * Events we ack but ignore: email.sent, email.delivered, email.opened, email.delivery_delayed,
  * email.clicked. We already track sent at dispatch time; delayed isn't
  * actionable; clicks aren't in scope.
  *
@@ -446,7 +445,6 @@ Reply directly to this message to answer the sender.
 
   // Map email.* event → email_log status update.
   let targetStatus: "bounced" | "complained" | null = null;
-  let openedOnly = false;
   switch (eventType) {
     case "email.bounced":
       // Marking it bounced would stop every later email to the address, trip reminders included,
@@ -459,9 +457,6 @@ Reply directly to this message to answer the sender.
       break;
     case "email.complained":
       targetStatus = "complained";
-      break;
-    case "email.opened":
-      openedOnly = true;
       break;
     default:
       // Acknowledge silently — sent/delivered/clicked/etc.
@@ -492,25 +487,6 @@ Reply directly to this message to answer the sender.
   // date message_id population.
 
   try {
-    if (openedOnly) {
-      // Best-effort open tracking. Only update if message_id matches AND
-      // opened_at is currently null (don't overwrite an earlier open).
-      if (messageId) {
-        const { error } = await admin
-          .from("email_log")
-          .update({ opened_at: new Date().toISOString() })
-          .eq("message_id", messageId)
-          .is("opened_at", null);
-        if (error) {
-          console.error(
-            "[resend-webhook] opened_at update failed",
-            error
-          );
-        }
-      }
-      return NextResponse.json({ ok: true, recorded: "opened" });
-    }
-
     // Bounce or complaint — flip the row's status and timestamp the event.
     // This drives the suppression check at the top of dispatchEmail; once
     // status is 'bounced' or 'complained' any future send to the same

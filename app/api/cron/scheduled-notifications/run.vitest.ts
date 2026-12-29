@@ -669,10 +669,24 @@ describe("the post-trip follow-ups", () => {
   it("fail closed when the coming back can't be read", async () => {
     trips = [finished()];
     rows = [due("row-a", "a", "followup_return_3d")];
-    refuse = (q) => (q.table === "email_log" ? "read failed" : null);
+    refuse = (q) => (q.table === "page_views" ? "read failed" : null);
     await run();
     expect(sends()).toEqual([]);
     expect(row("row-a")).toMatchObject({ status: "failed", skipped_reason: "engagement_read_error" });
+  });
+
+  it("the 45-day goodbye is no longer sent, and the 21-day email says it's the last", async () => {
+    cameBack = true;
+    trips = [finished({ start_date: daysFromNow(-51), end_date: daysFromNow(-48) })];
+    rows = [due("row-a", "a", "followup_final_45d")];
+    await run();
+    expect(sends()).toEqual([]);
+    expect(row("row-a")).toMatchObject({ status: "suppressed", skipped_reason: "slot_retired" });
+
+    trips = [finished({ start_date: daysFromNow(-27), end_date: daysFromNow(-24) })];
+    rows = [due("row-b", "a", "followup_next_21d")];
+    await run();
+    expect(sends()[0].template.props.finalNote).toBe(messages("en").tripFollowupEmail.finalNote);
   });
 
   it("name the day the trip ended", async () => {

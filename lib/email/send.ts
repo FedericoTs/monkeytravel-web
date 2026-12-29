@@ -63,6 +63,7 @@ import ParticipantPlanEmail, {
   type ParticipantPlanEmailProps,
 } from "./templates/ParticipantPlan";
 import { buildUnsubscribeUrl, type UnsubKey } from "./unsubscribe";
+import { invitesStopped } from "./invite-opt-out";
 import { normalizeEmailLocale, type EmailLocale } from "./copy";
 
 export type EmailTemplate =
@@ -136,13 +137,13 @@ interface DispatchOptions {
   /**
    * For opt-out checks. If supplied, we look up the user's
    * notification_settings and apply the relevant per-type toggle.
-   * Pass `null` for transactional sends (invites, account emails)
-   * where opt-out doesn't apply.
+   * Pass `null` for an address with no known account. An invitation
+   * is then checked by address instead (./invite-opt-out).
    */
   recipientUserId: string | null;
   /**
-   * The unsubscribe link of a recipient with no account: a trip's guest
-   * (buildParticipantUnsubscribeUrl in ./unsubscribe). Used only when
+   * The unsubscribe link of a recipient with no known account: a trip's guest
+   * or an invited address (the row links in ./unsubscribe). Used only when
    * recipientUserId is null, as the footer link and the List-Unsubscribe
    * headers, the way an account's own link is.
    */
@@ -183,9 +184,9 @@ interface DispatchOptions {
 }
 
 export const NOTIFICATION_SETTING_KEY: Record<EmailTemplate["id"], string | null> = {
-  // Invites are transactional — no opt-out. The user being invited didn't
-  // sign up for our notification settings UI; they should always get the
-  // first invite.
+  // An invitation is sent by a person to an address, which may have no
+  // account: no switch of its own. What stops it is checked by address
+  // (invitesStopped in ./invite-opt-out).
   invite: null,
   // Vote-cast is collaboration — gated by emailNotifications + collabVotes
   vote_cast: "collabVotes",
@@ -230,7 +231,7 @@ export const NOTIFICATION_SETTING_KEY: Record<EmailTemplate["id"], string | null
  * back to /profile/notifications in the layout).
  */
 const UNSUB_KEY: Record<EmailTemplate["id"], UnsubKey | null> = {
-  invite: null, // transactional — recipient may not have an account yet
+  invite: null, // the sender passes the invitation's link
   vote_cast: "collabVotes",
   picks_added: "collabVotes",
   trip_reminder: "tripReminders",
@@ -242,6 +243,31 @@ const UNSUB_KEY: Record<EmailTemplate["id"], UnsubKey | null> = {
   kept_plan: null, // one email, with nothing after it to stop, or the reminders' link from the sender
   plan_reminder: null, // the sender passes the reminder's link
 };
+
+/**
+ * Record an email held back because its reader said no. Audit only: a failed
+ * insert must not turn an opt-out into a send.
+ */
+async function logDisabled(
+  admin: ReturnType<typeof createAdminClient>,
+  options: DispatchOptions,
+  recipient: string
+): Promise<void> {
+  const { error } = await admin.from("email_log").insert({
+    recipient_email: recipient,
+    template_id: options.template.id,
+    status: "skipped_disabled",
+    idempotency_key: options.idempotencyKey ?? null,
+    metadata: options.metadata ?? {},
+  });
+  if (!error) return;
+  console.error("[email/send] skipped_disabled audit log insert failed", error);
+  captureToSentry(error, {
+    stage: "log_insert_skipped_disabled",
+    recipient,
+    idempotencyKey: options.idempotencyKey,
+  });
+}
 
 /**
  * Dispatch one email. Renders, checks opt-out, logs, sends. Idempotent
@@ -349,9 +375,26 @@ export async function dispatchEmail(
   // opt-out lookup below to avoid an extra round-trip), then fall back to en.
   let recipientLocale: EmailLocale | undefined = options.locale;
 
-  // 3. Opt-out check (only for non-transactional templates and only when
-  //    we have a recipient user). Transactional emails (invites) skip
-  //    this — being explicitly invited overrides general opt-out.
+  // 3a. An invitation goes to an address, so what stops it is read by
+  //     address: someone who said no to our emails doesn't get one because
+  //     somebody else typed their address.
+  if (options.template.id === "invite") {
+    let stopped: boolean;
+    try {
+      stopped = await invitesStopped(admin, recipient);
+    } catch (optOutErr) {
+      // FAIL CLOSED, like the settings read below.
+      captureToSentry(optOutErr, { stage: "invite_opt_out_read", recipient, idempotencyKey: options.idempotencyKey });
+      return { ok: false, status: "failed", error: "invite_opt_out_read_failed" };
+    }
+    if (stopped) {
+      await logDisabled(admin, options, recipient);
+      return { ok: true, status: "skipped_disabled" };
+    }
+  }
+
+  // 3b. Opt-out check for templates with a switch, when we have a recipient
+  //     user.
   const settingKey = NOTIFICATION_SETTING_KEY[options.template.id];
   if (settingKey && options.recipientUserId) {
     const { data: prefs, error: prefsErr } = await admin
@@ -389,27 +432,7 @@ export async function dispatchEmail(
     const perType = ns[settingKey];
     const optedOut = emailMaster === false || perType === false;
     if (optedOut) {
-      const { error: disInsErr } = await admin.from("email_log").insert({
-        recipient_email: recipient,
-        template_id: options.template.id,
-        status: "skipped_disabled",
-        idempotency_key: options.idempotencyKey ?? null,
-        metadata: options.metadata ?? {},
-      });
-      if (disInsErr) {
-        // Audit-only insert — the actionable outcome (didn't send) is
-        // unchanged. Logging failure must not flip a user opt-out into a
-        // surprise send.
-        console.error(
-          "[email/send] skipped_disabled audit log insert failed",
-          disInsErr
-        );
-        captureToSentry(disInsErr, {
-          stage: "log_insert_skipped_disabled",
-          recipient,
-          idempotencyKey: options.idempotencyKey,
-        });
-      }
+      await logDisabled(admin, options, recipient);
       return { ok: true, status: "skipped_disabled" };
     }
   }

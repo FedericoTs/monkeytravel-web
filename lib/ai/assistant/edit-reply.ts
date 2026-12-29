@@ -33,6 +33,7 @@ import {
   lengthUnchangedNote,
   lockedDayReply,
   missingAnswerReply,
+  costsNowReply,
   planCostsReply,
   uncoveredDaysNote,
   wizardFallbackReply,
@@ -48,7 +49,7 @@ import {
   withoutBudgetClaims,
 } from "@/lib/ai/assistant/honesty";
 import { type PlanCosts } from "@/lib/ai/assistant/plan-costs";
-import { withoutWrongTotals } from "@/lib/ai/assistant/total-claims";
+import { givesTotal, TO_A_BUDGET, withoutWrongTotals, withRightDayCosts } from "@/lib/ai/assistant/total-claims";
 import { daysMentioned } from "@/lib/ai/assistant/day-target";
 import { currencySwitchedNote, withoutCurrencyTalk } from "@/lib/ai/assistant/currency-request";
 import type { PlacesAway } from "./city-days";
@@ -103,6 +104,13 @@ export type PlaceOnDay = { name: string; day: number };
 const DAY_WORD: Record<string, string> = { en: "Day", es: "Día", it: "Giorno", pt: "Dia" };
 
 /** One line per changed day, from the edits' own summaries. */
+/** The reply with what the plan costs: after its words, before a list left without them. */
+function withCosts(text: string, costs: string): string {
+  if (!text) return costs;
+  if (/^[-•*]\s/.test(text)) return `${costs}\n${text}`;
+  return `${text}${/\n[-•*]\s[^\n]*$/.test(text) ? "\n" : " "}${costs}`;
+}
+
 function daySummaries(locale: string | undefined, edits: DayEdit[]): string {
   const word = DAY_WORD[locale ?? "en"] ?? DAY_WORD.en;
   return edits
@@ -135,6 +143,8 @@ export function composeReply(p: {
   costs?: PlanCosts | null;
   /** The same, once the change is made. */
   costsAfter?: PlanCosts | null;
+  /** They asked to spend less, and the plan's prices can be added up: the reply says what it comes to now. */
+  askedCheaper?: boolean;
   /** Days the change concerns that could not be prepared in time. */
   daysLeft?: number[];
   /** The change is about every day of the trip: they asked for that, or the reply says it is. */
@@ -251,25 +261,32 @@ export function composeReply(p: {
   // Next to a currency switch, the model's "the plan is already in EUR" goes;
   // the prices of the change stay.
   if (p.currency) text = withoutCurrencyTalk(text, true) || text;
+  // "Closer to your 150 EUR budget" on a plan that comes to more: its sum now and before. One changed day is about that
+  // day ("a cheaper lunch"), and a shorter trip's days are still in the sum.
+  const after = p.costsAfter ?? null;
+  const cheaper = p.askedCheaper === true && p.tripLength === undefined && (p.edits.length > 1 || p.currentDays === 1);
+  const costs = after ? (cheaper ? costsNowReply(locale, p.costs, after) : planCostsReply(locale, after)) : "";
+  if (cheaper && after) text = withRightDayCosts(text, after);
   // "Here's how the revised costs look:" and nothing after it: the figures,
   // from the plan as changed, or what each day now does.
   const missing = announcedButMissing(text);
   if (missing) {
-    const answer = missing === "cost" && p.costsAfter ? planCostsReply(locale, p.costsAfter) : daySummaries(locale, p.edits);
+    const answer = missing === "cost" && costs ? costs : daySummaries(locale, p.edits);
     text = [withoutDanglingLead(text), answer].filter(Boolean).join("\n") || wizardFallbackReply(locale, true);
   }
   // The change stays; a claim beside it that it fits their budget, worked out
   // from nothing, gives way to the changed plan's own figure.
   if (p.budgetUnshown) {
-    text = [withoutBudgetClaims(text), budgetUncheckedReply(locale, p.costsAfter ?? null)].filter(Boolean).join(" ");
+    text = withCosts(withoutBudgetClaims(text), cheaper && costs ? costs : budgetUncheckedReply(locale, after));
   }
   // A total the changed plan's prices don't add up to gives way to theirs, and with it a claim that it fits a budget.
-  const honest = withoutWrongTotals(text, p.costsAfter, p.theirs ?? "");
-  if (p.costsAfter && honest !== text) {
+  const honest = withoutWrongTotals(text, after, p.theirs ?? "", cheaper ? TO_A_BUDGET : undefined);
+  if (after && honest !== text) {
     text = claimsBudgetFit(honest)
-      ? [withoutBudgetClaims(honest), budgetUncheckedReply(locale, p.costsAfter)].filter(Boolean).join(" ")
-      : [honest, planCostsReply(locale, p.costsAfter)].filter(Boolean).join(" ");
+      ? withCosts(withoutBudgetClaims(honest), cheaper ? costs : budgetUncheckedReply(locale, after))
+      : withCosts(honest, costs);
   }
+  if (cheaper && after && !text.includes(costs) && !givesTotal(text, after, p.theirs ?? "")) text = withCosts(text, costs);
   // The reply names days the edit doesn't include (a "swap" with one side
   // missing, "all 13 days" with five changed): say so rather than let the Apply card look like the whole of it.
   const covered = p.edits.map((e) => e.day_number);

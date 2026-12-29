@@ -95,7 +95,7 @@
     "toggles": {
       "emailNotifications": {
         "label": "Send me emails",
-        "description": "Turn off to stop all the emails below. Sign-in emails and invitations someone sends you still arrive."
+        "description": "Turn off to stop all the emails below, and trip invitations too. Sign-in emails and ones you ask for still arrive."
       },
       "tripReminders": {
         "label": "Trip reminders",
@@ -182,6 +182,11 @@
       "what": "reminders before your trip",
       "confirmBody": "Confirm and we'll stop the reminders and delete your address. Your plan's link keeps working.",
       "doneBody": "No more reminders: your address is deleted. Your plan's link keeps working."
+    },
+    "invite": {
+      "what": "trip invitations",
+      "confirmBody": "Confirm and we won't email you trip invitations anymore, whoever sends them. A friend can still share a trip's link with you.",
+      "doneBody": "We won't email you trip invitations anymore. A friend can still share a trip's link with you."
     }
   }
 }

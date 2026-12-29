@@ -95,7 +95,7 @@
     "toggles": {
       "emailNotifications": {
         "label": "Receber e-mails",
-        "description": "Desative para parar de receber todos os e-mails abaixo. E-mails de login e convites que alguém enviar para você continuam chegando."
+        "description": "Desative para parar de receber todos os e-mails abaixo e também os convites para viagens. E-mails de login e os que você pedir continuam chegando."
       },
       "tripReminders": {
         "label": "Lembretes de viagem",
@@ -182,6 +182,11 @@
       "what": "os lembretes antes da sua viagem",
       "confirmBody": "Confirme e vamos parar os lembretes e apagar seu endereço. O link do seu plano continua funcionando.",
       "doneBody": "Sem mais lembretes: seu endereço foi apagado. O link do seu plano continua funcionando."
+    },
+    "invite": {
+      "what": "convites para viagens",
+      "confirmBody": "Confirme e não vamos mais enviar convites para viagens por e-mail, seja quem for que mande. Seus amigos ainda podem compartilhar o link de uma viagem com você.",
+      "doneBody": "Não vamos mais enviar convites para viagens por e-mail. Seus amigos ainda podem compartilhar o link de uma viagem com você."
     }
   }
 }

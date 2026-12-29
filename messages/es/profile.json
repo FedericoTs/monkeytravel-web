@@ -95,7 +95,7 @@
     "toggles": {
       "emailNotifications": {
         "label": "Enviarme correos",
-        "description": "Desactívalo para dejar de recibir todos los correos de abajo. Los correos de inicio de sesión y las invitaciones que alguien te envíe siguen llegando."
+        "description": "Desactívalo para dejar de recibir todos los correos de abajo y también las invitaciones a viajes. Los de inicio de sesión y los que tú pidas siguen llegando."
       },
       "tripReminders": {
         "label": "Recordatorios de viaje",
@@ -182,6 +182,11 @@
       "what": "los recordatorios antes de tu viaje",
       "confirmBody": "Confirma y dejaremos de enviarte recordatorios y borraremos tu dirección. El enlace de tu plan sigue funcionando.",
       "doneBody": "No más recordatorios: hemos borrado tu dirección. El enlace de tu plan sigue funcionando."
+    },
+    "invite": {
+      "what": "invitaciones a viajes",
+      "confirmBody": "Confirma y no te enviaremos más invitaciones a viajes por correo, sea quien sea quien las mande. Tus amigos podrán seguir compartiendo contigo el enlace de un viaje.",
+      "doneBody": "No te enviaremos más invitaciones a viajes por correo. Tus amigos podrán seguir compartiendo contigo el enlace de un viaje."
     }
   }
 }
