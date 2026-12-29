@@ -41,7 +41,6 @@ describe("ActivityDetailSheet in Italian", () => {
       itCommon.activity.free,
       itCommon.activity.about,
       itCommon.activity.location,
-      itCommon.activity.photos,
       itCommon.activity.insiderTips,
       itCommon.map.openInMaps,
       itCommon.buttons.verify,

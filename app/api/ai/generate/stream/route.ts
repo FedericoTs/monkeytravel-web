@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
         // A cached plan's photos are those of when it was cached, Google's
         // among them: the preview shows free ones only, before any day goes out.
         try {
-          await fetchActivityImages(finalItinerary.days, params.destination, { maxPaidLookups: 0, freePhotosOnly: true });
+          await fetchActivityImages(finalItinerary.days, params.destination);
         } catch (imgErr) {
           console.error("[AI Generate Stream] image fetch error:", imgErr);
         }
@@ -544,7 +544,7 @@ export async function POST(request: NextRequest) {
           // images only, so the preview of a plan nobody keeps costs nothing.
           // Real photos resolve when a saved trip is opened
           // (/api/trips/[id]/enrich-photos), only for trips that are kept.
-          await fetchActivityImages(finalItinerary.days, params.destination, { maxPaidLookups: 0, freePhotosOnly: true });
+          await fetchActivityImages(finalItinerary.days, params.destination);
         } catch (imgErr) {
           console.error("[AI Generate Stream] image fetch error:", imgErr);
         }

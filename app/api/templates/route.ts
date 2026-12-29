@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { errors, apiSuccess } from "@/lib/api/response-wrapper";
 import { ilikeSearchTerm } from "@/lib/api/postgrest-filter";
 import { countryName, templateLocale, templateText } from "@/lib/templates/text";
+import { bareCoverImage } from "@/lib/seo/og-image";
 
 /**
  * GET /api/templates
@@ -124,7 +125,7 @@ export async function GET(request: NextRequest) {
         destination: template.template_destination,
         country: countryName(template.template_country_code || "", locale, template.template_country || ""),
         countryCode: template.template_country_code,
-        coverImageUrl: template.cover_image_url,
+        coverImageUrl: bareCoverImage(template.cover_image_url),
         durationDays: template.template_duration_days,
         budgetTier: template.template_budget_tier,
         moodTags: template.template_mood_tags || [],

@@ -3,9 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useChanged } from "@/hooks/useChanged";
 import { useImageLoaded } from "@/hooks/useImageLoaded";
-import { placesPhotoSrcSet, proxyImageUrl } from "@/lib/img/proxyUrl";
+import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { commonsPage, readCredit, wikimediaSrcSet } from "@/lib/images/wikimedia-credit";
-import { CreditLinks } from "@/components/ui/PhotoCredit";
+import { pexelsPage } from "@/lib/images/shown-photo";
+import { CreditLinks, StockCredit } from "@/components/ui/PhotoCredit";
 import { useTranslations } from "next-intl";
 import { useCurrency } from "@/lib/locale";
 import { weatherCondition } from "@/lib/trips/weather-note";
@@ -50,14 +51,10 @@ interface DestinationHeroProps {
   coverImageUrl?: string | null;
   /** Callback to persist cover image after first fetch (optional) */
   onCoverImageFetched?: (imageUrl: string) => void;
-  /**
-   * When true, NO API calls will be made.
-   * Used for saved trips to ensure zero external API costs.
-   * Falls back to gradient background if no coverImageUrl provided.
-   */
+  /** When true, no photo is looked up: without a coverImageUrl the hero shows its gradient. */
   disableApiCalls?: boolean;
-  /** A plan nobody has kept yet: a Wikimedia cover, else a stock one, never Google's. */
-  freePhotosOnly?: boolean;
+  /** Where the trip is (lib/trips/persistTrip.ts tripNear), so a name two places share gets its own photo. */
+  near?: string;
 }
 
 /** The destination record for a trip whose cover image is already saved. */
@@ -110,7 +107,7 @@ export default function DestinationHero({
   coverImageUrl,
   onCoverImageFetched,
   disableApiCalls = false,
-  freePhotosOnly = false,
+  near,
 }: DestinationHeroProps) {
   const t = useTranslations("common.destination");
   const tTags = useTranslations("destinations.tags");
@@ -130,9 +127,7 @@ export default function DestinationHero({
   // fallback.
   const [imageError, setImageError] = useState(false);
   // Retry-once shim for intermittent <img> load failures.
-  // Without it the hero photo can stay blank until a hard refresh. The cause
-  // is upstream (Google Places /media transient 5xx — also
-  // mitigated server-side in /api/places/photo retry). Belt-and-braces:
+  // Without it the hero photo can stay blank until a hard refresh:
   // if onError fires once, bump the retry counter, which appends `?_r=N`
   // to the src and forces the browser to re-fetch (defeating the negative
   // HTTP cache for the failed URL). Only THEN do we fall through to the
@@ -140,8 +135,8 @@ export default function DestinationHero({
   const MAX_IMAGE_RETRIES = 1;
   const [imageRetry, setImageRetry] = useState(0);
   // Build the effective src — cache-bust on retry only, to keep the first
-  // attempt CDN-cacheable. `?_r=N` is harmless to our /api/places/photo
-  // proxy (it ignores unknown params) and defeats the browser's image cache.
+  // attempt CDN-cacheable. Our image routes ignore `?_r=N`, and it
+  // defeats the browser's image cache.
   // Route hotlinked Pexels/Unsplash through our same-origin proxy.
   // Direct browser loads to Pexels intermittently 504 (Cloudflare
   // anti-scraping); server-fetched bytes resolve cleanly.
@@ -159,6 +154,7 @@ export default function DestinationHero({
   const galleryPhotos = destinationData?.galleryPhotos ?? [];
   // Wikimedia photos are credited where they show, as their licences require.
   const coverCredit = imageError ? null : readCredit(destinationData?.coverImageUrl);
+  const stockPage = imageError ? null : pexelsPage(destinationData?.coverImageUrl);
   const creditText = (c: { author: string; license: string }) =>
     t("photoCredit", { author: c.author || "Wikimedia Commons", license: c.license });
 
@@ -189,8 +185,6 @@ export default function DestinationHero({
       return;
     }
 
-    // CRITICAL: If API calls are disabled, use gradient fallback - NO API call
-    // This ensures saved trips NEVER incur external API costs
     if (disableApiCalls) {
       setDestinationData(null); // Will show gradient fallback
       setLoading(false);
@@ -205,24 +199,21 @@ export default function DestinationHero({
     const fetchDestination = async () => {
       setLoading(true);
       try {
-        const response = await fetch(
-          `/api/places?destination=${encodeURIComponent(destination)}${freePhotosOnly ? "&free=1" : ""}`,
-          { signal: controller.signal }
-        );
-        if (response.ok) {
-          let data = await response.json();
-          if (freePhotosOnly && !data?.coverImageUrl) {
-            const stock = await fetch(`/api/images/destination?destination=${encodeURIComponent(destination)}`, { signal: controller.signal });
-            const url = stock.ok ? (await stock.json())?.url : null;
-            data = typeof url === "string" && url ? savedCover(destination, url) : null;
-          }
-          if (controller.signal.aborted) return;
-          setDestinationData(data);
-          // Callback to save the fetched image URL for future use
-          if (data.coverImageUrl && onCoverImageFetched) {
-            onCoverImageFetched(data.coverImageUrl);
-          }
+        const query = `destination=${encodeURIComponent(destination)}${near ? `&near=${near}` : ""}`;
+        const response = await fetch(`/api/places?${query}`, { signal: controller.signal });
+        let data = response.ok ? await response.json() : null;
+        // The generic stock photo is shown, never kept: the destination may get its own later.
+        let keep = true;
+        if (!data?.coverImageUrl) {
+          const answer = await fetch(`/api/images/destination?${query}`, { signal: controller.signal });
+          const stock = answer.ok ? await answer.json() : null;
+          data = typeof stock?.url === "string" && stock.url ? savedCover(destination, stock.url) : null;
+          keep = stock?.source !== "fallback";
         }
+        if (controller.signal.aborted) return;
+        setDestinationData(data);
+        // Callback to save the fetched image URL for future use
+        if (data?.coverImageUrl && keep) onCoverImageFetched?.(data.coverImageUrl);
       } catch (error) {
         // AbortError is expected on cleanup — only log real failures.
         if ((error as { name?: string })?.name !== "AbortError") {
@@ -238,7 +229,7 @@ export default function DestinationHero({
     }
 
     return () => controller.abort();
-  }, [destination, coverImageUrl, onCoverImageFetched, disableApiCalls, freePhotosOnly]);
+  }, [destination, coverImageUrl, onCoverImageFetched, disableApiCalls, near]);
 
   const pencil = (
     <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -261,7 +252,7 @@ export default function DestinationHero({
               ref={heroImgRef}
               src={effectiveCoverUrl}
               // Covers are stored at 1920px; phones pick a smaller one.
-              srcSet={placesPhotoSrcSet(effectiveCoverUrl) ?? wikimediaSrcSet(effectiveCoverUrl)}
+              srcSet={wikimediaSrcSet(effectiveCoverUrl)}
               sizes="100vw"
               alt={destination}
               fetchPriority="high"
@@ -282,9 +273,9 @@ export default function DestinationHero({
             />
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
-            {coverCredit && (
+            {(coverCredit || stockPage) && (
               <span className="absolute top-2 right-2 z-10 max-w-[70%] rounded bg-black/30 px-1.5 py-0.5 text-[10px] leading-tight text-white/80">
-                <CreditLinks credit={coverCredit} />
+                {coverCredit ? <CreditLinks credit={coverCredit} /> : stockPage && <StockCredit page={stockPage} />}
               </span>
             )}
           </>

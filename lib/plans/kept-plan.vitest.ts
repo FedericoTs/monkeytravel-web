@@ -13,9 +13,9 @@ const plan = () => ({
       {
         day_number: 1,
         activities: [
-          { name: "Belém Tower", image_url: "https://upload.wikimedia.org/belem.jpg", booking_url: "https://tickets.example/belem" },
+          { name: "Belém Tower", image_url: "https://images.pexels.com/photos/1/belem.jpeg", booking_url: "https://tickets.example/belem" },
           { name: "Tram 28", image_url: "javascript:alert(1)", booking_url: "http://plain.example", official_website: "//evil.example" },
-          { name: "Alfama", image_url: "/api/images/wikimedia/abc-500.jpg?a=x", official_website: "https://alfama.example" },
+          { name: "Alfama", image_url: "/api/images/wikimedia/abc-500.jpg?a=x&l=CC0&f=x.jpg", official_website: "https://alfama.example" },
         ],
       },
     ],
@@ -58,14 +58,23 @@ describe("parseKeptPlan", () => {
 
   it("lets through https links and this site's own paths, nothing else", () => {
     const [belem, tram, alfama] = parseKeptPlan(plan())!.itinerary.days[0].activities as unknown as Array<Record<string, unknown>>;
-    expect(belem.image_url).toBe("https://upload.wikimedia.org/belem.jpg");
+    expect(belem.image_url).toBe("https://images.pexels.com/photos/1/belem.jpeg");
     expect(belem.booking_url).toBe("https://tickets.example/belem");
     expect(tram).not.toHaveProperty("image_url");
     expect(tram).not.toHaveProperty("booking_url");
     expect(tram).not.toHaveProperty("official_website");
-    expect(alfama.image_url).toBe("/api/images/wikimedia/abc-500.jpg?a=x");
+    expect(alfama.image_url).toBe("/api/images/wikimedia/abc-500.jpg?a=x&l=CC0&f=x.jpg");
     expect(alfama.official_website).toBe("https://alfama.example");
     expect(parseKeptPlan(plan())!.itinerary.booking_links?.flights.map((l) => l.url)).toEqual(["https://flights.example"]);
+  });
+
+  it("leaves out photos the site doesn't show", () => {
+    const photos = ["https://upload.wikimedia.org/belem.jpg", "/api/places/photo?name=places%2Fx%2Fphotos%2Fp&w=600&h=400", "/api/images/wikimedia/abc-500.jpg?a=x&l=CC+BY-SA+3.0&f=x.jpg"];
+    for (const image_url of photos) {
+      const kept = plan() as { itinerary: { days: Array<{ activities: Array<Record<string, unknown>> }> } };
+      kept.itinerary.days[0].activities[0].image_url = image_url;
+      expect(parseKeptPlan(kept)!.itinerary.days[0].activities[0], image_url).not.toHaveProperty("image_url");
+    }
   });
 
   it("keeps a plan's tours and its way between cities, safe links only, and gives neither to a plan without them", () => {

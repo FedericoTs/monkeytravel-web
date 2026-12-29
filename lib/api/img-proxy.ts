@@ -2,17 +2,10 @@ import { fetchWithOneRetry } from "@/lib/api/fetch-with-one-retry";
 import { imageContentType, MAX_IMAGE_BYTES, safeImageFetch } from "@/lib/api/safe-image-fetch";
 
 /**
- * The third-party CDNs the image proxy fetches from. Strict: an open proxy is
- * an SSRF and bandwidth-abuse vector, so only hosts we hotlink are here.
- * lib/img/proxyUrl.ts sends a subset of them through the proxy.
+ * The one image CDN the proxy fetches from, Pexels: an open proxy is an SSRF and bandwidth-abuse vector.
+ * lib/img/proxyUrl.ts sends it the same host.
  */
-export const IMG_PROXY_HOSTS: ReadonlySet<string> = new Set([
-  "images.pexels.com",
-  "images.unsplash.com",
-  "lh3.googleusercontent.com",
-  "maps.gstatic.com",
-  "maps.googleapis.com",
-]);
+export const IMG_PROXY_HOSTS: ReadonlySet<string> = new Set(["images.pexels.com"]);
 
 /**
  * Fetch an allowlisted image server-side and stream it back, for
@@ -28,7 +21,7 @@ export const IMG_PROXY_HOSTS: ReadonlySet<string> = new Set([
  * Every redirect hop is checked against the allowlist and the internal-address
  * block (safeImageFetch), and a 5xx gets one retry.
  *
- * Cousins: `/api/places/photo` (Google Places-specific, needs API key).
+ * Cousin: `/api/images/wikimedia/[file]` (stored Commons photos, with their credit).
  * This one is generic and key-free.
  */
 export async function proxyImage(raw: string): Promise<Response> {

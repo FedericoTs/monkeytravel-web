@@ -49,7 +49,7 @@ describe("an activity's price wherever it shows", () => {
   const priced = activity({ amount: 12, currency: "EUR", tier: "budget" });
 
   it("is converted on the activity card", () => {
-    shown(<ActivityCard activity={priced} index={0} currency="USD" showGallery={false} />);
+    shown(<ActivityCard activity={priced} index={0} currency="USD" />);
     expect(screen.getByText("EUR→GBP 12")).toBeTruthy();
   });
 

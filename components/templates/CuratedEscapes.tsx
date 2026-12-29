@@ -5,6 +5,7 @@ import { createAnonClient } from "@/lib/supabase/anon";
 import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { countryName, templateText } from "@/lib/templates/text";
 import { SeeAllCard, TemplateCard, type TemplateTrip } from "./TemplateCard";
+import { bareCoverImage } from "@/lib/seo/og-image";
 
 async function fetchTemplates(limit: number, locale: string): Promise<TemplateTrip[]> {
   try {
@@ -43,7 +44,7 @@ async function fetchTemplates(limit: number, locale: string): Promise<TemplateTr
         destination: t.template_destination || "",
         country: countryName(t.template_country_code || "", locale, t.template_country || ""),
         countryCode: t.template_country_code || "",
-        coverImageUrl: t.cover_image_url || "",
+        coverImageUrl: bareCoverImage(t.cover_image_url) ?? "",
         durationDays: t.template_duration_days || 0,
         budgetTier: (t.template_budget_tier as TemplateTrip["budgetTier"]) || "moderate",
         moodTags: t.template_mood_tags || [],

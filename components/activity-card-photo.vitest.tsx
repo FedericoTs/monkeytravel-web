@@ -31,14 +31,15 @@ const stop = (image_url: string) =>
     image_url,
   }) as Activity;
 
-const photoAlt = (image_url: string) => {
+const photoOf = (image_url: string) => {
   const { container } = render(
     <NextIntlClientProvider locale="en" messages={{ common: enCommon, trips: enTrips }}>
-      <ActivityCard activity={stop(image_url)} index={0} currency="EUR" showGallery={false} />
+      <ActivityCard activity={stop(image_url)} index={0} currency="EUR" />
     </NextIntlClientProvider>
   );
-  return container.querySelector("img")?.getAttribute("alt");
+  return container.querySelector("img");
 };
+const photoAlt = (image_url: string) => photoOf(image_url)?.getAttribute("alt");
 
 afterEach(cleanup);
 
@@ -46,4 +47,12 @@ it("names the place's own photo, and leaves a stock picture unnamed", () => {
   expect(photoAlt("/api/images/wikimedia/abc-500.jpg?a=X&l=CC0&f=Y.jpg")).toBe("Lokál");
   cleanup();
   expect(photoAlt("https://images.pexels.com/photos/1/a.jpeg")).toBe("");
+});
+
+it("offers a wide screen the photo's larger copy, and a stock picture as it is", () => {
+  const own = photoOf("/api/images/wikimedia/0123456789abcdef0123-500.jpg?a=X&l=CC0&f=Y.jpg");
+  expect(own?.getAttribute("srcset")).toMatch(/-500\.jpg\S* 500w, \S*-960\.jpg\S* 960w$/);
+  expect(own?.getAttribute("sizes")).toBe("(max-width: 640px) 160px, 1120px");
+  cleanup();
+  expect(photoOf("https://images.pexels.com/photos/1/a.jpeg")?.hasAttribute("srcset")).toBe(false);
 });

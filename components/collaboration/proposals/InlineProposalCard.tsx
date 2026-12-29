@@ -15,6 +15,7 @@ import { PROPOSAL_TIMING, VOTE_INFO } from "@/types";
 import { proxyImageUrl } from "@/lib/img/proxyUrl";
 import { CreditedThumb } from "@/components/ui/PhotoCredit";
 import { formatDuration } from "@/lib/datetime/duration";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 interface InlineProposalCardProps {
   proposal: ProposalWithVotes;
@@ -45,6 +46,7 @@ function InlineProposalCardComponent({
   const tv = useTranslations("common.voting"); // Voting type labels
   const typeLabel = useActivityTypeLabel();
   const activity = proposal.activity_data as Activity | null;
+  const photo = shownPhoto(activity?.image_url);
   const isActive = proposal.status === 'pending' || proposal.status === 'voting';
 
   const handleClick = () => {
@@ -212,11 +214,11 @@ function InlineProposalCardComponent({
         {/* Header Row */}
         <div className="flex items-start gap-3">
           {/* Activity Image (if available) */}
-          {activity.image_url && (
+          {photo && (
             <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-              <CreditedThumb src={activity.image_url}>
+              <CreditedThumb src={photo}>
                 <Image
-                  src={proxyImageUrl(activity.image_url) || activity.image_url}
+                  src={proxyImageUrl(photo) || photo}
                   alt={activity.name}
                   width={48}
                   height={48}

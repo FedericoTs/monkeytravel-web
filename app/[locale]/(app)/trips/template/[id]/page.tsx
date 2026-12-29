@@ -7,6 +7,7 @@ import { buildAlternates } from "@/lib/seo/canonical";
 import { publicTripAlternates } from "@/lib/seo/public-trip";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { isNoRow } from "@/lib/supabase/no-row";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 interface TemplatePageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -89,9 +90,7 @@ export default async function TemplatePage({ params }: TemplatePageProps) {
   // Calculate date range for display (generic, will be customized on save)
   const durationDays = template.template_duration_days || template.itinerary?.length || 7;
 
-  // Read-time refresh of activity photo URLs from places_v2 — templates
-  // are public-facing and any stale URL renders as a broken-image icon
-  // on the preview page. See lib/places/refreshItineraryPhotos.ts.
+  // Only photos the site may show (lib/places/refreshItineraryPhotos.ts).
   const refreshedItinerary = await refreshItineraryPhotos(
     Array.isArray(template.itinerary) ? template.itinerary : []
   );
@@ -112,7 +111,7 @@ export default async function TemplatePage({ params }: TemplatePageProps) {
         destination: template.template_destination || template.title.replace(/ Trip$/, ""),
         country: countryName(template.template_country_code || "", locale, template.template_country || ""),
         countryCode: template.template_country_code || "",
-        coverImageUrl: template.cover_image_url,
+        coverImageUrl: shownPhoto(template.cover_image_url) ?? undefined,
         durationDays,
         budgetTier: template.template_budget_tier || "moderate",
         moodTags: template.template_mood_tags || [],

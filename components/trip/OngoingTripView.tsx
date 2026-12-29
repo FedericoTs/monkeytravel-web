@@ -465,8 +465,6 @@ export default function OngoingTripView({
                                   activity={activity}
                                   index={idx}
                                   currency={budget?.currency}
-                                  showGallery={true}
-                                  disableAutoFetch={true}
                                 />
                                 {/* Completion badge overlay */}
                                 {(isCompleted || isSkipped) && (

@@ -74,10 +74,7 @@ import TripStrip, { type TripStripItem } from "@/components/trip/TripStrip";
 import { useToast } from "@/components/ui/Toast";
 import { trackTripViewed } from "@/lib/analytics";
 import { useTravelDistances } from "@/hooks/useTravelDistances";
-import {
-  deleteActivity,
-  updateActivity,
-} from "@/lib/utils/activity-id";
+import { deleteActivity } from "@/lib/utils/activity-id";
 import { newActivity } from "@/lib/trips/new-activity";
 import TripDayList from "@/components/trip/TripDayList";
 import { useTranslations, useLocale } from "next-intl";
@@ -98,6 +95,7 @@ import { useItinerarySync } from "@/hooks/useItinerarySync";
 import ItineraryConflictBanner from "@/components/trip/ItineraryConflictBanner";
 import { inPlanCurrency, planCosts } from "@/lib/ai/assistant/plan-costs";
 import { useCurrency } from "@/lib/locale";
+import { tripNear } from "@/lib/trips/cover";
 
 // Dynamic import for TripMap to avoid SSR issues with Google Maps
 const TripMap = dynamic(() => import("@/components/TripMap"), {
@@ -732,32 +730,6 @@ export default function TripDetailClient({
   // Drag-and-drop (within a day and across days) is useItineraryMoves, below
   // handleFocusDayCard.
 
-  // Handle photo capture from PlaceGallery - persists to database
-  const handlePhotoCapture = useCallback(
-    async (activityId: string, photoUrl: string) => {
-      // Update local state immediately for instant UI feedback
-      setEditedItinerary((prev) => updateActivity(prev, activityId, { image_url: photoUrl }));
-      setSavedItinerary((prev) => updateActivity(prev, activityId, { image_url: photoUrl }));
-
-      // Persist in the background (fire-and-forget) for those who may edit.
-      // Only this one photo is sent; the server sets it on the CURRENT stored
-      // itinerary. Sending this tab's whole copy would silently revert whatever
-      // someone else saved since the page loaded.
-      if (!canEdit) return;
-      fetch(`/api/trips/${trip.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ activityPhoto: { activityId, imageUrl: photoUrl } }),
-      }).catch((error) => {
-        console.error("[Photo Capture] Failed to persist photo:", error);
-        // Don't show error to user - photo is still displayed from local state
-      });
-
-      console.log(`[Photo Capture] Captured Places photo for activity ${activityId}`);
-    },
-    [setSavedItinerary, canEdit, trip.id, setEditedItinerary]
-  );
-
   const { regeneratingActivityId, handleActivityRegenerate } = useActivityRegeneration({
     tripId: trip.id,
     destination,
@@ -1101,6 +1073,7 @@ export default function TripDetailClient({
           // the DB. Disabling the API unconditionally would leave trips with
           // no stored cover on the gradient fallback forever.
           disableApiCalls={!!coverImageUrl}
+          near={coverImageUrl ? undefined : tripNear(trip.itinerary)}
           onCoverImageFetched={handleCoverImageFetched}
         >
           {/* Status Badge + Backpacker badge stack — top-right of hero.
@@ -1402,7 +1375,6 @@ export default function TripDetailClient({
           onMakeRoom={makeRoom}
           onActivityRegenerate={handleActivityRegenerate}
           onAddActivity={handleAddActivity}
-          onPhotoCapture={handlePhotoCapture}
           // One subtle line telling solo owners the plan is directly editable and saves itself,
           // so the manual editor is discoverable. Under the first day, it leaves the first
           // stop on a phone's first screen.

@@ -2,7 +2,7 @@
 import { createHash } from "crypto";
 import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Each place's Wikimedia photo is looked up once and shared through the cache:
@@ -37,6 +37,7 @@ vi.mock("@/lib/supabase/cache-admin", () => ({
 }));
 
 const { landmarkPhotos } = await import("./landmark-photos");
+const { WikimediaBusy } = await import("./wikimedia");
 
 const hash = (key: string) => createHash("md5").update(`wikimedia_landmark_v1:${key}`).digest("hex");
 const lookup = (key: string) => ({ key, names: [key], lat: 41.89, lng: 12.49 });
@@ -54,7 +55,7 @@ describe("landmarkPhotos", () => {
   it("answers from the cache, a place without a photo included, without looking anything up", async () => {
     rows = [
       { place_id: hash("colosseum|rome"), data: { url: url("a") } },
-      { place_id: hash("trattoria da enzo|rome"), data: { none: true, v: 3 } },
+      { place_id: hash("trattoria da enzo|rome"), data: { none: true, v: 4 } },
     ];
     const photos = await landmarkPhotos([lookup("colosseum|rome"), lookup("trattoria da enzo|rome")], { waitMs: 5000, maxNew: 12 });
     expect([...photos]).toEqual([["colosseum|rome", url("a")]]);
@@ -68,7 +69,7 @@ describe("landmarkPhotos", () => {
     expect(upserts.map((r) => [r.data, days(r)])).toEqual(
       expect.arrayContaining([
         [{ url: url("b") }, 30],
-        [{ none: true, v: 3 }, 14],
+        [{ none: true, v: 4 }, 14],
       ]),
     );
   });
@@ -76,7 +77,7 @@ describe("landmarkPhotos", () => {
   it("looks a place up again when its 'none' came from an older matcher", async () => {
     rows = [
       { place_id: hash("piazza navona|rome"), data: { none: true } },
-      { place_id: hash("ponte vecchio|florence"), data: { none: true, v: 2 } },
+      { place_id: hash("ponte vecchio|florence"), data: { none: true, v: 3 } },
     ];
     build.mockResolvedValue(url("c"));
     const photos = await landmarkPhotos([lookup("piazza navona|rome"), lookup("ponte vecchio|florence")], { waitMs: 5000, maxNew: 12 });
@@ -135,6 +136,52 @@ describe("landmarkPhotos", () => {
     finish(url("e"));
     await Promise.all(background);
     expect(upserts.map((r) => r.data)).toContainEqual({ url: url("e") });
+  });
+});
+
+describe("when Wikimedia asks for a pause", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  const plan = ["a|rome", "b|rome", "c|rome", "d|rome"].map(lookup);
+  const asked = () => build.mock.calls.map(([q]) => q.names[0]);
+  const inBackground = () => landmarkPhotos(plan, { waitMs: 0, maxNew: 12 });
+
+  it("the plan's other sights wait it out, and each gets its photo", async () => {
+    let busyUntil = 0;
+    build.mockImplementation(async (q: { names: string[] }) => {
+      if (q.names[0] === "b|rome" && !busyUntil) busyUntil = Date.now() + 60_000;
+      if (busyUntil > Date.now()) throw new WikimediaBusy("www.wikidata.org", busyUntil - Date.now());
+      return url("a");
+    });
+    await inBackground();
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(asked()).toEqual(["a|rome", "b|rome", "c|rome"]);
+    expect(upserts).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await Promise.all(background);
+    expect(asked().slice(3).sort()).toEqual(["b|rome", "c|rome", "d|rome"]);
+    expect(upserts.map((r) => r.place_id).sort()).toEqual(plan.map((l) => hash(l.key)).sort());
+  });
+
+  it("a sight turned away twice is left for another time", async () => {
+    build.mockImplementation(async () => {
+      throw new WikimediaBusy("www.wikidata.org", 1000);
+    });
+    await inBackground();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await Promise.all(background);
+    expect(asked().sort()).toEqual(plan.flatMap((l) => [l.key, l.key]));
+    expect(upserts).toHaveLength(0);
+  });
+
+  it("a longer pause than a minute, or another failure, isn't waited for", async () => {
+    build.mockImplementation(async (q: { names: string[] }) => {
+      throw q.names[0] === "a|rome" ? new WikimediaBusy("www.wikidata.org", 600_000) : new Error("www.wikidata.org answered 503");
+    });
+    await inBackground();
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.all(background);
+    expect(asked()).toEqual(plan.map((l) => l.key));
   });
 });
 

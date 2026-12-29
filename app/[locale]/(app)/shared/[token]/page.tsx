@@ -28,6 +28,8 @@ import { publicTripAlternates } from "@/lib/seo/public-trip";
 import { logReadError } from "@/lib/supabase/log-read-error";
 import { BOOKING_CARDS_ON } from "@/lib/booking/cards-on";
 import { flightAirports } from "@/lib/booking/airports";
+import { shownCover } from "@/lib/images/curated-destinations";
+import { pickCoverFromItinerary } from "@/lib/trips/cover";
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -296,7 +298,7 @@ export default async function SharedTripPage({ params, searchParams }: PageProps
         dateRange={formatDateRange(trip.start_date, trip.end_date, locale)}
         // The hero makes no Places calls here, so the persisted cover image is
         // its only photo; without it viewers get the gradient fallback.
-        coverImageUrl={trip.cover_image_url ?? null}
+        coverImageUrl={shownCover(trip.cover_image_url, getTripDestination(trip)) ?? pickCoverFromItinerary(itinerary)}
         engagementSlot={
           <TripEngagementSection
             tripId={trip.id}

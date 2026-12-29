@@ -41,6 +41,7 @@ import { dayBudgetLabel, showsDayBudget } from "@/lib/trip/day-budget";
 import { placeOfDay } from "@/lib/trips/destination";
 import type { Activity, ItineraryDay } from "@/types";
 import { calculateNextTimeSlot, isFixed, overlapMinutes } from "@/lib/utils/activity-id";
+import { shownPhoto } from "@/lib/images/shown-photo";
 
 type Proposal = ComponentProps<typeof InlineProposalCard>["proposal"];
 type VotingProps = Pick<
@@ -84,7 +85,6 @@ interface DayContext {
   onActivityUpdate: (activityId: string, updates: Partial<Activity>) => void;
   onActivityRegenerate: (activityId: string, dayIndex: number) => void;
   onAddActivity: (dayIndex: number, activity: Partial<Activity>) => void;
-  onPhotoCapture: (activityId: string, photoUrl: string) => void;
   /** Moves the stops after one that runs into the next. */
   onMakeRoom: (activityId: string) => void;
 }
@@ -228,7 +228,6 @@ function TripDay({
   onActivityUpdate,
   onActivityRegenerate,
   onAddActivity,
-  onPhotoCapture,
   onMakeRoom,
 }: DayContext & {
   day: ItineraryDay;
@@ -269,16 +268,13 @@ function TripDay({
         : null,
   });
   // The first stop photo of the first day shown is fetched at once: lazily, it started seconds after the page.
-  const firstPhoto = firstShown ? day.activities.findIndex((a) => Boolean(a.image_url)) : -1;
+  const firstPhoto = firstShown ? day.activities.findIndex((a) => Boolean(shownPhoto(a.image_url))) : -1;
   const cardProps = (activity: Activity, idx: number) => ({
     activity,
     index: idx,
     photoFirst: idx === firstPhoto,
     currency,
-    showGallery: true,
     currentDayIndex: dayIndex,
-    disableAutoFetch: true,
-    onPhotoCapture,
     ...votingProps(activity.id),
   });
 

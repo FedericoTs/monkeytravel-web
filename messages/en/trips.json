@@ -344,7 +344,7 @@
       "tours": "Tours & tickets",
       "rides": "Between cities",
       "aiVerifiedTitle": "AI-Generated Itinerary",
-      "aiVerifiedBody": "This itinerary was created by AI. Click \"More\" on any activity to see Google's photos, ratings, and price levels. We recommend double-checking opening hours before your trip.",
+      "aiVerifiedBody": "This itinerary was created by AI. Open any activity in Google Maps to see its photos, ratings and prices. We recommend double-checking opening hours before your trip.",
       "aiVerifiedBodyRows": "This plan was created by AI. Tap a stop for its details and photos, and check opening hours before you go.",
       "checked": {
         "lead": "{count, plural, one {Closing days checked for your dates: # sight.} other {Closing days checked for your dates: # sights.}}",
@@ -722,7 +722,7 @@
     "tripUpdated": "Your trip has been updated successfully.",
     "aiGenerated": "AI-Generated Itinerary",
     "aiGeneratedDescription": "This itinerary was created by AI.",
-    "clickMoreInfo": "Click \"More\" on any activity to see Google's details and photos.",
+    "clickMoreInfo": "Open any activity in Google Maps to see its details and photos.",
     "editModeActive": "Edit Mode Active",
     "editModeInstructions": "Drag to reorder, tap to edit, or use the menu to delete activities. Click the green checkmark button above when done.",
     "aiAssistant": "AI Assistant",

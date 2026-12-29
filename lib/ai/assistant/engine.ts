@@ -1336,8 +1336,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   // place (longer-dinners.ts), asked once while there's time.
   const newDayDinners = longerTripDinners({ ...input, said: askedNow(input) }, withEdits(input.days, edits), edits, tripLength);
   // A changed day that lost its lunch or dinner unasked gets it back (kept-meals.ts); a cheaper trip's dinner is asked
-  // for first with those, as an inexpensive one, and so is the dinner of a day that now has lunch at its place. A
-  // regroup plans its days anew.
+  // for first with those, as an inexpensive one, and so is the dinner of a day whose place the change has for another
+  // meal. A regroup plans its days anew.
   const agreedTo = isConfirmation(input.message) ? ((input.history ?? []).at(-1)?.text ?? "") : "";
   const dropped = regroup
     ? []
@@ -1346,7 +1346,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
   const early = !!input.facts && eatsEarly(input.facts);
   const another = dinnersToAsk(
     newDayDinners.days,
-    cheaper ? dropped : dropped.filter((d) => d.atLunch),
+    cheaper ? dropped : dropped.filter((d) => d.taken),
     input.destination,
     early,
   );
@@ -1473,13 +1473,13 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     costs: planCosts(input.days, input.display),
     costsAfter: planCosts(withEdits(input.days, edits), input.display),
     daysLeft,
-    // Taking something out, or a regroup, leaves a day that didn't need it as it was.
+    // Taking something out, or a regroup, leaves a day that didn't need it as it was. Asked for every day, a swap
+    // ("cambia tutti i giorni") doesn't.
     wholeTrip:
       tripLength === undefined &&
       !regroup &&
-      !asksToRemove(input.message) &&
       !apart &&
-      (everyDay || (edits.length > 1 && claimsEveryDay(reply))),
+      (everyDay ? !asksToTakeOut(input.message) : !asksToRemove(input.message) && edits.length > 1 && claimsEveryDay(reply)),
     notAdded,
     outsideTimes,
     hoursChanges: inHours?.changes,
@@ -1503,6 +1503,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ),
     ...(capped ? { tripCap: { max: maxTripDays(input.days), days: current } } : {}),
     budgetUnshown: unshownBudgetClaim(reply, theirWords(input)),
+    theirs: theirWords(input),
     // The trip page has the "Getting around" switch; the planner's screen has none.
     aboutGettingAround: input.ownLead === true && asksAboutGettingAround(input.message),
     // The planner's first step asks who's coming; the trip page has no such step.

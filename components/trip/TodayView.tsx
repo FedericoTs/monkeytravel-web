@@ -173,7 +173,7 @@ export default function TodayView({
           </p>
         )}
         <div className={o.skipped ? "line-through decoration-slate-300" : ""}>
-          <ActivityCard activity={shown} index={index} currency={currency} disableAutoFetch />
+          <ActivityCard activity={shown} index={index} currency={currency} />
         </div>
         {o.swap && (
           <p className="mt-1 rounded-lg bg-[var(--secondary)]/10 px-3 py-2 text-xs text-slate-700">
@@ -308,7 +308,7 @@ export default function TodayView({
           {showYesterday && (
             <div className="mt-2 space-y-3">
               {(yesterday.activities ?? []).map((activity, i) => (
-                <ActivityCard key={activity.id ?? `y-${i}`} activity={activity} index={i} currency={currency} disableAutoFetch />
+                <ActivityCard key={activity.id ?? `y-${i}`} activity={activity} index={i} currency={currency} />
               ))}
             </div>
           )}

@@ -83,8 +83,6 @@ export default function ReadOnlyItinerary({
                               activity={activity}
                               index={idx}
                               currency={currency}
-                              showGallery={true}
-                              disableAutoFetch={true}
                             />
                             {extra ? <div className="px-3 sm:px-4 pb-3">{extra}</div> : null}
                             {idx < day.activities.length - 1 && (

@@ -13,18 +13,18 @@ import { withCredit } from "@/lib/images/wikimedia-credit";
  * licence, linked to the licence itself; other photos show nothing.
  */
 
-const photo = withCredit("/api/images/wikimedia/0123456789abcdef0123-500.jpg", { author: "A. Photographer", license: "CC BY-SA 2.0", file: "Belém Tower.jpg" });
+const photo = withCredit("/api/images/wikimedia/0123456789abcdef0123-500.jpg", { author: "A. Photographer", license: "CC BY-SA 4.0", file: "Belém Tower.jpg" });
 const page = "https://commons.wikimedia.org/wiki/File:Bel%C3%A9m_Tower.jpg";
-const deed = "https://creativecommons.org/licenses/by-sa/2.0/";
+const deed = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 const inEnglish = (ui: ReactNode) => render(<NextIntlClientProvider locale="en" messages={{ common: enCommon }}>{ui}</NextIntlClientProvider>);
 
 describe("PhotoCredit", () => {
   it("credits a Wikimedia photo: its author linked to its page, its licence to the licence", () => {
     const { container, getByRole } = inEnglish(<PhotoCredit src={photo} />);
-    expect(container.textContent).toBe("Photo: A. Photographer · CC BY-SA 2.0");
+    expect(container.textContent).toBe("Photo: A. Photographer · CC BY-SA 4.0, cropped");
     expect(getByRole("link", { name: "A. Photographer" }).getAttribute("href")).toBe(page);
-    expect(getByRole("link", { name: "CC BY-SA 2.0" }).getAttribute("href")).toBe(deed);
+    expect(getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe(deed);
   });
 
   it("says it in the page's language", () => {
@@ -33,13 +33,13 @@ describe("PhotoCredit", () => {
         <PhotoCredit src={photo} />
       </NextIntlClientProvider>,
     );
-    expect(container.textContent).toBe("Foto: A. Photographer · CC BY-SA 2.0");
+    expect(container.textContent).toBe("Foto: A. Photographer · CC BY-SA 4.0, ritagliata");
   });
 
   it("names a licence it can't link without a link, and an unnamed author as Wikimedia Commons", () => {
     const pd = withCredit("/api/images/wikimedia/0123456789abcdef0123-500.jpg", { author: "", license: "Public domain", file: "Belém Tower.jpg" });
     const { container, getAllByRole } = inEnglish(<PhotoCredit src={pd} />);
-    expect(container.textContent).toBe("Photo: Wikimedia Commons · Public domain");
+    expect(container.textContent).toBe("Photo: Wikimedia Commons · Public domain, cropped");
     expect(getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([page]);
   });
 
@@ -69,8 +69,14 @@ describe("PhotoCredit", () => {
     }
   });
 
-  it("shows nothing for a Google or stock photo", () => {
-    for (const src of ["/api/places/photo?name=places%2FX%2Fphotos%2FY&w=600&h=400", "https://images.pexels.com/photos/1/a.jpeg", undefined]) {
+  it("links a stock photo to its page on Pexels", () => {
+    const { container, getByRole } = inEnglish(<PhotoCredit src="https://images.pexels.com/photos/27348447/pexels-photo-27348447.jpeg?w=800" />);
+    expect(container.textContent).toBe("Photo: Pexels");
+    expect(getByRole("link", { name: "Pexels" }).getAttribute("href")).toBe("https://www.pexels.com/photo/27348447/");
+  });
+
+  it("shows nothing for any other photo", () => {
+    for (const src of ["/api/places/photo?name=places%2FX%2Fphotos%2FY&w=600&h=400", "/images/a.jpg", undefined]) {
       expect(inEnglish(<PhotoCredit src={src} />).container.innerHTML).toBe("");
     }
   });
@@ -83,7 +89,7 @@ describe("CreditedThumb", () => {
         <span>Belém Tower</span>
       </CreditedThumb>,
     );
-    expect(getByRole("link").getAttribute("title")).toBe("Photo: A. Photographer · CC BY-SA 2.0");
+    expect(getByRole("link").getAttribute("title")).toBe("Photo: A. Photographer · CC BY-SA 4.0, cropped");
     expect(getByRole("link").getAttribute("href")).toBe(page);
   });
 
