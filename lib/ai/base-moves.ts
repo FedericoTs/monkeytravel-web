@@ -14,7 +14,7 @@ import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
 import { areaOf } from "@/lib/ai/day-trips";
 import { withCarried } from "@/lib/ai/multi-city-core";
 import { arrivalDay, buildTransferActivity, middleOf, type KnownHop } from "@/lib/ai/transfer-legs";
-import { HOP_MODES, hopsOf } from "@/lib/ai/transfer-question";
+import { HOP_MODES, hopsOf, TRAIN_RULE } from "@/lib/ai/transfer-question";
 import { haversineKm, type LatLng } from "@/lib/map/geo";
 import { isMealStop } from "@/lib/trip/pace";
 import { isRide } from "@/lib/trip/far-pins";
@@ -114,7 +114,7 @@ export function moveQuestion(moves: BaseMove[], { destination, language, byCar }
     "",
     byCar
       ? "They travel by car: answer car wherever a road or a car ferry makes it."
-      : "Answer train, flight, bus, car or ferry for each. Where the way over land takes more than about 6 hours and there is a direct flight, answer the flight.",
+      : `Answer train, flight, bus, car or ferry for each. ${TRAIN_RULE} Where the way over land takes more than about 6 hours and there is a direct flight, answer the flight.`,
     `Write each town's name alone, as people call it in ${LANGUAGE_NAMES[language]}, without its country.`,
   ].join("\n");
 }
