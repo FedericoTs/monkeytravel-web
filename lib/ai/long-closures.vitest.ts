@@ -155,19 +155,24 @@ describe("taking it out of a plan", () => {
   });
 });
 
-describe("Dubai's Museum of the Future, shut since September 2026 and back in 2027 on a date not yet given", () => {
+describe("Dubai's Museum of the Future, shut since September 2026 with no reopening date yet", () => {
   const dubai = { destination: "Dubai, United Arab Emirates", startDate: "2026-12-12", endDate: "2026-12-16" };
 
-  it("is kept out of a December 2026 trip, in the planner's languages", () => {
-    expect(closuresFor(dubai).map((c) => c.label)).toEqual(["Museum of the Future (temporarily closed, reopening in 2027)"]);
+  it("is kept out of a winter trip, in the planner's languages", () => {
+    expect(closuresFor(dubai).map((c) => c.label)).toEqual(["Museum of the Future (temporarily closed, no reopening date yet)"]);
     expect(closuresFor({ ...dubai, destination: "Dubái, Emiratos Árabes Unidos" })).toHaveLength(1);
     expect(isClosedPlace("Museum of the Future", closuresFor(dubai))).toBe(true);
     expect(isClosedPlace("Museo del Futuro", closuresFor(dubai))).toBe(true);
   });
 
-  it("is left to a trip that reaches into 2027, when it may be open again", () => {
-    expect(closuresFor({ ...dubai, startDate: "2026-12-29", endDate: "2027-01-02" })).toEqual([]);
-    expect(closuresFor({ ...dubai, startDate: "2027-02-10", endDate: "2027-02-14" })).toEqual([]);
+  it("stays out over New Year and through February", () => {
+    expect(closuresFor({ ...dubai, startDate: "2026-12-29", endDate: "2027-01-02" })).toHaveLength(1);
+    expect(closuresFor({ ...dubai, startDate: "2027-02-24", endDate: "2027-02-28" })).toHaveLength(1);
+  });
+
+  it("is left to a trip that reaches into spring, when it may be open again", () => {
+    expect(closuresFor({ ...dubai, startDate: "2027-02-26", endDate: "2027-03-01" })).toEqual([]);
+    expect(closuresFor({ ...dubai, startDate: "2027-03-10", endDate: "2027-03-14" })).toEqual([]);
   });
 });
 
