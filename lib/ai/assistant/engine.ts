@@ -109,6 +109,7 @@ import { longerTripDinners, withLongerTripDinners } from "./longer-dinners";
 import { changeRepeats, withChangeReplacements, type ChangeRepeat, type MealRepeats } from "./change-repeats";
 import { leavingDay } from "./leaving-day";
 import { wholeChange } from "./whole-change";
+import { limitPassed, statedLimit } from "./budget-limit";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY || "");
 /** A change about more days asks for the rest at once, if it can start by now… */
@@ -552,6 +553,7 @@ export type CorrectionRule =
   | "claimed_change"
   | "children_coming"
   | "budget_unshown"
+  | "over_limit"
   | "turned_down"
   | "route_order"
   | "dated_time";
@@ -582,13 +584,27 @@ const said = (rule: CorrectionRule, text: string): Correction => ({ rule, text }
 const theirWords = (input: Pick<AssistInput, "message" | "history">): string =>
   [...(input.history ?? []).filter((t) => t.role === "user").map((t) => t.text), input.message].join("\n");
 
+/** What the changed plan's activities cost one person, when that is over the most they said they'd spend. */
+function overLimit(input: Pick<AssistInput, "message" | "days"> & Partial<Pick<AssistInput, "display">>, o: Pick<Outcome, "edits" | "tripLength">) {
+  const limit = o.edits.length > 0 && o.tripLength === undefined ? statedLimit(input.message) : null;
+  if (!limit) return null;
+  const days = withEdits(input.days, o.edits);
+  const costs = inOneCurrency([...input.days, ...days]) ? planCosts(days, input.display) : null;
+  const passed = limitPassed(limit, costs);
+  if (!passed || !costs) return null;
+  // In the plan's own currency, which its prices are in.
+  const shown = passed.currency === costs.currency ? costs.total : (costs.shown?.total ?? costs.total);
+  return { total: costs.total, most: Math.floor((passed.amount * costs.total) / shown), currency: costs.currency };
+}
+
 /** What a reply got wrong that one more try may fix, and the rule it broke, or null. Pure; unit-tested. */
 export function correctionWithRule(
-  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> & Partial<Pick<AssistInput, "destination" | "ownLead" | "canPlanRoute">>,
+  input: Pick<AssistInput, "message" | "history" | "days" | "canAddDays" | "startDate"> &
+    Partial<Pick<AssistInput, "destination" | "ownLead" | "canPlanRoute" | "display">>,
   o: Pick<Outcome, "reply" | "edits" | "tripLength"> &
     Partial<Pick<Outcome, "travelTimes" | "elsewhere" | "lengthRefused" | "moreDays" | "lockedDays" | "overCap" | "wantsMore" | "route">>,
-  /** Hold the reply to a list of places they asked to add (on by default). */
-  rules: { list?: boolean } = {},
+  /** Hold the reply to a list of places they asked to add, and the plan to the most they'd spend (both on by default). */
+  rules: { list?: boolean; limit?: boolean } = {},
 ): Correction | null {
   // Other places offered for the whole trip: there are no days to correct.
   if ((o.elsewhere?.length ?? 0) > 0) return null;
@@ -776,6 +792,11 @@ export function correctionWithRule(
   const again = offeredAgain(input, o);
   if (again.length > 0) {
     return said("turned_down", `The traveller turned these down earlier in this conversation: ${again.join(", ")}. Don't offer them again: offer other places, of another kind, that fit this trip, and end "reply" with one short question about what they'd enjoy.`);
+  }
+  // "Under 100 EUR" answered with a plan that still comes to twice that: once more, with what it adds up to.
+  const over = rules.limit === false ? null : overLimit(input, o);
+  if (over) {
+    return said("over_limit", `The most they'd spend is ${over.most} ${over.currency}, and with your "edits" the plan's activities still come to ${over.total} ${over.currency} for one person. Bring the whole trip to ${over.most} ${over.currency} or less, changing every day that costs money: free sights and walks, street food, markets and cheap local places, each a real one, with its own price. Keep the meals each day has, and each day about as full as it is. If it can't be done, come as close as you can. Say in "reply" what changed, and nothing about fitting the budget.`);
   }
   return null;
 }
@@ -976,7 +997,10 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
         !correctionFor(input, fixed, { list: false });
       // The route in the order they gave, which "route_order" asked for, stands whatever its reply says.
       const routed = correction.rule === "route_order" && retried.route.length > 0;
-      const better = routed || !correctionFor(input, fixed) || betterThanNothing(input, outcome, retried) || moreOfList;
+      // Still over what they'd spend, by less, and nothing else is broken.
+      const [first, second] = correction.rule === "over_limit" ? [overLimit(input, outcome), overLimit(input, fixed)] : [];
+      const lessOver = !!first && !!second && second.total < first.total && !correctionFor(input, fixed, { limit: false });
+      const better = routed || !correctionFor(input, fixed) || betterThanNothing(input, outcome, retried) || moreOfList || lessOver;
       if (better) outcome = retried;
       corrected = { rule: correction.rule, answer: better ? "second" : "first", ...takenOutFirst };
     } catch (err) {
@@ -1343,6 +1367,7 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ? []
     : droppedMeals(input.days, edits, { said: `${askedNow(input)}\n${agreedTo}`, message: input.message, reply });
   const cheaper = asksForCheaper(input.message);
+  const limit = statedLimit(input.message);
   const early = !!input.facts && eatsEarly(input.facts);
   const another = dinnersToAsk(
     newDayDinners.days,
@@ -1472,7 +1497,8 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     ownLead: input.ownLead,
     costs: planCosts(input.days, input.display),
     costsAfter: planCosts(withEdits(input.days, edits), input.display),
-    askedCheaper: cheaper && inOneCurrency([...input.days, ...withEdits(input.days, edits)]),
+    askedCheaper: (cheaper || limit !== null) && inOneCurrency([...input.days, ...withEdits(input.days, edits)]),
+    limit,
     daysLeft,
     // Taking something out, or a regroup, leaves a day that didn't need it as it was. Asked for every day, a swap
     // ("cambia tutti i giorni") doesn't.

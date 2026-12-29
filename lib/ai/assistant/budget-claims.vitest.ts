@@ -252,6 +252,70 @@ describe("assistTrip on a claim that the plan fits a budget", () => {
     expect(out.reply).toContain("about 110 EUR per person");
   });
 
+  describe("a changed plan still over the most they'd spend", () => {
+    const cheaper = (amount: number, text = "I've found cheaper places.") =>
+      reply(text, [1, 2].map((n) => ({ day_number: n, activities: [{ name: `Market walk ${n}`, time_slot: "morning", estimated_cost: { amount, currency: "EUR" } }] })));
+    const ask = (message = "Make it cheaper, at most 80 euros", other = {}) => run({ ...asked, message, ...other });
+    const toldTwice = () => JSON.stringify(generateContent.mock.calls[1][0]);
+
+    it("is asked for once more, with what it adds up to, and the second stands when it keeps to it", async () => {
+      generateContent.mockResolvedValueOnce(cheaper(60)).mockResolvedValueOnce(cheaper(30));
+      const out = await ask();
+      expect(toldTwice()).toContain("CORRECTION: The most they'd spend is 80 EUR");
+      expect(toldTwice()).toContain("still come to 120 EUR for one person");
+      expect(out.corrected).toEqual({ rule: "over_limit", answer: "second" });
+      expect(out.reply).toContain("about 60 EUR per person");
+      expect(out.reply).not.toContain("still over");
+    });
+
+    it("stands when the second is closer to it, and the reply says it is still over", async () => {
+      generateContent.mockResolvedValueOnce(cheaper(60)).mockResolvedValueOnce(cheaper(50));
+      const out = await ask();
+      expect(out.corrected).toEqual({ rule: "over_limit", answer: "second" });
+      expect(out.reply).toContain("about 100 EUR per person");
+      expect(out.reply).toContain("That is still over the 80 EUR you gave.");
+    });
+
+    it.each([
+      ["costs as much", () => cheaper(60, "The same again.")],
+      ["costs more", () => cheaper(70, "The same again.")],
+      ["changes nothing", () => reply("The same again, ready to save!", [])],
+    ])("keeps the first when the second %s", async (_, second) => {
+      generateContent.mockResolvedValueOnce(cheaper(60)).mockResolvedValueOnce(second());
+      const out = await ask();
+      expect(out.corrected).toEqual({ rule: "over_limit", answer: "first" });
+      expect(out.reply).toContain("about 120 EUR per person");
+    });
+
+    it("keeps the first when the second is closer but leaves out the day they named", async () => {
+      generateContent.mockResolvedValueOnce(cheaper(60)).mockResolvedValueOnce(
+        reply("Day 1 is free now.", [{ day_number: 1, activities: [{ name: "Market walk 1", time_slot: "morning", estimated_cost: { amount: 1, currency: "EUR" } }] }]),
+      );
+      const out = await ask("My budget is 80 euros. Please change day 2");
+      expect(out.corrected).toEqual({ rule: "over_limit", answer: "first" });
+      expect(out.edits.map((e) => e.day_number)).toEqual([1, 2]);
+    });
+
+    it("is told in the plan's currency the figure they gave in the one they see", async () => {
+      generateContent.mockResolvedValueOnce(cheaper(60)).mockResolvedValueOnce(cheaper(30));
+      const out = await ask("Make it cheaper, at most 160 dollars", { display: { currency: "USD", rate: 2 } });
+      expect(toldTwice()).toContain("The most they'd spend is 80 EUR");
+      expect(out.reply).toContain("about 120 USD per person");
+    });
+
+    it.each([
+      ["keeps to it", "Make it cheaper, at most 130 euros"],
+      ["has no figure to keep to", "Make it cheaper"],
+      ["is priced in another currency than the figure", "Make it cheaper, at most 80 pounds or GBP 80"],
+    ])("isn't asked for again when it %s", async (_, message) => {
+      generateContent.mockResolvedValue(cheaper(60));
+      const out = await ask(message);
+      expect(generateContent).toHaveBeenCalledTimes(1);
+      expect(out.corrected).toBeUndefined();
+      expect(out.reply).not.toContain("still over");
+    });
+  });
+
   it("leaves an answer with figures of its own as it is", async () => {
     const shown = "- Activities: about 200 EUR each, 1,200 EUR for six.\n- Hostel: about 1,000 EUR.\nThat comes to about 2,200 EUR, well under your 3,000 EUR.";
     generateContent.mockResolvedValueOnce(reply(shown));
