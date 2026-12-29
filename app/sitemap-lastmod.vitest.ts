@@ -92,7 +92,7 @@ const COVERAGE: Record<string, string[]> = {
     "messages/en/destinations.json",
     "public/images/destinations",
   ],
-  LASTMOD_LEGAL: ["app/[locale]/privacy", "app/[locale]/terms"],
+  LASTMOD_LEGAL: ["app/[locale]/privacy", "app/[locale]/terms", "lib/legal"],
   LASTMOD_HOSTS: ["app/[locale]/for-hosts", "components/hosts", "messages/en/hosts.json"],
 };
 
