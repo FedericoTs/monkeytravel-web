@@ -143,6 +143,13 @@ describe("what a cheaper plan comes to", () => {
       expect(say(`Done. ${claim}`, { locale, limit: null })).toContain(claim);
     });
 
+    it("leaves such a sentence about another figure, a shorter trip, or prices that can't be added up", () => {
+      const claim = "Everything now stays below 150 EUR.";
+      expect(say("Done. Both lunches are now below 20 EUR.")).toContain("Both lunches are now below 20 EUR.");
+      expect(say(`Done. ${claim}`, { tripLength: 2 })).toContain(claim);
+      expect(say(`Done. ${claim}`, { askedCheaper: false })).toContain(claim);
+    });
+
     it("is said for one day of several too, and after a right total of the reply's own", () => {
       expect(say(reply, { edits: [day(1)] })).toContain(`${now} ${over}`);
       expect(say("I've found cheaper places. It now comes to about 180 EUR in total.")).toBe(`I've found cheaper places. It now comes to about 180 EUR in total. ${over}`);

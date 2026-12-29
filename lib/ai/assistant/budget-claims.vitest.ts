@@ -303,6 +303,14 @@ describe("assistTrip on a claim that the plan fits a budget", () => {
       expect(out.reply).toContain("about 120 USD per person");
     });
 
+    it("isn't asked for again when the plan prices its stops in two currencies", async () => {
+      generateContent.mockResolvedValue(cheaper(60));
+      const day = { ...priced(3, [40]), activities: [{ name: "Stop 3.1", time_slot: "morning", estimated_cost: { amount: 40, currency: "USD" } }] } as unknown as ItineraryDay;
+      const out = await ask(undefined, { days: [...days, day] });
+      expect(generateContent).toHaveBeenCalledTimes(1);
+      expect(out.reply).not.toContain("still over");
+    });
+
     it.each([
       ["keeps to it", "Make it cheaper, at most 130 euros"],
       ["has no figure to keep to", "Make it cheaper"],
