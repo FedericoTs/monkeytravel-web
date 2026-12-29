@@ -395,9 +395,9 @@ const minutesOf = (time?: string): number | null => {
 /** The latest a ride timed to its day leaves (arrivalDay): rooms are given back by noon. */
 const LEAVES_BY = 12 * 60;
 /** The part of the day a time is in. */
-const slotOf = (at: number): Activity["time_slot"] => (at < 12 * 60 ? "morning" : at < 17 * 60 ? "afternoon" : "evening");
+export const slotOf = (at: number): Activity["time_slot"] => (at < 12 * 60 ? "morning" : at < 17 * 60 ? "afternoon" : "evening");
 /** Time from arriving to the first stop in the new city. */
-const ARRIVAL_BUFFER_MINUTES = 30;
+export const ARRIVAL_BUFFER_MINUTES = 30;
 /** Latest an activity moved past the transfer may end. */
 const MOVED_BY = 20 * 60;
 /** How far a meal may move: a lunch moved to the evening is no lunch. */

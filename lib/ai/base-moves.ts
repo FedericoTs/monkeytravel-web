@@ -13,9 +13,11 @@ import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { LANGUAGE_NAMES, type SupportedLanguage } from "@/lib/ai/language";
 import { areaOf } from "@/lib/ai/day-trips";
 import { withCarried } from "@/lib/ai/multi-city-core";
-import { arrivalDay, buildTransferActivity, middleOf, type KnownHop } from "@/lib/ai/transfer-legs";
+import { ARRIVAL_BUFFER_MINUTES, arrivalDay, buildTransferActivity, middleOf, slotOf, type KnownHop } from "@/lib/ai/transfer-legs";
 import { HOP_MODES, hopsOf, TRAIN_RULE } from "@/lib/ai/transfer-question";
+import { formatMinutesToTime } from "@/lib/datetime/format";
 import { haversineKm, type LatLng } from "@/lib/map/geo";
+import { isDaytimeSight, keepsToTheDay, withStopAt } from "@/lib/trip/day-room";
 import { isMealStop } from "@/lib/trip/pace";
 import { isRide } from "@/lib/trip/far-pins";
 import { isRealPoint } from "@/lib/trip/placeholder-point";
@@ -49,15 +51,36 @@ const hasRide = (day: ItineraryDay) => (day.activities ?? []).some((a) => isRide
 const byTime = (day: ItineraryDay): Activity[] => [...(day.activities ?? [])].sort((a, b) => (a.start_time ?? "99").localeCompare(b.start_time ?? "99"));
 const pinned = (day: ItineraryDay) => byTime(day).filter((a) => isRealPoint(a.coordinates));
 const near = (a: LatLng, b: LatLng) => haversineKm(a, b) < AT_BASE_KM;
+/** The day ends on a ride: to the next base. One before its last stop brought them to that day's own places. */
+const endsOnRide = (day: ItineraryDay) => {
+  const last = byTime(day).at(-1);
+  return !!last && isRide(last);
+};
 
-/** The days (by index) that begin at a new base with no ride on them or on the day before. */
+const isAt = (day: ItineraryDay, base: LatLng) => {
+  const middle = middleOf([day]);
+  return !!middle && near(middle, base);
+};
+
+/** The day with the sight as its first stop off the ride, when all of it still keeps its hours; else as it was. */
+function withStopOnArriving(day: ItineraryDay, sight: Activity): ItineraryDay {
+  const ride = (day.activities ?? []).find((a) => isRide(a));
+  const leaves = /^(\d{1,2}):(\d{2})/.exec(ride?.start_time ?? "");
+  if (!ride || !leaves) return day;
+  const at = Number(leaves[1]) * 60 + Number(leaves[2]) + (ride.duration_minutes || 0) + ARRIVAL_BUFFER_MINUTES;
+  const stop = { ...sight, start_time: formatMinutesToTime(at), time_slot: slotOf(at) };
+  if (isDaytimeSight(stop) && !keepsToTheDay(stop)) return day;
+  return withStopAt(day, stop, { keepShape: true }) ?? day;
+}
+
+/** The days (by index) that begin at a new base with no ride on them or at the end of the day before. */
 function moveDays(days: ItineraryDay[]): number[] {
   const mids = days.map((day) => middleOf([day]));
   const far = (i: number) => !!mids[i - 1] && !!mids[i] && haversineKm(mids[i - 1]!, mids[i]!) >= MOVED_KM;
   // A day far out with the days around it at one base is a day out.
   const dayOut = (i: number) => !!mids[i - 1] && !!mids[i + 1] && far(i) && near(mids[i - 1]!, mids[i + 1]!);
   return days.flatMap((day, i) => {
-    if (i === 0 || !far(i) || dayOut(i) || dayOut(i - 1) || hasRide(day) || hasRide(days[i - 1])) return [];
+    if (i === 0 || !far(i) || dayOut(i) || dayOut(i - 1) || hasRide(day) || endsOnRide(days[i - 1])) return [];
     // The move is made within a day when that day ends or begins at the other base: a morning ride would be wrong.
     const last = pinned(days[i - 1]).at(-1)!;
     const first = pinned(day)[0];
@@ -161,7 +184,8 @@ export async function askForMoves(moves: BaseMove[], opts: MoveOptions): Promise
 
 /**
  * The days with a ride on the morning of each move, the day's stops making room for it and a sight that no longer fits
- * put on another day at that base (as a route's arrival day does). `asked` and `answers` go together; the days may
+ * put on another day at that base (as a route's arrival day does), or right after getting in with the rest of the day
+ * later, when it can still keep its hours. `asked` and `answers` go together; the days may
  * have moved since, so an answer is found by the two bases. A stop they asked for by name (`asksFor`) keeps its day
  * before the others do, and a day that can't hold it with the ride stays as it was. `found`: the moves with no ride;
  * `added`: the rides put in.
@@ -198,7 +222,13 @@ export function withMoveRides<D extends ItineraryDay>(
     const stops = stay[0].activities ?? [];
     const settle = (first: Activity[], spare: Activity[] = []) => {
       const arrival = arrivalDay(ride, first, { daytime: true, lunchOnArriving: true, noStationStop: true, timedToTheDay: true });
-      return withCarried([{ ...stay[0], activities: arrival.activities }, ...stay.slice(1)], [...arrival.left, ...spare]);
+      const spares = [...arrival.left, ...spare];
+      // The days until the next move can go on to another town, too near for a card: a sight here isn't for those.
+      const here = stay.map((day, d) => (d === 0 || isAt(day, to) ? d : -1)).filter((d) => d >= 0);
+      const carried = withCarried([{ ...stay[0], activities: arrival.activities }, ...here.slice(1).map((d) => stay[d])], spares);
+      const plan = stay.map((day, d) => (here.includes(d) ? carried[here.indexOf(d)] : day));
+      const inPlan = (s: Activity) => plan.some((d) => (d.activities ?? []).some((a) => a.name === s.name));
+      return [spares.filter((s) => !inPlan(s)).reduce(withStopOnArriving, plan[0]), ...plan.slice(1)];
     };
     const holds = (plan: ItineraryDay[]) => stops.filter(asksFor).every((s) => plan.some((d) => d.activities.some((a) => a.name === s.name)));
     const first = (a: Activity) => asksFor(a) || isMealStop(a);
