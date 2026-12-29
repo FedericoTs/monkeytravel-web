@@ -51,6 +51,11 @@ describe("isUsablePhoto", () => {
     expect(isUsablePhoto(file("Cathedral Rock.jpg"))).toBe(true);
   });
 
+  it("leaves out an old picture of the place", () => {
+    expect(isUsablePhoto(file("Piazza by a painter.jpg", { old: true }))).toBe(false);
+    expect(isUsableView(file("Piazza by a painter.jpg", { old: true }), 500, 1)).toBe(false);
+  });
+
   it("takes a square photo only when asked to, and a portrait never", () => {
     const square = file("Riesenrad.jpg", { width: 2560, height: 2560 });
     expect(isUsablePhoto(square, 1000)).toBe(false);

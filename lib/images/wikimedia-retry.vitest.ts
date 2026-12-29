@@ -112,6 +112,29 @@ describe("requests to Wikimedia", () => {
   });
 });
 
+describe("commonsFiles", () => {
+  it("marks a work Commons files as old, or dates before places looked as they do now", async () => {
+    const { commonsFiles } = await import("./wikimedia");
+    const pages = [
+      ["Engraving.jpg", { Categories: { value: "19th-century prints|PD-old-70-expired|CC-PD-Mark" } }],
+      ["Painting copy.jpg", { Categories: { value: "PD-Art (PD-old-100-expired)" } }],
+      ["Old photo.jpg", { DateTimeOriginal: { value: "<time>circa 1899</time>" } }],
+      ["Film photo.jpg", { DateTimeOriginal: { value: "1979-07-01" } }],
+      ["Eighties.jpg", { DateTimeOriginal: { value: "1980-07-01" } }],
+      ["Today.jpg", { DateTimeOriginal: { value: "2014-08-11 19:12:01" }, Categories: { value: "Old towns|PD-self" } }],
+      ["Restored.jpg", { DateTimeOriginal: { value: "2014-05-01 (built 1904)" } }],
+      ["Undated.jpg", {}],
+    ] as const;
+    fetchMock.mockResolvedValue({
+      ...fine,
+      json: async () => ({ query: { pages: pages.map(([name, extmetadata]) => ({ title: `File:${name}`, imageinfo: [{ width: 3000, height: 2000, mime: "image/jpeg", extmetadata }] })) } }),
+    });
+    const got = await commonsFiles(pages.map(([name]) => name), open());
+    expect(got.filter((f) => f.old).map((f) => f.name)).toEqual(["Engraving.jpg", "Painting copy.jpg", "Old photo.jpg", "Film photo.jpg"]);
+    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get("iiextmetadatafilter")).toBe("LicenseShortName|Artist|Restrictions|Categories|DateTimeOriginal");
+  });
+});
+
 describe("reviewedPhotos", () => {
   it("asks for quality photos that show the item, and gives them in the search's order", async () => {
     const { reviewedPhotos } = await import("./wikimedia");

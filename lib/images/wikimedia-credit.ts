@@ -44,6 +44,8 @@ const WITHDRAWN = new Map<string, string | null>([
   ["dcb700ac562cfdb0909b", null],
   ["4cfc3c2d5c281c944b99", null],
   ["764eee482c9b18780044", null],
+  // Named after the Roman Forum, but shows Trajan's Market.
+  ["3e49b2e2685bdb5d4d35", null],
 ]);
 const WITHDRAWN_AUTHORS: ReadonlySet<string> = new Set(["9a5917dc"]);
 

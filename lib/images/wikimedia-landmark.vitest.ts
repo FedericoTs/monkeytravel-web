@@ -378,6 +378,23 @@ describe("findLandmarkPhoto", () => {
     expect(await findLandmarkPhoto(q, signal)).toBeNull();
   });
 
+  it("leaves out a reviewed photo whose title names another kind of place beside it", async () => {
+    found["Tower London"] = ["Q8"];
+    items.Q8 = { labels: ["Tower of London", "Torre de Londres"], at: [51.5081, -0.0761] };
+    const q = { names: ["Tower of London"], lat: 51.5081, lng: -0.0761 };
+    reviewed.Q8 = [photo("Puente de la Torre, Londres, Inglaterra.jpg"), photo("La Torre, Londres, Inglaterra.jpg")];
+    expect((await findLandmarkPhoto(q, signal))?.name).toBe("La Torre, Londres, Inglaterra.jpg");
+    reviewed.Q8 = [photo("Puente de la Torre, Londres, Inglaterra.jpg")];
+    expect(await findLandmarkPhoto(q, signal)).toBeNull();
+  });
+
+  it("takes no panorama too wide for a card, and no old picture", async () => {
+    found["Roman Forum"] = ["Q8"];
+    items.Q8 = { labels: ["Roman Forum"], at: [41.8925, 12.4853], images: { P18: ["Forum panorama.jpg", "Forum engraving.jpg", "Forum wide.jpg"] } };
+    files = [photo("Forum panorama.jpg", { width: 13000, height: 2500 }), photo("Forum engraving.jpg", { old: true }), photo("Forum wide.jpg", { width: 5000, height: 2000 })];
+    expect((await findLandmarkPhoto({ names: ["Roman Forum"], lat: 41.8925, lng: 12.4853 }, signal))?.name).toBe("Forum wide.jpg");
+  });
+
   it("reads the place's name in a reviewed photo's title in any of its languages", async () => {
     found["Eiffel Tower"] = ["Q8"];
     items.Q8 = { labels: ["Eiffel Tower", "Eiffelturm"], at: [48.8583, 2.2944] };
