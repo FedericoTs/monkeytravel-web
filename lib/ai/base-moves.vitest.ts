@@ -150,16 +150,26 @@ describe("the morning of a move", () => {
   it("keeps a sight there, right after getting in, when the days until the next move are at another town", () => {
     // Piazza Armerina, then Noto, 84 km on: too near for a card, too far for a sight between two of Noto's.
     const [PALERMO, ARMERINA, NOTO]: At[] = [[38.116, 13.361], [37.384, 14.369], [36.891, 15.07]];
-    const sicily = () => trip(
+    const known = [{ from: "Palermo", to: "Piazza Armerina", hop: { mode: "bus" as const, minutes: 130 } }];
+    const sicily = (...more: Stop[][]) => trip(
       [stop("10:00", "Palace", "landmark", PALERMO, "Palermo"), stop("15:00", "Market", "market", PALERMO, "Palermo")],
       [stop("10:00", "Mosaics", "landmark", ARMERINA, "Piazza Armerina", 120), stop("13:00", "Trattoria", "restaurant", ARMERINA, "Piazza Armerina", 60), stop("15:00", "Castle", "landmark", ARMERINA, "Piazza Armerina")],
       [stop("09:00", "Cathedral", "landmark", NOTO, "Noto"), stop("13:00", "Granita", "cafe", NOTO, "Noto", 45), stop("15:00", "Balconies", "landmark", NOTO, "Noto", 60)],
+      ...more,
     );
     expect(baseMoves(sicily())).toHaveLength(1);
-    const { days } = withMoveRides(sicily(), baseMoves(sicily()), [{ from: "Palermo", to: "Piazza Armerina", hop: { mode: "bus", minutes: 130 } }], { ...opts, destination: "Sicily, Italy" });
+    const { days } = withMoveRides(sicily(), baseMoves(sicily()), known, { ...opts, destination: "Sicily, Italy" });
     expect(days[1].activities.map((a) => a.name).slice(1)).toEqual(["Mosaics", "Trattoria", "Castle"]);
     expect(names(days[1])).toEqual([...names(days[1])].sort());
     expect(days[2]).toEqual(sicily()[2]);
+    // Half an hour from the station to the first sight.
+    const [ride, first] = days[1].activities.map((a) => Number(a.start_time.slice(0, 2)) * 60 + Number(a.start_time.slice(3)));
+    expect(first).toBe(ride + days[1].activities[0].duration_minutes + 30);
+    // Back there later, the sight goes to that day, and the ones between stay as they were.
+    const back = () => sicily([stop("10:00", "Gardens", "park", ARMERINA, "Piazza Armerina", 60), stop("13:00", "Osteria", "restaurant", ARMERINA, "Piazza Armerina", 60)]);
+    const later = withMoveRides(back(), baseMoves(back()), known, { ...opts, destination: "Sicily, Italy" }).days;
+    expect(later[2]).toEqual(sicily()[2]);
+    expect(later[3].activities.map((a) => a.name)).toEqual(expect.arrayContaining(["Gardens", "Osteria", "Mosaics"]));
   });
 
   it("without an answer goes to the first stop's area, estimated from the distance", () => {
