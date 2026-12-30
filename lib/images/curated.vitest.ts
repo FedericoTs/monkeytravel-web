@@ -49,4 +49,10 @@ describe("standInPhoto", () => {
     expect(standInPhoto("Prado", "museum")).toBeUndefined();
     expect(standInPhoto("Prado", undefined)).toBeUndefined();
   });
+
+  it("is a table for a meal under another type too, not that type's landmark", () => {
+    expect(standInPhoto("Lunch in the Old Village", "cultural")).toBe(curatedFor("Lunch in the Old Village", "restaurant"));
+    expect(standInPhoto("Dinner at Casa Lucio", undefined)).toBe(curatedFor("Dinner at Casa Lucio", "restaurant"));
+    expect(standInPhoto("The Old Village", "cultural")).toBeUndefined();
+  });
 });

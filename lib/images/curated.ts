@@ -308,5 +308,6 @@ export const isMeal = (name: string, type: string | undefined) => MEAL_TYPES.has
  * reads as generic, picked from its name; anything else shows none rather than another place.
  */
 export function standInPhoto(name: string, type: string | undefined): string | undefined {
-  return isMeal(name, type) ? curatedFor(name, type ?? "") : undefined;
+  const kind = normalizeActivityType(type, name);
+  return MEAL_TYPES.has(kind) ? curatedFor(name, kind) : undefined;
 }
