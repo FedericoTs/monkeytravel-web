@@ -294,7 +294,10 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
           undefined,
           swapIn,
           undefined,
-          named
+          named,
+          undefined,
+          // The day they arrive or leave keeps its date, and its stops their hours there.
+          params
         )
       : !isAnchored
         ? await keepOffClosingDays(
@@ -304,7 +307,9 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
             undefined,
             swapIn(params.destination),
             undefined,
-            named
+            named,
+            undefined,
+            params
           )
         : null;
     if (closing) itinerary = closing.itinerary;
@@ -325,7 +330,7 @@ async function generate(request: NextRequest, geminiCost: GeminiCostMeter) {
     // Each visit to a place of known hours inside them (lib/ai/visit-hours.ts):
     // visits trade slots within their own day, and one its day can't fit moves
     // to another day of its city, never on a trip kept around a fixed plan.
-    const inHours = keepVisitsInHours(itinerary.days, params.destination, closing?.shut ?? null);
+    const inHours = keepVisitsInHours(itinerary.days, params.destination, closing?.shut ?? null, undefined, params);
     itinerary = { ...itinerary, days: inHours.days };
 
     // A full day the plan left without dinner gets one (lib/ai/dinners.ts), a

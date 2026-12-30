@@ -95,12 +95,12 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
 
 const { POST } = await import("./route");
 
-const complete = async () => {
+const complete = async (extra: Record<string, unknown> = {}) => {
   const res = await POST(
     new NextRequest("http://localhost/api/ai/generate/stream", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ destination: "Tokyo, Japan", startDate: twoDays ? "2027-01-27" : "2027-01-28", endDate: "2027-01-28", vibes: ["cultural"] }),
+      body: JSON.stringify({ destination: "Tokyo, Japan", startDate: twoDays ? "2027-01-27" : "2027-01-28", endDate: "2027-01-28", vibes: ["cultural"], ...extra }),
     })
   );
   const events = (await res.text()).split("\n\n").filter(Boolean);
@@ -143,6 +143,12 @@ describe("a plan with a garden visit after its closing time", () => {
 });
 
 describe("a garden visit its day can't fit inside its hours", () => {
+  it("stays on its day when they leave the next morning", async () => {
+    twoDays = true;
+    await complete({ departure: "morning" });
+    expect(lastDays[0].some((stop) => stop.includes("Imperial Palace East Gardens"))).toBe(true);
+  });
+
   it("goes to the next day, after its morning sight and inside its hours, and the log says it changed days", async () => {
     twoDays = true;
     await complete();

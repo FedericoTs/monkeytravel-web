@@ -23,6 +23,10 @@
  * it is open. One with nowhere to go (shut on every date of the trip, or every
  * open day full) is swapped for an open place, when the route asks for that
  * (lib/ai/closed-swaps.ts).
+ *
+ * When they said when they arrive or leave, that day is planned for the hours
+ * they are there: it keeps its date, and takes a moved stop only inside those
+ * hours (lib/ai/travel-days.ts).
  */
 import { easterSunday } from "@/lib/ai/easter";
 import { withClosingNotes, withKnownClosings, type OpenHours } from "@/lib/ai/known-closings";
@@ -34,6 +38,7 @@ import { geminiCostUsd, recordGeminiUsage } from "@/lib/ai/gemini-cost";
 import { rewordMovedDays, type WordDay, type WordStop } from "@/lib/ai/moved-day-words";
 import { askSeasonalClosings, placesForTheSeason, tripDates, withSeasonalClosings } from "@/lib/ai/seasonal-closings";
 import { festiveMarketsOpen } from "@/lib/ai/festive-markets";
+import { isTravelDay, outsideTravel, type Travel } from "@/lib/ai/travel-days";
 import {
   isDaytimeSight,
   keepsToTheDay,
@@ -333,14 +338,17 @@ function swappedOrder(shut: number[][], movable: boolean[]): number[] {
  * that slot's date. The order that leaves the fewest stops on a day they're
  * shut; among orders as good, the one that keeps the first and last days in
  * place, then the one that moves fewest days. A day with a dated event keeps
- * its date.
+ * its date, and so does the day they arrive or leave, when they said when
+ * (`travel`): in the middle of the trip it would send them home and go on.
  */
-export function closingOrder(days: Day[], closings: Closings, shutDates: ShutDates = new Map()): number[] {
+export function closingOrder(days: Day[], closings: Closings, shutDates: ShutDates = new Map(), travel: Travel = {}): number[] {
   if ((closings.size === 0 && shutDates.size === 0) || days.length < 2) return days.map((_, i) => i);
   const shut = days.map((day) => days.map((slot) => shutOn(day, slot.date, closings, shutDates)));
   // A dated event keeps its day, and so does a city's arrival day on a trip through several (its transfer card).
   const movable = days.map(
-    (day) => !(day.activities ?? []).some((stop) => stop.type === "event" || (stop as { transport_mode?: string }).transport_mode)
+    (day) =>
+      !isTravelDay(day, travel) &&
+      !(day.activities ?? []).some((stop) => stop.type === "event" || (stop as { transport_mode?: string }).transport_mode)
   );
   return days.length <= 7 ? bestOrder(shut, movable) : swappedOrder(shut, movable);
 }
@@ -352,8 +360,8 @@ function inOrder<T extends Day>(days: T[], order: number[]): T[] {
 }
 
 /** The days in their closing order (above). */
-export function orderAroundClosings<T extends Day>(days: T[], closings: Closings, shutDates: ShutDates = new Map()): T[] {
-  return inOrder(days, closingOrder(days, closings, shutDates));
+export function orderAroundClosings<T extends Day>(days: T[], closings: Closings, shutDates: ShutDates = new Map(), travel: Travel = {}): T[] {
+  return inOrder(days, closingOrder(days, closings, shutDates, travel));
 }
 
 type TimedStop = WordStop & DayRoomStop;
@@ -433,6 +441,16 @@ function tradedDays<T extends Day>(
 }
 
 /**
+ * Whether a day keeps to the hours they are there once a stop went in: the stop is inside them, and pushes no other
+ * past them. A day the plan already ran past them is trimmed later (lib/ai/travel-days.ts), the new stop first.
+ */
+function addsInTime(before: Day, after: Day, travel: Travel): boolean {
+  const had = new Set((before.activities ?? []).map((stop) => stop.name));
+  const added = { ...after, activities: (after.activities ?? []).filter((stop) => !had.has(stop.name)) };
+  return outsideTravel(added, travel) === 0 && outsideTravel(after, travel) <= outsideTravel(before, travel);
+}
+
+/**
  * The days with each stop still shut on its day moved to another day of the
  * trip when it is open then: of those, the day with the least planned time
  * that has room for it, the nearest first among equals. It keeps its own
@@ -449,7 +467,8 @@ function tradedDays<T extends Day>(
  * late in the day, except, last of all, for a sight they named.
  * No trade puts a sight outside the hours its place keeps that day, when the
  * checked list knows them (`hoursOn`). Only
- * the plan's sights are asked about, so a meal never moves. A stop with
+ * the plan's sights are asked about, so a meal never moves. The day they arrive
+ * or leave (`travel`) takes no stop outside the hours they are there. A stop with
  * nowhere to go stays where it is. A trip needs no more moves than it has
  * stops: past that count nothing moves.
  */
@@ -460,7 +479,8 @@ export function moveShutStops<T extends Day>(
   named: (stop: TimedStop) => boolean = NONE_NAMED,
   hoursOn: HoursOn = NO_HOURS,
   /** The shut stops that may move; every one when not given. */
-  only?: (stop: TimedStop, date: string | undefined) => boolean
+  only?: (stop: TimedStop, date: string | undefined) => boolean,
+  travel: Travel = {}
 ): { days: T[]; moved: number } {
   if ((closings.size === 0 && shutDates.size === 0) || days.length < 2) return { days, moved: 0 };
   let current = days;
@@ -479,6 +499,7 @@ export function moveShutStops<T extends Day>(
         .filter(({ day, i }) => i !== d && day.date !== undefined && !stopShutOn(stop, day.date, closings, shutDates))
         .sort((a, b) => plannedMinutes(a.day) - plannedMinutes(b.day) || Math.abs(a.i - d) - Math.abs(b.i - d));
       const left = { ...current[d], activities: (current[d].activities ?? []).filter((_, k) => k !== s) };
+      const inTime = (before: T, after: T) => addsInTime(before, after, travel);
       // At its own time, or at its place's opening that day when that comes later, on the first day with room; at the
       // opening when its own time would run past the closing. Never at a time its place is shut that day.
       const putIn = (rules: RoomRules): { i: number; into: T; from: T } | null => {
@@ -488,16 +509,17 @@ export function moveShutStops<T extends Day>(
           for (const placed of times) {
             if (!inItsHours(placed, option.day.date, hoursOn)) continue;
             const into = withStopAt(option.day, placed, rules);
-            if (into) return { i: option.i, into, from: left };
+            if (into && inTime(option.day, into)) return { i: option.i, into, from: left };
           }
         }
         return null;
       };
       let target = putIn(KEEPS_SHAPE);
       const home = current[d];
+      const tradesInTime = (trade: { from: T; into: T }, away: T) => inTime(home, trade.from) && inTime(away, trade.into);
       for (const option of target ? [] : options) {
         const trade = tradedDays(home, s, option.day, (other) => !named(other) && !stopShutOn(other, home.date, closings, shutDates), { hoursOn });
-        if (trade) {
+        if (trade && tradesInTime(trade, option.day)) {
           target = { i: option.i, ...trade };
           break;
         }
@@ -506,7 +528,7 @@ export function moveShutStops<T extends Day>(
       for (const fit of target || !named(stop) ? [] : [false, true]) {
         for (const option of options) {
           const trade = tradedDays(home, s, option.day, (other) => !named(other), { fit, hoursOn });
-          if (trade) {
+          if (trade && tradesInTime(trade, option.day)) {
             target = { i: option.i, ...trade };
             break;
           }
@@ -518,7 +540,7 @@ export function moveShutStops<T extends Day>(
       // Last of all, for a sight they named: the room the stops nobody asked for take on a day it is open.
       for (const option of target || !named(stop) ? [] : options) {
         const into = withRoomClearedFor(option.day, stop, (other) => !named(other) && mayGiveWay(other), hoursOn(stop, option.day.date));
-        if (into) {
+        if (into && inTime(option.day, into)) {
           target = { i: option.i, into, from: left };
           break;
         }
@@ -594,7 +616,9 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   /** Tells the stops the traveller asked for by name (lib/ai/must-dos.ts askedByName): they keep a day they are open. */
   named?: (stop: WordStop) => boolean,
   /** Asks which places are shut for the whole trip, for the season (lib/ai/seasonal-closings.ts). */
-  askSeason: typeof askSeasonalClosings = askSeasonalClosings
+  askSeason: typeof askSeasonalClosings = askSeasonalClosings,
+  /** When they arrive and leave, when they said: those days keep their dates and take no stop outside their hours. */
+  travel: Travel = {}
 ): Promise<{
   itinerary: T;
   costUsd: number;
@@ -633,7 +657,7 @@ export async function keepOffClosingDays<T extends { days: Day[] }>(
   const { closings, shutDates, known } = checked(festiveMarketsOpen(answer), itinerary.days, destination);
   const listed = checked(NO_ANSWER, itinerary.days, destination).shutDates;
   const allShut = withSeasonalClosings(shutDates, season.shut, dates, destination);
-  const settled = await settleDays(itinerary.days, closings, allShut, destination, reword, swap, named);
+  const settled = await settleDays(itinerary.days, closings, allShut, destination, travel, reword, swap, named);
   return report(itinerary, settled, answer.costUsd + season.costUsd, places.length, known, closings, shutDates, allShut, listed, destination);
 }
 
@@ -653,16 +677,18 @@ async function settleDays<D extends Day>(
   closings: Closings,
   shutDates: ShutDates,
   destination: string,
+  travel: Travel,
   reword: typeof rewordMovedDays,
   swap?: SwapStuck,
   named?: (stop: WordStop) => boolean
 ): Promise<Settled<D>> {
-  const order = closingOrder(days, closings, shutDates);
+  const order = closingOrder(days, closings, shutDates, travel);
   const moves = order.flatMap((from, slot) => (from === slot ? [] : [{ slot, from: days[from].date }]));
   const ordered = inOrder(days, order);
   const words = moves.length > 0 ? await reword(ordered, moves, destination) : { days: ordered, costUsd: 0, reworded: 0 };
   // A trade keeps each sight inside the hours the checked list knows for it, in this city.
-  const stops = moveShutStops(words.days, closings, shutDates, named, (stop, date) => (date ? knownHoursFor(stop.name, destination, date) : null));
+  const hoursOn: HoursOn = (stop, date) => (date ? knownHoursFor(stop.name, destination, date) : null);
+  const stops = moveShutStops(words.days, closings, shutDates, named, hoursOn, undefined, travel);
   // A sight they named is never swapped for another: still shut, it keeps its day and its closed note.
   const still = stopsStillShut(stops.days, closings, shutDates);
   const namedLeft = still.filter((s) => named?.({ name: s.name })).length;
@@ -741,7 +767,8 @@ export async function keepOffClosingDaysByCity<T extends { days: Day[] }>(
   swapIn?: (city: string) => SwapStuck,
   checked: typeof withKnownClosings = withKnownClosings,
   named?: (stop: WordStop) => boolean,
-  askSeason: typeof askSeasonalClosings = askSeasonalClosings
+  askSeason: typeof askSeasonalClosings = askSeasonalClosings,
+  travel: Travel = {}
 ): ReturnType<typeof keepOffClosingDays<T>> {
   const places = placesToAsk(itinerary.days);
   const dates = tripDates(itinerary.days);
@@ -755,7 +782,7 @@ export async function keepOffClosingDaysByCity<T extends { days: Day[] }>(
   const allShut = withSeasonalClosings(shutDates, season.shut, dates, destination);
   const parts = cityRuns(itinerary.days);
   const runs = await Promise.all(
-    parts.map((part) => settleDays(part.days, closings, allShut, part.city || destination, reword, swapIn?.(part.city || destination), named))
+    parts.map((part) => settleDays(part.days, closings, allShut, part.city || destination, travel, reword, swapIn?.(part.city || destination), named))
   );
   // Settling returns a city's own days when nothing in them moved.
   const changed = runs.some((run, i) => run.days !== parts[i].days);
@@ -789,14 +816,16 @@ export function whyLeft(result: { leftShut: string[]; namedLeft: number; missed:
  * Each visit to a place of known hours kept inside them (keepInsideHours), and a visit its own day can't fit moved to
  * another day of its city where it fits, as a stop shut on its day is (moveShutStops): never to a day it is shut, never
  * pushing a sight it trades with onto a day that one is shut (`shut`, from the closing step), and inside its hours
- * there. Then the hours step again on the days that changed. Without `shut` (a trip whose days are kept as planned,
+ * there and those they are there on the day they arrive or leave (`travel`). Then the hours step again on the days
+ * that changed. Without `shut` (a trip whose days are kept as planned,
  * around a fixed plan) nothing changes days. The counts are the first pass's, with what the second one did added.
  */
 export function keepVisitsInHours<T extends Day>(
   days: T[],
   destination: string,
   shut: Shut | null,
-  hoursFor: typeof knownHoursFor = knownHoursFor
+  hoursFor: typeof knownHoursFor = knownHoursFor,
+  travel: Travel = {}
 ): InsideHours<T> & { movedDays: number } {
   const first = keepInsideHours(days, destination, hoursFor);
   if (!shut || first.stuck.length === 0) return { ...first, movedDays: 0 };
@@ -809,7 +838,7 @@ export function keepVisitsInHours<T extends Day>(
   const runs = cityRuns(first.days).map((part) => {
     const city = part.city || destination;
     const hoursOn: HoursOn = (stop, date) => (date ? hoursFor(stop.name, city, date) : null);
-    const out = moveShutStops(part.days, shut.closings, shutDates, NONE_NAMED, hoursOn, isStuck);
+    const out = moveShutStops(part.days, shut.closings, shutDates, NONE_NAMED, hoursOn, isStuck, travel);
     movedDays += out.moved;
     return out.days;
   });

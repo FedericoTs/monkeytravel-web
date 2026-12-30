@@ -139,4 +139,10 @@ describe("a garden visit its day can't fit inside its hours, on the JSON route",
     expect(hours.moved_days).toBe(1);
     expect(hours.left).toBeUndefined();
   });
+
+  it("stays on its day when they leave the next morning", async () => {
+    twoDays = true;
+    await stops({ departure: "morning" });
+    expect(lastDays[0].some((stop) => stop.includes("Imperial Palace East Gardens"))).toBe(true);
+  });
 });

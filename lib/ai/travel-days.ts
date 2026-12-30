@@ -6,7 +6,7 @@
 
 import { heldToHours, JOURNEY, minutesOf } from "@/lib/ai/assistant/travel-times";
 import type { Arrival, Departure } from "@/lib/wizard/answers";
-import type { Activity, ItineraryDay, TripCreationParams } from "@/types";
+import type { ItineraryDay, TripCreationParams } from "@/types";
 
 /** From when the first day can hold a stop, by when they arrive: the times the prompt's words give. */
 export const ARRIVAL_FROM: Record<Arrival, number> = {
@@ -26,7 +26,16 @@ export const DEPARTURE_BY: Record<Departure, number> = {
 /** A quarter of an hour either side is still the time asked. */
 const SLACK = 15;
 
-const isJourney = (a: Activity) => a.type === "transport" || a.type === "accommodation" || JOURNEY.test(a.name ?? "");
+/** When they arrive and leave, on the trip's first and last dates: either, both or neither. */
+export type Travel = Pick<TripCreationParams, "arrival" | "departure">;
+
+/** What reading a day against the travel needs of it: any plan's day, whatever else its stops carry. */
+interface TimedDay {
+  date?: string;
+  activities?: Array<{ name?: string; type?: string; start_time?: string; duration_minutes?: number }>;
+}
+
+const isJourney = (a: { name?: string; type?: string }) => a.type === "transport" || a.type === "accommodation" || JOURNEY.test(a.name ?? "");
 
 export interface TravelDaysFit {
   arrival?: Arrival;
@@ -38,10 +47,7 @@ export interface TravelDaysFit {
 }
 
 /** The fit, or null when the plan was asked for neither. A day the plan doesn't hold counts nothing. */
-export function travelDaysFit(
-  days: ItineraryDay[],
-  { arrival, departure }: Pick<TripCreationParams, "arrival" | "departure">
-): TravelDaysFit | null {
+export function travelDaysFit(days: TimedDay[], { arrival, departure }: Travel): TravelDaysFit | null {
   if (!arrival && !departure) return null;
   const first = arrival ? days.find((d) => d.date === arrival.date) : undefined;
   const last = departure ? days.find((d) => d.date === departure.date) : undefined;
@@ -54,6 +60,16 @@ export function travelDaysFit(
       ).length
     : 0;
   return { ...(arrival ? { arrival: arrival.when } : {}), ...(departure ? { departure: departure.when } : {}), early, late };
+}
+
+/** Whether a day is the one they arrive or leave on, when they said when: planned for the hours they are there. */
+export const isTravelDay = (day: TimedDay, { arrival, departure }: Travel): boolean =>
+  day.date !== undefined && (day.date === arrival?.date || day.date === departure?.date);
+
+/** How many of a day's stops are before they arrive or after they leave. */
+export function outsideTravel(day: TimedDay, travel: Travel): number {
+  const fit = travelDaysFit([day], travel);
+  return fit ? fit.early + fit.late : 0;
 }
 
 /** The plan held to when they arrive and leave, and what that did to it, by stop name. */
@@ -71,10 +87,7 @@ export interface TravelDaysHeld {
  * they must be gone end then or come out (lib/ai/assistant/travel-times.ts heldToHours); the journey keeps its time.
  * A day that already fits is the same day. Null when neither was asked. Pure.
  */
-export function fitTravelDays(
-  days: ItineraryDay[],
-  { arrival, departure }: Pick<TripCreationParams, "arrival" | "departure">
-): TravelDaysHeld | null {
+export function fitTravelDays(days: ItineraryDay[], { arrival, departure }: Travel): TravelDaysHeld | null {
   if (!arrival && !departure) return null;
   const held: TravelDaysHeld = { days, moved: [], shortened: [], left: [] };
   held.days = days.map((day) => {
