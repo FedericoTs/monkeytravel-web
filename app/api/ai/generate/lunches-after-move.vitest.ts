@@ -103,12 +103,12 @@ vi.mock("@/lib/ai/gemini-call", async (importOriginal) => ({
 
 const { POST } = await import("./route");
 
-const plannedDays = async () => {
+const plannedDays = async (extra: Record<string, unknown> = {}) => {
   const res = await POST(
     new NextRequest("https://monkeytravel.app/api/ai/generate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ destination: "Seville, Spain", startDate: "2026-11-28", endDate: "2026-11-30", vibes: ["cultural"] }),
+      body: JSON.stringify({ destination: "Seville, Spain", startDate: "2026-11-28", endDate: "2026-11-30", vibes: ["cultural"], ...extra }),
     })
   );
   expect(res.status).toBe(200);
@@ -138,6 +138,16 @@ describe("the JSON route, when the closing days move a day into the middle of th
     const out = await plannedDays();
     expect(out[1]).toBe("2026-11-29: 10:00 Museo de Bellas Artes, 14:30 Metropol Parasol");
     expect(logged.find((row) => row.status === 200)?.metadata?.lunches).toEqual({ missing: 1, added: 0, after_move: 1, left: { far: 1 } });
+  });
+
+  it("never moves the day they leave, when they said when, on one city or several", async () => {
+    const legs = { destinations: [{ city: "Seville", nights: 1 }, { city: "Granada", nights: 1 }] };
+    for (const trip of [{}, legs]) {
+      const out = await plannedDays({ departure: "evening", ...trip });
+      expect(out[1]).toContain("Plaza de España");
+      expect(out[2]).toContain("Metropol Parasol");
+      expect(out[2]).not.toContain("Plaza de España");
+    }
   });
 
   it("asks a day without lunch once when it doesn't move", async () => {

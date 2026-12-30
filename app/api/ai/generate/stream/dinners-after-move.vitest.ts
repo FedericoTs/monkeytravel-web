@@ -180,6 +180,14 @@ describe("a day the closing days move into the middle of the trip", () => {
     expect((await planRow()).metadata?.dinners).toEqual({ missing: 1, added: 0, after_move: 1, left: { far: 1 } });
   });
 
+  it("is never the day they leave, when they said when: it keeps its date, without a dinner asked for", async () => {
+    const out = await complete({ departure: "evening" });
+    expect(out[1]).toContain("Plaza de España");
+    expect(out[2]).toContain("Metropol Parasol");
+    expect(out[2]).not.toContain("El Rinconcillo");
+    expect(dinnerQuestions).toHaveLength(0);
+  });
+
   it("asks nothing more when no day moved", async () => {
     // The museum on the Saturday, open: the days keep their order, and every middle day already has dinner.
     days = [DAYS[2].map((s) => s), DAYS[1], DAYS[0].filter((s) => s.name !== "Eslava")];

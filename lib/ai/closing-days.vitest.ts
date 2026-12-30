@@ -1339,6 +1339,145 @@ describe("a plan kept off its closing days", () => {
 
 // Trips through several cities skipped the step, since their days follow the route, so their sights could stay on
 // days they shut. Each city's own days are settled now, the route kept.
+describe("the day they arrive or leave, when they said when", () => {
+  type Timed = { name: string; type: string; start_time: string; duration_minutes: number };
+  const at = (name: string, type: string, start_time: string, duration_minutes: number): Timed => ({ name, type, start_time, duration_minutes });
+  const timed = (days: Array<{ activities?: Array<{ name?: string; start_time?: string }> }>) =>
+    days.map((d) => (d.activities ?? []).map((a) => `${a.start_time} ${a.name}`).join(" | "));
+  const leaves = (when: "morning" | "afternoon" | "evening", date: string) => ({ departure: { when, date } });
+  const arrives = (when: "morning" | "afternoon" | "evening" | "night", date: string) => ({ arrival: { when, date } });
+  const sameWords = (async (days: unknown) => ({ days, costUsd: 0, reworded: 0 })) as never;
+
+  it("keeps its date when only the other days could change places", () => {
+    // The museum of the last day is shut that Monday, and open on both days before.
+    const shut = closings([["Museo de Bellas Artes", ["Monday"]]]);
+    const days = seville();
+    expect(orderAroundClosings(days, shut, new Map(), leaves("morning", "2026-11-30"))).toBe(days);
+    // The first day's sight, shut that Saturday.
+    const first = closings([["Real Alcázar", ["Saturday"]]]);
+    expect(orderAroundClosings(days, first, new Map(), arrives("evening", "2026-11-28"))).toBe(days);
+    // A time given for one end holds that end only.
+    expect(names(orderAroundClosings(days, first, new Map(), leaves("morning", "2026-11-30")))[0]).toBe("Plaza de España");
+  });
+
+  it("keeps its date on a longer trip too, the days between changing places", () => {
+    // Nine days from Monday 30 November, a museum shut on Mondays on each Monday.
+    const date = (i: number) => new Date(Date.UTC(2026, 10, 30 + i)).toISOString().slice(0, 10);
+    const days = Array.from({ length: 9 }, (_, i) => day(i + 1, date(i), [[`Sight ${i + 1}`, "attraction"]]));
+    days[0].activities = [{ name: "Uffizi Gallery", type: "museum" }];
+    days[7].activities = [{ name: "Galleria dell'Accademia", type: "museum" }];
+    const shut = closings([["Uffizi Gallery", ["Monday"]], ["Galleria dell'Accademia", ["Monday"]]]);
+    const ordered = orderAroundClosings(days, shut, new Map(), arrives("afternoon", date(0)));
+    expect(names(ordered)[0]).toBe("Uffizi Gallery");
+    expect(names(ordered)[7]).not.toBe("Galleria dell'Accademia");
+  });
+
+  // Thursday 24 to Saturday 26 December 2026: the museums are shut on Christmas Day.
+  const christmas = (lastDay: Timed[]) => [
+    { day_number: 1, date: "2026-12-24", activities: [at("Colosseum", "landmark", "09:00", 120), at("Trattoria Luzzi", "restaurant", "13:00", 60)] },
+    { day_number: 2, date: "2026-12-25", activities: [at("Capitoline Museums", "museum", "14:30", 120)] },
+    { day_number: 3, date: "2026-12-26", activities: lastDay },
+  ];
+  const capitolineShut = shutDates([["Capitoline Museums", ["2026-12-25"]]]);
+  const move = (days: ReturnType<typeof christmas>, travel: Parameters<typeof moveShutStops>[6], named?: Parameters<typeof moveShutStops>[3]) =>
+    moveShutStops(days, new Map(), capitolineShut, named, undefined, undefined, travel);
+
+  it("takes no stop after they leave: it goes to another day it is open", () => {
+    const days = christmas([at("Pantheon", "landmark", "08:30", 45)]);
+    // Without a time, the lightest day takes it.
+    expect(timed(move(days, {}).days)[2]).toBe("08:30 Pantheon | 14:30 Capitoline Museums");
+    expect(timed(move(days, leaves("morning", "2026-12-26")).days)).toEqual([
+      "09:00 Colosseum | 13:00 Trattoria Luzzi | 14:30 Capitoline Museums",
+      "",
+      "08:30 Pantheon",
+    ]);
+  });
+
+  it("takes a stop inside the hours they are there", () => {
+    const days = christmas([at("Pantheon", "landmark", "08:30", 45)]);
+    days[1].activities[0].start_time = "10:00";
+    expect(timed(move(days, leaves("evening", "2026-12-26")).days)[2]).toBe("08:30 Pantheon | 10:00 Capitoline Museums");
+  });
+
+  it("takes no stop before they arrive", () => {
+    const days = christmas([at("Pantheon", "landmark", "09:00", 300), at("Da Enzo", "restaurant", "13:00", 60)]);
+    days[0].activities = [at("Da Enzo", "restaurant", "20:00", 90)];
+    days[1].activities[0].start_time = "10:00";
+    expect(timed(move(days, {}).days)[0]).toBe("10:00 Capitoline Museums | 20:00 Da Enzo");
+    expect(timed(move(days, arrives("evening", "2026-12-24")).days)[0]).toBe("20:00 Da Enzo");
+  });
+
+  it("takes no stop that pushes another past the leaving", () => {
+    // They must be gone by 12:30: the square ends at noon, and would end after two with the museum before it.
+    const days = christmas([at("Piazza Navona", "landmark", "11:00", 60)]);
+    days[0].activities = [at("Vatican Museums", "museum", "09:00", 480), at("Da Enzo", "restaurant", "20:00", 90)];
+    days[1].activities[0].start_time = "10:00";
+    expect(timed(move(days, {}).days)[2]).toBe("10:00 Capitoline Museums | 12:20 Piazza Navona");
+    expect(timed(move(days, leaves("afternoon", "2026-12-26")).days)[2]).toBe("11:00 Piazza Navona");
+  });
+
+  it("takes no stop after the leaving, even in the place of one the plan had there", () => {
+    const days = christmas([at("Pantheon", "landmark", "14:00", 90)]).slice(1);
+    const out = move(days as ReturnType<typeof christmas>, leaves("morning", "2026-12-26"));
+    expect(timed(out.days)).toEqual(["14:30 Capitoline Museums", "14:00 Pantheon"]);
+  });
+
+  it("takes no longer visit in a trade that would run past the leaving", () => {
+    // Only the last day could take it, in the place of its short morning visit.
+    const days = christmas([at("Pantheon", "landmark", "09:00", 30)]).slice(1);
+    days[0].activities = [at("Capitoline Museums", "museum", "09:00", 180), at("Lunch", "restaurant", "13:00", 60)];
+    const named = (stop: { name?: string }) => stop.name === "Capitoline Museums";
+    for (const asked of [undefined, named]) {
+      const out = move(days as ReturnType<typeof christmas>, leaves("morning", "2026-12-26"), asked);
+      expect(timed(out.days)).toEqual(["09:00 Capitoline Museums | 13:00 Lunch", "09:00 Pantheon"]);
+      expect(out.moved).toBe(0);
+    }
+  });
+
+  it("gives a stop away in a trade only for one that ends before they leave", () => {
+    // Shut on the day they leave, the gallery could only trade with a visit too long for that morning.
+    const galleryShut = shutDates([["Borghese Gallery", ["2026-12-26"]]]);
+    const days = (visit: number) => [
+      { day_number: 1, date: "2026-12-25", activities: [at("Vatican Museums", "museum", "09:00", visit), at("Lunch", "restaurant", "13:15", 60), at("Appian Way", "event", "14:30", 240)] },
+      { day_number: 2, date: "2026-12-26", activities: [at("Borghese Gallery", "museum", "09:30", 150)] },
+    ];
+    const out = (visit: number, travel = {}) => timed(moveShutStops(days(visit), new Map(), galleryShut, undefined, undefined, undefined, travel).days)[1];
+    expect(out(240)).toBe("09:30 Vatican Museums");
+    expect(out(240, leaves("afternoon", "2026-12-26"))).toBe("09:30 Borghese Gallery");
+    expect(out(170, leaves("afternoon", "2026-12-26"))).toBe("09:30 Vatican Museums");
+  });
+
+  it("holds through the whole step, on one city, on several, and when a visit is moved for its hours", async () => {
+    const shut = async () => ({ closings: closings([["Museo de Bellas Artes", ["Monday"]]]), shutDates: new Map(), costUsd: 0 });
+    const noSeason = (async () => ({ shut: new Set(), costUsd: 0 })) as never;
+    const travel = leaves("morning", "2026-11-30");
+    const steps = [keepOffClosingDays, keepOffClosingDaysByCity] as Array<typeof keepOffClosingDays>;
+    for (const step of steps) {
+      // The last day keeps its date; its museum alone goes to the day before.
+      const out = await step({ days: seville() }, "Seville", shut, sameWords, undefined, modelOnly, undefined, noSeason, travel);
+      expect(out.itinerary.days.map((d) => d.theme)).toEqual(["theme 1", "theme 2", "theme 3"]);
+      expect(names(out.itinerary.days)[1]).toBe("Plaza de España+Museo de Bellas Artes");
+      // And no stop goes to it after they leave.
+      const plan = { days: christmas([at("Pantheon", "landmark", "08:30", 45)]) };
+      const onChristmas = async () => ({ closings: new Map(), shutDates: capitolineShut, costUsd: 0 });
+      const thereFrom = { ...arrives("morning", "2026-12-24"), ...leaves("morning", "2026-12-26") };
+      const moved = await step(plan, "Rome", onChristmas, sameWords, undefined, modelOnly, undefined, noSeason, thereFrom);
+      expect(timed(moved.itinerary.days).slice(1)).toEqual(["", "08:30 Pantheon"]);
+    }
+
+    // Ten in the morning is before the park opens on Sunday; on Monday they leave in the morning.
+    const days = [
+      { day_number: 1, date: "2026-12-06", activities: [at("Sagrada Família", "attraction", "09:30", 120), at("Park Güell", "park", "11:00", 120)] },
+      { day_number: 2, date: "2026-12-07", activities: [at("Breakfast", "cafe", "08:30", 45)] },
+    ];
+    const hours = (name: string | undefined, _city: string, date: string) =>
+      /sagrada/i.test(name ?? "") ? { open: date === "2026-12-06" ? 630 : 540, close: 1080 } : null;
+    const nothing = { closings: new Map(), shutDates: new Map() };
+    expect(keepVisitsInHours(days, "Barcelona, Spain", nothing, hours).movedDays).toBe(1);
+    expect(keepVisitsInHours(days, "Barcelona, Spain", nothing, hours, leaves("morning", "2026-12-07")).movedDays).toBe(0);
+  });
+});
+
 describe("a trip through several cities", () => {
   type Stop = { name: string; type: string; start_time?: string; duration_minutes?: number; transport_mode?: string };
   const cityDay = (n: number, date: string, city: string, stops: Stop[]) => ({ day_number: n, date, city, theme: `theme ${n}`, activities: stops });

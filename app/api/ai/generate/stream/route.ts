@@ -452,7 +452,10 @@ export async function POST(request: NextRequest) {
         },
         undefined,
         // A must-do keeps a day it is open before a sight nobody asked for does.
-        askedByName(params.mustDos)
+        askedByName(params.mustDos),
+        undefined,
+        // The day they arrive or leave keeps its date, and its stops their hours there.
+        params
       );
       finalItinerary = openDays.itinerary;
       generationCost += openDays.costUsd;
@@ -481,7 +484,7 @@ export async function POST(request: NextRequest) {
       // 5b'. Each visit to a place of known hours inside them: a garden that
       //      shuts at four isn't planned from half past two to half past four
       //      (lib/ai/visit-hours.ts); one its day can't fit moves to another day of the trip.
-      const inHours = keepVisitsInHours(finalItinerary.days, params.destination, openDays.shut);
+      const inHours = keepVisitsInHours(finalItinerary.days, params.destination, openDays.shut, undefined, params);
       finalItinerary = { ...finalItinerary, days: inHours.days };
       // 5b''. The dinners, after the places they were chosen near, wherever those now are.
       const dinnerAnswer = await dinnersAsked;

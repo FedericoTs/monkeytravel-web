@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ItineraryDay } from "@/types";
-import { fitTravelDays, travelDaysFit, travelHeldLog } from "./travel-days";
+import { fitTravelDays, isTravelDay, outsideTravel, travelDaysFit, travelHeldLog } from "./travel-days";
 
 /**
  * Whether a plan's first and last day fit when they arrive and leave: the stops before they can be there, and after
@@ -14,6 +14,22 @@ const days = [
   { day_number: 2, date: "2027-04-11", activities: [stop("09:00", "Vatican Museums")] },
   { day_number: 3, date: "2027-04-12", activities: [stop("08:30", "Breakfast at Roscioli", "cafe", 45), stop("10:00", "Trevi Fountain", "landmark", 30), stop("11:00", "Check-out", "accommodation", 15)] },
 ] as unknown as ItineraryDay[];
+
+describe("a day of travel", () => {
+  const travel = { arrival: { when: "evening", date: "2027-04-10" }, departure: { when: "morning", date: "2027-04-12" } } as const;
+
+  it("is the day they arrive or leave, when they said when", () => {
+    expect(days.map((day) => isTravelDay(day, travel))).toEqual([true, false, true]);
+    expect(days.map((day) => isTravelDay(day, { departure: travel.departure }))).toEqual([false, false, true]);
+    expect(isTravelDay(days[0], {})).toBe(false);
+    expect(isTravelDay({}, {})).toBe(false);
+  });
+
+  it("counts its stops before they arrive and after they leave together", () => {
+    expect(days.map((day) => outsideTravel(day, travel))).toEqual([1, 0, 1]);
+    expect(outsideTravel(days[0], {})).toBe(0);
+  });
+});
 
 describe("travelDaysFit", () => {
   it("counts the first day's stops before they can be there, never the journey", () => {
