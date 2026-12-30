@@ -7,8 +7,8 @@ import ConfirmSignupEmail from "./templates/ConfirmSignup";
 import DeleteAccountCodeEmail from "./templates/DeleteAccountCode";
 import InviteEmail from "./templates/Invite";
 import TripDayDigestEmail, { tripDayDigestEmailText } from "./templates/TripDayDigest";
-import { tripFollowupEmailText, type TripFollowupEmailProps } from "./templates/TripFollowup";
-import { tripReminderEmailText, type TripReminderEmailProps } from "./templates/TripReminder";
+import { tripFollowupEmailText } from "./templates/TripFollowup";
+import { tripReminderEmailText } from "./templates/TripReminder";
 
 /**
  * The footer says why this email arrived. "You have an active account" is only
@@ -94,9 +94,9 @@ describe.each(LOCALES)("the plain text of a trip's emails in %s", (locale) => {
   const shared = { heading: "H", destination: "Lisbon", body: "B", ctaLabel: "Open", locale };
   const tripUrl = "https://monkeytravel.app/trips/x";
   it.each([
-    ["reminder", () => tripReminderEmailText({ ...shared, slot: "confirm_1d", emoji: "✅", tripUrl } as TripReminderEmailProps)],
+    ["reminder", () => tripReminderEmailText({ ...shared, slot: "confirm_1d", tripUrl })],
     ["day digest", () => tripDayDigestEmailText({ ...shared, day: 2, intro: "I", tripUrl, blocks: [] })],
-    ["follow-up", () => tripFollowupEmailText({ ...shared, slot: "return_3d", ctaUrl: tripUrl } as TripFollowupEmailProps)],
+    ["follow-up", () => tripFollowupEmailText({ ...shared, slot: "followup_return_3d", ctaUrl: tripUrl })],
   ])("ends the %s with the tagline in that language", (_name, text) => {
     expect(text()).toContain(`MonkeyTravel · ${layoutCopy[locale].tagline}`);
   });
