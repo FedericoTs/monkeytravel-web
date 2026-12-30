@@ -19,7 +19,7 @@ import { EmailLayout, footerLinksText } from "./_layout";
 import { tripReminderSubject } from "./TripReminder";
 import { ContextBlocks, contextBlocksText } from "./_context-blocks";
 import type { ContextBlock } from "../trip-context";
-import type { EmailLocale } from "../copy";
+import { layoutCopy, type EmailLocale } from "../copy";
 import { h1, leadText, bodyText, button, secondaryButton } from "./_styles";
 
 export interface TripDayDigestEmailProps {
@@ -156,7 +156,7 @@ export function tripDayDigestEmailText(props: TripDayDigestEmailProps): string {
     ...(props.groupSend ? ["", props.groupSend.text, `${props.groupSend.label}: ${props.groupSend.url}`] : []),
     "",
     "—",
-    "MonkeyTravel · AI-powered trip planning",
+    `MonkeyTravel · ${layoutCopy[props.locale ?? "en"].tagline}`,
     ...(props.footerCopy ? [props.footerCopy.reason] : []),
     ...footerLinksText(props),
   ];
