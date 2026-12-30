@@ -385,16 +385,16 @@ function fileOf(page: ImagePage | undefined): CommonsFile[] {
   ];
 }
 
-/** The photos Commons' reviewers call quality images that show this Wikidata item, best match first. */
-export async function reviewedPhotos(item: string, signal: AbortSignal): Promise<CommonsFile[]> {
+/** The photos on Commons a search in its own terms finds (help: mw:Help:CirrusSearch), best match first. */
+export async function searchPhotos(search: string, limit: number, signal: AbortSignal): Promise<CommonsFile[]> {
   const d = (await wiki(
     COMMONS_API,
     {
       action: "query",
       generator: "search",
       gsrnamespace: 6,
-      gsrlimit: 20,
-      gsrsearch: `haswbstatement:P180=${item} haswbstatement:P6731=Q63348069 filemime:image/jpeg`,
+      gsrlimit: limit,
+      gsrsearch: `${search} filemime:image/jpeg`,
       ...FILE_DETAILS,
     },
     signal,

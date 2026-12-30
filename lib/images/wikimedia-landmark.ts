@@ -1,4 +1,4 @@
-import { commonsFiles, isUsableView, reviewedPhotos, servedPhotoUrls, wiki, WIKIDATA_API, type CommonsFile } from "@/lib/images/wikimedia";
+import { commonsFiles, isUsableView, searchPhotos, servedPhotoUrls, wiki, WIKIDATA_API, type CommonsFile } from "@/lib/images/wikimedia";
 
 /**
  * An activity's photo from Wikimedia Commons, when Wikidata knows the place: an
@@ -98,6 +98,10 @@ const KIND = new Map(Object.entries(KIND_WORDS).flatMap(([kind, words]) => words
 export const isKind = (t: string) => t in KIND_WORDS;
 /** Whether words name a place: one that is no kind of place, or two kinds together ("Tower Bridge"). */
 const namesAPlace = (tokens: string[]) => tokens.some((t) => !isKind(t)) || new Set(tokens).size > 1;
+// In a photo's title, these say it shows a thing there rather than the place, in the languages Commons files are named in.
+const NOT_THE_PLACE = new Set(
+  "sign signboard panel panneau cartel cartello placa schild board ticket menu model maquette toilet interior inside selfie wedding altar autel altare detail".split(" "),
+);
 // On the item's name only, these make it another thing than the activity.
 const OTHER_THING = new Set(
   "hotel hostel apartment suite station estacion stazione gare bahnhof airport aeropuerto aeroporto aeroport terminal metro subway stop memorial statue relief plaque grave tomb bust sculpture painting company corporation".split(" "),
@@ -300,18 +304,55 @@ async function leadPhotoNames(langs: string[], sitelinks: Record<string, { title
   return names.filter((n): n is string => !!n);
 }
 
+// Museums and art galleries: a photo from inside one can be of a work somebody else holds the rights to.
+const SHOWS_WORKS = new Set(["Q33506", "Q207694", "Q1007870"]);
+// How many words a photo's title may say before the place's name ("Kyoto Japan"), and besides it in all.
+const MOST_BEFORE = 2;
+const MOST_BESIDES = 4;
+/** A photo's title as its parts ("Kyoto", "Kiyomizu-dera 2016"), each in comparable words, numbers left out. */
+const titleParts = (f: CommonsFile) =>
+  f.name
+    .replace(/\.\w+$/, "")
+    .replace(/_/g, " ")
+    .split(/\s*[,;:()[\]]\s*|\s+[-–—]+\s+/)
+    .map((part) => nameTokens(part).filter((w) => !/\d/.test(w)))
+    .filter((words) => words.length);
+
 /**
- * A reviewed photo that shows the item and has its whole name, or the activity's, in its title; else null. A title that
- * also names another kind of place is of that one: "Puente de la Torre, Londres" is the bridge by the Tower of London.
+ * A photo that shows the item, says Commons, and has its whole name, or the activity's, in the title; else null. A title
+ * that also names another kind of place is of that one: "Puente de la Torre, Londres" is the bridge by the Tower of
+ * London. One the reviewers there call a quality image comes first. Of any other, or one filed under the place, the title
+ * must start with the name, after a city at most ("Apple Iconsiam" is a shop there), and the one that says least else is
+ * taken: many more words mean a detail, or another place of that name. A museum has only the reviewed ones.
  */
-async function reviewedPhoto(id: string, item: Labelled, variants: string[], signal: AbortSignal): Promise<CommonsFile | null> {
+async function photoShowing(id: string, item: Labelled, claims: NonNullable<Entity["claims"]>, variants: string[], signal: AbortSignal): Promise<CommonsFile | null> {
   const names = [...variants, ...Object.values(item.labels ?? {}).map((l) => l.value)].map(nameTokens).filter(namesAPlace);
-  const isNamed = (f: CommonsFile) => {
-    const title = new Set(nameTokens(f.name.replace(/\.\w+$/, "").replace(/_/g, " ")));
-    const kinds = [...title].filter(isKind);
-    return names.some((words) => words.every((w) => title.has(w)) && kinds.every((k) => words.includes(k)));
+  const shows = `haswbstatement:P180=${id}`;
+  const named = (f: CommonsFile) => {
+    const title = titleParts(f).flat();
+    return names.some((words) => words.every((w) => title.includes(w)) && title.every((w) => words.includes(w) || !isKind(w)));
   };
-  return (await reviewedPhotos(id, signal)).find((f) => usable(f) && isNamed(f)) ?? null;
+  const reviewed = (await searchPhotos(`${shows} haswbstatement:P6731=Q63348069`, 20, signal)).find((f) => usable(f) && named(f));
+  if (reviewed) return reviewed;
+  const values = (property: string) => (claims[property] ?? []).map((c) => c.mainsnak?.datavalue?.value);
+  if (names.flat().some((w) => w === "museum" || w === "gallery") || values("P31").some((v) => SHOWS_WORKS.has((v as { id?: string } | undefined)?.id ?? ""))) return null;
+  const category = values("P373").find((v) => typeof v === "string");
+  const wordsBesides = (f: CommonsFile) => {
+    const parts = titleParts(f);
+    const title = parts.flat();
+    if (!named(f) || title.some((w) => NOT_THE_PLACE.has(w))) return Infinity;
+    const besides = names.flatMap((words) => {
+      const at = parts.findIndex((part) => words.includes(part[0]) && words.every((w) => part.includes(w)));
+      return at < 0 || parts.slice(0, at).flat().length > MOST_BEFORE ? [] : [new Set(title.filter((w) => !words.includes(w))).size];
+    });
+    return Math.min(...besides);
+  };
+  for (const search of [shows, ...(category ? [`incategory:"${category.replace(/"/g, "")}"`] : [])]) {
+    const photos = (await searchPhotos(search, 50, signal)).filter(usable).map((f) => ({ f, besides: wordsBesides(f) }));
+    const best = photos.sort((a, b) => a.besides - b.besides)[0];
+    if (best && best.besides <= MOST_BESIDES) return best.f;
+  }
+  return null;
 }
 
 /** The Commons photo of the place the activity names, or null when Wikidata has no usable one. */
@@ -373,7 +414,7 @@ export async function findLandmarkPhoto(q: LandmarkQuery, signal: AbortSignal): 
     );
     const names = [...(await leadPhotoNames(others, sitelinks, signal)), ...[...new Set(own)].slice(0, 8)];
     const photo = (await commonsFiles([...new Set(names)], signal)).find(usable);
-    return photo ?? reviewedPhoto(id, items[id] ?? {}, variants, signal);
+    return photo ?? photoShowing(id, items[id] ?? {}, claims, variants, signal);
   }
   return null;
 }

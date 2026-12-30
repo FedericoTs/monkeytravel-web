@@ -135,27 +135,28 @@ describe("commonsFiles", () => {
   });
 });
 
-describe("reviewedPhotos", () => {
-  it("asks for quality photos that show the item, and gives them in the search's order", async () => {
-    const { reviewedPhotos } = await import("./wikimedia");
+describe("searchPhotos", () => {
+  it("asks Commons for photos, and gives them in the search's order", async () => {
+    const { searchPhotos } = await import("./wikimedia");
     const page = (title: string, index: number) => ({
       title: `File:${title}`,
       index,
       imageinfo: [{ width: 3000, height: 2000, mime: "image/jpeg", extmetadata: { LicenseShortName: { value: "CC BY-SA 4.0" }, Artist: { value: "A Photographer" } } }],
     });
     fetchMock.mockResolvedValue({ ...fine, json: async () => ({ query: { pages: [page("Second.jpg", 2), { title: "File:Gone.jpg", index: 3 }, page("First.jpg", 1)] } }) });
-    expect(await reviewedPhotos("Q83125", open())).toEqual(
+    expect(await searchPhotos("haswbstatement:P180=Q83125", 20, open())).toEqual(
       ["First.jpg", "Second.jpg"].map((name) => ({ name, width: 3000, height: 2000, mime: "image/jpeg", license: "CC BY-SA 4.0", artist: "A Photographer", restrictions: "" })),
     );
     const url = new URL(fetchMock.mock.calls[0][0]);
     expect(url.hostname).toBe("commons.wikimedia.org");
-    expect(url.searchParams.get("gsrsearch")).toBe("haswbstatement:P180=Q83125 haswbstatement:P6731=Q63348069 filemime:image/jpeg");
+    expect(url.searchParams.get("gsrsearch")).toBe("haswbstatement:P180=Q83125 filemime:image/jpeg");
     expect(url.searchParams.get("gsrnamespace")).toBe("6");
+    expect(url.searchParams.get("gsrlimit")).toBe("20");
   });
 
   it("finds none when the search finds none", async () => {
-    const { reviewedPhotos } = await import("./wikimedia");
+    const { searchPhotos } = await import("./wikimedia");
     fetchMock.mockResolvedValue({ ...fine, json: async () => ({}) });
-    expect(await reviewedPhotos("Q1", open())).toEqual([]);
+    expect(await searchPhotos("haswbstatement:P180=Q1", 20, open())).toEqual([]);
   });
 });
