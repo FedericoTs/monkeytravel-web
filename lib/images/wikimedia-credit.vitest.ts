@@ -83,6 +83,7 @@ describe("photos the site no longer shows", () => {
     expect(standIn).toBe("/images/destinations/lisbon.jpg");
     expect(existsSync(join(process.cwd(), "public", standIn ?? "-"))).toBe(true);
     expect(withdrawnStandIn("aa88985714eee8246b9d", "")).toBeNull();
+    expect(withdrawnStandIn("3e49b2e2685bdb5d4d35", "")).toBeNull();
     expect(withdrawnStandIn(other, credit.author)).toBeUndefined();
   });
 

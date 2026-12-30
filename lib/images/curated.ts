@@ -218,7 +218,6 @@ const CURATED_BY_TYPE: Record<string, string[]> = {
   spa: [
     "https://images.pexels.com/photos/1926811/pexels-photo-1926811.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
     "https://images.pexels.com/photos/35884499/pexels-photo-35884499.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
-    "https://images.pexels.com/photos/3681801/pexels-photo-3681801.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
     "https://images.pexels.com/photos/4170175/pexels-photo-4170175.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
     "https://images.pexels.com/photos/4974567/pexels-photo-4974567.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
     "https://images.pexels.com/photos/14929512/pexels-photo-14929512.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",

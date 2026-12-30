@@ -33,7 +33,9 @@ const LEAD_WIKIS = ["en", "de", "fr", "es", "it", "pt"];
 const IMAGE_PROPERTIES = ["P18", "P4291", "P3451", "P8592", "P5775"];
 // A collage of several views crops into none of them.
 const COLLAGE = /\b(?:(?:photo|foto)?montage|montaje|montagem|montaggio|collage)\b/i;
-const usable = (f: CommonsFile) => isUsableView(f, MIN_WIDTH, SQUARE) && !COLLAGE.test(f.name.replace(/_/g, " "));
+// Of a wider panorama, a card shows a thin strip blown up.
+const WIDEST = 2.5;
+const usable = (f: CommonsFile) => isUsableView(f, MIN_WIDTH, SQUARE) && f.width / f.height <= WIDEST && !COLLAGE.test(f.name.replace(/_/g, " "));
 // Two places in one name, in the plans' languages: "Roman Forum and Palatine Hill".
 const JOINED = /\s+(?:and|y|e|ed|et|und)\s+/i;
 const LANGUAGES = "en|mul|fr|es|it|pt|de|ca|nl|ja|el|hu|cs|pl|tr|id|ko|zh";
@@ -298,12 +300,16 @@ async function leadPhotoNames(langs: string[], sitelinks: Record<string, { title
   return names.filter((n): n is string => !!n);
 }
 
-/** A reviewed photo that shows the item and has its whole name, or the activity's, in its title; else null. */
+/**
+ * A reviewed photo that shows the item and has its whole name, or the activity's, in its title; else null. A title that
+ * also names another kind of place is of that one: "Puente de la Torre, Londres" is the bridge by the Tower of London.
+ */
 async function reviewedPhoto(id: string, item: Labelled, variants: string[], signal: AbortSignal): Promise<CommonsFile | null> {
   const names = [...variants, ...Object.values(item.labels ?? {}).map((l) => l.value)].map(nameTokens).filter(namesAPlace);
   const isNamed = (f: CommonsFile) => {
     const title = new Set(nameTokens(f.name.replace(/\.\w+$/, "").replace(/_/g, " ")));
-    return names.some((words) => words.every((w) => title.has(w)));
+    const kinds = [...title].filter(isKind);
+    return names.some((words) => words.every((w) => title.has(w)) && kinds.every((k) => words.includes(k)));
   };
   return (await reviewedPhotos(id, signal)).find((f) => usable(f) && isNamed(f)) ?? null;
 }

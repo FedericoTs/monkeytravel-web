@@ -46,6 +46,8 @@ export interface CommonsFile {
   license: string;
   artist: string;
   restrictions: string;
+  /** An old artwork, print or photo: its picture is not how the place looks now. */
+  old?: boolean;
 }
 
 export interface DestinationPhotos {
@@ -85,6 +87,7 @@ export function isUsableView(f: CommonsFile, minWidth: number, minRatio: number)
     f.mime === "image/jpeg" &&
     f.width >= minWidth &&
     f.width / f.height >= minRatio &&
+    !f.old &&
     canCredit({ author: f.artist, license: f.license, file: f.name }) &&
     !/trademark/i.test(f.restrictions) &&
     !NOT_A_VIEW.test(f.name.replace(/_/g, " ")) &&
@@ -352,7 +355,17 @@ export async function commonsFiles(names: string[], signal: AbortSignal): Promis
   return names.flatMap((n) => fileOf(pages.find((p) => sameName(p.title, `File:${n}`))));
 }
 
-const FILE_DETAILS = { prop: "imageinfo", iiprop: "size|mime|extmetadata", iiextmetadatafilter: "LicenseShortName|Artist|Restrictions" };
+const FILE_DETAILS = { prop: "imageinfo", iiprop: "size|mime|extmetadata", iiextmetadatafilter: "LicenseShortName|Artist|Restrictions|Categories|DateTimeOriginal" };
+
+// How Commons files a work whose copyright ran out with age, and a copy of an artwork.
+const OLD_WORK = /(^|\|)PD[- ](old|art)\b/i;
+const PHOTOS_SINCE = 1980;
+
+/** Whether Commons files it as an old work, or dates it before the places looked as they do now. */
+function isOld(categories: string, date: string): boolean {
+  const year = /\b(1\d{3}|20\d{2})\b/.exec(date.replace(/<[^>]*>/g, " "))?.[1];
+  return OLD_WORK.test(categories) || (year !== undefined && Number(year) < PHOTOS_SINCE);
+}
 
 function fileOf(page: ImagePage | undefined): CommonsFile[] {
   const info = page?.imageinfo?.[0];
@@ -367,6 +380,7 @@ function fileOf(page: ImagePage | undefined): CommonsFile[] {
       license: meta.LicenseShortName?.value ?? "",
       artist: plainArtist(meta.Artist?.value ?? ""),
       restrictions: meta.Restrictions?.value ?? "",
+      ...(isOld(meta.Categories?.value ?? "", meta.DateTimeOriginal?.value ?? "") ? { old: true } : {}),
     },
   ];
 }
