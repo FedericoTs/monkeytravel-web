@@ -26,6 +26,8 @@ let found: Record<string, string[]>;
 /** Search results without the map filter, by text. */
 let anywhere: Record<string, string[]>;
 const searches: string[] = [];
+/** What Commons was searched for. */
+const photoSearches: string[] = [];
 let files: CommonsFile[];
 
 const wiki = vi.fn(async (base: string, params: Record<string, string | number>) => {
@@ -69,14 +71,22 @@ const wiki = vi.fn(async (base: string, params: Record<string, string | number>)
 const commonsFiles = vi.fn(async (names: string[]) => names.flatMap((n) => files.filter((f) => f.name === n)));
 /** The photos Commons' reviewers chose that show an item, by its id. */
 let reviewed: Record<string, CommonsFile[]>;
-const reviewedPhotos = vi.fn(async (item: string) => reviewed[item] ?? []);
+/** The other photos Commons says show an item, by its id. */
+let tagged: Record<string, CommonsFile[]>;
+/** Those filed in a category, by its search. */
+let filed: Record<string, CommonsFile[]>;
+const searchPhotos = vi.fn(async (search: string) => {
+  photoSearches.push(search);
+  const item = /P180=(Q\d+)/.exec(search)?.[1];
+  return (item ? (search.includes("P6731") ? reviewed : tagged)[item] : filed[search]) ?? [];
+});
 const servedPhotoUrls = vi.fn((f: CommonsFile, widths: number[]) => widths.map((w) => `/api/images/wikimedia/aaaaaaaaaaaaaaaaaaaa-${w}.jpg?f=${f.name}`));
 
 vi.mock("@/lib/images/wikimedia", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./wikimedia")>()),
   wiki: (...a: Parameters<typeof wiki>) => wiki(...a),
   commonsFiles: (...a: Parameters<typeof commonsFiles>) => commonsFiles(...a),
-  reviewedPhotos: (...a: Parameters<typeof reviewedPhotos>) => reviewedPhotos(...a),
+  searchPhotos: (...a: Parameters<typeof searchPhotos>) => searchPhotos(...a),
   servedPhotoUrls: (...a: Parameters<typeof servedPhotoUrls>) => servedPhotoUrls(...a),
 }));
 
@@ -103,6 +113,9 @@ beforeEach(() => {
   anywhere = {};
   files = [];
   reviewed = {};
+  tagged = {};
+  filed = {};
+  photoSearches.length = 0;
   searches.length = 0;
   vi.clearAllMocks();
 });
@@ -356,7 +369,7 @@ describe("findLandmarkPhoto", () => {
     files = [photo("Tower by day.jpg", { license: "GFDL" }), photo("Turm.jpg")];
     expect((await findLandmarkPhoto(q, signal))?.name).toBe("Turm.jpg");
     expect(asked()).toEqual(["en", "de", "fr"]);
-    expect(reviewedPhotos).not.toHaveBeenCalled();
+    expect(searchPhotos).not.toHaveBeenCalled();
   });
 
   it("takes a reviewed photo named after the place when it has none of its own that will do", async () => {
@@ -372,7 +385,7 @@ describe("findLandmarkPhoto", () => {
     ];
     const q = { names: ["Tower Bridge"], lat: 51.5055, lng: -0.0754 };
     expect((await findLandmarkPhoto(q, signal))?.name).toBe("Puente_de_la_Torre,_Londres.jpg");
-    expect(reviewedPhotos.mock.calls.map(([id]) => id)).toEqual(["Q8"]);
+    expect(photoSearches).toEqual(["haswbstatement:P180=Q8 haswbstatement:P6731=Q63348069"]);
 
     reviewed.Q8 = [photo("London City Hall at dusk.jpg"), photo("The bridge.jpg")];
     expect(await findLandmarkPhoto(q, signal)).toBeNull();
@@ -386,6 +399,70 @@ describe("findLandmarkPhoto", () => {
     expect((await findLandmarkPhoto(q, signal))?.name).toBe("La Torre, Londres, Inglaterra.jpg");
     reviewed.Q8 = [photo("Puente de la Torre, Londres, Inglaterra.jpg")];
     expect(await findLandmarkPhoto(q, signal)).toBeNull();
+  });
+
+  describe("with no reviewed one", () => {
+    const q = { names: ["Kiyomizu-dera"], lat: 34.9949, lng: 135.785 };
+    const pick = async (...titles: string[]) => {
+      tagged.Q8 = titles.map((t) => photo(`${t}.jpg`));
+      return (await findLandmarkPhoto(q, signal))?.name.replace(".jpg", "") ?? null;
+    };
+    beforeEach(() => {
+      found["Kiyomizu dera"] = ["Q8"];
+      items.Q8 = { labels: ["Kiyomizu-dera"], at: [34.9949, 135.785] };
+    });
+
+    it("takes the photo of it whose title says least besides its name", async () => {
+      expect(await pick("Kiyomizu-dera with the autumn leaves around", "Kiyomizu-dera, Kyoto, 2016-11 01", "Kiyomizu-dera, Kyoto, 2016-11 02")).toBe("Kiyomizu-dera, Kyoto, 2016-11 01");
+      expect(photoSearches).toEqual(["haswbstatement:P180=Q8 haswbstatement:P6731=Q63348069", "haswbstatement:P180=Q8"]);
+      // One the site can't show doesn't count.
+      tagged.Q8 = [photo("Kiyomizu-dera.jpg", { width: 2000, height: 3000 }), photo("Kiyomizu-dera at dawn.jpg")];
+      expect((await findLandmarkPhoto(q, signal))?.name).toBe("Kiyomizu-dera at dawn.jpg");
+      // A reviewed one comes first, whatever else its title says.
+      reviewed.Q8 = [photo("Evening light over Kiyomizu-dera and the hills.jpg"), photo("Kiyomizu-dera.jpg")];
+      expect(await pick("Kiyomizu-dera")).toBe("Evening light over Kiyomizu-dera and the hills");
+    });
+
+    it("takes one whose title starts with the name, after a city at most", async () => {
+      expect(await pick("Kyoto, Kiyomizu-dera 3")).toBe("Kyoto, Kiyomizu-dera 3");
+      expect(await pick("Kyoto Japan - Kiyomizu-dera")).toBe("Kyoto Japan - Kiyomizu-dera");
+      expect(await pick("Kiyomizu-dera_Kyoto")).toBe("Kiyomizu-dera_Kyoto");
+      for (const title of ["Shop Kiyomizu-dera", "Four ladies near Kiyomizu-dera", "Four smiling ladies, Kiyomizu-dera", "Kyoto, Japan, Asia, Kiyomizu-dera", "Kyoto in November"]) expect(await pick(title), title).toBeNull();
+    });
+
+    it("takes none whose title says much more than the name", async () => {
+      expect(await pick("Kiyomizu-dera in the evening light, Kyoto, Japan 3")).toBe("Kiyomizu-dera in the evening light, Kyoto, Japan 3");
+      expect(await pick("Kiyomizu-dera in the warm evening light, Kyoto, Japan 3")).toBeNull();
+      // A word said twice counts once.
+      expect(await pick("Kyoto, Kiyomizu-dera at dawn in May, Kyoto, Japan")).toBe("Kyoto, Kiyomizu-dera at dawn in May, Kyoto, Japan");
+    });
+
+    it("takes none whose title names a thing there or another kind of place", async () => {
+      for (const title of ["Kiyomizu-dera sign 2", "Kiyomizu-dera, menu", "Kiyomizu-dera, altar", "Kiyomizu-dera bridge"]) expect(await pick(title), title).toBeNull();
+    });
+
+    it("takes none for a museum or an art gallery, whose photos can show others' works", async () => {
+      for (const kind of ["Q33506", "Q207694", "Q1007870"]) {
+        items.Q8.kinds = [kind];
+        expect(await pick("Kiyomizu-dera"), kind).toBeNull();
+      }
+      items.Q8.kinds = ["Q16970"];
+      expect(await pick("Kiyomizu-dera")).toBe("Kiyomizu-dera");
+      for (const label of ["Museo Kiyomizu-dera", "Kiyomizu-dera Gallery"]) {
+        items.Q8.labels = ["Kiyomizu-dera", label];
+        expect(await pick("Kiyomizu-dera"), label).toBeNull();
+      }
+      reviewed.Q8 = [photo("Kiyomizu-dera 9.jpg")];
+      expect(await pick("Kiyomizu-dera")).toBe("Kiyomizu-dera 9");
+    });
+
+    it("then looks among those filed under the place", async () => {
+      items.Q8.images = { P373: ['Kiyomizu-dera "main"'] };
+      filed['incategory:"Kiyomizu-dera main"'] = [photo("Kyoto street.jpg"), photo("Kiyomizu-dera hall of worship.jpg"), photo("Kiyomizu-dera 7.jpg")];
+      expect(await pick("Four ladies near Kiyomizu-dera")).toBe("Kiyomizu-dera 7");
+      expect(photoSearches.at(-1)).toBe('incategory:"Kiyomizu-dera main"');
+      expect(await pick("Kiyomizu-dera from above")).toBe("Kiyomizu-dera from above");
+    });
   });
 
   it("takes no panorama too wide for a card, and no old picture", async () => {
