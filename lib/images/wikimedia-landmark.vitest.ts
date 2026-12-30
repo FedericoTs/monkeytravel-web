@@ -401,7 +401,7 @@ describe("findLandmarkPhoto", () => {
     expect(await findLandmarkPhoto(q, signal)).toBeNull();
   });
 
-  describe("with no reviewed one", () => {
+  describe("among the photos that show it", () => {
     const q = { names: ["Kiyomizu-dera"], lat: 34.9949, lng: 135.785 };
     const pick = async (...titles: string[]) => {
       tagged.Q8 = titles.map((t) => photo(`${t}.jpg`));
@@ -418,9 +418,15 @@ describe("findLandmarkPhoto", () => {
       // One the site can't show doesn't count.
       tagged.Q8 = [photo("Kiyomizu-dera.jpg", { width: 2000, height: 3000 }), photo("Kiyomizu-dera at dawn.jpg")];
       expect((await findLandmarkPhoto(q, signal))?.name).toBe("Kiyomizu-dera at dawn.jpg");
-      // A reviewed one comes first, whatever else its title says.
-      reviewed.Q8 = [photo("Evening light over Kiyomizu-dera and the hills.jpg"), photo("Kiyomizu-dera.jpg")];
-      expect(await pick("Kiyomizu-dera")).toBe("Evening light over Kiyomizu-dera and the hills");
+    });
+
+    it("takes the first reviewed one so named, and one with another title only when there is no better", async () => {
+      reviewed.Q8 = [photo("Pink swanboat near Kiyomizu-dera.jpg"), photo("Kiyomizu-dera.jpg", { width: 900, height: 2000 }), photo("Kiyomizu-dera signpost.jpg"), photo("Kiyomizu-dera seen over the red maples on a quiet autumn evening.jpg"), photo("Kiyomizu-dera.jpg")];
+      expect(await pick("Kiyomizu-dera")).toBe("Kiyomizu-dera seen over the red maples on a quiet autumn evening");
+      expect(photoSearches).toHaveLength(1);
+      reviewed.Q8 = [photo("Kyoto street.jpg"), photo("Pink swanboat near Kiyomizu-dera.jpg")];
+      expect(await pick("Kiyomizu-dera 4")).toBe("Kiyomizu-dera 4");
+      expect(await pick("Shop Kiyomizu-dera")).toBe("Pink swanboat near Kiyomizu-dera");
     });
 
     it("takes one whose title starts with the name, after a city at most", async () => {
@@ -435,6 +441,13 @@ describe("findLandmarkPhoto", () => {
       expect(await pick("Kiyomizu-dera in the warm evening light, Kyoto, Japan 3")).toBeNull();
       // A word said twice counts once.
       expect(await pick("Kyoto, Kiyomizu-dera at dawn in May, Kyoto, Japan")).toBe("Kyoto, Kiyomizu-dera at dawn in May, Kyoto, Japan");
+    });
+
+    it("takes none whose title says it shows a station, hotel or statue, unless the place is one", async () => {
+      expect(await pick("Kiyomizu-dera station")).toBeNull();
+      expect(await pick("Kiyomizu-dera Hotel, Kyoto")).toBeNull();
+      items.Q8.labels = ["Kiyomizu-dera", "Kiyomizu-dera Station"];
+      expect(await pick("Kiyomizu-dera station")).toBe("Kiyomizu-dera station");
     });
 
     it("takes none whose title names a thing there or another kind of place", async () => {
@@ -452,7 +465,9 @@ describe("findLandmarkPhoto", () => {
         items.Q8.labels = ["Kiyomizu-dera", label];
         expect(await pick("Kiyomizu-dera"), label).toBeNull();
       }
-      reviewed.Q8 = [photo("Kiyomizu-dera 9.jpg")];
+      reviewed.Q8 = [photo("Pink swanboat near Kiyomizu-dera.jpg")];
+      expect(await pick("Kiyomizu-dera")).toBe("Pink swanboat near Kiyomizu-dera");
+      reviewed.Q8.push(photo("Kiyomizu-dera 9.jpg"));
       expect(await pick("Kiyomizu-dera")).toBe("Kiyomizu-dera 9");
     });
 

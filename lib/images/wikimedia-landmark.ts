@@ -100,9 +100,9 @@ export const isKind = (t: string) => t in KIND_WORDS;
 const namesAPlace = (tokens: string[]) => tokens.some((t) => !isKind(t)) || new Set(tokens).size > 1;
 // In a photo's title, these say it shows a thing there rather than the place, in the languages Commons files are named in.
 const NOT_THE_PLACE = new Set(
-  "sign signboard panel panneau cartel cartello placa schild board ticket menu model maquette toilet interior inside selfie wedding altar autel altare detail".split(" "),
+  "sign signboard signpost fingerpost panel panneau cartel cartello placa schild board ticket menu model maquette toilet interior inside selfie wedding altar autel altare detail".split(" "),
 );
-// On the item's name only, these make it another thing than the activity.
+// On the item's name only, or a photo's title, these make it another thing than the activity ("Hyde Park station").
 const OTHER_THING = new Set(
   "hotel hostel apartment suite station estacion stazione gare bahnhof airport aeropuerto aeroporto aeroport terminal metro subway stop memorial statue relief plaque grave tomb bust sculpture painting company corporation".split(" "),
 );
@@ -321,9 +321,10 @@ const titleParts = (f: CommonsFile) =>
 /**
  * A photo that shows the item, says Commons, and has its whole name, or the activity's, in the title; else null. A title
  * that also names another kind of place is of that one: "Puente de la Torre, Londres" is the bridge by the Tower of
- * London. One the reviewers there call a quality image comes first. Of any other, or one filed under the place, the title
- * must start with the name, after a city at most ("Apple Iconsiam" is a shop there), and the one that says least else is
- * taken: many more words mean a detail, or another place of that name. A museum has only the reviewed ones.
+ * London. The title must start with the name, after a city at most ("Apple Iconsiam" is a shop there). The first of the
+ * photos the reviewers there call quality images is taken; then, of the others that show it and of those filed under it,
+ * the one that says least else: many more words mean a detail, or another place of that name. A museum has only the
+ * reviewed ones. A reviewed one with another title ("Pink swanboat, Ueno Park") is for a place that has no better.
  */
 async function photoShowing(id: string, item: Labelled, claims: NonNullable<Entity["claims"]>, variants: string[], signal: AbortSignal): Promise<CommonsFile | null> {
   const names = [...variants, ...Object.values(item.labels ?? {}).map((l) => l.value)].map(nameTokens).filter(namesAPlace);
@@ -332,27 +333,29 @@ async function photoShowing(id: string, item: Labelled, claims: NonNullable<Enti
     const title = titleParts(f).flat();
     return names.some((words) => words.every((w) => title.includes(w)) && title.every((w) => words.includes(w) || !isKind(w)));
   };
-  const reviewed = (await searchPhotos(`${shows} haswbstatement:P6731=Q63348069`, 20, signal)).find((f) => usable(f) && named(f));
-  if (reviewed) return reviewed;
   const values = (property: string) => (claims[property] ?? []).map((c) => c.mainsnak?.datavalue?.value);
-  if (names.flat().some((w) => w === "museum" || w === "gallery") || values("P31").some((v) => SHOWS_WORKS.has((v as { id?: string } | undefined)?.id ?? ""))) return null;
+  const showsWorks = names.flat().some((w) => w === "museum" || w === "gallery") || values("P31").some((v) => SHOWS_WORKS.has((v as { id?: string } | undefined)?.id ?? ""));
   const category = values("P373").find((v) => typeof v === "string");
   const wordsBesides = (f: CommonsFile) => {
     const parts = titleParts(f);
     const title = parts.flat();
-    if (!named(f) || title.some((w) => NOT_THE_PLACE.has(w))) return Infinity;
+    const own = names.flat();
+    if (!named(f) || title.some((w) => NOT_THE_PLACE.has(w) || (OTHER_THING.has(w) && !own.includes(w)))) return Infinity;
     const besides = names.flatMap((words) => {
       const at = parts.findIndex((part) => words.includes(part[0]) && words.every((w) => part.includes(w)));
       return at < 0 || parts.slice(0, at).flat().length > MOST_BEFORE ? [] : [new Set(title.filter((w) => !words.includes(w))).size];
     });
     return Math.min(...besides);
   };
-  for (const search of [shows, ...(category ? [`incategory:"${category.replace(/"/g, "")}"`] : [])]) {
+  const reviewed = (await searchPhotos(`${shows} haswbstatement:P6731=Q63348069`, 50, signal)).filter((f) => usable(f) && named(f));
+  const rated = reviewed.find((f) => wordsBesides(f) < Infinity);
+  if (rated) return rated;
+  for (const search of showsWorks ? [] : [shows, ...(category ? [`incategory:"${category.replace(/"/g, "")}"`] : [])]) {
     const photos = (await searchPhotos(search, 50, signal)).filter(usable).map((f) => ({ f, besides: wordsBesides(f) }));
     const best = photos.sort((a, b) => a.besides - b.besides)[0];
     if (best && best.besides <= MOST_BESIDES) return best.f;
   }
-  return null;
+  return reviewed[0] ?? null;
 }
 
 /** The Commons photo of the place the activity names, or null when Wikidata has no usable one. */
