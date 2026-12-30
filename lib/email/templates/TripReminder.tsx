@@ -22,7 +22,7 @@ import { Button, Heading, Link, Section, Text } from "@react-email/components";
 import { EmailLayout, footerLinksText } from "./_layout";
 import { ContextBlocks, contextBlocksText } from "./_context-blocks";
 import type { ContextBlock } from "../trip-context";
-import type { EmailLocale } from "../copy";
+import { layoutCopy, type EmailLocale } from "../copy";
 import { h1, leadText, bodyText, button, secondaryButton } from "./_styles";
 
 /**
@@ -217,7 +217,7 @@ export function tripReminderEmailText(props: TripReminderEmailProps): string {
       : []),
     "",
     "—",
-    "MonkeyTravel · AI-powered trip planning",
+    `MonkeyTravel · ${layoutCopy[props.locale ?? "en"].tagline}`,
     ...footerLinksText(props),
   ];
   return lines.filter((l) => l !== undefined).join("\n");

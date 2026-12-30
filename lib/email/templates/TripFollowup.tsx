@@ -28,7 +28,7 @@ import { Button, Heading, Section, Text } from "@react-email/components";
 import { EmailLayout, footerLinksText } from "./_layout";
 import { ContextBlocks, contextBlocksText } from "./_context-blocks";
 import type { ContextBlock } from "../trip-context";
-import type { EmailLocale } from "../copy";
+import { layoutCopy, type EmailLocale } from "../copy";
 import { h1, leadText, bodyText, button } from "./_styles";
 
 /**
@@ -162,7 +162,7 @@ export function tripFollowupEmailText(props: TripFollowupEmailProps): string {
   lines.push(
     "",
     "—",
-    "MonkeyTravel · AI-powered trip planning",
+    `MonkeyTravel · ${layoutCopy[props.locale ?? "en"].tagline}`,
     ...footerLinksText(props)
   );
 
