@@ -100,6 +100,17 @@ export function withoutFixedPlanClaims(text: string, kept: Array<{ names: string
     .trim();
 }
 
+// A diet, in the four languages.
+const A_DIET = /(?<!\p{L})(?:vegetarian\p{L}*|vegan\p{L}*|veggie|halal|kosher|gluten|glutine)(?!\p{L})/iu;
+// "Not confirmed", "non sono confermati", "in their name": what a reply says of places nobody has checked.
+const VOUCHED = /(?<!\p{L})(?:(?:un)?confirm\p{L}*|conferm\p{L}*|verif\p{L}*|guarant\p{L}*|garant\p{L}*|name|names|nombres?|nom[ei]|nomes)(?!\p{L})/iu;
+
+/** The days a reply says it changes: "only Green Bowl (Day 7) is confirmed vegetarian" says where a place is, no more. */
+export function daysChangedIn(text: string): number[] {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
+  return daysMentioned(sentences.filter((s) => !(A_DIET.test(s) && VOUCHED.test(s))).join("\n"));
+}
+
 /** A place, and the day of the plan that has it. */
 export type PlaceOnDay = { name: string; day: number };
 
@@ -314,7 +325,7 @@ export function composeReply(p: {
   // A number past the trip's last day is no day of it to ask for.
   const lastDay = Math.max(p.currentDays, p.tripLength ?? 0);
   const everyDay = p.wholeTrip ? Array.from({ length: p.currentDays }, (_, i) => i + 1) : [];
-  const uncovered = [...new Set([...daysMentioned(text), ...everyDay])].filter(
+  const uncovered = [...new Set([...daysChangedIn(text), ...everyDay])].filter(
     (n) => n <= lastDay && !covered.includes(n) && !removed.includes(n) && !left.includes(n) && !notAdded.includes(n),
   );
   if (uncovered.length > 0 && covered.length > 0) text = `${text} ${uncoveredDaysNote(locale, covered, uncovered)}`;

@@ -102,6 +102,8 @@ describe("tripFactsLines", () => {
     const text = tripFactsLines({ dietary: ["halal"] }, days);
     expect(text).toContain("say that only these have it in their name: Huiyuantang Halal Restaurant (Day 2);");
     expect(text).toContain("never say that all of it does");
+    expect(text).toContain("Only when they ask whether the food or a place suits the diet");
+    expect(text).toContain("offer to replace them. When they ask for anything else, leave all of this out of the reply.");
     expect(text).toContain("The plan's own notes mention pork at Halal & Pork House (Day 2), Yang's Dumplings (Day 2), Grandma's Home (Day 4): say so plainly, and offer to replace them.");
     expect(text).not.toContain("Man Fu Lou");
     expect(tripFactsLines({ dietary: ["kosher"] }, days.slice(1))).toContain("pork at Grandma's Home (Day 4): say so plainly, and offer to replace it.");
