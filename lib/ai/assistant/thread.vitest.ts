@@ -81,6 +81,14 @@ describe("restaurants a change put on two days", () => {
   });
 });
 
+describe("sights a change put on two days", () => {
+  it("are counted on the reply's message, so the rate can be read back", () => {
+    const message = assistantMessage({ summary: "Ready.", cards: [] }, { guarded: false, sightRepeats: { found: 1, replaced: 1 } });
+    expect(message.sightRepeats).toEqual({ found: 1, replaced: 1 });
+    expect(assistantMessage({ summary: "Ready.", cards: [] }, { guarded: false })).not.toHaveProperty("sightRepeats");
+  });
+});
+
 describe("sunset stops and opening hours a change touched", () => {
   it("are counted on the reply's message, so the rates can be read back", () => {
     const sunStops = { found: 1, onTime: 0, moved: 1, left: { closesFirst: 0, noRoom: 0 } };

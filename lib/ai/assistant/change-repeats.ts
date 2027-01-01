@@ -6,8 +6,8 @@
  * what the traveller asked, so a kosher supper stays kosher.
  *
  * Only restaurants: a church, a market, a café or the hotel's breakfast every day is how people travel. Only a visit
- * the change put on its day (one the day had stays), never one the traveller named, never a fixed plan, and never a
- * twin on a day the change still has to come to (a move may take it off there). A chain's table in another city of
+ * the change put on its day (one the day had stays), never one the traveller named or asked for by its time or its
+ * link (asked-stop.ts), never a fixed plan, and never a twin on a day the change still has to come to (a move may take it off there). A chain's table in another city of
  * the route counts: to someone who asked for places to eat, it is the same name twice. An answer that isn't a real
  * place near that stop, or one the plan already holds, is left out: the repeat stays.
  */
@@ -25,6 +25,7 @@ import {
   type RepeatAnswer,
   type RepeatWanted,
 } from "@/lib/ai/repeated-meals";
+import { askedStop } from "./asked-stop";
 import type { DayEdit } from "./edit-validation";
 import { nameTokens } from "./saved-activities";
 import { minutesOf } from "./travel-times";
@@ -82,6 +83,7 @@ export function changeRepeats(
   opts: { destination: string; said: string; later?: number[] },
 ): ChangeRepeat[] {
   const said = nameTokens(opts.said);
+  const asked = askedStop(days, edits, opts);
   const later = new Set(opts.later ?? []);
   const plan = daysAfter(days, edits);
   const label = labels(plan);
@@ -104,7 +106,7 @@ export function changeRepeats(
   const wanted: ChangeRepeat[] = [];
   for (const v of [...visits.filter((x) => x.old), ...visits.filter((x) => !x.old)]) {
     const twin = v.old ? undefined : stays.find((s) => s.day !== v.day && sameRestaurant(v.named, s.named));
-    const anchor = twin && !namedBy(said, v.named) ? anchorOf(v.stops, v.index) : undefined;
+    const anchor = twin && !namedBy(said, v.named) && !asked(v.stop, v.day) ? anchorOf(v.stops, v.index) : undefined;
     if (!twin || !anchor?.name || !anchor.coordinates) {
       stays.push(v);
       continue;

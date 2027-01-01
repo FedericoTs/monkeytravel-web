@@ -1522,7 +1522,13 @@ export async function assistTrip(input: AssistInput): Promise<AssistResult> {
     cityKept: leftInTheirCity,
     // Asked to regroup, they expect places to move.
     cityMoved: regroup ? [] : movedToTheirCity(input.days, edits, misplaced),
-    notRepeated: [...notRepeated, ...mealsDone.map((m): PlaceOnDay => ({ name: m.name, day: m.keptOn }))],
+    // A sight kept on a day the change leaves as it was: the reply names it for the day that now holds another.
+    notRepeated: [
+      ...notRepeated,
+      ...[...mealsDone, ...sightsDone.filter((s) => !edits.some((e) => e.day_number === s.keptOn))].map(
+        (m): PlaceOnDay => ({ name: m.name, day: m.keptOn }),
+      ),
+    ],
     listedHeld: listedElsewhere(input, edits),
     // Only the ones the change still holds, at the shortest.
     shortest: [...new Set(shortest)].filter((name) =>
