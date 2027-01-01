@@ -70,6 +70,20 @@ describe("the moves of a trip planned as one place", () => {
     expect(baseMoves(trip([...istanbul(1), night], cappadocia(2), cappadocia(3)))).toEqual([]);
   });
 
+  it("count one whose only ride is a cable car, or comes after the first stop there", () => {
+    const ropeway = stop("08:30", "Goreme Ropeway", "transport", GOREME, "Goreme", 45);
+    const evening = stop("18:00", "Bus to Kayseri", "transport", GOREME, "Goreme", 60);
+    const bus = stop("07:00", "Night bus from Istanbul", "transport", ISTANBUL, "Fatih", 60);
+    const moves = (...days: Stop[][]) => baseMoves(trip(...days)).length;
+    expect(moves(istanbul(1), [ropeway, ...cappadocia(2)])).toBe(1);
+    expect(moves(istanbul(1), [...cappadocia(2), evening])).toBe(1);
+    expect(moves(istanbul(1), [bus, ropeway, ...cappadocia(2)])).toBe(0);
+    expect(moves([...istanbul(1), stop("19:00", "Galata funicular", "transport", ISTANBUL, "Galata", 20)], cappadocia(2))).toBe(1);
+    // A coffee with no place on the map before the bus says nothing of where they are.
+    expect(moves(istanbul(1), [{ ...stop("06:30", "Coffee", "cafe", GOREME, ""), coordinates: { lat: 0, lng: 0 } }, { ...bus, coordinates: ropeway.coordinates }, ...cappadocia(2)])).toBe(0);
+    expect(moves(istanbul(1), [stop("06:30", "Breakfast", "cafe", ISTANBUL, "Fatih"), bus, ...cappadocia(2)])).toBe(0);
+  });
+
   it("count one after a day whose own ride brought them there, or took them out and back", () => {
     const bus = { ...stop("08:00", "Bus to Goreme", "transport", GOREME, "Fatih"), transport_mode: "bus" };
     expect(baseMoves(trip(istanbul(1), [bus, ...cappadocia(2)], antalya(3))).map((m) => m.after)).toEqual([["Old town 3", "Beach 3"]]);
