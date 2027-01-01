@@ -141,6 +141,7 @@
       "removeCityAria": "Eliminar ciudad {number}",
       "addCity": "+ Añadir ciudad",
       "startDateAria": "Fecha de inicio del viaje",
+      "lastCityDayHome": "Con 1 noche, {city} es solo el día de la vuelta. Ponle 2 para dormir allí.",
       "daysTotal": "{count, plural, one {# día} other {# días}} entre tus ciudades",
       "endsOn": "termina el {date}",
       "longTripNudge": "¿{days} días de viaje? Los viajes tan largos suelen funcionar mejor con varias paradas: toca para dividir tu ruta en ciudades."

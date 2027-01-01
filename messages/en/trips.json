@@ -141,6 +141,7 @@
       "removeCityAria": "Remove city {number}",
       "addCity": "+ Add city",
       "startDateAria": "Trip start date",
+      "lastCityDayHome": "With 1 night, {city} is only the day you go home. Give it 2 to sleep there.",
       "daysTotal": "{count, plural, one {# day} other {# days}} across your cities",
       "endsOn": "ends {date}",
       "longTripNudge": "Planning {days} days? Trips this long usually work better as multiple stops — tap to split your route into cities."
