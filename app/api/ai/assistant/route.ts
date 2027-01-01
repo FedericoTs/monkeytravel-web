@@ -214,6 +214,7 @@ export async function POST(request: NextRequest) {
         ...honesty,
         corrected: tripEdits?.corrected,
         mealRepeats: tripEdits?.mealRepeats,
+        sightRepeats: tripEdits?.sightRepeats,
         sunStops: tripEdits?.sunStops,
         visitHours: tripEdits?.visitHours,
       }),

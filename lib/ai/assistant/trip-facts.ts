@@ -86,11 +86,12 @@ function dietAnswerLine(diets: Diet[], days: readonly ItineraryDay[]): string {
   const against = ruledOutStops(days, diets);
   const named = dietInName(days, diets).filter((s) => !against.some((a) => a.day === s.day && a.name === s.name));
   return (
-    "Nobody has checked the kitchens of the places in the plan. Asked whether the food or a place suits the diet, never say that all of it does, or that a place is certified or safe: " +
+    "Nobody has checked the kitchens of the places in the plan. Only when they ask whether the food or a place suits the diet, never say that all of it does, or that a place is certified or safe: " +
     `${named.length > 0 ? `say that only these have it in their name: ${list(named)}` : "say that no place in the plan has it in its name"}; that the other places are not confirmed; and to ask each restaurant before eating there` +
     (against.length > 0
       ? `. The plan's own notes mention pork at ${list(against)}: say so plainly, and offer to replace ${against.length > 1 ? "them" : "it"}.`
-      : ", and offer to replace any they doubt.")
+      : ", and offer to replace any they doubt.") +
+    " When they ask for anything else, leave all of this out of the reply."
   );
 }
 
