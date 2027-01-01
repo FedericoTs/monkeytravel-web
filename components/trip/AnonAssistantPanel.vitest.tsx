@@ -80,9 +80,10 @@ describe("who the trip is for", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty("trip");
   });
 
-  it("sets the pace its ideas for this plan are read at, as the plan's packed note is", () => {
-    render(<AnonAssistantPanel destination="Lisbon, Portugal" tripTitle="Lisbon" days={days} onApplyEdits={() => "edit-1"} facts={{ pace: "relaxed" }} />);
-    expect(derive).toHaveBeenCalledWith(days, 3, "relaxed");
+  it("sets what its ideas for this plan are read with: the pace, as the plan's packed note is, and when they arrive and leave", () => {
+    const facts = { pace: "relaxed", arrival: "night", departure: "morning" };
+    render(<AnonAssistantPanel destination="Lisbon, Portugal" tripTitle="Lisbon" days={days} onApplyEdits={() => "edit-1"} facts={facts} />);
+    expect(derive).toHaveBeenCalledWith(days, 3, "relaxed", { arrival: "night", departure: "morning" });
   });
 });
 
