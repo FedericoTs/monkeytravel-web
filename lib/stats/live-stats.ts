@@ -20,7 +20,7 @@ export function honestFloor(n: number): number {
 }
 
 /** Below these a figure advertises how small it is rather than proving anything. */
-const MIN = { plans: 1000, recent: 300, activities: 5000 };
+export const MIN = { plans: 1000, recent: 300, activities: 5000 };
 
 const SEGMENTS: Record<StatsFocus, (s: PublicStats) => number> = {
   group: (s) => s.groupPlans,

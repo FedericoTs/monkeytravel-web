@@ -553,8 +553,8 @@ export default function NewTripPage({
   const mayRoute = typedRoutePlace !== null && onePlaceFor !== typedRoutePlace.toLowerCase();
   // Popular-destination pills: real demand-ranked, reordered by season with the
   // month the server rendered with, so both sides of hydration agree and the
-  // chips never move after mount. `plannedStat` is an honest, aggregate
-  // (GDPR-safe) social-proof count from /api/wizard/planning-stats.
+  // chips never move after mount. `plannedStat` is how many trips were
+  // planned in the last 30 days, from /api/wizard/planning-stats.
   const [popularPicks] = useState<SeasonalPopular[]>(() => seasonalPopular(seasonMonth));
   const inSeasonMonth = seasonMonth;
   const [plannedStat, setPlannedStat] = useState<number | null>(null);
