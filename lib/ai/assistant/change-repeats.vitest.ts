@@ -37,6 +37,14 @@ describe("changeRepeats", () => {
     expect(changeRepeats(had, edits, { ...opts, later: [1] })).toEqual([]);
   });
 
+  it("leaves the one they asked for by its time or its link", () => {
+    const had = [day(1, [castle, ramiro()]), plan[1], day(3, [factory])];
+    const edits = [edit(3, [factory, ramiro()])];
+    expect(changeRepeats(had, edits, { ...opts, said: "Abendessen am 3. Tag um 19:30" })).toEqual([]);
+    expect(changeRepeats(had, edits, { ...opts, said: "hier: https://tables.example/lissabon/ramiro-cervejaria" })).toEqual([]);
+    expect(changeRepeats(had, edits, { ...opts, said: "Abendessen am 3. Tag um 20:30" })).toHaveLength(1);
+  });
+
   it("leaves a repeat the days already had", () => {
     const had = [day(1, [castle, ramiro()]), plan[1], day(3, [factory, ramiro()])];
     expect(changeRepeats(had, [edit(1, [castle, ramiro()]), edit(3, [factory, ramiro()])], opts)).toEqual([]);

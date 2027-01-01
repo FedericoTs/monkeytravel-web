@@ -194,6 +194,8 @@ export interface TripEditProposal {
   corrected?: Corrected;
   /** Restaurants the change put on two days, and how many got another (change-repeats.ts). */
   mealRepeats?: MealRepeats;
+  /** Sights the change put on two days, and how many got another (change-sights.ts). */
+  sightRepeats?: MealRepeats;
   /** Stops for the sunset on the changed days, and what became of them (engine.ts). */
   sunStops?: AssistResult["sunStops"];
   /** Visits to places of known hours on the changed days, and what became of them (engine.ts). */
@@ -292,6 +294,7 @@ export async function proposeTripEdits(input: {
     ...(result.currency ? { currency: result.currency } : {}),
     ...(result.corrected ? { corrected: result.corrected } : {}),
     ...(result.mealRepeats ? { mealRepeats: result.mealRepeats } : {}),
+    ...(result.sightRepeats ? { sightRepeats: result.sightRepeats } : {}),
     ...(result.sunStops ? { sunStops: result.sunStops } : {}),
     ...(result.visitHours ? { visitHours: result.visitHours } : {}),
     meta: result.meta,

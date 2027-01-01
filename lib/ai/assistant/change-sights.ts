@@ -3,13 +3,14 @@
  * second day and again on the last. The later visit gets another real place near the stop before it, from the plan's
  * own question (lib/ai/repeated-sights.ts), told what they asked. The restaurants have theirs (change-repeats.ts).
  *
- * Only a visit the change put on its day: one the day had stays, as do a place they named and a fixed plan. A place the
- * change puts on three days or more is a habit they asked for (a run in the park every morning), and stays too. Pure:
+ * Only a visit the change put on its day: one the day had stays, as do a place they named or asked for by its time or
+ * its link (asked-stop.ts), and a fixed plan. A place the change puts on three days or more is a habit they asked for (a run in the park every morning), and stays too. Pure:
  * the engine asks.
  */
 import { held } from "@/lib/ai/must-do-match";
 import { repeatedSights, samePlace, withSightReplacements, type SightAnswer, type SightRepeat } from "@/lib/ai/repeated-sights";
 import type { Activity, ItineraryDay } from "@/types";
+import { askedStop } from "./asked-stop";
 import { daysAfter, labels } from "./change-repeats";
 import type { DayEdit } from "./edit-validation";
 import { nameTokens } from "./saved-activities";
@@ -38,15 +39,16 @@ function planOf(days: ItineraryDay[], edits: DayEdit[], later: number[] = []) {
 /** The later visits to a sight the change put on two days. `later`: the days of the change still to come. */
 export function changeSights(days: ItineraryDay[], edits: DayEdit[], opts: { destination: string; said: string; later?: number[] }): ChangeSight[] {
   const said = nameTokens(opts.said);
+  const asked = askedStop(days, edits, opts);
   const plan = planOf(days, edits, opts.later);
   const had = new Map(days.map((d) => [d.day_number, (d.activities ?? []).map((a) => nameTokens(a.name ?? ""))]));
-  // The visits that stay whatever the change repeats: a day's own, and a place they named.
+  // The visits that stay whatever the change repeats: a day's own, and a place they named or asked for.
   const stays = new Set<{ name?: string }>();
   for (const day of plan) {
     for (const stop of day.activities) {
       const words = nameTokens(stop.name ?? "");
       const own = (had.get(day.day_number) ?? []).some((name) => samePlace(name, words));
-      if (own || (words.length > 0 && said.length > 0 && held(words, [said]))) stays.add(stop);
+      if (own || asked(stop, day.day_number) || (words.length > 0 && said.length > 0 && held(words, [said]))) stays.add(stop);
     }
   }
   const holding = (words: string[]) => plan.filter((d) => d.activities.some((a) => samePlace(nameTokens(a.name ?? ""), words)));
