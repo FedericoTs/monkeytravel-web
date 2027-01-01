@@ -126,6 +126,34 @@ describe("deriveRefineSuggestions", () => {
     expect(after.find((x) => x.key === "lightDay")?.params.day).toBe(2);
   });
 
+  describe("on the days they arrive and leave", () => {
+    const full = [act("A"), act("Lunch", "restaurant"), act("B"), act("Dinner", "restaurant")];
+    const keys = (days: ItineraryDay[], travel?: { arrival?: unknown; departure?: unknown }) =>
+      deriveRefineSuggestions(days, 3, undefined, travel).map((s) => `${s.key} ${s.params.day}`);
+    const short = [act("Walk"), act("Cafe", "cafe")];
+    const noFood = [act("Walk"), act("View"), act("Old town")];
+
+    it("calls no day empty for the hours they aren't there", () => {
+      const ends = [day(1, full), day(2, full), day(3, short)];
+      expect(keys(ends)).toEqual(["lightDay 3"]);
+      expect(keys(ends, { departure: "evening" })).toEqual(["lightDay 3"]);
+      expect(keys(ends, { arrival: "night" })).toEqual(["lightDay 3"]);
+      for (const departure of ["morning", "afternoon"]) expect(keys(ends, { departure })).toEqual([]);
+      const starts = [day(1, short), day(2, full), day(3, full)];
+      expect(keys(starts, { arrival: "morning", departure: "morning" })).toEqual(["lightDay 1"]);
+      for (const arrival of ["afternoon", "evening", "night"]) expect(keys(starts, { arrival })).toEqual([]);
+    });
+
+    it("asks for no food before they leave in the morning or after they get in at night", () => {
+      const days = [day(1, noFood), day(2, full), day(3, noFood)];
+      expect(keys(days)).toEqual(["noFood 1"]);
+      expect(keys(days, { arrival: "night" })).toEqual(["noFood 3"]);
+      expect(keys(days, { arrival: "evening", departure: "morning" })).toEqual(["noFood 1"]);
+      expect(keys(days, { arrival: "night", departure: "afternoon" })).toEqual(["noFood 3"]);
+      expect(keys(days, { arrival: "night", departure: "morning" })).toEqual([]);
+    });
+  });
+
   it("never suggests changing a fully-anchored day — that's the traveller's own", () => {
     const s = deriveRefineSuggestions([
       day(1, [act("Wedding", "attraction", true)]),

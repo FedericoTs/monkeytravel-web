@@ -94,15 +94,21 @@ function isFullyAnchored(day: ItineraryDay): boolean {
  * legible complaint a traveller has about a generated plan, so it leads.
  * Returns [] when nothing specific applies — the caller falls back to the
  * static chips rather than inventing a problem the plan doesn't have.
- * `pace`: the trip's, as the plan's own note on a packed day reads it.
+ * `pace`: the trip's, as the plan's own note on a packed day reads it. `travel`: when they arrive and leave, as the
+ * planner asks: two stops aren't few on the day they get in at night or leave in the morning.
  */
 export function deriveRefineSuggestions(
   days: ItineraryDay[] | null | undefined,
   max = 3,
-  pace?: unknown
+  pace?: unknown,
+  travel: { arrival?: unknown; departure?: unknown } = {}
 ): RefineSuggestion[] {
   const usable = (days ?? []).filter((d) => !isFullyAnchored(d));
   if (usable.length === 0) return [];
+  const first = days?.[0];
+  const last = days?.at(-1);
+  const arrives = (...when: unknown[]) => (d: ItineraryDay) => d === first && when.includes(travel.arrival);
+  const leaves = (...when: unknown[]) => (d: ItineraryDay) => d === last && when.includes(travel.departure);
 
   const out: RefineSuggestion[] = [];
 
@@ -120,7 +126,11 @@ export function deriveRefineSuggestions(
 
   // 2. A day with no food stop — a concrete, obviously-fixable omission.
   const foodless = usable.find(
-    (d) => (d.activities?.length ?? 0) > 0 && !(d.activities ?? []).some(isFood)
+    (d) =>
+      (d.activities?.length ?? 0) > 0 &&
+      !(d.activities ?? []).some(isFood) &&
+      !arrives("night")(d) &&
+      !leaves("morning")(d)
   );
   if (foodless) {
     out.push({
@@ -150,7 +160,9 @@ export function deriveRefineSuggestions(
     (d) =>
       (d.activities?.length ?? 0) > 0 &&
       (d.activities?.length ?? 0) <= LIGHT_THRESHOLD &&
-      filledMinutes(d) < LIGHT_DAY_FULL_MINUTES
+      filledMinutes(d) < LIGHT_DAY_FULL_MINUTES &&
+      !arrives("afternoon", "evening", "night")(d) &&
+      !leaves("morning", "afternoon")(d)
   );
   if (light) {
     out.push({

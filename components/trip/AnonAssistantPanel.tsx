@@ -370,7 +370,10 @@ export default function AnonAssistantPanel({
 
   const lastApplied = messages.reduce((last, msg, idx) => (msg.editState === "applied" ? idx : last), -1);
 
-  const derived = useMemo(() => deriveRefineSuggestions(days, 3, facts?.pace), [days, facts?.pace]);
+  const derived = useMemo(
+    () => deriveRefineSuggestions(days, 3, facts?.pace, { arrival: facts?.arrival, departure: facts?.departure }),
+    [days, facts?.pace, facts?.arrival, facts?.departure]
+  );
   const suggestions: { label: string; prompt: string; source: string }[] =
     derived.length > 0
       ? derived.map((d) => ({
