@@ -327,6 +327,21 @@ describe("composeReply", () => {
     );
   });
 
+  it("asks for no day that only says where a place for their diet is", () => {
+    const [d1] = validateEdits(trip(), { edits: [edit(1)], tripLength: null }, "EUR").edits;
+    const says = (reply: string) => composeReply({ ...base, reply, edits: [d1] });
+    for (const reply of [
+      "Here's Day 1. The food stops are not confirmed as vegetarian, except for Green Bowl (Day 3).",
+      "Ecco il Giorno 1. Solo Green Bowl (Giorno 3) ha vegano nel nome.",
+      "Aquí tienes el Día 1.\nNingún otro sitio está confirmado como halal, solo Casa Halal (Día 3).",
+    ]) expect(says(reply)).toBe(reply);
+    expect(says("Here's Day 1. Day 3 gets a vegetarian dinner.")).toContain("Ask me for Day 3");
+    expect(says("Here's Day 1. Your booking on Day 3 is confirmed.")).toContain("Ask me for Day 3");
+    // Only that sentence: another beside it, or on the line before, still changes its day.
+    expect(says("Here's Day 1. Day 3 gets the museum. No other place is confirmed as vegan.")).toContain("Ask me for Day 3");
+    expect(says("Day 3 gets the museum\nNo other place is confirmed as vegan.")).toContain("Ask me for Day 3");
+  });
+
   it("asks for no day the trip doesn't have", () => {
     const [d1] = validateEdits(trip(), { edits: [edit(1)], tripLength: null }, "EUR").edits;
     const reply = "Here's Day 1 with a later start. Day 9 would be after your flight home.";
