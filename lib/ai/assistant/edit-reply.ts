@@ -57,7 +57,7 @@ import { currencySwitchedNote, withoutCurrencyTalk } from "@/lib/ai/assistant/cu
 import type { PlacesAway } from "./city-days";
 import type { DayEdit } from "./edit-validation";
 import { nameTokens, ownWords, sameWord } from "./saved-activities";
-import { TELLS_TIME } from "./message-asks";
+import { clockTimesIn, TELLS_TIME } from "./message-asks";
 import type { OutsideTravelTimes, TravelTimesFit } from "./travel-times";
 import type { SunsetMove } from "./sunset-edits";
 import type { HoursChange } from "./hours-edits";
@@ -65,17 +65,6 @@ import type { HoursChange } from "./hours-edits";
 // "Moved", "updated", "aggiornato", "cambiado", "alterado": the words a reply says a thing changed with.
 const CHANGED_WORDS =
   /(?<![\p{L}])(?:mov\p{L}*|chang\p{L}*|updat\p{L}*|shift\p{L}*|reschedul\p{L}*|spost\p{L}*|aggiorn\p{L}*|cambi\p{L}*|modific\p{L}*|impost\p{L}*|actualiz\p{L}*|ajust\p{L}*|mud\p{L}*|alter\p{L}*|atualiz\p{L}*)(?![\p{L}])/iu;
-
-// A clock time as a reply writes one: "19:00", "15.00", "9h30", "5 pm".
-const CLOCK_IN_TEXT = /(?<![\p{L}\p{N}])(?:(\d{1,2})[:.h](\d{2})(?![\p{N}])|(\d{1,2})\s*([ap])\.?m\.?(?![\p{L}]))/giu;
-
-/** The clock times a text gives, as HH:MM. */
-function clockTimesIn(text: string): string[] {
-  return [...text.matchAll(CLOCK_IN_TEXT)].map((m) => {
-    const hours = m[1] !== undefined ? Number(m[1]) : (Number(m[3]) % 12) + (m[4]?.toLowerCase() === "p" ? 12 : 0);
-    return `${String(hours).padStart(2, "0")}:${m[2] ?? "00"}`;
-  });
-}
 
 /**
  * The text without its sentences that say a fixed plan the rule kept now has another time ("I've moved your flight

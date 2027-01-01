@@ -27,6 +27,8 @@ export interface AssistantMessage {
    * (change-repeats.ts). Kept so the rate can be read back.
    */
   mealRepeats?: MealRepeats;
+  /** The same for sights (change-sights.ts). */
+  sightRepeats?: MealRepeats;
   /**
    * Stops for the sunset on the days the change touched, and visits there to places of known hours, and what
    * became of them (sunset-edits.ts, hours-edits.ts). Kept so the rates can be read back.
@@ -83,6 +85,7 @@ export function assistantMessage(
     pendingNote,
     corrected,
     mealRepeats,
+    sightRepeats,
     sunStops,
     visitHours,
   }: {
@@ -90,6 +93,7 @@ export function assistantMessage(
     pendingNote?: string;
     corrected?: Corrected;
     mealRepeats?: MealRepeats;
+    sightRepeats?: MealRepeats;
     sunStops?: AssistResult["sunStops"];
     visitHours?: AssistResult["visitHours"];
   }
@@ -113,6 +117,7 @@ export function assistantMessage(
     ...(guarded ? { guarded: true } : {}),
     ...(corrected ? { corrected } : {}),
     ...(mealRepeats ? { mealRepeats } : {}),
+    ...(sightRepeats ? { sightRepeats } : {}),
     ...(sunStops ? { sunStops } : {}),
     ...(visitHours ? { visitHours } : {}),
     ...(pendingNote ? { pendingNote } : {}),

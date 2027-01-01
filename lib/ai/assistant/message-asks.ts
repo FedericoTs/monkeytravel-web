@@ -293,3 +293,14 @@ export function asksToUndo(text: string): boolean {
   const message = text.trim();
   return message.length > 0 && message.length <= UNDO_MAX && (UNDO.test(message) || UNDO_ALONE.test(message));
 }
+
+// A clock time as a text writes one: "19:00", "15.00", "9h30", "5 pm".
+const CLOCK_IN_TEXT = /(?<![\p{L}\p{N}])(?:(\d{1,2})[:.h](\d{2})(?![\p{N}])|(\d{1,2})\s*([ap])\.?m\.?(?![\p{L}]))/giu;
+
+/** The clock times a text gives, as HH:MM. */
+export function clockTimesIn(text: string): string[] {
+  return [...text.matchAll(CLOCK_IN_TEXT)].map((m) => {
+    const hours = m[1] !== undefined ? Number(m[1]) : (Number(m[3]) % 12) + (m[4]?.toLowerCase() === "p" ? 12 : 0);
+    return `${String(hours).padStart(2, "0")}:${m[2] ?? "00"}`;
+  });
+}
