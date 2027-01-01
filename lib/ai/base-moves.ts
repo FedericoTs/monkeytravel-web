@@ -47,14 +47,24 @@ export interface MoveAnswer {
   hop?: KnownHop;
 }
 
-const hasRide = (day: ItineraryDay) => (day.activities ?? []).some((a) => isRide(a));
 const byTime = (day: ItineraryDay): Activity[] => [...(day.activities ?? [])].sort((a, b) => (a.start_time ?? "99").localeCompare(b.start_time ?? "99"));
 const pinned = (day: ItineraryDay) => byTime(day).filter((a) => isRealPoint(a.coordinates));
 const near = (a: LatLng, b: LatLng) => haversineKm(a, b) < AT_BASE_KM;
+// A cable car, a funicular or a gondola: the plan may call it transport, and it is a sight of the town it is in.
+const SIGHT_RIDE =
+  /rope ?way|cable ?car|cableway|funicular|gondol|chair ?lift|telef[eé]ric|telecabin|cabinovia|funivia|funicolare|seggiovia|bondinho/i;
+/** A ride that can take them to another base. */
+const isWayThere = (stop: Activity) => isRide(stop) && !SIGHT_RIDE.test(stop.name ?? "");
+/** The day begins with the ride to its base. One after its first stop on the map is another ride. */
+const beginsOnRide = (day: ItineraryDay) => {
+  const stops = byTime(day);
+  const ride = stops.findIndex(isWayThere);
+  return ride >= 0 && !stops.slice(0, ride).some((a) => isRealPoint(a.coordinates));
+};
 /** The day ends on a ride: to the next base. One before its last stop brought them to that day's own places. */
 const endsOnRide = (day: ItineraryDay) => {
   const last = byTime(day).at(-1);
-  return !!last && isRide(last);
+  return !!last && isWayThere(last);
 };
 
 const isAt = (day: ItineraryDay, base: LatLng) => {
@@ -73,14 +83,14 @@ function withStopOnArriving(day: ItineraryDay, sight: Activity): ItineraryDay {
   return withStopAt(day, stop, { keepShape: true }) ?? day;
 }
 
-/** The days (by index) that begin at a new base with no ride on them or at the end of the day before. */
+/** The days (by index) that begin at a new base with no ride to it on them or at the end of the day before. */
 function moveDays(days: ItineraryDay[]): number[] {
   const mids = days.map((day) => middleOf([day]));
   const far = (i: number) => !!mids[i - 1] && !!mids[i] && haversineKm(mids[i - 1]!, mids[i]!) >= MOVED_KM;
   // A day far out with the days around it at one base is a day out.
   const dayOut = (i: number) => !!mids[i - 1] && !!mids[i + 1] && far(i) && near(mids[i - 1]!, mids[i + 1]!);
   return days.flatMap((day, i) => {
-    if (i === 0 || !far(i) || dayOut(i) || dayOut(i - 1) || hasRide(day) || endsOnRide(days[i - 1])) return [];
+    if (i === 0 || !far(i) || dayOut(i) || dayOut(i - 1) || beginsOnRide(day) || endsOnRide(days[i - 1])) return [];
     // The move is made within a day when that day ends or begins at the other base: a morning ride would be wrong.
     const last = pinned(days[i - 1]).at(-1)!;
     const first = pinned(day)[0];
