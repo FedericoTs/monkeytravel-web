@@ -220,6 +220,21 @@ describe("a sight put on two days of a change", () => {
     expect(asked(1)).toContain("Beach 2");
   });
 
+  it("is said to be on the day that had it, when the reply named it for the other", async () => {
+    const days = week.map((d) => (d.day_number === 3 ? { ...d, activities: [see("Palma Aquarium", "09:00")] } : d)) as unknown as ItineraryDay[];
+    const oneDay = (reply: string) => ({
+      response: { text: () => JSON.stringify({ reply, edits: [{ day_number: 1, summary: "Fun", activities: [see("Beach 1", "09:00"), see("Palma Aquarium Family Visit", "11:00")] }] }) },
+    });
+    const ask = async (reply: string) => {
+      generateContent.mockReset().mockResolvedValueOnce(oneDay(reply)).mockResolvedValue(other);
+      return mod.assistTrip({ ...input, days, message: "something fun for the kids on day 1 too" });
+    };
+    const out = await ask("Day 1 now has the Palma Aquarium Family Visit.");
+    expect(out.edits[0].activities.map((a) => a.name)).toEqual(["Beach 1", "Katmandu Park"]);
+    expect(out.reply).toBe("Day 1 now has the Palma Aquarium Family Visit. (Already on Day 3, so not added again: Palma Aquarium Family Visit.)");
+    expect((await ask("A fun first day.")).reply).toBe("A fun first day.");
+  });
+
   it("has its name in the reply", async () => {
     expect((await askFor("Day 1: Palma Aquarium. Day 2: slides. Day 3: Palma Aquarium.")).reply).toBe("Day 1: Palma Aquarium. Day 2: slides. Day 3: Katmandu Park.");
   });

@@ -41,6 +41,38 @@ describe("a sight the change puts on two days", () => {
     ]);
   });
 
+  describe("that they asked for without its name", () => {
+    const tour = see("Trastevere Evening Food Tour", "17:30");
+    const days = trip.map((d) => (d.day_number === 4 ? { ...d, activities: [see("Trastevere Food Tour", "18:00"), lunch] } : d));
+    const one = [day(2, see("Church 2"), lunch, see("Tram 8", "17:00", { type: "transport" }), tour)];
+    const more = [day(1, see("Technotown"), lunch), ...one];
+
+    it("stays at the time they gave, on the one day of the change or a day they named", () => {
+      expect(found(one, { days, said: "Bitte am 2. Tag ab 17:30 eintragen" })).toEqual([]);
+      expect(found(one, { days, said: "Bitte am 2. Tag ab 16:00 eintragen" })).toHaveLength(1);
+      expect(found(more, { days, said: "mais comida no dia 2 às 17h30, e mude o dia 1" })).toEqual([]);
+      expect(found(more, { days, said: "something new every day, back by 17:30" })).toHaveLength(1);
+    });
+
+    it("stays when it is the one their link is about, and all the change adds beside a link that says nothing", () => {
+      expect(found(more, { days, said: "am Abend: https://tours.example/rom-l33/trastevere-food-tour-am-abend-t12/" })).toEqual([]);
+      expect(found(more, { days, said: "am Abend: https://tours.example/rom-l33/vatikan-ohne-warten-t7/" })).toHaveLength(1);
+      expect(found(one, { days, said: "das hier bitte: www.tours.example/t12%E0%A4" })).toEqual([]);
+      expect(found(one, { days, said: "das hier bitte" })).toHaveLength(1);
+    });
+
+    it("is known from a link's words as a browser writes them", () => {
+      const walk = (name: string) => [day(1, see("Technotown"), lunch), day(2, see(name, "16:00"), lunch)];
+      const had = trip.map((d) => (d.day_number === 4 ? { ...d, activities: [see("Führung Ostia")] } : d));
+      expect(found(walk("Führung Ostia"), { days: had, said: "https://tours.example/f%C3%BChrung-am-meer" })).toEqual([]);
+    });
+
+    it("doesn't take a link's numbers for a time", () => {
+      expect(found(one, { days, said: "https://tours.example/a?slot=17:30 https://tours.example/b", later: [] })).toEqual([]);
+      expect(found(more, { days, said: "day 2: https://tours.example/vatikan?slot=17:30" })).toHaveLength(1);
+    });
+  });
+
   it("is a habit from three days on", () => {
     expect(found([2, 3, 4].map((n) => day(n, see("Villa Borghese Gardens", "08:00"), see(`Museum ${n}`))), { said: "a run in the park each morning" })).toEqual([]);
   });

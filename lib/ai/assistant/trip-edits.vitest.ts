@@ -91,6 +91,13 @@ describe("restaurants a change put on two days", () => {
     assistTrip.mockResolvedValue({ reply: "Done.", edits: [], mealRepeats: { found: 2, replaced: 1 }, meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
     const out = await proposeTripEdits({ message: "lunch every day", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
     expect(out?.mealRepeats).toEqual({ found: 2, replaced: 1 });
+    expect(out).not.toHaveProperty("sightRepeats");
+  });
+
+  it("do so for sights too", async () => {
+    assistTrip.mockResolvedValue({ reply: "Done.", edits: [], sightRepeats: { found: 1, replaced: 1 }, meta: { model: "m", costUsd: 0, generationTimeMs: 1 } });
+    const out = await proposeTripEdits({ message: "a museum every day", destination: "Dublin", tripTitle: "Dublin", days: trip(), locale: "en", history: [] });
+    expect(out?.sightRepeats).toEqual({ found: 1, replaced: 1 });
   });
 });
 
